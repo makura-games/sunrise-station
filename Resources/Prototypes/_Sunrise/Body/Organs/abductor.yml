@@ -8,10 +8,17 @@
   - type: Organ
   - type: Extractable
     grindableSolutionName: organ
-  - type: SolutionManager
+  - type: SolutionContainerManager
     solutions:
-    - SolutionSunriseOrganNutriment
-    - SolutionSunriseRawProteinFood
+      organ:
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 10
+      food:
+        maxVol: 5
+        reagents:
+        - ReagentId: UncookedAnimalProteins
+          Quantity: 5
   - type: FlavorProfile
     flavors:
       - people
@@ -38,10 +45,17 @@
   - type: Tag
     tags:
       - Meat
-  - type: SolutionManager
+  - type: SolutionContainerManager
     solutions:
-    - SolutionSunriseOrganNutriment
-    - SolutionSunriseBrainFood
+      organ:
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 10
+      food:
+        maxVol: 5
+        reagents:
+        - ReagentId: GreyMatter
+          Quantity: 5
   - type: FlavorProfile
     flavors:
       - people
@@ -89,11 +103,11 @@
     layers:
       - state: lung-l
       - state: lung-r
-  - type: SolutionManager
+  - type: SolutionContainerManager
     solutions:
-    - SolutionSunriseOrganNutriment
-    - SolutionLungGas
-    - SolutionSunriseRawProteinFood
+      Lung:
+        maxVol: 100
+        canReact: false
   - type: Lung
     alert: LowNitrogen
 
@@ -121,11 +135,15 @@
   components:
   - type: Sprite
     state: stomach
-  - type: SolutionManager
+  - type: SolutionContainerManager
     solutions:
-    - SolutionSunriseOrganNutriment
-    - SolutionSunriseStomachSmall
-    - SolutionSunriseRawProteinFood
+      stomach:
+        maxVol: 50
+      food:
+        maxVol: 5
+        reagents:
+        - ReagentId: UncookedAnimalProteins
+          Quantity: 5
   - type: Stomach
   # The stomach metabolizes stuff like foods and drinks.
   # TODO: Have it work off of the ent's solution container, and move this

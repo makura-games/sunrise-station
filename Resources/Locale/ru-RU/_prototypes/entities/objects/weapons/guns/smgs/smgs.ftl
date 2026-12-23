@@ -1,9 +1,9 @@
-ent-BaseWeaponSubMachineGun = стандартный ПП
+ent-BaseWeaponSubMachineGun = Стандартный ПП
     .desc = Дерзай — налетай, целься и стреляй.
-ent-WeaponSubMachineGunAtreides = атрейдес
+ent-WeaponSubMachineGunAtreides = Атрейдес
     .desc = Пле-ке-ке-ке-ке! Использует патроны калибра .35 авто.
     .suffix = Пистолет-пулемёт
-ent-WeaponSubMachineGunC20r = с-20р
+ent-WeaponSubMachineGunC20r = C-20r
     .desc = Оружие, часто используемое печально известными ядерными оперативниками. Использует патроны калибра .35 авто.
     .suffix = Пистолет-пулемёт
 ent-WeaponSubMachineGunDrozd = дрозд

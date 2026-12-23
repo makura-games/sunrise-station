@@ -1,4 +1,4 @@
-ent-AirlockHatchMaintenance = maintenance Hatch
+ent-AirlockHatchMaintenance = Maintenance Hatch
     .desc = Protects maintenance tunnels.
-ent-AirlockHatch = hatch
+ent-AirlockHatch = Hatch
     .desc = Keeps the bad out and keeps the good in.

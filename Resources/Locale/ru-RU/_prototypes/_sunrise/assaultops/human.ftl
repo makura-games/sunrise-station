@@ -1,2 +1,2 @@
-ent-MobHumanAssaultOp = штурмовой оперативник
+ent-MobHumanAssaultOp = Штурмовой оперативник
     .desc = { ent-MobHuman.desc }

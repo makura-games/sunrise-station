@@ -15,8 +15,7 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
       - !type:AdjustReagent
         reagent: Ethanol
@@ -39,8 +38,7 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
       - !type:AdjustReagent
         reagent: Ethanol
@@ -63,8 +61,7 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
       - !type:AdjustReagent
         reagent: Ethanol
@@ -87,8 +84,7 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
       - !type:AdjustReagent
         reagent: Ethanol
@@ -105,8 +101,7 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
       - !type:AdjustReagent
         reagent: Ethanol
@@ -129,8 +124,7 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
       - !type:AdjustReagent
         reagent: Ethanol
@@ -153,8 +147,7 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
       - !type:AdjustReagent
         reagent: Ethanol
@@ -177,8 +170,7 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
       - !type:AdjustReagent
         reagent: Ethanol
@@ -201,8 +193,7 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
       - !type:AdjustReagent
         reagent: Ethanol
@@ -225,8 +216,7 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
       - !type:AdjustReagent
         reagent: Ethanol

@@ -18,11 +18,12 @@
 
 - type: entity
   abstract: true
-  parent: [ClothingPantsBase, BaseSlicingRefinable]
+  parent: ClothingPantsBase
   id: ClothingPantsBaseButcherable
   components:
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    butcheringType: Knife
+    spawned:
     - id: MaterialCloth1
       amount: 1
   - type: PhysicalComposition

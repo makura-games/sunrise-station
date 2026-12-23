@@ -7,6 +7,7 @@
   startingGear: DeathSquadGear
   icon: "JobIconDeathSquad"
   supervisors: job-supervisors-centcom
+  canBeAntag: false
   accessGroups:
   - AllAccess
   access:
@@ -27,7 +28,7 @@
     outerClothing: ClothingOuterHardsuitDeathsquad
     shoes: ClothingShoesBootsMagAdv
     id: DeathsquadPDA
-    pocket1: PouchAmmoLarge # Sunrise-Edit
+    pocket1: PouchAmmo # Sunrise-edit
     pocket2: DoubleEmergencyOxygenTankFilled # Sunrise-edit
     belt: ClothingBeltMedicalElite # Sunrise-edit
   storage:

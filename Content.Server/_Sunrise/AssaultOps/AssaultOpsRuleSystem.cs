@@ -7,7 +7,6 @@ using Content.Server.Revolutionary.Components;
 using Content.Server.Explosion.EntitySystems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
-using Robust.Shared.Prototypes;
 using Content.Server.Station.Components;
 using Content.Server.Store.Systems;
 using Content.Server.Traitor.Uplink;
@@ -31,22 +30,27 @@ using Robust.Shared.Random;
 
 namespace Content.Server._Sunrise.AssaultOps;
 
-public sealed partial class AssaultOpsRuleSystem : GameRuleSystem<AssaultOpsRuleComponent>
+public sealed class AssaultOpsRuleSystem : GameRuleSystem<AssaultOpsRuleComponent>
 {
-    [Dependency] private NpcFactionSystem _npcFaction = default!;
-    [Dependency] private MindSystem _mind = default!;
-    [Dependency] private SharedSubdermalImplantSystem _subdermalImplant = default!;
-    [Dependency] private SharedContainerSystem _container = default!;
-    [Dependency] private UplinkSystem _uplinkSystem = default!;
-    [Dependency] private AntagSelectionSystem _antag = default!;
-    [Dependency] private StoreSystem _store = default!;
-    [Dependency] private SharedMapSystem _mapSystem = default!;
-    [Dependency] private ExplosionSystem _explosions = default!;
-    [Dependency] private SharedTransformSystem _transformSystem = default!;
-    private static readonly ProtoId<TagPrototype> UplinkTagPrototype = "AssaultOpsUplink";
-    private static readonly ProtoId<AntagPrototype> CommanderAntagProto = "AssaultCommander";
+    [Dependency] private readonly NpcFactionSystem _npcFaction = default!;
+    [Dependency] private readonly MindSystem _mind = default!;
+    [Dependency] private readonly SharedSubdermalImplantSystem _subdermalImplant = default!;
+    [Dependency] private readonly SharedContainerSystem _container = default!;
+    [Dependency] private readonly UplinkSystem _uplinkSystem = default!;
+    [Dependency] private readonly AntagSelectionSystem _antag = default!;
+    [Dependency] private readonly StoreSystem _store = default!;
+    [Dependency] private readonly SharedMapSystem _mapSystem = default!;
+    [Dependency] private readonly ExplosionSystem _explosions = default!;
+    [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
 
-    private static readonly ProtoId<CurrencyPrototype> TelecrystalCurrencyPrototype = "Telecrystal";
+    [ValidatePrototypeId<TagPrototype>]
+    private const string UplinkTagPrototype = "AssaultOpsUplink";
+
+    [ValidatePrototypeId<AntagPrototype>]
+    private const string CommanderAntagProto = "AssaultCommander";
+
+    [ValidatePrototypeId<CurrencyPrototype>]
+    private const string TelecrystalCurrencyPrototype = "Telecrystal";
 
     public override void Initialize()
     {
@@ -118,7 +122,7 @@ public sealed partial class AssaultOpsRuleSystem : GameRuleSystem<AssaultOpsRule
                 ("station", target),
                 ("name", Name(ent))),
             Color.Red,
-            ent.Comp.GreetingSound);
+            ent.Comp.GreetSoundNotification);
 
         ent.Comp.RoundstartOperatives += 1;
 
@@ -130,26 +134,20 @@ public sealed partial class AssaultOpsRuleSystem : GameRuleSystem<AssaultOpsRule
             if (uplink == null)
                 return;
 
-            var totalTc = ent.Comp.TcAmountPerOperative * ent.Comp.RoundstartOperatives;
+            var totalTc = ent.Comp.TCAmountPerOperative * ent.Comp.RoundstartOperatives;
             var store = EnsureComp<StoreComponent>(uplink.Value);
             _store.TryAddCurrency(
-                new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>
-                {
-                    { TelecrystalCurrencyPrototype, totalTc },
-                },
+                new Dictionary<string, FixedPoint2> { { TelecrystalCurrencyPrototype, totalTc } },
                 uplink.Value,
                 store);
         }
 
         else if (ent.Comp.UplinkEnt != null)
         {
-            var giveTcCount = ent.Comp.TcAmountPerOperative;
+            var giveTcCount = ent.Comp.TCAmountPerOperative;
             var store = EnsureComp<StoreComponent>(ent.Comp.UplinkEnt.Value);
             _store.TryAddCurrency(
-                new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>
-                {
-                    { TelecrystalCurrencyPrototype, giveTcCount },
-                },
+                new Dictionary<string, FixedPoint2> { { TelecrystalCurrencyPrototype, giveTcCount } },
                 ent.Comp.UplinkEnt.Value,
                 store);
         }
@@ -161,7 +159,7 @@ public sealed partial class AssaultOpsRuleSystem : GameRuleSystem<AssaultOpsRule
         if (uplink == null)
             return null;
 
-        _uplinkSystem.SetSunriseUplink(user, uplink.Value, 0, true);
+        _uplinkSystem.SetUplink(user, uplink.Value, 0, true);
         return uplink;
     }
 
@@ -187,7 +185,7 @@ public sealed partial class AssaultOpsRuleSystem : GameRuleSystem<AssaultOpsRule
         }
     }
 
-    private bool InsertKey(EntityUid uid, EntProtoId icarusKeyImplant)
+    private bool InsertKey(EntityUid uid, string icarusKeyImplant)
     {
         var ownedCoords = Transform(uid).Coordinates;
         var implant = Spawn(icarusKeyImplant, ownedCoords);

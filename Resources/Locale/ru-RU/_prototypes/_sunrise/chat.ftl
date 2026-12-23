@@ -1,4 +1,3 @@
-# Sunrise-Edit - Chat
+# Sunrise-Edit - Chat Russian
 
-hud-chatbox-select-channel-CollectiveMind = Коллективный разум
 hud-chatbox-channel-CollectiveMind = Коллективный разум

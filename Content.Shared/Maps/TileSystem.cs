@@ -18,15 +18,16 @@ namespace Content.Shared.Maps;
 /// <summary>
 ///     Handles server-side tile manipulation like prying/deconstructing tiles.
 /// </summary>
-public sealed partial class TileSystem : EntitySystem
+public sealed class TileSystem : EntitySystem
 {
-    [Dependency] private IConfigurationManager _cfg = default!;
-    [Dependency] private IRobustRandom _robustRandom = default!;
-    [Dependency] private ITileDefinitionManager _tileDefinitionManager = default!;
-    [Dependency] private SharedDecalSystem _decal = default!;
-    [Dependency] private SharedMapSystem _maps = default!;
-    [Dependency] private TurfSystem _turf = default!;
-    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private readonly IConfigurationManager _cfg = default!;
+    [Dependency] private readonly IMapManager _mapManager = default!;
+    [Dependency] private readonly IRobustRandom _robustRandom = default!;
+    [Dependency] private readonly ITileDefinitionManager _tileDefinitionManager = default!;
+    [Dependency] private readonly SharedDecalSystem _decal = default!;
+    [Dependency] private readonly SharedMapSystem _maps = default!;
+    [Dependency] private readonly TurfSystem _turf = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
 
     public const int ChunkSize = 16;
 
@@ -104,7 +105,7 @@ public sealed partial class TileSystem : EntitySystem
     /// </summary>
     public byte PickVariant(ContentTileDefinition tile)
     {
-        return PickVariant(tile, _robustRandom);
+        return PickVariant(tile, _robustRandom.GetRandom());
     }
 
     /// <summary>
@@ -112,20 +113,15 @@ public sealed partial class TileSystem : EntitySystem
     /// </summary>
     public byte PickVariant(ContentTileDefinition tile, int seed)
     {
-        var rand = new RobustRandom();
-        rand.SetSeed(seed);
+        var rand = new System.Random(seed);
         return PickVariant(tile, rand);
     }
 
     /// <summary>
     ///     Returns a weighted pick of a tile variant.
     /// </summary>
-    public byte PickVariant(ContentTileDefinition tile, IRobustRandom random)
+    public byte PickVariant(ContentTileDefinition tile, System.Random random)
     {
-        // Null variants? Uniform distribution.
-        if (tile.PlacementVariants == null)
-            return random.NextByte(tile.Variants);
-
         var variants = tile.PlacementVariants;
 
         var sum = variants.Sum();
@@ -147,7 +143,7 @@ public sealed partial class TileSystem : EntitySystem
     /// <summary>
     ///     Returns a tile with a weighted random variant.
     /// </summary>
-    public Tile GetVariantTile(ContentTileDefinition tile, IRobustRandom random)
+    public Tile GetVariantTile(ContentTileDefinition tile, System.Random random)
     {
         return new Tile(tile.TileId, variant: PickVariant(tile, random));
     }
@@ -157,8 +153,7 @@ public sealed partial class TileSystem : EntitySystem
     /// </summary>
     public Tile GetVariantTile(ContentTileDefinition tile, int seed)
     {
-        var rand = new RobustRandom();
-        rand.SetSeed(seed);
+        var rand = new System.Random(seed);
         return new Tile(tile.TileId, variant: PickVariant(tile, rand));
     }
 
@@ -204,7 +199,7 @@ public sealed partial class TileSystem : EntitySystem
             return false;
 
         var key = tileref.GridIndices;
-        var currentTileDef = (ContentTileDefinition)_tileDefinitionManager[tileref.Tile.TypeId];
+        var currentTileDef = (ContentTileDefinition) _tileDefinitionManager[tileref.Tile.TypeId];
 
         // If the tile we're placing has a baseTurf that matches the tile we're replacing, we don't need to create a history
         // unless the tile already has a history.
@@ -309,14 +304,15 @@ public sealed partial class TileSystem : EntitySystem
             previousTileId = tileDef.BaseTurf.Value;
         }
 
-        if (spawnItem && tileDef.ItemDropPrototypeName != null)
+        if (spawnItem)
         {
             //Actually spawn the relevant tile item at the right position and give it some random offset.
-            SpawnAttachedTo(tileDef.ItemDropPrototypeName, coordinates, rotation: _robustRandom.NextAngle());
+            var tileItem = Spawn(tileDef.ItemDropPrototypeName, coordinates);
+            Transform(tileItem).LocalRotation = _robustRandom.NextDouble() * Math.Tau;
         }
 
         //Destroy any decals on the tile
-        var decals = _decal.GetDecalsInRange(gridUid, coordinates.SnapToGrid(EntityManager).Position, 0.5f);
+        var decals = _decal.GetDecalsInRange(gridUid, coordinates.SnapToGrid(EntityManager, _mapManager).Position, 0.5f);
         foreach (var (id, _) in decals)
         {
             _decal.RemoveDecal(tileRef.GridUid, id);

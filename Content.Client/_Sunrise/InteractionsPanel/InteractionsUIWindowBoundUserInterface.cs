@@ -5,9 +5,9 @@ using Robust.Shared.Configuration;
 
 namespace Content.Client._Sunrise.InteractionsPanel;
 
-public sealed partial class InteractionsWindowBoundUserInterface : BoundUserInterface
+public sealed class InteractionsWindowBoundUserInterface : BoundUserInterface
 {
-    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private readonly IConfigurationManager _cfg = default!;
 
     private InteractionsUIWindow? _slave;
 

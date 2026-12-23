@@ -1,2 +1,2 @@
-ent-EnergyBola = energy bola
-    .desc = An improved bola designed to restrain dangerous targets.
+ent-BolaSecurity = security bola
+    .desc = An improved bola designed for the detention of particularly dangerous criminals.

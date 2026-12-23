@@ -35,7 +35,7 @@
   parent: ClothingShoesBaseButcherable
   id: ClothingShoesUSSPBlack
   name: USSP leather boots
-  description: Old stuff, straight out of USSP.
+  description: Old stuff, straight out of SSSP.
   components:
   - type: Sprite
     sprite: _Sunrise/Clothing/Shoes/ussp.rsi

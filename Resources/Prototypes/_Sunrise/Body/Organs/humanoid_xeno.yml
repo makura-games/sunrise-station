@@ -1,25 +1,4 @@
-- type: entity
-  id: SolutionHumanoidXenoFood
-  parent: Solution
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Solution
-    id: food
-    solution:
-      maxVol: 5
-      reagents:
-      - ReagentId: FluorosulfuricAcidHumanoidXeno
-        Quantity: 5
-
-- type: entity
-  id: SolutionHumanoidXenoStomach
-  parent: SolutionStomach
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Solution
-    solution:
-      maxVol: 100
-
+# © SUNRISE, An EULA/CLA with a hosting restriction, full text: https://github.com/makura-games/sunrise-station/blob/master/CLA.txt
 - type: entity
   id: BaseHumanoidXenoOrgan
   parent: BaseItem
@@ -30,10 +9,17 @@
   - type: Organ
   - type: Extractable
     grindableSolutionName: organ
-  - type: SolutionManager
+  - type: SolutionContainerManager
     solutions:
-    - SolutionSunriseOrganNutriment
-    - SolutionHumanoidXenoFood
+      organ:
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 10
+      food:
+        maxVol: 5
+        reagents:
+        - ReagentId: FluorosulfuricAcidHumanoidXeno
+          Quantity: 5
   - type: FlavorProfile
     flavors:
       - people
@@ -60,10 +46,17 @@
   - type: Tag
     tags:
     - Meat
-  - type: SolutionManager
+  - type: SolutionContainerManager
     solutions:
-    - SolutionSunriseOrganNutriment
-    - SolutionSunriseBrainFood
+      organ:
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 10
+      food:
+        maxVol: 5
+        reagents:
+        - ReagentId: GreyMatter
+          Quantity: 5
   - type: FlavorProfile
     flavors:
     - people
@@ -110,11 +103,20 @@
       - state: lung-r
   - type: Lung
   - type: Metabolizer
-  - type: SolutionManager
+  - type: SolutionContainerManager
     solutions:
-    - SolutionSunriseOrganNutriment
-    - SolutionLungGas
-    - SolutionHumanoidXenoFood
+      organ:
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 10
+      Lung:
+        maxVol: 100.0
+        canReact: false
+      food:
+        maxVol: 5
+        reagents:
+        - ReagentId: FluorosulfuricAcidHumanoidXeno
+          Quantity: 5
 
 - type: entity
   id: OrganHumanoidXenoHeart
@@ -137,11 +139,15 @@
   components:
   - type: Sprite
     state: stomach
-  - type: SolutionManager
+  - type: SolutionContainerManager
     solutions:
-    - SolutionSunriseOrganNutriment
-    - SolutionHumanoidXenoStomach
-    - SolutionHumanoidXenoFood
+      stomach:
+        maxVol: 100
+      food:
+        maxVol: 5
+        reagents:
+        - ReagentId: FluorosulfuricAcidHumanoidXeno
+          Quantity: 5
   - type: Stomach
   - type: Metabolizer
     maxReagents: 3

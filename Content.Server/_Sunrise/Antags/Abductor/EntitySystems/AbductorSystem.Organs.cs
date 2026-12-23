@@ -8,7 +8,7 @@ using Content.Shared.Popups;
 using Robust.Shared.Timing;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
-using Content.Shared.Speech.Components;
+using Content.Server.Speech.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared._Sunrise.Humanoid;
 using Content.Shared.Coordinates;
@@ -20,20 +20,18 @@ using Content.Shared.CombatMode.Pacification;
 using Content.Shared.Starlight.Medical.Surgery.Events;
 using Content.Server.Objectives.Components;
 using Content.Shared.Damage.Systems;
-using Content.Shared.Speech.EntitySystems;
 
 namespace Content.Server._Sunrise.Antags.Abductor;
 
-public sealed partial class AbductorSystem
+public sealed partial class AbductorSystem : SharedAbductorSystem
 {
-    [Dependency] private IGameTiming _time = default!;
-    [Dependency] private DamageableSystem _damageable = default!;
-    [Dependency] private MindSystem _mind = default!;
-    [Dependency] private RoleSystem _role = default!;
-    [Dependency] private AntagSelectionSystem _antag = default!;
-    [Dependency] private SunriseHumanoidMarkingSystem _sunriseMarking = default!;
-    [Dependency] private SharedSolutionContainerSystem _solutions = default!;
-    [Dependency] private ReplacementAccentSystem _replacement = default!;
+    [Dependency] private readonly IGameTiming _time = default!;
+    [Dependency] private readonly DamageableSystem _damageable = default!;
+    [Dependency] private readonly MindSystem _mind = default!;
+    [Dependency] private readonly RoleSystem _role = default!;
+    [Dependency] private readonly AntagSelectionSystem _antag = default!;
+    [Dependency] private readonly SunriseHumanoidMarkingSystem _sunriseMarking = default!;
+    [Dependency] private readonly SharedSolutionContainerSystem _solutions = default!;
     private static readonly EntProtoId DefaultRule = "AbductorVictim";
 
 
@@ -47,7 +45,7 @@ public sealed partial class AbductorSystem
         SubscribeLocalEvent<AbductorOrganComponent, SurgeryOrganImplantationCompleted>(OnAbductorOrganImplanted);
         SubscribeLocalEvent<AbductorOrganComponent, SurgeryOrganExtracted>(OnAbductorOrganExtracted);
 
-        foreach (var specif in ProtoMan.EnumeratePrototypes<DamageTypePrototype>())
+        foreach (var specif in _prototypeManager.EnumeratePrototypes<DamageTypePrototype>())
             _passiveHealing.DamageDict.Add(specif.ID, -1);
         _stopwatch.Start();
     }
@@ -69,7 +67,10 @@ public sealed partial class AbductorSystem
             AddComp<PacifiedComponent>(args.Body);
 
         if (ent.Comp.Organ == AbductorOrganType.Liar)
-            _replacement.ApplyAccent(args.Body, "liar");
+        {
+            EnsureComp<ReplacementAccentComponent>(args.Body, out var accent);
+            accent.Accent = "liar";
+        }
 
         if (ent.Comp.Organ == AbductorOrganType.TraitorGoal)
         {

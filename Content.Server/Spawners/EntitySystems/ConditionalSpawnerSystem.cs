@@ -1,238 +1,172 @@
+using System.Numerics;
 using Content.Server.GameTicking;
 using Content.Server.Spawners.Components;
-using Content.Server.Stack;
 using Content.Shared.EntityTable;
 using Content.Shared.GameTicking.Components;
-using Content.Shared.Stacks;
-using Robust.Server.GameObjects;
-using Robust.Shared.Collections;
+using Content.Shared.Tag; // Sunrise-Edit
+using JetBrains.Annotations;
 using Robust.Shared.Map;
-using Robust.Shared.Prototypes;
+using Robust.Shared.Prototypes; // Sunrise-Edit
 using Robust.Shared.Random;
 
-namespace Content.Server.Spawners.EntitySystems;
-
-// TODO: This whole system is a mess. A lot of this should be marked obsolete.
-// TODO: It should probably use interfaces with entity tables *if* more than one component is needed.
-// TODO: Remove the TransformSystem Dependency when engine SpawnAtPosition EntityCoordinates override is fixed.
-/// <summary>
-/// A system for spawning random or conditional entities, either on initializing spawner entities, or on adding GameRules.
-/// </summary>
-/// <seealso cref="ConditionalSpawnerComponent"/>
-/// <seealso cref="RandomSpawnerComponent"/>
-/// <seealso cref="EntityTableSpawnerComponent"/>
-public sealed partial class ConditionalSpawnerSystem : EntitySystem
+namespace Content.Server.Spawners.EntitySystems
 {
-    [Dependency] private IRobustRandom _robustRandom = default!;
-    [Dependency] private GameTicker _ticker = default!;
-    [Dependency] private EntityTableSystem _entityTable = default!;
-    [Dependency] private StackSystem _stack = default!;
-    [Dependency] private TransformSystem _xform = default!;
-
-    [SubscribeLocalEvent]
-    private void OnCondSpawnMapInit(Entity<ConditionalSpawnerComponent> ent, ref MapInitEvent args)
+    [UsedImplicitly]
+    public sealed class ConditionalSpawnerSystem : EntitySystem
     {
-        TrySpawn(ent, ent);
-    }
+        [Dependency] private readonly IRobustRandom _robustRandom = default!;
+        [Dependency] private readonly GameTicker _ticker = default!;
+        [Dependency] private readonly EntityTableSystem _entityTable = default!;
+        [Dependency] private readonly TagSystem _tag = default!; // Sunrise-Edit
 
-    [SubscribeLocalEvent]
-    private void OnRandSpawnMapInit(Entity<RandomSpawnerComponent> ent, ref MapInitEvent args)
-    {
-        Spawn(ent, ent);
-        if (ent.Comp.DeleteSpawnerAfterSpawn)
-            QueueDel(ent);
-    }
+        // Sunrise-Edit start
+        private static readonly ProtoId<TagPrototype> StorytellerIgnoreMessTag = "StorytellerIgnoreMess";
+        // Sunrise-Edit end
 
-    [SubscribeLocalEvent]
-    private void OnEntityTableSpawnMapInit(Entity<EntityTableSpawnerComponent> ent, ref MapInitEvent args)
-    {
-        Spawn(ent);
-        if (ent.Comp.DeleteSpawnerAfterSpawn && !TerminatingOrDeleted(ent) && Exists(ent))
-            QueueDel(ent);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnRuleStarted(ref GameRuleStartedEvent args)
-    {
-        var query = EntityQueryEnumerator<ConditionalSpawnerComponent>();
-        while (query.MoveNext(out var uid, out var spawner))
+        public override void Initialize()
         {
-            RuleStarted(uid, spawner, args);
+            base.Initialize();
+
+            SubscribeLocalEvent<GameRuleStartedEvent>(OnRuleStarted);
+            SubscribeLocalEvent<ConditionalSpawnerComponent, MapInitEvent>(OnCondSpawnMapInit);
+            SubscribeLocalEvent<RandomSpawnerComponent, MapInitEvent>(OnRandSpawnMapInit);
+            SubscribeLocalEvent<EntityTableSpawnerComponent, MapInitEvent>(OnEntityTableSpawnMapInit);
         }
-    }
 
-    public void RuleStarted(EntityUid uid, ConditionalSpawnerComponent component, GameRuleStartedEvent obj)
-    {
-        if (component.GameRules.Contains(obj.RuleId))
-            Spawn(uid, component);
-    }
+        private void OnCondSpawnMapInit(EntityUid uid, ConditionalSpawnerComponent component, MapInitEvent args)
+        {
+            TrySpawn(uid, component);
+        }
 
-    private void TrySpawn(EntityUid uid, ConditionalSpawnerComponent component)
-    {
-        if (component.GameRules.Count == 0)
+        private void OnRandSpawnMapInit(EntityUid uid, RandomSpawnerComponent component, MapInitEvent args)
         {
             Spawn(uid, component);
-            return;
+            if (component.DeleteSpawnerAfterSpawn)
+                QueueDel(uid);
         }
 
-        foreach (var rule in component.GameRules)
+        private void OnEntityTableSpawnMapInit(Entity<EntityTableSpawnerComponent> ent, ref MapInitEvent args)
         {
-            if (!_ticker.IsGameRuleActive(rule))
-                continue;
-            Spawn(uid, component);
-            return;
-        }
-    }
-
-    private void Spawn(EntityUid uid, ConditionalSpawnerComponent component)
-    {
-        if (component.Chance != 1.0f && !_robustRandom.Prob(component.Chance))
-            return;
-
-        if (component.Prototypes.Count == 0)
-        {
-            Log.Warning($"Prototype list in ConditionalSpawnComponent is empty! Entity: {ToPrettyString(uid)}");
-            return;
+            Spawn(ent);
+            if (ent.Comp.DeleteSpawnerAfterSpawn && !TerminatingOrDeleted(ent) && Exists(ent))
+                QueueDel(ent);
         }
 
-        if (Deleted(uid))
-            return;
-
-        var xform = Transform(uid);
-        var coords = _xform.GetMapCoordinates(uid, xform);
-        var rotation = _xform.GetWorldRotation(xform);
-
-        var toSpawn = _robustRandom.Pick(component.Prototypes);
-        SpawnWithStorytellerPropagation(uid, toSpawn, coords, rotation); // Sunrise-Edit - переносим служебный тег на результат.
-    }
-
-    private void Spawn(EntityUid uid, RandomSpawnerComponent component)
-    {
-        if (Deleted(uid))
-            return;
-
-        if (GetPrototype((uid, component)) is not { } proto)
-            return;
-
-        var xform = Transform(uid);
-        var coords = _xform.GetMapCoordinates(uid, xform);
-        var coordinates = GetRandomOffset(coords, component.Offset);
-        var rotation = _xform.GetWorldRotation(xform);
-
-        SpawnWithStorytellerPropagation(uid, proto, coordinates, rotation); // Sunrise-Edit - учитываем выбранный редкий прототип и служебный тег.
-    }
-
-    private void Spawn(Entity<EntityTableSpawnerComponent> ent)
-    {
-        if (TerminatingOrDeleted(ent) || !Exists(ent))
-            return;
-
-        var xform = Transform(ent);
-        var coords = _xform.GetMapCoordinates(ent, xform);
-        var rotation = _xform.GetWorldRotation(xform);
-
-        EntityTableSpawnerComponent comp = ent;
-        var spawns = _entityTable.GetSpawns(comp.Table);
-        if (comp.AutoStack)
+        private void OnRuleStarted(ref GameRuleStartedEvent args)
         {
-            SpawnStackedWhenPossible(spawns, ent, coords, comp.Offset, rotation);
-        }
-        else
-        {
-            SpawnAtRandomOffset(spawns, ent, coords, comp.Offset, rotation); // Sunrise-Edit - переносим служебный тег на результаты.
-        }
-    }
-
-    private void SpawnStackedWhenPossible(IEnumerable<EntProtoId> spawns,
-        Entity<EntityTableSpawnerComponent> ent,
-        MapCoordinates coords,
-        float offset,
-        Angle rotation)
-    {
-        Dictionary<ProtoId<StackPrototype>, (EntProtoId Proto, int Count)> prototypeStacks = new();
-        ValueList<EntProtoId> nonStackable = [];
-        foreach (var protoId in spawns)
-        {
-            var prototype = ProtoMan.Index(protoId);
-            if (!prototype.TryComp<StackComponent>(out var stack, Factory))
+            var query = EntityQueryEnumerator<ConditionalSpawnerComponent>();
+            while (query.MoveNext(out var uid, out var spawner))
             {
-                nonStackable.Add(protoId);
-                continue;
+                RuleStarted(uid, spawner, args);
+            }
+        }
+
+        public void RuleStarted(EntityUid uid, ConditionalSpawnerComponent component, GameRuleStartedEvent obj)
+        {
+            if (component.GameRules.Contains(obj.RuleId))
+                Spawn(uid, component);
+        }
+
+        private void TrySpawn(EntityUid uid, ConditionalSpawnerComponent component)
+        {
+            if (component.GameRules.Count == 0)
+            {
+                Spawn(uid, component);
+                return;
             }
 
-            prototypeStacks[stack.StackTypeId] = prototypeStacks.TryGetValue(stack.StackTypeId, out var found)
-                ? (protoId, found.Count + 1)
-                : (protoId, 1);
+            foreach (var rule in component.GameRules)
+            {
+                if (!_ticker.IsGameRuleActive(rule))
+                    continue;
+                Spawn(uid, component);
+                return;
+            }
         }
 
-        SpawnAtRandomOffset(nonStackable, ent, coords, offset, rotation); // Sunrise-Edit - переносим служебный тег на результаты.
-
-        foreach (var (protoId, count) in prototypeStacks.Values)
+        private void Spawn(EntityUid uid, ConditionalSpawnerComponent component)
         {
-            var trueCoords = GetRandomOffset(coords, offset);
-            var entCoordinates = _xform.ToCoordinates((ent, null), trueCoords);
-            SpawnStacksWithStorytellerPropagation(ent, protoId, count, entCoordinates); // Sunrise-Edit - переносим тег на каждую стопку.
-        }
-    }
+            if (component.Chance != 1.0f && !_robustRandom.Prob(component.Chance))
+                return;
 
-    private void SpawnAtRandomOffset(IEnumerable<EntProtoId> spawns,
-        EntityUid spawner,
-        MapCoordinates coords,
-        float offset,
-        Angle rotation)
-    {
-        foreach (var proto in spawns)
+            if (component.Prototypes.Count == 0)
+            {
+                Log.Warning($"Prototype list in ConditionalSpawnComponent is empty! Entity: {ToPrettyString(uid)}");
+                return;
+            }
+
+            if (!Deleted(uid))
+            {
+                var spawned = Spawn(_robustRandom.Pick(component.Prototypes), Transform(uid).Coordinates);
+                // Sunrise-Edit start
+                if (_tag.HasTag(uid, StorytellerIgnoreMessTag))
+                    _tag.AddTag(spawned, StorytellerIgnoreMessTag);
+                // Sunrise-Edit end
+            }
+        }
+
+        private void Spawn(EntityUid uid, RandomSpawnerComponent component)
         {
-            SpawnAtRandomOffset(proto, spawner, coords, offset, rotation);
+            if (component.RarePrototypes.Count > 0 && (component.RareChance == 1.0f || _robustRandom.Prob(component.RareChance)))
+            {
+                var spawned = Spawn(_robustRandom.Pick(component.RarePrototypes), Transform(uid).Coordinates);
+                // Sunrise-Edit start
+                if (_tag.HasTag(uid, StorytellerIgnoreMessTag))
+                    _tag.AddTag(spawned, StorytellerIgnoreMessTag);
+                // Sunrise-Edit end
+                return;
+            }
+
+            if (component.Chance != 1.0f && !_robustRandom.Prob(component.Chance))
+                return;
+
+            if (component.Prototypes.Count == 0)
+            {
+                Log.Warning($"Prototype list in RandomSpawnerComponent is empty! Entity: {ToPrettyString(uid)}");
+                return;
+            }
+
+            if (Deleted(uid))
+                return;
+
+            var offset = component.Offset;
+            var xOffset = _robustRandom.NextFloat(-offset, offset);
+            var yOffset = _robustRandom.NextFloat(-offset, offset);
+
+            var coordinates = Transform(uid).Coordinates.Offset(new Vector2(xOffset, yOffset));
+
+            var spawnedResult = Spawn(_robustRandom.Pick(component.Prototypes), coordinates);
+            // Sunrise-Edit start
+            if (_tag.HasTag(uid, StorytellerIgnoreMessTag))
+                _tag.AddTag(spawnedResult, StorytellerIgnoreMessTag);
+            // Sunrise-Edit end
         }
-    }
 
-    private EntityUid SpawnAtRandomOffset(EntProtoId proto,
-        EntityUid spawner,
-        MapCoordinates coords,
-        float offset,
-        Angle rotation)
-    {
-        var trueCoords = GetRandomOffset(coords, offset);
-
-        return SpawnWithStorytellerPropagation(spawner, proto, trueCoords, rotation); // Sunrise-Edit
-    }
-
-    private EntProtoId? GetPrototype(Entity<RandomSpawnerComponent> spawner)
-    {
-        if (GetPrototypes(spawner) is not { } list)
-            return null;
-
-        return _robustRandom.Pick(list);
-    }
-
-    private List<EntProtoId>? GetPrototypes(Entity<RandomSpawnerComponent> spawner)
-    {
-        // ReSharper disable once CompareOfFloatsByEqualityOperator
-        if (spawner.Comp.RarePrototypes.Count > 0 &&
-            (spawner.Comp.RareChance == 1.0f || _robustRandom.Prob(spawner.Comp.RareChance)))
+        private void Spawn(Entity<EntityTableSpawnerComponent> ent)
         {
-            return spawner.Comp.RarePrototypes;
+            if (TerminatingOrDeleted(ent) || !Exists(ent))
+                return;
+
+            var coords = Transform(ent).Coordinates;
+            var offset = ent.Comp.Offset;
+
+            // Sunrise-Edit start
+            var hasIgnoreMess = _tag.HasTag(ent, StorytellerIgnoreMessTag);
+            // Sunrise-Edit end
+
+            var spawns = _entityTable.GetSpawns(ent.Comp.Table);
+            foreach (var proto in spawns)
+            {
+                var xOffset = _robustRandom.NextFloat(-offset, offset);
+                var yOffset = _robustRandom.NextFloat(-offset, offset);
+                var trueCoords = coords.Offset(new Vector2(xOffset, yOffset));
+
+                var spawned = SpawnAttachedTo(proto, trueCoords);
+                // Sunrise-Edit start
+                if (hasIgnoreMess)
+                    _tag.AddTag(spawned, StorytellerIgnoreMessTag);
+                // Sunrise-Edit end
+            }
         }
-
-        if (spawner.Comp.Prototypes.Count == 0)
-        {
-            Log.Warning($"Prototype list in RandomSpawnerComponent is empty! Entity: {ToPrettyString(spawner)}");
-            return null;
-        }
-
-        // ReSharper disable once CompareOfFloatsByEqualityOperator
-        if (spawner.Comp.Chance == 1.0f || _robustRandom.Prob(spawner.Comp.Chance))
-        {
-            return spawner.Comp.Prototypes;
-        }
-
-        return null;
-    }
-
-    private MapCoordinates GetRandomOffset(MapCoordinates coords, float offset)
-    {
-        var vOffset = _robustRandom.NextVector2Box(offset, offset);
-        return coords.Offset(vOffset);
     }
 }

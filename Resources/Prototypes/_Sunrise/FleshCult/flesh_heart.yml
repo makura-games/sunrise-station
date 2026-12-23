@@ -37,9 +37,8 @@
           layer:
             - MachineLayer
     - type: Damageable
-      damageModifierSet: FleshHeart
-    - type: Injurable
       damageContainer: Biological
+      damageModifierSet: FleshHeart
     - type: Destructible
       thresholds:
         - trigger:

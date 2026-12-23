@@ -1,15 +1,14 @@
+using Content.Server.AlertLevel;
 using Content.Server._Sunrise.GameTicking.Rules.Components;
 using Content.Server.GameTicking.Rules.Components;
-using Content.Shared.AlertLevel;
 using Robust.Shared.Timing;
 
-// ReSharper disable once CheckNamespace
 namespace Content.Server.GameTicking.Rules;
 
 public sealed partial class NukeopsRuleSystem
 {
-    [Dependency] private AlertLevelSystem _alertLevelSystem = default!;
-    [Dependency] private IGameTiming _gameTiming = default!;
+    [Dependency] private readonly AlertLevelSystem _alertLevelSystem = default!;
+    [Dependency] private readonly IGameTiming _gameTiming = default!;
 
     public override void Update(float frameTime)
     {
@@ -21,10 +20,10 @@ public sealed partial class NukeopsRuleSystem
             if (_gameTiming.CurTime < nukeops.AlertLevelChangeTime)
                 continue;
 
-            if (nukeops.SetAlertlevel is not { } alertLevel || nukeops.TargetStation is not { } targetStation)
+            if (nukeops.SetAlertlevel == null || nukeops.TargetStation == null)
                 continue;
 
-            _alertLevelSystem.SetLevel(targetStation, alertLevel, true, true, true, true);
+            _alertLevelSystem.SetLevel(nukeops.TargetStation.Value, nukeops.SetAlertlevel, true, true, true, true);
             nukeops.AlertLevelChangeTime = default;
             RemCompDeferred<PendingNukeopsAlertLevelChangeComponent>(uid);
         }

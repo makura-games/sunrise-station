@@ -3,16 +3,18 @@ using Content.Shared.Construction.Components;
 using Content.Shared.Examine;
 using Content.Shared.Lathe;
 using Content.Shared.Materials;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared.Construction
 {
     /// <summary>
     /// Deals with machine parts and machine boards.
     /// </summary>
-    public sealed partial class MachinePartSystem : EntitySystem
+    public sealed class MachinePartSystem : EntitySystem
     {
-        [Dependency] private SharedLatheSystem _lathe = default!;
-        [Dependency] private SharedConstructionSystem _construction = default!;
+        [Dependency] private readonly IPrototypeManager _prototype = default!;
+        [Dependency] private readonly SharedLatheSystem _lathe = default!;
+        [Dependency] private readonly SharedConstructionSystem _construction = default!;
 
         public override void Initialize()
         {
@@ -30,8 +32,8 @@ namespace Content.Shared.Construction
                 args.PushMarkup(Loc.GetString("machine-board-component-on-examine-label"));
                 foreach (var (material, amount) in component.StackRequirements)
                 {
-                    var stack = ProtoMan.Index(material);
-                    var name = ProtoMan.Index(stack.Spawn).Name;
+                    var stack = _prototype.Index(material);
+                    var name = _prototype.Index(stack.Spawn).Name;
 
                     args.PushMarkup(Loc.GetString("machine-board-component-required-element-entry-text",
                         ("amount", amount),
@@ -64,10 +66,10 @@ namespace Content.Shared.Construction
 
             foreach (var (stackId, amount) in comp.StackRequirements)
             {
-                var stackProto = ProtoMan.Index(stackId);
-                var defaultProto = ProtoMan.Index(stackProto.Spawn);
+                var stackProto = _prototype.Index(stackId);
+                var defaultProto = _prototype.Index(stackProto.Spawn);
 
-                if (defaultProto.TryComp<PhysicalCompositionComponent>(out var physComp, EntityManager.ComponentFactory))
+                if (defaultProto.TryGetComponent<PhysicalCompositionComponent>(out var physComp, EntityManager.ComponentFactory))
                 {
                     foreach (var (mat, matAmount) in physComp.MaterialComposition)
                     {
@@ -112,8 +114,8 @@ namespace Content.Shared.Construction
                         materials[mat] += matAmount * amount * coefficient;
                     }
                 }
-                else if (ProtoMan.Resolve(defaultProtoId, out var defaultProto) &&
-                         defaultProto.TryComp<PhysicalCompositionComponent>(out var physComp, EntityManager.ComponentFactory))
+                else if (_prototype.Resolve(defaultProtoId, out var defaultProto) &&
+                         defaultProto.TryGetComponent<PhysicalCompositionComponent>(out var physComp, EntityManager.ComponentFactory))
                 {
                     foreach (var (mat, matAmount) in physComp.MaterialComposition)
                     {

@@ -1,4 +1,4 @@
-ent-BaseMobMoth = урист МакФлафф
+ent-BaseMobMoth = Урист МакФлафф
     .desc = { ent-BaseMobSpeciesOrganic.desc }
     .suffix = Ниан
 ent-MobMothDummy = { ent-BaseSpeciesDummy }

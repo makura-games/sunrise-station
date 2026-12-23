@@ -10,23 +10,27 @@ using Robust.Shared.Physics.Components;
 
 namespace Content.Server._Sunrise.Cleaning;
 
-public sealed partial class FoorprintAreaCleaningSystem : EntitySystem
+public sealed class FoorprintAreaCleaningSystem : EntitySystem
 {
     #region Entity Queries
-    [Dependency] private EntityQuery<TransformComponent> _transformQuery = default!;
-    [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
+    private EntityQuery<TransformComponent> _transformQuery;
+    private EntityQuery<PhysicsComponent> _physicsQuery;
     #endregion
 
-    [Dependency] private SharedGravitySystem _gravity = default!;
-    [Dependency] private SharedTransformSystem _transformSystem = default!;
-    [Dependency] private SharedMapSystem _mapSystem = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
-    [Dependency] private AbsorbentSystem _absorbentSystem = default!;
-    [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
+    [Dependency] private readonly SharedGravitySystem _gravity = default!;
+    [Dependency] private readonly IMapManager _mapManager = default!;
+    [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
+    [Dependency] private readonly SharedMapSystem _mapSystem = default!;
+    [Dependency] private readonly EntityLookupSystem _lookup = default!;
+    [Dependency] private readonly AbsorbentSystem _absorbentSystem = default!;
+    [Dependency] private readonly SharedSolutionContainerSystem _solutionContainerSystem = default!;
 
     public override void Initialize()
     {
         base.Initialize();
+        _transformQuery = GetEntityQuery<TransformComponent>();
+        _physicsQuery = GetEntityQuery<PhysicsComponent>();
+
         SubscribeLocalEvent<FootprintAreaCleanerComponent, MoveEvent>(OnEntityMove);
     }
 
@@ -37,7 +41,7 @@ public sealed partial class FoorprintAreaCleaningSystem : EntitySystem
             || !_physicsQuery.TryGetComponent(uid, out var body)
             || body.BodyStatus == BodyStatus.InAir
             || _gravity.IsWeightless(uid)
-            || !_mapSystem.TryFindGridAt(_transformSystem.GetMapCoordinates((uid, transform)), out var gridUid, out var grid))
+            || !_mapManager.TryFindGridAt(_transformSystem.GetMapCoordinates((uid, transform)), out var gridUid, out var grid))
             return;
 
         var distanceMoved = (transform.LocalPosition - cleaner.LastStepPosition).Length();

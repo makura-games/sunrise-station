@@ -29,8 +29,7 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 4
     Bloodstream:
       effects:
@@ -54,11 +53,10 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
-      - !type:ModifyStatusEffect
-        effectProto: StatusEffectDrowsiness
+      - !type:GenericStatusEffect
+        key: Drowsiness
         time: 2.0
         type: Remove
       - !type:AdjustReagent
@@ -84,8 +82,7 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 3
       - !type:AdjustReagent
         reagent: Ethanol

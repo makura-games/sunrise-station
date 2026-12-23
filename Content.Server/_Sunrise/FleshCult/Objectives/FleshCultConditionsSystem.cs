@@ -7,9 +7,9 @@ using Content.Shared.Objectives.Components;
 
 namespace Content.Server._Sunrise.FleshCult.Objectives;
 
-public sealed partial class FleshCultConditionsSystem : EntitySystem
+public sealed class FleshCultConditionsSystem : EntitySystem
 {
-    [Dependency] private NumberObjectiveSystem _number = default!;
+    [Dependency] private readonly NumberObjectiveSystem _number = default!;
 
     public override void Initialize()
     {

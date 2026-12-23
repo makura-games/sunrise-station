@@ -1,6 +1,5 @@
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
-using Content.Shared.DisplacementMap;
 using Content.Shared.FixedPoint;
 using Content.Shared.Mobs;
 using Content.Shared.StatusIcon;
@@ -22,6 +21,14 @@ namespace Content.Shared.Damage.Components;
 [Access(typeof(DamageableSystem), Other = AccessPermissions.ReadExecute)]
 public sealed partial class DamageableComponent : Component
 {
+    /// <summary>
+    ///     This <see cref="DamageContainerPrototype"/> specifies what damage types are supported by this component.
+    ///     If null, all damage types will be supported.
+    /// </summary>
+    [DataField("damageContainer")]
+    // ReSharper disable once InconsistentNaming - This is wrong but fixing it is potentially annoying for downstreams.
+    public ProtoId<DamageContainerPrototype>? DamageContainerID;
+
     /// <summary>
     ///     This <see cref="DamageModifierSetPrototype"/> will be applied to any damage that is dealt to this container,
     ///     unless the damage explicitly ignores resistances.
@@ -66,21 +73,38 @@ public sealed partial class DamageableComponent : Component
     public List<ProtoId<DamageTypePrototype>> RadiationDamageTypeIDs = new() { "Radiation" };
 
     /// <summary>
-    /// Sets the displacement map used for any of the DamageVisuals sprites for this entity.
-    /// TODO: The entirety of DamageVisualsSystem needs to be rewritten.
+    ///     Group types that affect the pain overlay.
     /// </summary>
+    ///     TODO: Add support for adding damage types specifically rather than whole damage groups
     [DataField]
-    public ProtoId<DisplacementDataPrototype>? Displacement;
+    // ReSharper disable once UseCollectionExpression - Cannot refactor this as it's a potential sandbox volation.
+    public List<ProtoId<DamageGroupPrototype>> PainDamageGroups = new() { "Brute", "Burn" };
+
+    [DataField]
+    public Dictionary<MobState, ProtoId<HealthIconPrototype>> HealthIcons = new()
+    {
+        { MobState.Alive, "HealthIconFine" },
+        { MobState.Critical, "HealthIconCritical" },
+        { MobState.Dead, "HealthIconDead" },
+    };
+
+    [DataField]
+    public ProtoId<HealthIconPrototype> RottingIcon = "HealthIconRotting";
+
+    [DataField]
+    public FixedPoint2? HealthBarThreshold;
 }
 
 [Serializable, NetSerializable]
 public sealed class DamageableComponentState(
     DamageSpecifier damage,
+    ProtoId<DamageContainerPrototype>? damageContainerId,
     ProtoId<DamageModifierSetPrototype>? modifierSetId,
-    ProtoId<DisplacementDataPrototype>? displacement)
+    FixedPoint2? healthBarThreshold)
     : ComponentState
 {
     public readonly DamageSpecifier Damage = damage;
+    public readonly ProtoId<DamageContainerPrototype>? DamageContainerId = damageContainerId;
     public readonly ProtoId<DamageModifierSetPrototype>? ModifierSetId = modifierSetId;
-    public readonly ProtoId<DisplacementDataPrototype>? Displacement = displacement;
+    public readonly FixedPoint2? HealthBarThreshold = healthBarThreshold;
 }

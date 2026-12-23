@@ -8,8 +8,9 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.Humanoid;
 
-public sealed partial class SunriseHumanoidProfileSystem : EntitySystem
+public sealed class SunriseHumanoidProfileSystem : EntitySystem
 {
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
 
     public override void Initialize()
     {
@@ -29,16 +30,16 @@ public sealed partial class SunriseHumanoidProfileSystem : EntitySystem
     public void ApplyProfileTo(Entity<SunriseHumanoidProfileComponent?> ent, HumanoidCharacterProfile profile)
     {
         var component = EnsureComp<SunriseHumanoidProfileComponent>(ent.Owner);
-        component.TtsVoice = profile.TtsVoice;
+        component.Voice = profile.Voice;
         component.BodyType = profile.BodyType;
         component.Width = profile.Width;
         component.Height = profile.Height;
         Dirty(ent.Owner, component);
 
-        var changedEv = new SunriseHumanoidProfileChangedEvent(profile.Species, profile.TtsVoice, profile.BodyType, profile.Width, profile.Height);
+        var changedEv = new SunriseHumanoidProfileChangedEvent(profile.Species, profile.Voice, profile.BodyType, profile.Width, profile.Height);
         RaiseLocalEvent(ent.Owner, ref changedEv);
 
-        var ttsChangedEv = new SunriseHumanoidTtsProfileChangedEvent(profile.TtsVoice);
+        var ttsChangedEv = new SunriseHumanoidTtsProfileChangedEvent(profile.Voice);
         RaiseLocalEvent(ent.Owner, ref ttsChangedEv);
     }
 
@@ -46,7 +47,7 @@ public sealed partial class SunriseHumanoidProfileSystem : EntitySystem
     {
         profile ??= EnsureComp<SunriseHumanoidProfileComponent>(uid);
 
-        profile.TtsVoice = voiceId;
+        profile.Voice = voiceId;
         Dirty(uid, profile);
         RaiseProfileChanged(uid, profile);
     }
@@ -57,14 +58,14 @@ public sealed partial class SunriseHumanoidProfileSystem : EntitySystem
 
         var speciesId = GetProfileSpecies(uid);
         var sex = GetProfileSex(uid);
-        if (ProtoMan.TryIndex(speciesId, out var species) &&
-            SunriseHumanoidProfileDefaults.IsBodyTypeAllowed(species, bodyType, sex, ProtoMan))
+        if (_prototype.TryIndex(speciesId, out var species) &&
+            SunriseHumanoidProfileDefaults.IsBodyTypeAllowed(species, bodyType, sex, _prototype))
         {
             profile.BodyType = bodyType;
         }
         else
         {
-            profile.BodyType = SunriseHumanoidProfileDefaults.GetDefaultBodyType(species, sex, ProtoMan);
+            profile.BodyType = SunriseHumanoidProfileDefaults.GetDefaultBodyType(species, sex, _prototype);
         }
 
         if (!sync)
@@ -80,7 +81,7 @@ public sealed partial class SunriseHumanoidProfileSystem : EntitySystem
             return;
 
         var component = targetProfile ?? EnsureComp<SunriseHumanoidProfileComponent>(target);
-        component.TtsVoice = sourceProfile.TtsVoice;
+        component.Voice = sourceProfile.Voice;
         component.BodyType = sourceProfile.BodyType;
         component.Width = sourceProfile.Width;
         component.Height = sourceProfile.Height;
@@ -109,15 +110,15 @@ public sealed partial class SunriseHumanoidProfileSystem : EntitySystem
     {
         var speciesId = GetProfileSpecies(ent.Owner);
         var sex = GetProfileSex(ent.Owner);
-        ProtoMan.TryIndex(speciesId, out SpeciesPrototype? species);
+        _prototype.TryIndex(speciesId, out SpeciesPrototype? species);
 
         if (species is not null &&
-            SunriseHumanoidProfileDefaults.IsBodyTypeAllowed(species, ent.Comp.BodyType, sex, ProtoMan))
+            SunriseHumanoidProfileDefaults.IsBodyTypeAllowed(species, ent.Comp.BodyType, sex, _prototype))
         {
             return;
         }
 
-        var bodyType = SunriseHumanoidProfileDefaults.GetDefaultBodyType(species, sex, ProtoMan);
+        var bodyType = SunriseHumanoidProfileDefaults.GetDefaultBodyType(species, sex, _prototype);
         if (ent.Comp.BodyType == bodyType)
             return;
 
@@ -130,13 +131,13 @@ public sealed partial class SunriseHumanoidProfileSystem : EntitySystem
     {
         var changedEv = new SunriseHumanoidProfileChangedEvent(
             GetProfileSpecies(uid),
-            profile.TtsVoice,
+            profile.Voice,
             profile.BodyType,
             profile.Width,
             profile.Height);
         RaiseLocalEvent(uid, ref changedEv);
 
-        var ttsChangedEv = new SunriseHumanoidTtsProfileChangedEvent(profile.TtsVoice);
+        var ttsChangedEv = new SunriseHumanoidTtsProfileChangedEvent(profile.Voice);
         RaiseLocalEvent(uid, ref ttsChangedEv);
     }
 }

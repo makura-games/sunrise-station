@@ -1,4 +1,3 @@
-using Content.IntegrationTests.Fixtures;
 using Content.IntegrationTests.Utility;
 using Content.Server.DeviceLinking.Systems;
 using Content.Shared.DeviceLinking;
@@ -8,7 +7,7 @@ using Robust.Shared.Maths;
 
 namespace Content.IntegrationTests.Tests.DeviceLinking;
 
-public sealed class DeviceLinkingTest : GameTest
+public sealed class DeviceLinkingTest
 {
     private const string PortTesterProtoId = "DeviceLinkingSinkPortTester";
 
@@ -30,10 +29,11 @@ public sealed class DeviceLinkingTest : GameTest
     [Description("Ensures all devices that can sink signals will not cause exceptions when signaled.")]
     public async Task DeviceLinkSinkAllPortsTest(string protoKey)
     {
-        var pair = Pair;
+        await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
         var protoMan = server.ProtoMan;
         var compFact = server.ResolveDependency<IComponentFactory>();
+        var mapMan = server.ResolveDependency<IMapManager>();
         var mapSys = server.System<SharedMapSystem>();
         var deviceLinkSys = server.System<DeviceLinkSystem>();
 
@@ -42,13 +42,13 @@ public sealed class DeviceLinkingTest : GameTest
             using (Assert.EnterMultipleScope())
             {
                 var proto = protoMan.Index(protoKey);
-                Assert.That(proto.TryComp<DeviceLinkSinkComponent>(out var protoSinkComp, compFact));
+                Assert.That(proto.TryGetComponent<DeviceLinkSinkComponent>(out var protoSinkComp, compFact));
 
                 foreach (var port in protoSinkComp!.Ports)
                 {
                     // Create a map for each entity/port combo so they can't interfere
                     mapSys.CreateMap(out var mapId);
-                    var grid = mapSys.CreateGridEntity(mapId);
+                    var grid = mapMan.CreateGridEntity(mapId);
                     mapSys.SetTile(grid.Owner, grid.Comp, Vector2i.Zero, new Tile(1));
                     var coord = new EntityCoordinates(grid.Owner, 0, 0);
 
@@ -70,12 +70,14 @@ public sealed class DeviceLinkingTest : GameTest
                         sinkComp);
 
                     // Send a signal to the port
-                    Assert.DoesNotThrow(() => { deviceLinkSys.InvokePort((sourceEnt, sourceComp), "Output"); },
+                    Assert.DoesNotThrow(() => { deviceLinkSys.InvokePort(sourceEnt, "Output", null, sourceComp); },
                         $"Exception thrown while triggering port {port.Id} of the sink device.");
 
                     mapSys.DeleteMap(mapId);
                 }
             }
         });
+
+        await pair.CleanReturnAsync();
     }
 }

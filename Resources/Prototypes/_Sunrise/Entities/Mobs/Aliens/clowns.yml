@@ -8,12 +8,10 @@
   - type: ComplexInteraction
   - type: TTS
     voice: Soldier
-  - type: Satiation
-    satiations:
-      Hunger:
-        prototype: SunriseNoDecayHunger
-      Thirst:
-        prototype: SunriseNoDecayThirst
+  - type: Hunger
+    baseDecayRate: 0
+  - type: Thirst
+    baseDecayRate: 0
   - type: GhostTakeoverAvailable
   - type: GhostRole
     makeSentient: true
@@ -109,7 +107,10 @@
   - type: StaminaDamageOnHit
     damage: 1
   - type: Vocal
-    emoteSounds: ClownGoblin
+    sounds:
+      Male: ClownGoblin
+      Female: ClownGoblin
+      Unsexed: ClownGoblin
   - type: IntrinsicRadioReceiver
   - type: ActiveRadio
     channels:
@@ -120,9 +121,7 @@
   - type: Hands
   - type: Puller
     needsHands: false
-  - type: PermanentStatusEffects
-    statusEffects:
-    - StatusEffectPressureImmunity
+  - type: PressureImmunity
   - type: NoSlip
   - type: MovementAlwaysTouching
   - type: InventorySlots

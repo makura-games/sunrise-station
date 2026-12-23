@@ -123,6 +123,12 @@
   maxStress: 100
 
 - type: storytellerMetadata
+  id: MimicVendorRule
+  threatType: Neutral
+  threatCost: 5
+  maxStress: 100
+
+- type: storytellerMetadata
   id: ClosetSkeleton
   threatType: Neutral
   threatCost: 5
@@ -211,19 +217,19 @@
   maxStress: 90
 
 - type: storytellerMetadata
-  id: SpaceDustMinor
+  id: GameRuleSpaceDustMinor
   threatType: MinorCalm
   threatCost: 5
   maxStress: 80
 
 - type: storytellerMetadata
-  id: SpaceDustMajor
+  id: GameRuleSpaceDustMajor
   threatType: MinorCalm
   threatCost: 10
   maxStress: 80
 
 - type: storytellerMetadata
-  id: MeteorSwarmSmall
+  id: GameRuleMeteorSwarmSmall
   threatType: MinorCalm
   threatCost: 20
   maxStress: 70
@@ -276,6 +282,13 @@
   maxStress: 80
 
 - type: storytellerMetadata
+  id: DerelictSyndicateReaperCyborgSpawn
+  threatType: MinorCalm
+  threatCost: 25
+  minStationStrength: 30
+  maxStress: 75
+
+- type: storytellerMetadata
   id: DerelictSyndicateSaboteurCyborgSpawn
   threatType: MinorCalm
   threatCost: 25
@@ -314,14 +327,14 @@
   maxStress: 70
 
 - type: storytellerMetadata
-  id: MeteorSwarmMedium
+  id: GameRuleMeteorSwarmMedium
   threatType: MajorCalm
   threatCost: 90
   minStationStrength: 10
   maxStress: 80
 
 - type: storytellerMetadata
-  id: MeteorSwarmLarge
+  id: GameRuleMeteorSwarmLarge
   threatType: MajorCalm
   threatCost: 110
   minStationStrength: 15
@@ -384,6 +397,14 @@
   maxStress: 80
   minStationStrength: 0
   weightModifier: 2.0
+
+- type: storytellerMetadata
+  id: TerminatorSpawn
+  threatType: MinorAntag
+  threatCost: 40
+  maxStress: 80
+  minStationStrength: 10
+  weightModifier: 3.0
 
 - type: storytellerMetadata
   id: SpiderClownSpawnHorde

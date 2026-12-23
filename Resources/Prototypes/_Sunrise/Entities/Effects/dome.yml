@@ -22,9 +22,8 @@
   - type: Physics
     bodyType: Static
   - type: Damageable
-    damageModifierSet: HardLightBarrier
-  - type: Injurable
     damageContainer: Inorganic
+    damageModifierSet: HardLightBarrier
   - type: AmbientSound
     volume: 35
     range: 5

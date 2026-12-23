@@ -10,20 +10,20 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared.DeviceLinking;
 
+// Sunrise-Edit: partial for map save cleanup helpers
 public abstract partial class SharedDeviceLinkSystem : EntitySystem
 {
-    [Dependency] private SharedPopupSystem _popupSystem = default!;
-    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private IGameTiming _gameTiming = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private readonly SharedPopupSystem _popupSystem = default!;
+    [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly IGameTiming _gameTiming = default!;
 
-    [Dependency] protected EntityQuery<DeviceLinkSinkComponent> DeviceLinkSinkQuery = default!;
-    [Dependency] protected EntityQuery<DeviceLinkSourceComponent> DeviceLinkSourceQuery = default!;
+    public const string InvokedPort = "link_port";
 
     /// <inheritdoc/>
     public override void Initialize()
     {
-        base.Initialize();
         SubscribeLocalEvent<DeviceLinkSourceComponent, ComponentStartup>(OnSourceStartup);
         SubscribeLocalEvent<DeviceLinkSourceComponent, ComponentRemove>(OnSourceRemoved);
         SubscribeLocalEvent<DeviceLinkSinkComponent, ComponentRemove>(OnSinkRemoved);
@@ -83,9 +83,10 @@ public abstract partial class SharedDeviceLinkSystem : EntitySystem
     /// </summary>
     private void OnSourceRemoved(Entity<DeviceLinkSourceComponent> source, ref ComponentRemove args)
     {
+        var query = GetEntityQuery<DeviceLinkSinkComponent>();
         foreach (var sinkUid in source.Comp.LinkedPorts.Keys)
         {
-            if (DeviceLinkSinkQuery.TryGetComponent(sinkUid, out var sink))
+            if (query.TryGetComponent(sinkUid, out var sink))
                 RemoveSinkFromSourceInternal(source, sinkUid, source, sink);
             else
                 Log.Error($"Device source {ToPrettyString(source)} links to invalid entity: {ToPrettyString(sinkUid)}");
@@ -118,7 +119,7 @@ public abstract partial class SharedDeviceLinkSystem : EntitySystem
         var comp = EnsureComp<DeviceLinkSourceComponent>(uid);
         foreach (var port in ports)
         {
-            if (!ProtoMan.HasIndex(port))
+            if (!_prototypeManager.HasIndex(port))
                 Log.Error($"Attempted to add invalid port {port} to {ToPrettyString(uid)}");
             else
                 comp.Ports.Add(port);
@@ -136,7 +137,7 @@ public abstract partial class SharedDeviceLinkSystem : EntitySystem
         var comp = EnsureComp<DeviceLinkSinkComponent>(uid);
         foreach (var port in ports)
         {
-            if (!ProtoMan.HasIndex(port))
+            if (!_prototypeManager.HasIndex(port))
                 Log.Error($"Attempted to add invalid port {port} to {ToPrettyString(uid)}");
             else
                 comp.Ports.Add(port);
@@ -160,7 +161,7 @@ public abstract partial class SharedDeviceLinkSystem : EntitySystem
         var sourcePorts = new List<SourcePortPrototype>();
         foreach (var port in sourceComponent.Ports)
         {
-            sourcePorts.Add(ProtoMan.Index(port));
+            sourcePorts.Add(_prototypeManager.Index(port));
         }
 
         return sourcePorts;
@@ -183,7 +184,7 @@ public abstract partial class SharedDeviceLinkSystem : EntitySystem
         var sinkPorts = new List<SinkPortPrototype>();
         foreach (var port in sinkComponent.Ports)
         {
-            sinkPorts.Add(ProtoMan.Index(port));
+            sinkPorts.Add(_prototypeManager.Index(port));
         }
 
         return sinkPorts;
@@ -194,7 +195,7 @@ public abstract partial class SharedDeviceLinkSystem : EntitySystem
     /// </summary>
     public string PortName<TPort>(string port) where TPort : DevicePortPrototype, IPrototype
     {
-        if (!ProtoMan.TryIndex<TPort>(port, out var proto))
+        if (!_prototypeManager.TryIndex<TPort>(port, out var proto))
             return port;
 
         return Loc.GetString(proto.Name);
@@ -311,8 +312,8 @@ public abstract partial class SharedDeviceLinkSystem : EntitySystem
         RemoveSinkFromSource(sourceUid, sinkUid, sourceComponent);
         foreach (var (source, sink) in links)
         {
-            DebugTools.Assert(ProtoMan.HasIndex<SourcePortPrototype>(source));
-            DebugTools.Assert(ProtoMan.HasIndex<SinkPortPrototype>(sink));
+            DebugTools.Assert(_prototypeManager.HasIndex<SourcePortPrototype>(source));
+            DebugTools.Assert(_prototypeManager.HasIndex<SinkPortPrototype>(sink));
 
             if (!sourceComponent.Ports.Contains(source) || !sinkComponent.Ports.Contains(sink))
                 continue;
@@ -539,21 +540,12 @@ public abstract partial class SharedDeviceLinkSystem : EntitySystem
     /// Sends a network payload directed at the sink entity.
     /// Just raises a <see cref="SignalReceivedEvent"/> without data if the source or the sink doesn't have a <see cref="DeviceNetworkComponent"/>
     /// </summary>
-    /// <param name="ent">The source uid that invokes the port</param>
-    /// <param name="port">The port to invoke</param>
-    public virtual void InvokePort(Entity<DeviceLinkSourceComponent?> ent, string port)
-    {
-        // NOOP on client for the moment.
-    }
-
-    /// <summary>
-    /// Sends a network payload directed at the sink entity.
-    /// Just raises a <see cref="SignalReceivedEvent"/> without data if the source or the sink doesn't have a <see cref="DeviceNetworkComponent"/>
-    /// </summary>
-    /// <param name="ent">The source entity that invokes the port</param>
+    /// <param name="uid">The source uid that invokes the port</param>
     /// <param name="port">The port to invoke</param>
     /// <param name="data">Optional data to send along</param>
-    public virtual void InvokePort<T>(Entity<DeviceLinkSourceComponent?> ent, string port, ref T data) where T : ISignalNetworkPayload
+    /// <param name="sourceComponent"></param>
+    public virtual void InvokePort(EntityUid uid, string port, NetworkPayload? data = null,
+        DeviceLinkSourceComponent? sourceComponent = null)
     {
         // NOOP on client for the moment.
     }

@@ -11,9 +11,9 @@ namespace Content.Server._Sunrise.CarpQueen;
 /// <summary>
 /// Система заставляет прирученных карпов отвечать на атаку сущностей, которые вредят их запомненным друзьям.
 /// </summary>
-public sealed partial class CarpServantRetaliationSystem : EntitySystem
+public sealed class CarpServantRetaliationSystem : EntitySystem
 {
-    [Dependency] private NpcFactionSystem _npcFaction = default!;
+    [Dependency] private readonly NpcFactionSystem _npcFaction = default!;
 
     public override void Initialize()
     {

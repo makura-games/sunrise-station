@@ -1,37 +1,6 @@
 - type: entity
-  abstract: true
-  parent: [ BaseRepairableShield, BaseGinormousShield ]
-  id: BasePaladinShield
-  components:
-    - type: Clothing
-      quickEquip: false
-      slots:
-      - Back
-      - suitStorage
-    - type: HealthExaminable
-      examinableTypes:
-        - Blunt
-        - Slash
-        - Piercing
-        - Heat
-        - Mangleness
-      locPrefix: shield
-    - type: ClothingSpeedModifier
-      sprintModifier: 0.95
-    - type: Blocking
-      activeBlockModifier:
-        flatReductions:
-          Blunt: 1
-          Slash: 1
-          Piercing: 1
-          Heat: 1
-    - type: MeleeWeapon
-      soundHit:
-        path: "/Audio/Weapons/smash.ogg"
-
-- type: entity
   name: paladin shield
-  parent: [ BasePaladinShield, BaseMajorContraband ]
+  parent: [ BaseRepairableShield, BaseMajorContraband ] # Sunrise-Edit
   id: PaladinShield
   description: A shield for a true paladin! Good at deflecting hits with swords and absorbing the impact from bats, but not much else.
   components:
@@ -40,8 +9,13 @@
       state: base
     - type: Item
       sprite: _Starlight/Objects/Weapons/Melee/paladin_shield.rsi
+      size: Ginormous
     - type: Clothing
       sprite: _Starlight/Objects/Weapons/Melee/paladin_shield.rsi
+      quickEquip: false
+      slots:
+      - Back
+      - suitStorage
     - type: Blocking
       passiveBlockModifier:
         coefficients:
@@ -55,10 +29,19 @@
           Slash: 0.3
           Piercing: 0.7
           Heat: 0.75
+        flatReductions:
+          Blunt: 1
+          Slash: 1
+          Piercing: 1
+          Heat: 1
     - type: MeleeWeapon
       damage:
         types:
           Blunt: 14 #Bonk!
+      soundHit:
+        path: "/Audio/Weapons/smash.ogg"
+    - type: Damageable
+      damageContainer: Shield
     - type: Destructible
       thresholds:
         - trigger:
@@ -78,18 +61,29 @@
                 collection: MetalBreak
             - !type:SpawnEntitiesBehavior
               spawn:
-                SheetPlasteel1:
+                SheetPlasteel:
                   min: 4
                   max: 13
-                SheetSteel1:
+                SheetSteel:
                   min: 5
                   max: 13
+    - type: HealthExaminable #Sunrise-Start
+      examinableTypes:
+        - Blunt
+        - Slash
+        - Piercing
+        - Heat
+        - Mangleness
+      locPrefix: shield
+    - type: ClothingSpeedModifier
+      sprintModifier: 0.95
+    - type: HeldSpeedModifier #Sunrise-End
     - type: StaticPrice
       price: 560
 
 - type: entity
   name: paladin greatshield
-  parent: [ BasePaladinShield, BaseMajorContraband ]
+  parent: [ PaladinShield, BaseMajorContraband ]
   id: PaladinShieldGreat
   description: You're up against the wall and I! AM! THE! FUCKING! WALL!
   components:
@@ -121,6 +115,9 @@
     - type: ClothingSpeedModifier
       walkModifier: 0.7
       sprintModifier: 0.5
+    - type: HeldSpeedModifier
+    - type: Damageable
+      damageContainer: Shield
     - type: Destructible
       thresholds:
         - trigger:
@@ -140,23 +137,31 @@
                 collection: MetalBreak
             - !type:SpawnEntitiesBehavior
               spawn:
-                SheetPlasteel1:
+                SheetPlasteel:
                   min: 6
                   max: 20
-                SheetSteel1:
+                SheetSteel:
                   min: 4
                   max: 15
-                SheetGlass1:
+                SheetGlass:
                   min: 2
                   max: 3
     - type: StaticPrice
       price: 830
 
 - type: entity
-  abstract: true
-  parent: [ BasePaladinShield, BaseMinorContraband ]
-  id: BaseForgedShield
+  name: forged buckler shield
+  parent: [ PaladinShield, BaseMinorContraband ]
+  id: ForgedShieldBuckler
+  description: Made from the best plasteel the tidersmiths could offer. Decent all-arounder, however being made out of solid metal makes it get hot real fast.
   components:
+    - type: Sprite
+      sprite: _Starlight/Objects/Weapons/Melee/forged_buckler_shield.rsi
+      state: base
+    - type: Item
+      sprite: _Starlight/Objects/Weapons/Melee/forged_buckler_shield.rsi
+    - type: Clothing
+      sprite: _Starlight/Objects/Weapons/Melee/forged_buckler_shield.rsi
     - type: Blocking
       passiveBlockModifier:
         coefficients:
@@ -170,24 +175,12 @@
           Slash: 0.5
           Piercing: 0.6
           Heat: 0.8
-
-- type: entity
-  name: forged buckler shield
-  parent: BaseForgedShield
-  id: ForgedShieldBuckler
-  description: Made from the best plasteel the tidersmiths could offer. Decent all-arounder, however being made out of solid metal makes it get hot real fast.
-  components:
-    - type: Sprite
-      sprite: _Starlight/Objects/Weapons/Melee/forged_buckler_shield.rsi
-      state: base
-    - type: Item
-      sprite: _Starlight/Objects/Weapons/Melee/forged_buckler_shield.rsi
-    - type: Clothing
-      sprite: _Starlight/Objects/Weapons/Melee/forged_buckler_shield.rsi
     - type: MeleeWeapon
       damage:
         types:
           Blunt: 12
+    - type: Damageable
+      damageContainer: Shield
     - type: Destructible
       thresholds:
         - trigger:
@@ -207,10 +200,10 @@
                 collection: MetalBreak
             - !type:SpawnEntitiesBehavior
               spawn:
-                SheetPlasteel1:
+                SheetPlasteel:
                   min: 2
                   max: 6
-                SheetSteel1:
+                SheetSteel:
                   min: 1
                   max: 4
     - type: StaticPrice
@@ -218,7 +211,7 @@
 
 - type: entity
   name: forged tower shield
-  parent: BaseForgedShield
+  parent: [ ForgedShieldBuckler, BaseMinorContraband ]
   id: ForgedShieldTower
   description: Tall and menacing. A bit on the heavy side, however.
   components:
@@ -237,6 +230,9 @@
     - type: ClothingSpeedModifier
       walkModifier: 1
       sprintModifier: 0.9
+    - type: HeldSpeedModifier
+    - type: Damageable
+      damageContainer: Shield
     - type: Destructible
       thresholds:
         - trigger:
@@ -256,13 +252,13 @@
                 collection: MetalBreak
             - !type:SpawnEntitiesBehavior
               spawn:
-                SheetPlasteel1:
+                SheetPlasteel:
                   min: 2
                   max: 10
-                SheetSteel1:
+                SheetSteel:
                   min: 4
                   max: 10
-                SheetGlass1:
+                SheetGlass:
                   min: 1
                   max: 2
     - type: StaticPrice
@@ -270,7 +266,7 @@
 
 - type: entity
   name: improvised shield
-  parent: [ BasePaladinShield, BaseMinorContraband ]
+  parent: [ PaladinShield, BaseMinorContraband ]
   id: ImprovisedShield
   description: Steel welded together in a interlocking pattern to hold up better to various kinds of blows. Don't expect it to do well in a gunfight, however.
   components:
@@ -298,6 +294,8 @@
       damage:
         types:
           Blunt: 10
+    - type: Damageable
+      damageContainer: Shield
     - type: Destructible
       thresholds:
         - trigger:
@@ -317,11 +315,9 @@
                 collection: MetalBreak
             - !type:SpawnEntitiesBehavior
               spawn:
-                SheetSteel1:
+                SheetSteel:
                   min: 2
                   max: 10
     - type: Construction
       graph: ImprovisedShieldGraph
       node: start
-    - type: StaticPrice
-      price: 560

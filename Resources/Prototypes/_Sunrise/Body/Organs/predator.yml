@@ -1,16 +1,4 @@
-- type: entity
-  id: SolutionPredatorFood
-  parent: Solution
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Solution
-    id: food
-    solution:
-      maxVol: 5
-      reagents:
-      - ReagentId: FluorosulfuricAcidPredator
-        Quantity: 5
-
+# © SUNRISE, An EULA/CLA with a hosting restriction, full text: https://github.com/makura-games/sunrise-station/blob/master/CLA.txt
 - type: entity
   id: BasePredatorOrgan
   parent: BaseItem
@@ -21,10 +9,17 @@
   - type: Organ
   - type: Extractable
     grindableSolutionName: organ
-  - type: SolutionManager
+  - type: SolutionContainerManager
     solutions:
-    - SolutionSunriseOrganNutriment
-    - SolutionPredatorFood
+      organ:
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 10
+      food:
+        maxVol: 5
+        reagents:
+        - ReagentId: FluorosulfuricAcidPredator
+          Quantity: 5
   - type: FlavorProfile
     flavors:
       - people
@@ -51,10 +46,17 @@
   - type: Tag
     tags:
       - Meat
-  - type: SolutionManager
+  - type: SolutionContainerManager
     solutions:
-    - SolutionSunriseOrganNutriment
-    - SolutionSunriseBrainFood
+      organ:
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 10
+      food:
+        maxVol: 5
+        reagents:
+        - ReagentId: GreyMatter
+          Quantity: 5
   - type: FlavorProfile
     flavors:
     - people
@@ -103,11 +105,20 @@
   - type: Metabolizer
     metabolizerTypes: [ Human ]
     stages: [ Respiration ]
-  - type: SolutionManager
+  - type: SolutionContainerManager
     solutions:
-    - SolutionSunriseOrganNutriment
-    - SolutionLungGas
-    - SolutionPredatorFood
+      organ:
+        reagents:
+        - ReagentId: Nutriment
+          Quantity: 10
+      Lung:
+        maxVol: 100.0
+        canReact: false
+      food:
+        maxVol: 5
+        reagents:
+        - ReagentId: FluorosulfuricAcidPredator
+          Quantity: 5
 
 - type: entity
   id: OrganPredatorHeart
@@ -130,11 +141,15 @@
   components:
   - type: Sprite
     state: stomach
-  - type: SolutionManager
+  - type: SolutionContainerManager
     solutions:
-    - SolutionSunriseOrganNutriment
-    - SolutionSunriseStomachSmall
-    - SolutionPredatorFood
+      stomach:
+        maxVol: 50
+      food:
+        maxVol: 5
+        reagents:
+        - ReagentId: FluorosulfuricAcidPredator
+          Quantity: 5
   - type: Stomach
   - type: Metabolizer
     maxReagents: 3

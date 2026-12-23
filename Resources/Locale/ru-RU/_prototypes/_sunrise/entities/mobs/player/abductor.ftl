@@ -1,6 +1,6 @@
 ent-MobAbductor = абдуктор
     .desc = { ent-BaseMobAbductor.desc }
-ent-MobAbductorNonAntag = урист МакАбдуктор
+ent-MobAbductorNonAntag = Урист МакАбдуктор
     .desc = { ent-MobAbductor.desc }
 ent-MobAbductorScientist = абдуктор учёный
     .desc = { ent-MobAbductor.desc }

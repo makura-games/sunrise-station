@@ -1,4 +1,5 @@
-using Content.Server._Sunrise.ImmortalGrid;
+﻿using Content.Server._Sunrise.ImmortalGrid;
+using Content.Server.AlertLevel;
 using Content.Server.Chat.Systems;
 using Content.Server.Pinpointer;
 using Content.Server.Shuttles.Components;
@@ -8,7 +9,6 @@ using Content.Server.Station.Components;
 using Content.Server.Station.Events;
 using Content.Server.Station.Systems;
 using Content.Shared.Shuttles.Components;
-using Content.Shared.AlertLevel;
 using Content.Shared.Station.Components;
 using Robust.Server.GameObjects;
 using Robust.Shared.EntitySerialization;
@@ -18,14 +18,14 @@ using Robust.Shared.Utility;
 
 namespace Content.Server._Sunrise.Shuttles;
 
-public sealed partial class CodeEquipmentSystem : EntitySystem
+public sealed class CodeEquipmentSystem : EntitySystem
 {
-    [Dependency] private SharedMapSystem _map = default!;
-    [Dependency] private MapLoaderSystem _loader = default!;
-    [Dependency] private ShuttleSystem _shuttles = default!;
-    [Dependency] private StationSystem _station = default!;
-    [Dependency] private ChatSystem _chat = default!;
-    [Dependency] private NavMapSystem _nav = default!;
+    [Dependency] private readonly IMapManager _mapManager = default!;
+    [Dependency] private readonly MapLoaderSystem _loader = default!;
+    [Dependency] private readonly ShuttleSystem _shuttles = default!;
+    [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private readonly ChatSystem _chat = default!;
+    [Dependency] private readonly NavMapSystem _nav = default!;
 
     public override void Initialize()
     {
@@ -34,16 +34,16 @@ public sealed partial class CodeEquipmentSystem : EntitySystem
         SubscribeLocalEvent<CodeEquipmentShuttleComponent, FTLTagEvent>(OnFTLShuttleTag);
         SubscribeLocalEvent<CodeEquipmentShuttleComponent, FTLStartedEvent>(OnFTLStartedEvent);
         SubscribeLocalEvent<CodeEquipmentShuttleComponent, FTLCompletedEvent>(OnFTLCompletedEvent);
-        SubscribeLocalEvent<SunriseAlertLevelChangedEvent>(OnAlertLevelChanged);
+        SubscribeLocalEvent<AlertLevelChangedEvent>(OnAlertLevelChanged);
     }
 
     private void OnStationPostInit(EntityUid uid, CodeEquipmentComponent comp, StationPostInitEvent ev)
     {
-        _map.CreateMap(out var mapId);
+        var map = _mapManager.CreateMap();
         var loadOptions = new DeserializationOptions();
         loadOptions.InitializeMaps = true;
         loadOptions.StoreYamlUids = true;
-        _loader.TryLoadGrid(mapId, comp.ShuttlePath, out var shuttleUid, loadOptions);
+        _loader.TryLoadGrid(map, comp.ShuttlePath, out var shuttleUid, loadOptions);
         if (shuttleUid is null)
             return;
         comp.Shuttles.Add(shuttleUid.Value.Owner);
@@ -82,12 +82,12 @@ public sealed partial class CodeEquipmentSystem : EntitySystem
         }
     }
 
-    private void OnAlertLevelChanged(ref SunriseAlertLevelChangedEvent ev)
+    private void OnAlertLevelChanged(AlertLevelChangedEvent ev)
     {
         if (!TryComp<CodeEquipmentComponent>(ev.Station, out var comp))
             return;
 
-        if (!ev.AlertLevel.Id.Equals(comp.TargetCode, StringComparison.OrdinalIgnoreCase))
+        if (ev.AlertLevel != comp.TargetCode)
             return;
 
         if (!TryComp<StationDataComponent>(ev.Station, out var stationData))

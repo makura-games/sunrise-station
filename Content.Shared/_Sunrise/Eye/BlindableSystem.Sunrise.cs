@@ -1,12 +1,12 @@
 using Content.Shared.Body;
 using Content.Shared.Starlight.Medical.Surgery.Steps.Parts;
 
-// ReSharper disable once CheckNamespace
+#pragma warning disable IDE0130 // Пространство имён не соответствует структуре папок
 namespace Content.Shared.Eye.Blinding.Systems;
 
 public sealed partial class BlindableSystem
 {
-    [Dependency] private BodySystem _body = default!;
+    [Dependency] private readonly BodySystem _body = default!;
 
     /// <summary>
     /// Проверяет отсутствие глаз только у рас, чьи органы задаются через <see cref="InitialBodyComponent"/>.

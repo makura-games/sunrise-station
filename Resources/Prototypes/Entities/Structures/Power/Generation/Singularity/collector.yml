@@ -1,5 +1,4 @@
 - type: entity
-  parent: BaseMachineDestructible
   id: RadiationCollector
   name: radiation collector
   suffix: Empty tank
@@ -26,7 +25,7 @@
     anchored: true
     noRot: true
   - type: Sprite
-    sprite: _Sunrise/Structures/Power/Generation/Singularity/collector.rsi # Sunrise-Edit - сохраняем наш спрайт коллектора
+    sprite: Structures/Power/Generation/Singularity/collector.rsi
     snapCardinals: true
     layers:
       - state: ca_off
@@ -55,7 +54,7 @@
     group: Generator
     loadNode: input
     collectionName: radiationCollector
-    sprite: _Sunrise/Structures/Power/Generation/Singularity/collector.rsi # Sunrise-Edit - сохраняем наш спрайт коллектора
+    sprite: Structures/Power/Generation/Singularity/collector.rsi
     state: static
   - type: RadiationCollector
     chargeModifier: 15000
@@ -84,15 +83,6 @@
           - GasTank
   - type: UseDelay
     delay: 1
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 175
-      behaviors:
-      - !type:PlaySoundBehavior
-        sound:
-          collection: MetalGlassBreak
 
 - type: entity
   id: RadiationCollectorNoTank

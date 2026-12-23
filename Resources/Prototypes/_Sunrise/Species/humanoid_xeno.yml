@@ -1,3 +1,4 @@
+# © SUNRISE, An EULA/CLA with a hosting restriction, full text: https://github.com/makura-games/sunrise-station/blob/master/CLA.txt
 - type: species
   id: HumanoidXeno
   name: species-name-xeno
@@ -8,12 +9,6 @@
   - HumanoidXenoNormal
   dollPrototype: MobXenoDummy
   skinColoration: Hues
-  defaultSoundsBySex:
-  - XenoHumanoid
-  - XenoHumanoid
-  - XenoHumanoid
-  voices:
-  - XenoHumanoid
   maleFirstNames: names_xeno_first
   femaleFirstNames: names_xeno_first
   maleLastNames: names_xeno_last
@@ -37,7 +32,7 @@
 - type: bodyType
   id: HumanoidXenoNormal
   name: body-normal
-  visualKey: body-curved-tajaran
+  visualKey: body-normal
   layers:
     Head:
       sprite: _Sunrise/Mobs/Species/HumanoidXeno/parts.rsi

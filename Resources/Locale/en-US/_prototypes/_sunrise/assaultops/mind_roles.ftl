@@ -1,4 +1,4 @@
-ent-MindRoleAssaultOperative = assault Operative Role
+ent-MindRoleAssaultOperative = Assault Operative Role
     .desc = { ent-BaseMindRoleAntag.desc }
-ent-MindRoleAssaultCommander = assault Commander Role
+ent-MindRoleAssaultCommander = Assault Commander Role
     .desc = { ent-MindRoleNukeops.desc }

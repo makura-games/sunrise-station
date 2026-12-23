@@ -1,5 +1,5 @@
 ent-AphrodisiacChemistryBottle = бутылочка афродизиака
     .desc = { ent-BaseChemistryBottleFilled.desc }
 ent-ChemistryBottlePolytrinicAcid = { ent-BaseChemistryBottleFilled }
-    .suffix = Политриновая кислота
+    .suffix = политриновая кислота
     .desc = { ent-BaseChemistryBottleFilled.desc }

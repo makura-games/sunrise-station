@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Server.Administration;
 using Content.Server.Administration.Logs;
+using Content.Server.Interaction;
 using Content.Server.Popups;
 using Content.Server.Stunnable;
 using Content.Shared.Administration;
@@ -9,8 +10,8 @@ using Content.Shared.Database;
 using Content.Shared.Examine;
 using Content.Shared.Instruments;
 using Content.Shared.Instruments.UI;
+using Content.Shared.Physics;
 using Content.Shared.Popups;
-using Content.Shared.UserInterface;
 using JetBrains.Annotations;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Midi;
@@ -20,6 +21,7 @@ using Robust.Shared.Console;
 using Robust.Shared.GameStates;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
+using Robust.Shared.Utility;
 
 namespace Content.Server.Instruments;
 
@@ -27,18 +29,15 @@ namespace Content.Server.Instruments;
 [UsedImplicitly]
 public sealed partial class InstrumentSystem : SharedInstrumentSystem
 {
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private IConsoleHost _conHost = default!;
-    [Dependency] private IConfigurationManager _cfg = default!;
-    [Dependency] private StunSystem _stuns = default!;
-    [Dependency] private UserInterfaceSystem _bui = default!;
-    [Dependency] private PopupSystem _popup = default!;
-    [Dependency] private TransformSystem _transform = default!;
-    [Dependency] private ExamineSystemShared _examineSystem = default!;
-    [Dependency] private IAdminLogManager _adminLogSystem = default!;
-
-    [Dependency] private EntityQuery<InstrumentComponent> _instrumentQuery = default!;
-    [Dependency] private EntityQuery<ActiveInstrumentComponent> _activeInstrumentQuery = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly IConsoleHost _conHost = default!;
+    [Dependency] private readonly IConfigurationManager _cfg = default!;
+    [Dependency] private readonly StunSystem _stuns = default!;
+    [Dependency] private readonly UserInterfaceSystem _bui = default!;
+    [Dependency] private readonly PopupSystem _popup = default!;
+    [Dependency] private readonly TransformSystem _transform = default!;
+    [Dependency] private readonly ExamineSystemShared _examineSystem = default!;
+    [Dependency] private readonly IAdminLogManager _admingLogSystem = default!;
 
     private const float MaxInstrumentBandRange = 10f;
 
@@ -59,7 +58,6 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
         SubscribeNetworkEvent<InstrumentSetMasterEvent>(OnMidiSetMaster);
         SubscribeNetworkEvent<InstrumentSetFilteredChannelEvent>(OnMidiSetFilteredChannel);
         SubscribeNetworkEvent<InstrumentSetChannelsEvent>(OnMidiSetChannels);
-        SubscribeNetworkEvent<InstrumentSetMidiMinVolumeEvent>(OnMidiSetMinVolume);
 
         Subs.BuiEvents<InstrumentComponent>(InstrumentUiKey.Key, subs =>
         {
@@ -88,8 +86,7 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
             AllowProgramChange = component.AllowProgramChange,
             RespectMidiLimits = component.RespectMidiLimits,
             Master = GetNetEntity(component.Master),
-            FilteredChannels = component.FilteredChannels,
-            MinVolume = component.MinVolume,
+            FilteredChannels = component.FilteredChannels
         };
     }
 
@@ -141,17 +138,6 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
         Clean(uid, instrument);
     }
 
-    private void OnMidiSetMinVolume(InstrumentSetMidiMinVolumeEvent msg, EntitySessionEventArgs args)
-    {
-        var uid = GetEntity(msg.Uid);
-
-        if (!TryComp(uid, out InstrumentComponent? instrument))
-            return;
-
-        instrument.MinVolume = msg.MinVolume;
-
-        Dirty(uid, instrument);
-    }
 
     private void OnMidiSetChannels(InstrumentSetChannelsEvent msg, EntitySessionEventArgs args)
     {
@@ -181,7 +167,7 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
             .Where(t => t != null)
             .Select(t => t!.ToString()));
 
-        _adminLogSystem.Add(
+        _admingLogSystem.Add(
             LogType.Instrument,
             LogImpact.Low,
             $"{ToPrettyString(args.SenderSession.AttachedEntity)} set the midi channels for {ToPrettyString(uid)} to {tracksString}");
@@ -279,32 +265,18 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
         _bandRequestQueue.Add(args);
     }
 
-    /// <summary>
-    /// Returns the entity currently playing this instrument.
-    /// </summary>
-    public EntityUid? GetInstrumentPlayer(EntityUid uid)
-    {
-        if (TryComp<ActivatableUIComponent>(uid, out var activatable)
-            && activatable.CurrentSingleUser is { } user)
-        {
-            return user;
-        }
-
-        if (TryComp<ActorComponent>(uid, out var actor))
-            return actor.PlayerSession.AttachedEntity;
-
-        return null;
-    }
-
     public (NetEntity, string)[] GetBands(EntityUid uid)
     {
+        var metadataQuery = GetEntityQuery<MetaDataComponent>();
+
         if (Deleted(uid))
             return Array.Empty<(NetEntity, string)>();
 
         var list = new ValueList<(NetEntity, string)>();
+        var instrumentQuery = GetEntityQuery<InstrumentComponent>();
 
-        if (!TryComp(uid, out InstrumentComponent? _)
-            || GetInstrumentPlayer(uid) is not { } originPlayer)
+        if (!TryComp(uid, out InstrumentComponent? originInstrument)
+            || originInstrument.InstrumentPlayer is not {} originPlayer)
             return Array.Empty<(NetEntity, string)>();
 
         // It's probably faster to get all possible active instruments than all entities in range
@@ -315,11 +287,11 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
                 continue;
 
             // Don't grab puppet instruments.
-            if (!_instrumentQuery.TryGetComponent(entity, out var instrument) || instrument.Master != null)
+            if (!instrumentQuery.TryGetComponent(entity, out var instrument) || instrument.Master != null)
                 continue;
 
             // We want to use the instrument player's name.
-            if (GetInstrumentPlayer(entity) is not { } playerUid)
+            if (instrument.InstrumentPlayer is not {} playerUid)
                 continue;
 
             // Maybe a bit expensive but oh well GetBands is queued and has a timer anyway.
@@ -327,8 +299,8 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
             if (!_examineSystem.InRangeUnOccluded(uid, entity, MaxInstrumentBandRange, e => e == playerUid || e == originPlayer))
                 continue;
 
-            if (!TryComp(playerUid, out MetaDataComponent? playerMetadata)
-                || !TryComp(entity, out MetaDataComponent? metadata))
+            if (!metadataQuery.TryGetComponent(playerUid, out var playerMetadata)
+                || !metadataQuery.TryGetComponent(entity, out var metadata))
                 continue;
 
             list.Add((GetNetEntity(entity), $"{playerMetadata.EntityName} - {metadata.EntityName}"));
@@ -435,6 +407,9 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
             _bandRequestQueue.Clear();
         }
 
+        var activeQuery = GetEntityQuery<ActiveInstrumentComponent>();
+        var transformQuery = GetEntityQuery<TransformComponent>();
+
         var query = AllEntityQuery<ActiveInstrumentComponent, InstrumentComponent>();
         while (query.MoveNext(out var uid, out _, out var instrument))
         {
@@ -446,15 +421,15 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
                     continue;
                 }
 
-                _activeInstrumentQuery.TryComp(master, out var masterActive);
+                var masterActive = activeQuery.CompOrNull(master);
                 if (masterActive == null)
                 {
                     Clean(uid, instrument);
                     continue;
                 }
 
-                var trans = Transform(uid);
-                var masterTrans = Transform(master);
+                var trans = transformQuery.GetComponent(uid);
+                var masterTrans = transformQuery.GetComponent(master);
                 if (!_transform.InRange(masterTrans.Coordinates, trans.Coordinates, 10f))
                 {
                     Clean(uid, instrument);
@@ -464,7 +439,7 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
 
             if (instrument.RespectMidiLimits && instrument.BatchesDropped >= MaxMidiBatchesDropped)
             {
-                if (GetInstrumentPlayer(uid) is { Valid: true } mob)
+                if (instrument.InstrumentPlayer is {Valid: true} mob)
                 {
                     _stuns.TryUpdateParalyzeDuration(mob, TimeSpan.FromSeconds(1));
 

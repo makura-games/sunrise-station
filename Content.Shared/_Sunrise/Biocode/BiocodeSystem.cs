@@ -5,9 +5,9 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.Biocode;
 
-public sealed partial class BiocodeSystem : EntitySystem
+public sealed class BiocodeSystem : EntitySystem
 {
-    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
 
     public override void Initialize()
     {

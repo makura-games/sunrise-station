@@ -6,10 +6,10 @@ using Robust.Shared.Configuration;
 
 namespace Content.Server._Sunrise.GodModeRoundEnd;
 
-public sealed partial class GodModeRoundEndSystem : EntitySystem
+public sealed class GodModeRoundEndSystem : EntitySystem
 {
-    [Dependency] private IConfigurationManager _cfg = default!;
-    [Dependency] private IPlayerManager _playerManager = default!;
+    [Dependency] private readonly IConfigurationManager _cfg = default!;
+    [Dependency] private readonly IPlayerManager _playerManager = default!;
 
     private bool _isEnabled = false;
 

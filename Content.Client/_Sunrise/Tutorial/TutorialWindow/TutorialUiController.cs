@@ -9,12 +9,12 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client._Sunrise.Tutorial.TutorialWindow;
 
-public sealed partial class TutorialUIController : UIController,
+public sealed class TutorialUIController : UIController,
     IOnStateEntered<LobbyState>,
     IOnStateExited<LobbyState>,
     IOnSystemChanged<TutorialSystem>
 {
-    [Dependency] private InfoUIController _info = default!;
+    [Dependency] private readonly InfoUIController _info = default!;
 
     private TutorialSystem? _tutorialSystem;
     private TutorialSystem? _windowDataSystem;

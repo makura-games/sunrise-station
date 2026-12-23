@@ -48,12 +48,11 @@ public sealed class MappingAccessOutlineOverlay : Overlay
         IPrototypeManager prototypeManager,
         IClyde clyde,
         MappingAccessReaderResolver readerResolver,
-        MappingAccessTightBounds tightBounds,
-        EntityQuery<PhysicsComponent> physicsQuery)
+        MappingAccessTightBounds tightBounds)
     {
         _clyde = clyde;
         _ent = entityManager;
-        _physicsQuery = physicsQuery;
+        _physicsQuery = _ent.GetEntityQuery<PhysicsComponent>();
         _readerResolver = readerResolver;
         _spriteSystem = spriteSystem;
         _tightBounds = tightBounds;

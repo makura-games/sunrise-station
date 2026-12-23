@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using Content.Shared.Database;
 using Microsoft.EntityFrameworkCore;
 
-// ReSharper disable once CheckNamespace
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace Content.Server.Database;
 
 public abstract partial class ServerDbContext
@@ -15,7 +15,6 @@ public abstract partial class ServerDbContext
     public DbSet<MentorHelpMessage> MentorHelpMessages { get; set; } = default!;
     public DbSet<UiLike> UiLikes { get; set; } = default!;
     public DbSet<TutorialCompletion> TutorialCompletions { get; set; } = default!;
-    public DbSet<NewPlayerOnboardingStep> NewPlayerOnboardingSteps { get; set; } = default!;
 
     private static void ConfigureSunriseModel(ModelBuilder modelBuilder)
     {
@@ -30,7 +29,7 @@ public partial class Profile
     public float Width { get; set; } = 1f;
     public float Height { get; set; } = 1f;
     public string BodyType { get; set; } = null!;
-    public string TtsVoice { get; set; } = null!;
+    public string Voice { get; set; } = null!;
     public int HairColorType { get; set; }
     public string HairExtendedColor { get; set; } = null!;
     public int FacialHairColorType { get; set; }
@@ -205,21 +204,4 @@ public class TutorialCompletion
     public DateTimeOffset CompletedAt { get; set; }
     public int CompletionCount { get; set; } = 1;
     public double? AccountAgeDays { get; set; }
-}
-
-/// <summary>
-/// Шаг первого дня нового игрока на конкретном сервере. Каждый шаг записывается один раз,
-/// чтобы метрика воронки не дублировалась после перезапуска процесса сервера.
-/// </summary>
-[Table("new_player_onboarding_step"), PrimaryKey(nameof(PlayerUserId), nameof(ServerId), nameof(Step))]
-public class NewPlayerOnboardingStep
-{
-    public Guid PlayerUserId { get; set; }
-
-    public int ServerId { get; set; }
-
-    [MaxLength(32)]
-    public string Step { get; set; } = default!;
-
-    public DateTime ReachedAt { get; set; }
 }

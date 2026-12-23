@@ -64,6 +64,8 @@
     - SpeedLoaderShotgunEmpty
     - SpeedLoaderShotgunSlug
     - SpeedLoaderShotgunBeanbag
+    # PODAVLENIE
+    - BolaSecurity
 ####################################################
 
 - type: latheRecipePack
@@ -193,7 +195,6 @@
     - MagazineBatteryLr60
     - WeaponSunriseLaserPistol
     - FlareGunSecurityUpgrade
-    - EnergyBola
 # Sunrise-TODO: Нужен ребаланс с учетом типов боеприпасов
 #    - BaseMagazinePistolCaselessRifleExtended
 #    - MagazinePPSH41Extended
@@ -210,16 +211,17 @@
     - MagazineBauer127
 #    - MagazineBauer127Penetrator
     - MagazineBoxBelt127Artillery
+#    - MagazineBauer127Blast
     - MagazineBauer127Frag
     - MagazineBauer127Emp
     - MagazineBoxBelt127Empty
 #    - MagazineBoxBelt127
     - MagazineBoxBelt127Artillery
+#    - MagazineBoxBelt127Blast
     - MagazineBoxBelt127Frag
     - MagazineBoxBelt127Emp
     #
     - EnergyDomeDirectionalTurtle
-    - SunriseEnergyShieldSec
     - WeaponTemperatureGun
     #- ModularReceiverAuto
     - LecterUpgrade
@@ -321,7 +323,6 @@
     - ClothingOuterHardsuitMilira
     - ClothingHeadHelmetEVAMilira
     - ClothingEyesHudMilira
-    - PouchAmmo
 
 - type: latheRecipePack
   id: SecurityDynamicSunriseMech
@@ -367,6 +368,7 @@
     # .60/15mm cannon
     - MagazineBauer127
     - MagazineBauer127Penetrator
+    - MagazineBauer127Blast
     - MagazineBauer127Frag
     - MagazineBauer127Emp
     # .60/15mm auto-cannon
@@ -396,6 +398,7 @@
     # Shuttle stuff
   - ShellBlastArtillery
   - MagazineBoxBelt127Frag
+  - MagazineBoxBelt127Blast
   - MagazineBoxBelt127Emp
   - ShuttleGunQuadlingCircuitboard
   - ShuttleGunTeslaHyperionCircuitboard

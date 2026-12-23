@@ -4,9 +4,9 @@ using Content.Shared.Eui;
 
 namespace Content.Server._Sunrise.NewLife.UI;
 
-public sealed partial class NewLifeEui : BaseEui
+public sealed class NewLifeEui : BaseEui
 {
-    [Dependency] private IEntityManager _entityManager = default!;
+    [Dependency] private readonly IEntityManager _entityManager = default!;
 
     public NewLifeEui()
     {

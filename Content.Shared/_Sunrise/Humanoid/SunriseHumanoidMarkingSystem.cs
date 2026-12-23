@@ -7,10 +7,11 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.Humanoid;
 
-public sealed partial class SunriseHumanoidMarkingSystem : EntitySystem
+public sealed class SunriseHumanoidMarkingSystem : EntitySystem
 {
-    [Dependency] private MarkingManager _marking = default!;
-    [Dependency] private SharedVisualBodySystem _visualBody = default!;
+    [Dependency] private readonly MarkingManager _marking = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private readonly SharedVisualBodySystem _visualBody = default!;
 
     public bool TryGetLayerMarkings(EntityUid uid, HumanoidVisualLayers layer, out List<Marking> markings)
     {
@@ -40,7 +41,7 @@ public sealed partial class SunriseHumanoidMarkingSystem : EntitySystem
         if (!TryGetLayerMarkingData(uid, layer, out var data))
             return false;
 
-        if (!ProtoMan.TryIndex(data.Group, out var group))
+        if (!_prototype.TryIndex(data.Group, out var group))
             return false;
 
         limit = group.Limits.TryGetValue(layer, out var layerLimit)
@@ -68,7 +69,7 @@ public sealed partial class SunriseHumanoidMarkingSystem : EntitySystem
 
     public bool SetMarkingId(EntityUid uid, HumanoidVisualLayers layer, int index, string markingId)
     {
-        if (!ProtoMan.TryIndex<MarkingPrototype>(markingId, out var prototype) ||
+        if (!_prototype.TryIndex<MarkingPrototype>(markingId, out var prototype) ||
             prototype.BodyPart != layer)
         {
             return false;
@@ -129,7 +130,7 @@ public sealed partial class SunriseHumanoidMarkingSystem : EntitySystem
 
     public bool AddMarking(EntityUid uid, string markingId, Color? color = null, bool forced = false)
     {
-        if (!ProtoMan.TryIndex<MarkingPrototype>(markingId, out var prototype))
+        if (!_prototype.TryIndex<MarkingPrototype>(markingId, out var prototype))
             return false;
 
         return AddMarking(uid, prototype.BodyPart, markingId, color, forced);
@@ -137,7 +138,7 @@ public sealed partial class SunriseHumanoidMarkingSystem : EntitySystem
 
     public bool AddMarking(EntityUid uid, HumanoidVisualLayers layer, string markingId, Color? color = null, bool forced = false)
     {
-        if (!ProtoMan.TryIndex<MarkingPrototype>(markingId, out var prototype) ||
+        if (!_prototype.TryIndex<MarkingPrototype>(markingId, out var prototype) ||
             prototype.BodyPart != layer)
         {
             return false;

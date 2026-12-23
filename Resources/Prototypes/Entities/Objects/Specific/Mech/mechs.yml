@@ -1,4 +1,55 @@
 - type: entity
+  id: CombatMech
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Magboots
+  - type: Mech
+    equipmentWhitelist:
+      tags:
+      - CombatMech
+      - PaddyMech
+  - type: Speech
+    speechSounds: Borg
+  - type: TTS
+    voice: Crysis2AICostume
+  - type: Prying
+    pryPowered: true
+
+- type: entity
+  id: IndustrialMech
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Mech
+    equipmentWhitelist:
+      tags:
+      - IndustrialMech
+  - type: Speech
+    speechSounds: Borg
+  - type: TTS
+    voice: Glados
+  # Sunrise start
+  - type: MeleeThrowOnHit
+    speed: 10
+    distance: 1
+  # Sunrise end
+
+- type: entity
+  id: SpecialMech
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Mech
+    equipmentWhitelist:
+      tags:
+      - SpecialMech
+  - type: Speech
+    speechSounds: Borg
+  - type: TTS
+    voice: Sentrybot
+
+- type: entity
   id: SmallMech
   abstract: true
   categories: [ HideSpawnMenu ]
@@ -13,19 +64,13 @@
     voice: NecoArcTwo
 
 - type: entity
-  abstract: true
-  parent: StructureHealthMachineMassive
   id: BaseMech
   save: false
+  abstract: true
   components:
   - type: MobMover
   - type: Mech
   - type: MechAir
-  - type: Vehicle
-    canAttack: true
-  - type: ContainerVehicle
-    containerId: "mech-pilot-slot"
-  - type: ContainerVehicleEntry
   - type: AirFilter
     # everything except oxygen and nitrogen
     gases:
@@ -85,7 +130,7 @@
     damage:
       types:
         Blunt: 25 #thwack
-        Structural: 9
+        Structural: 20
     soundHit:
       collection: MetalThud
   - type: Puller
@@ -123,6 +168,7 @@
     - Alive
     - Critical
   - type: MobThresholds
+    currentThresholdState : Alive
     thresholds:
       0: Alive
       250: Critical
@@ -159,11 +205,8 @@
   - type: FootprintEmitter # Sunrise-Add
     leftBareFootState: [ footprint-suit-heavy ]
     rightBareFootState: [ footprint-suit-heavy ]
-  - type: NoSlip
   # Sunrise-End
   - type: Damageable
-    damageModifierSet: SteelMod
-  - type: Injurable
     damageContainer: Mech
   - type: FootstepModifier
     footstepSoundCollection:
@@ -203,7 +246,7 @@
     radius: 18 # Sunrise-edit
     netsync: false
   - type: AccessReader
-  - type: SunriseDamagePopup # Sunrise-Edit
+  - type: DamageOverlay # Sunrise-Edit
   - type: ExplosionResistance # Sunrise-Edit
     damageCoefficient: 0.9 # Sunrise-Edit
   - type: ProtectedFromStepTriggers # Sunrise-added
@@ -234,20 +277,10 @@
     baseState: ripley
     openState: ripley-open
     brokenState: ripley-broken
-  - type: Vehicle
-    transferDamageModifier:
-      coefficients:
-        Blunt: 0.75
-        Slash: 0.75
-        Piercing: 0.75
-        Cold: 0.75
-        Heat: 0.75
-        Shock: 0.75
-    operatorWhitelist:
+    mechToPilotDamageMultiplier: 0.75
+    pilotWhitelist:
       components:
         - HumanoidProfile
-  - type: VehicleHandBlocker
-    blockedHands: 2
   - type: MeleeWeapon
     hidden: true
     attackRate: 1
@@ -311,10 +344,9 @@
     baseState: ripleymkii
     openState: ripleymkii-open
     brokenState: ripleymkii-broken
+    mechToPilotDamageMultiplier: 0.0 # Sunrise edit
     airtight: true
-  - type: Vehicle
-    transferDamage: false # Sunrise-Edit - этот мех не передаёт урон пилоту
-    operatorWhitelist:
+    pilotWhitelist:
       components:
         - HumanoidProfile
   - type: MeleeWeapon
@@ -356,7 +388,7 @@
 # Clarke
 - type: entity
   id: MechClarke
-  parent: [ SunriseMechBreakageDefault, BaseMech, IndustrialMech, BaseCargoContraband ] # Sunrise-Edit
+  parent: [ BaseMech, IndustrialMech, BaseCargoContraband ]
   name: Clarke
   description: A fast-moving mech for space travel. It has built-in trusts.
   components:
@@ -375,10 +407,9 @@
     baseState: clarke
     openState: clarke-open
     brokenState: clarke-broken
+    mechToPilotDamageMultiplier: 0.0 # Sunrise edit
     airtight: true
-  - type: Vehicle
-    transferDamage: false # Sunrise-Edit - этот мех не передаёт урон пилоту
-    operatorWhitelist:
+    pilotWhitelist:
       components:
         - HumanoidProfile
   - type: MeleeWeapon
@@ -428,7 +459,7 @@
 
 # H.O.N.K.
 - type: entity
-  parent: [ SunriseMechBreakageDefault, BaseMech, SpecialMech, BaseCivilianContraband ] # Sunrise-Edit
+  parent: [ BaseMech, SpecialMech, BaseCivilianContraband ]
   id: MechHonker
   name: H.O.N.K.
   description: "Produced by \"Tyranny of Honk, INC\", this exosuit is designed as heavy clown-support. Used to spread the fun and joy of life. HONK!"
@@ -453,14 +484,11 @@
     baseState: honker
     openState: honker-open
     brokenState: honker-broken
+    mechToPilotDamageMultiplier: 0.0 # Sunrise edit
     airtight: true # Space Honks is real.
-  - type: Vehicle
-    transferDamage: false # Sunrise-Edit - сохраняем прежнее отсутствие урона пилоту
-    operatorWhitelist:
+    pilotWhitelist:
       components:
       - HumanoidProfile
-  - type: VehicleHandBlocker
-    blockedHands: 2
   # sunrise start
   - type: Reflect
     reflectProb: 0.05
@@ -504,7 +532,7 @@
 
 # HAMTR
 - type: entity
-  parent: [ SunriseMechBreakageDefault, BaseMech, SmallMech ] # Sunrise-Edit
+  parent: [ BaseMech, SmallMech ]
   id: MechHamtr
   name: HAMTR
   description: "An experimental mech which uses a brain–computer interface to connect directly to a hamsters brain."
@@ -527,22 +555,10 @@
     baseState: hamtr
     openState: hamtr-open
     brokenState: hamtr-broken
+    mechToPilotDamageMultiplier: 0.0 # Sunrise edit
     maxEquipmentAmount: 2
     airtight: true
-    equipmentWhitelist:
-      tags:
-      - SmallMech
-  - type: Vehicle
-    requiresHands: false
-    transferDamageModifier:
-      coefficients:
-        Blunt: 0.2
-        Slash: 0.2
-        Piercing: 0.2
-        Cold: 0.2
-        Heat: 0.2
-        Shock: 0.2
-    operatorWhitelist:
+    pilotWhitelist:
       tags:
       - Hamster
   - type: MeleeWeapon
@@ -551,6 +567,7 @@
     damage:
       types:
         Blunt: 10 #thwack
+        Structural: 2
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.4
     baseSprintSpeed: 3.7
@@ -574,7 +591,7 @@
 # Vim!!!!!!!
 
 - type: entity
-  parent: [ SunriseMechBreakageDefault, BaseMech ] # Sunrise-Edit
+  parent: BaseMech
   id: MechVim
   name: Vim
   description: A miniature exosuit from Nanotrasen, developed to let the irreplaceable station pets live a little longer.
@@ -609,18 +626,10 @@
     openState: vim-open
     brokenState: vim-broken
     maxEquipmentAmount: 0
+    # keep mouse safe
+    mechToPilotDamageMultiplier: 0.1
     airtight: true
-  - type: Vehicle
-    requiresHands: false
-    transferDamageModifier:
-      coefficients:
-        Blunt: 0.1
-        Slash: 0.1
-        Piercing: 0.1
-        Cold: 0.1
-        Heat: 0.1
-        Shock: 0.1
-    operatorWhitelist:
+    pilotWhitelist:
       tags:
       - VimPilot
   - type: MeleeWeapon
@@ -629,6 +638,7 @@
     damage:
       types:
         Blunt: 10 #thwack
+        Structural: 2
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.25
     baseSprintSpeed: 3.6
@@ -642,6 +652,7 @@
     reflects:
     - NonEnergy
   - type: MobThresholds
+    currentThresholdState : Alive
     thresholds:
       0: Alive
       200: Critical
@@ -692,10 +703,9 @@
     baseState: base
     openState: base-open
     brokenState: base-broken
+    mechToPilotDamageMultiplier: 0.0 # Sunrise edit
     airtight: true
-  - type: Vehicle
-    transferDamage: false # Sunrise-Edit - этот мех не передаёт урон пилоту
-    operatorWhitelist:
+    pilotWhitelist:
       components:
         - HumanoidProfile
   - type: MeleeWeapon
@@ -776,10 +786,9 @@
     baseState: base
     openState: base-open
     brokenState: base-broken
+    mechToPilotDamageMultiplier: 0.0 # Sunrise edit
     airtight: true
-  - type: Vehicle
-    transferDamage: false # Sunrise-Edit - этот мех не передаёт урон пилоту
-    operatorWhitelist:
+    pilotWhitelist:
       components:
         - HumanoidProfile
   - type: MeleeWeapon
@@ -846,11 +855,10 @@
     baseState: marauder
     openState: marauder-open
     brokenState: marauder-broken
+    mechToPilotDamageMultiplier: 0.0 # Sunrise edit
     airtight: true
     maxEquipmentAmount: 4
-  - type: Vehicle
-    transferDamage: false # Sunrise-Edit - этот мех не передаёт урон пилоту
-    operatorWhitelist:
+    pilotWhitelist:
       components:
         - HumanoidProfile
   - type: MeleeWeapon
@@ -877,6 +885,7 @@
     reflects:
     - NonEnergy
   - type: MobThresholds
+    currentThresholdState : Alive
     thresholds:
       0: Alive
       600: Critical
@@ -932,11 +941,10 @@
     baseState: seraph
     openState: seraph-open
     brokenState: seraph-broken
+    mechToPilotDamageMultiplier: 0.0 # Sunrise edit
     airtight: true
     maxEquipmentAmount: 5
-  - type: Vehicle
-    transferDamage: false # Sunrise-Edit - этот мех не передаёт урон пилоту
-    operatorWhitelist:
+    pilotWhitelist:
       components:
         - HumanoidProfile
   - type: MeleeWeapon
@@ -963,6 +971,7 @@
     reflects:
     - NonEnergy
   - type: MobThresholds
+    currentThresholdState : Alive
     thresholds:
       0: Alive
       700: Critical
@@ -1020,11 +1029,10 @@
     baseState: darkgygax
     openState: darkgygax-open
     brokenState: darkgygax-broken
+    mechToPilotDamageMultiplier: 0.0 # Sunrise edit
     airtight: true
     maxEquipmentAmount: 4
-  - type: Vehicle
-    transferDamage: false # Sunrise-Edit - этот мех не передаёт урон пилоту
-    operatorWhitelist:
+    pilotWhitelist:
       components:
         - HumanoidProfile
   - type: MeleeWeapon
@@ -1111,11 +1119,10 @@
     baseState: mauler
     openState: mauler-open
     brokenState: mauler-broken
+    mechToPilotDamageMultiplier: 0.0 # Sunrise edit
     airtight: true
     maxEquipmentAmount: 5
-  - type: Vehicle
-    transferDamage: false # Sunrise-Edit - этот мех не передаёт урон пилоту
-    operatorWhitelist:
+    pilotWhitelist:
       components:
         - HumanoidProfile
   - type: MeleeWeapon
@@ -1147,6 +1154,7 @@
     - FootstepSound
     - Mauler
   - type: MobThresholds
+    currentThresholdState : Alive
     thresholds:
       0: Alive
       600: Critical

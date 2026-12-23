@@ -4,9 +4,9 @@ using Content.Shared._Sunrise.Inventory.Components;
 
 namespace Content.Shared._Sunrise.Inventory.Systems;
 
-public sealed partial class ClothingWhitelistSystem : EntitySystem
+public sealed class ClothingWhitelistSystem : EntitySystem
 {
-    [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
+    [Dependency] private readonly EntityWhitelistSystem _whitelistSystem = default!;
 
     public override void Initialize()
     {

@@ -1,22 +1,26 @@
 using System.Linq;
+using Content.Shared.PowerCell;
+using Content.Shared.DeviceNetwork;
 using Content.Shared.DeviceNetwork.Events;
 using Content.Shared.Medical.CrewMonitoring;
+using Content.Shared.Medical.SuitSensor;
 using Content.Shared.Pinpointer;
-using Content.Shared.PowerCell;
 using Robust.Server.GameObjects;
+using Robust.Shared.Map;
 
 
 namespace Content.Server.Medical.CrewMonitoring;
 
-public sealed partial class CrewMonitoringConsoleSystem : EntitySystem
+public sealed partial class CrewMonitoringConsoleSystem : EntitySystem // Sunrise - edit
 {
-    [Dependency] private PowerCellSystem _cell = default!;
-    [Dependency] private UserInterfaceSystem _uiSystem = default!;
+    [Dependency] private readonly PowerCellSystem _cell = default!;
+    [Dependency] private readonly UserInterfaceSystem _uiSystem = default!;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<CrewMonitoringConsoleComponent, ComponentRemove>(OnRemove);
+        SubscribeLocalEvent<CrewMonitoringConsoleComponent, DeviceNetworkPacketEvent>(OnPacketReceived);
         SubscribeLocalEvent<CrewMonitoringConsoleComponent, BoundUIOpenedEvent>(OnUIOpened);
 
         InitializeAlert(); // Sunrise - Add
@@ -27,14 +31,31 @@ public sealed partial class CrewMonitoringConsoleSystem : EntitySystem
         component.ConnectedSensors.Clear();
     }
 
-    [SubscribeLocalEvent]
-    private void OnSuitSensorBroadcast(Entity<CrewMonitoringConsoleComponent> ent, ref DeviceNetworkPacketEvent<BroadcastSuitSensorStatePayload> args)
+    private void OnPacketReceived(EntityUid uid, CrewMonitoringConsoleComponent component, DeviceNetworkPacketEvent args)
     {
-        if (args.Data.MapId != Transform(ent.Owner).MapID)
+        var payload = args.Data;
+
+        // Check command
+        if (!payload.TryGetValue(DeviceNetworkConstants.Command, out string? command))
             return;
 
-        ent.Comp.ConnectedSensors = args.Data.SensorStatus;
-        UpdateUserInterface(ent, ent.Comp);
+        if (command != DeviceNetworkConstants.CmdUpdatedState)
+            return;
+
+        if (!payload.TryGetValue(SuitSensorConstants.NET_STATUS_COLLECTION, out Dictionary<string, SuitSensorStatus>? sensorStatus))
+            return;
+
+        if (!payload.TryGetValue(SuitSensorConstants.MAP_ID, out MapId mapId))
+            return;
+
+        var consoleTransform = Transform(uid);
+        var consoleMapId = consoleTransform.MapID;
+
+        if (mapId != consoleMapId)
+            return;
+
+        component.ConnectedSensors = sensorStatus;
+        UpdateUserInterface(uid, component);
     }
 
     private void OnUIOpened(EntityUid uid, CrewMonitoringConsoleComponent component, BoundUIOpenedEvent args)

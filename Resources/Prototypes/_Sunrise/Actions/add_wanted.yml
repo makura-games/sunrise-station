@@ -5,10 +5,9 @@
   components:
   - type: Action
     useDelay: 1
-  - type: Sprite
-    sprite: Clothing/Eyes/Hud/sec.rsi
-    layers:
-    - state: icon
+    icon:
+      sprite: Clothing/Eyes/Hud/sec.rsi
+      state: icon
   - type: TargetAction
     range: -1
   - type: EntityTargetAction

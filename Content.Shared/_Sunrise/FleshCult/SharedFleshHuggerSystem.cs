@@ -1,13 +1,13 @@
-using Content.Shared._Sunrise.FleshCult;
+﻿using Content.Shared._Sunrise.FleshCult;
 using Content.Shared.Actions;
 using Content.Shared.Inventory.Events;
 using Content.Shared.Popups;
 
 namespace Content.Shared._Sunrise.FleshCult;
 
-public sealed partial class SharedFleshHuggerSystem : EntitySystem
+public sealed class SharedFleshHuggerSystem : EntitySystem
 {
-    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
 
     public override void Initialize()
     {
@@ -18,13 +18,13 @@ public sealed partial class SharedFleshHuggerSystem : EntitySystem
     {
         if (args.Slot != "mask")
             return;
-        if (component.EquipedOn != args.UnEquipTarget)
+        if (component.EquipedOn != args.Unequipee)
             return;
-        if (HasComp<FleshCultistComponent>(args.UnEquipTarget))
+        if (HasComp<FleshCultistComponent>(args.Unequipee))
             return;
         _popup.PopupEntity(Loc.GetString("flesh-pudge-throw-hugger-try-unequip"),
-            args.UnEquipTarget,
-            args.UnEquipTarget,
+            args.Unequipee,
+            args.Unequipee,
             PopupType.Large);
         args.Cancel();
     }

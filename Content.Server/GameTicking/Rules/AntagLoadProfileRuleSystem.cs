@@ -1,5 +1,6 @@
 using Content.Server.Antag;
 using Content.Server.GameTicking.Rules.Components;
+using Content.Server.Humanoid;
 using Content.Server.Preferences.Managers;
 using Content.Shared._Sunrise.Humanoid;
 using Content.Shared.Body;
@@ -10,12 +11,13 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server.GameTicking.Rules;
 
-public sealed partial class AntagLoadProfileRuleSystem : GameRuleSystem<AntagLoadProfileRuleComponent>
+public sealed class AntagLoadProfileRuleSystem : GameRuleSystem<AntagLoadProfileRuleComponent>
 {
-    [Dependency] private HumanoidProfileSystem _humanoidProfile = default!;
-    [Dependency] private IServerPreferencesManager _prefs = default!;
-    [Dependency] private SharedVisualBodySystem _visualBody = default!;
-    [Dependency] private SunriseHumanoidProfileSystem _sunriseProfile = default!; // Sunrise-Edit
+    [Dependency] private readonly HumanoidProfileSystem _humanoidProfile = default!;
+    [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private readonly IServerPreferencesManager _prefs = default!;
+    [Dependency] private readonly SharedVisualBodySystem _visualBody = default!;
+    [Dependency] private readonly SunriseHumanoidProfileSystem _sunriseProfile = default!; // Sunrise-Edit
 
     public override void Initialize()
     {
@@ -34,18 +36,18 @@ public sealed partial class AntagLoadProfileRuleSystem : GameRuleSystem<AntagLoa
             : HumanoidCharacterProfile.RandomWithSpecies();
 
 
-        if (profile?.Species is not { } speciesId || !ProtoMan.Resolve(speciesId, out var species))
+        if (profile?.Species is not { } speciesId || !_proto.Resolve(speciesId, out var species))
         {
-            species = ProtoMan.Index(HumanoidCharacterProfile.DefaultSpecies);
+            species = _proto.Index<SpeciesPrototype>(HumanoidCharacterProfile.DefaultSpecies);
         }
 
         if (ent.Comp.SpeciesOverride != null
             && (ent.Comp.SpeciesOverrideBlacklist?.Contains(new ProtoId<SpeciesPrototype>(species.ID)) ?? false))
         {
-            species = ProtoMan.Index(ent.Comp.SpeciesOverride.Value);
+            species = _proto.Index(ent.Comp.SpeciesOverride.Value);
         }
 
-        args.Entity = Spawn(species.Prototype, args.Coords);
+        args.Entity = Spawn(species.Prototype);
         if (profile?.WithSpecies(species.ID) is { } humanoidProfile)
         {
             _visualBody.ApplyProfileTo(args.Entity.Value, humanoidProfile);

@@ -1,13 +1,14 @@
+using Content.Server.Speech.EntitySystems;
 using Content.Shared.Administration;
-using Content.Shared.Speech.EntitySystems;
 using Robust.Shared.Console;
+using Robust.Shared.Random;
 
 namespace Content.Server.Administration.Commands;
 
 [AdminCommand(AdminFlags.Fun)]
-public sealed partial class OwoifyCommand : IConsoleCommand
+public sealed class OwoifyCommand : IConsoleCommand
 {
-    [Dependency] private IEntityManager _entManager = default!;
+    [Dependency] private readonly IEntityManager _entManager = default!;
 
     public string Command => "owoify";
 

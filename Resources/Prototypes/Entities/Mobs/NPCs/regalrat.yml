@@ -1,7 +1,7 @@
 - type: entity
   name: rat king
   id: MobRatKing
-  parent: [ BaseMobRat, SimpleMobBase, MobCombat, BaseSlicingRefinable, MobNightVision, BaseMobDestructible, BaseThirstSlowdown ]
+  parent: [ BaseMobRat, SimpleMobBase, MobCombat ]
   description: He's da rat. He make da roolz.
   components:
   # Sunrise edit start
@@ -39,8 +39,6 @@
     proto: regal
   - type: Physics
     bodyType: KinematicController
-  - type: Puller
-    needsHands: false
   - type: Fixtures
     fixtures:
       fix1:
@@ -67,12 +65,22 @@
       types:
         Slash: 12
         Piercing: 8
-  - type: Satiation
-    satiations:
-      Hunger:
-        prototype: RegalRatHunger
-      Thirst:
-        prototype: NormalSatiationThirst
+  - type: Hunger # probably should be prototyped
+    thresholds:
+      Overfed: 300 # Sunrise-Edit
+      Okay: 250 # Sunrise-Edit
+      Peckish: 100
+      Starving: 50
+      Dead: 0
+    baseDecayRate: 0.01666666666
+  - type: Thirst
+    thresholds:
+      OverHydrated: 600
+      Okay: 450
+      Thirsty: 300
+      Parched: 150
+      Dead: 0
+    baseDecayRate: 0.1
   - type: DamageStateVisuals
     states:
       Alive:
@@ -107,8 +115,8 @@
   - type: MobsterAccent
   - type: Speech
     speechVerb: SmallMob
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: ClothingHeadHatFancyCrown #how did that get there?
       amount: 1
   - type: MobPrice
@@ -118,17 +126,13 @@
     - NamesRegalratKingdom
     - NamesRegalratTitle
     nameFormat: name-format-regal-rat
-  - type: NameIdentifier
-    group: null  # Strips the numeric identifier from the rat king's name, since they already have randomly-generated names anyway
-  - type: Grammar
-    attributes:
-      proper: true
-      gender: male
   - type: GuideHelp
     guides:
     - MinorAntagonists
-  - type: Tool
-    qualities: [ Slicing ]
+  - type: Grammar
+    attributes:
+      gender: male
+  - type: Sharp
   # Sunrise-start
   - type: FlashImmunity
   - type: Bloodstream
@@ -178,7 +182,7 @@
 - type: entity
   name: rat servant
   id: MobRatServant
-  parent: [ BaseMobRat, SimpleMobBase, MobCombat, BaseSlicingRefinable, BaseThirstSlowdown ]
+  parent: [ BaseMobRat, SimpleMobBase, MobCombat ]
   description: He's da mini rat. He don't make da roolz.
   categories: [ HideSpawnMenu ] #Must be configured to a King or the AI breaks.
   components:
@@ -273,12 +277,22 @@
       types:
         Slash: 5
         Piercing: 3
-  - type: Satiation
-    satiations:
-      Hunger:
-        prototype: RegalRatHunger
-      Thirst:
-        prototype: NormalSatiationThirst
+  - type: Hunger # probably should be prototyped
+    thresholds:
+      Overfed: 200
+      Okay: 150
+      Peckish: 100
+      Starving: 50
+      Dead: 0
+    baseDecayRate: 0.01666666666
+  - type: Thirst
+    thresholds:
+      OverHydrated: 600
+      Okay: 450
+      Thirsty: 300
+      Parched: 150
+      Dead: 0
+    baseDecayRate: 0.1
   - type: DamageStateVisuals
     states:
       Alive:
@@ -288,12 +302,15 @@
         Base: dead
       Dead:
         Base: splat
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeatRat
       amount: 1
   - type: Vocal
-    emoteSounds: Mouse
+    sounds:
+      Male: Mouse
+      Female: Mouse
+      Unsexed: Mouse
     wilhelmProbability: 0.001
   - type: Tag
     tags:
@@ -419,12 +436,22 @@
     distance: 0.5
     speed: 5
   - type: Body
-  - type: Satiation
-    satiations:
-      Hunger:
-        prototype: SunriseRatGuardHunger # Sunrise edit
-      Thirst:
-        prototype: SunriseRatGuardThirst # Sunrise edit
+  - type: Hunger # probably should be prototyped
+    thresholds:
+      Overfed: 300
+      Okay: 200
+      Peckish: 150
+      Starving: 100
+      Dead: 0
+    baseDecayRate: 0.01
+  - type: Thirst
+    thresholds:
+      OverHydrated: 600
+      Okay: 450
+      Thirsty: 300
+      Parched: 150
+      Dead: 0
+    baseDecayRate: 0.01
   - type: DamageStateVisuals
     states:
       Alive:
@@ -434,12 +461,15 @@
         Base: dead
       Dead:
         Base: dead
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeatRat
       amount: 3  # More meat from guards
   - type: Vocal
-    emoteSounds: Mouse
+    sounds:
+      Male: Mouse
+      Female: Mouse
+      Unsexed: Mouse
     wilhelmProbability: 0.001
   - type: Tag
     tags:
@@ -502,10 +532,9 @@
   components:
   - type: Action
     useDelay: 3 # Sunrise-Edit
-  - type: Sprite
-    sprite: Interface/Actions/actions_rat_king.rsi
-    layers:
-    - state: ratKingArmy
+    icon:
+      sprite: Interface/Actions/actions_rat_king.rsi
+      state: ratKingArmy
   - type: InstantAction
     event: !type:RatKingRaiseArmyActionEvent
 
@@ -517,10 +546,9 @@
   components:
   - type: Action
     useDelay: 6
-  - type: Sprite
-    sprite: Interface/Actions/actions_rat_king.rsi
-    layers:
-    - state: ratKingDomain
+    icon:
+      sprite: Interface/Actions/actions_rat_king.rsi
+      state: ratKingDomain
   - type: InstantAction
     event: !type:RatKingDomainActionEvent
 
@@ -532,15 +560,13 @@
   components:
   - type: Action
     useDelay: 1
+    icon:
+      sprite: Interface/Actions/actions_rat_king.rsi
+      state: stayOff
+    iconOn:
+      sprite: Interface/Actions/actions_rat_king.rsi
+      state: stay
     priority: 5
-  - type: Sprite
-    sprite: Interface/Actions/actions_rat_king.rsi
-    layers:
-    - state: stayOff
-      map: ["enum.ActionVisuals.Icon"]
-    - state: stay
-      map: ["enum.ActionVisuals.IconToggled"]
-      visible: false
   - type: InstantAction
     event: !type:RatKingOrderActionEvent
       type: Stay
@@ -553,15 +579,13 @@
   components:
   - type: Action
     useDelay: 1
+    icon:
+      sprite: Interface/Actions/actions_rat_king.rsi
+      state: followOff
+    iconOn:
+      sprite: Interface/Actions/actions_rat_king.rsi
+      state: follow
     priority: 6
-  - type: Sprite
-    sprite: Interface/Actions/actions_rat_king.rsi
-    layers:
-    - state: followOff
-      map: ["enum.ActionVisuals.Icon"]
-    - state: follow
-      map: ["enum.ActionVisuals.IconToggled"]
-      visible: false
   - type: InstantAction
     event: !type:RatKingOrderActionEvent
       type: Follow
@@ -574,15 +598,13 @@
   components:
   - type: Action
     useDelay: 1
+    icon:
+      sprite: Interface/Actions/actions_rat_king.rsi
+      state: attackOff
+    iconOn:
+      sprite: Interface/Actions/actions_rat_king.rsi
+      state: attack
     priority: 7
-  - type: Sprite
-    sprite: Interface/Actions/actions_rat_king.rsi
-    layers:
-    - state: attackOff
-      map: ["enum.ActionVisuals.Icon"]
-    - state: attack
-      map: ["enum.ActionVisuals.IconToggled"]
-      visible: false
   - type: InstantAction
     event: !type:RatKingOrderActionEvent
       type: CheeseEm
@@ -595,15 +617,13 @@
   components:
   - type: Action
     useDelay: 1
+    icon:
+      sprite: Interface/Actions/actions_rat_king.rsi
+      state: looseOff
+    iconOn:
+      sprite: Interface/Actions/actions_rat_king.rsi
+      state: loose
     priority: 8
-  - type: Sprite
-    sprite: Interface/Actions/actions_rat_king.rsi
-    layers:
-    - state: looseOff
-      map: ["enum.ActionVisuals.Icon"]
-    - state: loose
-      map: ["enum.ActionVisuals.IconToggled"]
-      visible: false
   - type: InstantAction
     event:
       !type:RatKingOrderActionEvent

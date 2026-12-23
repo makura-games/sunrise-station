@@ -8,5 +8,5 @@ ent-ClothingShoesBootsBlueShieldFilled = { ent-ClothingShoesBootsBlueShield }
     .suffix = Заполнен
     .desc = { ent-ClothingShoesBootsBlueShield.desc }
 ent-ClothingBeltSecurityFilledERT = { ent-ClothingBeltMilitaryWebbingERT }
-    .suffix = Заполненный, ОБР
+    .suffix = Заполненный, ERT
     .desc = { ent-ClothingBeltMilitaryWebbingERT.desc }

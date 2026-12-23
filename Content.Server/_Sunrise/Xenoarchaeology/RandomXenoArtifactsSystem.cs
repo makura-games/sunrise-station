@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using Content.Server._Sunrise.Helpers;
 using Content.Server.Power.Components;
 using Content.Server.Station.Systems;
@@ -16,12 +16,13 @@ using Robust.Shared.Random;
 
 namespace Content.Server._Sunrise.Xenoarchaeology;
 
-public sealed partial class RandomXenoArtifactsSystem : EntitySystem
+public sealed class RandomXenoArtifactsSystem : EntitySystem
 {
-    [Dependency] private StationSystem _station = default!;
-    [Dependency] private SunriseHelpersSystem _helpers = default!;
-    [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private IConfigurationManager _configuration = default!;
+    [Dependency] private readonly StationSystem _station = default!;
+    [Dependency] private readonly SunriseHelpersSystem _helpers = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly IConfigurationManager _configuration = default!;
 
     /// <summary>
     /// Соотношение предметов к предметам-артефактам. В % процентах.
@@ -33,13 +34,13 @@ public sealed partial class RandomXenoArtifactsSystem : EntitySystem
     private static readonly EntProtoId BaseParent = "BaseRandomItemXenoArtifactComponents";
     private static EntityPrototype? _baseParentPrototype;
 
-    [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
+    private EntityQuery<TransformComponent> _xform;
 
-    [Dependency] private EntityQuery<DoorElectronicsComponent> _doorElectronicsQuery = default!;
-    [Dependency] private EntityQuery<ApcElectronicsComponent> _apcElectronicsQuery = default!;
-    [Dependency] private EntityQuery<OrganComponent> _organQuery = default!;
+    private EntityQuery<DoorElectronicsComponent> _doorElectronics;
+    private EntityQuery<ApcElectronicsComponent> _apcElectronics;
+    private EntityQuery<OrganComponent> _organs;
 
-    [Dependency] private EntityQuery<StationRandomXenoArtifactComponent> _availableStationQuery = default!;
+    private EntityQuery<StationRandomXenoArtifactComponent> _avaliableStations;
 
     public override void Initialize()
     {
@@ -50,6 +51,13 @@ public sealed partial class RandomXenoArtifactsSystem : EntitySystem
 
         SubscribeLocalEvent<RoundStartedEvent>(OnRoundStarted);
 
+        _xform = GetEntityQuery<TransformComponent>();
+
+        _doorElectronics = GetEntityQuery<DoorElectronicsComponent>();
+        _apcElectronics = GetEntityQuery<ApcElectronicsComponent>();
+        _organs = GetEntityQuery<OrganComponent>();
+
+        _avaliableStations = GetEntityQuery<StationRandomXenoArtifactComponent>();
     }
 
     private void OnRoundStarted(RoundStartedEvent ev)
@@ -69,7 +77,7 @@ public sealed partial class RandomXenoArtifactsSystem : EntitySystem
     /// </summary>
     public void CreateRandomArtifacts()
     {
-        if (!ProtoMan.TryIndex(BaseParent, out _baseParentPrototype))
+        if (!_prototype.TryIndex(BaseParent, out _baseParentPrototype))
         {
             Log.Error("Error while creating BaseParent for RandomXenoArtifactsSystem");
 
@@ -97,25 +105,25 @@ public sealed partial class RandomXenoArtifactsSystem : EntitySystem
     /// </summary>
     private bool IsAppropriate(Entity<TransformComponent?> ent)
     {
-        if (!_xformQuery.Resolve(ref ent))
+        if (!_xform.Resolve(ref ent))
             return false;
 
         var station = _station.GetOwningStation(ent, ent.Comp);
 
-        if (!_availableStationQuery.HasComp(station))
+        if (!_avaliableStations.HasComp(station))
             return false;
 
         // Блеклист компонентов, которые не должны становиться артефактами.
         // Все это какие-то предметы, внутри других предметов, которые достаются через жопу.
         // Поэтому делать их артефактами ну такое себе
 
-        if (_doorElectronicsQuery.HasComp(ent))
+        if (_doorElectronics.HasComp(ent))
             return false;
 
-        if (_apcElectronicsQuery.HasComp(ent))
+        if (_apcElectronics.HasComp(ent))
             return false;
 
-        if (_organQuery.HasComp(ent))
+        if (_organs.HasComp(ent))
             return false;
 
         return true;

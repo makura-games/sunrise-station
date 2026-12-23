@@ -1,10 +1,7 @@
-#nullable enable
-
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
-using Content.IntegrationTests.Fixtures;
 using Robust.Shared.ContentPack;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Utility;
@@ -14,12 +11,12 @@ namespace Content.IntegrationTests.Tests.GameObjects.Components
 {
     [TestFixture]
     [TestOf(typeof(Server.Entry.IgnoredComponents))]
-    public sealed class EntityPrototypeComponentsTest : GameTest
+    public sealed class EntityPrototypeComponentsTest
     {
         [Test]
         public async Task PrototypesHaveKnownComponents()
         {
-            var pair = Pair;
+            await using var pair = await PoolManager.GetServerClient();
             var server = pair.Server;
             var client = pair.Client;
 
@@ -56,17 +53,7 @@ namespace Content.IntegrationTests.Tests.GameObjects.Components
 
                     foreach (var node in root.Cast<YamlMappingNode>())
                     {
-                        if (!node.TryGetNode("type", out YamlScalarNode? prototypeTypeNode))
-                            continue;
-
-                        // Sunrise-Edit: операции компонентов partial-прототипов проверяются после их применения движком.
-                        if (!prototypeTypeNode.Tag.IsEmpty &&
-                            prototypeTypeNode.Tag.Value.Equals("!PartialOnly", StringComparison.OrdinalIgnoreCase))
-                        {
-                            continue;
-                        }
-
-                        var prototypeType = prototypeTypeNode.AsString();
+                        var prototypeType = node.GetNode("type").AsString();
 
                         if (prototypeType != "entity")
                         {
@@ -80,19 +67,11 @@ namespace Content.IntegrationTests.Tests.GameObjects.Components
 
                         entitiesValidated++;
 
-                        foreach (var component in components.OfType<YamlMappingNode>())
+                        foreach (var component in components.Cast<YamlMappingNode>())
                         {
-                            // Sunrise-Edit: операции над списком компонентов сами компонентами не являются.
-                            if (!component.TryGetNode("type", out YamlScalarNode? componentTypeNode) ||
-                                (!component.Tag.IsEmpty &&
-                                 component.Tag.Value.Equals("!Remove", StringComparison.OrdinalIgnoreCase)))
-                            {
-                                continue;
-                            }
-
                             componentsValidated++;
 
-                            var componentType = componentTypeNode.AsString();
+                            var componentType = component.GetNode("type").AsString();
                             var clientAvailability = cComponentFactory.GetComponentAvailability(componentType);
                             var serverAvailability = sComponentFactory.GetComponentAvailability(componentType);
 
@@ -121,6 +100,7 @@ namespace Content.IntegrationTests.Tests.GameObjects.Components
 
             if (unknownComponentsClient.Count + unknownComponentsServer.Count + doubleIgnoredComponents.Count == 0)
             {
+                await pair.CleanReturnAsync();
                 Assert.Pass($"Validated {entitiesValidated} entities with {componentsValidated} components in {paths.Length} files.");
                 return;
             }
@@ -151,11 +131,11 @@ namespace Content.IntegrationTests.Tests.GameObjects.Components
         [Test]
         public async Task IgnoredComponentsExistInTheCorrectPlaces()
         {
-            var pair = Pair;
+            await using var pair = await PoolManager.GetServerClient();
             var server = pair.Server;
             var client = pair.Client;
             var serverComponents = server.ResolveDependency<IComponentFactory>();
-            var ignoredServerNames = Content.Server.Entry.IgnoredComponents.List;
+            var ignoredServerNames = Server.Entry.IgnoredComponents.List;
             var clientComponents = client.ResolveDependency<IComponentFactory>();
 
             var failureMessages = "";
@@ -171,6 +151,7 @@ namespace Content.IntegrationTests.Tests.GameObjects.Components
                 }
             }
             Assert.That(failureMessages, Is.Empty);
+            await pair.CleanReturnAsync();
         }
     }
 }

@@ -13,13 +13,14 @@ using Robust.Shared.Utility;
 
 namespace Content.Server._Sunrise.StationGoal
 {
-    public sealed partial class StationGoalPaperSystem : EntitySystem
+    public sealed class StationGoalPaperSystem : EntitySystem
     {
-        [Dependency] private ContainerSystem _containerSystem = default!;
-        [Dependency] private PaperSystem _paperSystem = default!;
-        [Dependency] private IPlayerManager _playerManager = default!;
-        [Dependency] private IConfigurationManager _cfg = default!;
-        [Dependency] private IRobustRandom _random = default!;
+        [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+        [Dependency] private readonly ContainerSystem _containerSystem = default!;
+        [Dependency] private readonly PaperSystem _paperSystem = default!;
+        [Dependency] private readonly IPlayerManager _playerManager = default!;
+        [Dependency] private readonly IConfigurationManager _cfg = default!;
+        [Dependency] private readonly IRobustRandom _random = default!;
 
         public override void Initialize()
         {
@@ -40,7 +41,7 @@ namespace Content.Server._Sunrise.StationGoal
                 StationGoalPrototype? selGoal = null;
                 foreach (var goalId in tempGoals)
                 {
-                    var goalProto = ProtoMan.Index(goalId);
+                    var goalProto = _prototypeManager.Index(goalId);
 
                     if (playerCount < goalProto.MinPlayers)
                         continue;
@@ -61,7 +62,7 @@ namespace Content.Server._Sunrise.StationGoal
         }
 
         public bool SendStationGoal(EntityUid? ent, ProtoId<StationGoalPrototype> goal)
-            => SendStationGoal(ent, ProtoMan.Index(goal));
+            => SendStationGoal(ent, _prototypeManager.Index(goal));
 
         public bool SendStationGoal(EntityUid? ent, StationGoalPrototype goal)
         {
@@ -72,7 +73,7 @@ namespace Content.Server._Sunrise.StationGoal
 
             SpriteSpecifier? header = null;
             var poolId = _cfg.GetCVar(SunriseCCVars.DocumentTemplatePool);
-            if (ProtoMan.TryIndex<DocTemplatePoolPrototype>(poolId, out var poolProto))
+            if (_prototypeManager.TryIndex<DocTemplatePoolPrototype>(poolId, out var poolProto))
                 header = poolProto.StationGoalHeader;
 
             var printout = new FaxPrintout(
@@ -117,7 +118,7 @@ namespace Content.Server._Sunrise.StationGoal
 
         private EntityUid SpawnPaperGoal(EntityCoordinates coords, FaxPrintout printout)
         {
-            var entityToSpawn = printout.PrototypeId.Id.Length == 0 ? "Paper" : printout.PrototypeId.Id;
+            var entityToSpawn = printout.PrototypeId.Length == 0 ? "Paper" : printout.PrototypeId;
             var printed = Spawn(entityToSpawn, coords);
             if (!TryComp<PaperComponent>(printed, out var paper))
                 return printed;

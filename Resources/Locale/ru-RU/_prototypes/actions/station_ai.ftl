@@ -1,8 +1,8 @@
-ent-ActionJumpToCore = прыжок к ядру
+ent-ActionJumpToCore = Прыжок к ядру
     .desc = Перемещает ваш обзор обратно к ядру.
-ent-ActionSurvCameraLights = переключить освещение камер
+ent-ActionSurvCameraLights = Переключить освещение камер
     .desc = Включает освещение камер наблюдения в области, которую вы просматриваете.
-ent-ActionAIViewLaws = показать Законы
+ent-ActionAIViewLaws = Показать Законы
     .desc = Посмотреть законы, которым вы должны следовать.
-ent-ActionShowJobIcons = показать иконки профессий
+ent-ActionShowJobIcons = Показать иконки профессий
     .desc = Отображает иконки профессий для членов экипажа.

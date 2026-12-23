@@ -7,4 +7,7 @@ metadata:
 
 # GitHub Copilot Bridge
 
-Use the [canonical skill](../../../.agents/skills/ss14-naming-conventions/SKILL.md) as the entrypoint. Resolve its resource paths from the canonical skill directory.
+Canonical source skill file:
+../../../.agents/skills/ss14-naming-conventions/SKILL.md.
+
+Use that file as the entrypoint and load resources from the same source skill directory.

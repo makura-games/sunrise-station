@@ -31,38 +31,25 @@
         Piercing: 0.9
         Heat: 0.9
 
-#Security Helmet
+#Basic Helmet (Security Helmet)
 - type: entity
-  parent: [HelmetSounds, ClothingHeadHelmetArmoredBase, BaseFoldable, BaseSecurityContraband] # Sunrise edit
+  parent: [HelmetSounds, ClothingHeadHelmetArmoredBase, BaseSecurityContraband] # Sunrise edit
   id: ClothingHeadHelmetBasic
-  name: security helmet
-  description: Standard security gear. Protects the head from impacts, and comes with a visor which can be lowered to protect the eyes.
+  name: helmet
+  description: Standard security gear. Protects the head from impacts.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/Head/Helmets/security.rsi # Sunrise-Edit - сохраняем основной спрайт Sunrise
-    layers:
-    - state: icon
-      map: [ "unfoldedLayer" ]
-    - state: icon-visor
-      map: [ "foldedLayer" ]
-      visible: false
+    sprite: Clothing/Head/Helmets/security.rsi
   - type: Clothing
-    sprite: _Sunrise/Clothing/Head/Helmets/security.rsi # Sunrise-Edit - сохраняем основной спрайт Sunrise
+    sprite: Clothing/Head/Helmets/security.rsi
   - type: Tag
     tags:
     - WhitelistChameleon
     - SecurityHelmet
+    - TopCovered # INTERACTIONS
     # Sunrise - Start
-    - TopCovered
     - Helmet
     # Sunrise - End
-  - type: Foldable
-    canFoldInsideContainer: true
-    unfoldVerbText: fold-raise-visor-verb
-    foldVerbText: fold-lower-visor-verb
-  - type: FoldableClothing
-    foldedEquippedPrefix: visor
-    foldedHeldPrefix: visor
   - type: HideLayerClothing
     layers:
       Hair: HEAD
@@ -128,19 +115,13 @@
 
 #Light Riot Helmet
 - type: entity
-  parent: [HelmetSounds, ClothingHeadHelmetBase, BaseFoldable, BaseSecurityContraband] # Sunrise edit
+  parent: [HelmetSounds, ClothingHeadHelmetBase, BaseSecurityContraband] # Sunrise edit
   id: ClothingHeadHelmetRiot
   name: light riot helmet
-  description: It's a helmet specifically designed to protect against close range attacks, it has a foldable visor.
+  description: It's a helmet specifically designed to protect against close range attacks.
   components:
   - type: Sprite
     sprite: Clothing/Head/Helmets/light_riot.rsi
-    layers:
-    - state: icon
-      map: [ "unfoldedLayer" ]
-    - state: visor-icon
-      map: [ "foldedLayer" ]
-      visible: false
   - type: Clothing
     sprite: Clothing/Head/Helmets/light_riot.rsi
   - type: IngestionBlocker
@@ -152,13 +133,6 @@
         Blunt: 0.8
         Slash: 0.8
         Piercing: 0.95
-  - type: Foldable
-    canFoldInsideContainer: true
-    unfoldVerbText: fold-lower-visor-verb
-    foldVerbText: fold-raise-visor-verb
-  - type: FoldableClothing
-    foldedEquippedPrefix: visor
-    foldedHeldPrefix: visor
   # SUNRISE EDIT
   - type: Tag
     tags:
@@ -345,31 +319,22 @@
 
 #Fire Helmet
 - type: entity
-  parent: [HelmetSounds, ClothingHeadLightBase, TemperatureProtection] # SUNRISE EDIT
+  parent: [HelmetSounds, ClothingHeadLightBase] # SUNRISE EDIT
   id: ClothingHeadHelmetFire
   name: fire helmet
   description: An atmos tech's best friend. Provides some heat resistance and looks cool.
   components:
   - type: Sprite
     sprite: Clothing/Head/Helmets/firehelmet.rsi
-  - type: ToggleableVisuals
-    clothingVisuals:
-      head:
-      - state: equipped-helmet-light
-        shader: unshaded
   - type: Clothing
-    clothingVisuals:
-      head:
-      - state: equipped-helmet
+    sprite: Clothing/Head/Helmets/firehelmet.rsi
     quickEquip: true
   - type: IngestionBlocker
+  - type: TemperatureProtection
+    heatingCoefficient: 0.5
+    coolingCoefficient: 0.8
   - type: FireProtection
     reduction: 0.15 # not fully sealed so less protection
-  - type: ItemSlots
-    slots:
-      cell_slot:
-        name: power-cell-slot-component-slot-name-default
-        startingItem: PowerCellSmall
   - type: IdentityBlocker
   - type: Tag
     tags:
@@ -383,34 +348,23 @@
     layers:
       Hair: HEAD
       Snout: HEAD
-  - type: Item
-    inhandVisuals:
-      left:
-      - state: inhand-left
-      right:
-      - state: inhand-right
 
 #Atmos Fire Helmet
 - type: entity
-  parent: [ClothingHeadLightBase, TemperatureProtection, BaseEngineeringContraband]
+  parent: [ClothingHeadLightBase, BaseEngineeringContraband]
   id: ClothingHeadHelmetAtmosFire
   name: atmos fire helmet
   description: An atmos fire helmet, able to keep the user cool in any situation.
   components:
   - type: Sprite
     sprite: Clothing/Head/Helmets/atmos_firehelmet.rsi
-  - type: ToggleableVisuals
-    clothingVisuals:
-      head:
-      - state: equipped-helmet-light
-        shader: unshaded
   - type: Clothing
     sprite: Clothing/Head/Helmets/atmos_firehelmet.rsi
     quickEquip: true
-    clothingVisuals:
-      head:
-      - state: equipped-helmet
   - type: IngestionBlocker
+  - type: TemperatureProtection
+    heatingCoefficient: 0.3
+    coolingCoefficient: 0.8
   - type: FireProtection
     reduction: 0.2
   - type: PressureProtection
@@ -430,12 +384,6 @@
       Hair: HEAD
       Snout: HEAD
   - type: BreathMask
-  - type: Item
-    inhandVisuals:
-      left:
-      - state: inhand-left
-      right:
-      - state: inhand-right
 
 #Chitinous Helmet
 - type: entity
@@ -593,7 +541,7 @@
 
 #Justice Helmet
 - type: entity
-  parent: [HelmetSounds, ClothingHeadHelmetBasic, BaseSecurityContraband] # Sunrise edit
+  parent: [HelmetSounds, ClothingHeadHelmetBasic] # Sunrise edit
   id: ClothingHeadHelmetJustice
   name: justice helm
   description: Advanced security gear. Protects the station from ne'er-do-wells.
@@ -610,10 +558,6 @@
   - type: Clothing
     sprite: Clothing/Head/Helmets/justice.rsi
     equippedPrefix: off
-  - type: FoldableClothing
-    # Sunrise-Edit - при развёрнутом состоянии сохраняем префикс Justice Helm.
-    unfoldedEquippedPrefix: off
-  - type: ItemToggleExaminableStatus
   - type: ItemToggle
     predictable: false # issues between ToggleCellDraw and ItemToggleActiveSound
     onUse: false
@@ -646,7 +590,7 @@
     energy: 2.5
     color: red
     netsync: false
-    lightMask: ConeDouble
+    mask: /Textures/Effects/LightMasks/double_cone.png
   - type: RotatingLight
     speed: 360
   - type: PowerCellSlot
@@ -673,10 +617,6 @@
   - type: HideLayerClothing
     layers:
       Hair: HEAD
-  - type: Tag
-    tags:
-    - WhitelistChameleon
-    - SecurityHelmet
 
 - type: entity
   parent: ClothingHeadHelmetJustice

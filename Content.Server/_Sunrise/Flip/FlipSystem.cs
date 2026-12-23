@@ -3,17 +3,17 @@ using Content.Shared._Sunrise.Flip;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Weapons.Melee.Events;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
 namespace Content.Server._Sunrise.Flip;
 
-public sealed partial class FlipSystem : SharedFlipSystem
+public sealed class FlipSystem : SharedFlipSystem
 {
-    [Dependency] private ChatSystem _chat = default!;
-    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private readonly ChatSystem _chat = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
 
-    private static readonly ProtoId<EmotePrototype> EmoteFlipProto = "Flip";
+    [ValidatePrototypeId<EmotePrototype>]
+    private const string EmoteFlipProto = "Flip";
 
     public override void Initialize()
     {

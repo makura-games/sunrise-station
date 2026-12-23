@@ -1,6 +1,6 @@
 ent-DrinkCartonBaseFull = { ent-DrinkBase }
-    .suffix = Полный
     .desc = { ent-DrinkBase.desc }
+    .suffix = Полный
 ent-DrinkCartonBaseLargeFull = { ent-DrinkCartonBaseFull }
     .desc = { ent-DrinkCartonBaseFull.desc }
 ent-DrinkCartonVisualsOpenable = { "" }

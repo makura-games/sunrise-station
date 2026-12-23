@@ -1,7 +1,7 @@
 {
     "version": 1,
     "license": "CC-BY-SA-3.0",
-    "copyright": "Taken from tgstation at commit https://github.com/tgstation/tgstation/commit/4f6190e2895e09116663ef282d3ce1d8b35c032e. vox states by Flareguy",
+    "copyright": "Resprited by https://github.com/GamaYouNow",
     "size": {
         "x": 32,
         "y": 32
@@ -17,35 +17,35 @@
             "name": "icon-flash"
         },
         {
-            "name": "equipped-helmet",
+            "name": "off-equipped-HELMET",
             "directions": 4
         },
         {
-            "name": "equipped-helmet-light",
+            "name": "on-equipped-HELMET",
             "directions": 4
         },
         {
-            "name": "equipped-helmet-vox",
+            "name": "off-equipped-HELMET-vox",
             "directions": 4
         },
         {
-            "name": "equipped-helmet-light-vox",
+            "name": "on-equipped-HELMET-vox",
             "directions": 4
         },
         {
-            "name": "inhand-left",
+            "name": "off-inhand-left",
             "directions": 4
         },
         {
-            "name": "inhand-right",
+            "name": "off-inhand-right",
             "directions": 4
         },
         {
-            "name": "inhand-left-light",
+            "name": "on-inhand-left",
             "directions": 4
         },
         {
-            "name": "inhand-right-light",
+            "name": "on-inhand-right",
             "directions": 4
         }
     ]

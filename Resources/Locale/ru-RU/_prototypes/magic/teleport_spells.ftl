@@ -1,4 +1,4 @@
-ent-ActionBlink = прыжок
+ent-ActionBlink = Прыжок
     .desc = Телепортирует в выбранное место.
-ent-ActionVoidApplause = хлопок Пустоты
+ent-ActionVoidApplause = Хлопок Пустоты
     .desc = Хлопните в ладоши и поменяйтесь местами с целью.

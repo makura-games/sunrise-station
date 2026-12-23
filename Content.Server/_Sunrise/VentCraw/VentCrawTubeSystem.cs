@@ -12,14 +12,13 @@ using Robust.Shared.Containers;
 
 namespace Content.Server._Sunrise.VentCraw
 {
-    public sealed partial class VentCrawTubeSystem : SharedVentCrawableSystem
+    public sealed class VentCrawTubeSystem : SharedVentCrawableSystem
     {
-        [Dependency] private SharedContainerSystem _containerSystem = default!;
-        [Dependency] private SharedDoAfterSystem _doAfterSystem = default!;
-        [Dependency] private PopupSystem _popup = default!;
-        [Dependency] private SharedMoverController _mover = default!;
-        [Dependency] private SharedTransformSystem _transform = default!;
-        [Dependency] private EntityQuery<VentCrawHolderComponent> _holderQuery = default!;
+        [Dependency] private readonly SharedContainerSystem _containerSystem = default!;
+        [Dependency] private readonly SharedDoAfterSystem _doAfterSystem = default!;
+        [Dependency] private readonly PopupSystem _popup = default!;
+        [Dependency] private readonly SharedMoverController _mover = default!;
+        [Dependency] private readonly SharedTransformSystem _transform = default!;
 
         public override void Initialize()
         {
@@ -64,7 +63,9 @@ namespace Content.Server._Sunrise.VentCraw
             if (args.Handled || args.Cancelled || args.Args.Target == null || args.Args.Used == null)
                 return;
 
-            args.Handled = TryInsert(args.Args.Target.Value, args.User);
+            TryInsert(args.Args.Target.Value, args.Args.Used.Value);
+
+            args.Handled = true;
         }
 
         private void TryEnter(EntityUid uid, EntityUid user, VentCrawlerComponent crawler)
@@ -184,9 +185,10 @@ namespace Content.Server._Sunrise.VentCraw
 
             tube.Connected = false;
 
+            var query = GetEntityQuery<VentCrawHolderComponent>();
             foreach (var entity in tube.Contents.ContainedEntities.ToArray())
             {
-                if (_holderQuery.TryGetComponent(entity, out var holder))
+                if (query.TryGetComponent(entity, out var holder))
                 {
                     var Exitev = new VentCrawExitEvent();
                     RaiseLocalEvent(entity, ref Exitev);
@@ -204,22 +206,14 @@ namespace Content.Server._Sunrise.VentCraw
 
             var holder = Spawn(VentCrawEntryComponent.HolderPrototypeId, _transform.GetMapCoordinates(uid));
             var holderComponent = Comp<VentCrawHolderComponent>(holder);
-            holderComponent.FirstEntry = true;
 
-            if (!TryInsert(holder, entity, holderComponent))
-            {
-                QueueDel(holder);
-                return false;
-            }
-
-            if (!EnterTube(holder, uid, holderComponent))
-                return false;
+            TryInsert(holder, entity, holderComponent);
 
             _mover.SetRelay(entity, holder);
             ventCrawlerComponent.InTube = true;
             Dirty(entity, ventCrawlerComponent);
 
-            return true;
+            return EnterTube(holder, uid, holderComponent);
         }
     }
 }

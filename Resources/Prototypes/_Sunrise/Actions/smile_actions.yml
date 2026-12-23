@@ -1,4 +1,4 @@
-- type: entity
+﻿- type: entity
   parent: BaseAction
   id: SmileAffection
   name: Hugs
@@ -7,10 +7,7 @@
   components:
   - type: Action
     useDelay: 30
-  - type: Sprite
-    sprite: Effects/hearts.rsi
-    layers:
-    - state: hearts
+    icon: { sprite: Effects/hearts.rsi, state: hearts }
   - type: TargetAction
     range: 3
     interactOnMiss: false

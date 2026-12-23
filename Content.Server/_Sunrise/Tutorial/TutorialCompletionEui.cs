@@ -5,9 +5,9 @@ using Content.Shared.Eui;
 
 namespace Content.Server._Sunrise.Tutorial;
 
-public sealed partial class TutorialCompletionEui : BaseEui
+public sealed class TutorialCompletionEui : BaseEui
 {
-    [Dependency] private IEntitySystemManager _entitySystem = default!;
+    [Dependency] private readonly IEntitySystemManager _entitySystem = default!;
     private readonly EntityUid _player;
     private readonly TutorialSystem _system;
 

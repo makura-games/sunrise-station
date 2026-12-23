@@ -1,7 +1,7 @@
 using Content.Client.Lobby;
 using Content.Shared._Sunrise.Audio.Events;
 
-// ReSharper disable once CheckNamespace
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace Content.Client.Audio;
 
 public sealed partial class ContentAudioSystem

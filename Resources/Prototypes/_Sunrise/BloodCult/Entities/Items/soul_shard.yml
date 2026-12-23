@@ -5,18 +5,12 @@
   id: SoulShard
   components:
     - type: Sprite
-      sprite: _Sunrise/BloodCult/soulstone.rsi
+      state: icon
       layers:
         - state: soulstone
           map: ["hasSoul"]
+          sprite: _Sunrise/BloodCult/soulstone.rsi
     - type: MindContainer
-    - type: Input
-      context: ghost
-    - type: InputMover
-    - type: BlockMovement
-      blockInteraction: false
-      blockUse: false
-    - type: Examiner
     - type: SoulShard
     - type: PointLight
       color: Red

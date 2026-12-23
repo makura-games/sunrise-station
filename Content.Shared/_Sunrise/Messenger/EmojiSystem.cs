@@ -8,8 +8,9 @@ namespace Content.Shared._Sunrise.Messenger;
 /// <summary>
 /// Система для работы с эмодзи в мессенджере
 /// </summary>
-public abstract partial class SharedEmojiSystem : EntitySystem
+public abstract class SharedEmojiSystem : EntitySystem
 {
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
 
     private const ChatChannel EmojiSupportedChannels =
         ChatChannel.OOC
@@ -56,7 +57,7 @@ public abstract partial class SharedEmojiSystem : EntitySystem
 
     private void CollectEmojis()
     {
-        Emojis = ProtoMan.EnumeratePrototypes<EmojiPrototype>()
+        Emojis = _prototype.EnumeratePrototypes<EmojiPrototype>()
             .ToFrozenDictionary(e => e.Code, e => e);
     }
 

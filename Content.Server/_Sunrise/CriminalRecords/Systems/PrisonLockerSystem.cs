@@ -11,10 +11,10 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.CriminalRecords.Systems;
 
-public sealed partial class PrisonLockerSystem : EntitySystem
+public sealed class PrisonLockerSystem : EntitySystem
 {
-    [Dependency] private AccessReaderSystem _accessReader = default!;
-    [Dependency] private DeviceLinkSystem _deviceLink = default!;
+    [Dependency] private readonly AccessReaderSystem _accessReader = default!;
+    [Dependency] private readonly DeviceLinkSystem _deviceLink = default!;
 
     public override void Initialize()
     {

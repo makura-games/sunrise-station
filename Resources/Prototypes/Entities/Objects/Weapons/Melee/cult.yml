@@ -4,9 +4,7 @@
   id: RitualDagger
   description: A strange dagger used by sinister groups for rituals and sacrifices.
   components:
-  - type: Tool
-    qualities:
-    - Slicing
+  - type: Sharp
   - type: Sprite
     sprite: Objects/Weapons/Melee/cult_dagger.rsi
     state: icon
@@ -30,9 +28,7 @@
   id: EldritchBlade
   description: A sword humming with unholy energy.
   components:
-  - type: Tool
-    qualities:
-    - Slicing
+  - type: Sharp
   - type: Sprite
     sprite: Objects/Weapons/Melee/cult_blade.rsi
     state: icon
@@ -56,13 +52,10 @@
   id: UnholyHalberd
   description: A poleaxe that seems to be linked to its wielder.
   components:
-  - type: Tool
-    qualities:
-    - Slicing
-    - Sawing
   - type: Tag
     tags:
     - FireAxe
+  - type: Sharp
   - type: Sprite
     sprite: Objects/Weapons/Melee/cult_halberd.rsi
     state: icon
@@ -73,6 +66,7 @@
       types:
         Blunt: 10
         Slash: 10
+        Structural: 5
     soundHit:
       collection: MetalThud
   - type: Wieldable
@@ -81,12 +75,9 @@
       types:
         Blunt: 5
         Slash: 5
+        Structural: 10
   - type: Item
     size: Ginormous
-    shape:
-    - 0,0,2,1
-    - 1,2,1,5
-    storedRotation: -45
   - type: Clothing
     sprite: Objects/Weapons/Melee/cult_halberd.rsi
     quickEquip: false

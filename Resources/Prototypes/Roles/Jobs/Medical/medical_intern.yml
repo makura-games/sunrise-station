@@ -11,6 +11,8 @@
   startingGear: MedicalInternGear
   icon: "JobIconMedicalIntern"
   supervisors: job-supervisors-medicine
+  canBeAntag: false
+  displayWeight: 0  # Sunrise-Edit
   # Sunrise-Start
   alternativeTitles:
   - job-alt-title-medical-trainee

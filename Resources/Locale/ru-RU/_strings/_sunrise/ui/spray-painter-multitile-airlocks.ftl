@@ -1,7 +1,8 @@
-# Groups
+# Группы
 spray-painter-tab-group-airlockdoubleglass = Двойной
 spray-painter-tab-group-airlocktripleglass = Тройной
-# Double glass airlocks
+
+# Двойные стеклянные шлюзы
 spray-painter-style-airlockdoubleglass-atmospherics = Атмосферика
 spray-painter-style-airlockdoubleglass-basic = Обычный
 spray-painter-style-airlockdoubleglass-cargo = Снабжение
@@ -15,7 +16,8 @@ spray-painter-style-airlockdoubleglass-science = Научный
 spray-painter-style-airlockdoubleglass-security = Служба безопасности
 spray-painter-style-airlockdoubleglass-virology = Вирусология
 spray-painter-style-airlockdoubleglass-centralcommand = Центральное командование
-# Triple glass airlocks
+
+# Тройные стеклянные шлюзы
 spray-painter-style-airlocktripleglass-atmospherics = Атмосферика
 spray-painter-style-airlocktripleglass-basic = Обычный
 spray-painter-style-airlocktripleglass-cargo = Снабжение

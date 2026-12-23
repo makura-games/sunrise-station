@@ -4,6 +4,7 @@
   name: artifact
   description: A strange artifact from time unknown. Looks like a good time.
   abstract: true
+  noSpawn: true
   components:
   # Visual
   - type: Appearance
@@ -37,7 +38,6 @@
         weight: 1
       # Sunrise edit end
   - type: Damageable
-  - type: Injurable
   - type: Actions
   - type: Physics
     bodyType: KinematicController
@@ -60,13 +60,6 @@
       Flammable: [Touch]
       Extinguish: [Touch]
       Acidic: [Touch]
-  - type: LightningTarget
-    priority: 2
-    lightningExplode: false
-  - type: Stamina
-    baseCritThreshold: 1000
-    decay: 1000
-    cooldown: 0.1
 
 - type: entity
   parent: BaseAction
@@ -75,10 +68,9 @@
   description: Activate yourself, causing chaos to those near you.
   components:
   - type: Action
+    icon:
+      sprite: Objects/Specific/Xenoarchaeology/xeno_artifacts.rsi
+      state: ano29
     useDelay: 300
-  - type: Sprite
-    sprite: Objects/Specific/Xenoarchaeology/xeno_artifacts.rsi
-    layers:
-    - state: ano29
   - type: InstantAction
     event: !type:ArtifactSelfActivateEvent

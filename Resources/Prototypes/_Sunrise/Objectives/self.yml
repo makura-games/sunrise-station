@@ -5,7 +5,7 @@
   components:
   - type: Objective
     difficulty: 1
-    issuer: SunriseSelf
+    issuer: objective-issuer-self
   - type: RoleRequirement
     roles:
     - SELFAgentRole

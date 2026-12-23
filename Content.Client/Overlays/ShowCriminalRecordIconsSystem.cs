@@ -3,12 +3,14 @@ using Content.Shared.Security.Components;
 using Content.Shared.Standing;
 using Content.Shared.StatusIcon;
 using Content.Shared.StatusIcon.Components;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client.Overlays;
 
-public sealed partial class ShowCriminalRecordIconsSystem : EquipmentHudSystem<ShowCriminalRecordIconsComponent>
+public sealed class ShowCriminalRecordIconsSystem : EquipmentHudSystem<ShowCriminalRecordIconsComponent>
 {
-    [Dependency] private StandingStateSystem _standing = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private readonly StandingStateSystem _standing = default!;
 
     public override void Initialize()
     {
@@ -25,7 +27,7 @@ public sealed partial class ShowCriminalRecordIconsSystem : EquipmentHudSystem<S
         if (_standing.IsDown(uid)) // Sunrise-standing
             return;
 
-        if (ProtoMan.Resolve(component.StatusIcon, out var iconPrototype))
+        if (_prototype.Resolve(component.StatusIcon, out var iconPrototype))
             ev.StatusIcons.Add(iconPrototype);
     }
 }

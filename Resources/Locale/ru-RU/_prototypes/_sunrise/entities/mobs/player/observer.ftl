@@ -1,2 +1,2 @@
-ent-ActionSunriseGhostShowRadar = интерфейс сканера массы
+﻿ent-ActionSunriseGhostShowRadar = Интерфейс сканера массы
     .desc = Просмотр интерфейса сканера массы.

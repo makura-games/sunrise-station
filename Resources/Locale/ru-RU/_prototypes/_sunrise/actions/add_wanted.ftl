@@ -1,2 +1,2 @@
-ent-ActionAddWanted = установить розыск
+ent-ActionAddWanted = Установить розыск
     .desc = Устанавливает статус розыска на цель.

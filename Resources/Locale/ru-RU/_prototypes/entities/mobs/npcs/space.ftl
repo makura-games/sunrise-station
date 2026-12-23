@@ -28,5 +28,5 @@ ent-MobSnailInstantDeath = { ent-MobSnail }
 ent-MobSnailSpeed = { ent-MobSnail }
     .suffix = Скорость
     .desc = { ent-MobSnail.desc }
-ent-MobSnailMoth = сноф
+ent-MobSnailMoth = Сноф
     .desc = { ent-MobSnail.desc }

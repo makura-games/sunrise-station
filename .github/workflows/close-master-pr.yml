@@ -1,18 +1,14 @@
 name: Close PRs on master
 
 on:
-  pull_request:
+  pull_request_target:
     types: [ opened, ready_for_review ]
-
-permissions:
-  contents: read
-  pull-requests: write # changes pr state
-  issues: write # creates comment
 
 jobs:
   run:
     runs-on: ubuntu-latest
-    if: false # Sunrise-Edit - у fork-запуска токен только на чтение; закрывает sunrise-pr-triage.yml
+    if: ${{(github.head_ref == 'master' || github.head_ref == 'main' || github.head_ref == 'develop' || github.head_ref == 'stable' || github.head_ref == 'staging')
+        && github.event.pull_request.head.repo.fork}}
 
     steps:
     - uses: superbrothers/close-pull-request@v3

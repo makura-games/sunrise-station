@@ -1,9 +1,8 @@
 using System.Linq;
 using Content.Server._Sunrise.Messenger;
-using Content.Shared.CartridgeLoader;
+using Content.Server.CartridgeLoader;
 using Content.Shared.DeviceNetwork;
 using Content.Shared.DeviceNetwork.Events;
-using DeviceNetworkPacketEvent = Content.Shared.DeviceNetwork.Events.DeviceNetworkPacketEvent<Content.Shared._Sunrise.DeviceNetwork.SunriseNetworkPayload>;
 using Content.Shared._Sunrise.Messenger;
 using Content.Shared.DeviceNetwork.Components;
 using Content.Shared.PDA.Ringer;
@@ -17,17 +16,16 @@ namespace Content.Server._Sunrise.CartridgeLoader.Cartridges;
 /// </summary>
 public sealed partial class MessengerCartridgeSystem
 {
-    private void OnPacketReceived(Entity<MessengerCartridgeComponent> ent, ref CartridgeRelayedEvent<DeviceNetworkPacketEvent> args)
+    private void OnPacketReceived(EntityUid uid, MessengerCartridgeComponent component, CartridgeDeviceNetPacketEvent args)
     {
-        var (uid, component) = ent;
-        var packet = args.Args;
+        var packet = args.PacketEvent;
 
         if (!packet.Data.TryGetValue(DeviceNetworkConstants.Command, out string? command))
         {
             return;
         }
 
-        EntityUid loaderUid = args.Loader;
+        var loaderUid = args.Loader;
         if (loaderUid == EntityUid.Invalid)
         {
             Sawmill.Warning($"Packet received but LoaderUid is invalid");

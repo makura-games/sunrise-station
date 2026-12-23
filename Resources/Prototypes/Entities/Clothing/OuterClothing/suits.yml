@@ -47,7 +47,7 @@
     sprite: Clothing/OuterClothing/Suits/janitor_bombsuit.rsi
 
 - type: entity
-  parent: [ ClothingOuterBaseLargeFireproof, AllowSuitStorageClothing ]
+  parent: [ClothingOuterBaseLarge, AllowSuitStorageClothing]
   id: ClothingOuterSuitFire
   name: fire suit
   description: A suit that helps protect against hazardous temperatures.
@@ -58,6 +58,13 @@
     sprite: Clothing/OuterClothing/Suits/fire.rsi
   - type: PressureProtection
     highPressureMultiplier: 0.04
+  - type: TemperatureProtection
+    heatingCoefficient: 0.005
+    coolingCoefficient: 0.05
+  - type: FireProtection
+    reduction: 0.65 # doesnt have a full seal so not as good
+  - type: Pierceable
+    level: Wood
   - type: Armor
     modifiers:
       coefficients:
@@ -74,8 +81,6 @@
   - type: HideLayerClothing
     slots:
     - Tail
-  - type: Pierceable
-    level: Wood
   # Sunrise-Start
   - type: Tag
     tags:
@@ -84,7 +89,7 @@
   # Sunrise-End
 
 - type: entity
-  parent: [ TemperatureProtectionGreat, ClothingOuterEVASuitBase, AllowSuitStorageClothing ]
+  parent: [ClothingOuterBaseLarge, AllowSuitStorageClothing]
   id: ClothingOuterSuitAtmosFire
   name: atmos fire suit
   description: An expensive firesuit that protects against even the most deadly of station fires. Designed to protect even if the wearer is set aflame.
@@ -93,6 +98,12 @@
     sprite: Clothing/OuterClothing/Suits/atmos_firesuit.rsi
   - type: Clothing
     sprite: Clothing/OuterClothing/Suits/atmos_firesuit.rsi
+  - type: PressureProtection
+    highPressureMultiplier: 0.02
+    lowPressureMultiplier: 1000
+  - type: TemperatureProtection
+    heatingCoefficient: 0.001
+    coolingCoefficient: 0.05
   - type: FireProtection
     reduction: 0.8 # atmos firesuit offers best protection, hardsuits are a little vulnerable
   - type: Pierceable
@@ -103,11 +114,20 @@
         Slash: 0.9
         Heat: 0.8
         Cold: 0.8
+  - type: ClothingSpeedModifier
+    walkModifier: 0.8
+    sprintModifier: 0.8
+  - type: HeldSpeedModifier
   - type: GroupExamine
+  - type: ProtectedFromStepTriggers
+    slots: WITHOUT_POCKET
   - type: Tag
     tags:
     - WhitelistChameleon
     - FullBodyOuter # Sunrise-Edit
+  - type: HideLayerClothing
+    slots:
+    - Tail
 
 - type: entity
   parent: [ClothingOuterBaseLarge, GeigerCounterClothing, AllowSuitStorageClothing]
@@ -130,8 +150,6 @@
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHatHoodRad
     slot: head
-    verbText: toggle-clothing-verb-hood
-    action: ActionToggleSuitPiece
   - type: ContainerContainer
     containers:
       toggleable-clothing: !type:ContainerSlot {}
@@ -148,7 +166,7 @@
   # Sunrise-End
 
 - type: entity
-  parent: [ ClothingOuterBaseLargeInsulated, AllowSuitStorageClothing, BaseToggleClothing, BaseHighlyIllegalContraband ]
+  parent: [ClothingOuterBaseLarge, AllowSuitStorageClothing, BaseToggleClothing, BaseHighlyIllegalContraband]
   id: ClothingOuterSuitSpaceNinja
   name: space ninja suit
   description: This black technologically advanced, cybernetically-enhanced suit provides many abilities like invisibility or teleportation.
@@ -161,6 +179,9 @@
   - type: PressureProtection
     highPressureMultiplier: 0.6
     lowPressureMultiplier: 1000
+  - type: TemperatureProtection
+    heatingCoefficient: 0.01
+    coolingCoefficient: 0.01
   - type: Pierceable
     level: Rock
   - type: Armor
@@ -178,9 +199,8 @@
     parent: true
     components:
     - type: Stealth
-      minVisibility: 0 # Sunrise-Edit - восстанавливаем полную невидимость фазовой маскировки.
-      lastVisibility: 0 # Sunrise-Edit
-      shimmerFrequency: 0.05
+      minVisibility: 0.05
+      lastVisibility: 0.05
   - type: PowerCellDraw
     drawRate: 1.8
   - type: ToggleCellDraw
@@ -300,8 +320,6 @@
     sprite: Clothing/OuterClothing/Suits/iansuit.rsi
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHatHoodIan
-    verbText: toggle-clothing-verb-hood
-    action: ActionToggleSuitPiece
   - type: ContainerContainer
     containers:
       toggleable-clothing: !type:ContainerSlot {}
@@ -314,23 +332,24 @@
     tags:
     - WhitelistChameleon
     - FullBodyOuter # Sunrise-Edit
-  - type: BarkAccent
-    relayAccent: true
+  - type: AddAccentClothing
+    accent: BarkAccent
 
 - type: entity
-  parent: [ ClothingOuterBaseToggleable, AllowSuitStorageClothing ]
+  parent: ClothingOuterBase
   id: ClothingOuterSuitCarp
   name: carp suit
   description: A special suit that makes you look just like a space carp, if your eyesight is bad.
   components:
+  - type: AllowSuitStorage
   - type: Sprite
     sprite: Clothing/OuterClothing/Suits/carpsuit.rsi
+  - type: Item
+    size: Normal
   - type: Clothing
     sprite: Clothing/OuterClothing/Suits/carpsuit.rsi
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHatHoodCarp
-    verbText: toggle-clothing-verb-hood
-    action: ActionToggleSuitPiece
   - type: ContainerContainer
     containers:
       toggleable-clothing: !type:ContainerSlot {}
@@ -345,7 +364,7 @@
   # Sunrise-End
 
 - type: entity
-  parent: [ ClothingOuterSuitCarp, TemperatureProtectionGood ]
+  parent: ClothingOuterSuitCarp
   id: ClothingOuterHardsuitCarp
   suffix: Hardsuit, DO NOT MAP
   categories: [ DoNotMap ]
@@ -353,18 +372,11 @@
   - type: PressureProtection
     highPressureMultiplier: 0.6
     lowPressureMultiplier: 1000
+  - type: TemperatureProtection
+    heatingCoefficient: 0.01
+    coolingCoefficient: 0.01
   - type: ToggleableClothing
     clothingPrototype: ClothingHeadHelmetHardsuitCarp
   - type: StaticPrice
     price: 1500
 
-- type: entity
-  parent: ClothingOuterBase
-  id: ClothingOuterSuitTramDriver
-  name: tram driver suit
-  description: It protects from everything that could distract you. That is, nothing at all.
-  components:
-  - type: Sprite
-    sprite: Clothing/OuterClothing/Suits/tramdriver.rsi
-  - type: Clothing
-    sprite: Clothing/OuterClothing/Suits/tramdriver.rsi

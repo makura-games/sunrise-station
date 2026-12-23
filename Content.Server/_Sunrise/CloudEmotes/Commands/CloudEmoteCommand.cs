@@ -1,51 +1,70 @@
-using System.Linq;
-using Content.Shared.Administration;
-using Content.Shared.Ghost.Components;
+﻿using System.Linq;
+using JetBrains.Annotations;
 using Robust.Shared.Console;
-
-namespace Content.Server._Sunrise.CloudEmotes.Commands;
-
-[AnyCommand]
-public sealed partial class CloudEmoteCommand : LocalizedEntityCommands
+using Content.Shared.Administration;
+using Robust.Shared.Map;
+using Robust.Server.GameObjects;
+using Content.Shared._Sunrise.CloudEmote;
+using Content.Shared.Ghost;
+namespace Content.Server._Sunrise.CloudEmotes.Commands
 {
-    [Dependency] private CloudEmoteSystem _cloudEmote = default!;
-
-    public override string Command => "emote";
-
-    public override CompletionResult GetCompletion(IConsoleShell shell, string[] args)
+    [UsedImplicitly]
+    [AnyCommand]
+    public sealed class CloudEmoteCommand : LocalizedCommands
     {
-        return args.Length == 1
-            ? CompletionResult.FromHintOptions(_cloudEmote.Emotes.Keys.ToArray(), Loc.GetString("cmd-emote-hint-1"))
-            : CompletionResult.Empty;
-    }
+        [Dependency] private readonly IEntitySystemManager _entitySystems = default!;
+        [Dependency] private readonly IEntityManager _entityManager = default!;
+        public override string Command => "emote";
+        public string[] emotes = { "lenny", "mark", "nervous" };
 
-    public override void Execute(IConsoleShell shell, string argStr, string[] args)
-    {
-        if (args.Length != 1)
+        public override CompletionResult GetCompletion(IConsoleShell shell, string[] args)
         {
-            shell.WriteError(Loc.GetString("shell-wrong-arguments-number"));
-            return;
+            return args.Length switch
+            {
+                1 => CompletionResult.FromHintOptions(emotes,
+                    LocalizationManager.GetString("cmd-emote-hint-1")),
+                _ => CompletionResult.Empty,
+            };
         }
 
-        if (shell.Player?.AttachedEntity is not { } entity)
+        public override void Execute(IConsoleShell shell, string argStr, string[] args)
         {
-            shell.WriteError(Loc.GetString("shell-only-players-can-run-this-command"));
-            return;
-        }
+            var transformSystem = _entitySystems.GetEntitySystem<TransformSystem>();
 
-        if (EntityManager.HasComponent<GhostComponent>(entity))
-        {
-            shell.WriteError(Loc.GetString("cmd-emote-ghost"));
-            return;
-        }
+            if (args.Length != 1)
+            {
+                shell.WriteError(LocalizationManager.GetString("shell-wrong-arguments-number"));
+                return;
+            }
 
-        if (!_cloudEmote.Emotes.TryGetValue(args[0], out var emote))
-        {
-            shell.WriteError(Loc.GetString("cmd-emote-invalid-emote"));
-            return;
-        }
+            var player = shell.Player;
+            if (player?.AttachedEntity == null)
+            {
+                shell.WriteLine(LocalizationManager.GetString("shell-only-players-can-run-this-command"));
+                return;
+            }
 
-        if (!_cloudEmote.TryStartEmote(entity, emote))
-            shell.WriteError(Loc.GetString("cmd-emote-timeout"));
+            if (_entityManager.HasComponent<GhostComponent>(player.AttachedEntity))
+            {
+                shell.WriteLine(LocalizationManager.GetString("cmd-emote-ghost"));
+                return;
+            }
+
+            var emote = args[0];
+            if (!emotes.Contains(emote))
+            {
+                shell.WriteLine(LocalizationManager.GetString("cmd-emote-invalid-emote"));
+                return;
+            }
+
+            if (_entityManager.HasComponent<CloudEmoteActiveComponent>(player.AttachedEntity.Value))
+            {
+                shell.WriteLine(LocalizationManager.GetString("cmd-emote-timeout"));
+                return;
+            }
+            var emote_name = args[0] = "CloudEmote" + char.ToUpper(args[0][0]) + args[0].Substring(1);
+            var comp = _entityManager.AddComponent<CloudEmoteActiveComponent>(player.AttachedEntity.Value);
+            comp.EmoteName = emote_name;
+        }
     }
 }

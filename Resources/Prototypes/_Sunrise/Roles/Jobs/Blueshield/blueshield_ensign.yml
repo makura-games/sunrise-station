@@ -15,6 +15,7 @@
   startingGear: BlueShieldEnsignGear
   icon: JobIconBlueShield
   supervisors: job-supervisors-centcom
+  canBeAntag: false
   access:
     - Command
     - Bar
@@ -38,7 +39,7 @@
     - BlueShieldEnsign
   special:
     - !type:AddImplantSpecial
-      implants: [ MindShieldImplant, BluespaceImplant, ReviverImplant, ProtoAdrenalImplant, DeathRattleImplantBlueShield ]
+      implants: [ MindShieldImplant ]
 
 - type: startingGear
   id: BlueShieldEnsignGear

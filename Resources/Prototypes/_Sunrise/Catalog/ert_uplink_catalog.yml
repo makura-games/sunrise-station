@@ -188,7 +188,7 @@
   productEntity: WeaponMachineGunMG42
   icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: mg42 }
   cost:
-    Bluecrystal: 35
+    Bluecrystal: 38
   categories:
     - NTAutoGun
   conditions:
@@ -197,6 +197,7 @@
   - !type:StoreWhitelistCondition
     whitelist:
       tags:
+      - ERTGamma
       - ERTEpsilon
 
 - type: listing
@@ -854,13 +855,14 @@
   productEntity: MagazineMachineGunMG42
   icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: mag_mg342 }
   cost:
-    Crystallite: 2
+    Crystallite: 4
   categories:
   - NTAmmo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
       tags:
+      - ERTGamma
       - ERTEpsilon
 
 - type: listing
@@ -868,14 +870,14 @@
   productEntity: RifleHeavyMagazineSP
   icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: 342sp }
   cost:
-    Crystallite: 6
+    Crystallite: 8
   categories:
   - NTAmmo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
       tags:
-      - ERTEpsilon
+      - ERTGamma
 
 - type: listing
   id: ERTUplinkRifleHeavyMagazineFMJ
@@ -903,6 +905,7 @@
   - !type:StoreWhitelistCondition
     whitelist:
       tags:
+      - ERTGamma
       - ERTEpsilon
 
 - type: listing
@@ -1435,7 +1438,7 @@
 
 - type: listing
   id: ERTUplinkTrashBagBlue
-  productEntity: TrashBagHolding
+  productEntity: TrashBagBlue
   icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: trash_bag_blue }
   cost:
     Crystallite: 1
@@ -1641,12 +1644,12 @@
 
 # Экипировка:
 - type: listing
-  id: ERTUplinkRiotShield
-  name: ntuplink-equip-riotshield-name
-  productEntity: RiotShield
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: riot_shield }
+  id: ERTUplinkTelescopicShield
+  name: ntuplink-equip-telescopicshield-name
+  productEntity: TelescopicShield
+  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: telescopic_shield }
   cost:
-    Crystallite: 1
+    Crystallite: 2
   categories:
     - NTEquipment
   conditions:
@@ -1680,36 +1683,17 @@
     stock: 8
 
 - type: listing
-  id: ERTUplinkTelescopicShield
-  name: ntuplink-equip-telescopicshield-name
-  productEntity: TelescopicShield
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: telescopic_shield }
+  id: ERTUplinkRiotShield
+  name: ntuplink-equip-riotshield-name
+  productEntity: RiotShield
+  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: riot_shield }
   cost:
-    Crystallite: 3
+    Crystallite: 1
   categories:
     - NTEquipment
   conditions:
   - !type:ListingLimitedStockCondition
     stock: 8
-
-- type: listing
-  id: ERTUplinkEnergyShieldERT
-  productEntity: SunriseEnergyShieldERT
-  icon:
-    sprite: _Starlight/Objects/Weapons/Melee/cybershield.rsi
-    state: ertshield-icon
-  cost:
-    Crystallite: 5
-  categories:
-    - NTEquipment
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 3
-  - !type:StoreWhitelistCondition
-    blacklist:
-      tags:
-      - ERTEpsilon
-      - CBURN
 
 - type: listing
   id: ERTUplinkJetpackBlueFilled
@@ -1725,23 +1709,11 @@
     stock: 4
 
 - type: listing
-  id: ERTUplinkPouchAmmoMedium
-  productEntity: PouchAmmoMedium
+  id: ERTUplinkPouchAmmo
+  productEntity: PouchAmmo
   icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: pouchammo }
   cost:
-    Crystallite: 4
-  categories:
-    - NTEquipment
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 10
-
-- type: listing
-  id: ERTUplinkPouchAmmoLarge
-  productEntity: PouchAmmoLarge
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: pouchammo }
-  cost:
-    Crystallite: 6
+    Crystallite: 3
   categories:
     - NTEquipment
   conditions:
@@ -1779,12 +1751,12 @@
   productEntity: JetpackVoidFilled
   icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: void_jet }
   cost:
-    Crystallite: 6
+    Crystallite: 11
   categories:
     - NTEquipment
   conditions:
   - !type:ListingLimitedStockCondition
-    stock: 1
+    stock: 4
   - !type:StoreWhitelistCondition
     whitelist:
       tags:
@@ -1796,25 +1768,23 @@
   productEntity: ClothingEyesNVDSec
   icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: nvd }
   cost:
-    Crystallite: 5
+    Crystallite: 8
   categories:
     - NTEquipment
   conditions:
   - !type:ListingLimitedStockCondition
-    stock: 1
+    stock: 5
   - !type:StoreWhitelistCondition
     blacklist:
       tags:
-      - ERTRed
       - ERTGamma
-      - ERTEpsilon
 
 - type: listing
   id: ERTUplinkClothingEyesGlassesThermalSec
   productEntity: ClothingEyesGlassesThermalSec
   icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: thermals }
   cost:
-    Crystallite: 10
+    Crystallite: 12
   categories:
     - NTEquipment
   conditions:
@@ -1826,69 +1796,33 @@
       - ERTRed
 
 - type: listing
-  id: ERTUplinkEnergyDomeGrenade
-  productEntity: SunriseEnergyDomeGrenadeERT
+  id: ERTUplinkEnergyDomeGeneratorBackpackNT
+  productEntity: EnergyDomeGeneratorBackpackNT
   icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: nanotrasen_back }
-  cost:
-    Crystallite: 10
-  categories:
-    - NTAdditional
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
-
-- type: listing
-  id: ERTUplinkEnergyDomeGeneratorPersonalNT
-  productEntity: EnergyDomeGeneratorPersonalNT
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: nanotrasen_belt }
   cost:
     Crystallite: 15
   categories:
     - NTEquipment
   conditions:
   - !type:ListingLimitedStockCondition
-    stock: 1
+    stock: 2
+
+- type: listing
+  id: ERTUplinkEnergyDomeGeneratorPersonalNT
+  productEntity: EnergyDomeGeneratorPersonalNT
+  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: nanotrasen_belt }
+  cost:
+    Crystallite: 20
+  categories:
+    - NTEquipment
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 2
   - !type:StoreWhitelistCondition
     whitelist:
       tags:
       - ERTGamma
       - ERTEpsilon
-
-- type: listing
-  id: ERTUplinkMedipenCaseERTMedic
-  productEntity: MedipenCaseERTMedic
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: medipen_case }
-  cost:
-    Crystallite: 3
-  categories:
-  - NTEquipment
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 12
-
-- type: listing
-  id: ERTUplinkDoubleEmergencyOxygenTankFilled
-  productEntity: DoubleEmergencyOxygenTankFilled
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: double_tank }
-  cost:
-    Crystallite: 2
-  categories:
-  - NTEquipment
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 10
-
-- type: listing
-  id: ERTUplinkDoubleEmergencyNitrogenTankFilled
-  productEntity: DoubleEmergencyNitrogenTankFilled
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: double_tank_red }
-  cost:
-    Crystallite: 2
-  categories:
-  - NTEquipment
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 10
 
 # Mechs
 - type: listing
@@ -1934,7 +1868,7 @@
   icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: mech_ntgygax }
   productEntity: CrateCommandNTGygaxBundle
   cost:
-    Bluecrystal: 100
+    Bluecrystal: 75
   categories:
   - NTMechs
   conditions:
@@ -1952,7 +1886,7 @@
   icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: mech_marauder }
   productEntity: CrateCommandMarauderBundle
   cost:
-    Bluecrystal: 120
+    Bluecrystal: 100
   categories:
   - NTMechs
   conditions:

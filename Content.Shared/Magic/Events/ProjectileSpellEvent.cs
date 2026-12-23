@@ -11,9 +11,11 @@ public sealed partial class ProjectileSpellEvent : WorldTargetActionEvent
     [DataField(required: true)]
     public EntProtoId Prototype;
 
+    // Sunrise start
     /// <summary>
-    /// How fast the projectile should travel
+    /// Projectile launch speed.
     /// </summary>
     [DataField]
-    public float ProjectileSpeed = 25f;
+    public float Speed = 25f;
+    // Sunrise end
 }

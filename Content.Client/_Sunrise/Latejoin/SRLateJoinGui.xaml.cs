@@ -17,10 +17,10 @@ namespace Content.Client._Sunrise.Latejoin;
 [GenerateTypedNameReferences]
 public sealed partial class SRLateJoinGui : FancyWindow
 {
-    [Dependency] private IPrototypeManager _prototypeManager = default!;
-    [Dependency] private IConsoleHost _consoleHost = default!;
-    [Dependency] private JobRequirementsManager _playManager = default!;
-    [Dependency] private IClientPreferencesManager _preferencesManager = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private readonly IConsoleHost _consoleHost = default!;
+    [Dependency] private readonly JobRequirementsManager _playManager = default!;
+    [Dependency] private readonly IClientPreferencesManager _preferencesManager = default!;
 
     private ClientGameTicker _gameTicker;
 
@@ -99,7 +99,7 @@ public sealed partial class SRLateJoinGui : FancyWindow
 
         foreach (var department in departments)
         {
-            var departmentName = Loc.GetString(department.Name);
+            var departmentName = Loc.GetString($"department-{department.ID}");
 
             var hasRole = false;
             foreach (var (jobId, _) in jobs)

@@ -1,1 +1,0 @@
-disease-slot-vaccine = Вакцина

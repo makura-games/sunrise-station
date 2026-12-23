@@ -55,7 +55,7 @@
           - LowImpassable
   - type: WarpPoint
     follow: true
-    location: location-icarus-beam
+    location: Icarus beam
   - type: RadarBlip
     color: "#ffad2a"
     scale: 5

@@ -1,6 +1,6 @@
 - type: entity
-  parent: Windoor
-  id: WindoorPirateLocked
+  parent: WindoorSecure
+  id: WindoorSecurePirateLocked
   suffix: Pirate, Locked
   components:
   - type: ContainerFill

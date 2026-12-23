@@ -1,23 +1,17 @@
 - type: entity
-  parent: [ BaseMachinePowered, StructureHealthMachineWeak ]
+  parent: BaseMachinePowered
   id: FaxMachineBase
   name: long range fax machine
   description: Bluespace technologies on the application of bureaucracy.
   components:
   - type: Sprite
-    sprite: _Sunrise/Structures/Machines/fax_machine.rsi # Sunrise-Edit
+    sprite: Structures/Machines/fax_machine.rsi
     drawdepth: SmallObjects
     layers:
     - state: icon
-    - state: idle
-      map: [ "faxEyes" ]
-    - state: printing
-      map: [ "printing" ]
-      visible: false
-    - state:
       map: [ "enum.FaxMachineVisuals.VisualState" ]
   - type: Icon
-    sprite: _Sunrise/Structures/Machines/fax_machine.rsi # Sunrise-Edit
+    sprite: Structures/Machines/fax_machine.rsi
     state: icon
   - type: Appearance
   - type: Physics
@@ -33,14 +27,6 @@
         - TabletopMachineMask
         layer:
         - TabletopMachineLayer
-  - type: Destructible
-    thresholds:
-    - trigger: !type:DamageTrigger
-        damage: 100
-      behaviors:
-      - !type:PlaySoundBehavior
-        sound:
-          collection: MetalBreak
   - type: ActivatableUI
     key: enum.FaxUiKey.Key
   - type: ActivatableUIRequiresPower
@@ -68,16 +54,13 @@
   - type: GenericVisualizer
     visuals:
       enum.PowerDeviceVisuals.Powered:
-        faxEyes:
-          True: { visible: true }
-          False: { visible: false }
-      enum.FaxMachineVisuals.VisualState:
-        printing:
-          Printing: { visible: true }
-          Normal: { visible: false }
         enum.FaxMachineVisuals.VisualState:
-          Inserting: { visible: true }
-          Normal: { visible: false }
+          True: { state: idle }
+          False: { state: icon }
+      enum.FaxMachineVisuals.VisualState:
+        enum.FaxMachineVisuals.VisualState:
+          Printing: { state: printing }
+          Normal: {state: idle}
   - type: ItemSlots
   - type: ContainerContainer
     containers:
@@ -98,15 +81,9 @@
   components:
   - type: Sprite
     layers:
-    - state: icon
-      color: "#bfe3ff"
-    - state: idle
-      map: [ "faxEyes" ]
-    - state: printing
-      map: [ "printing" ]
-      visible: false
-    - state:
-      map: [ "enum.FaxMachineVisuals.VisualState" ]
+      - state: icon
+        map: [ "base" ]
+        color: "#bfe3ff"
   - type: FaxMachine
     name: "Central Command"
     notifyAdmins: true
@@ -120,15 +97,9 @@
   components:
   - type: Sprite
     layers:
-    - state: icon
-      color: "#a3a3a3"
-    - state: idle
-      map: [ "faxEyes" ]
-    - state: printing
-      map: [ "printing" ]
-      visible: false
-    - state:
-      map: [ "enum.FaxMachineVisuals.VisualState" ]
+      - state: icon
+        map: [ "base" ]
+        color: "#a3a3a3"
   - type: FaxMachine
     name: "ERR*?*%!"
     responsePings: false
@@ -160,13 +131,13 @@
   - type: Item
     size: Normal
   - type: Sprite
-    sprite: _Sunrise/Structures/Machines/fax_machine.rsi # Sunrise-Edit
+    sprite: Structures/Machines/fax_machine.rsi
     drawdepth: SmallObjects
     layers:
     - state: icon
       map: [ "enum.FaxMachineVisuals.VisualState" ]
   - type: Icon
-    sprite: _Sunrise/Structures/Machines/fax_machine.rsi # Sunrise-Edit
+    sprite: Structures/Machines/fax_machine.rsi
     state: icon
   - type: Appearance
   - type: ActivatableUI

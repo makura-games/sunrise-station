@@ -19,15 +19,13 @@
     - !type:DepartmentTimeRequirement
       department: Command
       time: 4h
-    # Sunrise added start - сохраняем чёрный список при переносе в требования роли
-    - !type:SpeciesRequirement
-      species: [Vox]
-      inverted: true
-    # Sunrise added end
+  weight: 20
   startingGear: CaptainGear
   icon: "JobIconCaptain"
   joinNotifyCrew: true
   supervisors: job-supervisors-centcom
+  canBeAntag: false
+  displayWeight: 100 # Sunrise-Edit
   radioBold: true # Sunrise-Edit
   accessGroups:
   - AllAccess
@@ -40,6 +38,8 @@
       - type: ArtifactFunnyTarget
       # Sunrise added end
       - type: CommandStaff
+  speciesBlacklist:
+  - Vox # Sunrise-Edit
 
 - type: startingGear
   id: CaptainGear

@@ -1,25 +1,19 @@
 - type: gameMap
   id: SunriseOasis
   mapName: 'Oasis'
-  mapPath: /Maps/_Sunrise/Station/OutPool/oasis.yml
+  mapPath: /Maps/_Sunrise/Station/oasis.yml
   minPlayers: 40
   stations:
     Oasis:
       stationProto: StandardNanotrasenStation
       components:
         - type: StationNameSetup
-          mapNameTemplate: '{0} Оазис {1}'
+          mapNameTemplate: '{0} Oasis {1}'
           nameGenerator:
             !type:NanotrasenNameGenerator
-            prefixCreator: 'TG'
-        - type: SpawnGridAndDockToStation
-          grids:
-          - gridPath: /Maps/_Sunrise/Shuttles/Salvage/cherepashka.yml
-            priorityTag: DockMining
-          - gridPath: /Maps/_Sunrise/Shuttles/Security/arrow.yml
-            priorityTag: DockSecurity
+            prefixCreator: 'B'
         - type: StationEmergencyShuttle
-          emergencyShuttlePath: /Maps/_Sunrise/Shuttles/Evac/emergency-box-bagel.yml
+          emergencyShuttlePath: /Maps/Shuttles/emergency.yml
         - type: StationJobs
           availableJobs:
             #command
@@ -56,24 +50,22 @@
             #science
             ResearchDirector: [ 1, 1 ]
             SeniorResearcher: [ 1, 1 ]
-            Scientist: [ 5, 6 ]
+            Scientist: [ 5, 5 ]
             ResearchAssistant: [ 5, 5 ]
-            Roboticist: [ 1, 2 ]
+            Roboticist: [ 4, 4 ]
             #security
             HeadOfSecurity: [ 1, 1 ]
-            Warden: [ 1, 2 ]
+            Warden: [ 1, 1 ]
             SeniorOfficer: [ 1, 1 ]
             Detective: [ 1, 1 ]
             Brigmedic: [ 2, 2 ]
             SecurityPilot: [ 1, 1 ]
-            SecurityOfficer: [ 5, 7 ]
+            SecurityOfficer: [ 5, 5 ]
             SecurityCadet: [ 5, 5 ]
             #supply
             Quartermaster: [ 1, 1 ]
             SalvageSpecialist: [ 3, 3 ]
-            MiningSpecialist: [ 1, 1 ]
             CargoTechnician: [ 3, 3 ]
-            MailCarrier: [ 1, 2 ]
             #civilian
             Passenger: [ -1, -1 ]
             Clown: [ 1, 1 ]
@@ -84,7 +76,6 @@
             #law
             IAA: [ 1, 1 ]
             Lawyer: [ 3, 3 ]
-            NtrOfficer: [1, 2]
             # silicon
             StationAi: [ 1, 1 ]
             Borg: [ 3, 3 ]
@@ -95,7 +86,7 @@
             ClownBorg: [ 1, 1 ]
             PeaceBorg: [ 1, 1 ]
             MedicalBorg: [ 1, 1 ]
-            SecurityBorg: [ 1, 2 ]
+            SecurityBorg: [ 1, 1 ]
         - type: StationGoal
           goals:
           - Shuttle
@@ -107,6 +98,7 @@
           - MiningOutpost
           - Tesla
           - XenobiologyRepair
+          - VirusologyAmbusol
           - Containment
           - WeaponsSecurity
           - MaintsRepair

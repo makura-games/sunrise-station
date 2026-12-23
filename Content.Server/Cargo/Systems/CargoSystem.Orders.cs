@@ -8,6 +8,7 @@ using Content.Shared.Cargo.Events;
 using Content.Shared.Cargo.Prototypes;
 using Content.Shared.Database;
 using Content.Shared.Emag.Systems;
+using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
 using Content.Shared.Labels.Components;
 using Content.Shared.Paper;
@@ -17,14 +18,15 @@ using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
+using Robust.Shared.Random;
 
 namespace Content.Server.Cargo.Systems
 {
     public sealed partial class CargoSystem
     {
-        [Dependency] private SharedTransformSystem _transformSystem = default!;
-        [Dependency] private EmagSystem _emag = default!;
-        [Dependency] private IGameTiming _timing = default!;
+        [Dependency] private readonly SharedTransformSystem _transformSystem = default!;
+        [Dependency] private readonly EmagSystem _emag = default!;
+        [Dependency] private readonly IGameTiming _timing = default!;
 
         private void InitializeConsole()
         {
@@ -65,7 +67,7 @@ namespace Content.Server.Cargo.Systems
             if (!TryGetOrderDatabase(stationUid, out var orderDatabase))
                 return;
 
-            if (!ProtoMan.TryIndex(slip.Product, out var product))
+            if (!_protoMan.TryIndex(slip.Product, out var product))
             {
                 Log.Error($"Tried to add invalid cargo product {slip.Product} as order!");
                 return;
@@ -147,7 +149,7 @@ namespace Content.Server.Cargo.Systems
 
             if (!_accessReaderSystem.IsAllowed(player, uid))
             {
-                _popup.PopupCursor(Loc.GetString("cargo-console-order-not-allowed"), args.Actor);
+                ConsolePopup(args.Actor, Loc.GetString("cargo-console-order-not-allowed"));
                 PlayDenySound(uid, component);
                 return;
             }
@@ -159,22 +161,22 @@ namespace Content.Server.Cargo.Systems
                 !TryComp(station, out StationDataComponent? stationData) ||
                 !TryGetOrderDatabase(station, out var orderDatabase))
             {
-                _popup.PopupCursor(Loc.GetString("cargo-console-station-not-found"), args.Actor);
+                ConsolePopup(args.Actor, Loc.GetString("cargo-console-station-not-found"));
                 PlayDenySound(uid, component);
                 return;
             }
 
             // Find our order again. It might have been dispatched or approved already
             var order = orderDatabase.Orders[component.Account].Find(order => args.OrderId == order.OrderId && !order.Approved);
-            if (order == null || !ProtoMan.Resolve(order.Account, out var account))
+            if (order == null || !_protoMan.Resolve(order.Account, out var account))
             {
                 return;
             }
 
             // Invalid order
-            if (!ProtoMan.Resolve(order.Product, out var product))
+            if (!_protoMan.Resolve(order.Product, out var product))
             {
-                _popup.PopupCursor(Loc.GetString("cargo-console-invalid-product"), args.Actor);
+                ConsolePopup(args.Actor, Loc.GetString("cargo-console-invalid-product"));
                 PlayDenySound(uid, component);
                 return;
             }
@@ -185,7 +187,7 @@ namespace Content.Server.Cargo.Systems
             // Too many orders, avoid them getting spammed in the UI.
             if (amount >= capacity)
             {
-                _popup.PopupCursor(Loc.GetString("cargo-console-too-many"), args.Actor);
+                ConsolePopup(args.Actor, Loc.GetString("cargo-console-too-many"));
                 PlayDenySound(uid, component);
                 return;
             }
@@ -196,7 +198,7 @@ namespace Content.Server.Cargo.Systems
             if (cappedAmount != order.OrderQuantity)
             {
                 order.OrderQuantity = cappedAmount;
-                _popup.PopupCursor(Loc.GetString("cargo-console-snip-snip"), args.Actor);
+                ConsolePopup(args.Actor, Loc.GetString("cargo-console-snip-snip"));
                 PlayDenySound(uid, component);
             }
 
@@ -206,22 +208,12 @@ namespace Content.Server.Cargo.Systems
             // Not enough balance
             if (cost > accountBalance)
             {
-                _popup.PopupCursor(Loc.GetString("cargo-console-insufficient-funds", ("cost", cost)), args.Actor);
+                ConsolePopup(args.Actor, Loc.GetString("cargo-console-insufficient-funds", ("cost", cost)));
                 PlayDenySound(uid, component);
                 return;
             }
 
-            var emagged = _emag.CheckFlag(uid, EmagType.Interaction);
-
-            if (!emagged)
-            {
-                order.SetApproverData(_identity.GetIdentityShortInfo(player, uid));
-            }
-
-            order.ApprovingConsole = GetNetEntity(uid);
-            order.Approved = true;
-
-            var ev = new FulfillCargoOrderEvent((station.Value, stationData), order);
+            var ev = new FulfillCargoOrderEvent((station.Value, stationData), order, (uid, component));
             RaiseLocalEvent(ref ev);
             ev.FulfillmentEntity ??= station.Value;
 
@@ -231,19 +223,21 @@ namespace Content.Server.Cargo.Systems
 
                 if (ev.FulfillmentEntity == null)
                 {
-                    _popup.PopupCursor(Loc.GetString("cargo-console-unfulfilled"), args.Actor);
+                    ConsolePopup(args.Actor, Loc.GetString("cargo-console-unfulfilled"));
                     PlayDenySound(uid, component);
-                    order.Approver = null;
-                    order.ApprovingConsole = null;
-                    order.Approved = false;
                     return;
                 }
             }
 
+            order.Approved = true;
             _audio.PlayPvs(ApproveSound, uid);
 
-            if (!emagged)
+            if (!_emag.CheckFlag(uid, EmagType.Interaction))
             {
+                var tryGetIdentityShortInfoEvent = new TryGetIdentityShortInfoEvent(uid, player);
+                RaiseLocalEvent(tryGetIdentityShortInfoEvent);
+                order.SetApproverData(tryGetIdentityShortInfoEvent.Title);
+
                 var message = Loc.GetString("cargo-console-unlock-approved-order-broadcast",
                     ("productName", Loc.GetString(product.Name)),
                     ("orderAmount", order.OrderQuantity),
@@ -262,7 +256,7 @@ namespace Content.Server.Cargo.Systems
                 // Sunrise-End
             }
 
-            _popup.PopupCursor(Loc.GetString("cargo-console-trade-station", ("destination", MetaData(ev.FulfillmentEntity.Value).EntityName)), args.Actor);
+            ConsolePopup(args.Actor, Loc.GetString("cargo-console-trade-station", ("destination", MetaData(ev.FulfillmentEntity.Value).EntityName)));
 
             // Log order approval
             _adminLogger.Add(LogType.Action,
@@ -315,7 +309,7 @@ namespace Content.Server.Cargo.Systems
         {
             foreach (var gridUid in data.Grids)
             {
-                if (!_tradeStationQuery.HasComponent(gridUid))
+                if (!_tradeQuery.HasComponent(gridUid))
                     continue;
 
                 ents.Add(gridUid);
@@ -326,23 +320,18 @@ namespace Content.Server.Cargo.Systems
         {
             var station = _station.GetOwningStation(uid);
 
-            if (component.Mode == CargoOrderConsoleMode.PrintSlip)
+            if (component.Mode != CargoOrderConsoleMode.DirectOrder)
                 return;
 
             if (!TryGetOrderDatabase(station, out var orderDatabase))
                 return;
 
-            if (!TryComp<StationBankAccountComponent>(station, out var bank))
-                return;
-
-            var targetAccount = component.Mode == CargoOrderConsoleMode.SendToPrimary ? bank.PrimaryAccount : component.Account;
-
-            RemoveOrder(station.Value, targetAccount, args.OrderId, orderDatabase);
+            RemoveOrder(station.Value, component.Account, args.OrderId, orderDatabase);
         }
 
         private void OnAddOrderMessageSlipPrinter(EntityUid uid, CargoOrderConsoleComponent component, CargoConsoleAddOrderMessage args, CargoProductPrototype product)
         {
-            if (!ProtoMan.Resolve(component.Account, out var account))
+            if (!_protoMan.Resolve(component.Account, out var account))
                 return;
 
             if (Timing.CurTime < component.NextPrintTime)
@@ -389,7 +378,7 @@ namespace Content.Server.Cargo.Systems
             if (!TryComp<StationBankAccountComponent>(stationUid, out var bank))
                 return;
 
-            if (!ProtoMan.TryIndex<CargoProductPrototype>(args.CargoProductId, out var product))
+            if (!_protoMan.TryIndex<CargoProductPrototype>(args.CargoProductId, out var product))
             {
                 Log.Error($"Tried to add invalid cargo product {args.CargoProductId} as order!");
                 return;
@@ -470,6 +459,11 @@ namespace Content.Server.Cargo.Systems
             return ourOrders.Concat(otherOrders).ToList();
         }
 
+        private void ConsolePopup(EntityUid actor, string text)
+        {
+            _popup.PopupCursor(text, actor);
+        }
+
         private void PlayDenySound(EntityUid uid, CargoOrderConsoleComponent component)
         {
             if (_timing.CurTime >= component.NextDenySoundTime)
@@ -479,7 +473,7 @@ namespace Content.Server.Cargo.Systems
             }
         }
 
-        private void PlayDenySound(EntityUid uid, CargoPalletConsoleComponent component)
+        private void PlayDenySound(EntityUid uid, Shared.Cargo.CargoPalletConsoleComponent component)
         {
             if (_timing.CurTime >= component.NextDenySoundTime)
             {
@@ -639,7 +633,7 @@ namespace Content.Server.Cargo.Systems
         /// </summary>
         private bool FulfillOrder(CargoOrderData order, ProtoId<CargoAccountPrototype> account, EntityCoordinates spawn, string? paperProto)
         {
-            if (!ProtoMan.Resolve(order.Product, out var product))
+            if (!_protoMan.Resolve(order.Product, out var product))
                 return false;
 
             // Create the item itself
@@ -676,7 +670,7 @@ namespace Content.Server.Cargo.Systems
                 var val = Loc.GetString("cargo-console-paper-print-name", ("orderNumber", order.OrderId));
                 _metaSystem.SetEntityName(printed, val);
 
-                var accountProto = ProtoMan.Index(account);
+                var accountProto = _protoMan.Index(account);
                 _paperSystem.SetContent((printed, paper),
                     Loc.GetString(
                         "cargo-console-paper-print-text",
@@ -712,7 +706,7 @@ namespace Content.Server.Cargo.Systems
 
             // Note that a market must be both on the station and on the console to be available.
             var markets = ent.Comp.AllowedGroups.Intersect(db.Markets).ToList();
-            foreach (var product in ProtoMan.EnumeratePrototypes<CargoProductPrototype>())
+            foreach (var product in _protoMan.EnumeratePrototypes<CargoProductPrototype>())
             {
                 if (!markets.Contains(product.Group))
                     continue;

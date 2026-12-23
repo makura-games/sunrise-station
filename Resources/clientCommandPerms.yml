@@ -4,7 +4,6 @@
     - disconnect
     - help
     - list
-    - loglevel # Sunrise-Edit
     - quit
     - hardquit
     - svbind
@@ -98,7 +97,3 @@
 - Flags: ADMINCHAT
   Commands:
     - achatwindow
-
-- Flags: ADMIN
-  Commands:
-    - admin_overlay

@@ -1,3 +1,3 @@
-ent-ZombieClaw = когти зомби
+ent-ZombieClaw = Когти зомби
     .desc = { "" }
     .suffix = { "" }

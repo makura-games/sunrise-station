@@ -9,7 +9,7 @@
       - tag: Backpack
         name: construction-graph-tag-backpack
         icon:
-          sprite: _Sunrise/Clothing/Back/Resprites/Backpacks/backpack.rsi # Sunrise-Edit
+          sprite: Clothing/Back/Backpacks/backpack.rsi
           state: icon
         doAfter: 1
       - material: Cable

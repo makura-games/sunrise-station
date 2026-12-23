@@ -1,12 +1,9 @@
 - type: entity
   name: spear
-  parent: [BaseItem, SolutionDart, BaseMinorContraband]
+  parent: [BaseItem, BaseMinorContraband]
   id: Spear
   description: Definition of a Classic. Keeping murder affordable since 200,000 BCE.
   components:
-  - type: Tool
-    qualities:
-    - Slicing
   - type: EmbeddableProjectile
     offset: -0.15,0.0
   - type: ThrowingAngle
@@ -30,6 +27,7 @@
         - ItemMask
         restitution: 0.3
         friction: 0.2
+  - type: Sharp
   - type: Sprite
     sprite: Objects/Weapons/Melee/spear.rsi
     layers:
@@ -52,9 +50,6 @@
         Piercing: 15
   - type: Item
     size: Ginormous
-    shape:
-    - 0,0,0,6
-    storedRotation: -45
   - type: Clothing
     quickEquip: false
     slots:
@@ -63,6 +58,10 @@
   - type: Construction
     graph: Spear
     node: spear
+  - type: SolutionContainerManager
+    solutions:
+      melee:
+        maxVol: 5 # Sunrise-Edit
   - type: MeleeChemicalInjector
     solution: melee
   - type: RefillableSolution
@@ -70,20 +69,25 @@
   - type: InjectableSolution
     solution: melee
   - type: SolutionInjectOnEmbed
-    transferAmount: 2
+    transferAmount: 1 # Sunrise-Edit
     solution: melee
   - type: SolutionTransfer
-    maxTransferAmount: 2
+    maxTransferAmount: 1 # Sunrise-Edit
   - type: Wieldable
   - type: IncreaseDamageOnWield
     damage:
       types:
         Piercing: 4
   - type: Damageable
-  - type: Injurable
     damageContainer: Inorganic
   - type: Destructible
     thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 30 #excess damage avoids cost of spawning entities.
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
     - trigger:
         !type:DamageTrigger
         damage: 20
@@ -113,6 +117,7 @@
     inHandsMaxFillLevels: 1
     equippedFillBaseName: -fill-
     equippedMaxFillLevels: 1
+
 
 - type: entity
   name: reinforced spear
@@ -190,13 +195,26 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
+        damage: 30 #excess damage avoids cost of spawning entities.
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
         damage: 20
       behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: GlassBreak
+          params:
+            volume: -4
       - !type:SpawnEntitiesBehavior
         spawn:
           MaterialBones1:
             min: 1
             max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
 
 - type: entity
   name: sharkminnow tooth spear

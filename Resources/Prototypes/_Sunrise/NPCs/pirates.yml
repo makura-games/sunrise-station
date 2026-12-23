@@ -123,8 +123,6 @@
   id: MobPirateBase
   suffix: AI, Pirate
   components:
-  - type: NameIdentifier
-    group: GenericNumber
   # Allows ghosts/admins to quickly warp to pirates from the ghost teleport panel
   - type: GhostPanelAntagonistMarker
     name: ghost-panel-antagonist-pirate-name
@@ -244,6 +242,7 @@
     defaultRotation: 90
     horizontalRotation: 90
   - type: Butcherable
+    butcheringType: Spike
     spawned:
     - id: FoodMeatHuman
       amount: 5
@@ -265,11 +264,8 @@
     interfaces:
       enum.StrippingUiKey.Key:
        type: StrippableBoundUserInterface
-  - type: NightVision
-    enabled: false
-    action: ActionToggleNightVision
-    prioritized: false
-    lightingColor: '#FF983326'
+  - type: ToggleableNightVision
+    effect: EffectNightVisionPirate
   - type: ComplexInteraction
   - type: AnomalyAccent
   - type: TTS
@@ -315,6 +311,7 @@
   - type: Stamina
     baseCritThreshold: 100
   - type: Butcherable
+    butcheringType: Spike
     spawned:
     - id: FoodMeat
       amount: 5
@@ -913,7 +910,7 @@
     layers:
     - sprite: _Sunrise/Mobs/Species/Templates/human.rsi
       state: human
-    - sprite: Clothing/Uniforms/Jumpsuits/Special/pirate.rsi
+    - sprite: Clothing/Uniforms/Jumpsuit/pirate.rsi
       state: equipped-INNERCLOTHING
     - sprite: _Sunrise/Clothing/OuterClothing/Suits/pirateeva_armored.rsi
       state: equipped-OUTERCLOTHING-reptilian
@@ -1353,7 +1350,8 @@
     speechSounds: Parrot
     speechVerb: Parrot
   - type: Vocal
-    emoteSounds: Parrot
+    sounds:
+      Unsexed: Parrot
   - type: ActiveListener
   - type: Vocalizer
   - type: RadioVocalizer
@@ -1614,7 +1612,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Mask/neckgaiter.rsi
       state: equipped-MASK
@@ -1897,7 +1895,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
       state: equipped-HELMET
@@ -1956,7 +1954,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
       state: equipped-HELMET
@@ -2354,12 +2352,12 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/pirate.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/pirate.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Head/Hardsuits/piratecaptainhelm.rsi
-      state: equipped-head
+      state: equipped-HELMET
     - sprite: Clothing/Head/Hardsuits/piratecaptainhelm.rsi
-      state: equipped-head-unshaded
+      state: equipped-HELMET-unshaded
       shader: unshaded
   - type: BasicEntityAmmoProvider
     proto: Bola
@@ -2443,12 +2441,12 @@
     - sprite: _Sunrise/Clothing/Head/Helmets/pirate_eva_alt.rsi
       state: on-equipped-HELMET
       shader: unshaded
-    - sprite: Clothing/Uniforms/Jumpsuits/Civilian/gladiator.rsi
+    - sprite: Clothing/Uniforms/Jumpsuit/gladiator.rsi
       state: equipped-INNERCLOTHING
     - sprite: Clothing/Head/Hats/gladiator.rsi
       state: equipped-HELMET
   - type: BasicEntityAmmoProvider
-    proto: EnergyBola
+    proto: BolaSecurity
     capacity: 1
     count: 1
   - type: RechargeBasicEntityAmmo
@@ -2485,12 +2483,12 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/pirate.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/pirate.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Head/Helmets/podwars_helmet.rsi
       state: equipped-HELMET
     - sprite: Clothing/Head/Hardsuits/piratecaptainhelm.rsi
-      state: equipped-head-unshaded
+      state: equipped-HELMET-unshaded
       shader: unshaded
     - sprite: Clothing/Head/Hats/gladiator.rsi
       state: equipped-HELMET
@@ -2894,14 +2892,14 @@
     layers:
     - sprite: Mobs/Species/Vox/parts.rsi
       state: vox_m
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/pirate.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/pirate.rsi
       state: equipped-OUTERCLOTHING-vox
     - sprite: Clothing/Shoes/Boots/jumpboots.rsi
       state: equipped-FEET-vox
     - sprite: Clothing/Head/Hardsuits/piratecaptainhelm.rsi
-      state: equipped-head-vox
+      state: equipped-HELMET-vox
     - sprite: Clothing/Head/Hardsuits/piratecaptainhelm.rsi
-      state: equipped-head-unshaded-vox
+      state: equipped-HELMET-unshaded-vox
       shader: unshaded
   - type: BasicEntityAmmoProvider
     proto: CannonBallGrapeshot
@@ -2941,12 +2939,12 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/pirate.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/pirate.rsi
       state: equipped-OUTERCLOTHING-reptilian
     - sprite: Clothing/Head/Hardsuits/piratecaptainhelm.rsi
-      state: equipped-head-reptilian
+      state: equipped-HELMET-reptilian
     - sprite: Clothing/Head/Hardsuits/piratecaptainhelm.rsi
-      state: equipped-head-unshaded-reptilian
+      state: equipped-HELMET-unshaded-reptilian
       shader: unshaded
   - type: BasicEntityAmmoProvider
     proto: CannonBall
@@ -2969,9 +2967,9 @@
     - sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
       state: equipped-OUTERCLOTHING-reptilian
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-head
+      state: equipped-HELMET
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-head-unshaded
+      state: on-equipped-HELMET
       shader: unshaded
     - sprite: Clothing/Belt/assault.rsi
       state: equipped-BELT
@@ -3014,9 +3012,9 @@
     - sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
       state: equipped-OUTERCLOTHING-reptilian
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-head
+      state: equipped-HELMET
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-head-unshaded
+      state: on-equipped-HELMET
       shader: unshaded
     - sprite: Clothing/Belt/assault.rsi
       state: equipped-BELT
@@ -3061,9 +3059,9 @@
     - sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-head
+      state: equipped-HELMET
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-head-unshaded
+      state: on-equipped-HELMET
       shader: unshaded
   - type: BasicEntityAmmoProvider
     proto: CannonBallGrapeshotMini
@@ -3090,9 +3088,9 @@
     - sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-head
+      state: equipped-HELMET
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-head-unshaded
+      state: on-equipped-HELMET
       shader: unshaded
   - type: BasicEntityAmmoProvider
     proto: CannonBallGlassshot
@@ -3112,9 +3110,9 @@
     - sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-head
+      state: equipped-HELMET
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-head-unshaded
+      state: on-equipped-HELMET
       shader: unshaded
   - type: BasicEntityAmmoProvider
     proto: CannonBallMini
@@ -3136,9 +3134,9 @@
     - sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
       state: equipped-OUTERCLOTHING-vox
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-head-vox
+      state: equipped-HELMET-vox
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-head-unshaded-vox
+      state: on-equipped-HELMET-vox
       shader: unshaded
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 8
@@ -3164,7 +3162,8 @@
     speechSounds: Parrot
     speechVerb: Parrot
   - type: Vocal
-    emoteSounds: Parrot
+    sounds:
+      Unsexed: Parrot
   - type: ActiveListener
   - type: Vocalizer
   - type: RadioVocalizer
@@ -3218,9 +3217,9 @@
     - sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-head
+      state: equipped-HELMET
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-head-unshaded
+      state: on-equipped-HELMET
       shader: unshaded
     - sprite: Clothing/Belt/assault.rsi
       state: equipped-BELT
@@ -3265,7 +3264,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
       state: equipped-HELMET
@@ -3298,7 +3297,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer_armored.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer_armored.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
       state: equipped-HELMET
@@ -3337,7 +3336,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
       state: equipped-HELMET
@@ -3391,7 +3390,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
       state: equipped-HELMET
@@ -3444,7 +3443,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Mask/neckgaiter.rsi
       state: equipped-MASK
@@ -3506,7 +3505,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer_armored.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer_armored.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Helmets/pirate_eva_alt.rsi
       state: equipped-HELMET
@@ -3563,7 +3562,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer_armored.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer_armored.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Mask/neckgaiter.rsi
       state: equipped-MASK
@@ -3633,7 +3632,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
       state: equipped-HELMET
@@ -3784,7 +3783,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
       state: equipped-HELMET
@@ -3868,7 +3867,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer_armored.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer_armored.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
       state: equipped-HELMET
@@ -3913,7 +3912,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
       state: equipped-HELMET
@@ -3955,7 +3954,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer_armored.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer_armored.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
       state: equipped-HELMET
@@ -4051,7 +4050,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer_armored.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer_armored.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/OuterClothing/Coats/hos_trenchcoat.rsi
       state: equipped-OUTERCLOTHING
@@ -4138,7 +4137,7 @@
     - sprite: Clothing/OuterClothing/Hardsuits/maxim.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Head/Hardsuits/maxim.rsi
-      state: equipped-head-reptilian
+      state: equipped-HELMET-reptilian
     - sprite: Clothing/Shoes/Boots/jumpboots.rsi
       state: equipped-FEET
   - type: HellSpawnInvincibility
@@ -4229,10 +4228,10 @@
     layers:
     - sprite: _Sunrise/Mobs/Species/Templates/human.rsi
       state: human
-    - sprite: Clothing/Uniforms/Jumpsuits/Color/color.rsi
+    - sprite: Clothing/Uniforms/Jumpsuit/color.rsi
       state: equipped-INNERCLOTHING
       color: "#d3bf86"
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/piratecaptain.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/piratecaptain.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/piratecaptainhelm.rsi
       state: equipped-HELMET
@@ -4290,18 +4289,11 @@
     sprite: _Sunrise/Objects/Specific/Mech/durand.rsi
     scale: 1.08, 1.08
     layers:
-    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+    - map: ["enum.DamageStateVisualLayers.Base"]
       state: warboss
     - map: [ "enum.DamageStateVisualLayers.BaseUnshaded"]
       state: warboss-unshaded
       shader: unshaded
-  - type: SpriteMovement
-    movementLayers:
-      movement:
-        state: warboss-moving
-    noMovementLayers:
-      movement:
-        state: warboss
   - type: RotationVisuals
     defaultRotation: 0
     horizontalRotation: 0
@@ -4322,8 +4314,8 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      800: Critical
-      801: Dead
+      449: Critical
+      450: Dead
   - type: TriggerOnMobstateChange
     mobState:
     - Dead
@@ -4370,8 +4362,8 @@
   - type: Stamina
     baseCritThreshold: 9999
   - type: MovementSpeedModifier
-    baseWalkSpeed: 1
-    baseSprintSpeed: 1
+    baseWalkSpeed: 1.5
+    baseSprintSpeed: 2.25
   - type: Repairable
     fuelCost: 25
     doAfterDelay: 10
@@ -4419,6 +4411,7 @@
     maxOffset: 5
     pvsIncrease: 0.6
   - type: HellSpawnInvincibility
+  - type: HellSpawnSpiral
   - type: AutoImplant
     implants:
     - CreepyLaughImplant

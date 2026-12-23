@@ -1,15 +1,21 @@
 using Content.Shared.Doors.Components;
 using Content.Shared.Doors.Systems;
+using Content.Shared.Examine;
 using Robust.Client.Animations;
 using Robust.Client.GameObjects;
+using Robust.Client.Graphics;
+using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client.Doors;
 
 /// <inheritdoc/>
-public sealed partial class TurnstileSystem : SharedTurnstileSystem
+public sealed class TurnstileSystem : SharedTurnstileSystem
 {
-    [Dependency] private AppearanceSystem _appearance = default!;
-    [Dependency] private AnimationPlayerSystem _animation = default!;
+    [Dependency] private readonly AnimationPlayerSystem _animationPlayer = default!;
+    [Dependency] private readonly SpriteSystem _sprite = default!;
+
+    private static readonly EntProtoId ExamineArrow = "TurnstileArrow";
 
     private const string AnimationKey = "Turnstile";
 
@@ -18,6 +24,7 @@ public sealed partial class TurnstileSystem : SharedTurnstileSystem
         base.Initialize();
 
         SubscribeLocalEvent<TurnstileComponent, AnimationCompletedEvent>(OnAnimationCompleted);
+        SubscribeLocalEvent<TurnstileComponent, ExaminedEvent>(OnExamined);
     }
 
     private void OnAnimationCompleted(Entity<TurnstileComponent> ent, ref AnimationCompletedEvent args)
@@ -25,23 +32,45 @@ public sealed partial class TurnstileSystem : SharedTurnstileSystem
         if (args.Key != AnimationKey)
             return;
 
-        _appearance.SetData(ent, TurnstileVisualLayers.Base, TurnstileStates.Idle);
+        if (!TryComp<SpriteComponent>(ent, out var sprite))
+            return;
+        _sprite.LayerSetRsiState((ent.Owner, sprite), TurnstileVisualLayers.Base, new RSI.StateId(ent.Comp.DefaultState));
     }
 
-    protected override void PlayAnimation(EntityUid uid, TurnstileStates state)
+    private void OnExamined(Entity<TurnstileComponent> ent, ref ExaminedEvent args)
     {
-        if (!TryComp<AnimationPlayerComponent>(uid, out var animation))
-            return;
+        Spawn(ExamineArrow, new EntityCoordinates(ent, 0, 0));
+    }
 
-        if (_animation.HasRunningAnimation(uid, AnimationKey) || !TryComp<TurnstileComponent>(uid, out var turnComp))
+    protected override void PlayAnimation(EntityUid uid, string stateId)
+    {
+        if (!TryComp<AnimationPlayerComponent>(uid, out var animation) || !TryComp<SpriteComponent>(uid, out var sprite))
             return;
+        var ent = (uid, animation);
+
+        if (_animationPlayer.HasRunningAnimation(animation, AnimationKey))
+            _animationPlayer.Stop(ent, AnimationKey);
+
+        if (sprite.BaseRSI == null || !sprite.BaseRSI.TryGetState(stateId, out var state))
+            return;
+        var animLength = state.AnimationLength;
 
         var anim = new Animation
         {
-            Length = turnComp.AnimationCooldown,
+            AnimationTracks =
+            {
+                new AnimationTrackSpriteFlick
+                {
+                    LayerKey = TurnstileVisualLayers.Base,
+                    KeyFrames =
+                    {
+                        new AnimationTrackSpriteFlick.KeyFrame(state.StateId, 0f),
+                    },
+                },
+            },
+            Length = TimeSpan.FromSeconds(animLength),
         };
 
-        _animation.Play((uid, animation), anim, AnimationKey);
-        _appearance.SetData(uid, TurnstileVisualLayers.Base, state);
+        _animationPlayer.Play(ent, anim, AnimationKey);
     }
 }

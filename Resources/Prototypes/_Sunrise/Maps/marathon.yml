@@ -19,11 +19,11 @@
           emergencyShuttlePath: /Maps/_Sunrise/Shuttles/Evac/emergency-marathon.yml
         - type: SpawnGridAndDockToStation
           grids:
-          - gridPath: /Maps/_Sunrise/Shuttles/Salvage/asteroidcracker.yml
+          - gridPath: /Maps/_Sunrise/Shuttles/Salvage/siera.yml
             priorityTag: DockMining
           - gridPath: /Maps/_Sunrise/Shuttles/Security/stargaze.yml
             priorityTag: DockSecurity
-
+           
         - type: StationJobs
           availableJobs:
             #command
@@ -60,9 +60,9 @@
             #science
             ResearchDirector: [ 1, 1 ]
             SeniorResearcher: [ 1, 1 ]
-            Scientist: [ 5, 6 ]
+            Scientist: [ 5, 5 ]
             ResearchAssistant: [ 4, 4 ]
-            Roboticist: [ 1, 2 ]
+            Roboticist: [ 3, 4 ]
             #security
             HeadOfSecurity: [ 1, 1 ]
             Warden: [ 2, 2 ]
@@ -88,7 +88,6 @@
             #law
             IAA: [ 1, 1 ]
             Lawyer: [ 2, 3 ]
-            NtrOfficer: [1, 2]
             # silicon
             StationAi: [ 1, 1 ]
             Borg: [ 3, 3 ]
@@ -111,6 +110,7 @@
           - MiningOutpost
           - Tesla
           - XenobiologyRepair
+          - VirusologyAmbusol
           - Containment
           - WeaponsSecurity
           - MaintsRepair

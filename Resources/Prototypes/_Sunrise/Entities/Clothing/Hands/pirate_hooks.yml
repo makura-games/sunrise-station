@@ -19,8 +19,8 @@
         Slash: 12
     soundHit:
       path: /Audio/Weapons/bladeslice.ogg
-  - type: PirateAccent
-    relayAccent: true
+  - type: AddAccentClothing
+    accent: PirateAccent
 
 - type: entity
   parent: ClothingHandsPirateHook

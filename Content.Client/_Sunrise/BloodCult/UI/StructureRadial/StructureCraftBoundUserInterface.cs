@@ -1,4 +1,4 @@
-using Content.Client._Sunrise.UserInterface.Radial;
+﻿using Content.Client._Sunrise.UserInterface.Radial;
 using Content.Client.Construction;
 using Content.Shared._Sunrise.BloodCult.Components;
 using Content.Shared._Sunrise.BloodCult.Structures;
@@ -12,12 +12,13 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client._Sunrise.BloodCult.UI.StructureRadial;
 
-public sealed partial class StructureCraftBoundUserInterface : BoundUserInterface
+public sealed class StructureCraftBoundUserInterface : BoundUserInterface
 {
-    [Dependency] private IEntityManager _entMan = default!;
-    [Dependency] private IPlacementManager _placement = default!;
-    [Dependency] private IPlayerManager _player = default!;
-    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private readonly IEntityManager _entMan = default!;
+    [Dependency] private readonly IPlacementManager _placement = default!;
+    [Dependency] private readonly IPlayerManager _player = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private readonly IEntitySystemManager _systemManager = default!;
 
     private RadialContainer? _menu;
     private bool _selected;
@@ -100,11 +101,12 @@ public sealed partial class StructureCraftBoundUserInterface : BoundUserInterfac
         // if (construct.ID == "CultPylon" && CheckForStructure(player, id))
         // {
         //     var popup = _entMan.System<SharedPopupSystem>();
-        //     popup.PopupEntity(Loc.GetString("cult-structure-craft-another-structure-nearby"), player.Value, player.Value);
+        //     popup.PopupClient(Loc.GetString("cult-structure-craft-another-structure-nearby"), player.Value, player.Value);
         //     return;
         // }
 
-        var hijack = new ConstructionPlacementHijack(construct);
+        var constructSystem = _systemManager.GetEntitySystem<ConstructionSystem>();
+        var hijack = new ConstructionPlacementHijack(constructSystem, construct);
 
         _placement.BeginPlacing(newObj, hijack);
     }

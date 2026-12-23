@@ -1,3 +1,4 @@
+# © SUNRISE, An EULA/CLA with a hosting restriction, full text: https://github.com/makura-games/sunrise-station/blob/master/CLA.txt
 - type: entity
   parent: BaseSpeciesAppearance
   id: AppearancePredator
@@ -32,17 +33,15 @@
   abstract: true
   components:
   - type: Interactions
+  - type: Hunger
   - type: Icon # It will not have an icon in the adminspawn menu without this. Body parts seem fine for whatever reason.
     sprite: _Sunrise/Mobs/Species/Predator/parts.rsi
     state: full
-  - type: SatiationDamage
-    satiations:
-      Thirst:
-        thresholds:
-          Dead:
-            types:
-              Bloodloss: 0.5
-              Asphyxiation: 0.5
+  - type: Thirst
+    dehydrationDamage:
+      types:
+        Bloodloss: 0.5
+        Asphyxiation: 0.5
   - type: Perishable
   - type: HumanoidProfile
     species: Predator
@@ -61,13 +60,15 @@
         layer:
         - MobLayer
   - type: Vocal
-    emoteSounds: Predator
+    sounds:
+      Male: Predator
+      Female: Predator
+      Unsexed: Predator
   - type: TypingIndicator
     proto: alien
   - type: Damageable
-    damageModifierSet: Predator
-  - type: Injurable
     damageContainer: Biological
+    damageModifierSet: Predator
   - type: Tag
     tags:
       - Predator

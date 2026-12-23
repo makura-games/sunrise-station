@@ -1,13 +1,13 @@
-using Content.Shared._Sunrise.Boss.Components;
+﻿using Content.Shared._Sunrise.Boss.Components;
 using Content.Shared.Actions;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.Boss.Systems;
 
 /// <inheritdoc/>
-public abstract partial class SharedHellSpawnTentacleSystem : EntitySystem
+public abstract class SharedHellSpawnTentacleSystem : EntitySystem
 {
-    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private readonly SharedActionsSystem _actions = default!;
 
     // Статические значения
 

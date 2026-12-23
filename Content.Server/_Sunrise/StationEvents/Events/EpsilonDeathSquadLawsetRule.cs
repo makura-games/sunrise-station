@@ -12,10 +12,11 @@ namespace Content.Server._Sunrise.StationEvents.Events;
 /// <summary>
 /// Game rule for changing borg laws to Epsilon during Epsilon alert level.
 /// </summary>
-public sealed partial class EpsilonDeathSquadLawsetRule : StationEventSystem<EpsilonDeathSquadLawsetComponent>
+public sealed class EpsilonDeathSquadLawsetRule : StationEventSystem<EpsilonDeathSquadLawsetComponent>
 {
     private EntityUid? _targetStation;
-    [Dependency] private SiliconLawSystem _siliconLaw = default!;
+    [Dependency] private readonly SiliconLawSystem _siliconLaw = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
 
     private const string DeathSquadLawsetId = "DeathSquadLawset";
 
@@ -34,7 +35,7 @@ public sealed partial class EpsilonDeathSquadLawsetRule : StationEventSystem<Eps
         }
 
         var lawsetId = DeathSquadLawsetId;
-        if (!ProtoMan.TryIndex<SiliconLawsetPrototype>(lawsetId, out var lawsetProto))
+        if (!_prototypeManager.TryIndex<SiliconLawsetPrototype>(lawsetId, out var lawsetProto))
         {
             Sawmill.Error($"Could not find lawset prototype: {lawsetId}");
             return;
@@ -43,7 +44,7 @@ public sealed partial class EpsilonDeathSquadLawsetRule : StationEventSystem<Eps
         var laws = new List<SiliconLaw>();
         foreach (var lawId in lawsetProto.Laws)
         {
-            if (!ProtoMan.TryIndex<SiliconLawPrototype>(lawId, out var lawProto))
+            if (!_prototypeManager.TryIndex<SiliconLawPrototype>(lawId, out var lawProto))
             {
                 Sawmill.Error($"Could not find law prototype: {lawId}");
                 return;

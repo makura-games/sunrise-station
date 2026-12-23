@@ -10,15 +10,16 @@ using Robust.Shared.Timing;
 
 namespace Content.Client.Crayon;
 
-public sealed partial class CrayonSystem : SharedCrayonSystem
+public sealed class CrayonSystem : SharedCrayonSystem
 {
-    [Dependency] private SharedChargesSystem _charges = default!;
+    [Dependency] private readonly SharedChargesSystem _charges = default!;
+    [Dependency] private readonly EntityManager _entityManager = default!;
 
     public override void Initialize()
     {
         base.Initialize();
 
-        Subs.ItemStatus<CrayonComponent>(ent => new StatusControl(ent, _charges, EntityManager));
+        Subs.ItemStatus<CrayonComponent>(ent => new StatusControl(ent, _charges, _entityManager));
     }
 
     private sealed class StatusControl : Control
@@ -42,8 +43,8 @@ public sealed partial class CrayonSystem : SharedCrayonSystem
             base.FrameUpdate(args);
 
             _label.SetMarkup(Robust.Shared.Localization.Loc.GetString("crayon-drawing-label",
-                ("color", _crayon.Comp.Color),
-                ("state", _crayon.Comp.SelectedState),
+                ("color",_crayon.Comp.Color),
+                ("state",_crayon.Comp.SelectedState),
                 ("charges", _charges.GetCurrentCharges(_crayon.Owner)),
                 ("capacity", _capacity)));
         }

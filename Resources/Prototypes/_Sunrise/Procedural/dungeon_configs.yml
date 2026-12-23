@@ -313,23 +313,23 @@
 
   - !type:DungeonEntranceDunGen
     count: 5
-    tile: FloorConcreteMono
+    tile: FloorOldConcreteMono
     contents: SovietDungeonEntrance
 
   - !type:RoomEntranceDunGen
-    tile: FloorConcrete
+    tile: FloorOldConcrete
     contents: SovietDungeonRoomEntrance
 
   - !type:EntranceFlankDunGen
-    tile: FloorConcrete
+    tile: FloorOldConcrete
     contents: SovietDungeonWindow
 
   - !type:WallMountDunGen
-    tile: FloorConcrete
+    tile: FloorOldConcrete
     contents: SovietDungeonWalls
 
   - !type:BoundaryWallDunGen
-    tile: FloorConcrete
+    tile: FloorGrayConcrete
     wall: WallReinforcedRust
     cornerWall: WallReinforced
 

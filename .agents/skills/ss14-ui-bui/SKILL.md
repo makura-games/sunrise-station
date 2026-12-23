@@ -1,5 +1,5 @@
 ---
-name: ss14-ui-bui
+name: SS14 UI BUI
 description: A practical guide to Bound User Interface (BUI) in SS14: architecture, network messages, input validation, prediction through component state, lifecycle windows and server-client working patterns. Use it when developing and refactoring entity-bound interfaces.
 ---
 
@@ -213,7 +213,7 @@ void IBuiPreTickUpdate.PreTickUpdate()
 ```
 
 Pattern:
-- coalesce the values of the sliders and send them in batches to tick.
+- coalesce the values ​​of the sliders and send them in batches to tick.
 
 Anti-pattern:
 - send `SendMessage` for each pixel-move of the slider.

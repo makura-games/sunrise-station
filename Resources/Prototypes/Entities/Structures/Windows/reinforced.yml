@@ -1,17 +1,18 @@
 - type: entity
-  parent: [BaseDeltaPressureReinforcedGlass, BaseWindowStructure, StructureHealthBarrierStrong]
   id: ReinforcedWindow
   name: reinforced window
+  parent: [BaseDeltaPressureReinforcedGlass, Window]
   components:
   - type: Sprite
-    sprite: Structures/Windows/window-base-reinf.rsi
+    drawdepth: WallTops
+    sprite: Structures/Windows/reinforced_window.rsi
   - type: Icon
-    sprite: Structures/Windows/window-base-reinf.rsi
-    state: full
+    sprite: Structures/Windows/reinforced_window.rsi
   - type: Repairable
     doAfterDelay: 5 # Sunrise-Edit
   - type: Damageable
-    damageModifierSet: GlassReinforcedMod
+    damageContainer: StructuralInorganic
+    damageModifierSet: RGlass
   - type: RCDDeconstructable
     cost: 6
     delay: 6
@@ -20,7 +21,16 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 120
+        damage: 150 #excess damage (nuke?). avoid computational cost of spawning entities.
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WindowShatter
+    - trigger:
+        !type:DamageTrigger
+        damage: 75
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -30,6 +40,8 @@
           ShardGlassReinforced:
             min: 1
             max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
   - type: IconSmooth
     base: rwindow
   - type: Construction
@@ -44,9 +56,14 @@
       sprite: Structures/Windows/cracks.rsi
 
 - type: entity
-  parent: [BaseDeltaPressureReinforcedGlassQuarter, BaseWindowStructureDirectional, StructureHealthBarrier]
   id: WindowReinforcedDirectional
+  parent: [BaseDeltaPressureReinforcedGlassQuarter, WindowDirectional]
   name: directional reinforced window
+  description: Don't smudge up the glass down there.
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Window
   components:
   - type: Sprite
     sprite: Structures/Windows/directional.rsi
@@ -65,7 +82,7 @@
     damageOverlay:
       sprite: Structures/Windows/cracks_directional.rsi
   - type: Damageable
-    damageModifierSet: GlassReinforcedMod
+    damageModifierSet: RGlass
   - type: RCDDeconstructable
     cost: 4
     delay: 4
@@ -74,7 +91,16 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 80
+        damage: 75
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WindowShatter
+    - trigger:
+        !type:DamageTrigger
+        damage: 37
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -84,39 +110,10 @@
           ShardGlassReinforced:
             min: 1
             max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
   - type: StaticPrice
     price: 22.5
-
-- type: entity
-  parent: WindowReinforcedDirectional
-  id: WindowReinforcedDirectionalCorner
-  suffix: Corner
-  components:
-  - type: Sprite
-    sprite: Structures/Windows/directional.rsi
-    state: reinforced_window_corner
-  - type: Icon
-    sprite: Structures/Windows/directional.rsi
-    state: reinforced_window_corner
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape:
-          !type:PhysShapeAabb
-          bounds: "-0.5,-0.5,-0.28125,-0.28125"
-        density: 1500
-        mask:
-        - FullTileMask
-        layer:
-        - GlassLayer
-  - type: Construction
-    graph: WindowDirectionalCorner
-    node: windowReinforcedDirectionalCorner
-  - type: DamageVisuals
-    thresholds: [5, 10, 20]
-    trackAllDamage: true
-    damageOverlay:
-      sprite: Structures/Windows/cracks_directional_corner.rsi
 
 - type: entity
   parent: ReinforcedWindow
@@ -128,7 +125,8 @@
     - Window
   components:
   - type: Sprite
-    sprite: Structures/Windows/window-base-diagonal-reinf.rsi
+    drawdepth: WallTops
+    sprite: Structures/Windows/reinforced_window_diagonal.rsi
     state: state0
   - type: Tag
     tags:
@@ -139,7 +137,7 @@
     key: walls
     base: state
   - type: Icon
-    sprite: Structures/Windows/window-base-diagonal-reinf.rsi
+    sprite: Structures/Windows/reinforced_window_diagonal.rsi
     state: state0
   - type: Fixtures
     fixtures:
@@ -164,7 +162,7 @@
     - East
   - type: DamageVisuals
     damageOverlay:
-      sprite: Structures/Windows/cracks-diagonal.rsi
+      sprite: Structures/Windows/cracks_diagonal.rsi
   - type: Construction
     graph: WindowDiagonal
     node: reinforcedWindowDiagonal

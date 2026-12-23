@@ -8,6 +8,7 @@ using Content.Server.Tools;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Database;
+using Content.Shared.DeviceNetwork;
 using Content.Shared.DeviceNetwork.Components;
 using Content.Shared.DeviceNetwork.Events;
 using Content.Shared.Emag.Systems;
@@ -30,28 +31,29 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.Server.Fax;
 
 public sealed partial class FaxSystem : EntitySystem
 {
-    [Dependency] private IChatManager _chat = default!;
-    [Dependency] private IAdminManager _adminManager = default!;
-    [Dependency] private ItemSlotsSystem _itemSlotsSystem = default!;
-    [Dependency] private SharedAppearanceSystem _appearanceSystem = default!;
-    [Dependency] private SharedGameTicker _gameTicker = default!;
-    [Dependency] private PopupSystem _popupSystem = default!;
-    [Dependency] private DeviceNetworkSystem _deviceNetworkSystem = default!;
-    [Dependency] private PaperSystem _paperSystem = default!;
-    [Dependency] private LabelSystem _labelSystem = default!;
-    [Dependency] private SharedAudioSystem _audioSystem = default!;
-    [Dependency] private ToolSystem _toolSystem = default!;
-    [Dependency] private QuickDialogSystem _quickDialog = default!;
-    [Dependency] private UserInterfaceSystem _userInterface = default!;
-    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private MetaDataSystem _metaData = default!;
-    [Dependency] private FaxecuteSystem _faxecute = default!;
-    [Dependency] private EmagSystem _emag = default!;
+    [Dependency] private readonly IChatManager _chat = default!;
+    [Dependency] private readonly IAdminManager _adminManager = default!;
+    [Dependency] private readonly ItemSlotsSystem _itemSlotsSystem = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearanceSystem = default!;
+    [Dependency] private readonly SharedGameTicker _gameTicker = default!;
+    [Dependency] private readonly PopupSystem _popupSystem = default!;
+    [Dependency] private readonly DeviceNetworkSystem _deviceNetworkSystem = default!;
+    [Dependency] private readonly PaperSystem _paperSystem = default!;
+    [Dependency] private readonly LabelSystem _labelSystem = default!;
+    [Dependency] private readonly SharedAudioSystem _audioSystem = default!;
+    [Dependency] private readonly ToolSystem _toolSystem = default!;
+    [Dependency] private readonly QuickDialogSystem _quickDialog = default!;
+    [Dependency] private readonly UserInterfaceSystem _userInterface = default!;
+    [Dependency] private readonly ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private readonly MetaDataSystem _metaData = default!;
+    [Dependency] private readonly FaxecuteSystem _faxecute = default!;
+    [Dependency] private readonly EmagSystem _emag = default!;
 
     private static readonly ProtoId<ToolQualityPrototype> ScrewingQuality = "Screwing";
 
@@ -69,6 +71,7 @@ public sealed partial class FaxSystem : EntitySystem
         SubscribeLocalEvent<FaxMachineComponent, EntInsertedIntoContainerMessage>(OnItemSlotChanged);
         SubscribeLocalEvent<FaxMachineComponent, EntRemovedFromContainerMessage>(OnItemSlotChanged);
         SubscribeLocalEvent<FaxMachineComponent, PowerChangedEvent>(OnPowerChanged);
+        SubscribeLocalEvent<FaxMachineComponent, DeviceNetworkPacketEvent>(OnPacketReceived);
 
         // Interaction
         SubscribeLocalEvent<FaxMachineComponent, InteractUsingEvent>(OnInteractUsing);
@@ -258,32 +261,64 @@ public sealed partial class FaxSystem : EntitySystem
         args.Handled = true;
     }
 
-    [SubscribeLocalEvent]
-    private void OnPingPayload(Entity<FaxMachineComponent> ent, ref DeviceNetworkPacketEvent<FaxPingPayload> args)
+    private void OnPacketReceived(EntityUid uid, FaxMachineComponent component, DeviceNetworkPacketEvent args)
     {
-        var isForSyndie = _emag.CheckFlag(ent.Owner, EmagType.Interaction) && args.Data.IsSyndicate;
-        if (!isForSyndie && !ent.Comp.ResponsePings)
+        if (!HasComp<DeviceNetworkComponent>(uid) || string.IsNullOrEmpty(args.SenderAddress))
             return;
 
-        var pong = new FaxPongPayload
+        if (args.Data.TryGetValue(DeviceNetworkConstants.Command, out string? command))
         {
-            FaxName = ent.Comp.FaxName,
-        };
+            switch (command)
+            {
+                case FaxConstants.FaxPingCommand:
+                    var isForSyndie = _emag.CheckFlag(uid, EmagType.Interaction) &&
+                                      args.Data.ContainsKey(FaxConstants.FaxSyndicateData);
+                    if (!isForSyndie && !component.ResponsePings)
+                        return;
 
-        _deviceNetworkSystem.SendPacket(ent.Owner, args.SenderAddress, ref pong);
-    }
+                    var payload = new NetworkPayload()
+                    {
+                        { DeviceNetworkConstants.Command, FaxConstants.FaxPongCommand },
+                        { FaxConstants.FaxNameData, component.FaxName }
+                    };
+                    _deviceNetworkSystem.QueuePacket(uid, args.SenderAddress, payload);
 
-    [SubscribeLocalEvent]
-    private void OnPongPayload(Entity<FaxMachineComponent> ent, ref DeviceNetworkPacketEvent<FaxPongPayload> args)
-    {
-        ent.Comp.KnownFaxes[args.SenderAddress] = args.Data.FaxName;
-        UpdateUserInterface(ent.Owner, ent.Comp);
-    }
+                    break;
+                case FaxConstants.FaxPongCommand:
+                    if (!args.Data.TryGetValue(FaxConstants.FaxNameData, out string? faxName))
+                        return;
 
-    [SubscribeLocalEvent]
-    private void OnPrintPayload(Entity<FaxMachineComponent> ent, ref DeviceNetworkPacketEvent<FaxPrintPayload> args)
-    {
-        Receive(ent, args.Data.Data, args.SenderAddress);
+                    component.KnownFaxes[args.SenderAddress] = faxName;
+
+                    UpdateUserInterface(uid, component);
+
+                    break;
+                case FaxConstants.FaxPrintCommand:
+                    if (!args.Data.TryGetValue(FaxConstants.FaxPaperNameData, out string? name) ||
+                        !args.Data.TryGetValue(FaxConstants.FaxPaperContentData, out string? content))
+                        return;
+
+                    args.Data.TryGetValue(FaxConstants.FaxPaperLabelData, out string? label);
+                    args.Data.TryGetValue(FaxConstants.FaxPaperStampStateData, out string? stampState);
+                    args.Data.TryGetValue(FaxConstants.FaxPaperStampedByData, out List<StampDisplayInfo>? stampedBy);
+                    args.Data.TryGetValue(FaxConstants.FaxPaperPrototypeData, out string? prototypeId);
+                    args.Data.TryGetValue(FaxConstants.FaxPaperLockedData, out bool? locked);
+                    args.Data.TryGetValue(FaxConstants.FaxPaperSenderFaxNameData, out string? senderFaxName);
+                    var printout = CreateSunriseNetworkPrintout( // Sunrise-Edit — сохраняем изображение бумаги при передаче.
+                        args.Data,
+                        content,
+                        name,
+                        label,
+                        prototypeId,
+                        stampState,
+                        stampedBy,
+                        locked ?? false,
+                        senderFaxName);
+                    Receive(uid, printout, args.SenderAddress);
+
+                    break;
+            }
+        }
     }
 
     private void OnToggleInterface(EntityUid uid, FaxMachineComponent component, AfterActivatableUIOpenEvent args)
@@ -386,12 +421,15 @@ public sealed partial class FaxSystem : EntitySystem
         component.DestinationFaxAddress = null;
         component.KnownFaxes.Clear();
 
-        var payload = new FaxPingPayload
+        var payload = new NetworkPayload()
         {
-            IsSyndicate = _emag.CheckFlag(uid, EmagType.Interaction),
+            { DeviceNetworkConstants.Command, FaxConstants.FaxPingCommand }
         };
 
-        _deviceNetworkSystem.SendPacket(uid, null, ref payload);
+        if (_emag.CheckFlag(uid, EmagType.Interaction))
+            payload.Add(FaxConstants.FaxSyndicateData, true);
+
+        _deviceNetworkSystem.QueuePacket(uid, null, payload);
     }
 
     /// <summary>
@@ -491,19 +529,18 @@ public sealed partial class FaxSystem : EntitySystem
            !TryComp<PaperComponent>(sendEntity, out var paper))
             return;
 
-        if (metadata.EntityPrototype == null)
-            return;
-
         TryComp<NameModifierComponent>(sendEntity, out var nameMod);
 
         TryComp<LabelComponent>(sendEntity, out var labelComponent);
 
         var content = paper.Content;
+
         if (component.AddSenderInfo)
         {
             var faxMachineAddress = TryComp<DeviceNetworkComponent>(uid, out var deviceNetworkComponent)
-                ? deviceNetworkComponent.Address
-                : Loc.GetString("device-address-unknown");
+            ? deviceNetworkComponent.Address
+            : Loc.GetString("device-address-unknown");
+
             var time = _gameTicker.RoundDuration();
             var timeString = TimeSpan.FromSeconds(Math.Truncate(time.TotalSeconds)).ToString();
 
@@ -513,25 +550,38 @@ public sealed partial class FaxSystem : EntitySystem
                 ("sender_addr", faxMachineAddress),
                 ("recipient_name", component.DestinationFaxName ?? Loc.GetString("fax-machine-popup-source-unknown")),
                 ("recipient_addr", component.DestinationFaxAddress),
-                ("time", timeString));
+                ("time", timeString)
+            );
         }
 
-        var payload = new FaxPrintPayload
+        var payload = new NetworkPayload()
         {
-            Data = new FaxPrintout(
-                content,
-                nameMod?.BaseName ?? metadata.EntityName,
-                labelComponent?.CurrentLabel,
-                metadata.EntityPrototype.ID,
-                paper.StampState,
-                paper.StampedBy,
-                paper.EditingDisabled,
-                component.FaxName,
-                paper.ImageContent,
-                paper.ImageScale), // Sunrise-Edit - сохраняем отправителя и изображение бумаги.
+            { DeviceNetworkConstants.Command, FaxConstants.FaxPrintCommand },
+            { FaxConstants.FaxPaperNameData, nameMod?.BaseName ?? metadata.EntityName },
+            { FaxConstants.FaxPaperLabelData, labelComponent?.CurrentLabel },
+            { FaxConstants.FaxPaperContentData, content },
+            { FaxConstants.FaxPaperLockedData, paper.EditingDisabled },
+            { FaxConstants.FaxPaperSenderFaxNameData, component.FaxName ?? Loc.GetString("fax-machine-popup-source-unknown") }
         };
 
-        _deviceNetworkSystem.SendPacket(uid, component.DestinationFaxAddress, ref payload);
+        if (metadata.EntityPrototype != null)
+        {
+            // TODO: Ideally, we could just make a copy of the whole entity when it's
+            // faxed, in order to preserve visuals, etc.. This functionality isn't
+            // available yet, so we'll pass along the originating prototypeId and fall
+            // back to component.PrintPaperId in SpawnPaperFromQueue if we can't find one here.
+            payload[FaxConstants.FaxPaperPrototypeData] = metadata.EntityPrototype.ID;
+        }
+
+        if (paper.StampState != null)
+        {
+            payload[FaxConstants.FaxPaperStampStateData] = paper.StampState;
+            payload[FaxConstants.FaxPaperStampedByData] = paper.StampedBy;
+        }
+
+        AddSunriseFaxImageData(payload, paper); // Sunrise-Edit — передаём изображение и его масштаб.
+
+        _deviceNetworkSystem.QueuePacket(uid, component.DestinationFaxAddress, payload);
 
         _adminLogger.Add(LogType.Action,
             LogImpact.Low,
@@ -577,7 +627,7 @@ public sealed partial class FaxSystem : EntitySystem
 
         var printout = component.PrintingQueue.Dequeue();
 
-        var entityToSpawn = ProtoMan.HasIndex(printout.PrototypeId) ? printout.PrototypeId : component.PrintPaperId;
+        var entityToSpawn = printout.PrototypeId.Length == 0 ? component.PrintPaperId.ToString() : printout.PrototypeId;
         var printed = Spawn(entityToSpawn, Transform(uid).Coordinates);
         PlaceSunrisePortableFaxPrintout(uid, printed); // Sunrise-Edit — корректно размещаем бумагу от переносного факса.
 
@@ -611,6 +661,6 @@ public sealed partial class FaxSystem : EntitySystem
     private void NotifyAdmins(string faxName)
     {
         _chat.SendAdminAnnouncement(Loc.GetString("fax-machine-chat-notify", ("fax", faxName)));
-        _audioSystem.PlayGlobal("/Audio/Machines/high_tech_confirm.ogg", Filter.Empty().AddPlayers(_adminManager.ActiveAdmins), false, AudioParams.Default.AddVolume(-8f));
+        _audioSystem.PlayGlobal("/Audio/Machines/high_tech_confirm.ogg", Filter.Empty().AddPlayers(_adminManager.ActiveAdmins), false, AudioParams.Default.WithVolume(-8f));
     }
 }

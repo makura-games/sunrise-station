@@ -1,8 +1,8 @@
-ent-PartAbductor = abductor body part
+ent-PartAbductor = Abductor body part
     .desc = { ent-BaseItem.desc }
-ent-TorsoAbductor = abductor torso
+ent-TorsoAbductor = Abductor torso
     .desc = { ent-PartAbductor.desc }
-ent-HeadAbductor = abductor head
+ent-HeadAbductor = Abductor head
     .desc = { ent-PartAbductor.desc }
 ent-LeftArmAbductor = left Abductor arm
     .desc = { ent-PartAbductor.desc }

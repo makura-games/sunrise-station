@@ -1,4 +1,4 @@
-ent-PFigurineChaminaM = чамина Маус
+ent-PFigurineChaminaM = Чамина Маус
     .desc = Крошечная фигурка Хамины Маус.
-ent-PFigurinePirateJugger = мурмилло
+ent-PFigurinePirateJugger = Мурмилло
     .desc = Крошечная фигурка пирата класса Мурмилло. Он наблюдает...

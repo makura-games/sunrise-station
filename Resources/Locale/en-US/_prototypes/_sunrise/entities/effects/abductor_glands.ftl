@@ -1,4 +1,4 @@
-ent-GlandEffectBase = abductor Gland Effect
+ent-GlandEffectBase = Abductor Gland Effect
     .desc = { "" }
 ent-AbductorGravityGlandGravityWell = { ent-GlandEffectBase }
     .suffix = Gravity

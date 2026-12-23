@@ -14,7 +14,7 @@ public sealed partial class StarlightEntitySystem : EntitySystem
     {
         uid = EntityUid.Invalid;
 
-        if (!ProtoMan.HasIndex(surgeryOrStep))
+        if (!_prototypes.HasIndex(surgeryOrStep))
         {
             _sawmill.Error("Prototype '{PrototypeId}' is not registered. Cannot retrieve or spawn a singleton entity.", surgeryOrStep); 
             return false;

@@ -15,11 +15,11 @@
       map: [ "blade" ]
   - type: ItemToggleMeleeWeapon
     activatedSoundOnHit:
-     path: /Audio/Weapons/chainsaw_rev.ogg
+     path: /Audio/Weapons/chainsaw.ogg
      params:
        variation: 0.250
     activatedSoundOnHitNoDamage:
-     path: /Audio/Weapons/chainsaw_rev.ogg
+     path: /Audio/Weapons/chainsaw.ogg
      params:
        variation: 0.250
        volume: -10
@@ -46,9 +46,9 @@
   - type: SurgeryTool
     successRate: 0.01
     startSound:
-      path: /Audio/Weapons/chainsaw_rev.ogg
+      path: /Audio/Weapons/chainsaw.ogg
     endSound:
-      path: /Audio/Weapons/chainsaw_rev.ogg
+      path: /Audio/Weapons/chainsaw.ogg
   - type: Reflect
     reflectProb: 0.1
 
@@ -83,9 +83,7 @@
     soundSwing:
       path: /Audio/Weapons/punchmiss.ogg
   - type: Item
-  - type: Tool
-    qualities:
-    - Slicing
+  - type: Sharp
   - type: Prying
     speedModifier: 1.25
     pryPowered: true
@@ -122,9 +120,7 @@
     soundSwing:
       path: /Audio/Weapons/punchmiss.ogg
   - type: Item
-  - type: Tool
-    qualities:
-    - Slicing
+  - type: Sharp
   - type: Prying
     speedModifier: 1
     pryPowered: false

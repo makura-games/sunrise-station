@@ -14,6 +14,3 @@ cargoproduct-category-name-science = Наука
 cargoproduct-category-name-security = Охрана
 cargoproduct-category-name-service = Сервис
 cargoproduct-category-name-shuttle = Шаттл
-cargoproduct-category-name-instruments = Инструменты
-cargoproduct-category-name-janitorial = Уборка
-cargoproduct-category-name-space = Космос

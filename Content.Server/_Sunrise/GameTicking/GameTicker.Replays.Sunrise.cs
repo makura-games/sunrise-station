@@ -8,7 +8,7 @@ using Robust.Shared.Utility;
 using System.Threading.Channels;
 using System.Threading;
 
-// ReSharper disable once CheckNamespace
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace Content.Server.GameTicking;
 
 public sealed partial class GameTicker

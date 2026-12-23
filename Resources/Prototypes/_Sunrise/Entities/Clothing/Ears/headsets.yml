@@ -116,7 +116,7 @@
     sprite: _Sunrise/Clothing/Ears/Headsets/command.rsi
 
 - type: entity
-  parent: [ClothingHeadset, BaseCommandContraband]
+  parent: ClothingHeadset
   id: ClothingHeadsetBlueShieldEnsign
   name: blue shield ensign headset
   description:
@@ -143,7 +143,6 @@
       key_slots:
       - EncryptionKeyBlueShield
       - EncryptionKeyCommon
-      - EncryptionKeyCommand # Cause we dont have Ensign on station.
   - type: Sprite
     sprite: _Sunrise/Clothing/Ears/Headsets/command.rsi
   - type: Clothing

@@ -1,6 +1,6 @@
 ent-WeaponTurretSyndicate = { ent-BaseWeaponTurret }
-    .suffix = Синдикат
     .desc = { ent-BaseWeaponTurret.desc }
+    .suffix = Синдикат
 ent-WeaponTurretSyndicateDisposable = одноразовая баллистическая турель
     .suffix = Синдикат, Одноразовый
     .desc = { ent-BaseWeaponTurret.desc }

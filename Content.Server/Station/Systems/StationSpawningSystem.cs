@@ -35,19 +35,20 @@ namespace Content.Server.Station.Systems;
 /// Also provides helpers for spawning in the player's mob.
 /// </summary>
 [PublicAPI]
-public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
+public sealed class StationSpawningSystem : SharedStationSpawningSystem
 {
-    [Dependency] private SharedAccessSystem _accessSystem = default!;
-    [Dependency] private ActorSystem _actors = default!;
-    [Dependency] private IdCardSystem _cardSystem = default!;
-    [Dependency] private IConfigurationManager _configurationManager = default!;
-    [Dependency] private HumanoidProfileSystem _humanoidProfile = default!;
-    [Dependency] private SharedVisualBodySystem _visualBody = default!;
-    [Dependency] private SunriseHumanoidProfileSystem _sunriseProfile = default!; // Sunrise-Edit
-    [Dependency] private IdentitySystem _identity = default!;
-    [Dependency] private MetaDataSystem _metaSystem = default!;
-    [Dependency] private PdaSystem _pdaSystem = default!;
-    [Dependency] private MindSystem _mindSystem = default!;
+    [Dependency] private readonly SharedAccessSystem _accessSystem = default!;
+    [Dependency] private readonly ActorSystem _actors = default!;
+    [Dependency] private readonly IdCardSystem _cardSystem = default!;
+    [Dependency] private readonly IConfigurationManager _configurationManager = default!;
+    [Dependency] private readonly HumanoidProfileSystem _humanoidProfile = default!;
+    [Dependency] private readonly SharedVisualBodySystem _visualBody = default!;
+    [Dependency] private readonly SunriseHumanoidProfileSystem _sunriseProfile = default!; // Sunrise-Edit
+    [Dependency] private readonly IdentitySystem _identity = default!;
+    [Dependency] private readonly MetaDataSystem _metaSystem = default!;
+    [Dependency] private readonly PdaSystem _pdaSystem = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private readonly MindSystem _mindSystem = default!;
     private ISharedSponsorsManager? _sponsorsManager; // Sunrise-Sponsors
 
     private bool _randomizeCharacters;
@@ -105,15 +106,15 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
         EntityUid? station,
         EntityUid? entity = null)
     {
-        ProtoMan.Resolve(job, out var prototype);
+        _prototypeManager.Resolve(job, out var prototype);
         RoleLoadout? loadout = null;
 
         // Need to get the loadout up-front to handle names if we use an entity spawn override.
         var jobLoadout = LoadoutSystem.GetJobPrototype(prototype?.ID);
 
         // Sunrise-start
-        var effectiveJobLoadout = LoadoutSystem.GetEffectiveRolePrototype(jobLoadout, ProtoMan);
-        if (ProtoMan.TryIndex<RoleLoadoutPrototype>(effectiveJobLoadout, out var roleProto))
+        var effectiveJobLoadout = LoadoutSystem.GetEffectiveRolePrototype(jobLoadout, _prototypeManager);
+        if (_prototypeManager.TryIndex<RoleLoadoutPrototype>(effectiveJobLoadout, out var roleProto))
         // Sunrise-end
         {
             profile?.Loadouts.TryGetValue(jobLoadout, out loadout);
@@ -135,7 +136,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
                 // Sunrise-End
 
                 loadout = new RoleLoadout(jobLoadout);
-                loadout.SetDefault(profile, _actors.GetSession(entity), ProtoMan, sponsorsPrototypes);
+                loadout.SetDefault(profile, _actors.GetSession(entity), _prototypeManager, sponsorsPrototypes);
             }
         }
 
@@ -159,7 +160,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
 
         string speciesId = profile != null ? profile.Species : HumanoidCharacterProfile.DefaultSpecies;
 
-        if (!ProtoMan.TryIndex<SpeciesPrototype>(speciesId, out var species))
+        if (!_prototypeManager.TryIndex<SpeciesPrototype>(speciesId, out var species))
             throw new ArgumentException($"Invalid species prototype was used: {speciesId}");
 
         entity ??= Spawn(species.Prototype, coordinates);
@@ -202,7 +203,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
 
         if (prototype?.StartingGear != null)
         {
-            var startingGear = ProtoMan.Index<StartingGearPrototype>(prototype.StartingGear);
+            var startingGear = _prototypeManager.Index<StartingGearPrototype>(prototype.StartingGear);
             EquipStartingGear(entity.Value, startingGear, raiseEvent: false);
         }
 
@@ -221,7 +222,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
 
     private void DoJobSpecials(ProtoId<JobPrototype>? job, EntityUid entity)
     {
-        if (!ProtoMan.Resolve(job, out JobPrototype? prototype))
+        if (!_prototypeManager.Resolve(job, out JobPrototype? prototype))
             return;
 
         foreach (var jobSpecial in prototype.Special)
@@ -252,7 +253,7 @@ public sealed partial class StationSpawningSystem : SharedStationSpawningSystem
         _cardSystem.TryChangeFullName(cardId, characterName, card);
         _cardSystem.TryChangeJobTitle(cardId, jobPrototype.LocalizedName, card);
 
-        if (ProtoMan.Resolve(jobPrototype.Icon, out var jobIcon))
+        if (_prototypeManager.Resolve(jobPrototype.Icon, out var jobIcon))
             _cardSystem.TryChangeJobIcon(cardId, jobIcon, card);
 
         var extendedAccess = false;

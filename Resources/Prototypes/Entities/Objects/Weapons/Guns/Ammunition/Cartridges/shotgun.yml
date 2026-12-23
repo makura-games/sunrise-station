@@ -38,7 +38,7 @@
   - type: CartridgeAmmo
     soundEject:
       collection: ShellEject
-    proto: PelletShotgunBeanbag
+    proto: PelletShotgunBeanbagTrace
 
 - type: entity
   id: ShellShotgunSlug
@@ -55,7 +55,7 @@
   - type: CartridgeAmmo
     soundEject:
       collection: ShellEject
-    proto: PelletShotgunSlug
+    proto: PelletShotgunSlugTrace
     # sunrise-start
   - type: Tag
     tags:
@@ -101,7 +101,7 @@
   - type: CartridgeAmmo
     soundEject:
       collection: ShellEject
-    proto: SunrisePelletShotgunTraceSpread # Sunrise edit
+    proto: PelletShotgunSpreadTrace
 
 - type: entity
   id: ShellShotgunIncendiary
@@ -134,12 +134,12 @@
   - type: CartridgeAmmo
     soundEject:
       collection: ShellEject
-    proto: PelletShotgunPracticeSpread
+    proto: PelletShotgunPracticeSpreadTrace
 
 - type: entity
-  parent: [ SolutionAmmo, SolutionToolVeryTiny, BaseShellShotgun, BaseSecurityContraband ]
   id: ShellTranquilizer
   name: shell (.50 tranquilizer)
+  parent: [ BaseShellShotgun, BaseSecurityContraband ]
   components:
   - type: Tag
     tags:
@@ -155,11 +155,12 @@
   - type: CartridgeAmmo
     proto: PelletShotgunTranquilizer
   - type: ChemicalAmmo
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: ChloralHydrate
-        Quantity: 7.5
+  - type: SolutionContainerManager
+    solutions:
+      ammo:
+        reagents:
+        - ReagentId: ChloralHydrate
+          Quantity: 9
   - type: SolutionTransfer
     maxTransferAmount: 9
 
@@ -187,7 +188,7 @@
 #   - type: CartridgeAmmo
 #     soundEject:
 #       collection: ShellEject
-#     proto: PelletShotgunTraceImprovisedSpread
+#     proto: PelletShotgunImprovisedSpreadTrace
 
 - type: entity
   id: ShellShotgunUranium
@@ -205,4 +206,4 @@
   - type: CartridgeAmmo
     soundEject:
       collection: ShellEject
-    proto: SunrisePelletShotgunTraceUraniumSpread # Sunrise edit
+    proto: PelletShotgunUraniumSpreadTrace

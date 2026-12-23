@@ -1,6 +1,6 @@
 - type: entity
   abstract: true
-  parent: [SolutionFood, SolutionToolNormal, Clothing]
+  parent: Clothing
   id: ClothingShoesBase
   components:
   # Sunrise added start
@@ -29,11 +29,13 @@
     size: Normal
   - type: Edible
     requiresSpecialDigestion: true
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Fiber
-        Quantity: 30
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 10
+        reagents:
+        - ReagentId: Fiber
+          Quantity: 10
   - type: Tag
     tags:
     - ClothMade
@@ -44,11 +46,12 @@
 
 - type: entity
   abstract: true
-  parent: [ClothingShoesBase, BaseSlicingRefinable]
+  parent: ClothingShoesBase
   id: ClothingShoesBaseButcherable
   components:
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    butcheringType: Knife
+    spawned:
     - id: MaterialCloth1
       amount: 1
   - type: PhysicalComposition # 50% of the amount of cloth you'd obtain upon butchering
@@ -76,7 +79,6 @@
       item:
         name: clothing-boots-sidearm
         priority: 4
-        ejectOnBreak: true
         whitelist:
           tags:
           - Knife
@@ -106,10 +108,13 @@
 
 - type: entity
   abstract: true
-  parent: [ ClothingShoesBaseButcherable, TemperatureProtectionMinimal ]
+  parent: ClothingShoesBaseButcherable
   id: ClothingShoesBaseWinterBoots
   description: Fluffy boots to help survive even the coldest of winters.
   components:
+  - type: TemperatureProtection
+    heatingCoefficient: 1.025
+    coolingCoefficient: 0.5
   # Sunrise - Start
   - type: Tag
     tags:

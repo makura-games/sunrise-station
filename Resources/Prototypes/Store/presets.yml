@@ -17,7 +17,7 @@
     - UplinkWearables
     - UplinkJob
     - UplinkPointless
-    - UplinkObjective
+    - UplinkObjectives
     - UplinkLootBoxes # Sunrise-Edit
     - UplinkMechs #Sunrise-added
     - UplinkShuttle #Sunrise-added
@@ -52,16 +52,6 @@
   - type: Store
     name: store-preset-name-changeling
     categories:
-    - ChangelingStoreCombat
-    - ChangelingStoreStealth
-    - ChangelingStoreUtility
+    - ChangelingAbilities
     currencyWhitelist:
     - ChangelingDNA
-    inputValidation: false
-
-- type: entity
-  parent: StorePresetUplink
-  id: StorePresetRemoteUplink
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: RingerAccessUplink

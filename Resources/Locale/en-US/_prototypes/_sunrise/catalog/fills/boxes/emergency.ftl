@@ -20,12 +20,10 @@ ent-BoxSurvivalSecurityWithoutGas = survival box
     .suffix = Security
 ent-SunriseBoxSurvivalSyndicate = { ent-BoxSurvivalSyndicate }
     .desc = { ent-BoxSurvivalSyndicate.desc }
-    .suffix = Syndicate
+    .suffix = syndicate
 ent-SunriseBoxSurvivalSyndicateNitrogen = { ent-BoxSurvivalSyndicate }
     .desc = { ent-BoxSurvivalSyndicate.desc }
-    .suffix = Syndicate, N2
+    .suffix = syndicate, N2
 ent-BoxSurvivalSyndicateWithoutGas = extended-capacity survival box
     .desc = It's a box with basic internals inside. This one is labelled to contain an extended-capacity tank.
     .suffix = Syndicate
-
-label-box-survival-without-gas = without gas cylinder

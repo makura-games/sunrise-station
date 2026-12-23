@@ -5,7 +5,7 @@
   components:
     - type: Objective
       difficulty: 1.5
-      issuer: SunriseFleshCult
+      issuer: flesh-cult
     - type: RoleRequirement
       roles:
       - FleshCultistRole

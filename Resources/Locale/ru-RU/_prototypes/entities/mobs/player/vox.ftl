@@ -1,2 +1,2 @@
-ent-MobVox = уристистист МакВокс
+ent-MobVox = Уристистист МакВокс
     .desc = { ent-BaseMobVox.desc }

@@ -1,6 +1,6 @@
 ent-MobRandomServiceCorpse = { ent-SalvageHumanCorpse }
-    .suffix = Мёртвый, Сервис
     .desc = { ent-SalvageHumanCorpse.desc }
+    .suffix = Мёртвый, Сервис
 ent-MobRandomEngineerCorpse = { ent-SalvageHumanCorpse }
     .suffix = Мёртвый, Инженер
     .desc = { ent-SalvageHumanCorpse.desc }

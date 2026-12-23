@@ -1,10 +1,10 @@
 ent-BaseRuneAction = { ent-BaseAction }
     .desc = { ent-BaseAction.desc }
-ent-ActionFlashRune = руна вспышки
+ent-ActionFlashRune = Руна вспышки
     .desc = Вызывает руну, которая ослепляет при использовании.
-ent-ActionExplosionRune = руна взрыва
+ent-ActionExplosionRune = Руна взрыва
     .desc = Вызывает руну, которая взрывается при использовании.
-ent-ActionIgniteRune = руна поджога
+ent-ActionIgniteRune = Руна поджога
     .desc = Вызывает руну, которая поджигает при использовании.
-ent-ActionStunRune = руна оглушения
+ent-ActionStunRune = Руна оглушения
     .desc = Вызывает руну, которая оглушает при использовании.

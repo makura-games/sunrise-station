@@ -1,5 +1,5 @@
 ent-CrateFunSprayPaints = spray paint crate
-    .desc = A crate filled with spray paint.
+    .desc = a crate filled with spray paint.
     .suffix = Spray Paint
 
 ent-CrateGreytide = greytide crate

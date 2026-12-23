@@ -1,4 +1,4 @@
-ent-BaseMobVulpkanin = урист МакВульп
+﻿ent-BaseMobVulpkanin = Урист МакВульп
     .desc = { ent-BaseMobSpeciesOrganic.desc }
-ent-MobVulpkaninDummy = урист МакХендс
+ent-MobVulpkaninDummy = Урист МакХендс
     .desc = Модель вульпканина, предназначенная для настройки персонажа.

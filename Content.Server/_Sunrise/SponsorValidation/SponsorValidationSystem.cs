@@ -1,3 +1,4 @@
+// © SUNRISE, An EULA/CLA with a hosting restriction, full text: https://github.com/makura-games/sunrise-station/blob/master/CLA.txt
 using Content.Shared._Sunrise.GhostTheme;
 using Content.Shared._Sunrise.Pets;
 using Robust.Shared.Prototypes;
@@ -6,8 +7,9 @@ using Robust.Shared.Network;
 
 namespace Content.Server._Sunrise.SponsorValidation;
 
-public sealed partial class SponsorValidationSystem : EntitySystem
+public sealed class SponsorValidationSystem : EntitySystem
 {
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
     private ISharedSponsorsManager? _sponsorsManager;
 
     public override void Initialize()
@@ -20,7 +22,7 @@ public sealed partial class SponsorValidationSystem : EntitySystem
 
     public bool ValidateGhostThemeSelection(string ghostThemeId, NetUserId userId)
     {
-        if (!ProtoMan.TryIndex<GhostThemePrototype>(ghostThemeId, out var ghostThemePrototype))
+        if (!_prototypeManager.TryIndex<GhostThemePrototype>(ghostThemeId, out var ghostThemePrototype))
             return false;
 
         if (!ghostThemePrototype.SponsorOnly)
@@ -39,7 +41,7 @@ public sealed partial class SponsorValidationSystem : EntitySystem
         List<string>? allowedThemes = null;
         _sponsorsManager?.TryGetGhostThemes(userId, out allowedThemes);
 
-        foreach (var ghostThemeProto in ProtoMan.EnumeratePrototypes<GhostThemePrototype>())
+        foreach (var ghostThemeProto in _prototypeManager.EnumeratePrototypes<GhostThemePrototype>())
         {
             var isAvailable = !ghostThemeProto.SponsorOnly || (allowedThemes != null && allowedThemes.Contains(ghostThemeProto.ID));
             ghostThemes.Add(new GhostThemeInfo(ghostThemeProto.ID, isAvailable));
@@ -54,7 +56,7 @@ public sealed partial class SponsorValidationSystem : EntitySystem
 
     public bool ValidatePetSelection(string petId, NetUserId userId)
     {
-        if (!ProtoMan.TryIndex<PetSelectionPrototype>(petId, out var petPrototype))
+        if (!_prototypeManager.TryIndex<PetSelectionPrototype>(petId, out var petPrototype))
             return false;
 
         if (!petPrototype.SponsorOnly)
@@ -73,7 +75,7 @@ public sealed partial class SponsorValidationSystem : EntitySystem
         List<string>? allowedPets = null;
         _sponsorsManager?.TryGetPets(userId, out allowedPets);
 
-        foreach (var petProto in ProtoMan.EnumeratePrototypes<PetSelectionPrototype>())
+        foreach (var petProto in _prototypeManager.EnumeratePrototypes<PetSelectionPrototype>())
         {
             var isAvailable = !petProto.SponsorOnly || (allowedPets != null && allowedPets.Contains(petProto.ID));
             pets.Add(new PetSelectionInfo(petProto.ID, isAvailable));

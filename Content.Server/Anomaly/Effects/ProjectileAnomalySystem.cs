@@ -13,14 +13,17 @@ namespace Content.Server.Anomaly.Effects;
 /// <summary>
 /// This handles <see cref="ProjectileAnomalyComponent"/> and the events from <seealso cref="AnomalySystem"/>
 /// </summary>
-public sealed partial class ProjectileAnomalySystem : EntitySystem
+public sealed class ProjectileAnomalySystem : EntitySystem
 {
-    [Dependency] private TransformSystem _xform = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
-    [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private GunSystem _gunSystem = default!;
-    [Dependency] private SharedMapSystem _map = default!;
-    [Dependency] private EntityQuery<MobStateComponent> _mobStateQuery = default!;
+    [Dependency] private readonly TransformSystem _xform = default!;
+    [Dependency] private readonly EntityLookupSystem _lookup = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly IMapManager _mapManager = default!;
+    [Dependency] private readonly GunSystem _gunSystem = default!;
+    [Dependency] private readonly SharedMapSystem _map = default!;
+
+    private EntityQuery<TransformComponent> _xFormQuery;
+    private EntityQuery<MobStateComponent> _mobQuery;
 
     /// <summary> Pre-allocated collection for calculating entities in range. </summary>
     private readonly HashSet<EntityUid> _inRange = new();
@@ -29,6 +32,9 @@ public sealed partial class ProjectileAnomalySystem : EntitySystem
     {
         SubscribeLocalEvent<ProjectileAnomalyComponent, AnomalyPulseEvent>(OnPulse);
         SubscribeLocalEvent<ProjectileAnomalyComponent, AnomalySupercriticalEvent>(OnSupercritical);
+
+        _xFormQuery = GetEntityQuery<TransformComponent>();
+        _mobQuery = GetEntityQuery<MobStateComponent>();
     }
 
     private void OnPulse(EntityUid uid, ProjectileAnomalyComponent component, ref AnomalyPulseEvent args)
@@ -45,7 +51,7 @@ public sealed partial class ProjectileAnomalySystem : EntitySystem
     {
         var projectileCount = (int)MathF.Round(MathHelper.Lerp(component.MinProjectiles, component.MaxProjectiles, severity));
 
-        var xform = Transform(uid);
+        var xform = _xFormQuery.GetComponent(uid);
 
         _inRange.Clear();
         _lookup.GetEntitiesInRange(uid, component.ProjectileRange * severity, _inRange, LookupFlags.Dynamic);
@@ -56,7 +62,7 @@ public sealed partial class ProjectileAnomalySystem : EntitySystem
         var priority = new List<EntityUid>();
         foreach (var entity in _inRange)
         {
-            if (_mobStateQuery.HasComponent(entity))
+            if (_mobQuery.HasComponent(entity))
                 priority.Add(entity);
         }
 
@@ -68,7 +74,7 @@ public sealed partial class ProjectileAnomalySystem : EntitySystem
                 ? _random.PickAndTake(priority)
                 : _random.Pick(_inRange);
 
-            var targetXForm = Transform(target);
+            var targetXForm= _xFormQuery.GetComponent(target);
             var targetCoords = targetXForm.Coordinates.Offset(_random.NextVector2(0.5f));
 
             ShootProjectile(
@@ -92,7 +98,7 @@ public sealed partial class ProjectileAnomalySystem : EntitySystem
     {
         var mapPos = _xform.ToMapCoordinates(coords);
 
-        var spawnCoords = _map.TryFindGridAt(mapPos, out var gridUid, out _)
+        var spawnCoords = _mapManager.TryFindGridAt(mapPos, out var gridUid, out _)
                 ? _xform.WithEntityId(coords, gridUid)
                 : new(_map.GetMapOrInvalid(mapPos.MapId), mapPos.Position);
 

@@ -1,11 +1,5 @@
 ﻿- type: localizedDataset
-  id: NamesDeathCommandoFirst
+  id: NamesDeathCommando
   values:
-    prefix: names-death-commando-first-dataset-
-    count: 62
-
-- type: localizedDataset
-  id: NamesDeathCommandoLast
-  values:
-    prefix: names-death-commando-last-dataset-
-    count: 58
+    prefix: names-death-commando-dataset-
+    count: 158 # Sunrise edit

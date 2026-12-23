@@ -69,28 +69,25 @@
     state: demon_ears
 
 - type: marking
-  id: BaseSunriseMarkingDemonHorns
-  abstract: true
-  bodyPart: HeadTop
-  groupWhitelist: [ Demon, Milira ]
-
-- type: marking
   id: DemonCowHorns
-  parent: BaseSunriseMarkingDemonHorns
+  bodyPart: HeadTop
+  groupWhitelist: [ Demon ]
   sprites:
   - sprite: _Sunrise/Mobs/Species/Demon/markings.rsi
     state: cow_horns
 
 - type: marking
   id: DemonHornsDeer
-  parent: BaseSunriseMarkingDemonHorns
+  bodyPart: HeadTop
+  groupWhitelist: [ Demon ]
   sprites:
   - sprite: _Sunrise/Mobs/Species/Demon/markings.rsi
     state: deer_antlers_horns
 
 - type: marking
   id: DemonHornsSmall
-  parent: BaseSunriseMarkingDemonHorns
+  bodyPart: HeadTop
+  groupWhitelist: [ Demon ]
   sprites:
   - sprite: _Sunrise/Mobs/Species/Demon/markings.rsi
     state: small_horns
@@ -152,112 +149,128 @@
 
 - type: marking
   id: DemonHornsDouble
-  parent: BaseSunriseMarkingDemonHorns
+  bodyPart: HeadTop
+  groupWhitelist: [ Demon ]
   sprites:
   - sprite: _Sunrise/Mobs/Species/Demon/markings.rsi
     state: horns_double
 
 - type: marking
   id: DemonHornsDoubleAlt
-  parent: BaseSunriseMarkingDemonHorns
+  bodyPart: HeadTop
+  groupWhitelist: [ Demon ]
   sprites:
   - sprite: _Sunrise/Mobs/Species/Demon/markings.rsi
     state: horns_double_alt
 
 - type: marking
   id: DemonHornsNarrow
-  parent: BaseSunriseMarkingDemonHorns
+  bodyPart: HeadTop
+  groupWhitelist: [ Demon ]
   sprites:
   - sprite: _Sunrise/Mobs/Species/Demon/markings.rsi
     state: horns_narrow
 
 - type: marking
   id: DemonHornsGoatee
-  parent: BaseSunriseMarkingDemonHorns
+  bodyPart: HeadTop
+  groupWhitelist: [ Demon ]
   sprites:
   - sprite: _Sunrise/Mobs/Species/Demon/markings.rsi
     state: horns_goatee
 
 - type: marking
   id: DemonHornsGoateeAlt
-  parent: BaseSunriseMarkingDemonHorns
+  bodyPart: HeadTop
+  groupWhitelist: [ Demon ]
   sprites:
   - sprite: _Sunrise/Mobs/Species/Demon/markings.rsi
     state: horns_goatee_alt
 
 - type: marking
   id: DemonHornsSharp
-  parent: BaseSunriseMarkingDemonHorns
+  bodyPart: HeadTop
+  groupWhitelist: [ Demon ]
   sprites:
   - sprite: _Sunrise/Mobs/Species/Demon/markings.rsi
     state: horns_sharp
 
 - type: marking
   id: DemonHornsGrowths
-  parent: BaseSunriseMarkingDemonHorns
+  bodyPart: HeadTop
+  groupWhitelist: [ Demon ]
   sprites:
   - sprite: _Sunrise/Mobs/Species/Demon/markings.rsi
     state: horns_growths
 
 - type: marking
   id: DemonHornsBrokenOne
-  parent: BaseSunriseMarkingDemonHorns
+  bodyPart: HeadTop
+  groupWhitelist: [ Demon ]
   sprites:
   - sprite: _Sunrise/Mobs/Species/Demon/markings.rsi
     state: horns_broken_one
 
 - type: marking
   id: DemonHornsStout
-  parent: BaseSunriseMarkingDemonHorns
+  bodyPart: HeadTop
+  groupWhitelist: [ Demon ]
   sprites:
   - sprite: _Sunrise/Mobs/Species/Demon/markings.rsi
     state: horns_stout
 
 - type: marking
   id: DemonHornsEnormous
-  parent: BaseSunriseMarkingDemonHorns
+  bodyPart: HeadTop
+  groupWhitelist: [ Demon ]
   sprites:
   - sprite: _Sunrise/Mobs/Species/Demon/markings.rsi
     state: horns_enormous
 
 - type: marking
   id: DemonHornsScythe
-  parent: BaseSunriseMarkingDemonHorns
+  bodyPart: HeadTop
+  groupWhitelist: [ Demon ]
   sprites:
   - sprite: _Sunrise/Mobs/Species/Demon/markings.rsi
     state: horns_scythe
 
 - type: marking
   id: DemonHornsTapering
-  parent: BaseSunriseMarkingDemonHorns
+  bodyPart: HeadTop
+  groupWhitelist: [ Demon ]
   sprites:
   - sprite: _Sunrise/Mobs/Species/Demon/markings.rsi
     state: horns_tapering
 
 - type: marking
   id: DemonHornsDirectional
-  parent: BaseSunriseMarkingDemonHorns
+  bodyPart: HeadTop
+  groupWhitelist: [ Demon ]
   sprites:
   - sprite: _Sunrise/Mobs/Species/Demon/markings.rsi
     state: horns_directional
 
 - type: marking
   id: DemonHornsThick
-  parent: BaseSunriseMarkingDemonHorns
+  bodyPart: HeadTop
+  groupWhitelist: [ Demon ]
   sprites:
   - sprite: _Sunrise/Mobs/Species/Demon/markings.rsi
     state: horns_thick
 
 - type: marking
   id: DemonHornsSickle
-  parent: BaseSunriseMarkingDemonHorns
+  bodyPart: HeadTop
+  groupWhitelist: [ Demon ]
   sprites:
   - sprite: _Sunrise/Mobs/Species/Demon/markings.rsi
     state: horns_sickle
 
 - type: marking
   id: DemonHornsSlim
-  parent: BaseSunriseMarkingDemonHorns
+  bodyPart: HeadTop
+  groupWhitelist: [ Demon ]
   sprites:
   - sprite: _Sunrise/Mobs/Species/Demon/markings.rsi
     state: horns_slim

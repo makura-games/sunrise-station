@@ -1,10 +1,10 @@
-ent-CultTileSpawnEffect = искрение
+ent-CultTileSpawnEffect = Искрение
     .desc = { "" }
-ent-CultTeleportInEffect = телепортация: появление
+ent-CultTeleportInEffect = Телепортация: появление
     .desc = { "" }
-ent-CultTeleportOutEffect = телепортация: исчезновение
+ent-CultTeleportOutEffect = Телепортация: исчезновение
     .desc = { "" }
-ent-CultWallGlow = свечение стены
+ent-CultWallGlow = Свечение стены
     .desc = { "" }
-ent-CultAirlockGlow = свечение шлюза
+ent-CultAirlockGlow = Свечение шлюза
     .desc = { "" }

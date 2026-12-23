@@ -1,8 +1,8 @@
-ent-ATMBase = aTM
+ent-ATMBase = ATM
     .desc = Big relic ATM.
-ent-ATMWallmountBase = aTM Wallmount
+ent-ATMWallmountBase = ATM Wallmount
     .desc = { ent-ATMBase.desc }
-ent-ATM = fPI ATM
+ent-ATM = FPI ATM
     .desc = An FPI ATM cabinet without self-extermination button. strange.
-ent-WallMountATM = wallMount FPI ATM
+ent-WallMountATM = WallMount FPI ATM
     .desc = An compact Wallmount FPI ATM without self-extermination button.

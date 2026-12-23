@@ -1,14 +1,12 @@
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerHealthAnalyzer
-  name: health analyzer scan
+  tip: artifact-trigger-hint-health-analyzer
   components:
   - type: ArtifactHealthAnalyzerInteractionTrigger
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerElectrovae
-  name: electrovae
+  tip: xenoarch-trigger-tip-electrovae
   components:
   - type: XATGas
     targetGas: Electrovae
@@ -16,10 +14,9 @@
     reagents:
     - Electrovae
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerChargedElectrovae
-  name: charged electrovae
+  tip: xenoarch-trigger-tip-charged-electrovae
   components:
   - type: XATGas
     targetGas: ChargedElectrovae
@@ -27,10 +24,9 @@
     reagents:
     - ChargedElectrovae
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerHalon
-  name: halon
+  tip: xenoarch-trigger-tip-halon
   components:
   - type: XATGas
     targetGas: Halon
@@ -38,10 +34,9 @@
     reagents:
     - Halon
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerPluoxium
-  name: pluoxium
+  tip: xenoarch-trigger-tip-pluoxium
   components:
   - type: XATGas
     targetGas: Pluoxium
@@ -49,10 +44,9 @@
     reagents:
     - Pluoxium
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerBZ
-  name: BZ
+  tip: xenoarch-trigger-tip-bz
   components:
   - type: XATGas
     targetGas: BZ
@@ -60,10 +54,9 @@
     reagents:
     - BZ
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerHealium
-  name: healium
+  tip: xenoarch-trigger-tip-healium
   components:
   - type: XATGas
     targetGas: Healium
@@ -71,10 +64,9 @@
     reagents:
     - Healium
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerNitrium
-  name: nitrium
+  tip: xenoarch-trigger-tip-nitrium
   components:
   - type: XATGas
     targetGas: Nitrium
@@ -82,10 +74,9 @@
     reagents:
     - Nitrium
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerZauker
-  name: zauker
+  tip: xenoarch-trigger-tip-zauker
   components:
   - type: XATGas
     targetGas: Zauker
@@ -93,10 +84,9 @@
     reagents:
     - Zauker
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerHydrogen
-  name: hydrogen
+  tip: xenoarch-trigger-tip-hydrogen
   components:
   - type: XATGas
     targetGas: Hydrogen
@@ -104,10 +94,9 @@
     reagents:
     - Hydrogen
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerProtoNitrate
-  name: proto-nitrate
+  tip: xenoarch-trigger-tip-proto-nitrate
   components:
   - type: XATGas
     targetGas: ProtoNitrate
@@ -115,10 +104,9 @@
     reagents:
     - Proto-Nitrate
 
-- type: entity
-  parent: BaseXenoArtifactTrigger
+- type: xenoArchTrigger
   id: TriggerHelium
-  name: helium
+  tip: xenoarch-trigger-tip-helium
   components:
   - type: XATGas
     targetGas: Helium

@@ -9,9 +9,9 @@ namespace Content.Server._Sunrise.Chat.Commands;
 ///     Toggles the display of connected device links.
 /// </summary>
 [AdminCommand(AdminFlags.Admin)]
-public sealed partial class ShowDeviceLinkCommand : LocalizedEntityCommands
+public sealed class ShowDeviceLinkCommand : LocalizedEntityCommands
 {
-    [Dependency] private DeviceLinkingVisualizationSystem _deviceLinking = default!;
+    [Dependency] private readonly DeviceLinkingVisualizationSystem _deviceLinking = default!;
 
     public override string Command => "showdevicelink";
 

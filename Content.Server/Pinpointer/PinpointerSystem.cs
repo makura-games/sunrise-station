@@ -7,14 +7,18 @@ using Content.Server.Shuttles.Events;
 
 namespace Content.Server.Pinpointer;
 
+// Sunrise-Edit — partial позволяет хранить переключение целей вне ванильного файла.
 public sealed partial class PinpointerSystem : SharedPinpointerSystem
 {
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
+
+    private EntityQuery<TransformComponent> _xformQuery;
 
     public override void Initialize()
     {
         base.Initialize();
+        _xformQuery = GetEntityQuery<TransformComponent>();
 
         SubscribeLocalEvent<PinpointerComponent, ActivateInWorldEvent>(OnActivate);
         SubscribeLocalEvent<FTLCompletedEvent>(OnLocateTarget);
@@ -120,7 +124,7 @@ public sealed partial class PinpointerSystem : SharedPinpointerSystem
 
         foreach (var (otherUid, _) in EntityManager.GetAllComponents(whitelist))
         {
-            if (!TryComp(otherUid, out TransformComponent? compXform) || compXform.MapID != mapId)
+            if (!_xformQuery.TryGetComponent(otherUid, out var compXform) || compXform.MapID != mapId)
                 continue;
 
             var dist = (_transform.GetWorldPosition(compXform) - worldPos).LengthSquared();
@@ -174,10 +178,12 @@ public sealed partial class PinpointerSystem : SharedPinpointerSystem
     /// <returns>Null if failed to calculate distance between two entities</returns>
     private Vector2? CalculateDirection(EntityUid pinUid, EntityUid trgUid)
     {
+        var xformQuery = GetEntityQuery<TransformComponent>();
+
         // check if entities have transform component
-        if (!TryComp(pinUid, out TransformComponent? pin))
+        if (!xformQuery.TryGetComponent(pinUid, out var pin))
             return null;
-        if (!TryComp(trgUid, out TransformComponent? trg))
+        if (!xformQuery.TryGetComponent(trgUid, out var trg))
             return null;
 
         // check if they are on same map
@@ -185,7 +191,7 @@ public sealed partial class PinpointerSystem : SharedPinpointerSystem
             return null;
 
         // get world direction vector
-        var dir = _transform.GetWorldPosition(trg) - _transform.GetWorldPosition(pin);
+        var dir = _transform.GetWorldPosition(trg, xformQuery) - _transform.GetWorldPosition(pin, xformQuery);
         return dir;
     }
 

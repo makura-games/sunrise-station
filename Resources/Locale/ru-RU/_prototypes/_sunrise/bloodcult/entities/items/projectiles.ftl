@@ -1,4 +1,4 @@
-ent-BloodBoil = кипение крови
+ent-BloodBoil = Кипение крови
     .desc = { ent-BaseBullet.desc }
-ent-BloodBolt = кровь
+ent-BloodBolt = Кровь
     .desc = { ent-BaseBullet.desc }

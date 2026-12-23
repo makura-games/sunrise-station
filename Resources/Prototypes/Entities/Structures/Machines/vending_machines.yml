@@ -1,11 +1,11 @@
 ﻿# base
 
 - type: entity
-  abstract: true
-  parent: [ BaseMachinePowered, BaseMachineDestructible ]
-  id: BaseVendingMachine
+  id: VendingMachine
+  parent: BaseMachinePowered
   name: vending machine
   description: Just add capitalism!
+  abstract: true
   components:
   - type: ActionGrant
     actions:
@@ -36,19 +36,23 @@
         layer:
         - MachineLayer
         density: 200
-  - type: Damageable
-    damageModifierSet: GlassReinforcedMod
   - type: Destructible
     thresholds:
-    - trigger: !type:DamageTrigger
-        damage: 175
-      behaviors: &BehaviorVendorDestroy
+    - trigger: # Excess damage, don't do anything
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
       - !type:PlaySoundBehavior
         sound:
           collection: MetalGlassBreak
-    - trigger: !type:DamageTrigger
-        damage: 75
-      behaviors: &BehaviorVendorBreak
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Breakage"]
       - !type:EjectVendorItems
   - type: Repairable
     doAfterDelay: 8
@@ -102,27 +106,13 @@
     price: 100
   - type: Appearance
   - type: WiresVisuals
-  - type: VendingMachineEject
-  - type: VendingMachineDispenseOnHit
-    chance: 0.25
-    threshold: 2
   - type: DontSell # Sunrise-Edit
   - type: TTS
     voice: Portal2FactCore  # Sunrise-TTS
 
 - type: entity
-  id: VendingMachine
-  parent: BaseVendingMachine
-  abstract: true
-  components:
-  - type: VendingMachineVisuals
-    offState: off
-    brokenState: broken
-    normalState: normal-unshaded
-
-- type: entity
-  parent: [ BaseWallmountMachine, StructureHealthMachineWeak ]
   id: VendingMachineWallmount
+  parent: BaseWallmountMachine
   name: vending machine
   abstract: true
   components:
@@ -134,18 +124,29 @@
     enabled: false
     sound:
       path: /Audio/Ambience/Objects/vending_machine_hum.ogg
-  - type: Damageable
-    damageModifierSet: GlassReinforcedMod
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
         damage: 100
-      behaviors: *BehaviorVendorDestroy
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Breakage"]
+      - !type:EjectVendorItems
     - trigger:
         !type:DamageTrigger
-        damage: 50
-      behaviors: *BehaviorVendorBreak
+        damage: 200
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalGlassBreak
   - type: Repairable
     doAfterDelay: 8
   - type: ActivatableUI
@@ -168,15 +169,6 @@
   - type: LitOnPowered
   - type: Appearance
   - type: WiresVisuals
-  - type: VendingMachineEject
-  - type: VendingMachineDispenseOnHit
-    chance: 0.25
-    threshold: 2
-  - type: VendingMachineVisuals
-    offState: off
-    brokenState: broken
-    normalState: normal-unshaded
-    denyState: deny-unshaded
   - type: Electrified
     enabled: false
     usesApcPower: true
@@ -185,14 +177,13 @@
 # Vending machines
 
 - type: entity
-  parent: BaseVendingMachine
+  parent: VendingMachine
   id: VendingMachineCondiments
   name: condiment station
   description: Slather these thick gooey substances on your food for a full flavor effect.
   components:
   - type: VendingMachine
     pack: CondimentInventory
-  - type: VendingMachineVisuals
     offState: off
   - type: Sprite
     sprite: Structures/Machines/VendingMachines/condiments.rsi
@@ -227,6 +218,9 @@
   components:
   - type: VendingMachine
     pack: AmmoVendInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
   - type: DatasetVocalizer
     dataset: CondimentVendAds
   - type: SpeakOnUIClosed
@@ -250,9 +244,11 @@
   components:
   - type: VendingMachine
     pack: BoozeOMatInventory
-  - type: VendingMachineVisuals
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     denyState: deny-unshaded
-    loopDenyAnimation: false
+    loopDeny: false
   - type: DatasetVocalizer
     dataset: BoozeOMatAds
   - type: SpeakOnUIClosed
@@ -283,9 +279,11 @@
   components:
   - type: VendingMachine
     pack: BoozeOMatInventory
-  - type: VendingMachineVisuals
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     denyState: deny-unshaded
-    loopDenyAnimation: false
+    loopDeny: false
   - type: DatasetVocalizer
     dataset: BruiseOMatAds
   - type: SpeakOnUIClosed
@@ -315,7 +313,9 @@
   components:
   - type: VendingMachine
     pack: PTechInventory
-  - type: VendingMachineVisuals
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     ejectState: eject-unshaded
     denyState: deny-unshaded
   - type: Sprite
@@ -343,7 +343,9 @@
   components:
   - type: VendingMachine
     pack: ChefvendInventory
-  - type: VendingMachineVisuals
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     ejectState: eject-unshaded
   - type: DatasetVocalizer
     dataset: ChefvendAds
@@ -375,7 +377,11 @@
   components:
   - type: VendingMachine
     pack: CigaretteMachineInventory
-  - type: VendingMachineVisuals
+    dispenseOnHitChance: 0.25
+    dispenseOnHitThreshold: 2
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     ejectState: eject-unshaded
     denyState: deny-unshaded
   - type: DatasetVocalizer
@@ -402,7 +408,9 @@
   components:
   - type: VendingMachine
     pack: ClothesMateInventory
-  - type: VendingMachineVisuals
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     denyState: deny-unshaded
   - type: DatasetVocalizer
     dataset: ClothesMateAds
@@ -431,7 +439,9 @@
   components:
   - type: VendingMachine
     pack: WinterDrobeInventory
-  - type: VendingMachineVisuals
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     denyState: deny-unshaded
   - type: DatasetVocalizer
     dataset: ClothesMateAds
@@ -460,14 +470,17 @@
   components:
   - type: VendingMachine
     pack: HotDrinksMachineInventory
-    initialStockQuality: 0.33
-  - type: VendingMachineEject
-    ejectDelay: 5
-    soundVend: /Audio/Machines/machine_vend_hot_drink.ogg
-  - type: VendingMachineVisuals
+    dispenseOnHitChance: 0.25
+    dispenseOnHitThreshold: 2
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     ejectState: eject-unshaded
     denyState: deny-unshaded
     screenState: screen
+    ejectDelay: 5
+    soundVend: /Audio/Machines/machine_vend_hot_drink.ogg
+    initialStockQuality: 0.33
   - type: DatasetVocalizer
     dataset: HotDrinksMachineAds
   - type: SpeakOnUIClosed
@@ -499,12 +512,15 @@
   components:
   - type: VendingMachine
     pack: RobustSoftdrinksInventory
-    initialStockQuality: 0.33
-  - type: VendingMachineEject
-    ejectDelay: 1.9
-  - type: VendingMachineVisuals
+    dispenseOnHitChance: 0.25
+    dispenseOnHitThreshold: 2
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     ejectState: eject-unshaded
     denyState: deny-unshaded
+    ejectDelay: 1.9
+    initialStockQuality: 0.33
   - type: DatasetVocalizer
     dataset: RobustSoftdrinksAds
   - type: SpeakOnUIClosed
@@ -642,12 +658,15 @@
   components:
   - type: VendingMachine
     pack: ShamblersJuiceInventory
-    initialStockQuality: 0.33
-  - type: VendingMachineEject
-    ejectDelay: 1.9
-  - type: VendingMachineVisuals
+    dispenseOnHitChance: 0.25
+    dispenseOnHitThreshold: 2
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     ejectState: eject-unshaded
     denyState: deny-unshaded
+    ejectDelay: 1.9
+    initialStockQuality: 0.33
   - type: DatasetVocalizer
     dataset: RobustSoftdrinksAds
   - type: Sprite
@@ -674,12 +693,15 @@
   components:
   - type: VendingMachine
     pack: PwrGameInventory
-    initialStockQuality: 0.33
-  - type: VendingMachineEject
-    ejectDelay: 1.9
-  - type: VendingMachineVisuals
+    dispenseOnHitChance: 0.25
+    dispenseOnHitThreshold: 2
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     ejectState: eject-unshaded
     denyState: deny-unshaded
+    ejectDelay: 1.9
+    initialStockQuality: 0.33
   - type: DatasetVocalizer
     dataset: RobustSoftdrinksAds
   - type: SpeakOnUIClosed
@@ -708,12 +730,15 @@
   components:
   - type: VendingMachine
     pack: DrGibbInventory
-    initialStockQuality: 0.33
-  - type: VendingMachineEject
-    ejectDelay: 1.9
-  - type: VendingMachineVisuals
+    dispenseOnHitChance: 0.25
+    dispenseOnHitThreshold: 2
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     ejectState: eject-unshaded
     denyState: deny-unshaded
+    ejectDelay: 1.9
+    initialStockQuality: 0.33
   - type: DatasetVocalizer
     dataset: DrGibbAds
   - type: SpeakOnUIClosed
@@ -752,12 +777,15 @@
       map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
   - type: VendingMachine
     pack: SmiteInventory
-    initialStockQuality: 0.33
-  - type: VendingMachineEject
-    ejectDelay: 1.9
-  - type: VendingMachineVisuals
+    dispenseOnHitChance: 0.25
+    dispenseOnHitThreshold: 2
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     ejectState: eject-unshaded
     denyState: deny-unshaded
+    ejectDelay: 1.9
+    initialStockQuality: 0.33
   - type: DatasetVocalizer
     dataset: SmiteAds
   - type: SpeakOnUIClosed
@@ -776,7 +804,9 @@
   components:
   - type: VendingMachine
     pack: DinnerwareInventory
-  - type: VendingMachineVisuals
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     ejectState: eject-unshaded
   - type: DatasetVocalizer
     dataset: DinnerwareAds
@@ -807,6 +837,9 @@
   components:
   - type: VendingMachine
     pack: MagiVendInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
   - type: DatasetVocalizer
     dataset: MagiVendAds
   - type: SpeakOnUIClosed
@@ -834,6 +867,11 @@
   components:
   - type: VendingMachine
     pack: DiscountDansInventory
+    dispenseOnHitChance: 0.25
+    dispenseOnHitThreshold: 2
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     initialStockQuality: 0.33
   - type: DatasetVocalizer
     dataset: DiscountDansAds
@@ -863,7 +901,9 @@
   components:
   - type: VendingMachine
     pack: EngiVendInventory
-  - type: VendingMachineVisuals
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     ejectState: eject-unshaded
     denyState: deny-unshaded
   - type: Sprite
@@ -882,7 +922,6 @@
     radius: 1.5
     energy: 3.0
     color: "#b89e2a"
-  - type: AmbientMusicMarkerEngineering
 
 - type: entity
   parent: VendingMachine
@@ -892,12 +931,12 @@
   components:
   - type: VendingMachine
     pack: NanoMedCivilianInventory
-  - type: VendingMachineEject
-    ejectDelay: 0.6
-  - type: VendingMachineVisuals
     offState: off-civilian
+    brokenState: broken
+    normalState: normal-unshaded
     ejectState: eject-unshaded
     denyState: deny-unshaded
+    ejectDelay: 0.6
   - type: DatasetVocalizer
     dataset: NanoMedAds
   - type: SpeakOnUIClosed
@@ -920,7 +959,6 @@
     guides:
     - MedicalDoctor
   - type: PlayerCountDependentStock  # Sunrise-Edit
-  - type: AmbientMusicMarkerMedical
 
 - type: entity
   parent: VendingMachineMedicalBase
@@ -929,7 +967,6 @@
   components:
   - type: VendingMachine
     pack: NanoMedPlusInventory
-  - type: VendingMachineVisuals
     offState: off
   - type: Sprite
     layers:
@@ -952,7 +989,9 @@
   components:
   - type: VendingMachine
     pack: NutriMaxInventory
-  - type: VendingMachineVisuals
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     ejectState: eject-unshaded
     denyState: deny-unshaded
   - type: DatasetVocalizer
@@ -984,7 +1023,9 @@
   components:
   - type: VendingMachine
     pack: SecTechInventory
-  - type: VendingMachineVisuals
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     ejectState: eject-unshaded
     denyState: deny-unshaded
   - type: DatasetVocalizer
@@ -1021,7 +1062,9 @@
   components:
   - type: VendingMachine
     pack: MegaSeedServitorInventory
-  - type: VendingMachineVisuals
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     ejectState: eject-unshaded
     denyState: deny-unshaded
   - type: DatasetVocalizer
@@ -1059,10 +1102,14 @@
   components:
   - type: VendingMachine
     pack: GetmoreChocolateCorpInventory
-    initialStockQuality: 0.33
-  - type: VendingMachineVisuals
+    dispenseOnHitChance: 0.25
+    dispenseOnHitThreshold: 2
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     ejectState: eject-unshaded
     denyState: deny-unshaded
+    initialStockQuality: 0.33
   - type: DatasetVocalizer
     dataset: GetmoreChocolateCorpAds
   - type: SpeakOnUIClosed
@@ -1091,7 +1138,11 @@
   components:
   - type: VendingMachine
     pack: SustenanceInventory
-  - type: VendingMachineVisuals
+    dispenseOnHitChance: 0.25
+    dispenseOnHitThreshold: 2
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     ejectState: eject-unshaded
     denyState: deny-unshaded
   - type: Sprite
@@ -1199,10 +1250,14 @@
   components:
   - type: VendingMachine
     pack: BodaInventory
-    initialStockQuality: 0.33
-  - type: VendingMachineVisuals
+    dispenseOnHitChance: 0.25
+    dispenseOnHitThreshold: 2
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     ejectState: eject-unshaded
     denyState: deny-unshaded
+    initialStockQuality: 0.33
   - type: DatasetVocalizer
     dataset: BodaAds
   - type: SpeakOnUIClosed
@@ -1232,7 +1287,9 @@
   components:
   - type: VendingMachine
     pack: AutoDrobeInventory
-  - type: VendingMachineVisuals
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     ejectState: eject-unshaded
     denyState: deny-unshaded
     screenState: screen
@@ -1266,7 +1323,9 @@
   components:
   - type: VendingMachine
     pack: VendomatInventory
-  - type: VendingMachineVisuals
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     ejectState: eject-unshaded
     denyState: deny-unshaded
   - type: DatasetVocalizer
@@ -1296,7 +1355,9 @@
   components:
   - type: VendingMachine
     pack: RoboticsInventory
-  - type: VendingMachineVisuals
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     ejectState: eject-unshaded
     denyState: deny-unshaded
   - type: DatasetVocalizer
@@ -1331,7 +1392,9 @@
   components:
   - type: VendingMachine
     pack: YouToolInventory
-  - type: VendingMachineVisuals
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     ejectState: eject-unshaded
     denyState: deny-unshaded
   - type: Sprite
@@ -1357,10 +1420,11 @@
   components:
   - type: VendingMachine
     pack: GoodCleanFunInventory
-  - type: VendingMachineEject
-    ejectDelay: 1.8
-  - type: VendingMachineVisuals
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     ejectState: eject-unshaded
+    ejectDelay: 1.8
   - type: DatasetVocalizer
     dataset: GoodCleanFunAds
   - type: SpeakOnUIClosed
@@ -1388,6 +1452,11 @@
   components:
   - type: VendingMachine
     pack: ChangInventory
+    dispenseOnHitChance: 0.25
+    dispenseOnHitThreshold: 2
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     initialStockQuality: 0.33
   - type: DatasetVocalizer
     dataset: ChangAds
@@ -1417,7 +1486,9 @@
   components:
   - type: VendingMachine
     pack: SalvageEquipmentInventory
-  - type: VendingMachineVisuals
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     denyState: deny-unshaded
   - type: Sprite
     sprite: Structures/Machines/VendingMachines/mining.rsi
@@ -1447,6 +1518,11 @@
   components:
   - type: VendingMachine
     pack: DonutInventory
+    dispenseOnHitChance: 0.25
+    dispenseOnHitThreshold: 2
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     initialStockQuality: 0.33
   - type: DatasetVocalizer
     dataset: DonutAds
@@ -1478,6 +1554,9 @@
   components:
   - type: VendingMachine
     pack: HyDrobeInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
   - type: DatasetVocalizer
     dataset: HyDrobeAds
   - type: SpeakOnUIClosed
@@ -1507,6 +1586,9 @@
   components:
   - type: VendingMachine
     pack: LawDrobeInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
   - type: DatasetVocalizer
     dataset: LawDrobeAds
   - type: SpeakOnUIClosed
@@ -1532,6 +1614,9 @@
   components:
   - type: VendingMachine
     pack: SecDrobeInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
   - type: DatasetVocalizer
     dataset: SecDrobeAds
   - type: SpeakOnUIClosed
@@ -1561,6 +1646,9 @@
   components:
   - type: VendingMachine
     pack: BarDrobeInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
   - type: DatasetVocalizer
     dataset: BarDrobeAds
   - type: SpeakOnUIClosed
@@ -1585,7 +1673,9 @@
   components:
   - type: VendingMachine
     pack: PietyVendInventory
-  - type: VendingMachineVisuals
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
     denyState: deny-unshaded
   - type: Sprite
     sprite: Structures/Machines/VendingMachines/chapdrobe.rsi
@@ -1612,6 +1702,9 @@
   components:
   - type: VendingMachine
     pack: CargoDrobeInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
   - type: DatasetVocalizer
     dataset: CargoDrobeAds
   - type: SpeakOnUIClosed
@@ -1641,6 +1734,9 @@
   components:
   - type: VendingMachine
     pack: MediDrobeInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
   - type: DatasetVocalizer
     dataset: MediDrobeAds
   - type: SpeakOnUIClosed
@@ -1666,6 +1762,9 @@
   components:
   - type: VendingMachine
     pack: ChemDrobeInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
   - type: DatasetVocalizer
     dataset: ChemDrobeAds
   - type: SpeakOnUIClosed
@@ -1682,7 +1781,6 @@
       map: ["enum.WiresVisualLayers.MaintenancePanel"]
   - type: AccessReader
     access: [["Chemistry"]]
-  - type: AmbientMusicMarkerMedical
 
 - type: entity
   parent: VendingMachine
@@ -1692,6 +1790,9 @@
   components:
   - type: VendingMachine
     pack: CuraDrobeInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
   - type: DatasetVocalizer
     dataset: CuraDrobeAds
   - type: SpeakOnUIClosed
@@ -1717,6 +1818,9 @@
   components:
   - type: VendingMachine
     pack: AtmosDrobeInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
   - type: DatasetVocalizer
     dataset: AtmosDrobeAds
   - type: SpeakOnUIClosed
@@ -1737,7 +1841,6 @@
     color: "#b89e2a"
   - type: AccessReader
     access: [["Engineering"]]
-  - type: AmbientMusicMarkerEngineering
 
 - type: entity
   parent: VendingMachine
@@ -1747,6 +1850,9 @@
   components:
   - type: VendingMachine
     pack: EngiDrobeInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
   - type: DatasetVocalizer
     dataset: EngiDrobeAds
   - type: SpeakOnUIClosed
@@ -1767,7 +1873,6 @@
     color: "#b89e2a"
   - type: AccessReader
     access: [["Engineering"]]
-  - type: AmbientMusicMarkerEngineering
 
 - type: entity
   parent: VendingMachine
@@ -1777,6 +1882,9 @@
   components:
   - type: VendingMachine
     pack: ChefDrobeInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
   - type: DatasetVocalizer
     dataset: ChefDrobeAds
   - type: SpeakOnUIClosed
@@ -1802,6 +1910,9 @@
   components:
   - type: VendingMachine
     pack: DetDrobeInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
   - type: DatasetVocalizer
     dataset: DetDrobeAds
   - type: SpeakOnUIClosed
@@ -1827,6 +1938,9 @@
   components:
   - type: VendingMachine
     pack: JaniDrobeInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
   - type: DatasetVocalizer
     dataset: JaniDrobeAds
   - type: SpeakOnUIClosed
@@ -1856,6 +1970,9 @@
   components:
   - type: VendingMachine
     pack: SciDrobeInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
   - type: DatasetVocalizer
     dataset: SciDrobeAds
   - type: SpeakOnUIClosed
@@ -1881,6 +1998,9 @@
   components:
   - type: VendingMachine
     pack: SyndieDrobeInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
   - type: DatasetVocalizer
     dataset: SyndieDrobeAds
   - type: SpeakOnUIClosed
@@ -1910,6 +2030,9 @@
   components:
   - type: VendingMachine
     pack: RoboDrobeInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
   - type: DatasetVocalizer
     dataset: RoboDrobeAds
   - type: SpeakOnUIClosed
@@ -1935,6 +2058,9 @@
   components:
   - type: VendingMachine
     pack: GeneDrobeInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
   - type: DatasetVocalizer
     dataset: GeneDrobeAds
   - type: SpeakOnUIClosed
@@ -1951,7 +2077,6 @@
       map: ["enum.WiresVisualLayers.MaintenancePanel"]
   - type: AccessReader
     access: [["Medical"]]
-  - type: AmbientMusicMarkerMedical
 
 - type: entity
   parent: VendingMachine
@@ -1961,6 +2086,9 @@
   components:
   - type: VendingMachine
     pack: ViroDrobeInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
   - type: DatasetVocalizer
     dataset: ViroDrobeAds
   - type: SpeakOnUIClosed
@@ -1977,7 +2105,6 @@
       map: ["enum.WiresVisualLayers.MaintenancePanel"]
   - type: AccessReader
     access: [["Medical"]]
-  - type: AmbientMusicMarkerMedical
 
 - type: entity
   parent: VendingMachine
@@ -1987,6 +2114,9 @@
   components:
   - type: VendingMachine
     pack: CentDrobeInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
   - type: Sprite
     sprite: Structures/Machines/VendingMachines/centdrobe.rsi
     layers:
@@ -2012,12 +2142,15 @@
   components:
   - type: VendingMachine
     pack: HappyHonkDispenserInventory
-    initialStockQuality: 1.0 # Nobody knows how Honk does it, but their vending machines always seem well-stocked...
-  - type: VendingMachineEject
+    dispenseOnHitChance: 0.25
+    dispenseOnHitThreshold: 2
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
+    denyState: deny-unshaded
     ejectDelay: 1.9
     soundVend: /Audio/Items/bikehorn.ogg
-  - type: VendingMachineVisuals
-    denyState: deny-unshaded
+    initialStockQuality: 1.0 # Nobody knows how Honk does it, but their vending machines always seem well-stocked...
   - type: Sprite
     sprite: Structures/Machines/VendingMachines/happyhonk.rsi
     layers:
@@ -2049,6 +2182,9 @@
   components:
   - type: VendingMachine
     pack: PrideDrobeInventory
+    offState: off
+    brokenState: broken
+    normalState: normal-unshaded
   - type: DatasetVocalizer
     dataset: PrideDrobeAds
   - type: SpeakOnUIClosed
@@ -2072,7 +2208,7 @@
 # Gas Tank Dispenser
 
 - type: entity
-  parent: BaseVendingMachine
+  parent: VendingMachine
   id: VendingMachineTankDispenserEVA
   suffix: EVA [O2, N2]
   name: gas tank dispenser
@@ -2080,20 +2216,19 @@
   components:
   - type: VendingMachine
     pack: TankDispenserEVAInventory
-  # Sunrise added start - отдельный звук выдачи баллонов
-  - type: VendingMachineEject
+    # Sunrise added start
     soundVend:
       path: /Audio/_Sunrise/Items/GasTanks/remove.ogg
       params:
         volume: -3
-  # Sunrise added end
+    # Sunrise added end
   - type: Sprite
     sprite: Structures/Machines/VendingMachines/tankdispenser.rsi #TODO add visualiser for remaining tanks as layers
     state: dispenser
   - type: PlayerCountDependentStock # Sunrise-Edit
 
 - type: entity
-  parent: BaseVendingMachine
+  parent: VendingMachine
   id: VendingMachineTankDispenserEngineering
   suffix: ENG [O2, Plasma]
   name: gas tank dispenser
@@ -2101,13 +2236,12 @@
   components:
   - type: VendingMachine
     pack: TankDispenserEngineeringInventory
-  # Sunrise added start - отдельный звук выдачи баллонов
-  - type: VendingMachineEject
+    # Sunrise added start
     soundVend:
       path: /Audio/_Sunrise/Items/GasTanks/remove.ogg
       params:
         volume: -3
-  # Sunrise added end
+    # Sunrise added end
   - type: Sprite
     sprite: Structures/Machines/VendingMachines/tankdispenser.rsi #TODO add visualiser for remaining tanks as layers
     layers:
@@ -2123,11 +2257,11 @@
   components:
   - type: VendingMachine
     pack: ChemVendInventory
-  - type: VendingMachineEject
-    ejectDelay: 2
-  - type: VendingMachineVisuals
+    offState: off
+    brokenState: broken
     normalState: normal
     denyState: deny
+    ejectDelay: 2
   - type: Sprite
     sprite: Structures/Machines/VendingMachines/chemvend.rsi
     layers:
@@ -2143,7 +2277,6 @@
     guides:
     - Chemicals
     - Chemist
-  - type: AmbientMusicMarkerMedical
 
 - type: entity
   parent: VendingMachineChemicals
@@ -2153,11 +2286,11 @@
   components:
   - type: VendingMachine
     pack: ChemVendInventorySyndicate
-  - type: VendingMachineEject
-    ejectDelay: 2
-  - type: VendingMachineVisuals
+    offState: off
+    brokenState: broken
     normalState: normal
     denyState: deny
+    ejectDelay: 2
   - type: AccessReader
     access: [["SyndicateAgent"]]
   # Sunrise-Start
@@ -2181,8 +2314,9 @@
   components:
   - type: VendingMachine
     pack: NanoMedCivilianWallInventory
-  - type: VendingMachineVisuals
     offState: off-civilian
+    brokenState: broken
+    normalState: normal-unshaded
     denyState: deny-unshaded
   - type: Sprite
     sprite: Structures/Machines/VendingMachines/wallmed.rsi
@@ -2213,12 +2347,10 @@
   components:
   - type: VendingMachine
     pack: ChemVendInventorySyndicate
-  - type: VendingMachineVisuals
     offState: off
     brokenState: broken
     normalState: normal
     denyState: deny
-  - type: VendingMachineEject
     ejectDelay: 2
   - type: AccessReader
     access: [["Chemistry"]]
@@ -2231,7 +2363,6 @@
   components:
   - type: VendingMachine
     pack: NanoMedInventory
-  - type: VendingMachineVisuals
     offState: off
   - type: Sprite
     layers:

@@ -47,7 +47,8 @@
     allowedEmotes:
     - Laugh
   - type: Vocal
-    emoteSounds: UnisexSiliconSyndicate
+    sounds:
+      Unsexed: UnisexSiliconSyndicate
   - type: InteractionPopup
     interactSuccessString: petting-success-syndicate-cyborg
     interactFailureString: petting-failure-syndicate-cyborg

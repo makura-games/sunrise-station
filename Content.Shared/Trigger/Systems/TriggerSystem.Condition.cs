@@ -3,6 +3,7 @@ using Content.Shared.Random.Helpers;
 using Content.Shared.Trigger.Components;
 using Content.Shared.Trigger.Components.Conditions;
 using Content.Shared.Verbs;
+using Content.Shared.Weapons.Ranged.Events;
 using Robust.Shared.Random;
 
 namespace Content.Shared.Trigger.Systems;
@@ -22,10 +23,10 @@ public sealed partial class TriggerSystem
     }
 
     // Sunrise-Start
-    private void StartTimerOnShoot(Entity<StartTimerOnShootComponent> ent, ref ProjectileShotEvent args)
+    private void StartTimerOnShoot(EntityUid uid, StartTimerOnShootComponent component, ProjectileShotEvent args)
     {
-        if (TryComp<ProjectileComponent>(ent.Owner, out var projectile))
-            ActivateTimerTrigger(ent.Owner, projectile.Shooter);
+        if (TryComp<ProjectileComponent>(uid, out var projectile))
+            ActivateTimerTrigger(uid, projectile.Shooter);
     }
     // Sunrise-End
 
@@ -70,7 +71,7 @@ public sealed partial class TriggerSystem
     private void Toggle(Entity<ToggleTriggerConditionComponent> ent, EntityUid user)
     {
         var msg = ent.Comp.Enabled ? ent.Comp.ToggleOff : ent.Comp.ToggleOn;
-        _popup.PopupEntity(Loc.GetString(msg), ent.Owner, user);
+        _popup.PopupPredicted(Loc.GetString(msg), ent.Owner, user);
         ent.Comp.Enabled = !ent.Comp.Enabled;
         Dirty(ent);
     }

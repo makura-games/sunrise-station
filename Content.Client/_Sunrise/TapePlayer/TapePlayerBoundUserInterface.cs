@@ -3,9 +3,9 @@ using Robust.Shared.Audio.Components;
 
 namespace Content.Client._Sunrise.TapePlayer;
 
-public sealed partial class TapePlayerBoundUserInterface : BoundUserInterface
+public sealed class TapePlayerBoundUserInterface : BoundUserInterface
 {
-    [Dependency] private IEntityManager _entityManager = default!;
+    [Dependency] private readonly IEntityManager _entityManager = default!;
 
     [ViewVariables]
     private TapePlayerMenu? _menu;

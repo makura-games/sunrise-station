@@ -1,9 +1,6 @@
-ent-WeaponLightMachineGunMG60 = mG-60
+ent-WeaponLightMachineGunMG60 = MG-60
     .desc = { ent-BaseWeaponLightMachineGun.desc }
-ent-WeaponLightMachineGunRPD = rPD
+ent-WeaponLightMachineGunRPD = RPD
     .desc = { ent-BaseWeaponLightMachineGun.desc }
-ent-WeaponMachineGunMG42 = mG-342
+ent-WeaponMachineGunMG42 = MG-342
     .desc = { ent-BaseWeaponLightMachineGun.desc }
-ent-WeaponLightMachineGunMG60Empty = { ent-WeaponLightMachineGunMG60 }
-    .suffix = Empty
-    .desc = { ent-WeaponLightMachineGunMG60.desc }

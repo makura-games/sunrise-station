@@ -21,9 +21,9 @@ namespace Content.Server._Sunrise.PrometheusMetrics;
 /// <see cref="PlayerTraits"/>, <see cref="PlayerMarkings"/>
 /// </para>
 /// </remarks>
-public sealed partial class PlayerSpawnMetricsSystem : EntitySystem
+public sealed class PlayerSpawnMetricsSystem : EntitySystem
 {
-    [Dependency] private JobSystem _job = default!;
+    [Dependency] private readonly JobSystem _job = default!;
 
     private const string NotFound = "not_found";
     private const string RoundStart = "roundstart";
@@ -146,7 +146,7 @@ public sealed partial class PlayerSpawnMetricsSystem : EntitySystem
         var speciesProto = ev.Profile.Species.Id;
         var characterBodyType = GetBodyType(ev.Profile.BodyType);
         var characterGender = EnumToString(ev.Profile.Gender);
-        var voiceProto = ev.Profile.TtsVoice.Id;
+        var voiceProto = ev.Profile.Voice.Id;
 
         PlayerCharacterStatsOnSpawn
             .WithLabels(entityProto, speciesProto, characterBodyType, characterGender, voiceProto)

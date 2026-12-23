@@ -1,7 +1,7 @@
 - type: entity
-  abstract: true
-  parent: [ StorageTankIndestructible, StructureHealthContainerFlimsy ]
+  parent: [ StorageTank ]
   id: BaseBarrelChem
+  abstract: true
   name: chemical barrel
   description: A small metal drum. How tropical.
   components:
@@ -24,18 +24,25 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 20
+        damage: 100
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 25
       behaviors:
       - !type:SpillBehavior
         solution: tank
       - !type:PlaySoundBehavior
         sound:
           collection: MetalBreak
-      - !type:SpawnEntitiesBehavior
-        spawn:
-          SheetSteel1:
-            min: 1
-            max: 5
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 500
   - type: PhysicalComposition
     materialComposition:
       Steel: 3000 # 30 sheets, 1 stack
@@ -90,66 +97,78 @@
   id: BarrelChemFilledIodine
   suffix: Iodine
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Iodine
-        Quantity: 960
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 500
+        reagents:
+        - ReagentId: Iodine
+          Quantity: 500
 
 - type: entity
   parent: BaseBarrelChem
   id: BarrelChemFilledFluorine
   suffix: Fluorine
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Fluorine
-        Quantity: 960
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 500
+        reagents:
+        - ReagentId: Fluorine
+          Quantity: 500
 
 - type: entity
   parent: BaseBarrelChem
   id: BarrelChemFilledChlorine
   suffix: Chlorine
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Chlorine
-        Quantity: 960
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 500
+        reagents:
+        - ReagentId: Chlorine
+          Quantity: 500
 
 - type: entity
   parent: BaseBarrelChem
   id: BarrelChemFilledEthanol
   suffix: Ethanol
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Ethanol
-        Quantity: 960
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 500
+        reagents:
+        - ReagentId: Ethanol
+          Quantity: 500
 
 - type: entity
   parent: BaseBarrelChem
   id: BarrelChemFilledPhosphorus
   suffix: Phosphorus
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Phosphorus
-        Quantity: 960
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 500
+        reagents:
+        - ReagentId: Phosphorus
+          Quantity: 500
 
 - type: entity
   parent: BaseBarrelChem
   id: BarrelChemFilledMercury
   suffix: Mercury
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Mercury
-        Quantity: 960
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 500
+        reagents:
+        - ReagentId: Mercury
+          Quantity: 500
 
 - type: entity
   parent: BaseBarrelChem
@@ -158,11 +177,13 @@
   components:
   - type: Sprite
     state: silicatebarrel
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Silicon
-        Quantity: 960
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 500
+        reagents:
+        - ReagentId: Silicon
+          Quantity: 500
 
 - type: entity
   parent: BaseBarrelChem
@@ -172,11 +193,13 @@
   components:
   - type: Sprite
     state: silicatebarrel
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: SpaceLube
-        Quantity: 960
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 500
+        reagents:
+        - ReagentId: SpaceLube
+          Quantity: 500
 
 - type: entity
   parent: BaseBarrelChemRadioactive
@@ -188,22 +211,26 @@
   id: BaseBarrelChemRadioactiveFilledRadium
   suffix: Radium
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Radium
-        Quantity: 960
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 500
+        reagents:
+        - ReagentId: Radium
+          Quantity: 500
 
 - type: entity
   parent: BaseBarrelChemRadioactive
   id: BaseBarrelChemRadioactiveFilledUranium
   suffix: Uranium
   components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Uranium
-        Quantity: 960
+  - type: SolutionContainerManager
+    solutions:
+      tank:
+        maxVol: 500
+        reagents:
+        - ReagentId: Uranium
+          Quantity: 500
 
 - type: entity
   parent: BaseBarrelChem
@@ -222,9 +249,8 @@
     energy: 2
     color: "#FFC90C"
   - type: Damageable
-    damageModifierSet: Metallic
-  - type: Injurable
     damageContainer: StructuralInorganic
+    damageModifierSet: Metallic
   - type: Destructible
     thresholds:
     - trigger:

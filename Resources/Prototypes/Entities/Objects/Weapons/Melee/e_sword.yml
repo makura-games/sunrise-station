@@ -15,9 +15,7 @@
       path: /Audio/Weapons/ebladehum.ogg
   - type: ComponentToggler
     components:
-    - type: Tool
-      qualities:
-      - Slicing
+    - type: Sharp
     - type: DisarmMalus
       malus: 0.6
     - type: Execution
@@ -88,7 +86,6 @@
   id: EnergySword
   description: A very loud & dangerous sword with a beam made of pure, concentrated plasma. Cuts through unarmored targets like butter.
   components:
-  - type: ItemToggleExaminableStatus
   - type: Sprite
     sprite: Objects/Weapons/Melee/e_sword.rsi
     layers:
@@ -118,7 +115,6 @@
   id: EnergyDaggerLoud
   description: A not as loud and dangerous dagger with a beam made of pure, concentrated plasma. This one is completely undisguised.
   components:
-  - type: ItemToggleExaminableStatus
   - type: ItemToggle
     soundActivate:
       path: /Audio/Weapons/ebladeon.ogg
@@ -146,9 +142,7 @@
         volume: -3
   - type: ComponentToggler
     components:
-    - type: Tool
-      qualities:
-      - Slicing
+    - type: Sharp
     - type: DisarmMalus
       malus: 0.4
     - type: Execution
@@ -219,12 +213,9 @@
       types:
         Slash: 10
         Heat: 10
-    deactivatedSecret: true
   - type: ComponentToggler
     components:
-    - type: Tool
-      qualities:
-      - Slicing
+    - type: Sharp
     - type: DisarmMalus
       malus: 0.4
     - type: Execution
@@ -304,7 +295,6 @@
   id: EnergyCutlass
   description: An exotic energy weapon.
   components:
-  - type: ItemToggleExaminableStatus
   - type: ItemToggleMeleeWeapon
     activatedDamage:
       types:
@@ -329,7 +319,6 @@
   id: EnergySwordDouble
   description: Syndicate Command Interns thought that having one blade on the energy sword was not enough. This can be stored in pockets.
   components:
-  - type: ItemToggleExaminableStatus
   - type: ItemToggle
     onUse: false # wielding events control it instead
     onActivate: false # prevents the weapon from being able to be turned on when it is on the ground
@@ -348,9 +337,9 @@
         volume: 3
         variation: 0.250
     activatedDamage:
-        types:
-            Slash: 12
-            Heat: 12
+      types:
+        Slash: 12
+        Heat: 12
   - type: ItemToggleActiveSound
     activeSound:
       path: /Audio/Weapons/ebladehum.ogg
@@ -358,13 +347,11 @@
         volume: 3
   - type: ComponentToggler
     components:
+    - type: Sharp
     - type: DisarmMalus
       malus: 0.7
     - type: Execution
       doAfterDuration: 4.0
-    - type: Tool
-      qualities:
-      - Slicing
   - type: Wieldable
     wieldSound: null # esword light sound instead
   - type: MeleeWeapon
@@ -427,12 +414,11 @@
       types:
         Slash: 20
         Heat: 20
+        Structural: 20
   - type: MeleeRequiresWield
   - type: HeldSpeedModifier #slowdown is what balances this compared to a dsword
     walkModifier: 0.6
     sprintModifier: 0.6
-    weightlessAcceleration: 0.6
-    zeroGravityModifier: 0.6
   - type: UseDelay
     delay: 1.5
   - type: Sprite

@@ -1,6 +1,6 @@
 ﻿- type: entity
   save: false
-  parent: [ BaseSimpleMob, BaseMobAnimal, MobCombat, MobBloodstream, BaseMobDestructible ]
+  parent: [ BaseSimpleMob, BaseMobAnimal, MobCombat ]
   id: BaseMobArgocyte
   suffix: AI
   description: A dangerous alien found on the wrong side of planets, known for their propensity for munching on ruins.
@@ -14,6 +14,7 @@
       task: SimpleHostileCompound #todo custom argocyte AI
   - type: Sprite
     sprite: Mobs/Aliens/Argocyte/argocyte_common.rsi
+  - type: SolutionContainerManager
   - type: ReplacementAccent
     accent: xeno
   - type: Bloodstream
@@ -51,7 +52,7 @@
     group: GenericNumber
 
 - type: entity
-  parent: [BaseMobArgocyte, BaseSlicingRefinable]
+  parent: BaseMobArgocyte
   id: MobArgocyteSlurva
   name: slurva
   description: A pathetic creature, incapable of doing much.
@@ -73,8 +74,8 @@
     thresholds:
       0: Alive
       30: Dead
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeatXeno
       amount: 1
   - type: MovementSpeedModifier
@@ -86,7 +87,7 @@
         Blunt: 3
 
 - type: entity
-  parent: [BaseMobArgocyte, BaseSlicingRefinable]
+  parent: BaseMobArgocyte
   id: MobArgocyteBarrier
   name: barrier
   components:
@@ -107,8 +108,8 @@
     thresholds:
       0: Alive
       30: Dead
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeatXeno
       amount: 1
   - type: Fixtures
@@ -128,7 +129,7 @@
         Blunt: 3
 
 - type: entity
-  parent: [BaseMobArgocyte, BaseSlicingRefinable]
+  parent: BaseMobArgocyte
   id: MobArgocyteSkitter
   name: skitter
   description: A devious little alien... Make sure they don't run off with your rations!
@@ -147,8 +148,8 @@
     thresholds:
       0: Alive
       30: Dead
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeatXeno
       amount: 1
   - type: Fixtures
@@ -168,7 +169,7 @@
         Slash: 3
 
 - type: entity
-  parent: [BaseMobArgocyte, BaseSlicingRefinable]
+  parent: BaseMobArgocyte
   id: MobArgocyteSwiper
   name: swiper
   description: Where did that stack of steel go?
@@ -187,15 +188,15 @@
     thresholds:
       0: Alive
       60: Dead
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeatXeno
       amount: 2
   - type: MovementSpeedModifier
     baseSprintSpeed : 5
 
 - type: entity
-  parent: [BaseMobArgocyte, BaseSlicingRefinable]
+  parent: BaseMobArgocyte
   id: MobArgocyteMolder
   name: molder
   components:
@@ -213,8 +214,8 @@
     thresholds:
       0: Alive
       100: Dead
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeatXeno
       amount: 2
   - type: MovementSpeedModifier
@@ -222,7 +223,7 @@
     baseWalkSpeed : 3.5
 
 - type: entity
-  parent: [BaseMobArgocyte, BaseSlicingRefinable]
+  parent: BaseMobArgocyte
   id: MobArgocytePouncer
   name: pouncer
   components:
@@ -240,8 +241,8 @@
     thresholds:
       0: Alive
       100: Dead
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeatXeno
       amount: 2
   - type: MeleeWeapon
@@ -251,7 +252,7 @@
         Slash: 7.5
 
 - type: entity
-  parent: [BaseMobArgocyte, BaseSlicingRefinable]
+  parent: BaseMobArgocyte
   id: MobArgocyteGlider
   name: glider
   components:
@@ -269,8 +270,8 @@
     thresholds:
       0: Alive
       100: Dead
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeatXeno
       amount: 2
   - type: MeleeWeapon
@@ -283,7 +284,7 @@
     baseWalkSpeed: 4.5
 
 - type: entity
-  parent: [BaseMobArgocyte, BaseSlicingRefinable]
+  parent: BaseMobArgocyte
   id: MobArgocyteHarvester
   name: harvester
   components:
@@ -301,8 +302,8 @@
     thresholds:
       0: Alive
       150: Dead
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeatXeno
       amount: 2
   - type: MeleeWeapon
@@ -310,9 +311,10 @@
       types:
         Blunt: 5
         Slash: 10
+        Structural: 5
 
 - type: entity
-  parent: [BaseMobArgocyte, BaseSlicingRefinable]
+  parent: BaseMobArgocyte
   id: MobArgocyteCrawler
   name: crawler
   description: Deadly, pack-animals that maul unsuspecting travelers.
@@ -331,8 +333,8 @@
     thresholds:
       0: Alive
       150: Dead
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeatXeno
       amount: 2
   - type: MeleeWeapon
@@ -340,12 +342,13 @@
       types:
         Blunt: 15
         Slash: 5
+        Structural: 5
   - type: MovementSpeedModifier
     baseSprintSpeed : 6.5
     baseWalkSpeed: 5
 
 - type: entity
-  parent: [BaseMobArgocyte, BaseSlicingRefinable]
+  parent: BaseMobArgocyte
   id: MobArgocyteEnforcer
   name: enforcer
   components:
@@ -363,8 +366,8 @@
     thresholds:
       0: Alive
       300: Dead
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: FoodMeatXeno
       amount: 3
   - type: MeleeWeapon
@@ -372,6 +375,7 @@
       types:
         Blunt: 10
         Slash: 15
+        Structural: 10
   - type: MovementSpeedModifier
     baseSprintSpeed : 3.5
     baseWalkSpeed: 3
@@ -393,6 +397,7 @@
       Dead:
         Base: founder_dead
   - type: Butcherable
+    butcheringType: Spike
     spawned:
     - id: FoodMeatXeno
       amount: 5
@@ -416,6 +421,7 @@
     damage:
       types:
         Blunt: 25
+        Structural: 25
   - type: MovementSpeedModifier
     baseSprintSpeed : 3
     baseWalkSpeed: 3
@@ -437,6 +443,7 @@
       Dead:
         Base: leviathing_dead
   - type: Butcherable
+    butcheringType: Spike
     spawned:
     - id: FoodMeatXeno
       amount: 10
@@ -460,3 +467,4 @@
     damage:
       types:
         Blunt: 75
+        Structural: 50

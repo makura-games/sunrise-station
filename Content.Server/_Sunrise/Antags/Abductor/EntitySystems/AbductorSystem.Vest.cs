@@ -14,9 +14,9 @@ using Content.Shared.Toggleable;
 
 namespace Content.Server._Sunrise.Antags.Abductor;
 
-public sealed partial class AbductorSystem
+public sealed partial class AbductorSystem : SharedAbductorSystem
 {
-    [Dependency] private ClothingSystem _clothing = default!;
+    [Dependency] private readonly ClothingSystem _clothing = default!;
     public void InitializeVest()
     {
         SubscribeLocalEvent<AbductorVestComponent, AfterInteractEvent>(OnVestInteract);

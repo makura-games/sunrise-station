@@ -4,7 +4,7 @@
   id: ExplosiveBananaSeeds
   components:
   - type: Seed
-    plantId: ExplosiveBananaPlants
+    seedId: ExplosiveBanana
   - type: Sprite
     sprite: _Sunrise/Objects/Specific/Hydroponics/explosive_banana.rsi
 
@@ -14,7 +14,7 @@
   id: CoffeeArabicaSeeds
   components:
   - type: Seed
-    plantId: CoffeeArabicaPlants
+    seedId: CoffeeArabica
   - type: Sprite
     sprite: _Sunrise/Objects/Specific/Hydroponics/coffee_arabica.rsi
 
@@ -24,7 +24,7 @@
   id: CoffeeRobustSeeds
   components:
   - type: Seed
-    plantId: CoffeeRobustPlants
+    seedId: CoffeeRobust
   - type: Sprite
     sprite: _Sunrise/Objects/Specific/Hydroponics/coffee_robust.rsi
 
@@ -34,7 +34,7 @@
   id: GeraniumSeeds
   components:
   - type: Seed
-    plantId: GeraniumPlants
+    seedId: Geranium
   - type: Sprite
     sprite: _Sunrise/Objects/Specific/Hydroponics/geranium.rsi
 
@@ -44,7 +44,7 @@
   id: GlasscapSeeds
   components:
   - type: Seed
-    plantId: GlasscapPlants
+    seedId: glasscap
   - type: Sprite
     sprite: _Sunrise/Objects/Specific/Hydroponics/glasscap.rsi
 
@@ -54,7 +54,7 @@
   id: PlastSteelcapSeeds
   components:
   - type: Seed
-    plantId: PlaststeelcapPlants
+    seedId: plaststeelcap
   - type: Sprite
     sprite: _Sunrise/Objects/Specific/Hydroponics/plaststeelcap.rsi
 
@@ -64,7 +64,7 @@
   id: CannabisVitaSeeds
   components:
   - type: Seed
-    plantId: CannabisVitaPlants
+    seedId: CannabisVita
   - type: Sprite
     sprite: _Sunrise/Objects/Specific/Hydroponics/cannabis_vita.rsi
 
@@ -74,7 +74,7 @@
   id: BarrelmelonSeeds
   components:
   - type: Seed
-    plantId: BarrelmelonPlants
+    seedId: Barrelmelon
   - type: Sprite
     sprite: _Sunrise/Objects/Specific/Hydroponics/barrelmelon.rsi
 
@@ -84,7 +84,7 @@
   id: LanternfruitSeeds
   components:
   - type: Seed
-    plantId: LanternfruitPlants
+    seedId: Lanternfruit
   - type: Sprite
     sprite: _Sunrise/Objects/Specific/Hydroponics/lanternfruit.rsi
 
@@ -94,7 +94,7 @@
   id: RedroseSeeds
   components:
   - type: Seed
-    plantId: RedrosePlants
+    seedId: Redrose
   - type: Sprite
     sprite: _Sunrise/Objects/Specific/Hydroponics/redrose.rsi
 
@@ -104,7 +104,7 @@
   id: SnapcornSeeds
   components:
   - type: Seed
-    plantId: SnapcornPlants
+    seedId: Snapcorn
   - type: Sprite
     sprite: _Sunrise/Objects/Specific/Hydroponics/snapcorn.rsi
 
@@ -114,7 +114,7 @@
   id: WhiteroseSeeds
   components:
   - type: Seed
-    plantId: WhiterosePlants
+    seedId: Whiterose
   - type: Sprite
     sprite: _Sunrise/Objects/Specific/Hydroponics/whiterose.rsi
 
@@ -124,7 +124,7 @@
   id: SunflowerSeeds
   components:
   - type: Seed
-    plantId: SunflowerPlants
+    seedId: Sunflower
   - type: Sprite
     sprite: _Sunrise/Objects/Specific/Hydroponics/sunflower.rsi
 
@@ -134,7 +134,7 @@
   id: WhiteLilySeeds
   components:
   - type: Seed
-    plantId: WhiteLilyPlants
+    seedId: WhiteLily
   - type: Sprite
     sprite: _Sunrise/Objects/Specific/Hydroponics/white_lily.rsi
 
@@ -144,4 +144,4 @@
   name: packet of juicy tomato killer seeds
   components:
   - type: Seed
-    plantId: SunriseJuicyTomatoKillerPlants
+    seedId: SunriseJuicyTomatoKiller

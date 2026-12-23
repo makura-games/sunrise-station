@@ -17,15 +17,17 @@ implanter-draw-text = Извлечение
 implanter-inject-text = Установка
 implanter-empty-text = Пусто
 implanter-label-inject = [color=green]{ $implantName }[/color]
-    Режим: [color=white]{ $modeString }[/color]
+    Mode: [color=white]{ $modeString }[/color]
 implanter-label-draw = [color=red]{ $implantName }[/color]
-    Режим: [color=white]{ $modeString }[/color]
-implanter-contained-implant-text = [color=green]{ $desc }[/color]
+    Mode: [color=white]{ $modeString }[/color]
 implanter-label = [color=green]{ $implantName }[/color]
     Режим: [color=white]{ $modeString }[/color]
+implanter-contained-implant-text = [color=green]{ $desc }[/color]
 action-name-toggle-fake-mindshield = [color=green]Контроль защиты разума[/color]
 action-description-toggle-fake-mindshield = Активирует/деактивирует передачу сигнала имитатора защиты разума
+
+## Implanter Actions
+
 scramble-implant-activated-popup = Вы превратились в { $identity }
 deathrattle-implant-dead-message = Зафиксирована смерть { $user } { $position }.
 deathrattle-implant-critical-message = Жизненные показатели { $user } критические, требуется немедленная помощь { $position }.
-implanter-component-draw-target = { CAPITALIZE(THE($user)) } пытается что-то из вас извлечь!

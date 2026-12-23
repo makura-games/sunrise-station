@@ -1,8 +1,8 @@
 - type: entity
-  parent: [ BaseStructure, StructureHealthBarrierStrong ]
-  id: DeployableBarrier
   name: deployable barrier
+  id: DeployableBarrier
   description: A deployable barrier. Swipe your ID card to lock/unlock it.
+  parent: BaseStructure
   components:
   - type: Transform
     anchored: false
@@ -44,21 +44,30 @@
     lockTime: 5
     unlockTime: 5
   - type: Damageable
-    damageModifierSet: PlasteelStaticMod
+    damageContainer: StructuralInorganic
+    damageModifierSet: Metallic
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 120
+        damage: 600
+      behaviors:
+        - !type:DoActsBehavior
+          acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
       behaviors:
       - !type:SpawnEntitiesBehavior
         spawn:
-          SheetPlasteel1:
-            min: 3
+          SheetSteel:
+            min: 5
             max: 5
       - !type:PlaySoundBehavior
         sound:
           collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
   - type: PointLight
     enabled: false
     radius: 3

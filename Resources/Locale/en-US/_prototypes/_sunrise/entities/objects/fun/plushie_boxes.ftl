@@ -1,4 +1,4 @@
-ent-PlushieVulpSyndiPresent = sindy present
+ent-PlushieVulpSyndiPresent = Sindy present
     .desc = Sindy box with mistery plushie.
-ent-PlushiePresent = plushie present
+ent-PlushiePresent = Plushie present
     .desc = Box with mistery plushie.

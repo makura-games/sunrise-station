@@ -19,26 +19,46 @@
   id: Stutter
 
 - type: statusEffect
+  id: AllCaps
+
+- type: statusEffect
   id: Electrocution
 
 - type: statusEffect
   id: Drunk
 
 - type: statusEffect
-  id: SlurredSpeechr
+  id: SlurredSpeech
+
+- type: statusEffect
+  id: PressureImmunity
+
+- type: statusEffect
+  id: Muted
+  alert: Muted
 
 - type: statusEffect
   id: Corporeal
   alert: Corporeal
 
 - type: statusEffect
+  id: TemporaryBlindness
+
+- type: statusEffect
   id: Pacified #cannot attack
 
-# Sunrise added start - старые системы Sunrise всё ещё используют эти идентификаторы.
+- type: statusEffect
+  id: RatvarianLanguage #Praise him
+
+- type: statusEffect
+  id: Flashed
+
+- type: statusEffect
+  id: RadiationProtection
+
 - type: statusEffect
   id: Adrenaline
   alert: Adrenaline
 
 - type: statusEffect
   id: Incorporeal
-# Sunrise added end

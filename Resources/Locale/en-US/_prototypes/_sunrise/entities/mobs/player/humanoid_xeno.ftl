@@ -1,2 +1,2 @@
-ent-MobHumanoidXeno = xenomorph
+ent-MobHumanoidXeno = Xenomorph
     .desc = { ent-BaseMobHumanoidXeno.desc }

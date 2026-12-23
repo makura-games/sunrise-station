@@ -1,13 +1,14 @@
-using Content.Shared._Sunrise.BloodCult.Components;
+﻿using Content.Shared._Sunrise.BloodCult.Components;
 using Content.Shared.StatusIcon.Components;
 using Robust.Client.Player;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client._Sunrise.BloodCult;
 
-public sealed partial class ShowCultHudSystem : EntitySystem
+public sealed class ShowCultHudSystem : EntitySystem
 {
-    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private readonly IPlayerManager _player = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
 
     public override void Initialize()
     {
@@ -24,7 +25,7 @@ public sealed partial class ShowCultHudSystem : EntitySystem
         if (!HasComp<BloodCultistComponent>(ent))
             return;
 
-        if (ProtoMan.TryIndex(bloodCultistComponent.StatusIcon, out var iconPrototype))
+        if (_prototype.TryIndex(bloodCultistComponent.StatusIcon, out var iconPrototype))
             args.StatusIcons.Add(iconPrototype);
     }
 }

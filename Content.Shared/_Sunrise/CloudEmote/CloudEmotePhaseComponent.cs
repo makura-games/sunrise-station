@@ -1,11 +1,11 @@
+using Robust.Shared.GameStates;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
+
 namespace Content.Shared._Sunrise.CloudEmote;
 
-/// <summary>
-/// Сущность одной фазы облачка эмоции; по истечении TimedDespawn сервер показывает следующую фазу.
-/// </summary>
-[RegisterComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class CloudEmotePhaseComponent : Component
 {
-    [DataField]
+    [DataField("player"), ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
     public EntityUid? Player;
 }

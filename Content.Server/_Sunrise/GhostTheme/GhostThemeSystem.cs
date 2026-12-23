@@ -1,5 +1,6 @@
+// © SUNRISE, An EULA/CLA with a hosting restriction, full text: https://github.com/makura-games/sunrise-station/blob/master/CLA.txt
 using Content.Shared._Sunrise.GhostTheme;
-using Content.Shared.Ghost.Components;
+using Content.Shared.Ghost;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Server.GameObjects;
@@ -10,11 +11,12 @@ using Content.Shared._Sunrise.PlayerCache;
 
 namespace Content.Server._Sunrise.GhostTheme;
 
-public sealed partial class GhostThemeSystem : EntitySystem
+public sealed class GhostThemeSystem : EntitySystem
 {
-    [Dependency] private UserInterfaceSystem _uiSystem = default!;
-    [Dependency] private SponsorValidationSystem _validationSystem = default!;
-    [Dependency] private PlayerCacheManager _playerCache = default!;
+    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
+    [Dependency] private readonly UserInterfaceSystem _uiSystem = default!;
+    [Dependency] private readonly SponsorValidationSystem _validationSystem = default!;
+    [Dependency] private readonly PlayerCacheManager _playerCache = default!;
 
     public override void Initialize()
     {
@@ -50,7 +52,7 @@ public sealed partial class GhostThemeSystem : EntitySystem
         if (!_validationSystem.ValidateGhostThemeSelection(msg.SelectedGhostTheme, actorComp.PlayerSession.UserId))
             return;
 
-        if (!ProtoMan.TryIndex<GhostThemePrototype>(msg.SelectedGhostTheme, out var ghostThemePrototype))
+        if (!_prototypeManager.TryIndex<GhostThemePrototype>(msg.SelectedGhostTheme, out var ghostThemePrototype))
             return;
 
         if (!_playerCache.TryGetCache(actorComp.PlayerSession.UserId, out var cache))
@@ -83,7 +85,7 @@ public sealed partial class GhostThemeSystem : EntitySystem
         if (!_validationSystem.ValidateGhostThemeSelection(ghostTheme, args.Player.UserId))
             return;
 
-        if (!ProtoMan.TryIndex<GhostThemePrototype>(ghostTheme, out var ghostThemePrototype))
+        if (!_prototypeManager.TryIndex<GhostThemePrototype>(ghostTheme, out var ghostThemePrototype))
             return;
 
         var themeComponent = EnsureComp<GhostThemeComponent>(uid);

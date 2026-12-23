@@ -12,5 +12,5 @@ ent-EnergyKatana = энергокатана
     .desc = Катана, наделённая сильной энергией.
 ent-Claymore = клеймор
     .desc = Древний воинский меч.
-ent-Throngler = нагибатор
+ent-Throngler = Нагибатор
     .desc = Зачем вы это сделали?

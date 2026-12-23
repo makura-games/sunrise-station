@@ -8,11 +8,11 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client._Sunrise.ThermalVision;
 
-public sealed partial class ThermalVisionSystem : EntitySystem
+public sealed class ThermalVisionSystem : EntitySystem
 {
-    [Dependency] private IPlayerManager _player = default!;
-    [Dependency] private IOverlayManager _overlayMan = default!;
-    [Dependency] private TransformSystem _xformSys = default!;
+    [Dependency] private readonly IPlayerManager _player = default!;
+    [Dependency] private readonly IOverlayManager _overlayMan = default!;
+    [Dependency] private readonly TransformSystem _xformSys = default!;
     private ThroughWallsVisionOverlay _throughWallsOverlay = default!;
     private ThermalVisionOverlay _overlay = default!;
 

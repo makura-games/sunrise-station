@@ -7,8 +7,7 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 3
   reactiveEffects:
     Extinguish:
@@ -29,8 +28,7 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
   plantMetabolism:
   - !type:PlantAdjustNutrition
@@ -55,10 +53,9 @@
       metabolites:
         Ethanol: 0.12
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      #Sunrise start
+      - !type:SatiateThirst
         factor: 2
-      # Sunrise end
         conditions:
         - !type:MetabolizerTypeCondition
           type: [ Dwarf ]

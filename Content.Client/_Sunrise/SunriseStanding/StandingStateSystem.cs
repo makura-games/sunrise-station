@@ -4,9 +4,9 @@ using DrawDepth = Content.Shared.DrawDepth.DrawDepth;
 
 namespace Content.Client._Sunrise.SunriseStanding;
 
-public sealed partial class StandingStateSystem : EntitySystem
+public sealed class StandingStateSystem : EntitySystem
 {
-    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private readonly SpriteSystem _sprite = default!;
 
     public override void Initialize()
     {

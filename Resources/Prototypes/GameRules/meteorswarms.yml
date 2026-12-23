@@ -4,14 +4,14 @@
   id: MeteorSwarmDustEventsTable
   table: !type:AllSelector # we need to pass a list of rules, since rules have further restrictions to consider via StationEventComp
     children:
-    - id: SpaceDustMinor
-    - id: SpaceDustMajor
+    - id: GameRuleSpaceDustMinor
+    - id: GameRuleSpaceDustMajor
 
 - type: entityTable
   id: MeteorSwarmSmallChanceEventsTable
   table: !type:AllSelector # we need to pass a list of rules, since rules have further restrictions to consider via StationEventComp
     children:
-    - id: MeteorSwarmSmall
+    - id: GameRuleMeteorSwarmSmall
       prob: 0.15
 
 - type: entityTable
@@ -29,28 +29,29 @@
     children:
     - !type:NestedSelector
         tableId: MeteorSwarmDustEventsTable
-    - id: MeteorSwarmSmall
-    - id: MeteorSwarmMedium
-    - id: MeteorSwarmLarge
-    - id: UristSwarm
-    - id: ClownSwarm
-    - id: CowSwarm
-    - id: PotatoSwarm
-    - id: FunSwarm
+    - id: GameRuleMeteorSwarmSmall
+    - id: GameRuleMeteorSwarmMedium
+    - id: GameRuleMeteorSwarmLarge
+    - id: GameRuleUristSwarm
+    - id: GameRuleClownSwarm
+    - id: GameRuleCowSwarm
+    - id: GameRulePotatoSwarm
+    - id: GameRuleFunSwarm
     - id: ImmovableRodSpawn
 
 - type: weightedRandomEntity
   id: MeteorSpawnAsteroidWallTable
   weights:
-    AsteroidRock: 10
-    AsteroidRockCoal: 5
-    AsteroidRockQuartz: 5
-    AsteroidRockTin: 5
-    AsteroidRockSilver: 2
-    AsteroidRockGold: 2
-    AsteroidRockPlasma: 2
-    AsteroidRockDiamond: 2
-    AsteroidRockUranium: 0.5
+    MeteorRock: 10
+    MeteorRockCoal: 5
+    MeteorRockQuartz: 5
+    MeteorRockTin: 5
+    MeteorRockSilver: 2
+    MeteorRockGold: 2
+    MeteorRockPlasma: 2
+    MeteorRockDiamond: 2
+    MeteorRockUranium: 0.5
+    MeteorRockBananium: 0.5
 
 # Event Schedulers
 
@@ -93,7 +94,7 @@
 
 - type: entity
   parent: BaseGameRule
-  id: MeteorSwarm
+  id: GameRuleMeteorSwarm
   abstract: true
   components:
   - type: GameRule
@@ -104,8 +105,8 @@
   - type: MeteorSwarm
 
 - type: entity
-  parent: MeteorSwarm
-  id: SpaceDustMinor
+  parent: GameRuleMeteorSwarm
+  id: GameRuleSpaceDustMinor
   components:
   - type: StationEvent
     weight: 44
@@ -125,8 +126,8 @@
       max: 5
 
 - type: entity
-  parent: MeteorSwarm
-  id: SpaceDustMajor
+  parent: GameRuleMeteorSwarm
+  id: GameRuleSpaceDustMajor
   components:
   - type: StationEvent
     weight: 22
@@ -145,8 +146,8 @@
       max: 12
 
 - type: entity
-  parent: MeteorSwarm
-  id: MeteorSwarmSmall
+  parent: GameRuleMeteorSwarm
+  id: GameRuleMeteorSwarmSmall
   components:
   - type: StationEvent
     weight: 18
@@ -165,8 +166,8 @@
       MeteorMedium: 3
 
 - type: entity
-  parent: MeteorSwarm
-  id: MeteorSwarmMedium
+  parent: GameRuleMeteorSwarm
+  id: GameRuleMeteorSwarmMedium
   components:
   - type: StationEvent
     weight: 10
@@ -186,8 +187,8 @@
       MeteorLarge: 1
 
 - type: entity
-  parent: MeteorSwarm
-  id: MeteorSwarmLarge
+  parent: GameRuleMeteorSwarm
+  id: GameRuleMeteorSwarmLarge
   components:
   - type: StationEvent
     weight: 5
@@ -207,8 +208,8 @@
       MeteorLarge: 4
 
 - type: entity
-  parent: MeteorSwarm
-  id: UristSwarm
+  parent: GameRuleMeteorSwarm
+  id: GameRuleUristSwarm
   components:
   - type: StationEvent
     weight: 0.05
@@ -268,8 +269,8 @@
       orGroup: rodProto
 
 - type: entity
-  parent: MeteorSwarm
-  id: CowSwarm
+  parent: GameRuleMeteorSwarm
+  id: GameRuleCowSwarm
   components:
   - type: StationEvent
     weight: 0.05
@@ -286,8 +287,8 @@
       max: 10
 
 - type: entity
-  parent: MeteorSwarm
-  id: ClownSwarm
+  parent: GameRuleMeteorSwarm
+  id: GameRuleClownSwarm
   components:
   - type: StationEvent
     weight: 0.05
@@ -304,8 +305,8 @@
       max: 10
 
 - type: entity
-  parent: MeteorSwarm
-  id: PotatoSwarm
+  parent: GameRuleMeteorSwarm
+  id: GameRulePotatoSwarm
   components:
   - type: StationEvent
     weight: 0.05
@@ -322,8 +323,8 @@
       max: 10
 
 - type: entity
-  parent: MeteorSwarm
-  id: FunSwarm
+  parent: GameRuleMeteorSwarm
+  id: GameRuleFunSwarm
   components:
   - type: StationEvent
     weight: 0.03

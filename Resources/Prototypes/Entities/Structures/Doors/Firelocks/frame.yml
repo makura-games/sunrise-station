@@ -1,35 +1,42 @@
 ﻿- type: entity
-  parent: [ BaseStructureDynamic, StructureHealthDoorWeak ]
   id: FirelockFrame
+  parent: BaseStructureDynamic
   name: firelock frame
   description: That is a firelock frame.
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/firelock-base.rsi
+    sprite: Structures/Doors/Airlocks/Standard/firelock.rsi
     layers:
-    - state: assembly
+    - state: frame1
+      map: [ "enum.ConstructionVisuals.Layer" ]
   - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ConstructionVisuals.Key:
+        enum.ConstructionVisuals.Layer:
+          frame1: { state: frame1 }
+          frame2: { state: frame2 }
+          frame3: { state: frame3 }
+          frame4: { state: frame4 }
   - type: Construction
     graph: Firelock
     node: frame1
   - type: InteractionOutline
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: StructuralMetallicStrong
   - type: RCDDeconstructable
     cost: 4
     delay: 6
     fx: EffectRCDDeconstruct6
-  - type: Damageable
-    damageModifierSet: PlasteelStaticMod
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 100
+        damage: 500
       behaviors:
-      - !type:PlaySoundBehavior
-        sound:
-          collection: MetalBreak
-          params:
-            volume: -4
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
   - type: Physics
     bodyType: Dynamic
   - type: Fixtures

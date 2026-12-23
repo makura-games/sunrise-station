@@ -8,9 +8,9 @@ description: Guide to working with Space Station 14 forks with project-folder pa
 This skill describes the standards and patterns adopted in Space Station 14 forks with project-folder isolation (`_Sunrise`, `_Scp`, `_Fish`, `_Lust`) for working with code inherited from the upstream.
 **Main goal:** Maintain the ability to easily receive updates from the upstream (merge), minimizing manual edits in case of conflicts.
 
-Before making changes, check the active codebase prefix (`Sunrise`), project folder (`_Sunrise`), and edit markers (`Sunrise edit`, `Sunrise added`, `Sunrise edit start/end`, `Sunrise added start/end`) in `AGENTS.md`.
+Before making changes, first determine the active codebase prefix, project folder and edit markers using the `ss14-codebase-prefix-detection` rule.
 
-Keep all new fork-owned code in the active fork's project folder (`_Sunrise`). Do not switch folders because the touched behavior is vanilla or looks "not fork-specific".
+After the active fork is determined, keep all new fork-owned code in that fork's project folder. Do not switch folders because the touched behavior is vanilla, inherited from another fork, or looks "not fork-specific". For Fire, the correct folder is `_Scp`; new code, prototypes and assets for Fire go there even when the hook or parent prototype lives in vanilla or in a Sunrise-looking repository mirror.
 
 ## ⚠️ Golden rule
 
@@ -18,7 +18,7 @@ Keep all new fork-owned code in the active fork's project folder (`_Sunrise`). D
 > **Minimizing changes to vanilla files is MORE IMPORTANT than "pretty" architecture.**
 > It's better to leave the "dirty" hack in one line of the vanilla file than to rewrite half the system, creating hell when merging.
 
-## 📁 Folder structure and Project Folder
+## � Folder structure and Project Folder
 
 To clearly separate vanilla code from our modifications, a special project folder is used, starting with the symbol `_` (for example, `_Sunrise`, `_Scp`).
 
@@ -49,7 +49,7 @@ Makes it easy to see your changes against the background of vanilla code.
 
 **Format:**
 ```csharp
-// SERVERNAME edit start - краткая причина изменений
+// SERVERNAME edit start - brief reason for changes
 ```
 ...your code...
 ```csharp
@@ -60,15 +60,17 @@ Makes it easy to see your changes against the background of vanilla code.
 **Example (change value):**
 ```csharp
 component.Field2 = 321;
-component.Field = 123; // Fire edit - увеличиваем радиус для баланса
+// Fire edit start - increasing radius for balance
+component.Field = 123;
+// Fire edit end
 ```
 
 **Example (changing logic):**
 ```csharp
-// Sunrise edit start - исправляем двойные шлюзы
+// Sunrise edit start - fixing double gateways
 if (TryComp<AirlockComponent>(uid, out var airlock))
 {
-    // ...новая логика...
+    // ...new logic...
 }
 // Sunrise edit end
 ```
@@ -79,7 +81,7 @@ Used when you add a **new** block of code (eg calling an event, checking) that w
 
 **Format:**
 ```csharp
-// SERVERNAME added start - краткая причина добавления
+// SERVERNAME added start - brief reason for adding
 ```
 ...new code...
 ```csharp
@@ -88,7 +90,9 @@ Used when you add a **new** block of code (eg calling an event, checking) that w
 
 **Example:**
 ```csharp
-_eventBus.RaiseLocalEvent(uid, new ProjectileHitEvent(projectile, entity)); // Fire added - чтобы знать, когда попали по Shy Guy
+// Fire added start - to know when the shy one was hit
+_eventBus.RaiseLocalEvent(uid, new ProjectileHitEvent(projectile, entity));
+// Fire added end
 ```
 
 ### 3. Partial Classes
@@ -97,10 +101,8 @@ If you need to add a **new field, property or method** to an existing class or s
 Instead, create a `partial` class in your project folder (`_Scp`, `_Sunrise`, `_Starlight`).
 
 **Pattern:**
-1. Find the upstream file that owns the behavior being extended.
-2. Mirror its name:
-   - `<UpstreamFile>.cs` → `<UpstreamFile>.<Fork>.cs`;
-   - `<UpstreamFile>.<Section>.cs` → `<UpstreamFile>.<Section>.<Fork>.cs`.
+1. Find the vanilla class (eg `SharedScp106System`).
+2. Create a file in your folder: `Content.Shared/_Scp/Scp106/Systems/SharedScp106System.Abilities.cs`.
 3. Declare the class as `partial` with the same namespace.
 4. **Important:** Suppress the namespace mismatch warning if necessary.
 
@@ -111,21 +113,21 @@ namespace Content.Shared.Scp106.Systems;
 
 public abstract partial class SharedScp106System : EntitySystem
 {
-    // Ванильный код...
+    // Vanilla code...
 }
 ```
 
-*Your file (`Content.Shared/_Scp/Scp106/Systems/SharedScp106System.Fire.cs`):*
+*Your file (`Content.Shared/_Scp/Scp106/Systems/SharedScp106System.Store.cs`):*
 ```csharp
-using Content.Shared.Scp106.Systems; // Используем ванильное пространство имён
+using Content.Shared.Scp106.Systems; // We use vanilla namespace
 
-// Подавляем предупреждение, так как файл физически находится в другой папке
-// ReSharper disable once CheckNamespace
+// We suppress warning, since the file is physically located in another folder
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace Content.Shared.Scp106.Systems;
 
 public abstract partial class SharedScp106System
 {
-    // Ваша новая логика, доступная «как будто» внутри оригинального класса
+    // Your new logic, accessible "as if" inside the original class
     public void MyNewMethod() { ... }
 }
 ```
@@ -152,21 +154,21 @@ Instead of editing the original, we create a **replacement heir**.
 *1. New prototype (`_Sunrise/Entities/Structures/Doors/Airlocks/access.yml`):*
 ```yaml
 - type: entity
-  parent: AirlockHatchSyndicate  # Наследуемся от оригинала
-  id: AirlockHatchSyndicateLocked # Новый ID
+  parent: AirlockHatchSyndicate  # Inherit from the original
+  id: AirlockHatchSyndicateLocked # New ID
   suffix: Syndicate, Locked
-  categories: [ HideSpawnMenu ] # Fire added - скрываем из спавна, если это техническая сущность
+  categories: [ HideSpawnMenu ] # Fire added - hide from spawn if this is a technical entity
   components:
   - type: AccessReader
-    access: [["SyndicateAgent"]] # Добавляем необходимые изменения
+    access: [["SyndicateAgent"]] # Add the required changes
 ```
 
 *2. Migration file (`Resources/migration.yml`):*
 Add an entry to the end of the file or to the appropriate section.
 ```yaml
-# ... существующие миграции ...
+# ... existing migrations ...
 
-# Sunrise edit
+# Sunrise-Edit
 AirlockHatchSyndicate: AirlockHatchSyndicateLocked
 ```
 
@@ -193,7 +195,7 @@ If migration is not possible (but try to use it!), use `edit` comments directly 
   id: VanillaEntity
   components:
   - type: Item
-    path: _FORKFOLDER/Objects/123.rsi # SERVERNAME edit - замена спрайта
+    path: _FORKFOLDER/Objects/123.rsi # SERVERNAME edit - sprite replacement
 ```
 
 ### 🚫 Anti-patterns (What NOT to do)
@@ -201,11 +203,11 @@ If migration is not possible (but try to use it!), use `edit` comments directly 
 ❌ **Direct code removal.**
 Instead of deleting, comment out the code and leave the mark `edit`.
 ```csharp
-// ПЛОХО:
+// BAD:
 // public void DeletedMethod() { }
 
-// ХОРОШО:
-// SERVERNAME edit start - удалено, потому что мешает механике X
+// GOOD:
+// SERVERNAME edit start - deleted because interferes with mechanics X
 // public void DeletedMethod() { ... }
 // SERVERNAME edit end
 ```

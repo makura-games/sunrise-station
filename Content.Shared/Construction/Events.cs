@@ -129,7 +129,7 @@ public sealed partial class ConstructionInteractDoAfterEvent : DoAfterEvent
 }
 
 [Serializable, NetSerializable]
-public sealed partial class ToolRefineDoAfterEvent : SimpleDoAfterEvent
+public sealed partial class WelderRefineDoAfterEvent : SimpleDoAfterEvent
 {
 }
 

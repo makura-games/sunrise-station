@@ -1,14 +1,14 @@
-using Content.Shared._Sunrise.Heartbeat;
+﻿using Content.Shared._Sunrise.Heartbeat;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 
 namespace Content.Client._Sunrise.Heartbeat;
 
-public sealed partial class HeartbeatSystem : EntitySystem
+public sealed class HeartbeatSystem : EntitySystem
 {
-    [Dependency] private IConfigurationManager _cfg = default!;
-    [Dependency] private IClientNetManager _netManager = default!;
+    [Dependency] private readonly IConfigurationManager _cfg = default!;
+    [Dependency] private readonly INetManager _netManager = default!;
 
     private bool _playHeartBeatSound;
 
@@ -26,7 +26,6 @@ public sealed partial class HeartbeatSystem : EntitySystem
         base.Shutdown();
 
         _cfg.UnsubValueChanged(SunriseCCVars.PlayHeartBeatSound, OnOptionsChanged);
-        _netManager.Connected -= OnConnected;
     }
 
     private void OnOptionsChanged(bool option)
@@ -36,7 +35,7 @@ public sealed partial class HeartbeatSystem : EntitySystem
             RaiseNetworkEvent(new HeartbeatOptionsChangedEvent(_playHeartBeatSound));
     }
 
-    private void OnConnected(object? sender, NetChannelArgs args)
+    private async void OnConnected(object? sender, NetChannelArgs e)
     {
         RaiseNetworkEvent(new HeartbeatOptionsChangedEvent(_playHeartBeatSound));
     }

@@ -2,7 +2,7 @@
 using Content.Shared.NPC.Prototypes;
 using Content.Shared.Roles;
 using Robust.Shared.Audio;
-using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
 
 namespace Content.Server._Sunrise.FleshCult.GameRule;
 
@@ -14,14 +14,14 @@ public sealed partial class FleshCultRuleComponent : Component
     public SoundSpecifier AddedSound = new SoundPathSpecifier(
         "/Audio/_Sunrise/FleshCult/flesh_culstis_greeting.ogg");
 
-    [DataField]
-    public ProtoId<AntagPrototype> FleshCultistPrototypeId = "FleshCultist";
+    [DataField("fleshCultistPrototypeId", customTypeSerializer: typeof(PrototypeIdSerializer<AntagPrototype>))]
+    public string FleshCultistPrototypeId = "FleshCultist";
 
-    [DataField("fleshCultistLeaderPrototypeID")]
-    public ProtoId<AntagPrototype> FleshCultistLeaderPrototypeId = "FleshCultistLeader";
+    [DataField("fleshCultistLeaderPrototypeID", customTypeSerializer: typeof(PrototypeIdSerializer<AntagPrototype>))]
+    public string FleshCultistLeaderPrototypeId = "FleshCultistLeader";
 
-    [DataField(required: true)]
-    public ProtoId<NpcFactionPrototype> Faction;
+    [DataField("faction", customTypeSerializer: typeof(PrototypeIdSerializer<NpcFactionPrototype>), required: true)]
+    public string Faction = default!;
 
     public List<EntityUid> Cultists = new();
     public int TotalCultists => Cultists.Count;

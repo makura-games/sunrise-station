@@ -1,15 +1,4 @@
 - type: entity
-  parent: [SolutionWeapon, SolutionTiny]
-  id: SolutionVenomClownSpider
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Solution
-    solution:
-      reagents:
-      - ReagentId: Laughter
-        Quantity: 50
-
-- type: entity
   name: inferior vulpkanin
   id: MobBaseInferiorVulpkanin
   parent: MobBaseAncestor
@@ -25,7 +14,10 @@
     speechVerb: Vulpkanin
     allowedEmotes: ['Growl', 'Bark', 'Howl', 'Whines']
   - type: Vocal
-    emoteSounds: MaleVulpkanin
+    sounds:
+      Male: MaleVulpkanin
+      Female: FemaleVulpkanin
+      Unsexed: MaleVulpkanin
   - type: BodyEmotes
     soundsId: ReptilianBodyEmotes
   - type: TypingIndicator
@@ -76,6 +68,7 @@
       state: "creampie_human"
       visible: false
   - type: Butcherable
+    butcheringType: Spike
     spawned:
     - id: FoodMeat
       amount: 2
@@ -96,9 +89,17 @@
   id: MobInferiorVulpkanin
   parent: MobBaseInferiorVulpkanin
   components:
-  - type: PermanentStatusEffects
-    statusEffects:
-    - StatusEffectClumsyInferiorVulpkanin
+  - type: Clumsy
+    gunShootFailDamage:
+      types:
+        Blunt: 2
+        Piercing: 7
+        Heat: 0.75
+        Shock: 0.75
+        Cold: 0.75
+        Caustic: 0.75
+    clumsySound:
+      path: /Audio/Voice/Reptilian/reptilian_scream.ogg
 
 - type: entity
   id: MobBaseSyndicateInferiorVulpkanin

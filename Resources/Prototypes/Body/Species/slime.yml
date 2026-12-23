@@ -5,7 +5,6 @@
     enum.HumanoidVisualLayers.Hair:
       limit: 1
       required: false
-      weight: 1
     enum.HumanoidVisualLayers.FacialHair:
       limit: 1
       required: false
@@ -52,7 +51,6 @@
 - type: entity
   parent: BaseSpeciesAppearance
   id: AppearanceSlimePerson
-  categories: [ HideSpawnMenu ]
   name: SlimePerson appearance
   components:
   - type: Inventory
@@ -126,11 +124,13 @@
   - type: TypingIndicator
     proto: slime
   - type: Vocal
-    emoteSounds: MaleSlime
+    sounds:
+      Male: MaleSlime
+      Female: FemaleSlime
+      Unsexed: MaleSlime
   - type: Damageable
     damageModifierSet: Slime
   - type: PassiveDamage # Around 8 damage a minute healed
-    intervalHaltOnDamageTaken: 5s
     allowedStates:
     - Alive
     damage:
@@ -151,7 +151,7 @@
     bloodReferenceSolution: # TODO Color slime blood based on their slime color or smth
       reagents:
       - ReagentId: Slime
-        Quantity: 600
+        Quantity: 300
   - type: Barotrauma
     damage:
       types:
@@ -179,6 +179,7 @@
         messages: [ "slime-hurt-by-water-popup" ]
         probability: 0.25
   - type: Butcherable
+    butcheringType: Spike
     spawned:
     - id: FoodMeatSlimeJelly # Sunrise
       amount: 5
@@ -200,7 +201,7 @@
   # Sunrise end
 
 - type: entity
-  parent: OrganBaseOrganic
+  parent: OrganBase
   id: OrganSlimePerson
   abstract: true
   suffix: slime person
@@ -218,7 +219,7 @@
   abstract: true
   components:
   - type: Sprite
-    sprite: _Sunrise/Mobs/Species/Slime/organs_base.rsi # Sunrise-Edit
+    sprite: Mobs/Species/Slime/organs.rsi
 
 - type: entity
   parent: OrganSlimePerson
@@ -279,9 +280,10 @@
   id: OrganSlimePersonCore
   name: sentient slime core
   components:
-  - type: SolutionManager
+  - type: SolutionContainerManager
     solutions:
-    - SolutionStomach
+      stomach:
+        maxVol: 50.0
   - type: Stomach
   - type: Metabolizer
     maxReagents: 6

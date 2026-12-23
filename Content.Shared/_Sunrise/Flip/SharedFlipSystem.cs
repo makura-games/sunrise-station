@@ -9,26 +9,27 @@ using Robust.Shared.Configuration;
 using Robust.Shared.Network;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Systems;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
 namespace Content.Shared._Sunrise.Flip;
 
-public abstract partial class SharedFlipSystem : EntitySystem
+public abstract class SharedFlipSystem : EntitySystem
 {
-    [Dependency] private SharedPhysicsSystem _physics = default!;
-    [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private StatusEffectsSystem _statusEffects = default!;
-    [Dependency] private SharedGravitySystem _gravity = default!;
-    [Dependency] private StandingStateSystem _standingStateSystem = default!;
-    [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private INetManager _net = default!;
-    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private readonly SharedPhysicsSystem _physics = default!;
+    [Dependency] private readonly IRobustRandom _random = default!;
+    [Dependency] private readonly StatusEffectsSystem _statusEffects = default!;
+    [Dependency] private readonly SharedGravitySystem _gravity = default!;
+    [Dependency] private readonly StandingStateSystem _standingStateSystem = default!;
+    [Dependency] private readonly MobStateSystem _mobState = default!;
+    [Dependency] private readonly INetManager _net = default!;
+    [Dependency] private readonly IConfigurationManager _cfg = default!;
 
-    [Dependency] private EntityQuery<FixturesComponent> _fixturesQuery = default!;
+    private EntityQuery<FixturesComponent> _fixturesQuery;
 
-    private static readonly ProtoId<StatusEffectPrototype> FlipStatusEffectKey = "Flip";
-    private static readonly ProtoId<EmotePrototype> EmoteFallOnNeckProto = "FallOnNeck";
+    [ValidatePrototypeId<StatusEffectPrototype>]
+    private const string FlipStatusEffectKey = "Flip";
+    [ValidatePrototypeId<EmotePrototype>]
+    private const string EmoteFallOnNeckProto = "FallOnNeck";
     private const string FlipSound = "";
     private static float _deadChance = 0.001f;
 
@@ -41,6 +42,7 @@ public abstract partial class SharedFlipSystem : EntitySystem
 
         _cfg.OnValueChanged(SunriseCCVars.SunriseCCVars.FlipDeadChance, OnFlipDeadChanseChanged, true);
 
+        _fixturesQuery = GetEntityQuery<FixturesComponent>();
     }
 
     private void OnFlipDeadChanseChanged(float deadChanse)

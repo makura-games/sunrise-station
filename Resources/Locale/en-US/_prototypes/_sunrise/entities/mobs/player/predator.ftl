@@ -1,2 +1,2 @@
-ent-MobPredator = predator
+ent-MobPredator = Predator
     .desc = { ent-BaseMobPredator.desc }

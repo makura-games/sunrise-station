@@ -1,15 +1,16 @@
 using Content.Server._Sunrise.Speech.Components;
+using Content.Server.Speech.Components;
+using Content.Server.Speech.EntitySystems;
 using Content.Shared.Speech;
-using Content.Shared.Speech.EntitySystems;
 
 namespace Content.Server._Sunrise.Speech.EntitySystems;
 
 /// <summary>
 /// System that gives the speaker a formal accent by expanding abbreviations.
 /// </summary>
-public sealed partial class FormalAccentSystem : EntitySystem
+public sealed class FormalAccentSystem : EntitySystem // Fish-edit
 {
-    [Dependency] private ReplacementAccentSystem _replacement = default!;
+    [Dependency] private readonly ReplacementAccentSystem _replacement = default!;
 
     public override void Initialize()
     {
@@ -28,8 +29,8 @@ public sealed partial class FormalAccentSystem : EntitySystem
         return msg;
     }
 
-    private void OnAccentGet(Entity<FormalAccentComponent> ent, ref AccentGetEvent args)
+    private void OnAccentGet(EntityUid uid, FormalAccentComponent component, AccentGetEvent args)
     {
-        args.Message = Accentuate(args.Message, ent.Comp);
+        args.Message = Accentuate(args.Message, component);
     }
-}
+} // Fish-edit

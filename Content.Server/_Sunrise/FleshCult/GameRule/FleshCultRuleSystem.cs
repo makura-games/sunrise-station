@@ -15,22 +15,21 @@ using Content.Shared.NPC.Systems;
 using Content.Shared.Roles;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Player;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
 namespace Content.Server._Sunrise.FleshCult.GameRule;
 
-public sealed partial class FleshCultRuleSystem : GameRuleSystem<FleshCultRuleComponent>
+public sealed class FleshCultRuleSystem : GameRuleSystem<FleshCultRuleComponent>
 {
-    [Dependency] private IChatManager _chatManager = default!;
-    [Dependency] private SharedAudioSystem _audioSystem = default!;
-    [Dependency] private RoundEndSystem _roundEndSystem = default!;
-    [Dependency] private MindSystem _mindSystem = default!;
-    [Dependency] private NpcFactionSystem _npcFaction = default!;
-    [Dependency] private ISharedPlayerManager _player = default!;
+    [Dependency] private readonly IChatManager _chatManager = default!;
+    [Dependency] private readonly SharedAudioSystem _audioSystem = default!;
+    [Dependency] private readonly RoundEndSystem _roundEndSystem = default!;
+    [Dependency] private readonly MindSystem _mindSystem = default!;
+    [Dependency] private readonly NpcFactionSystem _npcFaction = default!;
+    [Dependency] private readonly ISharedPlayerManager _player = default!;
 
-    private static readonly ProtoId<AntagPrototype> LeaderAntagProto = "FleshCultistLeader";
-    private static readonly EntProtoId FleshCultGameRule = "FleshCult";
+    [ValidatePrototypeId<AntagPrototype>]
+    private const string LeaderAntagProto = "FleshCultistLeader";
 
     public override void Initialize()
     {
@@ -133,7 +132,7 @@ public sealed partial class FleshCultRuleSystem : GameRuleSystem<FleshCultRuleCo
         var comp = EntityQuery<FleshCultRuleComponent>().FirstOrDefault();
         if (comp == null)
         {
-            GameTicker.StartGameRule(FleshCultGameRule, out var ruleEntity);
+            GameTicker.StartGameRule("FleshCult", out var ruleEntity);
             comp = Comp<FleshCultRuleComponent>(ruleEntity);
         }
 

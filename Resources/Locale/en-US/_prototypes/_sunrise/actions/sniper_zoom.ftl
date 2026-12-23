@@ -1,2 +1,2 @@
-ent-ActionTakeAim = activate aiming
+ent-ActionTakeAim = Activate aiming
     .desc = { "" }

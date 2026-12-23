@@ -1,10 +1,10 @@
 ent-BaseMechAction = { ent-BaseAction }
     .desc = { ent-BaseAction.desc }
-ent-ActionMechCycleEquipment = переключить снаряжение
+ent-ActionMechCycleEquipment = Переключить снаряжение
     .desc = Переключает выбранное снаряжение.
-ent-ActionMechOpenUI = панель управления
+ent-ActionMechOpenUI = Панель управления
     .desc = Открывает панель управления меха.
-ent-ActionMechEject = покинуть
+ent-ActionMechEject = Покинуть
     .desc = Высаживает пилота из меха.
-ent-ActionMechLights = свет
+ent-ActionMechLights = Свет
     .desc = Переключает освещение меха.

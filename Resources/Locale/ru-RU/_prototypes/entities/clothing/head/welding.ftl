@@ -8,5 +8,5 @@ ent-ClothingHeadHatWeldingMaskFlameBlue = сварочная маска сине
     .desc = Покрашенная сварочная маска, на ней изображены синие языки пламени.
 ent-ClothingHeadHatWeldingMaskPainted = покрашенная сварочная маска
     .desc = Сварочная маска, покрашенная в малиновый цвет.
-ent-ActionToggleWeldingMask = отрегулировать сварочную маску
+ent-ActionToggleWeldingMask = Отрегулировать сварочную маску
     .desc = Закрывает или открывает лицо.

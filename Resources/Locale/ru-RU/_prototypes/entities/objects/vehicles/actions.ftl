@@ -1,2 +1,2 @@
-ent-ActionVehicleHorn = бип
+ent-ActionVehicleHorn = Бип
     .desc = Бип бип!

@@ -1,2 +1,2 @@
-ent-MobMoth = урист МакФлафф
+ent-MobMoth = Урист МакФлафф
     .desc = { ent-BaseMobMoth.desc }

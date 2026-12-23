@@ -6,10 +6,11 @@ using Robust.Shared.Random;
 
 namespace Content.Shared._Sunrise.CarpQueen;
 
-public abstract partial class SharedCarpQueenSystem : EntitySystem
+public abstract class SharedCarpQueenSystem : EntitySystem
 {
-    [Dependency] protected IRobustRandom Random = default!;
-    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] protected readonly IPrototypeManager PrototypeManager = default!;
+    [Dependency] protected readonly IRobustRandom Random = default!;
+    [Dependency] private readonly SharedActionsSystem _actions = default!;
 
     public override void Initialize()
     {

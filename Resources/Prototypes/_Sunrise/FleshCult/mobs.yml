@@ -5,7 +5,6 @@
   - MobAtmosExposed
   - MobCombat
   - MobBloodstream
-  - BaseSlicingRefinable
   id: BaseMobFleshCult
   name: flesh mob
   description: A shambling mass of flesh, animated through anomalous energy.
@@ -27,9 +26,8 @@
         Flammable: [Touch]
         Extinguish: [Touch]
     - type: Damageable
-      damageModifierSet: FleshMob
-    - type: Injurable
       damageContainer: Biological
+      damageModifierSet: FleshMob
     - type: HTN
       rootTask:
         task: SimpleHostileCompound
@@ -58,8 +56,8 @@
         0: Alive
         75: Dead
     - type: Appearance
-    - type: ToolRefinable
-      refineResult:
+    - type: Butcherable
+      spawned:
         - id: FoodMeat
           amount: 1
     - type: CombatMode
@@ -94,8 +92,8 @@
           false
         NavSmash: !type:Bool
           true
-    - type: ToolRefinable
-      refineResult:
+    - type: Butcherable
+      spawned:
         - id: FoodMeat
           amount: 2
     - type: FleshMob
@@ -107,7 +105,8 @@
         - map: [ "enum.DamageStateVisualLayers.Base" ]
           state: spider
     - type: Vocal
-      emoteSounds: FleshWormEmote
+      sounds:
+        Unsexed: FleshWormEmote
     - type: DamageStateVisuals
       states:
         Alive:
@@ -186,8 +185,8 @@
       speedModifier: 7
       useSound:
         path: /Audio/Items/crowbar.ogg
-    - type: ToolRefinable
-      refineResult:
+    - type: Butcherable
+      spawned:
         - id: FoodMeat
           amount: 5
     - type: FleshAbilities
@@ -196,7 +195,8 @@
         - FleshCultistAcidSpit
         - FleshCultistAbsorbBloodPool
     - type: Vocal
-      emoteSounds: FleshPudgeEmote
+      sounds:
+        Unsexed: FleshPudgeEmote
     - type: FleshMob
       deathMobSpawnCount: 3
       deathMobSpawnId: MobFleshWorm
@@ -380,7 +380,8 @@
         - ReagentId: Blood
           Quantity: 50
     - type: Vocal
-      emoteSounds: FleshWormEmote
+      sounds:
+        Unsexed: FleshWormEmote
     - type: Fixtures
       fixtures:
         fix1:
@@ -453,7 +454,8 @@
         Dead:
           Base: fleshhugger_dead
     - type: Vocal
-      emoteSounds: FleshWormEmote
+      sounds:
+        Unsexed: FleshWormEmote
     - type: Clothing
       quickEquip: false
       sprite: _Sunrise/FleshCult/flesh_cult_mobs.rsi
@@ -534,7 +536,8 @@
         Dead:
           Base: worm_dead
     - type: Vocal
-      emoteSounds: FleshWormEmote
+      sounds:
+        Unsexed: FleshWormEmote
     - type: Physics
       bodyType: KinematicController
     - type: Fixtures

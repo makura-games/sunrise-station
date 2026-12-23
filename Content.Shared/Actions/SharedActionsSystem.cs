@@ -1,16 +1,17 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Shared._Sunrise.Antags.Abductor;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions.Components;
 using Content.Shared.Actions.Events;
 using Content.Shared.Administration.Logs;
+using Content.Shared.Charges.Components;
 using Content.Shared.Database;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands;
 using Content.Shared.Interaction;
 using Content.Shared.Inventory.Events;
 using Content.Shared.Mind;
-using Content.Shared.Popups;
 using Content.Shared.Rejuvenate;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio.Systems;
@@ -23,28 +24,31 @@ namespace Content.Shared.Actions;
 
 public abstract partial class SharedActionsSystem : EntitySystem
 {
-    [Dependency] protected IGameTiming GameTiming = default!;
-    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
-    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
-    [Dependency] private ActionContainerSystem _actionContainer = default!;
-    [Dependency] private EntityWhitelistSystem _whitelist = default!;
-    [Dependency] private RotateToFaceSystem _rotateToFace = default!;
-    [Dependency] private SharedAppearanceSystem _appearance = default!;
-    [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private SharedInteractionSystem _interaction = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] protected readonly IGameTiming GameTiming = default!;
+    [Dependency] private   readonly ISharedAdminLogManager _adminLogger = default!;
+    [Dependency] private   readonly ActionBlockerSystem _actionBlocker = default!;
+    [Dependency] private   readonly ActionContainerSystem _actionContainer = default!;
+    [Dependency] private   readonly EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private   readonly RotateToFaceSystem _rotateToFace = default!;
+    [Dependency] private   readonly SharedAudioSystem _audio = default!;
+    [Dependency] private   readonly SharedInteractionSystem _interaction = default!;
+    [Dependency] private   readonly SharedTransformSystem _transform = default!;
+    [Dependency] private   readonly SharedDoAfterSystem _doAfter = default!;
 
-    [Dependency] private EntityQuery<ActionComponent> _actionQuery = default!;
-    [Dependency] private EntityQuery<ActionsComponent> _actionsQuery = default!;
-    [Dependency] private EntityQuery<MindComponent> _mindQuery = default!;
+    private EntityQuery<ActionComponent> _actionQuery;
+    private EntityQuery<TargetActionComponent> _targetActionQuery;
+    private EntityQuery<ActionsComponent> _actionsQuery;
+    private EntityQuery<MindComponent> _mindQuery;
 
     public override void Initialize()
     {
         base.Initialize();
         InitializeActionDoAfter();
-        InitializeRelay();
+
+        _actionQuery = GetEntityQuery<ActionComponent>();
+        _targetActionQuery = GetEntityQuery<TargetActionComponent>(); // Sunrise-Edit - кеш для настроек целевых действий
+        _actionsQuery = GetEntityQuery<ActionsComponent>();
+        _mindQuery = GetEntityQuery<MindComponent>();
 
         SubscribeLocalEvent<ActionComponent, MapInitEvent>(OnActionMapInit);
 
@@ -82,7 +86,9 @@ public abstract partial class SharedActionsSystem : EntitySystem
 
     private void OnActionMapInit(Entity<ActionComponent> ent, ref MapInitEvent args)
     {
-        _appearance.SetData(ent, ActionState.Toggled, ent.Comp.Toggled);
+        var comp = ent.Comp;
+        comp.OriginalIconColor = comp.IconColor;
+        DirtyField(ent, ent.Comp, nameof(ActionComponent.OriginalIconColor));
     }
 
     private void OnActionShutdown(Entity<ActionComponent> ent, ref ComponentShutdown args)
@@ -238,7 +244,6 @@ public abstract partial class SharedActionsSystem : EntitySystem
             return;
 
         ent.Comp.Toggled = toggled;
-        _appearance.SetData(ent, ActionState.Toggled, toggled);
         UpdateAction(ent);
         DirtyField(ent, ent.Comp, nameof(ActionComponent.Toggled));
     }
@@ -274,7 +279,7 @@ public abstract partial class SharedActionsSystem : EntitySystem
     /// <param name="ev">The Request Perform Action Event</param>
     /// <param name="user">The user/performer of the action</param>
     /// <param name="skipDoActionRequest">Should this skip the initial doaction request?</param>
-    private bool TryPerformAction(RequestPerformActionEvent ev, EntityUid user, bool skipDoActionRequest = false, bool showPopups = true)
+    private bool TryPerformAction(RequestPerformActionEvent ev, EntityUid user, bool skipDoActionRequest = false)
     {
         if (!_actionsQuery.TryComp(user, out var component))
             return false;
@@ -309,12 +314,7 @@ public abstract partial class SharedActionsSystem : EntitySystem
         var attemptEv = new ActionAttemptEvent(user);
         RaiseLocalEvent(action, ref attemptEv);
         if (attemptEv.Cancelled)
-        {
-            if (attemptEv.Reason != null && showPopups)
-                _popup.PopupEntity(attemptEv.Reason, user, user, attemptEv.Type);
-
             return false;
-        }
 
         // Validate request by checking action blockers and the like
         var provider = action.Comp.Container ?? user;
@@ -370,23 +370,13 @@ public abstract partial class SharedActionsSystem : EntitySystem
 
         var target = GetEntity(netTarget);
 
-        // Already checked in validation, but GetWorldPosition causes errors if the entity doesn't exist.
-        if (TerminatingOrDeleted(target))
-        {
-            args.Invalid = true;
-            return;
-        }
-
         var targetWorldPos = _transform.GetWorldPosition(target);
 
         if (ent.Comp.RotateOnUse)
             _rotateToFace.TryFaceCoordinates(user, targetWorldPos);
 
         if (!ValidateEntityTarget(user, target, ent))
-        {
-            args.Invalid = true;
             return;
-        }
 
         _adminLogger.Add(LogType.Action,
             $"{ToPrettyString(user):user} is performing the {Name(ent):action} action (provided by {ToPrettyString(args.Provider):provider}) targeted at {ToPrettyString(target):target}.");
@@ -409,10 +399,7 @@ public abstract partial class SharedActionsSystem : EntitySystem
             _rotateToFace.TryFaceCoordinates(user, _transform.ToMapCoordinates(target).Position);
 
         if (!ValidateWorldTarget(user, target, ent))
-        {
-            args.Invalid = true;
             return;
-        }
 
         // if the client specified an entity it needs to be valid
         var targetEntity = GetEntity(args.Input.EntityTarget);
@@ -451,11 +438,10 @@ public abstract partial class SharedActionsSystem : EntitySystem
 
         if (user == target)
             return comp.CanTargetSelf;
-
-        // Sunrise-Edit: Абдукторов можно выбирать целью без дополнительных проверок доступности.
-        if (CanSunriseBypassEntityTargetValidation(target))
+        // Sunrise-start
+        if (HasComp<AbductorComponent>(target))
             return true;
-
+        // Sunrise-end
         var targetAction = Comp<TargetActionComponent>(uid);
 
         // not using the ValidateBaseTarget logic since its raycast fails if the target is e.g. a wall
@@ -467,9 +453,10 @@ public abstract partial class SharedActionsSystem : EntitySystem
             && !_transform.InRange(user, target, targetAction.Range))
             return false;
 
-        // Sunrise-Edit: Некоторые действия Sunrise разрешают цели внутри контейнеров.
-        if (CanSunriseIgnoreContainer(targetAction))
+        // Sunrise-Start
+        if (targetAction.IgnoreContainer)
             return true;
+        // Sunrise-End
 
         // If checkCanAccess isn't set, we allow targeting things in containers
         return _interaction.IsAccessible(user, target);
@@ -487,10 +474,10 @@ public abstract partial class SharedActionsSystem : EntitySystem
         if (comp.CheckCanAccess)
             return _interaction.InRangeUnobstructed(user, coords, range: comp.Range);
 
-        // Sunrise-Edit: Целевые действия абдукторов не ограничиваются обычной дальностью.
-        if (CanSunriseBypassWorldTargetValidation(user))
+        // Sunrise-start
+        if (HasComp<AbductorAgentComponent>(user) || HasComp<AbductorScientistComponent>(user))
             return true;
-
+        // Sunrise-end
         // even if we don't check for obstructions, we may still need to check the range.
         var xform = Transform(user);
         if (xform.MapID != _transform.GetMapId(coords))
@@ -885,6 +872,28 @@ public abstract partial class SharedActionsSystem : EntitySystem
             QueueDel(ent);
     }
 
+    // Starlight-Abductor-start
+    public EntityUid[] HideActions(EntityUid performer, ActionsComponent? comp = null)
+    {
+        if (!Resolve(performer, ref comp, false))
+            return [];
+
+        var actions = comp.Actions.ToArray();
+        comp.Actions.Clear();
+        Dirty(performer, comp);
+        return actions;
+    }
+    public void UnHideActions(EntityUid performer, EntityUid[] actions, ActionsComponent? comp = null)
+    {
+        if (!Resolve(performer, ref comp, false))
+            return;
+
+        foreach (var action in actions)
+            comp.Actions.Add(action);
+        Dirty(performer, comp);
+    }
+    // Starlight-Abductor-end
+
     /// <summary>
     /// This method gets called after an action got removed.
     /// </summary>
@@ -956,7 +965,7 @@ public abstract partial class SharedActionsSystem : EntitySystem
         if (GameTiming.ApplyingState)
             return;
 
-        var ev = new GetItemActionsEvent(_actionContainer, args.EquipTarget, args.Equipment, args.SlotFlags);
+        var ev = new GetItemActionsEvent(_actionContainer, args.Equipee, args.Equipment, args.SlotFlags);
         RaiseLocalEvent(args.Equipment, ev);
 
         if (ev.Actions.Count == 0)
@@ -1007,21 +1016,74 @@ public abstract partial class SharedActionsSystem : EntitySystem
 
     public void SetIcon(Entity<ActionComponent?> ent, SpriteSpecifier? icon)
     {
-        if (!_actionQuery.Resolve(ent, ref ent.Comp))
+        if (!_actionQuery.Resolve(ent, ref ent.Comp) || ent.Comp.Icon == icon)
             return;
 
-        if (icon == null)
-            _appearance.RemoveData(ent.Owner, ActionState.DynamicIcon);
-        else
-            _appearance.SetData(ent.Owner, ActionState.DynamicIcon, icon);
+        ent.Comp.Icon = icon;
+        DirtyField(ent, ent.Comp, nameof(ActionComponent.Icon));
+    }
+
+    public void SetIconOn(Entity<ActionComponent?> ent, SpriteSpecifier? iconOn)
+    {
+        if (!_actionQuery.Resolve(ent, ref ent.Comp) || ent.Comp.IconOn == iconOn)
+            return;
+
+        ent.Comp.IconOn = iconOn;
+        DirtyField(ent, ent.Comp, nameof(ActionComponent.IconOn));
+    }
+
+    public void SetItemIconStyle(Entity<ActionComponent?> ent, ItemActionIconStyle itemIconStyle)
+    {
+        if (!_actionQuery.Resolve(ent, ref ent.Comp) || ent.Comp.ItemIconStyle == itemIconStyle)
+            return;
+
+        ent.Comp.ItemIconStyle = itemIconStyle;
+        DirtyField(ent, ent.Comp, nameof(ActionComponent.ItemIconStyle));
+    }
+
+    public void SetPriority(Entity<ActionComponent?> ent, int priority)
+    {
+        if (!_actionQuery.Resolve(ent, ref ent.Comp) || ent.Comp.Priority == priority)
+            return;
+
+        ent.Comp.Priority = priority;
+        DirtyField(ent, ent.Comp, nameof(ActionComponent.Priority));
     }
 
     public void SetIconColor(Entity<ActionComponent?> ent, Color color)
     {
-        if (!_actionQuery.Resolve(ent, ref ent.Comp))
+        if (!_actionQuery.Resolve(ent, ref ent.Comp) || ent.Comp.IconColor == color)
             return;
 
-        _appearance.SetData(ent.Owner, ActionState.Color, color);
+        ent.Comp.IconColor = color;
+        DirtyField(ent, ent.Comp, nameof(ActionComponent.IconColor));
+    }
+
+    public void SetCheckCanInteract(Entity<ActionComponent?> ent, bool value)
+    {
+        if (!_actionQuery.Resolve(ent, ref ent.Comp) || ent.Comp.CheckCanInteract == value)
+            return;
+
+        ent.Comp.CheckCanInteract = value;
+        DirtyField(ent, ent.Comp, nameof(ActionComponent.CheckCanInteract));
+    }
+
+    public void SetCheckCanAccess(Entity<TargetActionComponent?> ent, bool value)
+    {
+        if (!_targetActionQuery.Resolve(ent, ref ent.Comp) || ent.Comp.CheckCanAccess == value)
+            return;
+
+        ent.Comp.CheckCanAccess = value;
+        DirtyField(ent, ent.Comp, nameof(TargetActionComponent.CheckCanAccess));
+    }
+
+    public void SetIgnoreContainer(Entity<TargetActionComponent?> ent, bool value)
+    {
+        if (!_targetActionQuery.Resolve(ent, ref ent.Comp) || ent.Comp.IgnoreContainer == value)
+            return;
+
+        ent.Comp.IgnoreContainer = value;
+        DirtyField(ent, ent.Comp, nameof(TargetActionComponent.IgnoreContainer));
     }
 
     /// <summary>

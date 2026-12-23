@@ -1,3 +1,5 @@
+// © SUNRISE, An EULA/CLA with a hosting restriction, full text: https://github.com/makura-games/sunrise-station/blob/master/CLA.txt;
+
 using Content.Shared._Sunrise.Humanoid;
 using Content.Shared.Body;
 using Content.Shared.DoAfter;
@@ -12,11 +14,11 @@ namespace Content.Shared._Sunrise.Razor;
 /// <summary>
 /// Система для электробритвы - копия ножниц с вайлдберрис. Бритва не может менять цвет волос!
 /// </summary>
-public abstract partial class SharedRazorSystem : EntitySystem
+public abstract class SharedRazorSystem : EntitySystem
 {
-    [Dependency] private SharedInteractionSystem _interaction = default!;
-    [Dependency] private SunriseHumanoidMarkingSystem _sunriseMarking = default!;
-    [Dependency] private SharedUserInterfaceSystem _uiSystem = default!;
+    [Dependency] private readonly SharedInteractionSystem _interaction = default!;
+    [Dependency] private readonly SunriseHumanoidMarkingSystem _sunriseMarking = default!;
+    [Dependency] private readonly SharedUserInterfaceSystem _uiSystem = default!;
 
     public override void Initialize()
     {

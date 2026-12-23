@@ -4,13 +4,12 @@
   id: Chainsaw
   description: A very large chainsaw. Usually you use this for cutting down trees... usually.
   components:
-  - type: Tool
-    qualities:
-    - Slicing
-    - Sawing
   - type: Wieldable
     wieldSound: !type:SoundPathSpecifier
-      path: /Audio/Weapons/chainsaw_pull.ogg
+      path: /Audio/Weapons/chainsawwield.ogg
+      params:
+        volume: -3
+  - type: Sharp
   - type: Sprite
     sprite: Objects/Weapons/Melee/chainsaw.rsi
     state: icon
@@ -23,20 +22,29 @@
       types:
         Slash: 2
         Blunt: 2
+        Structural: 4
     soundHit:
-      path: /Audio/Weapons/chainsaw_rev.ogg
+      path: /Audio/Weapons/chainsaw.ogg
       params:
-        volume: -2
+        volume: -3
   - type: IncreaseDamageOnWield
     damage:
       types:
         Slash: 4
+        Structural: 4
   - type: Item
-    size: Large
-    shape:
-    - 0,0,2,2
+    size: Normal
     sprite: Objects/Weapons/Melee/chainsaw.rsi
   - type: DisarmMalus
+  - type: RefillableSolution
+    solution: Welder
+  - type: SolutionContainerManager
+    solutions:
+      Welder:
+        reagents:
+        - ReagentId: WeldingFuel
+          Quantity: 300
+        maxVol: 300
   - type: UseDelay
     delay: 1
   # Sunrise-start

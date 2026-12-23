@@ -64,14 +64,12 @@
         - !type:TagCondition
           tag: "Flesh"
         amount: 0.1 
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         conditions:
         - !type:TagCondition
           tag: "Flesh"
         factor: 2.5
-      - !type:Satiate
-        satiationType: Hunger
+      - !type:SatiateHunger
         conditions:
         - !type:TagCondition
           tag: "Flesh"

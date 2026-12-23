@@ -10,9 +10,9 @@ using System.Diagnostics.CodeAnalysis;
 namespace Content.Client._Sunrise.UserInterface.RichText;
 
 [UsedImplicitly]
-public sealed partial class TutorialKeybindTag : IMarkupTagHandler
+public sealed class TutorialKeybindTag : IMarkupTagHandler
 {
-    [Dependency] private IInputManager _inputManager = default!;
+    [Dependency] private readonly IInputManager _inputManager = default!;
 
     public string Name => "tutkeybind";
 

@@ -1,7 +1,6 @@
 using Content.Server.Body.Systems;
 using Content.Shared._Sunrise.CarpQueen;
 using Content.Shared.Body.Components;
-using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Chemistry.Reagent;
@@ -16,9 +15,10 @@ namespace Content.Server._Sunrise.CarpQueen;
 /// Система обрабатывает укусы карпов-слуг:
 /// вводит 1 единицу каждого реагента из жидкости, в которой вылупился карп.
 /// </summary>
-public sealed partial class CarpServantBiteSystem : EntitySystem
+public sealed class CarpServantBiteSystem : EntitySystem
 {
-    [Dependency] private BloodstreamSystem _bloodstream = default!;
+    [Dependency] private readonly BloodstreamSystem _bloodstream = default!;
+    [Dependency] private readonly IPrototypeManager _protos = default!;
 
     public override void Initialize()
     {
@@ -41,7 +41,7 @@ public sealed partial class CarpServantBiteSystem : EntitySystem
             var solution = new Solution();
             foreach (var (reagentId, _) in memory.RememberedReagents)
             {
-                if (ProtoMan.HasIndex<ReagentPrototype>(reagentId))
+                if (_protos.HasIndex<ReagentPrototype>(reagentId))
                 {
                     solution.AddReagent(reagentId, memory.BiteReagentAmount);
                 }

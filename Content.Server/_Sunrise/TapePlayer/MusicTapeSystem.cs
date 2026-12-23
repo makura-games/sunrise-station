@@ -4,9 +4,9 @@ using Robust.Shared.Audio.Systems;
 
 namespace Content.Server._Sunrise.TapePlayer;
 
-public sealed partial class MusicTapeSystem : EntitySystem
+public sealed class MusicTapeSystem : EntitySystem
 {
-    [Dependency] private SharedAudioSystem _audioSystem = default!;
+    [Dependency] private readonly SharedAudioSystem _audioSystem = default!;
 
     public override void Initialize()
     {

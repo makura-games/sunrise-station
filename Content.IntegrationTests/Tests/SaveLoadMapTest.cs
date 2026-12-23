@@ -1,6 +1,4 @@
 using System.Numerics;
-using Content.IntegrationTests.Fixtures;
-using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared.CCVar;
 using Robust.Server.GameObjects;
@@ -15,25 +13,24 @@ using Robust.Shared.Utility;
 namespace Content.IntegrationTests.Tests
 {
     [TestFixture]
-    public sealed class SaveLoadMapTest : GameTest
+    public sealed class SaveLoadMapTest
     {
         [Test]
-        [EnsureCVar(Side.Server, typeof(CCVars), nameof(CCVars.GridFill), false)]
         public async Task SaveLoadMultiGridMap()
         {
             var mapPath = new ResPath("/Maps/Test/TestMap.yml");
 
-            var pair = Pair;
+            await using var pair = await PoolManager.GetServerClient();
             var server = pair.Server;
+            var mapManager = server.ResolveDependency<IMapManager>();
             var sEntities = server.ResolveDependency<IEntityManager>();
             var mapLoader = sEntities.System<MapLoaderSystem>();
             var mapSystem = sEntities.System<SharedMapSystem>();
             var xformSystem = sEntities.EntitySysManager.GetEntitySystem<SharedTransformSystem>();
             var resManager = server.ResolveDependency<IResourceManager>();
-            // Sunrise start
             var cfg = server.ResolveDependency<IConfigurationManager>();
-            cfg.SetCVar(SunriseCCVars.MappingAutoVariantize, false);
-            // Sunrise end
+            cfg.SetCVar(SunriseCCVars.MappingAutoVariantize, false); // Sunrise-Edit
+            Assert.That(cfg.GetCVar(CCVars.GridFill), Is.False);
 
             await server.WaitAssertion(() =>
             {
@@ -43,12 +40,12 @@ namespace Content.IntegrationTests.Tests
                 mapSystem.CreateMap(out var mapId);
 
                 {
-                    var mapGrid = mapSystem.CreateGridEntity(mapId);
+                    var mapGrid = mapManager.CreateGridEntity(mapId);
                     xformSystem.SetWorldPosition(mapGrid, new Vector2(10, 10));
                     mapSystem.SetTile(mapGrid, new Vector2i(0, 0), new Tile(typeId: 1, flags: 1, variant: 255));
                 }
                 {
-                    var mapGrid = mapSystem.CreateGridEntity(mapId);
+                    var mapGrid = mapManager.CreateGridEntity(mapId);
                     xformSystem.SetWorldPosition(mapGrid, new Vector2(-8, -8));
                     mapSystem.SetTile(mapGrid, new Vector2i(0, 0), new Tile(typeId: 2, flags: 1, variant: 254));
                 }
@@ -71,7 +68,7 @@ namespace Content.IntegrationTests.Tests
             await server.WaitAssertion(() =>
             {
                 {
-                    if (!mapSystem.TryFindGridAt(newMap, new Vector2(10, 10), out var gridUid, out var mapGrid) ||
+                    if (!mapManager.TryFindGridAt(newMap, new Vector2(10, 10), out var gridUid, out var mapGrid) ||
                         !sEntities.TryGetComponent<TransformComponent>(gridUid, out var gridXform))
                     {
                         Assert.Fail();
@@ -85,7 +82,7 @@ namespace Content.IntegrationTests.Tests
                     });
                 }
                 {
-                    if (!mapSystem.TryFindGridAt(newMap, new Vector2(-8, -8), out var gridUid, out var mapGrid) ||
+                    if (!mapManager.TryFindGridAt(newMap, new Vector2(-8, -8), out var gridUid, out var mapGrid) ||
                         !sEntities.TryGetComponent<TransformComponent>(gridUid, out var gridXform))
                     {
                         Assert.Fail();
@@ -99,6 +96,8 @@ namespace Content.IntegrationTests.Tests
                     });
                 }
             });
+
+            await pair.CleanReturnAsync();
         }
     }
 }

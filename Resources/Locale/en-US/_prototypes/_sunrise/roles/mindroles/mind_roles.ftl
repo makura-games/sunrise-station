@@ -1,8 +1,10 @@
-ent-MindRoleFugitive = fugitive Role
+ent-MindRoleTerminator = Terminator Role
     .desc = { ent-BaseMindRoleAntag.desc }
-ent-MindRolePlanetPrisoner = planet Prisoner Role
+ent-MindRoleFugitive = Fugitive Role
     .desc = { ent-BaseMindRoleAntag.desc }
-ent-MindRoleLoneAbductor = lone Abductor Role
+ent-MindRolePlanetPrisoner = Planet Prisoner Role
     .desc = { ent-BaseMindRoleAntag.desc }
-ent-AbductorVictimRole = abductor Victim
+ent-MindRoleLoneAbductor = Lone Abductor Role
+    .desc = { ent-BaseMindRoleAntag.desc }
+ent-AbductorVictimRole = Abductor Victim
     .desc = { ent-BaseMindRoleAntag.desc }

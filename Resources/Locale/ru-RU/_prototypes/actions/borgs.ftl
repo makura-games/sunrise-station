@@ -1,4 +1,4 @@
-ent-ActionViewLaws = просмотреть законы
+ent-ActionViewLaws = Просмотреть законы
     .desc = Просмотреть законы, которым вы должны следовать.
 ent-ActionSelectBorgType = выбрать тип киборга
     .desc = { "" }

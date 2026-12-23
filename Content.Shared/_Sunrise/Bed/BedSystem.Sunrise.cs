@@ -1,13 +1,11 @@
 using Content.Shared._Sunrise.Bed;
 using Content.Shared.Inventory;
 
-// ReSharper disable once CheckNamespace
 namespace Content.Shared.Bed;
 
 public sealed partial class BedSystem
 {
-    [Dependency] private InventorySystem _inventorySystem = default!;
-    [Dependency] private EntityQuery<BedHealModifierClothingComponent> _bedHealModifierClothingQuery = default!;
+    [Dependency] private readonly InventorySystem _inventorySystem = default!;
 
     private float GetSunriseHealingMultiplier(EntityUid healedEntity)
     {

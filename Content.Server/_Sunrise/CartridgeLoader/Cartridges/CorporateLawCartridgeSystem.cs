@@ -1,3 +1,4 @@
+using Content.Server.CartridgeLoader;
 using Content.Server._Sunrise.Laws.Systems;
 using Content.Shared._Sunrise.CartridgeLoader.Cartridges;
 using Content.Shared._Sunrise.Laws;
@@ -6,10 +7,11 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.CartridgeLoader.Cartridges;
 
-public sealed partial class CorporateLawCartridgeSystem : EntitySystem
+public sealed class CorporateLawCartridgeSystem : EntitySystem
 {
-    [Dependency] private CartridgeLoaderSystem _cartridgeLoader = default!;
-    [Dependency] private StationCorporateLawSystem _stationLaw = default!;
+    [Dependency] private readonly IPrototypeManager _prototype = default!;
+    [Dependency] private readonly CartridgeLoaderSystem _cartridgeLoader = default!;
+    [Dependency] private readonly StationCorporateLawSystem _stationLaw = default!;
 
     private static readonly Color MitigatingColor = Color.FromHex("#00ff9d");
     private static readonly Color AggravatingColor = Color.FromHex("#ff4d4d");
@@ -38,7 +40,7 @@ public sealed partial class CorporateLawCartridgeSystem : EntitySystem
             var provisionEntries = new List<LawEntry>();
             foreach (var entryId in lawset.Provisions)
             {
-                if (!ProtoMan.TryIndex(entryId, out var entry))
+                if (!_prototype.TryIndex(entryId, out var entry))
                     continue;
 
                 provisionEntries.Add(new LawEntry(entry.LawIdentifier, Loc.GetString(entry.Title), Loc.GetString(entry.Description)));
@@ -50,13 +52,13 @@ public sealed partial class CorporateLawCartridgeSystem : EntitySystem
         // 2. Legal Articles (Categorized)
         foreach (var sectionId in lawset.Articles)
         {
-            if (!ProtoMan.TryIndex(sectionId, out var section))
+            if (!_prototype.TryIndex(sectionId, out var section))
                 continue;
 
             var entries = new List<LawEntry>();
             foreach (var entryId in section.Entries)
             {
-                if (!ProtoMan.TryIndex(entryId, out var entry) || entry.Category == LawCategory.Provision)
+                if (!_prototype.TryIndex(entryId, out var entry) || entry.Category == LawCategory.Provision)
                     continue;
 
                 entries.Add(new LawEntry(entry.LawIdentifier, Loc.GetString(entry.Title), Loc.GetString(entry.Description)));
@@ -73,7 +75,7 @@ public sealed partial class CorporateLawCartridgeSystem : EntitySystem
 
             foreach (var entryId in lawset.Circumstances)
             {
-                if (!ProtoMan.TryIndex(entryId, out var entry) || entry.Category == LawCategory.Provision)
+                if (!_prototype.TryIndex(entryId, out var entry) || entry.Category == LawCategory.Provision)
                     continue;
 
                 var lawEntry = new LawEntry(entry.LawIdentifier, Loc.GetString(entry.Title), Loc.GetString(entry.Description));

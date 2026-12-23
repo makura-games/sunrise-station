@@ -27,16 +27,17 @@ namespace Content.Client._Sunrise.Tutorial;
 /// <summary>
 /// Client-side tutorial controller for bubbles, target highlighting, path overlay, and tutorial menu requests.
 /// </summary>
-public sealed partial class TutorialSystem : SharedTutorialSystem
+public sealed class TutorialSystem : SharedTutorialSystem
 {
-    [Dependency] private IPlayerManager _player = default!;
-    [Dependency] private IInputManager _input = default!;
-    [Dependency] private IUserInterfaceManager _ui = default!;
-    [Dependency] private IOverlayManager _overlayManager = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private PlayerCacheManager _playerCache = default!;
-    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private readonly IPlayerManager _player = default!;
+    [Dependency] private readonly IInputManager _input = default!;
+    [Dependency] private readonly IUserInterfaceManager _ui = default!;
+    [Dependency] private readonly IOverlayManager _overlayManager = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly SharedTransformSystem _transform = default!;
+    [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private readonly PlayerCacheManager _playerCache = default!;
+    [Dependency] private readonly IConfigurationManager _cfg = default!;
 
     private static readonly ProtoId<ShaderPrototype> TutorialShader = "TutorialTargetOutline";
     private static readonly Color TargetOutlineColor = Color.FromHex("#FFF15C");
@@ -50,7 +51,7 @@ public sealed partial class TutorialSystem : SharedTutorialSystem
     private ShaderInstance? _shaderInstance;
     private EntityUid? _highlightedTarget;
     private uint? _highlightedTargetRenderOrder;
-    [Dependency] private EntityQuery<SpriteComponent> _spriteQuery = default!;
+    private EntityQuery<SpriteComponent> _spriteQuery;
 
     /// <summary>
     /// Raised after the server sends the list of completed tutorial sequences.
@@ -67,7 +68,7 @@ public sealed partial class TutorialSystem : SharedTutorialSystem
     /// </summary>
     public readonly HashSet<string> CompletedTutorials = [];
 
-    [Dependency] private EntityQuery<TutorialBubbleUiComponent> _bubbleUiQuery = default!;
+    private EntityQuery<TutorialBubbleUiComponent> _bubbleUiQuery;
     private LayoutContainer? _tutorialBubbleRoot;
     private TutorialUiHighlightOverlay? _uiHighlightOverlay;
 
@@ -78,7 +79,7 @@ public sealed partial class TutorialSystem : SharedTutorialSystem
         _input.FirstChanceOnKeyEvent += OnFirstChanceKeyEvent;
 
         SubscribeLocalEvent<TutorialBubbleComponent, AfterAutoHandleStateEvent>(AfterAutoHandleState);
-        SubscribeLocalEvent<TutorialBubbleComponent, ComponentStartup>(OnComponentStartup);
+        SubscribeLocalEvent<TutorialBubbleComponent, ComponentInit>(OnComponentInit);
         SubscribeLocalEvent<TutorialBubbleComponent, ComponentShutdown>(OnComponentShutdown);
         SubscribeLocalEvent<TutorialPlayerComponent, AfterAutoHandleStateEvent>(OnTutorialPlayerState);
         SubscribeLocalEvent<TutorialBubbleComponent, LocalPlayerAttachedEvent>(OnPlayerAttached);
@@ -90,10 +91,12 @@ public sealed partial class TutorialSystem : SharedTutorialSystem
         {
             MouseFilter = Control.MouseFilterMode.Ignore,
         };
+        _bubbleUiQuery = GetEntityQuery<TutorialBubbleUiComponent>();
+        _spriteQuery = GetEntityQuery<SpriteComponent>();
         _ui.OnScreenChanged += OnScreenChanged;
 
-        _shaderInstance = ProtoMan.Index(TutorialShader).InstanceUnique();
-        _overlayManager.AddOverlay(new TutorialPathOverlay(EntityManager, _player, _timing, _transform, ProtoMan));
+        _shaderInstance = _proto.Index(TutorialShader).InstanceUnique();
+        _overlayManager.AddOverlay(new TutorialPathOverlay(EntityManager, _player, _timing, _transform, _proto));
     }
 
     public override void Update(float frameTime)
@@ -173,7 +176,7 @@ public sealed partial class TutorialSystem : SharedTutorialSystem
             return;
 
         // Clear highlight if target changed or was removed.
-        // The new highlight is applied in OnComponentStartup/AfterAutoHandleState of TutorialBubbleComponent,
+        // The new highlight is applied in OnComponentInit/AfterAutoHandleState of TutorialBubbleComponent,
         // so path and highlight always appear together with the bubble.
         if (ent.Comp.CurrentBubbleTarget != _highlightedTarget)
             SetHighlight(null);
@@ -205,7 +208,7 @@ public sealed partial class TutorialSystem : SharedTutorialSystem
         if (target is not { } newTarget || newTarget == _player.LocalEntity)
             return;
 
-        if (!_spriteQuery.TryGetComponent(newTarget, out var sprite) || !sprite.Initialized)
+        if (!_spriteQuery.TryGetComponent(newTarget, out var sprite))
             return;
 
         // Don't overwrite an existing unrelated post-shader
@@ -224,7 +227,7 @@ public sealed partial class TutorialSystem : SharedTutorialSystem
         UpdateBubble(ent);
     }
 
-    private void OnComponentStartup(Entity<TutorialBubbleComponent> ent, ref ComponentStartup ev)
+    private void OnComponentInit(Entity<TutorialBubbleComponent> ent, ref ComponentInit ev)
     {
         SetHighlight(ent);
         UpdateBubble(ent);

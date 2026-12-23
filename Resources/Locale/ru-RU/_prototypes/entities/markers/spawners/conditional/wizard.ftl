@@ -1,2 +1,2 @@
-ent-SpawnPointWizard = волшебник
+ent-SpawnPointWizard = Волшебник
     .desc = { ent-MarkerBase.desc }

@@ -1,5 +1,5 @@
-ent-MobHumanFugitive = fugitive
+ent-MobHumanFugitive = Fugitive
     .desc = { ent-MobHuman.desc }
-ent-SpawnPointGhostFugitive = fugitive
+ent-SpawnPointGhostFugitive = Fugitive
     .suffix = DONTMAP, fugitive
     .desc = { ent-MarkerBase.desc }

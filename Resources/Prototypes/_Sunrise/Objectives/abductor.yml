@@ -5,7 +5,7 @@
   components:
   - type: Objective
     difficulty: 1.5
-    issuer: SunriseAbductors
+    issuer: objective-issuer-abductors
   - type: RoleRequirement
     roles:
     - Abductor
@@ -32,13 +32,13 @@
   components:
   - type: Objective
     difficulty: 1
-    issuer: SunriseAbductorVictim
+    issuer: objective-issuer-abductor-victim
   - type: RoleRequirement
     roles:
     - AbductorVictimRole
 
 - type: entity
-  parent: [BaseAbductorVictimObjective, BaseKillRandomObjective]
+  parent: [BaseAbductorVictimObjective, BaseKillObjective]
   categories: [ HideSpawnMenu ]
   id: AbductorKillObjective
   description: I need to find and kill this person.
@@ -48,6 +48,7 @@
     unique: false
   - type: TargetObjective
     title: objective-condition-maroon-person-title
+  - type: PickRandomPerson
   - type: KillPersonCondition
     requireMaroon: true
 

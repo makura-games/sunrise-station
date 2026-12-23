@@ -1,4 +1,4 @@
 ent-BaseFoldable = сложенный
     .desc = { "" }
-ent-BaseDeployFoldable = развернуть сложенный
+ent-BaseDeployFoldable = Развернуть сложенный
     .desc = { ent-BaseFoldable.desc }

@@ -1,2 +1,2 @@
-ent-FoodBun = bun with sugar
-    .desc = Sweet heart shaped bun.
+ent-FoodBun = Bun with sugar
+    .desc = Sweet heart shaped bun

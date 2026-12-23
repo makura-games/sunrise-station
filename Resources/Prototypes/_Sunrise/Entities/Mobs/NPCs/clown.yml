@@ -12,8 +12,8 @@
   - type: Sprite
     drawdepth: Mobs
     sprite: _Sunrise/Mobs/Aliens/clown_kudzu.rsi
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: MaterialBananium1
     - id: SnapPopBox
       orGroup: ToyGroup

@@ -1,6 +1,6 @@
-ent-BaseWizardObjective = базовая цель волшебника
+ent-BaseWizardObjective = Базовая цель волшебника
     .desc = { ent-BaseObjective.desc }
-ent-WizardSurviveObjective = выжить
+ent-WizardSurviveObjective = Выжить
     .desc = Федерация Космических Волшебников хочет, чтобы вы жили!
-ent-WizardDemonstrateObjective = продемонстрировать силу
+ent-WizardDemonstrateObjective = Продемонстрировать силу
     .desc = Устройте станции хорошую демонстрацию своих магических сил!

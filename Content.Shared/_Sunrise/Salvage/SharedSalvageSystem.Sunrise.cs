@@ -2,9 +2,7 @@ using System;
 using System.Linq;
 using Content.Shared.Salvage.Expeditions;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Random;
 
-// ReSharper disable once CheckNamespace
 namespace Content.Shared.Salvage;
 
 public abstract partial class SharedSalvageSystem
@@ -12,12 +10,12 @@ public abstract partial class SharedSalvageSystem
     public SalvageFactionPrototype GetFactionPrototype(
         List<ProtoId<SalvageFactionPrototype>>? dungeonFactions,
         string difficultyId,
-        RobustRandom rand)
+        System.Random rand)
     {
-        var factionProtos = ProtoMan.EnumeratePrototypes<SalvageFactionPrototype>().ToList();
+        var factionProtos = _proto.EnumeratePrototypes<SalvageFactionPrototype>().ToList();
 
         if (dungeonFactions != null && dungeonFactions.Count > 0)
-            factionProtos = dungeonFactions.ConvertAll(new Converter<ProtoId<SalvageFactionPrototype>, SalvageFactionPrototype>(ProtoMan.Index));
+            factionProtos = dungeonFactions.ConvertAll(new Converter<ProtoId<SalvageFactionPrototype>, SalvageFactionPrototype>(_proto.Index));
 
         var byDifficulty = factionProtos
             .Where(x => x.Difficulties == null || x.Difficulties.Contains(difficultyId))

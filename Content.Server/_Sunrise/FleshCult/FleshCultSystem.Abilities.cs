@@ -24,7 +24,6 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
-using Content.Shared.Store;
 using Content.Shared.Traits.Assorted;
 using Robust.Shared.Audio;
 using Robust.Shared.Collections;
@@ -269,7 +268,7 @@ public sealed partial class FleshCultSystem
                 }
             }
 
-            var bodyType = ProtoMan.Index(SkeletonBodyType);
+            var bodyType = _prototypeManager.Index(SkeletonBodyType);
             foreach (var (key, data) in bodyType.Layers)
             {
                 if (key != HumanoidVisualLayers.Head)
@@ -317,12 +316,8 @@ public sealed partial class FleshCultSystem
         if (TryComp<FleshCultistComponent>(uid, out var fleshCultistComponent))
         {
             fleshCultistComponent.Hunger += saturation;
-            _store.TryAddCurrency(
-                new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>
-                {
-                    { StolenMutationPointPrototype, evolutionPoint },
-                },
-                uid);
+            _store.TryAddCurrency(new Dictionary<string, FixedPoint2>
+                { {StolenMutationPointPrototype, evolutionPoint} }, uid);
         }
 
     }
@@ -374,7 +369,7 @@ public sealed partial class FleshCultSystem
                 var blood = new Solution();
                 blood.AddReagent(puddleSolutionContent.Reagent, amount);
 
-                absorbBlood.AddSolution(blood, ProtoMan);
+                absorbBlood.AddSolution(blood, _prototypeManager);
             }
         }
 
@@ -577,11 +572,11 @@ public sealed partial class FleshCultSystem
 
         var offsetValue = Vector2Helpers.Normalized(xform.LocalRotation.ToWorldVec());
         var targetCord = xform.Coordinates.Offset(offsetValue).SnapToGrid(EntityManager);
-        var tilerefs = Enumerable.ToArray(_mapSystem.GetLocalTilesIntersecting(xform.GridUid.Value, grid,
+        var tilerefs = Enumerable.ToArray(grid.GetLocalTilesIntersecting(
             new Box2(targetCord.Position + new Vector2(-radius, -radius), targetCord.Position + new Vector2(radius, radius))));
         foreach (var tileref in tilerefs)
         {
-            var tileCoordinates = _mapSystem.GridTileToLocal(xform.GridUid.Value, grid, tileref.GridIndices);
+            var tileCoordinates = grid.GridTileToLocal(tileref.GridIndices);
             foreach (var entity in _turf.GetEntitiesInTile(tileCoordinates))
             {
                 PhysicsComponent? physics = null; // We use this to check if it's impassable

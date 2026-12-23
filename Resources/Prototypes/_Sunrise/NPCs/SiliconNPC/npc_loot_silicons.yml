@@ -851,9 +851,9 @@
       prob: 0.8
     - id: WeaponMechCombatKord
       prob: 0.25
-    - id: SunriseEnergyDomeGrenadeERT
+    - id: EnergyDomeGeneratorBackpackNT
       prob: 0.15
-    - id: SunriseEnergyDomeGrenadeSyndie
+    - id: EnergyDomeGeneratorBackpackSyndie
       prob: 0.15
     - id: RogueAiNode
       prob: 0.1

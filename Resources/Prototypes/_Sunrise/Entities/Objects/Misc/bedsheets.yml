@@ -260,11 +260,11 @@
 
 - type: entity
   id: DoubleBedsheetWhite
-  parent: [DoubleBedsheetBase, BaseSlicingRefinable]
+  parent: DoubleBedsheetBase
   name: white bedsheet
   components:
-  - type: ToolRefinable
-    refineResult:
+  - type: Butcherable
+    spawned:
     - id: ClothingOuterGhostSheet #ghostly!
       amount: 1
   - type: Sprite

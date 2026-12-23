@@ -2,7 +2,7 @@
 
 namespace Content.Shared.Bible;
 
-/// <summary>
-/// Action event for summoning.
-/// </summary>
-public sealed partial class SummonActionEvent : InstantActionEvent;
+public sealed partial class SummonActionEvent : InstantActionEvent
+{
+
+}

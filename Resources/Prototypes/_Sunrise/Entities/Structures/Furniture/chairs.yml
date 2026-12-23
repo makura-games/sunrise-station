@@ -1,7 +1,7 @@
 - type: entity
   name: carp chair
   id: ChairCarp
-  parent: [ SeatBase, StructureHealthFurniture ]
+  parent: SeatBase
   description: A luxurious chair, the many purple scales reflect the light in a most pleasing manner.
   placement:
     mode: SnapgridCenter
@@ -15,13 +15,11 @@
     - type: Sprite
       sprite: _Sunrise/Structures/Furniture/chairs.rsi
       state: carp
-    - type: Damageable
-      damageModifierSet: SteelMod
 
 - type: entity
   name: comfy brown chair
   id: ComfyChairBrown
-  parent: ComfyChair
+  parent: ChairBase
   description: It looks comfy.
   components:
   - type: Sprite
@@ -45,14 +43,12 @@
 
 - type: entity
   name: barber's chair
-  parent: [ StoolBase, StructureHealthFurniture ]
+  parent: StoolBase
   id: ChairBarber
   components:
   - type: Sprite
     sprite: _Sunrise/Structures/Furniture/chairs.rsi
     state: barber
-  - type: Damageable
-    damageModifierSet: SteelMod
 
 - type: entity
   id: ChairFoldingArtifact
@@ -65,23 +61,10 @@
 
 - type: entity
   id: ChairAbductor
-  parent: [ ChairBase, StructureHealthFurnitureStrong ]
+  parent: ChairBase
   name: chair abductor
   description: cool chair for cool vulp
   components:
   - type: Sprite
     sprite: _Sunrise/Structures/Furniture/abductor_chair.rsi
     state: abductor_chair
-  - type: Damageable
-    damageModifierSet: PlastitaniumMod
-
-- type: entity
-  id: SunriseChairFatherFrost
-  parent: ComfyChair
-  name: Father Frost's Chair
-  suffix: NewYear
-  description: chair of father frost
-  components:
-  - type: Sprite
-    sprite: _Sunrise/Structures/Furniture/chairs.rsi
-    state: father-frost

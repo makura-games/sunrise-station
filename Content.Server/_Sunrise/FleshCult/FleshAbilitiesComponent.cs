@@ -2,14 +2,16 @@
 using Content.Shared.Chemistry.Reagent;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.List;
 
 namespace Content.Server._Sunrise.FleshCult
 {
     [RegisterComponent]
     public sealed partial class FleshAbilitiesComponent : Component
     {
-        [DataField]
-        public List<EntProtoId> StartingActions = [];
+        [DataField("startingActions", customTypeSerializer: typeof(PrototypeIdListSerializer<EntityPrototype>))]
+        public List<string> StartingActions = new();
 
         public List<EntityUid> Actions = new();
 

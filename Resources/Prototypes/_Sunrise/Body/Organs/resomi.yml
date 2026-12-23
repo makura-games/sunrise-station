@@ -6,10 +6,7 @@
   components:
   - type: FunctionalOrgan
     comps:
-    - type: NightVision
-      enabled: false
-      action: ActionToggleNightVision
-      prioritized: false
-      lightingColor: '#FFFFFF15'
+    - type: ToggleableNightVision
+      effect: EffectNightVisioSpecies
     - type: FlashModifier
       modifier: 2

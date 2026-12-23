@@ -15,18 +15,20 @@ using Robust.Shared.Timing;
 namespace Content.Shared.Bed;
 
 
-public sealed partial class BedSystem : EntitySystem
+public sealed partial class BedSystem : EntitySystem // Sunrise-edit Добавлено partial
 {
-    [Dependency] private DamageableSystem _damageableSystem = default!;
-    [Dependency] private EmagSystem _emag = default!;
-    [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private MetabolizerSystem _metabolizer = default!;
-    [Dependency] private MobStateSystem _mobStateSystem = default!;
-    [Dependency] private SharedActionsSystem _actionsSystem = default!;
-    [Dependency] private SharedPowerReceiverSystem _powerReceiver = default!;
-    [Dependency] private SleepingSystem _sleepingSystem = default!;
+    [Dependency] private readonly ActionContainerSystem _actConts = default!;
+    [Dependency] private readonly DamageableSystem _damageableSystem = default!;
+    [Dependency] private readonly EmagSystem _emag = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly MetabolizerSystem _metabolizer = default!;
+    [Dependency] private readonly MobStateSystem _mobStateSystem = default!;
+    [Dependency] private readonly SharedActionsSystem _actionsSystem = default!;
+    [Dependency] private readonly SharedPowerReceiverSystem _powerReceiver = default!;
+    [Dependency] private readonly SleepingSystem _sleepingSystem = default!;
 
-    [Dependency] private EntityQuery<SleepingComponent> _sleepingQuery = default!;
+    private EntityQuery<SleepingComponent> _sleepingQuery;
+    private EntityQuery<BedHealModifierClothingComponent> _bedHealModifierClothingQuery; // Sunrise-edit
 
     public override void Initialize()
     {
@@ -47,6 +49,9 @@ public sealed partial class BedSystem : EntitySystem
         SubscribeLocalEvent<StasisBedComponent, GotEmaggedEvent>(OnStasisEmagged);
         SubscribeLocalEvent<StasisBedComponent, PowerChangedEvent>(OnPowerChanged);
         SubscribeLocalEvent<StasisBedBuckledComponent, GetMetabolicMultiplierEvent>(OnStasisGetMetabolicMultiplier);
+
+        _sleepingQuery = GetEntityQuery<SleepingComponent>();
+        _bedHealModifierClothingQuery = GetEntityQuery<BedHealModifierClothingComponent>(); // Sunrise-edit
     }
 
     // Sunrise-Start
@@ -62,10 +67,10 @@ public sealed partial class BedSystem : EntitySystem
             return;
 
         RemComp<CanSleepComponent>(args.Buckle.Owner);
-        _actionsSystem.RemoveAction(canSleep.SleepAction);
-
-        if (!Terminating(args.Buckle.Owner))
-            _sleepingSystem.TryWaking(args.Buckle.Owner);
+        _actionsSystem.RemoveAction(args.Buckle.Owner, canSleep.SleepAction);
+        _sleepingSystem.TryWaking(args.Buckle.Owner);
+        if (canSleep.SleepAction != null)
+            _actConts.RemoveAction(canSleep.SleepAction.Value);
     }
     // Sunrise-End
 

@@ -3,9 +3,15 @@
   parent: OrganAnimalStomach
   categories: [ HideSpawnMenu ]
   components:
-  - type: SolutionManager
+  - type: SolutionContainerManager
     solutions:
-    - SolutionSunriseStomachSmall
+      stomach:
+        maxVol: 50
+      food:
+        maxVol: 5
+        reagents:
+        - ReagentId: UncookedAnimalProteins
+          Quantity: 5
 
 - type: entity
   id: OrganTajaranEyes
@@ -15,10 +21,7 @@
   components:
   - type: FunctionalOrgan
     comps:
-    - type: NightVision
-      enabled: false
-      action: ActionToggleNightVision
-      prioritized: false
-      lightingColor: '#FFFFFF15'
+    - type: ToggleableNightVision
+      effect: EffectNightVisioSpecies
     - type: FlashModifier
       modifier: 2

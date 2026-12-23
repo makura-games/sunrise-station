@@ -11,5 +11,6 @@
     description: cargo-gift-security-guns
     dest: cargo-gift-dest-sec
     gifts:
-      ArmoryMosin: 3
-      SecurityArmor: 3
+      SecurityMosin: 3
+      SecurityArmor: 4
+      SecurityAmmunitionSmallLightRifle: 2

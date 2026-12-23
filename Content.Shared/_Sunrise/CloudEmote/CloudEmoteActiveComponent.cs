@@ -1,30 +1,17 @@
 using Robust.Shared.GameStates;
-using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._Sunrise.CloudEmote;
 
-/// <summary>
-/// Персонаж, над которым сейчас показывается облачко эмоции.
-/// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class CloudEmoteActiveComponent : Component
 {
-    [DataField]
-    public EntProtoId? EmotePrototype;
+    [DataField("emote_name"), ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
+    public string EmoteName = "";
 
-    [DataField]
-    public CloudEmotePhase Phase = CloudEmotePhase.Start;
+    [DataField("phase"), ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
+    public int Phase = -1; // -1 - emote inited, 0 - emote started, 1 - emote in progress, 2 - emote ending
 
-    /// <summary>
-    /// Сущность текущей фазы облачка; клиент каждый кадр держит её над персонажем.
-    /// </summary>
-    [DataField, AutoNetworkedField]
-    public EntityUid? Emote;
-}
-
-public enum CloudEmotePhase : byte
-{
-    Start,
-    Emote,
-    End,
+    [DataField("entity"), ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
+    public EntityUid Emote;
 }

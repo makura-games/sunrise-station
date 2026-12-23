@@ -85,16 +85,8 @@ public sealed partial class MessengerCartridgeSystem
         }
     }
 
-    private void OnCartridgeRemoved(Entity<MessengerCartridgeComponent> ent, ref CartridgeRemovedEvent args)
+    private void OnCartridgeActivated(EntityUid uid, MessengerCartridgeComponent component, CartridgeActivatedEvent args)
     {
-        ent.Comp.LoaderUid = null;
-        ent.Comp.UiReady = false;
-        ent.Comp.LastStatusCheck = null;
-    }
-
-    private void OnCartridgeActivated(Entity<MessengerCartridgeComponent> ent, ref CartridgeActivatedEvent args)
-    {
-        var (uid, component) = ent;
         component.UiReady = false;
 
         if (component.LoaderUid == null)
@@ -113,14 +105,13 @@ public sealed partial class MessengerCartridgeSystem
         }
     }
 
-    private void OnCartridgeDeactivated(Entity<MessengerCartridgeComponent> ent, ref CartridgeDeactivatedEvent args)
+    private void OnCartridgeDeactivated(EntityUid uid, MessengerCartridgeComponent component, CartridgeDeactivatedEvent args)
     {
-        ent.Comp.UiReady = false;
+        component.UiReady = false;
     }
 
-    private void OnCartridgeAdded(Entity<MessengerCartridgeComponent> ent, ref CartridgeAddedEvent args)
+    private void OnCartridgeAdded(EntityUid uid, MessengerCartridgeComponent component, CartridgeAddedEvent args)
     {
-        var (uid, component) = ent;
         component.LoaderUid = args.Loader;
         component.LastStatusCheck = null;
         component.UiReady = false;
@@ -138,12 +129,13 @@ public sealed partial class MessengerCartridgeSystem
 
         TryConnectToServer(uid, component, args.Loader);
 
+        _cartridgeLoader.RegisterBackgroundProgram(args.Loader, uid);
+
         CheckServerStatus(uid, component, args.Loader);
     }
 
-    private void OnUiReady(Entity<MessengerCartridgeComponent> ent, ref CartridgeUiReadyEvent args)
+    private void OnUiReady(EntityUid uid, MessengerCartridgeComponent component, CartridgeUiReadyEvent args)
     {
-        var (uid, component) = ent;
         if (component.LoaderUid == null)
         {
             component.LoaderUid = args.Loader;
@@ -169,7 +161,7 @@ public sealed partial class MessengerCartridgeSystem
 
     private void OnLoaderUiClosed(Entity<CartridgeLoaderComponent> ent, ref BoundUIClosedEvent args)
     {
-        if (!Equals(ent.Comp.UiKey, args.UiKey) ||
+        if (!ent.Comp.UiKey.Equals(args.UiKey) ||
             ent.Comp.ActiveProgram is not { } activeProgram ||
             !TryComp<MessengerCartridgeComponent>(activeProgram, out var messenger))
         {
@@ -224,6 +216,8 @@ public sealed partial class MessengerCartridgeSystem
             return;
         }
 
+        Sawmill.Debug($"Found active server address: {serverAddress}");
+
         if (component.ServerAddress != serverAddress)
         {
             component.ServerAddress = serverAddress;
@@ -234,6 +228,7 @@ public sealed partial class MessengerCartridgeSystem
 
         if (component.IsRegistered && component.ServerAddress == serverAddress)
         {
+            Sawmill.Debug($"Already registered, updating UI state");
             UpdateUiState(uid, loaderUid, component);
             return;
         }
@@ -246,7 +241,7 @@ public sealed partial class MessengerCartridgeSystem
             }
             else
             {
-                // КПК без владельца проверяется периодически, поэтому здесь не логируем, чтобы не спамить
+                Sawmill.Debug($"PDA {ToPrettyString(pdaUid)} has no owner, skipping automatic registration");
                 UpdateUiState(uid, loaderUid, component);
             }
         }
@@ -290,9 +285,9 @@ public sealed partial class MessengerCartridgeSystem
             }
 
             if (string.IsNullOrEmpty(device.Address) &&
-                !_deviceNetwork.IsDeviceConnected((uid, device)))
+                !_deviceNetwork.IsDeviceConnected(uid, device))
             {
-                _deviceNetwork.ConnectDevice((uid, device));
+                _deviceNetwork.ConnectDevice(uid, device);
             }
 
             if (string.IsNullOrEmpty(device.Address))
@@ -380,7 +375,7 @@ public sealed partial class MessengerCartridgeSystem
         var pdaPos = _transformSystem.GetWorldPosition(pdaTransform);
         Sawmill.Debug($"PDA position: {pdaPos}, MapId: {pdaTransform.MapID}");
 
-        _deviceNetwork.SendPacket(loaderUid, component.ServerAddress, ref payload, frequency: messengerFrequency, network: pdaDevice.DeviceNetId);
+        _deviceNetwork.QueuePacket(loaderUid, component.ServerAddress, payload, frequency: messengerFrequency, network: pdaDevice.DeviceNetId);
 
         RestoreFrequency(loaderUid, pdaDevice, originalFreq);
     }

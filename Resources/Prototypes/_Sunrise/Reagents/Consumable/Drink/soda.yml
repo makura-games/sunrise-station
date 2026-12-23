@@ -16,8 +16,7 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
       - !type:ModifyStatusEffect
         effectProto: StatusEffectDrowsiness
@@ -277,8 +276,7 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
       - !type:ModifyStatusEffect
         effectProto: StatusEffectDrowsiness
@@ -322,8 +320,7 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
       - !type:ModifyStatusEffect
         effectProto: StatusEffectDrowsiness
@@ -352,8 +349,9 @@
         effectProto: StatusEffectForcedSleeping
         time: 2
         type: Remove
-      - !type:ModifyStatusEffect
-        effectProto: StatusEffectAdrenaline
+      - !type:GenericStatusEffect
+        key: Adrenaline
+        component: IgnoreSlowOnDamage
         time: 2
 
 - type: reagent
@@ -373,8 +371,7 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
       - !type:ModifyStatusEffect
         effectProto: StatusEffectDrowsiness
@@ -440,8 +437,7 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
       - !type:ModifyStatusEffect
         effectProto: StatusEffectDrowsiness
@@ -540,8 +536,7 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
       - !type:ModifyStatusEffect
         effectProto: StatusEffectDrowsiness
@@ -579,11 +574,11 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
-      - !type:ModifyStatusEffect
-        effectProto: StatusEffectPressureImmunity
+      - !type:GenericStatusEffect
+        key: PressureImmunity
+        component: PressureImmunity
         time: 1
         type: Add
         probability: 0.5
@@ -591,8 +586,9 @@
         - !type:ReagentCondition
           reagent: SpaceUpSunrise
           min: 10
-      - !type:ModifyStatusEffect
-        effectProto: StatusEffectStutter
+      - !type:GenericStatusEffect
+        key: Stutter
+        component: StutteringAccent
       - !type:Jitter
       - !type:Emote
         emote: Scream
@@ -618,8 +614,7 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
       - !type:ModifyStatusEffect
         effectProto: StatusEffectDrowsiness
@@ -654,8 +649,7 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
+      - !type:SatiateThirst
         factor: 2
       - !type:AdjustReagent
         reagent: Theobromine

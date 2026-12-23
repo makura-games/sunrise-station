@@ -1,4 +1,4 @@
-ent-ActionRevenantLock = перегрузка шлюзов
+ent-ActionRevenantLock = Перегрузка шлюзов
     .desc = Цена 60 эссенций.
-ent-ActionRevenantDrain = похищение эссенции
+ent-ActionRevenantDrain = Похищение эссенции
     .desc = Похищает эссенцию у ближайших живых жертв, нанося им генетический урон.

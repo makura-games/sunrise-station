@@ -1,41 +1,3 @@
-# EVA главы персонала
-- type: entity
-  parent: [ ClothingOuterHardsuitBase, BaseGrandTheftContraband ]
-  id: ClothingOuterEVASuitHop
-  name: head of personnel's EVA suit
-  description: A special suit that protects against hazardous low-pressure environments and paper cuts. Designed for the Head of Personnel.
-  components:
-  - type: Sprite
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/hop_softsuit.rsi
-  - type: Clothing
-    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/hop_softsuit.rsi
-  - type: PressureProtection
-    highPressureMultiplier: 0.525
-    lowPressureMultiplier: 1000
-  - type: ClothingSpeedModifier
-    walkModifier: 0.8
-    sprintModifier: 0.8
-  - type: Pierceable
-    level: Metal
-  - type: Armor
-    modifiers:
-      coefficients:
-        Blunt: 0.95
-        Slash: 0.9
-        Piercing: 0.95
-        Heat: 0.9
-        Caustic: 0.9
-  - type: StaminaResistance
-    damageCoefficient: 0.8
-  - type: ToggleableClothing
-    clothingPrototype: ClothingHeadHelmetSoftsuitHop
-  - type: Tag
-    tags:
-    - Hardsuit
-    - CorgiWearable
-    - WhitelistChameleon
-  - type: StealTarget
-    stealGroup: HOPSoftSuit
 
 #CBURN Softsuit
 - type: entity
@@ -165,7 +127,7 @@
   - type: Storage
     grid:
     - 0,0,1,2
-    - 0,2,1,3
+    - 0,3,1,2
     - 3,0,4,2
   - type: HeldSpeedModifier
   - type: Tag
@@ -281,7 +243,8 @@
     highPressureMultiplier: 1
     lowPressureMultiplier: 1
   - type: TemperatureProtection
-    coefficient: 1
+    heatingCoefficient: 1
+    coolingCoefficient: 1
   - type: Tag
     tags:
     - MonkeyWearable
@@ -298,7 +261,8 @@
     highPressureMultiplier: 1
     lowPressureMultiplier: 1
   - type: TemperatureProtection
-    coefficient: 1
+    heatingCoefficient: 1
+    coolingCoefficient: 1
   - type: Tag
     tags:
     - MonkeyWearable
@@ -315,7 +279,8 @@
     highPressureMultiplier: 1
     lowPressureMultiplier: 1
   - type: TemperatureProtection
-    coefficient: 1
+    heatingCoefficient: 1
+    coolingCoefficient: 1
   - type: Tag
     tags:
     - MonkeyWearable
@@ -332,7 +297,8 @@
     highPressureMultiplier: 1
     lowPressureMultiplier: 1
   - type: TemperatureProtection
-    coefficient: 1
+    heatingCoefficient: 1
+    coolingCoefficient: 1
   - type: Tag
     tags:
     - FullBodyOuter
@@ -372,7 +338,7 @@
   - type: HeldSpeedModifier
   - type: EmitSoundOnWearerMove
     sound:
-      collection: FootstepBoots
+      collection: FootstepHeavy
       params:
         volume: -6
         variation: 0.09

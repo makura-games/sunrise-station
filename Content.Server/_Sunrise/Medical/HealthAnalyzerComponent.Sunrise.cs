@@ -1,11 +1,11 @@
 using Content.Shared.Damage.Prototypes;
-using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.List;
 
-// ReSharper disable once CheckNamespace
+#pragma warning disable IDE0130 // Namespace does not match folder structure
 namespace Content.Server.Medical.Components;
 
 public sealed partial class HealthAnalyzerComponent
 {
-    [DataField]
-    public List<ProtoId<DamageContainerPrototype>>? DamageContainers;
+    [DataField(customTypeSerializer: typeof(PrototypeIdListSerializer<DamageContainerPrototype>))]
+    public List<string>? DamageContainers;
 }

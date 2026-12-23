@@ -1,4 +1,4 @@
-ent-BloodBoil = blood Boil
+ent-BloodBoil = Blood Boil
     .desc = { ent-BaseBullet.desc }
-ent-BloodBolt = blood
+ent-BloodBolt = Blood
     .desc = { ent-BaseBullet.desc }

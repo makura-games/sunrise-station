@@ -31,7 +31,7 @@
   description: A large duffel bag made of fire resistant fibers. Smells like plasma.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/Back/Resprites/Duffels/atmospherics.rsi # Sunrise-Edit
+    sprite: Clothing/Back/Duffels/atmospherics.rsi
 
 - type: entity
   parent: ClothingBackpackDuffel
@@ -49,7 +49,7 @@
   description: A large duffel bag for holding extra captainly goods.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/Back/Resprites/Duffels/captain.rsi # Sunrise-Edit
+    sprite: Clothing/Back/Duffels/captain.rsi
 
 - type: entity
   parent: ClothingBackpackDuffel
@@ -85,7 +85,7 @@
   description: A large duffel bag for holding extra medical related goods.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/Back/Resprites/Duffels/brigmedic.rsi # Sunrise-Edit
+    sprite: Clothing/Back/Duffels/brigmedic.rsi
 
 - type: entity
   parent: ClothingBackpackDuffel
@@ -103,7 +103,7 @@
   description: A large duffel bag made of hypo-allergenic fibers. It's designed to help prevent the spread of disease. Smells like monkey.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/Back/Resprites/Duffels/virology.rsi # Sunrise-Edit
+    sprite: Clothing/Back/Duffels/virology.rsi
 
 - type: entity
   parent: ClothingBackpackDuffel
@@ -112,7 +112,7 @@
   description: A large duffel bag for holding extra genetic mutations.
   components:
   - type: Sprite
-    sprite: _Sunrise/Clothing/Back/Resprites/Duffels/genetics.rsi # Sunrise-Edit
+    sprite: Clothing/Back/Duffels/genetics.rsi
 
 - type: entity
   parent: ClothingBackpackDuffel
@@ -151,7 +151,7 @@
   description: A large duffel bag for stealing cargo's precious loot.
   components:
     - type: Sprite
-      sprite: _Sunrise/Clothing/Back/Resprites/Duffels/cargo.rsi # Sunrise-Edit
+      sprite: Clothing/Back/Duffels/cargo.rsi
 
 - type: entity
   parent: ClothingBackpackDuffel
@@ -182,8 +182,7 @@
   abstract: true
   components:
   - type: Tag
-    tags:
-    - Backpack # ignore "WhitelistChameleon" tag
+    tags: [] # ignore "WhitelistChameleon" tag
 
 - type: entity
   parent: ClothingBackpackDuffel
@@ -191,8 +190,7 @@
   abstract: true
   components:
   - type: Tag
-    tags:
-    - Backpack # ignore "WhitelistChameleon" tag
+    tags: [] # ignore "WhitelistChameleon" tag
 
 - type: entity
   parent: ClothingBackpackDuffelSyndicate
@@ -211,9 +209,8 @@
   id: ClothingBackpackDuffelSyndicateAmmoBundle
   abstract: true
   components:
-  - type: Tag
-    tags:
-    - Backpack # ignore "WhitelistChameleon" tag
+    - type: Tag
+      tags: [] # ignore "WhitelistChameleon" tag
 
 - type: entity
   parent: ClothingBackpackDuffelSyndicate
@@ -232,19 +229,17 @@
   id: ClothingBackpackDuffelSyndicateMedicalBundle
   abstract: true
   components:
-  - type: Tag
-    tags:
-    - Backpack # ignore "WhitelistChameleon" tag
+    - type: Tag
+      tags: [] # ignore "WhitelistChameleon" tag
 
 - type: entity
-  parent: ClothingBackpackHoldingBase #Standardized Bluespace Bags
+  parent: ClothingBackpackDuffel
   id: ClothingBackpackDuffelHolding
-  name: duffel bag of holding
-  description: A duffel bag that opens into a localized pocket of bluespace.
+  name: duffelbag of holding
+  description: A duffelbag that opens into a localized pocket of bluespace.
   components:
-  # Sunrise edit start - сохраняем визуалы и характеристики сумки хранения
   - type: Sprite
-    sprite: _Sunrise/Clothing/Back/Duffels/holding.rsi
+    sprite: _Sunrise/Clothing/Back/Duffels/holding.rsi # Sunrise-Edit
     state: icon
     layers:
     - state: icon
@@ -252,6 +247,7 @@
       shader: unshaded
   - type: Item
     size: Ginormous
+    # Sunrise-Start
     inhandVisuals:
       left:
       - state: inhand-left
@@ -261,13 +257,15 @@
       - state: inhand-right
       - state: inhand-right-unlit
         shader: unshaded
+    # Sunrise-End
   - type: Storage
     maxItemSize: Huge
     grid:
-    - 0,0,17,7
+    - 0,0,17,7 # Sunrise-Edit
   - type: ClothingSpeedModifier
     sprintModifier: 1 # makes its stats identical to other variants of bag of holding
   - type: HeldSpeedModifier
+  # Sunrise-start
   - type: Clothing
     sprite: _Sunrise/Clothing/Back/Duffels/holding.rsi
     clothingVisuals:
@@ -284,7 +282,7 @@
       Cloth: 500
       Plasma: 600
       Uranium: 40
-  # Sunrise edit end
+  # Sunrise-end
 
 - type: entity
   parent: [ ClothingBackpackDuffel, BaseCentcommContraband ]
@@ -295,14 +293,7 @@
   - type: Storage
     maxItemSize: Huge
     grid:
-  # Sunrise-Start
-    - 0,0,1,3
-    - 3,0,12,4
-  - type: EntityTableContainerFill # Добавляет карманы в вещмешки РХБЗЗ при спавне гост-ролей
-    containers:
-      storagebase:
-        id: PouchBackpackPockets
-  # Sunrise-End
+    - 0,0,9,4
   - type: ClothingSpeedModifier
     walkModifier: 1
     sprintModifier: 1
@@ -311,6 +302,3 @@
     sprite: Clothing/Back/Duffels/cburn.rsi
   - type: ExplosionResistance
     damageCoefficient: 0.5
-  - type: Tag
-    tags:
-    - Backpack # ignore "WhitelistChameleon" tag. Maybe make a unique CBURN duffel sprite?
