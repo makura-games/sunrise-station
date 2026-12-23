@@ -21,6 +21,13 @@ rule:
         context: |
           class Dummy
           {
+              [Dependency] private readonly $TYPE $NAME = $VALUE;
+          }
+        selector: field_declaration
+    - pattern:
+        context: |
+          class Dummy
+          {
               [Dependency, $$$REST] private readonly $TYPE $NAME = $VALUE;
           }
         selector: field_declaration
