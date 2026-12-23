@@ -21,14 +21,14 @@ rule:
         context: |
           class Dummy
           {
-              [Dependency] private readonly $TYPE $NAME = $VALUE;
+              [Dependency] private $TYPE $NAME;
           }
         selector: field_declaration
     - pattern:
         context: |
           class Dummy
           {
-              [Dependency, $$$REST] private readonly $TYPE $NAME = $VALUE;
+              [Dependency, $$$REST] private $TYPE $NAME = $VALUE;
           }
         selector: field_declaration
     - pattern:
@@ -37,7 +37,7 @@ rule:
           {
               [Dependency]
               [$$$MORE]
-              private readonly $TYPE $NAME = $VALUE;
+              private $TYPE $NAME = $VALUE;
           }
         selector: field_declaration
     - pattern:
@@ -46,7 +46,7 @@ rule:
           {
               [Dependency, $$$REST]
               [$$$MORE]
-              private readonly $TYPE $NAME = $VALUE;
+              private $TYPE $NAME = $VALUE;
           }
         selector: field_declaration
 constraints:
