@@ -403,6 +403,7 @@
   threatCost: 150
   minStationStrength: 30
   maxStress: 75
+  weightModifier: 0.2
 
 - type: storytellerMetadata
   id: WizardSpawn
@@ -457,7 +458,7 @@
   threatCost: 150
   minStationStrength: 30
   maxStress: 75
-  weightModifier: 0.8
+  weightModifier: 0.2
 
 - type: storytellerMetadata
   id: Wizard
