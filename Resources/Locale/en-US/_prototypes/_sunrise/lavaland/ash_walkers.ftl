@@ -1,0 +1,16 @@
+ent-SunriseMindRoleAshWalker = ash walker role
+    .desc = { ent-BaseMindRole.desc }
+ent-SunriseClothingUniformAshWalker = ash walker garb
+    .desc = A scrap of grey cloth, a leather strap and a few brass plates over one shoulder.
+ent-SunriseOrganAshWalkerLungs = ash walker lungs
+    .desc = Broad lungs, grey with ash. They make do with air that would choke anyone else.
+ent-SunriseMobAshWalker = ash walker
+    .desc = A lean lizard with ash ground into every scale. Life down here has never been kind to it.
+ent-SunriseAshWalkerEgg = ash walker egg
+    .desc = A large leathery egg. The shell is warm and gives a little under the hand.
+ent-SunriseAshWalkerNest = tribe nest
+    .desc = A burning spire with eggs at its foot. Its tendrils creep towards anyone who lies still nearby.
+ent-SunriseAshWalkerIdol = stone idol
+    .desc = A carved pillar of lizard heads, one on top of another. The jaws are blackened with soot.
+ent-SunriseAshWalkerChest = tribal chest
+    .desc = A battered chest from some old wreck. The tribe keeps its bones, silk and tools in it.

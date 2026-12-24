@@ -1,0 +1,42 @@
+# Пеплоходцы чужие всем, кто воюет с людьми: турелям станции, её охранным NPC, нежити и прочим.
+# Зверей здесь нет намеренно: местная фауна не трогает племя, пока оно не нападёт первым.
+
+- type: !PartialOnly npcFaction
+  id: NanoTrasen
+  hostile:
+  - SunriseAshWalker
+
+- type: !PartialOnly npcFaction
+  id: AllHostile
+  hostile:
+  - SunriseAshWalker
+
+- type: !PartialOnly npcFaction
+  id: Syndicate
+  hostile:
+  - SunriseAshWalker
+
+- type: !PartialOnly npcFaction
+  id: Xeno
+  hostile:
+  - SunriseAshWalker
+
+- type: !PartialOnly npcFaction
+  id: Zombie
+  hostile:
+  - SunriseAshWalker
+
+- type: !PartialOnly npcFaction
+  id: Dragon
+  hostile:
+  - SunriseAshWalker
+
+- type: !PartialOnly npcFaction
+  id: Wizard
+  hostile:
+  - SunriseAshWalker
+
+- type: !PartialOnly npcFaction
+  id: Xenoborg
+  hostile:
+  - SunriseAshWalker

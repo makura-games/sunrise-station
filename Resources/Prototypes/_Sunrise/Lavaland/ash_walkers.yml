@@ -1,0 +1,310 @@
+# Пеплоходцы: местное племя, роли для призраков. Кто им враг, решают чужие фракции: Partial/ai_factions_ash_walkers.yml
+
+- type: npcFaction
+  id: SunriseAshWalker
+
+- type: playTimeTracker
+  id: JobSunriseAshWalker
+
+# В лобби, отделах и консолях этой должности нет.
+# Она нужна, чтобы на роль действовали баны и требования ко времени игры
+- type: job
+  id: SunriseAshWalker
+  name: sunrise-ash-walkers-role-name
+  playTimeTracker: JobSunriseAshWalker
+  requirements:
+  - !type:OverallPlaytimeRequirement
+    time: 36000 # 10 часов
+  setPreference: false
+  overrideConsoleVisibility: false
+  icon: JobIconNoId
+
+- type: entity
+  parent: MindRoleGhostRoleNeutral
+  id: SunriseMindRoleAshWalker
+  name: ash walker role
+  components:
+  - type: MindRole
+    roleType: FreeAgent
+    subtype: sunrise-ash-walkers-role-name
+  - type: RoleBriefing
+    briefing: sunrise-ash-walkers-role-briefing
+
+# Форма гладиатора, но без датчиков костюма, иначе монитор экипажа показывал бы, где стоит лагерь
+- type: entity
+  parent: UnsensoredClothingUniformBase
+  id: SunriseClothingUniformAshWalker
+  name: ash walker garb
+  description: A scrap of grey cloth, a leather strap and a few brass plates over one shoulder.
+  components:
+  - type: Sprite
+    sprite: Clothing/Uniforms/Jumpsuits/Civilian/gladiator.rsi
+  - type: Clothing
+    sprite: Clothing/Uniforms/Jumpsuits/Civilian/gladiator.rsi
+  # Без метки хамелеона: на обычной станции такого наряда нет
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+
+- type: startingGear
+  id: SunriseAshWalkerGear
+  equipment:
+    jumpsuit: SunriseClothingUniformAshWalker
+    back: SpearBone
+
+# Углекислый газ этим лёгким не вредит: как у растений, он идёт в дело вместе с кислородом
+- type: entity
+  parent: OrganReptilianLungs
+  id: SunriseOrganAshWalkerLungs
+  name: ash walker lungs
+  description: Broad lungs, grey with ash. They make do with air that would choke anyone else.
+  components:
+  - type: Metabolizer
+    metabolizerTypes: [ Animal, Plant ]
+
+- type: entity
+  parent: MobReptilian
+  id: SunriseMobAshWalker
+  name: ash walker
+  description: A lean lizard with ash ground into every scale. Life down here has never been kind to it.
+  components:
+  # Органы наследуются только целиком, свои здесь одни лёгкие
+  - type: InitialBody
+    organs:
+      Torso: OrganReptilianTorso
+      Head: OrganReptilianHead
+      ArmLeft: OrganReptilianArmLeft
+      ArmRight: OrganReptilianArmRight
+      HandRight: OrganReptilianHandRight
+      HandLeft: OrganReptilianHandLeft
+      LegLeft: OrganReptilianLegLeft
+      LegRight: OrganReptilianLegRight
+      FootLeft: OrganReptilianFootLeft
+      FootRight: OrganReptilianFootRight
+      Brain: OrganReptilianBrain
+      Eyes: OrganReptilianEyes
+      Tongue: OrganReptilianTongue
+      Appendix: OrganReptilianAppendix
+      Ears: OrganReptilianEars
+      Lungs: SunriseOrganAshWalkerLungs
+      Heart: OrganReptilianHeart
+      Stomach: OrganReptilianStomach
+      Liver: OrganReptilianLiver
+      Kidneys: OrganReptilianKidneys
+  # Воздух планеты разрежен, обычного вдоха в 0.5 литра на нём не хватает
+  - type: Respirator
+    breathVolume: 0.75
+  - type: PermanentStatusEffects
+    statusEffects:
+    - StatusEffectPressureImmunity
+  - type: WeatherProtection
+    coefficients:
+      SunriseWeatherAshStorm: 0
+  - type: NpcFactionMember
+    factions:
+    - SunriseAshWalker
+  - type: RandomHumanoidAppearance
+  - type: Loadout
+    prototypes: [ SunriseAshWalkerGear ]
+  - type: AntagImmune
+  - type: TribeMember
+
+- type: entity
+  parent: [ BaseStructure, BaseStructureHealth ]
+  id: SunriseAshWalkerEgg
+  name: ash walker egg
+  description: A large leathery egg. The shell is warm and gives a little under the hand.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Structures/Lavaland/ash_walker_egg.rsi
+    state: egg
+    noRot: true
+  - type: InteractionOutline
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.3
+        density: 100
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 80
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/Fluids/splat.ogg
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: GhostRole
+    name: sunrise-ash-walkers-role-name
+    description: sunrise-ash-walkers-role-description
+    rules: sunrise-ash-walkers-role-rules
+    mindRoles:
+    - SunriseMindRoleAshWalker
+    raffle:
+      settings: default
+    job: SunriseAshWalker
+  - type: GhostRoleMobSpawner
+    prototype: SunriseMobAshWalker
+  - type: TribeEgg
+    hatchSound:
+      path: /Audio/Effects/snap.ogg
+
+- type: entity
+  parent: [ BaseStructure, BaseStructureHealth ]
+  id: SunriseAshWalkerNest
+  name: tribe nest
+  description: A burning spire with eggs at its foot. Its tendrils creep towards anyone who lies still nearby.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Structures/Lavaland/ash_walker_nest.rsi
+    noRot: true
+    drawdepth: Mobs
+    offset: 0,0.5
+    layers:
+    - state: nest
+    - state: nest_unshaded
+      shader: unshaded
+  - type: PointLight
+    radius: 4
+    energy: 2
+    color: "#FF6A2B"
+  - type: InteractionOutline
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.2"
+        density: 190
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/break_stone.ogg
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: BodyVault
+  - type: ContainerContainer
+    containers:
+      body_vault: !type:Container
+  - type: TribeNest
+    egg: SunriseAshWalkerEgg
+    reachSound:
+      path: /Audio/Effects/bone_rattle.ogg
+    takeSound:
+      path: /Audio/Effects/demon_consume.ogg
+    eggSound:
+      path: /Audio/Effects/Fluids/splat.ogg
+
+- type: entity
+  parent: StatueIronsandTall
+  id: SunriseAshWalkerIdol
+  name: stone idol
+  description: A carved pillar of lizard heads, one on top of another. The jaws are blackened with soot.
+
+- type: entity
+  parent: CratePirate
+  id: SunriseAshWalkerChest
+  name: tribal chest
+  description: A battered chest from some old wreck. The tribe keeps its bones, silk and tools in it.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        # Из костей и шёлка делают копья, броню и шлемы, шёлком ещё и перевязывают раны
+        - id: MaterialBones
+        - id: MaterialWebSilk25
+        - id: AloeCream
+        - id: Pickaxe
+        - id: FoodBowlBig
+        - id: Torch
+          amount: 2
+
+# Вокруг гнезда просторно: туда приносят тела, и там же ложатся новые яйца.
+# Войти в лагерь можно только с юга, петляя между баррикадами, или прорубив скалу
+- type: tileLayout
+  id: SunriseAshWalkerCamp
+  rows:
+  - "   ###########   "
+  - "  ####.....####  "
+  - " ####I.....I#### "
+  - " ##rrr..N...CC## "
+  - "##brrrE...E....##"
+  - "##brrr..E.....W##"
+  - "##brrr.......WW##"
+  - "###rr...F....WW##"
+  - " ###.........### "
+  - " ####.......#### "
+  - "  #####KK.#####  "
+  - "   ####...####   "
+  - "    ###.KK###    "
+  legend:
+    "#":
+      tile: FloorBasalt
+      entities:
+      - SunriseLavalandRock
+    ".":
+      tile: FloorBasalt
+    # Навес, под которым можно переждать бурю
+    r:
+      tile: FloorBasalt
+      roof: true
+    b:
+      tile: FloorBasalt
+      entities:
+      - Mattress
+      roof: true
+    N:
+      tile: FloorBasalt
+      entities:
+      - SunriseAshWalkerNest
+    E:
+      tile: FloorBasalt
+      entities:
+      - SunriseAshWalkerEgg
+    I:
+      tile: FloorBasalt
+      entities:
+      - SunriseAshWalkerIdol
+    C:
+      tile: FloorBasalt
+      entities:
+      - SunriseAshWalkerChest
+    F:
+      tile: FloorBasalt
+      entities:
+      - Bonfire
+    W:
+      tile: FloorBasalt
+      entities:
+      - FloorWaterEntity
+    K:
+      tile: FloorBasalt
+      entities:
+      - Barricade
+
+- type: planetPoi
+  id: SunrisePoiAshWalkerCamp
+  source: !type:LayoutPoiSource
+    layout: SunriseAshWalkerCamp
+  radius: 10
+  minDistance: 110
+  maxDistance: 180
