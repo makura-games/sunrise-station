@@ -8,13 +8,14 @@ namespace Content.Shared._Sunrise.Preferences;
 public sealed partial class SunriseCharacterProfile
 {
     [DataField]
-    private Dictionary<ProtoId<ScenarioPrototype>, Dictionary<ProtoId<JobPrototype>, JobPriority>> _scenarioJobPriorities = new();
+    private Dictionary<ProtoId<ScenarioPrototype>, Dictionary<ProtoId<JobPrototype>, JobPriority>>
+        _scenarioJobPriorities = new();
 
     /// <summary>
     /// Свои наборы приоритетов ролей по сценариям. Без набора действуют приоритеты обычной станции.
     /// </summary>
-    public IReadOnlyDictionary<ProtoId<ScenarioPrototype>, Dictionary<ProtoId<JobPrototype>, JobPriority>> ScenarioJobPriorities
-        => _scenarioJobPriorities;
+    public IReadOnlyDictionary<ProtoId<ScenarioPrototype>, Dictionary<ProtoId<JobPrototype>, JobPriority>>
+        ScenarioJobPriorities => _scenarioJobPriorities;
 
     /// <summary>
     /// Заменяет весь набор приоритетов сценария.
@@ -50,7 +51,8 @@ public sealed partial class SunriseCharacterProfile
         };
     }
 
-    private Dictionary<ProtoId<ScenarioPrototype>, Dictionary<ProtoId<JobPrototype>, JobPriority>> CloneScenarioJobPriorities()
+    private Dictionary<ProtoId<ScenarioPrototype>, Dictionary<ProtoId<JobPrototype>, JobPriority>>
+        CloneScenarioJobPriorities()
     {
         var clone = new Dictionary<ProtoId<ScenarioPrototype>, Dictionary<ProtoId<JobPrototype>, JobPriority>>();
         foreach (var (scenario, priorities) in _scenarioJobPriorities)
@@ -63,10 +65,10 @@ public sealed partial class SunriseCharacterProfile
         return clone;
     }
 
-    private Dictionary<ProtoId<ScenarioPrototype>, Dictionary<ProtoId<JobPrototype>, JobPriority>> GetValidScenarioJobPriorities(
-        IPrototypeManager prototype)
+    private Dictionary<ProtoId<ScenarioPrototype>, Dictionary<ProtoId<JobPrototype>, JobPriority>>
+        GetValidScenarioJobPriorities(IPrototypeManager prototype)
     {
-        var validScenarios = new Dictionary<ProtoId<ScenarioPrototype>, Dictionary<ProtoId<JobPrototype>, JobPriority>>();
+        var scenarios = new Dictionary<ProtoId<ScenarioPrototype>, Dictionary<ProtoId<JobPrototype>, JobPriority>>();
         foreach (var (scenarioId, priorities) in _scenarioJobPriorities)
         {
             if (!prototype.TryIndex(scenarioId, out var scenario) || !scenario.HasOwnPriorities)
@@ -90,10 +92,10 @@ public sealed partial class SunriseCharacterProfile
 
             // Пустой набор в БД не хранится, поэтому после сохранения он равен наследованию.
             if (valid.Count > 0)
-                validScenarios[scenarioId] = valid;
+                scenarios[scenarioId] = valid;
         }
 
-        return validScenarios;
+        return scenarios;
     }
 
     private bool ScenarioJobPrioritiesEqual(SunriseCharacterProfile other)

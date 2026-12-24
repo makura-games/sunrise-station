@@ -17,7 +17,9 @@ public sealed partial class MedevacFultonSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<MedevacFultonComponent, AfterInteractEvent>(OnAfterInteract, before: [typeof(SharedFultonSystem)]);
+        SubscribeLocalEvent<MedevacFultonComponent, AfterInteractEvent>(
+            OnAfterInteract,
+            before: [typeof(SharedFultonSystem)]);
     }
 
     private void OnAfterInteract(Entity<MedevacFultonComponent> ent, ref AfterInteractEvent args)

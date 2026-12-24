@@ -37,7 +37,9 @@ public sealed partial class WeatherStartCommand : LocalizedEntityCommands
     public override CompletionResult GetCompletion(IConsoleShell shell, string[] args)
     {
         return args.Length == 1
-            ? CompletionResult.FromHintOptions(CompletionHelper.MapIds(EntityManager), Loc.GetString("cmd-weather-hint-map-id"))
+            ? CompletionResult.FromHintOptions(
+                CompletionHelper.MapIds(EntityManager),
+                Loc.GetString("cmd-weather-hint-map-id"))
             : CompletionResult.Empty;
     }
 }

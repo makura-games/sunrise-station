@@ -123,7 +123,8 @@ public sealed partial class OreVentSystem : EntitySystem
             {
                 OreVentState.Defending => "sunrise-ore-vents-examine-defending",
                 OreVentState.Tapped => "sunrise-ore-vents-examine-tapped",
-                _ => ent.Comp.Drone == null ? "sunrise-ore-vents-examine-needs-rig" : "sunrise-ore-vents-examine-needs-scanner",
+                _ when ent.Comp.Drone == null => "sunrise-ore-vents-examine-needs-rig",
+                _ => "sunrise-ore-vents-examine-needs-scanner",
             }));
         }
     }
@@ -191,7 +192,11 @@ public sealed partial class OreVentSystem : EntitySystem
     /// <summary>
     /// Обследует жилу, а уже обследованную готовит к бурению.
     /// </summary>
-    private void TryWork(Entity<OreVentComponent> vent, Entity<OreVentRigComponent>? rig, EntityUid user, EntityUid? used = null)
+    private void TryWork(
+        Entity<OreVentComponent> vent,
+        Entity<OreVentRigComponent>? rig,
+        EntityUid user,
+        EntityUid? used = null)
     {
         if (GetObstacle(vent, rig) is { } obstacle)
         {

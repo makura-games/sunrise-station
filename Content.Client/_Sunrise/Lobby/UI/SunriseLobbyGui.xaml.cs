@@ -246,7 +246,9 @@ public sealed partial class SunriseLobbyGui : UIScreen
         }
 
         ScenarioLabel.Visible = true;
-        ScenarioLabel.Text = _loc.GetString("sunrise-scenario-lobby-label", ("scenario", _loc.GetString(scenario.Name)));
+        ScenarioLabel.Text = _loc.GetString(
+            "sunrise-scenario-lobby-label",
+            ("scenario", _loc.GetString(scenario.Name)));
         ScenarioLabel.ToolTip = _loc.GetString(scenario.Description);
         ScenarioLabel.FontColorOverride = scenario.Color;
     }

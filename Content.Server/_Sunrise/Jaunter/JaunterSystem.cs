@@ -43,7 +43,9 @@ public sealed partial class JaunterSystem : EntitySystem
         SubscribeLocalEvent<JaunterPortalComponent, PreventCollideEvent>(OnPreventCollide);
 
         // Сам портал отпускает того, кого тащат, и забирает только ведущего, поэтому груз отправляем раньше него.
-        SubscribeLocalEvent<JaunterPortalComponent, StartCollideEvent>(OnStartCollide, before: [typeof(SharedPortalSystem)]);
+        SubscribeLocalEvent<JaunterPortalComponent, StartCollideEvent>(
+            OnStartCollide,
+            before: [typeof(SharedPortalSystem)]);
     }
 
     private void OnUseInHand(Entity<JaunterComponent> ent, ref UseInHandEvent args)
@@ -92,7 +94,10 @@ public sealed partial class JaunterSystem : EntitySystem
         // Спящее тело портал не заметит, пока оно не сдвинется.
         _physics.WakeBody(user);
 
-        _popup.PopupCoordinates(Loc.GetString("sunrise-jaunter-opened"), Transform(portal).Coordinates, PopupType.Medium);
+        _popup.PopupCoordinates(
+            Loc.GetString("sunrise-jaunter-opened"),
+            Transform(portal).Coordinates,
+            PopupType.Medium);
         _adminLogger.Add(
             LogType.Teleport,
             LogImpact.Medium,

@@ -55,6 +55,8 @@ public sealed class StoreOnPlanetTest : PlanetGearFixture
     private HashSet<string> GetListings(string vendor, EntityCoordinates coordinates)
     {
         var uid = SSpawnAtPosition(vendor, coordinates);
-        return _store.GetAvailableListings(uid, uid, SComp<StoreComponent>(uid)).Select(listing => listing.ID).ToHashSet();
+        return _store.GetAvailableListings(uid, uid, SComp<StoreComponent>(uid))
+            .Select(listing => listing.ID)
+            .ToHashSet();
     }
 }

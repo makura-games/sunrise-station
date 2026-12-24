@@ -106,7 +106,10 @@ public sealed partial class StationMissionSystem : EntitySystem
     /// <param name="mission">Миссия, которую доска предлагает сейчас.</param>
     /// <param name="user">Кто её взял, для журнала администрации.</param>
     /// <returns>False, если станция занята, миссию уже не предлагают или для целей не нашлось места.</returns>
-    public bool TryAccept(Entity<StationMissionsComponent> station, ProtoId<StationMissionPrototype> mission, EntityUid? user)
+    public bool TryAccept(
+        Entity<StationMissionsComponent> station,
+        ProtoId<StationMissionPrototype> mission,
+        EntityUid? user)
     {
         if (!CanAccept(station, mission, out var offer, out var planet))
             return false;
@@ -122,7 +125,8 @@ public sealed partial class StationMissionSystem : EntitySystem
         station.Comp.Offers.Clear();
         _adminLogger.Add(LogType.Action,
             LogImpact.Low,
-            $"{ToPrettyString(user):player} accepted station mission {mission.Id:mission} for {ToPrettyString(station.Owner):station}");
+            $"{ToPrettyString(user):player} accepted station mission {mission.Id:mission} " +
+            $"for {ToPrettyString(station.Owner):station}");
 
         var prototype = ProtoMan.Index(mission);
         Announce(station,
@@ -159,10 +163,10 @@ public sealed partial class StationMissionSystem : EntitySystem
 
         if (_planet.TryGetStationPlanet(station, out var planet))
         {
-            Announce(station,
-                planet,
-                Loc.GetString(success ? "sunrise-missions-announcement-completed" : "sunrise-missions-announcement-failed",
-                    ("mission", Loc.GetString(mission.Name))));
+            var message = success
+                ? "sunrise-missions-announcement-completed"
+                : "sunrise-missions-announcement-failed";
+            Announce(station, planet, Loc.GetString(message, ("mission", Loc.GetString(mission.Name))));
         }
 
         RefreshConsoles(station);

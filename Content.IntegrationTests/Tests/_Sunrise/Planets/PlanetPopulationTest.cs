@@ -227,7 +227,10 @@ public sealed class PlanetPopulationTest : PlanetFixture
                     Assert.That(SComp<TransformComponent>(animal).ParentUid, Is.EqualTo(planet.Owner));
                     Assert.That(_transform.GetWorldPosition(animal).Floored(), Is.EqualTo(tile));
                     Assert.That(_map.GetTileRef(ground, tile).Tile.IsEmpty, Is.False, $"There is no ground at {tile}");
-                    Assert.That(_map.GetAnchoredEntities(ground, tile).ToList(), Is.Empty, $"A rock buried the animal at {tile}");
+                    Assert.That(
+                        _map.GetAnchoredEntities(ground, tile).ToList(),
+                        Is.Empty,
+                        $"A rock buried the animal at {tile}");
                 }
             }
         });
@@ -261,7 +264,9 @@ public sealed class PlanetPopulationTest : PlanetFixture
             _mobState.ChangeMobState(lost[0], MobState.Dead);
             _mobState.ChangeMobState(lost[1], MobState.Dead);
 
-            var cage = _container.EnsureContainer<Container>(SSpawnAtPosition(null, new EntityCoordinates(planet, Hull.Center)), "cage");
+            var cage = _container.EnsureContainer<Container>(
+                SSpawnAtPosition(null, new EntityCoordinates(planet, Hull.Center)),
+                "cage");
             Assert.That(_container.Insert(lost[2].Owner, cage), Is.True);
             Assert.That(_container.Insert(lost[3].Owner, cage), Is.True);
 
@@ -319,7 +324,9 @@ public sealed class PlanetPopulationTest : PlanetFixture
     public void LavalandPopulatesItsOwnZones()
     {
         var profile = SProtoMan.Index<PlanetProfilePrototype>(Lavaland);
-        Assert.That(profile.Components.TryGetComponent<PlanetPopulationComponent>(SEntMan.ComponentFactory, out var population), Is.True);
+        Assert.That(
+            profile.Components.TryGetComponent<PlanetPopulationComponent>(SEntMan.ComponentFactory, out var population),
+            Is.True);
         Assert.That(profile.Zones.Select(zone => zone.ID), Is.SupersetOf(population!.Zones.Keys));
     }
 

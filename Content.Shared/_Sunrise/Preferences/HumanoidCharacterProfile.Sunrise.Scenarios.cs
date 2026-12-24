@@ -18,7 +18,8 @@ public sealed partial class HumanoidCharacterProfile
     /// <summary>
     /// Возвращает действующие приоритеты сценария: свой набор или приоритеты обычной станции.
     /// </summary>
-    public IReadOnlyDictionary<ProtoId<JobPrototype>, JobPriority> GetScenarioJobPriorities(ProtoId<ScenarioPrototype> scenario)
+    public IReadOnlyDictionary<ProtoId<JobPrototype>, JobPriority> GetScenarioJobPriorities(
+        ProtoId<ScenarioPrototype> scenario)
     {
         return SunriseProfile.ScenarioJobPriorities.TryGetValue(scenario, out var own) ? own : _jobPriorities;
     }

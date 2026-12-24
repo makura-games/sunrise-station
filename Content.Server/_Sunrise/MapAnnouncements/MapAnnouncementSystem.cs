@@ -29,7 +29,12 @@ public sealed partial class MapAnnouncementSystem : EntitySystem
     /// <param name="sound">Звук, который услышат те же люди.</param>
     /// <param name="color">Цвет сообщения в чате.</param>
     /// <param name="sender">От чьего имени объявление. Без него в чат попадает только текст.</param>
-    public void Announce(MapId map, string message, SoundSpecifier? sound = null, Color? color = null, string? sender = null)
+    public void Announce(
+        MapId map,
+        string message,
+        SoundSpecifier? sound = null,
+        Color? color = null,
+        string? sender = null)
     {
         var text = FormattedMessage.EscapeText(message);
         var wrappedMessage = sender == null
@@ -39,9 +44,20 @@ public sealed partial class MapAnnouncementSystem : EntitySystem
                 ("message", text));
 
         var filter = Filter.BroadcastMap(map);
-        _chat.ChatMessageToManyFiltered(filter, ChatChannel.Radio, message, wrappedMessage, EntityUid.Invalid, false, true, color);
+        _chat.ChatMessageToManyFiltered(
+            filter,
+            ChatChannel.Radio,
+            message,
+            wrappedMessage,
+            EntityUid.Invalid,
+            false,
+            true,
+            color);
         _audio.PlayGlobal(sound, filter, true);
 
-        _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Map announcement on {_map.GetMapOrInvalid(map):map} from {sender}: {message}");
+        _adminLogger.Add(
+            LogType.Chat,
+            LogImpact.Low,
+            $"Map announcement on {_map.GetMapOrInvalid(map):map} from {sender}: {message}");
     }
 }

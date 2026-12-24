@@ -65,7 +65,9 @@ public sealed class ScenarioPrioritiesProfileTest : GameTest
 
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(profile.SunriseProfile.ScenarioJobPriorities.Keys, Is.EquivalentTo(new ProtoId<ScenarioPrototype>[] { Scenario }));
+            Assert.That(
+                profile.SunriseProfile.ScenarioJobPriorities.Keys,
+                Is.EquivalentTo(new ProtoId<ScenarioPrototype>[] { Scenario }));
             Assert.That(
                 profile.GetScenarioJobPriorities(Scenario),
                 Is.EqualTo(new Dictionary<ProtoId<JobPrototype>, JobPriority> { [Engineer] = JobPriority.Low }));
@@ -149,15 +151,20 @@ public sealed class ScenarioPrioritiesProfileTest : GameTest
     [RunOnSide(Side.Server)]
     public void ScenarioInheritsOrdinaryPrioritiesUntilEdited()
     {
-        var ordinary = new HumanoidCharacterProfile().WithJobPriorities(new Dictionary<ProtoId<JobPrototype>, JobPriority>
+        var priorities = new Dictionary<ProtoId<JobPrototype>, JobPriority>
         {
             [Captain] = JobPriority.High,
             [Engineer] = JobPriority.Medium,
-        });
+        };
+        var ordinary = new HumanoidCharacterProfile().WithJobPriorities(priorities);
 
         Assert.That(ordinary.ForScenario(Scenario), Is.SameAs(ordinary));
 
-        var edited = ordinary.WithScenarioJobPriority(SProtoMan.Index<ScenarioPrototype>(Scenario), Janitor, JobPriority.High, SProtoMan);
+        var edited = ordinary.WithScenarioJobPriority(
+            SProtoMan.Index<ScenarioPrototype>(Scenario),
+            Janitor,
+            JobPriority.High,
+            SProtoMan);
 
         using (Assert.EnterMultipleScope())
         {
@@ -201,7 +208,11 @@ public sealed class ScenarioPrioritiesProfileTest : GameTest
     public void ClearedScenarioReturnsToInheritanceOnlyAfterSaving()
     {
         var profile = new HumanoidCharacterProfile()
-            .WithScenarioJobPriority(SProtoMan.Index<ScenarioPrototype>(Scenario), Passenger, JobPriority.Never, SProtoMan);
+            .WithScenarioJobPriority(
+                SProtoMan.Index<ScenarioPrototype>(Scenario),
+                Passenger,
+                JobPriority.Never,
+                SProtoMan);
 
         // Иначе в редакторе снятая роль сразу вернулась бы к приоритету обычной станции.
         Assert.That(profile.GetScenarioJobPriorities(Scenario), Is.Empty);

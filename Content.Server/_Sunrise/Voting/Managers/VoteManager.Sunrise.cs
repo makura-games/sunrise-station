@@ -310,7 +310,10 @@ public sealed partial class VoteManager
         if (_entityManager.System<ScenarioSystem>().GetUpcomingScenario() == scenario)
             return false;
 
-        _adminLogger.Add(LogType.Vote, LogImpact.Medium, $"Vote result ignored because the scenario has changed: {picked}");
+        _adminLogger.Add(
+            LogType.Vote,
+            LogImpact.Medium,
+            $"Vote result ignored because the scenario has changed: {picked}");
         return true;
     }
 

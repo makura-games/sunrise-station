@@ -15,7 +15,8 @@ using Robust.Shared.Random;
 namespace Content.Server._Sunrise.Planets;
 
 /// <summary>
-/// Ищет на планете места для точек интереса и ставит их: начальные - вместе с планетой, остальные - по запросу других систем.
+/// Ищет на планете места для точек интереса и ставит их: начальные - вместе с планетой,
+/// остальные - по запросу других систем.
 /// </summary>
 public sealed partial class PlanetPoiSystem : EntitySystem
 {
@@ -111,8 +112,9 @@ public sealed partial class PlanetPoiSystem : EntitySystem
     }
 
     /// <summary>
-    /// Ищет случайный тайл, вокруг которого помещается площадка. На самом тайле нет скал и лавы, то есть к нему ведёт проход,
-    /// а с остальной площадки их убирает появление точки. Постройки, сетки и живые существа площадку занимают.
+    /// Ищет случайный тайл, вокруг которого помещается площадка. На самом тайле нет скал и лавы,
+    /// то есть к нему ведёт проход, а с остальной площадки их убирает появление точки.
+    /// Постройки, сетки и живые существа площадку занимают.
     /// </summary>
     public bool TryFindSpot(Entity<PlanetComponent> planet, in PlanetSpotQuery query, out Vector2i tile)
     {
@@ -134,7 +136,11 @@ public sealed partial class PlanetPoiSystem : EntitySystem
     /// Ставит точку интереса на указанный тайл, если площадка свободна.
     /// Расстояние до станции и промежутки между точками не проверяет: за них отвечает тот, кто выбрал тайл.
     /// </summary>
-    public bool TrySpawnPoi(Entity<PlanetComponent> planet, ProtoId<PlanetPoiPrototype> poi, Vector2i tile, out PlanetPoi spawned)
+    public bool TrySpawnPoi(
+        Entity<PlanetComponent> planet,
+        ProtoId<PlanetPoiPrototype> poi,
+        Vector2i tile,
+        out PlanetPoi spawned)
     {
         spawned = default;
 
@@ -159,13 +165,24 @@ public sealed partial class PlanetPoiSystem : EntitySystem
     /// </summary>
     public static PlanetSpotQuery GetQuery(PlanetPoiPrototype poi, bool avoidPlayers)
     {
-        return new PlanetSpotQuery(poi.MinDistance, poi.MaxDistance, poi.Radius, poi.Spacing, avoidPlayers, Clear: poi.Clear);
+        return new PlanetSpotQuery(
+            poi.MinDistance,
+            poi.MaxDistance,
+            poi.Radius,
+            poi.Spacing,
+            avoidPlayers,
+            Clear: poi.Clear);
     }
 
     /// <summary>
     /// Не мешает ли площадке точка интереса, которая стоит рядом. Если промежуток не указан, они могут стоять вплотную.
     /// </summary>
-    public static bool IsClearOf(PlanetPoiPrototype other, Vector2i otherTile, Vector2i tile, int radius, float? spacing = null)
+    public static bool IsClearOf(
+        PlanetPoiPrototype other,
+        Vector2i otherTile,
+        Vector2i tile,
+        int radius,
+        float? spacing = null)
     {
         var gap = spacing is { } own ? MathF.Max(own, other.Spacing) : 0f;
         return (tile - otherTile).Length > radius + other.Radius + gap;
@@ -301,7 +318,11 @@ public sealed partial class PlanetPoiSystem : EntitySystem
     /// <summary>
     /// Расчищает площадку и ставит на неё содержимое точки.
     /// </summary>
-    private bool TrySpawnContent(Entity<PlanetComponent> planet, PlanetPoiPrototype poi, Vector2i tile, List<EntityUid> entities)
+    private bool TrySpawnContent(
+        Entity<PlanetComponent> planet,
+        PlanetPoiPrototype poi,
+        Vector2i tile,
+        List<EntityUid> entities)
     {
         var ground = GetGround(planet);
         _biome.ReserveArea(ground, tile, poi.Radius);
@@ -325,7 +346,12 @@ public sealed partial class PlanetPoiSystem : EntitySystem
         }
     }
 
-    private bool TrySpawnRoom(Entity<MapGridComponent> ground, RoomPoiSource source, Vector2i tile, int radius, List<EntityUid> entities)
+    private bool TrySpawnRoom(
+        Entity<MapGridComponent> ground,
+        RoomPoiSource source,
+        Vector2i tile,
+        int radius,
+        List<EntityUid> entities)
     {
         // Комната может быть повёрнута, поэтому подходит только та, что входит в квадрат внутри круга.
         var side = (int) (radius / MathF.Sqrt(2f)) * 2 + 1;

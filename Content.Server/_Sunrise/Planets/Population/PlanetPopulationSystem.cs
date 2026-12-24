@@ -91,7 +91,11 @@ public sealed partial class PlanetPopulationSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        var query = EntityQueryEnumerator<PlanetPopulationComponent, PlanetComponent, BiomeComponent, MapGridComponent>();
+        var query = EntityQueryEnumerator<
+            PlanetPopulationComponent,
+            PlanetComponent,
+            BiomeComponent,
+            MapGridComponent>();
         while (query.MoveNext(out var uid, out var population, out var planet, out var biome, out var grid))
         {
             if (_timing.CurTime < population.NextSpawn)
@@ -115,7 +119,7 @@ public sealed partial class PlanetPopulationSystem : EntitySystem
     /// </summary>
     /// <param name="map">Карта планеты. Если животных на ней нет, ничего не произойдёт.</param>
     /// <param name="distance">Расстояние в тайлах от корпуса станции, ближе которого никто не появится.</param>
-    /// <param name="duration">Сколько действует запрет. Новый запрет продлевает и расширяет прежний, но не сокращает его.</param>
+    /// <param name="duration">Срок запрета. Новый запрет продлевает и расширяет прежний, но не сокращает его.</param>
     public void Suppress(EntityUid map, float distance, TimeSpan duration)
     {
         if (!_populationQuery.TryComp(map, out var population))

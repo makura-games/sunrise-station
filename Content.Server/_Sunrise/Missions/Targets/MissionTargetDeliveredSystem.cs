@@ -26,7 +26,10 @@ public sealed partial class MissionTargetDeliveredSystem : EntitySystem
 
         _nextUpdate = _timing.CurTime + UpdateInterval;
 
-        var targets = EntityQueryEnumerator<MissionTargetDeliveredComponent, MissionTargetComponent, TransformComponent>();
+        var targets = EntityQueryEnumerator<
+            MissionTargetDeliveredComponent,
+            MissionTargetComponent,
+            TransformComponent>();
         while (targets.MoveNext(out var uid, out _, out var target, out var xform))
         {
             if (!target.Completed && !_mobState.IsDead(uid) && _missions.IsOnStation(xform, target.Station))

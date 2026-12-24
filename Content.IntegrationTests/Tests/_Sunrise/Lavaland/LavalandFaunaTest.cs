@@ -107,7 +107,12 @@ public sealed class LavalandFaunaTest : SurfaceFixture
         }
     }
 
-    [TestCase("SunriseMobLavalandGoliath", "FoodMeatGoliath", "FoodMeatGoliath", "FoodMeatGoliath", "MaterialGoliathHide1")]
+    [TestCase(
+        "SunriseMobLavalandGoliath",
+        "FoodMeatGoliath",
+        "FoodMeatGoliath",
+        "FoodMeatGoliath",
+        "MaterialGoliathHide1")]
     [TestCase("SunriseMobLavalandHivelord", "SunriseFoodHivelordRemains")]
     [TestCase(Legion, "SunriseLegionCore")]
     public async Task ButcheringGivesNothingExtra(string animal, params string[] loot)

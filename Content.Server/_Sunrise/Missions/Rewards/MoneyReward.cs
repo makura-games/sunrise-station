@@ -26,7 +26,10 @@ public sealed partial class MoneyReward : StationMissionReward
 
         var cargo = args.EntityManager.System<CargoSystem>();
         if (Account is not { } account)
-            cargo.UpdateBankAccount((args.Station, bank), Amount, cargo.CreateAccountDistribution((args.Station, bank)));
+            cargo.UpdateBankAccount(
+                (args.Station, bank),
+                Amount,
+                cargo.CreateAccountDistribution((args.Station, bank)));
         else if (cargo.TryGetAccount((args.Station, bank), account, out _))
             cargo.UpdateBankAccount((args.Station, bank), Amount, account);
     }

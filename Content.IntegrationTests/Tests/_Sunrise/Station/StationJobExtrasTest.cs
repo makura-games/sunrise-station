@@ -119,8 +119,13 @@ public sealed class StationJobExtrasTest : GameTest
                 Assert.That(access.Contains(ExtraAccess), Is.True);
                 Assert.That(_access.FindAccessTags(passenger.AttachedEntity!.Value).Contains(ExtraAccess), Is.False);
 
-                Assert.That(SComp<StorageComponent>(back!.Value).Container.ContainedEntities, Does.Contain(FindItem(SmallItem)));
-                Assert.That(_hands.IsHolding(mob, FindItem(HugeItem)), Is.True, "The item that does not fit is not in the hands");
+                Assert.That(
+                    SComp<StorageComponent>(back!.Value).Container.ContainedEntities,
+                    Does.Contain(FindItem(SmallItem)));
+                Assert.That(
+                    _hands.IsHolding(mob, FindItem(HugeItem)),
+                    Is.True,
+                    "The item that does not fit is not in the hands");
             }
         });
 

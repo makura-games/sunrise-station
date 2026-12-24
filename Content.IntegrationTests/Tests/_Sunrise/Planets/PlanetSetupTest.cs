@@ -138,7 +138,10 @@ public sealed class PlanetSetupTest : PlanetFixture
             AssertOnWholeTiles("Hull", hullXform);
             AssertOnWholeTiles("Shuttle", shuttleXform);
 
-            Assert.That((offset - ShuttleOffset).Length(), Is.LessThan(0.01f), $"The shuttle is at {offset} from the hull");
+            Assert.That(
+                (offset - ShuttleOffset).Length(),
+                Is.LessThan(0.01f),
+                $"The shuttle is at {offset} from the hull");
             Assert.That(shuttleXform.LocalRotation.EqualsApprox(hullXform.LocalRotation, 0.001), Is.True);
             AssertDocked(hullDock, shuttleDock);
 
@@ -192,7 +195,8 @@ public sealed class PlanetSetupTest : PlanetFixture
         });
 
         await Server.WaitRunTicks(1);
-        await Server.WaitAssertion(() => Assert.That(SEntMan.Deleted(detached), Is.True, "The second map outlived the planet"));
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.Deleted(detached), Is.True, "The second map outlived the planet"));
     }
 
     [Test]
@@ -288,7 +292,9 @@ public sealed class PlanetSetupTest : PlanetFixture
         {
             foreach (var corner in new Vector2[] { Hull.BottomLeft, Hull.BottomRight, Hull.TopLeft, Hull.TopRight })
             {
-                Assert.That(border.Range - (corner - border.Origin).Length(), Is.GreaterThanOrEqualTo(profile.Range - 0.01f),
+                Assert.That(
+                    border.Range - (corner - border.Origin).Length(),
+                    Is.GreaterThanOrEqualTo(profile.Range - 0.01f),
                     $"The border is too close to {corner}");
             }
 
@@ -417,7 +423,10 @@ public sealed class PlanetSetupTest : PlanetFixture
 
     private void AssertMapState(EntityUid map, bool initialized, bool paused)
     {
-        Assert.That((_map.IsInitialized(map), _map.IsPaused(map)), Is.EqualTo((initialized, paused)), "Initialized, paused");
+        Assert.That(
+            (_map.IsInitialized(map), _map.IsPaused(map)),
+            Is.EqualTo((initialized, paused)),
+            "Initialized, paused");
     }
 
     private static void AssertOnWholeTiles(string name, TransformComponent xform)
@@ -426,7 +435,10 @@ public sealed class PlanetSetupTest : PlanetFixture
         var rotation = xform.LocalRotation;
 
         Assert.That((position - position.Rounded()).Length(), Is.LessThan(0.001f), $"{name} stands at {position}");
-        Assert.That(rotation.EqualsApprox(rotation.RoundToCardinalAngle(), 0.001), Is.True, $"{name} is turned by {rotation}");
+        Assert.That(
+            rotation.EqualsApprox(rotation.RoundToCardinalAngle(), 0.001),
+            Is.True,
+            $"{name} is turned by {rotation}");
         Assert.That(position.Length() > 0.5f || !rotation.EqualsApprox(Angle.Zero, 0.001), Is.True,
             $"{name} shares axes with the map, so lava would burn people inside");
     }
@@ -448,7 +460,10 @@ public sealed class PlanetSetupTest : PlanetFixture
                 {
                     var tile = new Vector2i(x, y);
                     Assert.That(_map.GetTileRef(ground, tile).Tile.IsEmpty, Is.False, $"There is no ground at {tile}");
-                    Assert.That(_map.GetAnchoredEntities(ground, tile), Is.Empty, $"A rock stands in the hull at {tile}");
+                    Assert.That(
+                        _map.GetAnchoredEntities(ground, tile),
+                        Is.Empty,
+                        $"A rock stands in the hull at {tile}");
                 }
             }
 

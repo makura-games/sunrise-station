@@ -80,7 +80,9 @@ public sealed class MedevacFultonTest : SurfaceFixture
 
             Assert.That(_hands.TryDrop(medic, fulton), Is.True);
             MoveTo(patient, 0, 0);
-            Assert.That(carried ? _carrying.TryStartCarry(medic, patient) : _pulling.TryStartPull(medic, patient), Is.True);
+            Assert.That(
+                carried ? _carrying.TryStartCarry(medic, patient) : _pulling.TryStartPull(medic, patient),
+                Is.True);
         });
 
         // За это время фултон взлетит, и уцелевшая сцепка показала бы себя на первом же шаге медика

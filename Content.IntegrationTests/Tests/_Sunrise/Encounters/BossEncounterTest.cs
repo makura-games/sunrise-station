@@ -169,7 +169,10 @@ public sealed class BossEncounterTest : BossFixture
         await RunSeconds(1);
         await Server.WaitAssertion(() =>
         {
-            Assert.That(SComp<BossEncounterComponent>(boss).Target, Is.EqualTo(player), "The player can still hurt the boss");
+            Assert.That(
+                SComp<BossEncounterComponent>(boss).Target,
+                Is.EqualTo(player),
+                "The player can still hurt the boss");
             MoveTo(player, 12, 12);
         });
 

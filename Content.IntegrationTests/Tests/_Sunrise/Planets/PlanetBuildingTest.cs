@@ -227,7 +227,8 @@ public sealed class PlanetBuildingTest : InteractionTest
             var onClient = NetCoordinates.Invalid;
 
             await Server.WaitPost(() => onServer = FromServer(_planetGrid.RetargetToAdjacentGrid(ToServer(click))));
-            await Client.WaitPost(() => onClient = FromClient(_clientPlanetGrid.RetargetToAdjacentGrid(ToClient(click))));
+            await Client.WaitPost(() =>
+                onClient = FromClient(_clientPlanetGrid.RetargetToAdjacentGrid(ToClient(click))));
 
             using (Assert.EnterMultipleScope())
             {
@@ -255,7 +256,10 @@ public sealed class PlanetBuildingTest : InteractionTest
         await Server.WaitAssertion(() =>
         {
             var roof = SComp<RoofComponent>(MapData.MapUid);
-            Assert.That(_roof.IsRooved((Ground.Owner, Ground.Comp, roof), Hole), Is.False, "The roof must go with the old floor.");
+            Assert.That(
+                _roof.IsRooved((Ground.Owner, Ground.Comp, roof), Hole),
+                Is.False,
+                "The roof must go with the old floor.");
         });
     }
 

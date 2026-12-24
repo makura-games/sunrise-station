@@ -12,8 +12,8 @@ public sealed partial class OreVentSystem
     private readonly HashSet<Entity<StorageComponent>> _boxes = new();
 
     /// <summary>
-    /// Выдаёт жиле руды из запаса, общего для всех жил этого вида на карте. Поэтому каждая руда достаётся заданному числу жил,
-    /// а не как повезёт.
+    /// Выдаёт жиле руды из запаса, общего для всех жил этого вида на карте.
+    /// Поэтому каждая руда достаётся заданному числу жил, а не как повезёт.
     /// </summary>
     private void DealOres(Entity<OreVentComponent> ent)
     {

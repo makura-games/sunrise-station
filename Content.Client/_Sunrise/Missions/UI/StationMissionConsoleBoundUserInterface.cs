@@ -5,7 +5,8 @@ using Robust.Client.UserInterface;
 namespace Content.Client._Sunrise.Missions.UI;
 
 [UsedImplicitly]
-public sealed class StationMissionConsoleBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
+public sealed class StationMissionConsoleBoundUserInterface(EntityUid owner, Enum uiKey)
+    : BoundUserInterface(owner, uiKey)
 {
     [ViewVariables]
     private StationMissionConsoleWindow? _window;

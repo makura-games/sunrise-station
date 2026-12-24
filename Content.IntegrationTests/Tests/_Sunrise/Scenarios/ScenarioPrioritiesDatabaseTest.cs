@@ -39,7 +39,14 @@ public sealed class ScenarioPrioritiesDatabaseTest : GameTest
         await using var connection = new SqliteConnection("Data Source=:memory:");
         await connection.OpenAsync();
         var options = new DbContextOptionsBuilder<SqliteServerDbContext>().UseSqlite(connection).Options;
-        var db = new ServerDbSqlite(() => options, true, Server.CfgMan, true, _log.GetSawmill("db.ops"), _serialization, false);
+        var db = new ServerDbSqlite(
+            () => options,
+            true,
+            Server.CfgMan,
+            true,
+            _log.GetSawmill("db.ops"),
+            _serialization,
+            false);
 
         var user = new NetUserId(Guid.NewGuid());
         var profile = new HumanoidCharacterProfile

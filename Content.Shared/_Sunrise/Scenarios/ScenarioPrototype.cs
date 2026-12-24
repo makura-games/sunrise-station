@@ -62,7 +62,7 @@ public sealed partial class ScenarioPrototype : IPrototype
     public HashSet<ProtoId<JobPrototype>> ExcludedJobs = new();
 
     /// <summary>
-    /// Особые роли сценария. В остальных, включая обычную станцию, они скрыты, если не названы там в <see cref="Jobs"/>.
+    /// Особые роли сценария. В других, включая обычную станцию, они скрыты, если не названы там в <see cref="Jobs"/>.
     /// </summary>
     [DataField]
     public HashSet<ProtoId<JobPrototype>> ExclusiveJobs = new();

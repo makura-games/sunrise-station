@@ -234,7 +234,9 @@ public sealed class WeatherScheduleTest : GameTest
         await RunUntilSynced();
 
         await Client.WaitAssertion(() =>
-            Assert.That(controller.History.Skip(oldMessages).Select(entry => entry.Msg.Message), Does.Contain(expected)));
+            Assert.That(
+                controller.History.Skip(oldMessages).Select(entry => entry.Msg.Message),
+                Does.Contain(expected)));
     }
 
     private async Task<EntityUid> CreateScheduledMap(EntProtoId schedule)

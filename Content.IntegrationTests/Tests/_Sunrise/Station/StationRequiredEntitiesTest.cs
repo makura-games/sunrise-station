@@ -9,7 +9,8 @@ using Robust.Shared.Maths;
 namespace Content.IntegrationTests.Tests._Sunrise.Station;
 
 /// <summary>
-/// Где на готовой карте встаёт сущность, которой на ней не хватает. Карты такие же, как в лобби: на паузе и без инициализации.
+/// Где на готовой карте встаёт сущность, которой на ней не хватает.
+/// Карты такие же, как в лобби: на паузе и без инициализации.
 /// </summary>
 [TestOf(typeof(StationRequiredEntitiesSystem))]
 public sealed class StationRequiredEntitiesTest : StationFixture
@@ -58,7 +59,9 @@ public sealed class StationRequiredEntitiesTest : StationFixture
         using (Assert.EnterMultipleScope())
         {
             Assert.That(TileOf(board) - Middle, Is.AnyOf(side, -side));
-            Assert.That(SComp<TransformComponent>(board).LocalRotation.GetCardinalDir(), Is.EqualTo(rotation.GetCardinalDir()));
+            Assert.That(
+                SComp<TransformComponent>(board).LocalRotation.GetCardinalDir(),
+                Is.EqualTo(rotation.GetCardinalDir()));
         }
     }
 

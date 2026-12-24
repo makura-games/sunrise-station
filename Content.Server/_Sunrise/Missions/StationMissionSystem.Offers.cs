@@ -50,7 +50,9 @@ public sealed partial class StationMissionSystem
         RefreshConsoles(station);
     }
 
-    private StationMissionBoardStatus GetBoardStatus(Entity<StationMissionsComponent> station, out Entity<PlanetComponent> planet)
+    private StationMissionBoardStatus GetBoardStatus(
+        Entity<StationMissionsComponent> station,
+        out Entity<PlanetComponent> planet)
     {
         if (!_planet.TryGetStationPlanet(station, out planet))
             return StationMissionBoardStatus.NoPlanet;
@@ -61,7 +63,7 @@ public sealed partial class StationMissionSystem
     }
 
     /// <summary>
-    /// Прилетел ли эвакуационный шаттл или прилетит раньше, чем через указанное время. Учитывает и автоматический вызов.
+    /// Прилетел ли эвакуационный шаттл или прилетит в пределах этого времени. Учитывает и автоматический вызов.
     /// </summary>
     private bool IsEvacuationWithin(TimeSpan margin)
     {
@@ -105,11 +107,14 @@ public sealed partial class StationMissionSystem
             }
         }
 
-        station.Comp.Offers.Add(new StationMissionOffer(mission.ID, sites, _timing.CurTime + station.Comp.OfferLifetime));
+        var expireTime = _timing.CurTime + station.Comp.OfferLifetime;
+        station.Comp.Offers.Add(new StationMissionOffer(mission.ID, sites, expireTime));
         return true;
     }
 
-    private bool TryPickMission(StationMissionsComponent missions, [NotNullWhen(true)] out StationMissionPrototype? picked)
+    private bool TryPickMission(
+        StationMissionsComponent missions,
+        [NotNullWhen(true)] out StationMissionPrototype? picked)
     {
         picked = null;
 

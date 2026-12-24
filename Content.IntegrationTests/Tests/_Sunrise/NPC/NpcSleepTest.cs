@@ -30,7 +30,10 @@ public sealed class NpcSleepTest : SurfaceFixture
 
         await RunServer(CheckTime);
         await Server.WaitAssertion(() =>
-            Assert.That(SEntMan.HasComponent<ActiveNPCComponent>(animal), Is.True, "Animals must not sleep next to a driver"));
+            Assert.That(
+                SEntMan.HasComponent<ActiveNPCComponent>(animal),
+                Is.True,
+                "Animals must not sleep next to a driver"));
 
         await Server.WaitPost(() => MoveTo(vehicle, -10, -10));
         await RunServer(CheckTime);

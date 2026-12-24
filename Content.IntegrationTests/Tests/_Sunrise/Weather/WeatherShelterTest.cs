@@ -60,7 +60,9 @@ public sealed class WeatherShelterTest : GameTest
 
         await Server.WaitAssertion(() =>
         {
-            var ground = new Entity<MapGridComponent>(map.MapUid, SEntMan.EnsureComponent<MapGridComponent>(map.MapUid));
+            var ground = new Entity<MapGridComponent>(
+                map.MapUid,
+                SEntMan.EnsureComponent<MapGridComponent>(map.MapUid));
 
             using (Assert.EnterMultipleScope())
             {

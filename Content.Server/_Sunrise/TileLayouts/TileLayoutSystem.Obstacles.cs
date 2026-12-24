@@ -93,7 +93,12 @@ public sealed partial class TileLayoutSystem
             return null;
 
         _bodies.Clear();
-        _lookup.GetLocalEntitiesIntersecting(grid.Owner, index, _bodies, flags: LookupFlags.Uncontained, gridComp: grid.Comp);
+        _lookup.GetLocalEntitiesIntersecting(
+            grid.Owner,
+            index,
+            _bodies,
+            flags: LookupFlags.Uncontained,
+            gridComp: grid.Comp);
 
         TileLayoutObstacleKind? obstacle = null;
         foreach (var uid in _bodies)

@@ -265,7 +265,10 @@ public sealed class WeatherHazardTest : GameTest
 
     private void Equip(EntityUid mob, string slot, EntProtoId item)
     {
-        Assert.That(_inventory.SpawnItemInSlot(mob, slot, item, silent: true, force: true), Is.True, $"Could not put {item} into {slot}");
+        Assert.That(
+            _inventory.SpawnItemInSlot(mob, slot, item, silent: true, force: true),
+            Is.True,
+            $"Could not put {item} into {slot}");
     }
 
     private FixedPoint2 GetDamage(EntityUid uid)

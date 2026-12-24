@@ -41,7 +41,9 @@ public sealed partial class StationMissionEntry : BoxContainer
         if (mission.TimeLimit is { } limit)
         {
             TimeLimitLabel.Visible = true;
-            TimeLimitLabel.SetMarkup(Loc.GetString("sunrise-missions-ui-time-limit", ("minutes", (int) limit.TotalMinutes)));
+            TimeLimitLabel.SetMarkup(Loc.GetString(
+                "sunrise-missions-ui-time-limit",
+                ("minutes", (int) limit.TotalMinutes)));
         }
 
         if (mission.Tickets > 0)

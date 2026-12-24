@@ -83,7 +83,8 @@ public sealed partial class LayoutCapsuleSystem : EntitySystem
 
         foreach (var tile in _layout.GetSolidTiles(ProtoMan.Index(ent.Comp.Layout), centre))
         {
-            ent.Comp.Warnings.Add(SpawnAtPosition(ent.Comp.WarningEffect, _map.GridTileToLocal(ground.Owner, ground.Comp, tile)));
+            var coordinates = _map.GridTileToLocal(ground.Owner, ground.Comp, tile);
+            ent.Comp.Warnings.Add(SpawnAtPosition(ent.Comp.WarningEffect, coordinates));
         }
 
         _audio.PlayPvs(ent.Comp.StartSound, ent);
@@ -108,7 +109,8 @@ public sealed partial class LayoutCapsuleSystem : EntitySystem
         _adminLogger.Add(
             LogType.EntitySpawn,
             LogImpact.Medium,
-            $"{ToPrettyString(user):player} deployed {layout.ID} with {ToPrettyString(ent):tool} at {coordinates:coordinates}");
+            $"{ToPrettyString(user):player} deployed {layout.ID} with {ToPrettyString(ent):tool} " +
+            $"at {coordinates:coordinates}");
 
         QueueDel(ent);
     }
@@ -195,7 +197,12 @@ public sealed partial class LayoutCapsuleSystem : EntitySystem
         foreach (var tile in _layout.GetSolidTiles(layout, centre))
         {
             _items.Clear();
-            _lookup.GetLocalEntitiesIntersecting(ground.Owner, tile, _items, flags: LookupFlags.Uncontained, gridComp: ground.Comp);
+            _lookup.GetLocalEntitiesIntersecting(
+                ground.Owner,
+                tile,
+                _items,
+                flags: LookupFlags.Uncontained,
+                gridComp: ground.Comp);
 
             foreach (var item in _items)
             {

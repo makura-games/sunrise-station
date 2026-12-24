@@ -96,7 +96,10 @@ public sealed partial class StationRequiredEntitiesSystem : EntitySystem
                 continue;
             }
 
-            SpawnAttachedTo(prototype, _map.GridTileToLocal(gridUid, grid, tile.GridIndices), rotation: xform.LocalRotation);
+            SpawnAttachedTo(
+                prototype,
+                _map.GridTileToLocal(gridUid, grid, tile.GridIndices),
+                rotation: xform.LocalRotation);
             return true;
         }
 

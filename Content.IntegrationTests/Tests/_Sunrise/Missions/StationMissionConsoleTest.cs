@@ -84,7 +84,10 @@ public sealed class StationMissionConsoleTest : MissionFixture
         await PressAccept(Long);
         await Server.WaitAssertion(() =>
         {
-            Assert.That(SEntMan.HasComponent<ActiveStationMissionComponent>(station), Is.False, "Accepted without access");
+            Assert.That(
+                SEntMan.HasComponent<ActiveStationMissionComponent>(station),
+                Is.False,
+                "Accepted without access");
             GiveAccess(player);
         });
 

@@ -208,7 +208,7 @@ public sealed class TileLayoutTest : GameTest
     }
 
     /// <summary>
-    /// Площадка из обшивки, на которой хватает места вокруг постройки. Стоит на карте криво, как любой прилетевший шаттл.
+    /// Площадка из обшивки с запасом места вокруг постройки. Стоит на карте криво, как любой прилетевший шаттл.
     /// </summary>
     private async Task<Entity<MapGridComponent>> CreateSite()
     {
@@ -264,8 +264,14 @@ public sealed class TileLayoutTest : GameTest
 
         Assert.That(SComp<MetaDataComponent>(uid).EntityPrototype?.ID, Is.EqualTo(prototype));
         Assert.That(xform.GridUid, Is.EqualTo(grid), $"Grid of {prototype}");
-        Assert.That((xform.LocalPosition - position).Length(), Is.LessThan(0.01f), $"{prototype} stands at {xform.LocalPosition}");
-        Assert.That(xform.LocalRotation.EqualsApprox(Angle.Zero), Is.True, $"{prototype} is turned by {xform.LocalRotation}");
+        Assert.That(
+            (xform.LocalPosition - position).Length(),
+            Is.LessThan(0.01f),
+            $"{prototype} stands at {xform.LocalPosition}");
+        Assert.That(
+            xform.LocalRotation.EqualsApprox(Angle.Zero),
+            Is.True,
+            $"{prototype} is turned by {xform.LocalRotation}");
         Assert.That(xform.Anchored, Is.EqualTo(anchored), $"Anchoring of {prototype}");
     }
 }

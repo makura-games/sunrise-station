@@ -87,7 +87,9 @@ public sealed class LavalandSalvageJobsTest : GameTest
             }
         }
 
-        Assert.That(profile.Components.TryGetComponent<PlanetPopulationComponent>(factory, out var population), Is.True);
+        Assert.That(
+            profile.Components.TryGetComponent<PlanetPopulationComponent>(factory, out var population),
+            Is.True);
         var animals = population!.Zones.Values.SelectMany(zone => _entityTable.ListSpawns(SProtoMan.Index(zone.Table)));
 
         foreach (var (animal, _) in animals)

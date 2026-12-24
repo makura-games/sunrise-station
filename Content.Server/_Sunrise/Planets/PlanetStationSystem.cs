@@ -81,8 +81,8 @@ public sealed partial class PlanetStationSystem : EntitySystem
 
     private void OnRoundStarted(RoundStartedEvent args)
     {
-        var planets = EntityQueryEnumerator<PlanetComponent, StationMemberComponent, BiomeComponent, MapGridComponent>();
-        while (planets.MoveNext(out var uid, out _, out var member, out var biome, out var grid))
+        var query = EntityQueryEnumerator<PlanetComponent, StationMemberComponent, BiomeComponent, MapGridComponent>();
+        while (query.MoveNext(out var uid, out _, out var member, out var biome, out var grid))
         {
             SettleGrids((uid, biome, grid));
             ClearEvacBerth((uid, biome, grid), member.Station);

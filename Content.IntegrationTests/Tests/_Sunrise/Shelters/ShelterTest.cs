@@ -210,7 +210,10 @@ public sealed class ShelterTest : PlanetGearFixture
     {
         var area = new Box2i(site - LandRadius, site + LandRadius + 1);
         await Server.WaitPost(() => _biome.PinArea(SEntity<BiomeStreamingComponent>(planet), area));
-        await PoolManager.WaitUntil(Server, () => _biome.IsAreaLoaded(SEntity<BiomeComponent>(planet), area), maxTicks: 60);
+        await PoolManager.WaitUntil(
+            Server,
+            () => _biome.IsAreaLoaded(SEntity<BiomeComponent>(planet), area),
+            maxTicks: 60);
     }
 
     private (EntityUid Owner, EntityUid Capsule) UseCapsule(EntityUid planet, Vector2i tile)
@@ -247,8 +250,12 @@ public sealed class ShelterTest : PlanetGearFixture
 
         while (queue.TryDequeue(out var tile))
         {
-            if (_turf.IsTileBlocked(ground, tile, CollisionGroup.MobMask) || !room.Add(tile) || IsUnderOpenSky(ground, tile))
+            if (_turf.IsTileBlocked(ground, tile, CollisionGroup.MobMask) ||
+                !room.Add(tile) ||
+                IsUnderOpenSky(ground, tile))
+            {
                 continue;
+            }
 
             foreach (var direction in Directions)
             {

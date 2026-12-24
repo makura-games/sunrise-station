@@ -78,7 +78,10 @@ public sealed class WeatherProtectionTest : GameTest
             Assert.That(_protection.GetCoefficient(mob, AshStorm), Is.EqualTo(1f));
 
             Equip(mob, "pocket1", Helmet);
-            Assert.That(_protection.GetCoefficient(mob, AshStorm), Is.EqualTo(1f), "A helmet in a pocket protected its owner");
+            Assert.That(
+                _protection.GetCoefficient(mob, AshStorm),
+                Is.EqualTo(1f),
+                "A helmet in a pocket protected its owner");
 
             Equip(mob, "outerClothing", Suit);
             Assert.That(_protection.GetCoefficient(mob, AshStorm), Is.EqualTo(0.5f).Within(0.001f));
@@ -103,7 +106,10 @@ public sealed class WeatherProtectionTest : GameTest
             var examiner = SSpawnAtPosition(Mob, map.GridCoords);
             var suit = SSpawnAtPosition(Suit, map.GridCoords);
             var resistant = SSpawnAtPosition(ResistantMob, map.GridCoords);
-            Assert.That(_examine.GetExamineText(suit, examiner).ToString(), Does.Not.Contain("50%"), "There is no weather in space");
+            Assert.That(
+                _examine.GetExamineText(suit, examiner).ToString(),
+                Does.Not.Contain("50%"),
+                "There is no weather in space");
 
             // У планеты сеткой служит сама карта
             SEntMan.EnsureComponent<MapGridComponent>(map.MapUid);
@@ -120,6 +126,9 @@ public sealed class WeatherProtectionTest : GameTest
 
     private void Equip(EntityUid mob, string slot, EntProtoId item)
     {
-        Assert.That(_inventory.SpawnItemInSlot(mob, slot, item, silent: true, force: true), Is.True, $"Could not put {item} into {slot}");
+        Assert.That(
+            _inventory.SpawnItemInSlot(mob, slot, item, silent: true, force: true),
+            Is.True,
+            $"Could not put {item} into {slot}");
     }
 }

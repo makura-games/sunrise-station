@@ -107,7 +107,10 @@ public sealed class LavalandTerrainTest : GameTest
                 var rock = blocked.Where(entity => entity != Lava).ToList();
                 var ore = rock.Count(entity => entity != Rock);
 
-                Assert.That(100f * blocked.Count / entitiesByZone[zone].Count, Is.InRange(45f, 65f), $"Cover of {zone}.");
+                Assert.That(
+                    100f * blocked.Count / entitiesByZone[zone].Count,
+                    Is.InRange(45f, 65f),
+                    $"Cover of {zone}.");
                 Assert.That(100f * ore / rock.Count, Is.EqualTo(oreShare).Within(1.5f), $"Ore share of {zone}.");
             }
         }

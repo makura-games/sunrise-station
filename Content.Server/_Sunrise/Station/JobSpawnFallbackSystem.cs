@@ -54,7 +54,8 @@ public sealed partial class JobSpawnFallbackSystem : EntitySystem
     }
 
     /// <summary>
-    /// Выбирает точку самой подходящей роли. Если на станции есть точка, которая подходит и без замены, ничего не делает.
+    /// Выбирает точку самой подходящей роли. Если на станции есть точка, которая подходит и без замены,
+    /// ничего не делает.
     /// </summary>
     private bool TryPickPoint(
         EntityUid station,

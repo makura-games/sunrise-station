@@ -123,4 +123,7 @@ public sealed record StationMissionOffer(
 /// <param name="Entry">Какая цель здесь встанет.</param>
 /// <param name="Tile">Середина места в координатах сетки планеты.</param>
 /// <param name="Info">То же место для доски: расстояние и направление от станции.</param>
-public readonly record struct StationMissionSite(StationMissionTargetEntry Entry, Vector2i Tile, StationMissionSiteInfo Info);
+public readonly record struct StationMissionSite(
+    StationMissionTargetEntry Entry,
+    Vector2i Tile,
+    StationMissionSiteInfo Info);

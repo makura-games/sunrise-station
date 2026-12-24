@@ -125,7 +125,9 @@ public sealed class LavalandRoundTest : GameTest
 
         await Pair.WaitCommand("golobby");
         await Server.WaitAssertion(AssertNextLobby);
-        Assert.That(Client.CfgMan.GetCVar(SunriseCCVars.ScenarioCurrent), Is.EqualTo(ScenarioPrototype.OrdinaryStation.Id));
+        Assert.That(
+            Client.CfgMan.GetCVar(SunriseCCVars.ScenarioCurrent),
+            Is.EqualTo(ScenarioPrototype.OrdinaryStation.Id));
 
         await PlayOrdinaryRound();
     }
@@ -195,7 +197,10 @@ public sealed class LavalandRoundTest : GameTest
 
                 _job.MindTryGetJobId(_mind.GetMind(mob), out var job);
                 Assert.That(job, Is.EqualTo(expected));
-                Assert.That(SComp<TransformComponent>(mob).GridUid, Is.EqualTo(hull), $"{expected} is not on the station");
+                Assert.That(
+                    SComp<TransformComponent>(mob).GridUid,
+                    Is.EqualTo(hull),
+                    $"{expected} is not on the station");
             }
 
             Assert.That(_stationJobs.TryGetJobSlot(station, Leader, out var slots), Is.True);
@@ -208,8 +213,10 @@ public sealed class LavalandRoundTest : GameTest
     /// </summary>
     private void AssertParamedicGear(EntityUid paramedic)
     {
-        var fultons = SEntMan.AllEntities<FultonComponent>().Where(item => _transform.ContainsEntity(paramedic, item.Owner));
-        var beacons = SEntMan.AllEntities<FultonBeaconComponent>().Where(item => _transform.ContainsEntity(paramedic, item.Owner));
+        var fultons = SEntMan.AllEntities<FultonComponent>()
+            .Where(item => _transform.ContainsEntity(paramedic, item.Owner));
+        var beacons = SEntMan.AllEntities<FultonBeaconComponent>()
+            .Where(item => _transform.ContainsEntity(paramedic, item.Owner));
 
         using (Assert.EnterMultipleScope())
         {
@@ -220,7 +227,7 @@ public sealed class LavalandRoundTest : GameTest
     }
 
     /// <summary>
-    /// Доску миссий карта не знает: её ставит станция, и пользоваться ею должно быть так же удобно, как консолью заказов.
+    /// Доску миссий карта не знает, её ставит станция. Пользоваться ею должно быть так же удобно, как консолью заказов.
     /// </summary>
     private void AssertMissionBoard(EntityUid station, EntityUid hull, EntityUid leader)
     {
@@ -241,8 +248,14 @@ public sealed class LavalandRoundTest : GameTest
 
             Assert.That(xform.GridUid, Is.EqualTo(hull));
             Assert.That(orders, Has.Some.Matches<Vector2i>(other => (other - tile).LengthSquared == 1f));
-            Assert.That(_turf.IsTileBlocked(hull, front, CollisionGroup.MobMask), Is.False, "Nobody can stand in front of the board");
-            Assert.That(SComp<ApcPowerReceiverComponent>(board).Provider, Is.Not.Null, "The board is out of reach of any APC");
+            Assert.That(
+                _turf.IsTileBlocked(hull, front, CollisionGroup.MobMask),
+                Is.False,
+                "Nobody can stand in front of the board");
+            Assert.That(
+                SComp<ApcPowerReceiverComponent>(board).Provider,
+                Is.Not.Null,
+                "The board is out of reach of any APC");
             Assert.That(_access.IsAllowed(leader, board), Is.True, "The expedition leader cannot accept missions");
         }
     }

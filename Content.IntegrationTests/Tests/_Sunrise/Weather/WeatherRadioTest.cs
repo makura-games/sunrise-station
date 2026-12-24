@@ -60,7 +60,10 @@ public sealed class WeatherRadioTest : GameTest
         var radio = await SpawnAtPosition(Radio, map.GridCoords);
 
         await Server.WaitRunTicks(Pair.SecondsToTicks(1.1f));
-        Assert.That(SComp<WeatherRadioComponent>(radio).Forecast, Is.EqualTo(WeatherForecast.Silent), "There is no weather here");
+        Assert.That(
+            SComp<WeatherRadioComponent>(radio).Forecast,
+            Is.EqualTo(WeatherForecast.Silent),
+            "There is no weather here");
 
         await Server.WaitPost(() =>
             SEntMan.AddComponents(map.MapUid, SProtoMan.Index<EntityPrototype>(Schedule), removeExisting: false));
@@ -79,6 +82,9 @@ public sealed class WeatherRadioTest : GameTest
 
     private async Task RunUntil(EntityUid radio, WeatherForecast forecast)
     {
-        await PoolManager.WaitUntil(Server, () => SComp<WeatherRadioComponent>(radio).Forecast == forecast, Pair.SecondsToTicks(5));
+        await PoolManager.WaitUntil(
+            Server,
+            () => SComp<WeatherRadioComponent>(radio).Forecast == forecast,
+            Pair.SecondsToTicks(5));
     }
 }

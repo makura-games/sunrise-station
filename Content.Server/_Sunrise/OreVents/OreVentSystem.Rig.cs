@@ -96,7 +96,10 @@ public sealed partial class OreVentSystem
             return;
 
         if (!args.Success)
-            _popup.PopupCoordinates(Loc.GetString("sunrise-ore-vents-failed"), Transform(ent).Coordinates, PopupType.LargeCaution);
+            _popup.PopupCoordinates(
+                Loc.GetString("sunrise-ore-vents-failed"),
+                Transform(ent).Coordinates,
+                PopupType.LargeCaution);
 
         if (ent.Comp.DepartEffect is { } effect)
             Spawn(effect, Transform(ent).Coordinates);

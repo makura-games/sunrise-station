@@ -211,7 +211,10 @@ public sealed class MissionTargetTest : MissionFixture
             var wrench = SSpawnAtPosition(Wrench, place);
             Assert.That(_hands.TryPickupAnyHand(engineer, wrench), Is.True);
             _interaction.InteractUsing(engineer, wrench, sensor, place);
-            Assert.That(SEntMan.HasComponent<ActiveDoAfterComponent>(engineer), Is.False, "A wrench cannot tune the sensor");
+            Assert.That(
+                SEntMan.HasComponent<ActiveDoAfterComponent>(engineer),
+                Is.False,
+                "A wrench cannot tune the sensor");
             Assert.That(_hands.TryDrop(engineer, wrench), Is.True);
 
             multitool = SSpawnAtPosition(Multitool, place);

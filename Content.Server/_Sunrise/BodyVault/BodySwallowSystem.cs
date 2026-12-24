@@ -85,7 +85,8 @@ public sealed partial class BodySwallowSystem : EntitySystem
 
     private void ShowPopup(LocId message, EntityUid swallower, EntityUid body)
     {
-        _popup.PopupEntity(Loc.GetString(message, ("swallower", swallower), ("body", Identity.Entity(body, EntityManager))),
+        _popup.PopupEntity(
+            Loc.GetString(message, ("swallower", swallower), ("body", Identity.Entity(body, EntityManager))),
             swallower,
             PopupType.LargeCaution);
     }

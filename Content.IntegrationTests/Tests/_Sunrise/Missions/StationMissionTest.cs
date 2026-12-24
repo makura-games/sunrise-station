@@ -336,7 +336,10 @@ public sealed class StationMissionTest : MissionFixture
         await RunSeconds(4);
 
         await Server.WaitAssertion(() =>
-            Assert.That(station.Comp.Offers.Single(), Is.Not.SameAs(shown), "An old offer must give way to another one"));
+            Assert.That(
+                station.Comp.Offers.Single(),
+                Is.Not.SameAs(shown),
+                "An old offer must give way to another one"));
     }
 
     [Test]
@@ -463,7 +466,10 @@ public sealed class StationMissionTest : MissionFixture
 
         await Server.WaitAssertion(() =>
         {
-            Assert.That(SEntMan.HasComponent<ActiveStationMissionComponent>(station), Is.True, "One target counted twice");
+            Assert.That(
+                SEntMan.HasComponent<ActiveStationMissionComponent>(station),
+                Is.True,
+                "One target counted twice");
             Assert.That(IsMarked(station, mission.Targets[0]), Is.False, "A completed target is still on the map");
             _missions.CompleteTarget(mission.Targets[1]);
         });
@@ -672,14 +678,18 @@ public sealed class StationMissionTest : MissionFixture
         {
             using (Assert.EnterMultipleScope())
             {
-                Assert.That(CountTickets(visitor), Is.EqualTo(Tickets), "The one who came to the target and left again");
+                Assert.That(
+                    CountTickets(visitor),
+                    Is.EqualTo(Tickets),
+                    "The one who came to the target and left again");
                 Assert.That(CountTickets(passerby), Is.Zero, "The one who was too far away");
                 Assert.That(CountTickets(worker), Is.Zero, "The one who never left the station");
             }
         });
     }
 
-    private async Task<(Entity<StationMissionsComponent> Station, Entity<PlanetComponent> Planet)> CreateBoard(string prototype)
+    private async Task<(Entity<StationMissionsComponent> Station, Entity<PlanetComponent> Planet)> CreateBoard(
+        string prototype)
     {
         Entity<StationMissionsComponent> station = default;
         Entity<PlanetComponent> planet = default;

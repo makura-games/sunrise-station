@@ -109,7 +109,10 @@ public sealed class StationMissionRewardTest : MissionFixture
             // Общая сумма делится как доход карго: половина ему, остальное поровну пяти отделам.
             Assert.That(_cargo.GetBalanceFromAccount(station, Cargo) - cargo, Is.EqualTo(500));
             Assert.That(_cargo.GetBalanceFromAccount(station, Medical) - medical, Is.EqualTo(1000 + 100));
-            Assert.That(_cargo.GetBalanceFromAccount(other, Medical), Is.EqualTo(otherMedical), "Another station was paid");
+            Assert.That(
+                _cargo.GetBalanceFromAccount(other, Medical),
+                Is.EqualTo(otherMedical),
+                "Another station was paid");
 
             Assert.That(CountSlots(station, Miner), Is.EqualTo(2));
             Assert.That(CountSlots(station, Paramedic), Is.EqualTo(2), "The job that the station did not have");

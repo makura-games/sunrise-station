@@ -102,7 +102,8 @@ public sealed class OreVentTest : SurfaceFixture
 
     [TestCase("SunriseOreVentPoolCommon", new[]
     {
-        "SunriseOreVentSmall", "SunriseOreVentSmall", "SunriseOreVentSmall", "SunriseOreVentMedium", "SunriseOreVentMedium",
+        "SunriseOreVentSmall", "SunriseOreVentSmall", "SunriseOreVentSmall",
+        "SunriseOreVentMedium", "SunriseOreVentMedium",
     })]
     [TestCase("SunriseOreVentPoolLarge", new[] { "SunriseOreVentLarge", "SunriseOreVentLarge" })]
     [RunOnSide(Side.Server)]

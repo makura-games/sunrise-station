@@ -34,7 +34,8 @@ public sealed partial class PlanetComponent : Component
     public Box2i Bounds;
 
     /// <summary>
-    /// Точки интереса. До <see cref="PlanetGeneratedEvent"/> часть из них ещё только запланирована, и сущностей у них нет.
+    /// Точки интереса. До <see cref="PlanetGeneratedEvent"/> часть из них ещё только запланирована,
+    /// и сущностей у них нет.
     /// </summary>
     [ViewVariables]
     public List<PlanetPoi> Pois = new();

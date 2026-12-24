@@ -85,7 +85,8 @@ public sealed class LavalandPrototypeTest : GameTest
         var places = new HashSet<ProtoId<JobPrototype>>();
         foreach (var station in SProtoMan.Index(pool).Maps.SelectMany(map => SProtoMan.Index(map).Stations.Values))
         {
-            if (station.StationComponentOverrides.TryGetComponent<StationJobsComponent>(SEntMan.ComponentFactory, out var jobs))
+            var components = station.StationComponentOverrides;
+            if (components.TryGetComponent<StationJobsComponent>(SEntMan.ComponentFactory, out var jobs))
                 places.UnionWith(jobs.SetupAvailableJobs.Keys);
         }
 

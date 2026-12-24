@@ -53,7 +53,10 @@ public sealed partial class ShuttleConsoleSystem
         return true;
     }
 
-    private bool CanFtlToDock(Entity<ShuttleConsoleComponent> console, Entity<ShuttleComponent> shuttle, MapId targetMap)
+    private bool CanFtlToDock(
+        Entity<ShuttleConsoleComponent> console,
+        Entity<ShuttleComponent> shuttle,
+        MapId targetMap)
     {
         // Перелёты в пределах планеты запрещены и для обычных маяков.
         if (!shuttle.Comp.Enabled || Transform(shuttle).MapID == targetMap)

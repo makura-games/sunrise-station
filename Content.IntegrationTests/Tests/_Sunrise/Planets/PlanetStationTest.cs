@@ -153,8 +153,8 @@ public sealed class PlanetStationTest : PlanetFixture
     }
 
     [Test]
-    [Description("The evacuation shuttle comes without a warning, so people in its place end up aboard and only the rest is crushed. " +
-                 "Those who lie on a bed or are carried stay where they were.")]
+    [Description("The evacuation shuttle comes without a warning, so people in its place end up aboard " +
+                 "and only the rest is crushed. Those who lie on a bed or are carried stay where they were.")]
     public async Task EvacShuttleSparesPeople()
     {
         Entity<MapGridComponent> shuttle = default;
@@ -199,7 +199,7 @@ public sealed class PlanetStationTest : PlanetFixture
     }
 
     [Test]
-    [Description("The place of the evacuation shuttle is free from the start of the round, and the rocks around it stay.")]
+    [Description("The place of the evacuation shuttle is free from the round start, and the rocks around it stay.")]
     public async Task EvacBerthIsClearedAtRoundStart()
     {
         await Server.WaitPost(CreateStation);
@@ -218,7 +218,10 @@ public sealed class PlanetStationTest : PlanetFixture
                 {
                     for (var y = Berth.Bottom; y < Berth.Top; y++)
                     {
-                        Assert.That(IsFree(new Vector2i(x, y)), Is.True, $"The shuttle would crush a rock at {x}, {y}.");
+                        Assert.That(
+                            IsFree(new Vector2i(x, y)),
+                            Is.True,
+                            $"The shuttle would crush a rock at {x}, {y}.");
                     }
                 }
 
@@ -235,7 +238,10 @@ public sealed class PlanetStationTest : PlanetFixture
         CreateStation();
 
         var pod = CreateHull(SComp<MapComponent>(_planet).MapId, new Vector2(60, 60), size: 3);
-        Assert.That(SComp<PhysicsComponent>(pod).BodyType, Is.EqualTo(BodyType.Dynamic), "There must be something to freeze.");
+        Assert.That(
+            SComp<PhysicsComponent>(pod).BodyType,
+            Is.EqualTo(BodyType.Dynamic),
+            "There must be something to freeze.");
 
         StartRound();
         AssertSettled(pod);
@@ -268,7 +274,7 @@ public sealed class PlanetStationTest : PlanetFixture
     }
 
     [Test]
-    [Description("The beacon of the station brings a shuttle from another map to a dock instead of landing it on the beacon.")]
+    [Description("The station beacon brings a shuttle from another map to a dock instead of landing it on the beacon.")]
     public async Task DockBeaconBringsShuttleToDock()
     {
         await Server.WaitPost(CreateStation);
@@ -295,7 +301,7 @@ public sealed class PlanetStationTest : PlanetFixture
 
     [TestCase(true)]
     [TestCase(false)]
-    [Description("The beacon never leads into the place of the evacuation shuttle, which would delete whoever stands there.")]
+    [Description("The beacon never leads into the place of the evacuation shuttle, which would delete anyone there.")]
     public async Task DockBeaconKeepsEvacBerthFree(bool evacInNorth)
     {
         var freeDock = EntityUid.Invalid;
@@ -415,7 +421,9 @@ public sealed class PlanetStationTest : PlanetFixture
             var (shuttle, dock) = CreateShuttle();
             shuttleDock = dock;
 
-            var console = SEntMan.SpawnAtPosition(ShuttleConsole, _map.GridTileToLocal(shuttle, shuttle.Comp, new Vector2i(1, 2)));
+            var console = SEntMan.SpawnAtPosition(
+                ShuttleConsole,
+                _map.GridTileToLocal(shuttle, shuttle.Comp, new Vector2i(1, 2)));
             var (beacon, _) = SEntMan.AllComponentsList<FtlDockBeaconComponent>().Single();
 
             SEntMan.EventBus.RaiseLocalEvent(console, new ShuttleConsoleFTLBeaconMessage
@@ -448,7 +456,10 @@ public sealed class PlanetStationTest : PlanetFixture
 
             foreach (var tile in _map.GetAllTiles(grid, grid.Comp))
             {
-                var cell = _map.WorldToTile(ground, ground.Comp, _map.GridTileToWorldPos(grid, grid.Comp, tile.GridIndices));
+                var cell = _map.WorldToTile(
+                    ground,
+                    ground.Comp,
+                    _map.GridTileToWorldPos(grid, grid.Comp, tile.GridIndices));
 
                 Assert.That(_map.GetTileRef(ground, cell).Tile.IsEmpty, Is.False, $"There is no ground at {cell}.");
                 Assert.That(IsFree(cell), Is.True, $"A rock stands in the hull at {cell}.");
@@ -458,6 +469,8 @@ public sealed class PlanetStationTest : PlanetFixture
 
     private bool IsFree(Vector2i cell)
     {
-        return _biome.IsBiomeTileFree((_planet.Owner, SComp<BiomeComponent>(_planet), SComp<MapGridComponent>(_planet)), cell);
+        return _biome.IsBiomeTileFree(
+            (_planet.Owner, SComp<BiomeComponent>(_planet), SComp<MapGridComponent>(_planet)),
+            cell);
     }
 }

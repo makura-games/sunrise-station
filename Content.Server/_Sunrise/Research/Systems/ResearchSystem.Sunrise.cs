@@ -77,7 +77,11 @@ public sealed partial class ResearchSystem
     /// Меняет очки сервера. Прибавка умножается на поправку за число игроков, трата нет.
     /// </summary>
     /// <param name="modifier">Множитель, который действует вместе с поправкой на число игроков.</param>
-    public void ModifyServerResearchPoints(EntityUid uid, int points, ResearchServerComponent? component = null, float modifier = 1f)
+    public void ModifyServerResearchPoints(
+        EntityUid uid,
+        int points,
+        ResearchServerComponent? component = null,
+        float modifier = 1f)
     {
         if (!Resolve(uid, ref component))
             return;

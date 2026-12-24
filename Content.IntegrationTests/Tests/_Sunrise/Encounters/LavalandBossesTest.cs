@@ -127,7 +127,10 @@ public sealed class LavalandBossesTest : BossFixture
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(GetDamage(vehicle), Is.GreaterThan(0f));
-                Assert.That(SEntMan.HasComponent<ActiveNPCComponent>(boss), Is.True, "The drake fell asleep next to a driver");
+                Assert.That(
+                    SEntMan.HasComponent<ActiveNPCComponent>(boss),
+                    Is.True,
+                    "The drake fell asleep next to a driver");
             }
         });
     }
@@ -221,7 +224,8 @@ public sealed class LavalandBossesTest : BossFixture
 
             foreach (var (prototype, count) in loot)
             {
-                var found = SEntMan.AllEntities<MetaDataComponent>().Count(x => x.Comp.EntityPrototype?.ID == prototype);
+                var found = SEntMan.AllEntities<MetaDataComponent>()
+                    .Count(x => x.Comp.EntityPrototype?.ID == prototype);
                 Assert.That(found, Is.EqualTo(count), prototype);
             }
         }

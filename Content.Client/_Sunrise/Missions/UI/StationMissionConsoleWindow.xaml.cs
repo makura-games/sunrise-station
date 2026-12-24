@@ -107,7 +107,9 @@ public sealed partial class StationMissionConsoleWindow : FancyWindow
         {
             var left = GetTimeLeft(endTime);
             TimeLabel.Text = FormatTime(left);
-            TimeBar.Value = active.Mission.TimeLimit is { } limit && limit > TimeSpan.Zero ? (float) (left / limit) : 0f;
+            TimeBar.Value = active.Mission.TimeLimit is { } limit && limit > TimeSpan.Zero
+                ? (float) (left / limit)
+                : 0f;
         }
 
         var status = GetStatus(_state);
@@ -134,7 +136,9 @@ public sealed partial class StationMissionConsoleWindow : FancyWindow
         if (state.NextOffers is { } nextOffers && nextOffers > _timing.CurTime)
             return Loc.GetString("sunrise-missions-ui-status-cooldown", ("time", FormatTime(GetTimeLeft(nextOffers))));
 
-        return Loc.GetString(state.Offers.Count > 0 ? "sunrise-missions-ui-status-offers" : "sunrise-missions-ui-status-empty");
+        return Loc.GetString(state.Offers.Count > 0
+            ? "sunrise-missions-ui-status-offers"
+            : "sunrise-missions-ui-status-empty");
     }
 
     private TimeSpan GetTimeLeft(TimeSpan time)

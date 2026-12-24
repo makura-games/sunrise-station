@@ -73,7 +73,10 @@ public sealed partial class WeatherScheduleSystem : EntitySystem
             if (!IsHazardous(entry))
                 continue;
 
-            var start = map.Comp.Stage == WeatherStage.Calm ? remaining + GetWarningDuration(map.Comp, entry) : remaining;
+            var start = remaining;
+            if (map.Comp.Stage == WeatherStage.Calm)
+                start += GetWarningDuration(map.Comp, entry);
+
             if (start < time)
                 return true;
         }
@@ -141,7 +144,12 @@ public sealed partial class WeatherScheduleSystem : EntitySystem
         var escalation = map.Comp.Escalation;
         var seconds = entry.Active.Duration.Next(_random) * Escalate(escalation, escalation.DurationMultiplier);
 
-        StartStage(map, WeatherStage.Active, entry.Active, TimeSpan.FromSeconds(seconds), overlap: entry.Ending != null);
+        StartStage(
+            map,
+            WeatherStage.Active,
+            entry.Active,
+            TimeSpan.FromSeconds(seconds),
+            overlap: entry.Ending != null);
     }
 
     private void StartCalm(Entity<WeatherScheduleComponent> map)

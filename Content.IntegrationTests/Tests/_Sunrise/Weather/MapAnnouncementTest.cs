@@ -59,7 +59,9 @@ public sealed class MapAnnouncementTest : GameTest
                 // Разметка из текста должна дойти буквами, а не сработать
                 Assert.That(FormattedMessage.RemoveMarkupPermissive(received[0].WrappedMessage), Is.EqualTo(Text));
                 Assert.That(received[0].MessageColorOverride, Is.EqualTo(Color.Red));
-                Assert.That(FormattedMessage.RemoveMarkupPermissive(received[1].WrappedMessage), Does.Contain(Sender).And.Contain(Text));
+                Assert.That(
+                    FormattedMessage.RemoveMarkupPermissive(received[1].WrappedMessage),
+                    Does.Contain(Sender).And.Contain(Text));
                 Assert.That(history.Select(message => message.Message), Does.Not.Contain(OtherText));
             }
         });

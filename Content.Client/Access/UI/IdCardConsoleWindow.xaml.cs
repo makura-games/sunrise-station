@@ -71,7 +71,8 @@ namespace Content.Client.Access.UI
                 }
 
                 // Sunrise added start - ролей других сценариев в этом раунде нет
-                if (ScenarioPrototype.IsForeignJob(job.ID, _cfgManager.GetCVar(SunriseCCVars.ScenarioCurrent), _prototypeManager))
+                var scenario = _cfgManager.GetCVar(SunriseCCVars.ScenarioCurrent);
+                if (ScenarioPrototype.IsForeignJob(job.ID, scenario, _prototypeManager))
                     continue;
                 // Sunrise added end
 

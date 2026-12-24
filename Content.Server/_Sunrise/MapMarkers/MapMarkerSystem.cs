@@ -135,7 +135,11 @@ public sealed partial class MapMarkerSystem : EntitySystem
                 continue;
             }
 
-            navMap.Beacons[netEntity] = new SharedNavMapSystem.NavMapBeacon(netEntity, marker.Color, marker.Text, position);
+            navMap.Beacons[netEntity] = new SharedNavMapSystem.NavMapBeacon(
+                netEntity,
+                marker.Color,
+                marker.Text,
+                position);
             Dirty(gridUid, navMap);
         }
     }

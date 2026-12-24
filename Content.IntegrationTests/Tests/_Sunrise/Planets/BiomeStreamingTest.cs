@@ -204,7 +204,10 @@ public sealed class BiomeStreamingTest : GameTest
                 Assert.That(SEntMan.Deleted(untouched), Is.True, "Untouched rock must unload with its chunk.");
                 Assert.That(SEntMan.Deleted(lava), Is.True, "Untouched lava must unload with its chunk.");
                 Assert.That(SEntMan.Deleted(damaged), Is.False, "Damaged rock must not lose its damage.");
-                Assert.That(SEntMan.Deleted(supporting), Is.False, "Rock must stay under a thing anchored to its tile.");
+                Assert.That(
+                    SEntMan.Deleted(supporting),
+                    Is.False,
+                    "Rock must stay under a thing anchored to its tile.");
             }
         });
 
@@ -368,7 +371,7 @@ public sealed class BiomeStreamingTest : GameTest
 
     [TestCase(false)]
     [TestCase(true)]
-    [Description("A reserved area loses rocks that outlived their chunk too, but keeps what players have anchored there.")]
+    [Description("A reserved area loses rocks that outlived their chunk too, but keeps what players have anchored.")]
     public async Task ReservedAreaLosesForgottenRocks(bool loadedAgain)
     {
         await CreateMap(true);
@@ -398,7 +401,10 @@ public sealed class BiomeStreamingTest : GameTest
 
         await Server.WaitAssertion(() =>
         {
-            Assert.That(SEntMan.Deleted(damaged) || SEntMan.Deleted(supporting), Is.False, "There is nothing to clear.");
+            Assert.That(
+                SEntMan.Deleted(damaged) || SEntMan.Deleted(supporting),
+                Is.False,
+                "There is nothing to clear.");
 
             _biome.ReserveArea(Planet, damagedTile, 0);
             _biome.ReserveArea(Planet, fixtureTile, 0);
@@ -407,7 +413,10 @@ public sealed class BiomeStreamingTest : GameTest
             {
                 AssertBare([damagedTile]);
                 Assert.That(SEntMan.Deleted(supporting), Is.True);
-                Assert.That(GetAnchored(fixtureTile), Is.EqualTo((EntityUid?) fixture), "The thing of the players must stay.");
+                Assert.That(
+                    GetAnchored(fixtureTile),
+                    Is.EqualTo((EntityUid?) fixture),
+                    "The thing of the players must stay.");
             }
         });
     }

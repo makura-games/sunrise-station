@@ -302,7 +302,10 @@ public sealed class PlanetPoiTest : PlanetFixture
                 {
                     var other = SProtoMan.Index(pois[j].Prototype);
                     var gap = (pois[i].Tile - pois[j].Tile).Length - poi.Radius - other.Radius;
-                    Assert.That(gap, Is.GreaterThanOrEqualTo(MathF.Max(poi.Spacing, other.Spacing)), $"{poi.ID} and {other.ID}");
+                    Assert.That(
+                        gap,
+                        Is.GreaterThanOrEqualTo(MathF.Max(poi.Spacing, other.Spacing)),
+                        $"{poi.ID} and {other.ID}");
                 }
             }
         }
@@ -316,7 +319,9 @@ public sealed class PlanetPoiTest : PlanetFixture
         await Server.WaitAssertion(() =>
         {
             planet = CreatePlanet(CrowdedStation);
-            Assert.That(planet.Comp.Pois.Select(poi => poi.Prototype), Is.EqualTo(new ProtoId<PlanetPoiPrototype>[] { Big }));
+            Assert.That(
+                planet.Comp.Pois.Select(poi => poi.Prototype),
+                Is.EqualTo(new ProtoId<PlanetPoiPrototype>[] { Big }));
             Assert.That(_generated.Count(planet), Is.Zero, "Nothing stands on the planet yet");
         });
 
@@ -358,14 +363,19 @@ public sealed class PlanetPoiTest : PlanetFixture
                 foreach (var poi in planet.Comp.Pois)
                 {
                     var table = poi.Entities.Single();
-                    Assert.That(SComp<TransformComponent>(table).LocalPosition, Is.EqualTo(poi.Tile + Vector2Helpers.Half));
+                    Assert.That(
+                        SComp<TransformComponent>(table).LocalPosition,
+                        Is.EqualTo(poi.Tile + Vector2Helpers.Half));
 
                     foreach (var tile in GetSite(poi.Tile, SProtoMan.Index(poi.Prototype).Radius))
                     {
                         if (IsNaturallyBlocked(planet, tile))
                             cleared++;
 
-                        Assert.That(_map.GetTileRef(ground, tile).Tile.IsEmpty, Is.False, $"There is no ground at {tile}");
+                        Assert.That(
+                            _map.GetTileRef(ground, tile).Tile.IsEmpty,
+                            Is.False,
+                            $"There is no ground at {tile}");
                         Assert.That(_map.GetAnchoredEntities(ground, tile).ToList(),
                             Is.EqualTo(tile == poi.Tile ? poi.Entities : []), $"{poi.Prototype} at {tile}");
                     }
@@ -660,7 +670,10 @@ public sealed class PlanetPoiTest : PlanetFixture
             {
                 foreach (var poi in SEntMan.AllEntities<PlanetComponent>().Single().Comp.Pois)
                 {
-                    Assert.That(poi.Entities, Has.Some.Matches<EntityUid>(uid => !SEntMan.Deleted(uid)), $"Nothing is left of {poi.Prototype}");
+                    Assert.That(
+                        poi.Entities,
+                        Has.Some.Matches<EntityUid>(uid => !SEntMan.Deleted(uid)),
+                        $"Nothing is left of {poi.Prototype}");
                 }
             }
 
@@ -688,7 +701,10 @@ public sealed class PlanetPoiTest : PlanetFixture
         var area = new Box2i(centre - radius, centre + radius + 1);
 
         await Server.WaitPost(() => _biome.PinArea(SEntity<BiomeStreamingComponent>(planet), area));
-        await PoolManager.WaitUntil(Server, () => _biome.IsAreaLoaded(SEntity<BiomeComponent>(planet), area), maxTicks: 60);
+        await PoolManager.WaitUntil(
+            Server,
+            () => _biome.IsAreaLoaded(SEntity<BiomeComponent>(planet), area),
+            maxTicks: 60);
     }
 
     /// <summary>

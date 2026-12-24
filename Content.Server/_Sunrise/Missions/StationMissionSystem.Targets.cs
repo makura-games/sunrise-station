@@ -71,7 +71,10 @@ public sealed partial class StationMissionSystem
         }
     }
 
-    private bool TryStart(Entity<StationMissionsComponent> station, Entity<PlanetComponent> planet, StationMissionOffer offer)
+    private bool TryStart(
+        Entity<StationMissionsComponent> station,
+        Entity<PlanetComponent> planet,
+        StationMissionOffer offer)
     {
         var mission = ProtoMan.Index(offer.Mission);
         var sites = new List<StationMissionSite>();
