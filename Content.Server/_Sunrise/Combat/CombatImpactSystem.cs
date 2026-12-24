@@ -22,6 +22,7 @@ public sealed partial class CombatImpactSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
 
     private const string WindowTag = "Window";
+    private const string GlassShardTag = "GlassShard";
 
     public override void Initialize()
     {
@@ -37,6 +38,9 @@ public sealed partial class CombatImpactSystem : EntitySystem
 
     private void OnHit(Entity<ThrownItemComponent> ent, ref ThrowDoHitEvent args)
     {
+        if (_tags.HasTag(ent.Owner, GlassShardTag))
+            QueueDel(ent.Owner);
+
         if (ent.Comp == args.Component && ent.Comp.SunriseCombatImpact)
             TryImpact(ent, args.Target);
     }

@@ -101,6 +101,38 @@ public sealed class GrabTest : InteractionTest
         }
     }
 
+    [Test]
+    public async Task ThrownGlassShardIsDeletedOnlyAfterHit()
+    {
+        await AddGravity();
+        var start = ToServer(TargetCoords);
+        var thrower = await SpawnEntity("MobHuman", start.Offset(new Vector2(-1f, 0f)));
+        var target = await SpawnEntity("MobHuman", start.Offset(new Vector2(1f, 0f)));
+        var hitShard = await SpawnEntity("ShardGlass", start);
+        var missShard = await SpawnEntity("ShardGlass", start.Offset(new Vector2(0f, 3f)));
+        await RunTicks(5);
+
+        await Server.WaitPost(() =>
+        {
+            var throwing = SEntMan.System<ThrowingSystem>();
+            Assert.That(throwing.TryThrow(hitShard, Vector2.UnitX, 10f, thrower, pushbackRatio: 0f), Is.True);
+            Assert.That(throwing.TryThrow(missShard, Vector2.UnitY, 10f, thrower, pushbackRatio: 0f), Is.True);
+
+            var damageable = SEntMan.System<DamageableSystem>();
+            var damageBeforeHit = damageable.GetTotalDamage(target);
+            var thrown = SEntMan.GetComponent<ThrownItemComponent>(hitShard);
+            SEntMan.System<ThrownItemSystem>().ThrowCollideInteraction(thrown, hitShard, target);
+            Assert.That(damageable.GetTotalDamage(target), Is.GreaterThan(damageBeforeHit));
+        });
+
+        await RunTicks(1);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.Deleted(hitShard), Is.True);
+            Assert.That(SEntMan.Deleted(missShard), Is.False);
+        });
+    }
+
     [TestCase("Heavy", "Light", 2, 50)]
     [TestCase("Average", "Average", 3, 34)]
     [TestCase("Short", "Tall", 3, 34)]

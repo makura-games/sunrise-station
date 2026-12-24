@@ -210,13 +210,22 @@ public sealed partial class GrabFinisherSystem : EntitySystem
 
         var alreadyInserted = storage.Contents.Contains(target);
         if (!alreadyInserted && !_storage.CanInsert(target, storageUid, storage))
+        {
+            _storage.OpenStorage((storageUid, storage), user);
             return;
+        }
 
         if (!_pull.TryStopPull(target, pulled, user))
+        {
+            _storage.OpenStorage((storageUid, storage), user);
             return;
+        }
 
         if (!alreadyInserted && !_storage.Insert(target, storageUid, storage))
+        {
+            _storage.OpenStorage((storageUid, storage), user);
             return;
+        }
 
         if (TryComp<LockComponent>(storageUid, out var lockComp))
             _locks.TryLock(storageUid, user, lockComp);
