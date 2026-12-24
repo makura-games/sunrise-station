@@ -1,0 +1,14 @@
+ent-SunriseOreVentSmall = small ore vent
+    .desc = A narrow crack plugged with stone. Warm air rises from it, and metal dust glitters all around.
+ent-SunriseOreVentMedium = medium ore vent
+    .desc = A wide rift plugged with stone. The ground around it hums and glitters with metal dust.
+ent-SunriseOreVentLarge = large ore vent
+    .desc = A whole crater plugged with stone. The rumble from the depths can be felt through the soles of your boots.
+ent-SunriseVentDrone = drilling drone
+    .desc = A small machine with a drill. It works on its own, but it cannot fight back.
+ent-SunriseVentDrillRig = drilling rig
+    .desc = A drilling tower for ore vents that are too big for a drone. It stands on the vent itself and takes power from a low voltage cable.
+ent-SunriseVentDrillRigFlatpack = drilling rig flatpack
+    .desc = A folded drilling rig. It is laid on an ore vent and unpacked with a multitool.
+ent-SunriseCrateVentDrillRig = drilling rig crate
+    .desc = A folded drilling rig for ore vents, a multitool to unpack it and a coil of cable.

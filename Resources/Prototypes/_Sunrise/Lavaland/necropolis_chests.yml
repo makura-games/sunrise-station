@@ -1,0 +1,115 @@
+- type: entity
+  parent: BaseCrate
+  id: SunriseNecropolisChest
+  name: necropolis chest
+  description: A chest of black stone and bone. The eye on its lid does not blink.
+  components:
+  - type: Icon
+    sprite: _Sunrise/Structures/Lavaland/necropolis_chest.rsi
+    state: icon
+  - type: Sprite
+    sprite: _Sunrise/Structures/Lavaland/necropolis_chest.rsi
+    drawdepth: Mobs
+    offset: 0,0.25
+    layers:
+    - state: base
+      map: [ "enum.StorageVisualLayers.Base" ]
+    - state: closed
+      map: [ "enum.StorageVisualLayers.Door" ]
+    - state: paper
+      sprite: Structures/Storage/Crates/labels.rsi
+      map: [ "enum.PaperLabelVisuals.Layer" ]
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.4,0.45,0.2"
+        density: 50
+        mask:
+        - CrateMask
+        layer:
+        - MachineLayer
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:NestedSelector
+        tableId: SunriseNecropolisChestTable
+
+- type: entityTable
+  id: SunriseNecropolisChestTable
+  table: !type:AllSelector
+    children:
+    - !type:GroupSelector
+      children:
+      - !type:NestedSelector
+        tableId: SunriseNecropolisChestGear
+        weight: 65
+      - !type:NestedSelector
+        tableId: SunriseNecropolisChestRelics
+        weight: 35
+    - !type:NestedSelector
+      tableId: SunriseNecropolisChestValuables
+      rolls: 2
+
+# То, что пригодится уже в следующей вылазке
+- type: entityTable
+  id: SunriseNecropolisChestGear
+  table: !type:GroupSelector
+    children:
+    - !type:GroupSelector
+      weight: 3
+      children:
+      - id: PKAUpgradeDamage
+      - id: PKAUpgradeRange
+      - id: PKAUpgradeFireRate
+    - id: WeaponCrusherGlaive
+      weight: 2
+    - id: WeaponCrusherDagger
+      weight: 2
+    - id: ClothingNeckCloakGoliathCloak
+      weight: 2
+    - id: ChemistryBottleOmnizine
+      weight: 2
+    - id: AdvancedMineralScanner
+    - id: OreBagOfHolding
+
+# Редкости
+- type: entityTable
+  id: SunriseNecropolisChestRelics
+  table: !type:GroupSelector
+    children:
+    - id: WeaponCrusherBroadAxe
+    - id: WeaponGauntletDrill
+    - id: EnergyPickaxe
+    - id: ClothingShoesBootsSpeed
+    - id: ClothingBackpackHolding
+    - id: TechnologyDiskRare
+    # Поодиночке они бесполезны
+    - id: DeviceQuantumSpinInverter
+      amount: 2
+
+# Доля карго и науки
+- type: entityTable
+  id: SunriseNecropolisChestValuables
+  table: !type:GroupSelector
+    children:
+    - id: IngotGold1
+      weight: 3
+      amount: !type:RangeNumberSelector
+        range: 3, 8
+    - id: IngotSilver1
+      weight: 3
+      amount: !type:RangeNumberSelector
+        range: 3, 8
+    - id: MaterialGoliathHide1
+      weight: 2
+      amount: !type:RangeNumberSelector
+        range: 2, 4
+    - id: ArtifactFragment1
+      weight: 2
+      amount: !type:RangeNumberSelector
+        range: 1, 3
+    - id: MaterialDiamond1
+      amount: !type:RangeNumberSelector
+        range: 1, 3
+    - id: ResearchDisk5000

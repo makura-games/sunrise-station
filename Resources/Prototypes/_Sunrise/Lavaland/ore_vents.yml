@@ -1,0 +1,422 @@
+# Рудные жилы, машины, которые их вскрывают, и волны мобов, от которых эти машины защищают.
+
+# Сколько жил получат каждую руду. Сумма весов должна равняться числу жил, умноженному на oreKinds,
+# тогда руд хватит ровно на все жилы.
+
+# Три малые и две средние жилы
+- type: weightedRandomOre
+  id: SunriseOreVentPoolCommon
+  weights:
+    OreSteel: 4
+    OreSpaceQuartz: 4
+    OreCoal: 3
+    OrePlasma: 3
+    OreGold: 2
+    OreSilver: 2
+    OreUranium: 2
+
+# Две большие жилы. Алмазы достаются только одной из них
+- type: weightedRandomOre
+  id: SunriseOreVentPoolLarge
+  weights:
+    OreSteel: 2
+    OreSpaceQuartz: 1
+    OreCoal: 1
+    OrePlasma: 1
+    OreGold: 1
+    OreSilver: 1
+    OreDiamond: 1
+
+# Как часто руда попадается внутри одной жилы
+- type: weightedRandomOre
+  id: SunriseOreVentYield
+  weights:
+    OreSteel: 10
+    OreSpaceQuartz: 10
+    OreCoal: 8
+    OrePlasma: 6
+    OreGold: 3
+    OreSilver: 3
+    OreUranium: 2
+    OreDiamond: 0.3
+
+- type: waveDefense
+  id: SunriseOreVentDefenseSmall
+  mobs: !type:NestedSelector
+    tableId: SunriseLavalandFaunaNear
+  waves: 4
+  mobsPerWave: 2
+  spawnEffect: SunriseEffectWaveSpawn
+
+- type: waveDefense
+  id: SunriseOreVentDefenseMedium
+  mobs: !type:NestedSelector
+    tableId: SunriseLavalandFaunaMiddle
+  waves: 6
+  mobsPerWave: 3
+  spawnEffect: SunriseEffectWaveSpawn
+
+- type: waveDefense
+  id: SunriseOreVentDefenseLarge
+  mobs: !type:NestedSelector
+    tableId: SunriseLavalandFaunaDeep
+  waves: 8
+  mobsPerWave: 4
+  spawnEffect: SunriseEffectWaveSpawn
+
+- type: entity
+  abstract: true
+  parent: BaseStructure
+  id: SunriseOreVentBase
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Structures/Lavaland/ore_vent.rsi
+    noRot: true
+    drawdepth: Mobs
+    offset: 0,0.5
+    layers:
+    - state: idle
+      map: [ "base" ]
+    - state: pump
+      map: [ "pump" ]
+      visible: false
+    - state: pump_unshaded
+      map: [ "pumpLamp" ]
+      shader: unshaded
+      visible: false
+    - state: ore_unknown
+      map: [ "unknown" ]
+      shader: unshaded
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.OreVentVisuals.State:
+        base:
+          Tapped: { state: active }
+        pump:
+          Tapped: { visible: true }
+        pumpLamp:
+          Tapped: { visible: true }
+        unknown:
+          Discovered: { visible: false }
+          Defending: { visible: false }
+          Tapped: { visible: false }
+  - type: InteractionOutline
+  # Пока жилу не вскрыли, по ней ходят, и на том же тайле помещается буровая
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.3"
+        density: 190
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+  - type: OreVent
+    yield: SunriseOreVentYield
+    box: OreBox
+    tappedMessage: sunrise-ore-vents-tapped
+    discoverSound:
+      path: /Audio/Machines/sonar-ping.ogg
+    startSound:
+      path: /Audio/Machines/warning_buzzer.ogg
+    tappedSound:
+      path: /Audio/Machines/high_tech_confirm.ogg
+  - type: MissionTargetVentTapped
+
+- type: entity
+  parent: SunriseOreVentBase
+  id: SunriseOreVentSmall
+  name: small ore vent
+  description: A narrow crack plugged with stone. Warm air rises from it, and metal dust glitters all around.
+  components:
+  - type: OreVent
+    pool: SunriseOreVentPoolCommon
+    defense: SunriseOreVentDefenseSmall
+    drone: SunriseVentDrone
+    defenseTickets: 100
+    outputAmount: 1
+
+- type: entity
+  parent: SunriseOreVentBase
+  id: SunriseOreVentMedium
+  name: medium ore vent
+  description: A wide rift plugged with stone. The ground around it hums and glitters with metal dust.
+  components:
+  - type: OreVent
+    pool: SunriseOreVentPoolCommon
+    defense: SunriseOreVentDefenseMedium
+    defenseTickets: 200
+    outputAmount: 2
+    startMessage: sunrise-ore-vents-start
+
+- type: entity
+  parent: SunriseOreVentBase
+  id: SunriseOreVentLarge
+  name: large ore vent
+  description: A whole crater plugged with stone. The rumble from the depths can be felt through the soles of your boots.
+  components:
+  - type: OreVent
+    pool: SunriseOreVentPoolLarge
+    defense: SunriseOreVentDefenseLarge
+    defenseTickets: 350
+    outputAmount: 3
+    startMessage: sunrise-ore-vents-start
+
+# Машины для NPC - мобы своей фракции, иначе фауна их просто не заметит.
+# Стоят на пиксель ниже жилы, поэтому рисуются поверх неё.
+
+- type: entity
+  parent: [ BaseStructure, BaseStructureHealth ]
+  id: SunriseVentDrone
+  name: drilling drone
+  description: A small machine with a drill. It works on its own, but it cannot fight back.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Mobs/Lavaland/mining_drone.rsi
+    state: active
+    drawdepth: Mobs
+    offset: 0,-0.03
+  - type: InteractionOutline
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        density: 190
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  # Пули защитников пролетают мимо, пока не целишься в саму машину
+  - type: RequireProjectileTarget
+  - type: MobState
+    allowedStates:
+    - Alive
+    - Dead
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      300: Dead
+    triggersAlerts: false
+    showOverlays: false
+    allowRevives: true
+  - type: NpcFactionMember
+    factions:
+    - NanoTrasen
+  - type: Repairable
+    damageValue: -40
+    doAfterDelay: 2
+  - type: OreVentRig
+    startEffect: SunriseEffectVentDust
+    departEffect: SunriseEffectVentDroneEscape
+
+- type: entity
+  parent: [ BaseMachinePowered, BaseStructureHealth ]
+  id: SunriseVentDrillRig
+  name: drilling rig
+  description: A drilling tower for ore vents that are too big for a drone. It stands on the vent itself and takes power from a low voltage cable.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Structures/Lavaland/drill_rig.rsi
+    noRot: true
+    drawdepth: Mobs
+    offset: 0,0.47
+    layers:
+    - state: idle
+      map: [ "base" ]
+    - state: idle_unshaded
+      map: [ "lamp" ]
+      shader: unshaded
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.OreVentRigVisuals.State:
+        base:
+          Idle: { state: idle }
+          Working: { state: working }
+          Broken: { state: broken }
+        lamp:
+          Idle: { state: idle_unshaded, visible: true }
+          Working: { state: working_unshaded, visible: true }
+          Broken: { visible: false }
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        density: 190
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: RequireProjectileTarget
+  - type: ApcPowerReceiver
+    powerLoad: 5000
+  - type: MobState
+    allowedStates:
+    - Alive
+    - Dead
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      600: Dead
+    triggersAlerts: false
+    showOverlays: false
+    allowRevives: true
+  - type: NpcFactionMember
+    factions:
+    - NanoTrasen
+  - type: Repairable
+    damageValue: -40
+    doAfterDelay: 2
+  # Сломанную буровую ещё можно починить, поэтому полностью она рассыпается гораздо позже
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 1200
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 5
+            max: 10
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: OreVentRig
+    startEffect: SunriseEffectVentDust
+
+- type: entity
+  parent: BaseFlatpack
+  id: SunriseVentDrillRigFlatpack
+  name: drilling rig flatpack
+  description: A folded drilling rig. It is laid on an ore vent and unpacked with a multitool.
+  components:
+  - type: Flatpack
+    entity: SunriseVentDrillRig
+  - type: Sprite
+    layers:
+    - state: base
+    - state: overlay
+      color: "#EFB341"
+      map: [ "enum.FlatpackVisualLayers.Overlay" ]
+    - state: icon-default
+
+- type: entity
+  parent: CrateEngineering
+  id: SunriseCrateVentDrillRig
+  name: drilling rig crate
+  description: A folded drilling rig for ore vents, a multitool to unpack it and a coil of cable.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: SunriseVentDrillRigFlatpack
+        - id: Multitool
+        - id: CableApcStack
+
+# Рынок открывает станция сценария, поэтому на остальных картах буровых в продаже нет
+- type: cargoMarket
+  id: SunriseLavalandMarket
+
+- type: cargoProduct
+  id: SunriseVentDrillRig
+  icon:
+    sprite: _Sunrise/Structures/Lavaland/drill_rig.rsi
+    state: idle
+  product: SunriseCrateVentDrillRig
+  cost: 1500
+  category: cargoproduct-category-name-engineering
+  group: SunriseLavalandMarket
+
+- type: entity
+  id: SunriseEffectWaveSpawn
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 1.5
+  - type: Sprite
+    sprite: _Sunrise/Effects/Lavaland/dust_cloud.rsi
+    noRot: true
+    drawdepth: Effects
+    layers:
+    - state: dust_cloud
+      loop: false
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  id: SunriseEffectVentDust
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 1
+  - type: Sprite
+    sprite: _Sunrise/Effects/Lavaland/dust_cloud.rsi
+    noRot: true
+    drawdepth: Effects
+    layers:
+    - state: light_dust_cloud
+      loop: false
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  id: SunriseEffectVentDroneEscape
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 1.9
+  - type: Sprite
+    sprite: _Sunrise/Mobs/Lavaland/mining_drone.rsi
+    noRot: true
+    drawdepth: Effects
+    layers:
+    - state: escape
+      loop: false
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+# Точки интереса. Нападающие появляются в 5-7 тайлах от машины, поэтому площадка просторная.
+
+- type: planetPoi
+  id: SunrisePoiOreVentSmall
+  source: !type:EntityPoiSource
+    prototype: SunriseOreVentSmall
+  radius: 8
+  # Ближе к корпусу садится шаттл эвакуации: ему нужно до 27 тайлов
+  minDistance: 36
+  maxDistance: 60
+
+- type: planetPoi
+  id: SunrisePoiOreVentMedium
+  source: !type:EntityPoiSource
+    prototype: SunriseOreVentMedium
+  radius: 8
+  minDistance: 60
+  maxDistance: 110
+
+- type: planetPoi
+  id: SunrisePoiOreVentLarge
+  source: !type:EntityPoiSource
+    prototype: SunriseOreVentLarge
+  radius: 8
+  minDistance: 110
+  maxDistance: 180

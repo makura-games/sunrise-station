@@ -1,0 +1,154 @@
+# Гнёзда некрополя. После разрушения остаются SunriseNecropolisNestRemains, а под ними проваливается земля.
+
+- type: entity
+  abstract: true
+  parent: [ BaseStructure, BaseStructureHealth ]
+  id: SunriseNecropolisNestBase
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Structures/Lavaland/necropolis_nest.rsi
+    noRot: true
+    drawdepth: Mobs
+    offset: 0,0.5
+  - type: PointLight
+    radius: 4
+    energy: 2
+    color: "#FF6A2B"
+  - type: InteractionOutline
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.2"
+        density: 190
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/break_stone.ogg
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: NestSpawner
+    remains: SunriseNecropolisNestRemains
+  - type: MissionTargetDestroyed
+
+- type: entity
+  parent: SunriseNecropolisNestBase
+  id: SunriseNecropolisNestWatcher
+  name: watcher nest
+  description: A spire of black stone with leathery wings folded at its foot. Eyes glint in the cracks.
+  components:
+  - type: Sprite
+    layers:
+    - state: watcher
+    - state: watcher_unshaded
+      shader: unshaded
+  - type: NestSpawner
+    table: !type:GroupSelector
+      children:
+      - id: SunriseMobLavalandWatcher
+        weight: 8
+      - id: SunriseMobLavalandWatcherMagmawing
+      - id: SunriseMobLavalandWatcherIcewing
+
+- type: entity
+  parent: SunriseNecropolisNestBase
+  id: SunriseNecropolisNestGoliath
+  name: goliath nest
+  description: A spire of black stone. Thick tentacles sway at its foot, and the ground trembles under heavy bodies.
+  components:
+  - type: Sprite
+    layers:
+    - state: goliath
+    - state: goliath_unshaded
+      shader: unshaded
+  - type: NestSpawner
+    table:
+      id: SunriseMobLavalandGoliath
+
+- type: entity
+  parent: SunriseNecropolisNestBase
+  id: SunriseNecropolisNestLegion
+  name: legion nest
+  description: A spire of black stone with skulls piled at its foot. All of them whisper at once.
+  components:
+  - type: Sprite
+    layers:
+    - state: legion
+    - state: legion_unshaded
+      shader: unshaded
+  - type: NestSpawner
+    table:
+      id: SunriseMobLavalandLegion
+
+- type: entity
+  id: SunriseNecropolisNestRemains
+  name: collapsing nest
+  description: The spire sinks into lava, and the ground is about to follow. A chest sticks out from under it, and there is still time to pull it out.
+  categories: [ HideSpawnMenu ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  # Чуть выше сундука, чтобы он всегда рисовался поверх останков
+  - type: Sprite
+    sprite: _Sunrise/Structures/Lavaland/necropolis_nest.rsi
+    noRot: true
+    drawdepth: Mobs
+    offset: 0,0.53
+    layers:
+    - state: collapsing
+      loop: false
+    - state: collapsing_unshaded
+      shader: unshaded
+      loop: false
+  - type: PointLight
+    radius: 5
+    energy: 3
+    color: "#FF6A2B"
+  - type: NestCollapse
+    ground: FloorLavaEntity
+    reward: SunriseNecropolisChest
+    warningSound:
+      path: /Audio/Magic/rumble.ogg
+    collapseSound:
+      path: /Audio/Effects/explosionsmallfar.ogg
+
+# Радиус площадки больше провала, чтобы было куда отбежать.
+# Вид гнезда указан прямо: случайный спавнер сразу исчезает, и точка не знала бы, стоит ли ещё её гнездо.
+
+- type: planetPoi
+  id: SunrisePoiNecropolisNestWatcher
+  source: !type:EntityPoiSource
+    prototype: SunriseNecropolisNestWatcher
+  radius: 4
+  minDistance: 60
+  maxDistance: 190
+
+- type: planetPoi
+  id: SunrisePoiNecropolisNestGoliath
+  source: !type:EntityPoiSource
+    prototype: SunriseNecropolisNestGoliath
+  radius: 4
+  minDistance: 60
+  maxDistance: 190
+
+- type: planetPoi
+  id: SunrisePoiNecropolisNestLegion
+  source: !type:EntityPoiSource
+    prototype: SunriseNecropolisNestLegion
+  radius: 4
+  minDistance: 60
+  maxDistance: 190

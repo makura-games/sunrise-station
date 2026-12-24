@@ -1,0 +1,11 @@
+# Последний рынок открыт только на станции сценария «Лаваленд», остальные повторяют значения по умолчанию
+- type: !PartialOnly entity
+  id: ComputerCargoOrders
+  components:
+  - type: CargoOrderConsole
+    allowedGroups:
+    - market
+    - SalvageJobReward2
+    - SalvageJobReward3
+    - SalvageJobRewardMAX
+    - SunriseLavalandMarket
