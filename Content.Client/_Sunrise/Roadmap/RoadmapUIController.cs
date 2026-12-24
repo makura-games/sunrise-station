@@ -1,4 +1,3 @@
-using System.Text;
 using Content.Client._Sunrise.UserInterface.Systems.JoinWindowQueue;
 using Content.Client._Sunrise.Lobby;
 using Content.Client.Lobby;
@@ -24,25 +23,28 @@ public sealed partial class RoadmapUIController : UIController, IOnStateEntered<
 
     private Roadmap? _window;
 
+    public bool HasUnreadChanges => GetUnreadHash() != null;
+
+    private string? GetUnreadHash()
+    {
+        var roadmapId = _cfg.GetCVar(SunriseCCVars.RoadmapId);
+        if (!_prototype.Resolve<RoadmapVersionsPrototype>(roadmapId, out var roadmapVersions))
+            return null;
+
+        var hash = ComputeHash(roadmapVersions);
+        return hash == _cfg.GetCVar(SunriseCCVars.RoadmapLastSeenHash) ? null : hash;
+    }
+
     public void OnStateEntered(SunriseLobbyState state)
     {
         _roadmap.RequestLikes();
 
-        if (_window != null)
-            return;
-
-        var roadmapId = _cfg.GetCVar(SunriseCCVars.RoadmapId);
-        if (!_prototype.Resolve<RoadmapVersionsPrototype>(roadmapId, out var roadmapVersions))
-            return;
-
-        var currentHash = ComputeHash(roadmapVersions);
-        var lastSeenHash = _cfg.GetCVar(SunriseCCVars.RoadmapLastSeenHash);
-        if (lastSeenHash == currentHash)
+        if (_window != null || !HasUnreadChanges)
             return;
 
         _joinWindowQueue.EnqueueWindow(
             JoinWindowId,
-            () => TryOpenQueuedRoadmap(currentHash),
+            TryOpenQueuedRoadmap,
             JoinWindowPriority.Roadmap,
             JoinWindowScope.Lobby);
     }
@@ -56,62 +58,48 @@ public sealed partial class RoadmapUIController : UIController, IOnStateEntered<
         }
 
         _joinWindowQueue.Cancel(JoinWindowId);
-        OpenRoadmap();
+        OpenRoadmap(GetUnreadHash());
     }
 
-    private BaseWindow? TryOpenQueuedRoadmap(string currentHash)
+    private BaseWindow? TryOpenQueuedRoadmap()
     {
-        if (_window != null || _cfg.GetCVar(SunriseCCVars.RoadmapLastSeenHash) == currentHash)
+        if (_window != null || GetUnreadHash() is not { } currentHash)
             return null;
 
-        OpenRoadmap();
-        _cfg.SetCVar(SunriseCCVars.RoadmapLastSeenHash, currentHash);
-        _cfg.SaveToFile();
+        OpenRoadmap(currentHash);
         return _window;
     }
 
-    private void OpenRoadmap()
+    private void OpenRoadmap(string? unreadHash)
     {
         _window = new Roadmap();
         _window.OnClose += () => _window = null;
         _window.OpenCentered();
-    }
-    private static void AppendHashField(StringBuilder sb, string? value)
-    {
-        var text = value ?? string.Empty;
-        sb.Append(text.Length);
-        sb.Append(':');
-        sb.Append(text);
-        sb.Append('|');
+
+        if (unreadHash == null)
+            return;
+
+        _cfg.SetCVar(SunriseCCVars.RoadmapLastSeenHash, unreadHash);
+        _cfg.SaveToFile();
     }
 
     private static string ComputeHash(RoadmapVersionsPrototype proto)
     {
-        var sb = new StringBuilder();
-        AppendHashField(sb, proto.ID);
-        AppendHashField(sb, proto.Fork);
+        var hash = new JoinWindowHashBuilder();
+        hash.AppendField(proto.ID);
+        hash.AppendField(proto.Fork);
         foreach (var group in proto.Versions)
         {
-            AppendHashField(sb, group.Name);
+            hash.AppendField(group.Name);
             foreach (var goal in group.Goals)
             {
-                AppendHashField(sb, goal.Id);
-                AppendHashField(sb, goal.Name);
-                AppendHashField(sb, goal.Desc);
-                AppendHashField(sb, ((int)goal.State).ToString());
+                hash.AppendField(goal.Id);
+                hash.AppendField(goal.Name);
+                hash.AppendField(goal.Desc);
+                hash.AppendField(((int)goal.State).ToString());
             }
         }
 
-        // FNV-1a 64-bit
-        unchecked
-        {
-            var hash = 14695981039346656037UL;
-            foreach (var c in sb.ToString())
-            {
-                hash ^= c;
-                hash *= 1099511628211UL;
-            }
-            return hash.ToString("X16");
-        }
+        return hash.ComputeHash();
     }
 }

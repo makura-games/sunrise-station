@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Client._Sunrise.Lobby;
 using Content.Client._Sunrise.UserInterface.Systems.JoinWindowQueue;
 using Content.Client.Gameplay;
@@ -23,6 +24,7 @@ public sealed partial class ExperimentalBuildNoticeUIController : UIController,
     private const string JoinWindowId = "sunrise-experimental-build-notice";
 
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private ILocalizationManager _loc = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private INetManager _netManager = default!;
     [Dependency] private JoinWindowQueueUIController _joinWindowQueue = default!;
@@ -76,6 +78,36 @@ public sealed partial class ExperimentalBuildNoticeUIController : UIController,
         return OpenWindowInternal(proto) != null;
     }
 
+    public bool HasConfiguredNotice => TryGetConfiguredPrototype(out _);
+
+    public bool HasUnreadFeatures => TryGetConfiguredPrototype(out var proto) &&
+                                     HasUnread(JoinNoticeStorage.CollectFeatures(_prototype, proto.ID));
+
+    private bool HasUnread(List<ExperimentalBuildFeaturePrototype> features)
+    {
+        var read = GetReadFeatures();
+        return features.Any(feature => !IsRead(feature, read));
+    }
+
+    private Dictionary<string, string> GetReadFeatures()
+    {
+        return JoinNoticeStorage.ParseSeenMap(_cfg.GetCVar(SunriseCCVars.ExperimentalBuildReadFeatures));
+    }
+
+    private bool IsRead(ExperimentalBuildFeaturePrototype feature, Dictionary<string, string> read)
+    {
+        return read.TryGetValue(feature.ID, out var hash) &&
+               hash == JoinNoticeStorage.ComputeFeatureHash(feature, _loc);
+    }
+
+    private void MarkRead(ExperimentalBuildFeaturePrototype feature)
+    {
+        var read = GetReadFeatures();
+        read[feature.ID] = JoinNoticeStorage.ComputeFeatureHash(feature, _loc);
+        _cfg.SetCVar(SunriseCCVars.ExperimentalBuildReadFeatures, JoinNoticeStorage.SerializeSeenMap(read));
+        _cfg.SaveToFile();
+    }
+
     private void TryEnqueueNotice()
     {
         if (_window != null || !TryGetConfiguredPrototype(out var proto))
@@ -83,7 +115,7 @@ public sealed partial class ExperimentalBuildNoticeUIController : UIController,
 
         var features = JoinNoticeStorage.CollectFeatures(_prototype, proto.ID);
         var currentHash = JoinNoticeStorage.ComputeHash(proto, features);
-        if (!ShouldShow(proto, currentHash))
+        if (!ShouldShow(proto, currentHash) || !HasUnread(features))
             return;
 
         _joinWindowQueue.EnqueueWindow(
@@ -98,7 +130,7 @@ public sealed partial class ExperimentalBuildNoticeUIController : UIController,
         if (_window != null || !ShouldShow(proto, currentHash))
             return null;
 
-        var window = OpenWindowInternal(proto);
+        var window = OpenWindowInternal(proto, requireUnread: true);
         if (window == null)
             return null;
 
@@ -124,7 +156,9 @@ public sealed partial class ExperimentalBuildNoticeUIController : UIController,
         };
     }
 
-    private ExperimentalBuildNoticeWindow? OpenWindowInternal(ExperimentalBuildNoticePrototype proto)
+    private ExperimentalBuildNoticeWindow? OpenWindowInternal(
+        ExperimentalBuildNoticePrototype proto,
+        bool requireUnread = false)
     {
         if (_window is { Disposed: false, IsOpen: true })
         {
@@ -133,8 +167,14 @@ public sealed partial class ExperimentalBuildNoticeUIController : UIController,
         }
 
         var features = JoinNoticeStorage.CollectFeatures(_prototype, proto.ID);
+        var read = GetReadFeatures();
+        var readIds = features.Where(feature => IsRead(feature, read)).Select(feature => feature.ID).ToHashSet();
+        if (requireUnread && readIds.Count == features.Count)
+            return null;
+
         var window = UIManager.CreateWindow<ExperimentalBuildNoticeWindow>();
-        window.Configure(proto, features);
+        window.FeatureRead += MarkRead;
+        window.Configure(proto, features, readIds);
         window.OnClose += () =>
         {
             if (_window == window)

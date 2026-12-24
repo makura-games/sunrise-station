@@ -27,4 +27,7 @@ public sealed partial class SunriseCCVars
     /// </summary>
     public static readonly CVarDef<string> ExperimentalBuildLastSeenHash =
         CVarDef.Create("experimental_build.last_seen_hash", "", CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<string> ExperimentalBuildReadFeatures =
+        CVarDef.Create("experimental_build.read_features", "", CVar.CLIENTONLY | CVar.ARCHIVE);
 }
