@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Combat;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
@@ -22,8 +23,6 @@ public sealed partial class CombatImpactSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
 
     private const string WindowTag = "Window";
-    private const string GlassShardTag = "GlassShard";
-
     public override void Initialize()
     {
         base.Initialize();
@@ -38,11 +37,29 @@ public sealed partial class CombatImpactSystem : EntitySystem
 
     private void OnHit(Entity<ThrownItemComponent> ent, ref ThrowDoHitEvent args)
     {
-        if (_tags.HasTag(ent.Owner, GlassShardTag))
-            QueueDel(ent.Owner);
+        TryBreakOnHit(ent.Owner);
 
         if (ent.Comp == args.Component && ent.Comp.SunriseCombatImpact)
             TryImpact(ent, args.Target);
+    }
+
+    private bool TryBreakOnHit(EntityUid item)
+    {
+        if (!CanBreakOnHit(item))
+            return false;
+
+        DoBreakOnHit(item);
+        return true;
+    }
+
+    private bool CanBreakOnHit(EntityUid item)
+    {
+        return HasComp<SunriseBreakOnHitComponent>(item);
+    }
+
+    private void DoBreakOnHit(EntityUid item)
+    {
+        QueueDel(item);
     }
 
     private bool TryStopThrow(Entity<ThrownItemComponent> ent)

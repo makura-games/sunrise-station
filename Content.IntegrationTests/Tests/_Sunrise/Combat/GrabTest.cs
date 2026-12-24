@@ -101,35 +101,78 @@ public sealed class GrabTest : InteractionTest
         }
     }
 
-    [Test]
-    public async Task ThrownGlassShardIsDeletedOnlyAfterHit()
+    [TestCase("ShardGlass")]
+    [TestCase("ShardGlassReinforced")]
+    [TestCase("ShardGlassPlasma")]
+    [TestCase("ShardGlassUranium")]
+    [TestCase("ShardGlassClockwork")]
+    public async Task ThrownGlassShardIsDeletedOnlyAfterHit(string prototype)
     {
         await AddGravity();
         var start = ToServer(TargetCoords);
         var thrower = await SpawnEntity("MobHuman", start.Offset(new Vector2(-1f, 0f)));
         var target = await SpawnEntity("MobHuman", start.Offset(new Vector2(1f, 0f)));
-        var hitShard = await SpawnEntity("ShardGlass", start);
-        var missShard = await SpawnEntity("ShardGlass", start.Offset(new Vector2(0f, 3f)));
+        var hitShard = await SpawnEntity(prototype, start);
+        var missShard = await SpawnEntity(prototype, start.Offset(new Vector2(0f, 3f)));
         await RunTicks(5);
 
+        var hitThrowSucceeded = false;
+        var missThrowSucceeded = false;
+        var damageBeforeHit = default(Content.Shared.FixedPoint.FixedPoint2);
+        var damageAfterHit = default(Content.Shared.FixedPoint.FixedPoint2);
         await Server.WaitPost(() =>
         {
             var throwing = SEntMan.System<ThrowingSystem>();
-            Assert.That(throwing.TryThrow(hitShard, Vector2.UnitX, 10f, thrower, pushbackRatio: 0f), Is.True);
-            Assert.That(throwing.TryThrow(missShard, Vector2.UnitY, 10f, thrower, pushbackRatio: 0f), Is.True);
+            hitThrowSucceeded = throwing.TryThrow(hitShard, Vector2.UnitX, 10f, thrower, pushbackRatio: 0f);
+            missThrowSucceeded = throwing.TryThrow(missShard, Vector2.UnitY, 10f, thrower, pushbackRatio: 0f);
 
             var damageable = SEntMan.System<DamageableSystem>();
-            var damageBeforeHit = damageable.GetTotalDamage(target);
-            var thrown = SEntMan.GetComponent<ThrownItemComponent>(hitShard);
-            SEntMan.System<ThrownItemSystem>().ThrowCollideInteraction(thrown, hitShard, target);
-            Assert.That(damageable.GetTotalDamage(target), Is.GreaterThan(damageBeforeHit));
+            damageBeforeHit = damageable.GetTotalDamage(target);
+            if (hitThrowSucceeded)
+            {
+                var thrown = SEntMan.GetComponent<ThrownItemComponent>(hitShard);
+                SEntMan.System<ThrownItemSystem>().ThrowCollideInteraction(thrown, hitShard, target);
+            }
+            damageAfterHit = damageable.GetTotalDamage(target);
         });
 
         await RunTicks(1);
         await Server.WaitAssertion(() =>
         {
+            Assert.That(hitThrowSucceeded, Is.True);
+            Assert.That(missThrowSucceeded, Is.True);
+            Assert.That(damageAfterHit, Is.GreaterThan(damageBeforeHit));
             Assert.That(SEntMan.Deleted(hitShard), Is.True);
             Assert.That(SEntMan.Deleted(missShard), Is.False);
+        });
+    }
+
+    [TestCase("ShardGlass")]
+    [TestCase("ShardGlassReinforced")]
+    [TestCase("ShardGlassPlasma")]
+    [TestCase("ShardGlassUranium")]
+    [TestCase("ShardGlassClockwork")]
+    public async Task MeleeHitDeletesGlassShard(string prototype)
+    {
+        await AddGravity();
+        var start = ToServer(TargetCoords);
+        var user = await SpawnEntity("MobHuman", start.Offset(new Vector2(-1f, 0f)));
+        var target = await SpawnEntity("MobHuman", start.Offset(new Vector2(1f, 0f)));
+        var shard = await SpawnEntity(prototype, start);
+        await RunTicks(5);
+
+        await Server.WaitPost(() =>
+        {
+            var damage = SEntMan.System<SharedMeleeWeaponSystem>().GetDamage(shard, user);
+            var hit = new Content.Shared.Weapons.Melee.Events.MeleeHitEvent(
+                new List<EntityUid> { target }, user, shard, damage, null);
+            SEntMan.EventBus.RaiseLocalEvent(shard, hit);
+        });
+
+        await RunTicks(1);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.Deleted(shard), Is.True);
         });
     }
 

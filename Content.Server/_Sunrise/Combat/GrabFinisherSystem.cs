@@ -52,8 +52,6 @@ public sealed partial class GrabFinisherSystem : EntitySystem
     private const string TableTag = "Table";
     private const string WindowTag = "Window";
     private const string SpearTag = "Spear";
-    private const string GlassShardTag = "GlassShard";
-
     public override void Initialize()
     {
         base.Initialize();
@@ -71,21 +69,20 @@ public sealed partial class GrabFinisherSystem : EntitySystem
         if (args.Handled || !args.IsHit || args.HitEntities.Count == 0)
             return;
 
-        if (_tags.HasTag(ent.Owner, GlassShardTag))
-            QueueDel(ent.Owner);
+        TryBreakOnHit(ent.Owner);
 
         foreach (var target in args.HitEntities)
         {
             if (_tags.HasTag(target, TableTag))
-                HitGrabbedTargetOnTable(args.User, target);
+                TryHitGrabbedTargetOnTable(args.User, target);
             else if (_tags.HasTag(target, WindowTag))
-                HitGrabbedTargetOnWindow(args.User, target);
+                TryHitGrabbedTargetOnWindow(args.User, target);
             else if (HasComp<WallComponent>(target))
-                HitGrabbedTargetOnWall(args.User, target);
+                TryHitGrabbedTargetOnWall(args.User, target);
             else if (TryComp<DoorComponent>(target, out var door) && door.State == DoorState.Open)
-                HitGrabbedTargetOnDoor(args.User, target, door);
+                TryHitGrabbedTargetOnDoor(args.User, target, door);
             else if (HasComp<EntityStorageComponent>(target))
-                HitGrabbedTargetOnStorage(args.User, target);
+                TryHitGrabbedTargetOnStorage(args.User, target);
             else if (args.HitEntities.Count == 1 && (_tags.HasTag(ent.Owner, KnifeTag) || _tags.HasTag(ent.Owner, SpearTag))
                 && TryFinishWeaponStrike(ent.Owner, args.User, target, _tags.HasTag(ent.Owner, SpearTag)))
             {
@@ -95,18 +92,58 @@ public sealed partial class GrabFinisherSystem : EntitySystem
         }
     }
 
+    private bool TryBreakOnHit(EntityUid item)
+    {
+        if (!CanBreakOnHit(item))
+            return false;
+
+        DoBreakOnHit(item);
+        return true;
+    }
+
+    private bool CanBreakOnHit(EntityUid item)
+    {
+        return HasComp<SunriseBreakOnHitComponent>(item);
+    }
+
+    private void DoBreakOnHit(EntityUid item)
+    {
+        QueueDel(item);
+    }
+
     private bool TryFinishWeaponStrike(EntityUid weapon, EntityUid user, EntityUid target, bool spear)
     {
+        if (!CanFinishWeaponStrike(weapon, user, target, spear, out var pulled))
+            return false;
+
+        if (!_pull.TryStopPull(target, pulled, user))
+            return false;
+
+        if (!spear && !_hands.TryDrop(user, weapon, checkActionBlocker: false))
+            return false;
+
+        DoFinishWeaponStrike(weapon, user, target, spear);
+        return true;
+    }
+
+    private bool CanFinishWeaponStrike(EntityUid weapon, EntityUid user, EntityUid target, bool spear, out PullableComponent pulled)
+    {
+        pulled = default!;
         if (TerminatingOrDeleted(weapon) || TerminatingOrDeleted(target)
             || !TryComp<SunriseGrabbedComponent>(target, out var grab) || grab.Stage != SunriseGrabStage.Hard
-            || !TryComp<PullableComponent>(target, out var pulled) || pulled.Puller != user)
+            || !TryComp<PullableComponent>(target, out var targetPullable) || targetPullable.Puller != user
+            || !_hands.IsHolding(user, weapon, out _))
             return false;
 
-        if (!_hands.IsHolding(user, weapon, out _)
-            || (!spear && !_hands.TryDrop(user, weapon, checkActionBlocker: false))
-            || !_pull.TryStopPull(target, pulled, user))
+        if (!spear && !_hands.CanDrop(user, weapon, checkActionBlocker: false))
             return false;
 
+        pulled = targetPullable;
+        return true;
+    }
+
+    private void DoFinishWeaponStrike(EntityUid weapon, EntityUid user, EntityUid target, bool spear)
+    {
         var damage = _melee.GetDamage(weapon, user) * (spear ? 1 : 2);
         _damage.TryChangeDamage(target, damage, out var damageResult, origin: user);
         _adminLogger.Add(LogType.MeleeHit,
@@ -136,19 +173,37 @@ public sealed partial class GrabFinisherSystem : EntitySystem
             _throwing.TryThrow(target, direction.Normalized() * 4f, 7f, user, pushbackRatio: 0f, compensateFriction: false, doSpin: false);
         _popup.PopupEntity(Loc.GetString(spear ? "sunrise-grab-spear-user" : "sunrise-grab-throat-user"), target, user, PopupType.LargeCaution);
         _popup.PopupEntity(Loc.GetString(spear ? "sunrise-grab-spear-target" : "sunrise-grab-throat-target"), target, target, PopupType.LargeCaution);
+    }
+
+    private bool TryHitGrabbedTargetOnTable(EntityUid user, EntityUid table)
+    {
+        if (!CanHitGrabbedTargetOnTable(user, out var target, out var pulled))
+            return false;
+
+        if (!_pull.TryStopPull(target, pulled, user))
+            return false;
+
+        DoHitGrabbedTargetOnTable(user, table, target);
         return true;
     }
 
-    private void HitGrabbedTargetOnTable(EntityUid user, EntityUid table)
+    private bool CanHitGrabbedTargetOnTable(EntityUid user, out EntityUid target, out PullableComponent pulled)
     {
-        if (!TryComp<PullerComponent>(user, out var puller) || puller.Pulling is not { } target
-            || !TryComp<SunriseGrabbedComponent>(target, out var grab) || grab.Stage != SunriseGrabStage.Suffocate
-            || !TryComp<PullableComponent>(target, out var pulled) || pulled.Puller != user)
-            return;
+        target = default;
+        pulled = default!;
+        if (!TryComp<PullerComponent>(user, out var puller) || puller.Pulling is not { } held
+            || !TryComp<SunriseGrabbedComponent>(held, out var grab) || grab.Stage != SunriseGrabStage.Suffocate
+            || !TryComp<PullableComponent>(held, out var targetPullable) || targetPullable.Puller != user)
+            return false;
 
+        target = held;
+        pulled = targetPullable;
+        return true;
+    }
+
+    private void DoHitGrabbedTargetOnTable(EntityUid user, EntityUid table, EntityUid target)
+    {
         var tableCoordinates = Transform(table).Coordinates;
-        if (!_pull.TryStopPull(target, pulled, user))
-            return;
         var direction = Transform(table).WorldPosition - Transform(target).WorldPosition;
         if (direction.LengthSquared() > 0.001f)
             _throwing.TryThrow(target, Vector2.Normalize(direction) * 0.75f, 8f, user, pushbackRatio: 0f, compensateFriction: false, doSpin: false);
@@ -165,14 +220,25 @@ public sealed partial class GrabFinisherSystem : EntitySystem
             _damage.TryChangeDamage((table, structure), tableDamage, true, origin: user, ignoreVariance: true);
     }
 
-    private void HitGrabbedTargetOnWall(EntityUid user, EntityUid wall)
+    private bool TryHitGrabbedTargetOnWall(EntityUid user, EntityUid wall)
     {
-        if (!TryGetHardGrabTarget(user, out var target, out var pulled))
-            return;
+        if (!CanHitGrabbedTargetOnWall(user, out var target, out var pulled))
+            return false;
 
         if (!_pull.TryStopPull(target, pulled, user))
-            return;
+            return false;
 
+        DoHitGrabbedTargetOnWall(user, wall, target);
+        return true;
+    }
+
+    private bool CanHitGrabbedTargetOnWall(EntityUid user, out EntityUid target, out PullableComponent pulled)
+    {
+        return TryGetHardGrabTarget(user, out target, out pulled);
+    }
+
+    private void DoHitGrabbedTargetOnWall(EntityUid user, EntityUid wall, EntityUid target)
+    {
         var direction = Transform(wall).WorldPosition - Transform(target).WorldPosition;
         if (direction.LengthSquared() > 0.001f)
             _throwing.TryThrow(target, Vector2.Normalize(direction) * Math.Clamp(direction.Length(), 0.5f, 2f), 10f,
@@ -191,40 +257,78 @@ public sealed partial class GrabFinisherSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString("sunrise-grab-wall-target"), target, target, PopupType.LargeCaution);
     }
 
-    private void HitGrabbedTargetOnDoor(EntityUid user, EntityUid doorUid, DoorComponent door)
+    private bool TryHitGrabbedTargetOnDoor(EntityUid user, EntityUid doorUid, DoorComponent door)
     {
-        if (!TryGetHardGrabTarget(user, out var target, out var pulled) || !_doors.TryClose(doorUid, door, user))
-            return;
+        if (!CanHitGrabbedTargetOnDoor(user, doorUid, door, out var target, out var pulled))
+            return false;
 
-        _pull.TryStopPull(target, pulled, user);
-        _popup.PopupEntity(Loc.GetString("sunrise-grab-door-user"), target, user, PopupType.LargeCaution);
-        _popup.PopupEntity(Loc.GetString("sunrise-grab-door-target"), target, target, PopupType.LargeCaution);
+        if (!_pull.TryStopPull(target, pulled, user))
+            return false;
+
+        return DoHitGrabbedTargetOnDoor(user, doorUid, door, target);
     }
 
-    private void HitGrabbedTargetOnStorage(EntityUid user, EntityUid storageUid)
+    private bool CanHitGrabbedTargetOnDoor(EntityUid user, EntityUid doorUid, DoorComponent door,
+        out EntityUid target, out PullableComponent pulled)
     {
-        if (!TryGetHardGrabTarget(user, out var target, out var pulled)
-            || !TryComp<EntityStorageComponent>(storageUid, out var storage) || !storage.Open
-            || !_storage.TryCloseStorage(storageUid, user))
-            return;
+        return TryGetHardGrabTarget(user, out target, out pulled) && _doors.CanClose(doorUid, door, user);
+    }
+
+    private bool DoHitGrabbedTargetOnDoor(EntityUid user, EntityUid doorUid, DoorComponent door, EntityUid target)
+    {
+        if (!_doors.TryClose(doorUid, door, user))
+            return false;
+
+        _popup.PopupEntity(Loc.GetString("sunrise-grab-door-user"), target, user, PopupType.LargeCaution);
+        _popup.PopupEntity(Loc.GetString("sunrise-grab-door-target"), target, target, PopupType.LargeCaution);
+        return true;
+    }
+
+    private bool TryHitGrabbedTargetOnStorage(EntityUid user, EntityUid storageUid)
+    {
+        if (!CanHitGrabbedTargetOnStorage(user, storageUid, out var target, out var pulled, out var storage))
+            return false;
+
+        if (!_pull.TryStopPull(target, pulled, user))
+            return false;
+
+        return DoHitGrabbedTargetOnStorage(user, storageUid, target, storage);
+    }
+
+    private bool CanHitGrabbedTargetOnStorage(EntityUid user, EntityUid storageUid, out EntityUid target,
+        out PullableComponent pulled, out EntityStorageComponent storage)
+    {
+        target = default;
+        pulled = default!;
+        storage = default!;
+        if (!TryGetHardGrabTarget(user, out var grabbed, out var targetPullable)
+            || !TryComp<EntityStorageComponent>(storageUid, out var storageComponent) || !storageComponent.Open
+            || !_storage.CanClose(storageUid, user))
+            return false;
+
+        target = grabbed;
+        pulled = targetPullable;
+        storage = storageComponent;
+        return true;
+    }
+
+    private bool DoHitGrabbedTargetOnStorage(EntityUid user, EntityUid storageUid, EntityUid target,
+        EntityStorageComponent storage)
+    {
+        if (!_storage.TryCloseStorage(storageUid, user))
+            return false;
 
         var alreadyInserted = storage.Contents.Contains(target);
         if (!alreadyInserted && !_storage.CanInsert(target, storageUid, storage))
         {
             _storage.OpenStorage((storageUid, storage), user);
-            return;
-        }
-
-        if (!_pull.TryStopPull(target, pulled, user))
-        {
-            _storage.OpenStorage((storageUid, storage), user);
-            return;
+            return false;
         }
 
         if (!alreadyInserted && !_storage.Insert(target, storageUid, storage))
         {
             _storage.OpenStorage((storageUid, storage), user);
-            return;
+            return false;
         }
 
         if (TryComp<LockComponent>(storageUid, out var lockComp))
@@ -232,13 +336,28 @@ public sealed partial class GrabFinisherSystem : EntitySystem
 
         _popup.PopupEntity(Loc.GetString("sunrise-grab-storage-user"), target, user, PopupType.LargeCaution);
         _popup.PopupEntity(Loc.GetString("sunrise-grab-storage-target"), target, target, PopupType.LargeCaution);
+        return true;
     }
 
-    private void HitGrabbedTargetOnWindow(EntityUid user, EntityUid window)
+    private bool TryHitGrabbedTargetOnWindow(EntityUid user, EntityUid window)
     {
-        if (!TryGetGrabTarget(user, SunriseGrabStage.Suffocate, out var target, out var pulled) || !_pull.TryStopPull(target, pulled, user))
-            return;
+        if (!CanHitGrabbedTargetOnWindow(user, out var target, out var pulled))
+            return false;
 
+        if (!_pull.TryStopPull(target, pulled, user))
+            return false;
+
+        DoHitGrabbedTargetOnWindow(user, window, target);
+        return true;
+    }
+
+    private bool CanHitGrabbedTargetOnWindow(EntityUid user, out EntityUid target, out PullableComponent pulled)
+    {
+        return TryGetGrabTarget(user, SunriseGrabStage.Suffocate, out target, out pulled);
+    }
+
+    private void DoHitGrabbedTargetOnWindow(EntityUid user, EntityUid window, EntityUid target)
+    {
         _damage.TryChangeDamage(target, new DamageSpecifier { DamageDict = { ["Slash"] = 15 } }, true, origin: user);
         _stun.TryKnockdown(target, TimeSpan.FromSeconds(2), force: true, drop: false);
         BreakWindow(window, user);
