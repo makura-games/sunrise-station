@@ -861,7 +861,7 @@ entities:
     - type: Transform
       parent: 1
       pos: -4.5,-0.5
-- proto: GravityGeneratorMini
+- proto: CrateStoneGrave
   entities:
   - uid: 97
     components:
@@ -912,7 +912,7 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 6.5,4.5
-- proto: Gyroscope
+- proto: SunriseGyroscopePirate
   entities:
   - uid: 95
     components:

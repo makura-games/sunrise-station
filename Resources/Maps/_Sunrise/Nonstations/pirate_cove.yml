@@ -8939,7 +8939,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 18.5,-21.5
-- proto: ComputerGunnery
+- proto: SunriseComputerGunneryPirate2000
   entities:
   - uid: 2928
     components:
@@ -9303,7 +9303,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 16.5,-9.5
-- proto: CratePirateChestCaptain
+- proto: BoxShotgunHeavy
   entities:
   - uid: 1269
     components:
@@ -11415,7 +11415,7 @@ entities:
   - uid: 2898
     components:
     - type: MetaData
-      name: блок зарядки АК-570
+      name: блок зарядки RCT-60 "Веник"
     - type: Transform
       parent: 1
       pos: 10.5,12.5
@@ -15107,7 +15107,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 1.4557263,6.664673
-- proto: GeneratorRTG
+- proto: GeneratorWallmountAPU
   entities:
   - uid: 1867
     components:
@@ -15139,7 +15139,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 33.5,-3.5
-- proto: GeneratorWallmountAPU
+- proto: GeneratorWallmountBasic
   entities:
   - uid: 3399
     components:
@@ -16038,8 +16038,18 @@ entities:
     - type: Transform
       parent: 1
       pos: 31.5,0.5
-- proto: Magazine60mmRocket
+- proto: Magazine60mmRocketLongFlight
   entities:
+  - uid: 3119
+    components:
+    - type: Transform
+      parent: 1
+      pos: 8.5406685,12.552347
+  - uid: 3412
+    components:
+    - type: Transform
+      parent: 1
+      pos: 9.454731,12.583597
   - uid: 3082
     components:
     - type: Transform
@@ -16060,18 +16070,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 8.345356,10.460113
-- proto: MagazineAK570_90mmHE
-  entities:
-  - uid: 3119
-    components:
-    - type: Transform
-      parent: 1
-      pos: 8.5406685,12.552347
-  - uid: 3412
-    components:
-    - type: Transform
-      parent: 1
-      pos: 9.454731,12.583597
 - proto: MagazineBoxImprovisedMagnum
   entities:
   - uid: 3650
@@ -18467,22 +18465,13 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 12.481255,11.566957
-- proto: ShotGunCabinetFilled
+- proto: SunriseShotGunCabinetHeavyDoubleBarreledFilled
   entities:
   - uid: 2842
     components:
     - type: Transform
       parent: 1
       pos: -8.5,11.5
-- proto: ShuttleGunAK570
-  entities:
-  - uid: 3081
-    components:
-    - type: Transform
-      parent: 1
-      pos: 5.5,-1.5
-    - type: Anchorable
-      flags: Anchorable
 - proto: ShuttleGunPirateCannon
   entities:
   - uid: 2508
@@ -18520,6 +18509,13 @@ entities:
     - type: Transform
       parent: 1
       pos: 36.5,-2.5
+    - type: Anchorable
+      flags: Anchorable
+  - uid: 3081
+    components:
+    - type: Transform
+      parent: 1
+      pos: 5.5,-1.5
     - type: Anchorable
       flags: Anchorable
 - proto: SignalButton
@@ -20145,7 +20141,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 24.5,-10.5
-- proto: VendingMachineTankDispenserEVA
+- proto: VendingMachineTankDispenserEVAPirate
   entities:
   - uid: 2322
     components:

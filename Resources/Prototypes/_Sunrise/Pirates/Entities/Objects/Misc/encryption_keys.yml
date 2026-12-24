@@ -1,0 +1,13 @@
+- type: entity
+  parent: EncryptionKey
+  id: SunriseEncryptionKeyPirate
+  name: pirate announcement encryption key
+  description: An encryption key for receiving pirate announcements.
+  components:
+  - type: EncryptionKey
+    receiveOnlyChannels:
+    - Pirate
+  - type: Sprite
+    layers:
+    - state: crypt_rusted
+    - state: pirate_label

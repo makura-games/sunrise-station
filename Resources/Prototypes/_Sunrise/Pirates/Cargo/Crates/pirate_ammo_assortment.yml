@@ -65,6 +65,20 @@
           amount: 2
 
 - type: entity
+  id: SunriseCratePiratePpshMagazines
+  parent: CrateAmmunitionSmall
+  name: PPSH magazine crate
+  description: Contains two standard magazines and one drum magazine for the PPSH.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: MagazinePistolSubMachineGunPPSH
+          amount: 2
+        - id: MagazinePistolSubMachineGunPPSHExtended
+
+- type: entity
   id: SunriseCratePirateType88Ammo
   parent: CrateAmmunitionSmall
   name: Type 88 ammunition crate

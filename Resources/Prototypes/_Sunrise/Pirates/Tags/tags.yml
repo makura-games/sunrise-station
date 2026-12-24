@@ -15,3 +15,31 @@
 
 - type: Tag
   id: PirateBountyGoldIngot
+
+- type: Tag
+  id: PirateBountyCaptainGloves
+
+- type: Tag
+  id: PirateBountyGyroscope
+
+- type: Tag
+  id: PirateBountyGravityGeneratorBoard
+
+- type: Tag
+  id: PirateBountyBoozeDispenser
+- type: Tag
+  id: PirateBountyThruster
+- type: Tag
+  id: PirateBountyRTG
+- type: Tag
+  id: PirateBountyExplorerMask
+- type: Tag
+  id: PirateBountyHotplate
+- type: Tag
+  id: PirateBountyOreBox
+- type: Tag
+  id: PirateBountyAutolathe
+- type: Tag
+  id: PirateBountyHydroTray
+- type: Tag
+  id: PirateBountyEnforcer

@@ -793,7 +793,7 @@
       fix1:
         shape:
           !type:PhysShapeCircle
-          radius: 0.8
+          radius: 0.75
         density: 900
         mask:
         - MachineMask

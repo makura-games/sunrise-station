@@ -6,6 +6,7 @@
   id: DoubloonBase
   description: A dirty coin used for nefarious pirate exchanges.
   components:
+  - type: CargoSellBlacklist
   - type: Sprite
     sprite: _Sunrise/Objects/Misc/doubloon.rsi
   - type: Item

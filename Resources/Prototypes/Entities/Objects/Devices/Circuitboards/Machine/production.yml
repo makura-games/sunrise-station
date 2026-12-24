@@ -128,7 +128,6 @@
     - type: Tag
       tags:
       - Board
-      - PirateBountyMedicalFabBoard # Sunrise-Edit
 
 - type: entity
   id: CircuitImprinterMachineCircuitboard
@@ -276,7 +275,6 @@
     - type: Tag
       tags:
       - Board
-      - PirateBountyArtifactAnalyzer # Sunrise-Edit
 
 - type: entity
   id: ArtifactCrusherMachineCircuitboard

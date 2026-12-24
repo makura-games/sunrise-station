@@ -480,6 +480,9 @@
   parent: [BaseWeaponShotgun, BaseGunWieldable, BaseSecurityContraband]
   suffix: Red
   components:
+  - type: Tag
+    tags:
+    - PirateBountyEnforcer
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Shotguns/enforcer/big.rsi
     layers: !Clear

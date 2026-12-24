@@ -1,0 +1,88 @@
+- type: entity
+  id: SunriseClothingBackOreCrateSovietTier3Mech
+  parent: ClothingBackOreCrateTier3Mech
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: WeaponGrapplingGun
+    # Salvage
+    - id: ScrapGlass
+      prob: 0.9
+    - id: ScrapCamera
+      prob: 0.7
+    - id: ScrapIntercom
+      prob: 0.6
+    - id: ScrapSteel
+      prob: 0.8
+    - id: ScrapSteel
+      prob: 0.7
+    - id: ScrapSteel
+      prob: 0.6
+    - id: ScrapSteel
+      prob: 0.5
+    - id: LootSpawnerMaterialsHighValueConstruction
+      prob: 0.5
+    - id: LootSpawnerMaterialsHighValueConstruction
+      prob: 0.4
+    - id: LootSpawnerCableCoil
+      prob: 0.4
+    - id: LootSpawnerScienceMajor
+      prob: 0.2
+    # kolobok
+    - id: KolobokArmorPlate
+      prob: 0.5
+    - id: KolobokLArm
+      prob: 0.5
+    - id: KolobokRArm
+      prob: 0.5
+    - id: KolobokLLeg
+      prob: 0.5
+    - id: KolobokRLeg
+      prob: 0.5
+    - id: KolobokHarness
+      prob: 0.5
+    # Weapon
+    - id: WeaponMechCombatMaxim
+      prob: 0.33
+    - id: MagazineBoxRifleMachineBig
+      prob: 0.3
+    - id: MagazineBoxRifleMachineFMJ
+      prob: 0.15
+    - id: MagazineBoxRifleMachineAP
+      prob: 0.05
+    # Present for looters
+    - id: BulletTearGasGrenade
+      prob: 0.3
+    - id: MetalFoamGrenade
+      prob: 0.2
+    - id: BulletGrenadeStinger
+      prob: 0.1
+    # Bonus Loot T3
+    - id: PirateAmpulaSpawnerT3
+    - id: PirateGrenadeSpawnerSmoke
+      prob: 0.05
+    - id: PirateGrenadeSpawnerSmoke
+      prob: 0.15
+    - id: Doubloon5
+      prob: 0.1
+    - id: Doubloon5
+      prob: 0.1
+    - id: ModsuitCore
+      prob: 0.05
+    - id: PirateMedSpawner02
+    - id: PirateCashSpawner07
+    - id: PirateCashSpawner08
+    - id: LootSpawnerMaterialsSurplus
+      prob: 0.7
+    - id: SpaceCash1000
+      prob: 0.7
+    - id: LootSpawnerMaterialsHighValueConstruction
+      prob: 0.5
+    - id: SovietMedicalSupplyRandomSpawner
+    - id: SunriseMechReactorBurnout
+      prob: 0.6
+      orGroup: SovietMechReactor
+    - id: SunriseMechReactorLonghaul
+      prob: 0.4
+      orGroup: SovietMechReactor

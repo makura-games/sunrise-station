@@ -436,6 +436,16 @@
   group: pirateMarketFreelance
 
 - type: cargoProduct
+  id: SunrisePirateMarketPpshMagazines
+  icon:
+    sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_small.rsi
+    state: icon
+  product: SunriseCratePiratePpshMagazines
+  cost: 900
+  category: pirateproduct-category-name-ammo
+  group: pirateMarketFreelance
+
+- type: cargoProduct
   id: SunrisePirateMarketPpshMagazine
   icon:
     sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_small.rsi
@@ -649,17 +659,7 @@
     sprite: Objects/Weapons/Guns/Ammunition/Boxes/light_rifle.rsi
     state: base
   product: MagazineBoxLightRifleAuto
-  cost: 1000
-  category: pirateproduct-category-name-ammo
-  group: pirateMarketFreelance
-
-- type: cargoProduct
-  id: PirateMarketUSSPRifleAmmoBox
-  icon:
-    sprite: Objects/Weapons/Guns/Ammunition/Boxes/rifle.rsi
-    state: base
-  product: MagazineBoxRifleAuto
-  cost: 1250
+  cost: 125
   category: pirateproduct-category-name-ammo
   group: pirateMarketFreelance
 

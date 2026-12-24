@@ -151,6 +151,7 @@
       containers:
         key_slots:
           - EncryptionKeyFreelance
+          - SunriseEncryptionKeyPirate # Sunrise added - приём пиратских объявлений
     - type: Sprite
       sprite: _Sunrise/Clothing/Ears/Headsets/freelance.rsi # Sunrise-Edit
     - type: Clothing

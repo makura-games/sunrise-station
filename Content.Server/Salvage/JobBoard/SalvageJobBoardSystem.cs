@@ -78,7 +78,13 @@ public sealed partial class SalvageJobBoardSystem : EntitySystem
         var outJobs = new List<ProtoId<CargoBountyPrototype>>();
         var availableGroups = new HashSet<ProtoId<CargoBountyGroupPrototype>>();
 
-        var completedCount = ent.Comp.CompletedJobs.Count;
+        // Sunrise edit start - отладочный ранг не изменяет историю выполненных заданий
+        if (ent.Comp.DebugRankIndex == ent.Comp.RankThresholds.Count)
+            return outJobs;
+        var completedCount = ent.Comp.DebugRankIndex is { } debugRank
+            ? ent.Comp.RankThresholds.Keys.ElementAt(debugRank)
+            : ent.Comp.CompletedJobs.Count;
+        // Sunrise edit end
         foreach (var (thresholds, rank) in ent.Comp.RankThresholds)
         {
             if (completedCount < thresholds)
@@ -105,6 +111,9 @@ public sealed partial class SalvageJobBoardSystem : EntitySystem
     /// </summary>
     public float GetRankProgression(Entity<SalvageJobsDataComponent> ent)
     {
+        if (ent.Comp.DebugRankIndex is { } debugRank) // Sunrise added - отображаем отладочный ранг
+            return debugRank == ent.Comp.RankThresholds.Count ? 1f : 0f;
+
         // Need to have at least two of these.
         if (ent.Comp.RankThresholds.Count <= 1)
             return 1;
@@ -136,6 +145,8 @@ public sealed partial class SalvageJobBoardSystem : EntitySystem
     /// </summary>
     public bool IsMaxRank(Entity<SalvageJobsDataComponent> ent)
     {
+        if (ent.Comp.DebugRankIndex is { } debugRank) // Sunrise added - учитываем отладочный ранг
+            return debugRank == ent.Comp.RankThresholds.Count;
         return GetAvailableJobs(ent).Count == 0;
     }
 
@@ -144,6 +155,10 @@ public sealed partial class SalvageJobBoardSystem : EntitySystem
     /// </summary>
     public SalvageRankDatum GetRank(Entity<SalvageJobsDataComponent> ent)
     {
+        if (ent.Comp.DebugRankIndex is { } debugRank) // Sunrise added - отображаем выбранный отладочный ранг
+            return debugRank == ent.Comp.RankThresholds.Count
+                ? ent.Comp.MaxRank
+                : ent.Comp.RankThresholds.Values.ElementAt(debugRank);
         if (IsMaxRank(ent))
             return ent.Comp.MaxRank;
         var completedCount = ent.Comp.CompletedJobs.Count;

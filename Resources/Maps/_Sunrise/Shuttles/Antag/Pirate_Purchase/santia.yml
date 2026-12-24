@@ -4491,7 +4491,7 @@ entities:
     - type: Transform
       pos: 12.758068,11.582419
       parent: 1
-- proto: Gyroscope
+- proto: SunriseGyroscopePirate
   entities:
   - uid: 465
     components:

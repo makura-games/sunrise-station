@@ -59,7 +59,7 @@ bounty-description-pirate-generic = Go now, ye goon! Plunder me this!
 pirate-bounty-item-pda = PDA
 pirate-bounty-item-extinguisher = fire extinguisher
 pirate-bounty-item-captain-gloves = captain gloves
-pirate-bounty-item-gyro = gyroscope
+pirate-bounty-item-gyro = gyroscope or its circuit board
 pirate-bounty-item-defib = defibrillator
 pirate-bounty-item-alcohol = booze dispenser
 pirate-bounty-item-thruster = thruster
@@ -78,7 +78,6 @@ pirate-bounty-item-ore-box = ore box
 pirate-bounty-item-autolathe = autolathe
 pirate-bounty-item-diamond = diamond
 pirate-bounty-item-gold = gold ingot
-pirate-bounty-item-plasma-canister = plasma canister
 pirate-bounty-item-hydro-tray = hydroponics tray
 pirate-bounty-item-enforcer = Enforcer shotgun
 

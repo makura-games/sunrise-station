@@ -1,0 +1,9 @@
+ent-SunriseComputerGunneryPirate = { ent-ComputerGunnery }
+    .desc = { ent-ComputerGunnery.desc }
+    .suffix = Пиратская, 500 м
+ent-SunriseComputerGunneryPirate1000 = { ent-ComputerGunnery }
+    .desc = { ent-ComputerGunnery.desc }
+    .suffix = Пиратская, 1000 м
+ent-SunriseComputerGunneryPirate2000 = { ent-ComputerGunnery }
+    .desc = { ent-ComputerGunnery.desc }
+    .suffix = Пиратская, 2000 м

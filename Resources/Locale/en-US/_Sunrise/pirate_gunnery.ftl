@@ -1,0 +1,9 @@
+ent-SunriseComputerGunneryPirate = { ent-ComputerGunnery }
+    .desc = { ent-ComputerGunnery.desc }
+    .suffix = Pirate, 500m
+ent-SunriseComputerGunneryPirate1000 = { ent-ComputerGunnery }
+    .desc = { ent-ComputerGunnery.desc }
+    .suffix = Pirate, 1000m
+ent-SunriseComputerGunneryPirate2000 = { ent-ComputerGunnery }
+    .desc = { ent-ComputerGunnery.desc }
+    .suffix = Pirate, 2000m
