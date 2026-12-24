@@ -96,6 +96,8 @@ public sealed partial class NavMapSystem : SharedNavMapSystem
         if (!_navQuery.TryComp(ev.Entity, out var navMap))
             return;
 
+        RefreshNavMapForWallFlagChanges(ref ev, navMap); // Sunrise edit - обновление стен на карте для настроенных тайлов
+
         foreach (var change in ev.Changes)
         {
             if (!change.EmptyChanged)
@@ -119,6 +121,7 @@ public sealed partial class NavMapSystem : SharedNavMapSystem
             else
             {
                 tileData = FloorMask;
+                ApplyNavMapWallMask(change.NewTile, ref tileData); // Sunrise edit - применение маски стены к тайлу
             }
 
             DirtyChunk((ev.Entity, navMap), chunk);
@@ -253,11 +256,11 @@ public sealed partial class NavMapSystem : SharedNavMapSystem
     }
 
     private (int NewVal, NavMapChunk Chunk) RefreshTileEntityContents(EntityUid uid,
-        NavMapComponent component,
-        MapGridComponent mapGrid,
-        Vector2i chunkOrigin,
-        Vector2i tile,
-        bool setFloor)
+            NavMapComponent component,
+            MapGridComponent mapGrid,
+            Vector2i chunkOrigin,
+            Vector2i tile,
+            bool setFloor)
     {
         var relative = SharedMapSystem.GetChunkRelative(tile, ChunkSize);
         var chunk = EnsureChunk(component, chunkOrigin);
@@ -268,6 +271,8 @@ public sealed partial class NavMapSystem : SharedNavMapSystem
             tileData = FloorMask;
         else
             tileData &= FloorMask;
+
+        ApplyNavMapWallMask(_mapSystem.GetTileRef(uid, mapGrid, tile).Tile, ref tileData); // Sunrise edit - применение маски стены к настроенным тайлам
 
         var enumerator = _mapSystem.GetAnchoredEntities(uid, mapGrid, tile);
         while (enumerator.MoveNext(out var ent))
@@ -295,6 +300,7 @@ public sealed partial class NavMapSystem : SharedNavMapSystem
 
         return (tileData, chunk);
     }
+
 
     private bool PruneEmpty(Entity<NavMapComponent> entity, NavMapChunk chunk)
     {
