@@ -1,0 +1,281 @@
+# Снаряжение для поверхности: возвращение на станцию, помощь раненым, лечение, разведка.
+
+- type: entity
+  parent: BaseItem
+  id: SunriseJaunter
+  name: jaunter
+  description: A last resort that works only once. It tears open a rift from the surface to the station, and whoever you drag along gets through too. Ten seconds later the rift is gone.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Lavaland/jaunter.rsi
+    state: icon
+  - type: Jaunter
+    portal: SunriseJaunterPortal
+    exit: SunriseJaunterExit
+    # Сначала к врачам, потом туда, где бывают люди
+    beacons:
+    - DefaultStationBeaconMedbay
+    - DefaultStationBeaconMedical
+    - DefaultStationBeaconClinic
+    - DefaultStationBeaconArrivals
+    - DefaultStationBeaconCargoBay
+    - DefaultStationBeaconCargoReception
+    - DefaultStationBeaconSalvage
+    - DefaultStationBeaconDorms
+    - DefaultStationBeaconBar
+    - DefaultStationBeaconCryosleep
+
+- type: entity
+  parent: BasePortal
+  id: SunriseJaunterPortal
+  name: bluespace rift
+  description: It leads to the station and will close any moment now.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Effects/Lavaland/jaunter_portal.rsi
+    noRot: true
+    layers:
+    - state: portal
+    - state: portal_unshaded
+      shader: unshaded
+  - type: Fixtures
+    fixtures:
+      portalFixture:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.4
+        mask:
+        - FullTileMask
+        - GhostImpassable
+        layer:
+        - WallLayer
+        hard: false
+  - type: PointLight
+    color: "#A04EE8"
+  - type: Portal
+    randomTeleport: false
+  - type: JaunterPortal
+  - type: TimedDespawn
+    lifetime: 10
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/Machines/phasein.ogg
+
+# Закрывается вместе с порталом, к которому привязан
+- type: entity
+  id: SunriseJaunterExit
+  name: rift exit
+  description: Somebody is on the way here from the surface.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: Sprite
+    sprite: _Sunrise/Effects/Lavaland/jaunter_portal.rsi
+    noRot: true
+    layers:
+    - state: portal
+    - state: portal_unshaded
+      shader: unshaded
+  - type: PointLight
+    color: "#A04EE8"
+    radius: 3
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/Machines/phasein.ogg
+
+- type: stack
+  id: SunriseFultonMedevac
+  name: sunrise-medevac-fulton-stack
+  icon:
+    sprite: _Sunrise/Objects/Lavaland/medevac_fulton.rsi
+    state: icon
+  spawn: SunriseFultonMedevac1
+  maxCount: 3
+
+- type: entity
+  parent: Fulton
+  id: SunriseFultonMedevac
+  name: medevac fulton
+  description: A balloon that lifts the dying and the dead. It flies to the last unfolded beacon it has touched. It will not take anyone who is still conscious.
+  suffix: Full
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Lavaland/medevac_fulton.rsi
+    state: icon
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: inhand-left
+      right:
+      - state: inhand-right
+  - type: Stack
+    stackType: SunriseFultonMedevac
+    count: 3
+  - type: Fulton
+    duration: 20
+    whitelist:
+      components:
+      - MobState
+  - type: MedevacFulton
+
+- type: entity
+  parent: SunriseFultonMedevac
+  id: SunriseFultonMedevac1
+  suffix: One
+  components:
+  - type: Stack
+    count: 1
+
+- type: entity
+  parent: BaseItem
+  id: SunriseLegionCore
+  name: legion core
+  description: A warm lump of dark flesh that is still beating. Press it to the wounds and they close at once. It goes bad within minutes.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Lavaland/legion_core.rsi
+    layers:
+    - state: fresh
+      map: [ "core" ]
+  - type: HealingCore
+  - type: Healing
+    damageContainers:
+    - Biological
+    damage:
+      types:
+        Blunt: -25
+        Slash: -25
+        Piercing: -25
+        Heat: -25
+        Cold: -25
+    delay: 1
+    selfHealPenaltyMultiplier: 1
+    worksOnTheDead: false
+    healingBeginSound:
+      path: /Audio/Items/Medical/ointment_begin.ogg
+      params:
+        volume: 1
+        variation: 0.125
+    healingEndSound:
+      path: /Audio/Items/Medical/ointment_end.ogg
+      params:
+        volume: 1
+        variation: 0.125
+  - type: Perishable
+    rotAfter: 240
+    molsPerSecondPerUnitMass: 0
+    forceRotProgression: true
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.HealingCoreVisuals.State:
+        core:
+          Stable: { state: stable }
+          Decayed: { state: decayed }
+
+- type: entity
+  parent: BaseItem
+  id: SunriseCoreStabilizer
+  name: core stabilizer
+  description: An injector with a strong preservative. A single dose keeps a legion core from ever going bad.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Medical/medipen.rsi
+    state: penacid
+  - type: Item
+    size: Tiny
+    sprite: Objects/Specific/Medical/medipen.rsi
+    inhandVisuals:
+      left:
+      - state: base-needle-inhand-left
+      - state: base-colorA-inhand-left
+        color: "#5B3A8C"
+      - state: base-colorB-inhand-left
+      right:
+      - state: base-needle-inhand-right
+      - state: base-colorA-inhand-right
+        color: "#5B3A8C"
+      - state: base-colorB-inhand-right
+  - type: HealingCoreStabilizer
+
+- type: entity
+  parent: BaseItem
+  id: SunriseStormRadio
+  name: storm radio
+  description: It listens to the wind high above and beeps three minutes before a storm. The screen shows whether it is safe to go out.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Lavaland/storm_radio.rsi
+    layers:
+    - state: icon
+    - state: calm_unshaded
+      map: [ "screen" ]
+      shader: unshaded
+      visible: false
+  - type: Item
+    sprite: Objects/Devices/communication.rsi
+    heldPrefix: radio
+  - type: WeatherRadio
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.WeatherRadioVisuals.Forecast:
+        screen:
+          Silent: { visible: false }
+          Calm: { visible: true, state: calm_unshaded }
+          Warning: { visible: true, state: warning_unshaded }
+          Storm: { visible: true, state: storm_unshaded }
+
+- type: entity
+  parent: PinpointerBase
+  id: SunriseVentPinpointer
+  name: vent pinpointer
+  description: It feels the heat rising from the depths and points at the nearest ore vent that nobody has surveyed yet.
+  components:
+  - type: Sprite
+    layers:
+    - sprite: _Sunrise/Objects/Lavaland/vent_pinpointer.rsi
+      state: icon
+      map: [ "enum.PinpointerLayers.Base" ]
+    - state: pinonnull
+      map: [ "enum.PinpointerLayers.Screen" ]
+      shader: unshaded
+      visible: false
+  - type: Icon
+    sprite: _Sunrise/Objects/Lavaland/vent_pinpointer.rsi
+    state: icon
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: inhand-left-base
+        color: "#443636"
+      - state: inhand-left-stripe
+        color: "#BC4A9B"
+      - state: inhand-left-top
+      right:
+      - state: inhand-right-base
+        color: "#443636"
+      - state: inhand-right-stripe
+        color: "#BC4A9B"
+      - state: inhand-right-top
+  - type: OreVentPinpointer
+
+- type: entity
+  parent: ClothingBackpackDuffelSalvage
+  id: SunriseGuestKit
+  name: guest kit
+  description: Everything a guest needs on the surface, packed into one bag. A mask, air, a light, flares, a radio and a GPS.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: BoxFlare
+        - id: AirTankFilled
+        - id: ClothingMaskGasExplorer
+        - id: FlashlightLantern
+        - id: RadioHandheld
+        - id: HandheldGPSBasic

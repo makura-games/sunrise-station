@@ -1,0 +1,6 @@
+- type: !PartialOnly entity
+  id: ClothingNeckCloakGoliathCloak
+  components:
+  - type: WeatherProtection
+    coefficients:
+      SunriseWeatherAshStorm: 0.8

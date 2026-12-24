@@ -1,0 +1,54 @@
+# Из шкафчиков шахтёров и утилизаторов
+
+- type: !PartialOnly entity
+  id: ClothingOuterHardsuitSpaceHazard
+  components:
+  - type: WeatherProtection
+    coefficients:
+      SunriseWeatherAshStorm: 0.8
+
+- type: !PartialOnly entity
+  id: ClothingOuterHardsuitSpatio
+  components:
+  - type: WeatherProtection
+    coefficients:
+      SunriseWeatherAshStorm: 0.8
+
+# Купленные и сделанные своими руками
+
+- type: !PartialOnly entity
+  id: ClothingOuterHardsuitMining
+  components:
+  - type: WeatherProtection
+    coefficients:
+      SunriseWeatherAshStorm: 0.5
+
+- type: !PartialOnly entity
+  id: ClothingOuterHardsuitSalvage
+  components:
+  - type: WeatherProtection
+    coefficients:
+      SunriseWeatherAshStorm: 0.5
+
+- type: !PartialOnly entity
+  id: ClothingOuterHardsuitGoliath
+  components:
+  - type: WeatherProtection
+    coefficients:
+      SunriseWeatherAshStorm: 0.5
+
+# Самые дорогие
+
+- type: !PartialOnly entity
+  id: ClothingOuterHardsuitAdvancedMining
+  components:
+  - type: WeatherProtection
+    coefficients:
+      SunriseWeatherAshStorm: 0.3
+
+- type: !PartialOnly entity
+  id: ClothingOuterHardsuitMaxim
+  components:
+  - type: WeatherProtection
+    coefficients:
+      SunriseWeatherAshStorm: 0.3

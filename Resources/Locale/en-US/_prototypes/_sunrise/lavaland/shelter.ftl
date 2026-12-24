@@ -1,0 +1,10 @@
+ent-SunriseShelterCapsule = shelter capsule
+    .desc = A folded shelter with air, a bed and a door. Activate it in your hand on open ground, and the walls will rise around you. It cannot be folded back.
+ent-SunriseShelterAirlock = { ent-Airlock }
+    .desc = { ent-Airlock.desc }
+    .suffix = Shelter
+ent-SunriseShelterLocker = shelter locker
+    .desc = Spare air, a mask and a radio. The pickaxe is for those who open the door and find rock behind it.
+    .suffix = Filled
+ent-SunriseLifeSupportUnit = life support unit
+    .desc = It makes the air around it fit to breathe, but only a few steps away and only under a roof. It needs no cables and no pipes.

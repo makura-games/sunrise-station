@@ -1,0 +1,85 @@
+# Товары обоих тикет-автоматов. На обычной станции их нет: условие пропускает только автомат на планете.
+
+- type: listing
+  id: SunriseVendorShelterCapsule
+  productEntity: SunriseShelterCapsule
+  cost:
+    SalvageTicket: 150
+  categories:
+  - TicketTools
+  conditions:
+  - !type:StoreOnPlanetCondition
+  - !type:ListingLimitedStockCondition
+    stock: 5
+
+- type: listing
+  id: SunriseVendorJaunter
+  productEntity: SunriseJaunter
+  cost:
+    SalvageTicket: 200
+  categories:
+  - TicketTools
+  conditions:
+  - !type:StoreOnPlanetCondition
+  - !type:ListingLimitedStockCondition
+    stock: 5
+
+- type: listing
+  id: SunriseVendorVentPinpointer
+  productEntity: SunriseVentPinpointer
+  cost:
+    SalvageTicket: 300
+  categories:
+  - TicketTools
+  conditions:
+  - !type:StoreOnPlanetCondition
+  - !type:ListingLimitedStockCondition
+    stock: 2
+
+- type: listing
+  id: SunriseVendorStormRadio
+  productEntity: SunriseStormRadio
+  cost:
+    SalvageTicket: 100
+  categories:
+  - TicketTools
+  conditions:
+  - !type:StoreOnPlanetCondition
+  - !type:ListingLimitedStockCondition
+    stock: 5
+
+- type: listing
+  id: SunriseVendorGuestKit
+  productEntity: SunriseGuestKit
+  cost:
+    SalvageTicket: 150
+  categories:
+  - TicketTools
+  conditions:
+  - !type:StoreOnPlanetCondition
+  - !type:ListingLimitedStockCondition
+    stock: 5
+
+- type: listing
+  id: SunriseVendorFultonMedevac
+  productEntity: SunriseFultonMedevac
+  cost:
+    SalvageTicket: 60
+  categories:
+  - TicketConsumeables
+  conditions:
+  - !type:StoreOnPlanetCondition
+  - !type:ListingLimitedStockCondition
+    stock: 5
+
+- type: listing
+  id: SunriseVendorCoreStabilizer
+  productEntity: SunriseCoreStabilizer
+  cost:
+    SalvageTicket: 100
+  categories:
+  - TicketConsumeables
+  conditions:
+  - !type:StoreOnPlanetCondition
+  - !type:ListingLimitedStockCondition
+    stock: 10

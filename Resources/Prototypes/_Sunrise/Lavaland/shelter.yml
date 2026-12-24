@@ -1,0 +1,128 @@
+# Капсула-убежище и всё, что в ней есть.
+
+- type: entity
+  parent: BaseItem
+  id: SunriseShelterCapsule
+  name: shelter capsule
+  description: A folded shelter with air, a bed and a door. Activate it in your hand on open ground, and the walls will rise around you. It cannot be folded back.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Lavaland/survival_capsule.rsi
+    state: icon
+  - type: LayoutCapsule
+    layout: SunriseShelter
+
+# Владелец капсулы стоит в середине третьей строки, поэтому эта клетка свободна.
+# Последняя строка - порог: он расчищает выход, если за дверью скала или лава.
+- type: tileLayout
+  id: SunriseShelter
+  rows:
+  - "#####"
+  - "#BLT#"
+  - "#...#"
+  - "#K.A#"
+  - "##D##"
+  - "  s  "
+  legend:
+    "#":
+      tile: Plating
+      entities:
+      - WallShuttle
+      roof: true
+    ".":
+      tile: FloorShuttleWhite
+      roof: true
+    B:
+      tile: FloorShuttleWhite
+      entities:
+      - Bed
+      - BedsheetGrey
+      roof: true
+    L:
+      tile: FloorShuttleWhite
+      entities:
+      - AlwaysPoweredWallLight
+      roof: true
+    T:
+      tile: FloorShuttleWhite
+      entities:
+      - Table
+      - MedkitBurnFilled
+      roof: true
+    K:
+      tile: FloorShuttleWhite
+      entities:
+      - SunriseShelterLocker
+      roof: true
+    A:
+      tile: FloorShuttleWhite
+      entities:
+      - SunriseLifeSupportUnit
+      roof: true
+    D:
+      tile: Plating
+      entities:
+      - SunriseShelterAirlock
+      roof: true
+    s:
+      tile: Plating
+
+- type: entity
+  parent: Airlock
+  id: SunriseShelterAirlock
+  suffix: Shelter
+  components:
+  - type: ApcPowerReceiver
+    needsPower: false
+
+- type: entity
+  parent: ClosetEmergency
+  id: SunriseShelterLocker
+  name: shelter locker
+  description: Spare air, a mask and a radio. The pickaxe is for those who open the door and find rock behind it.
+  suffix: Filled
+  components:
+  - type: EntityStorage
+    # Герметичное хранилище берёт воздух у сетки, а у земли планеты его нет: внутри оказался бы вакуум
+    airtight: false
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: AirTankFilled
+          amount: 2
+        - id: NitrogenTankFilled
+        - id: ClothingMaskBreath
+        - id: RadioHandheld
+        - id: Pickaxe
+
+- type: entity
+  parent: [ BaseStructure, StructureHealthMachine ]
+  id: SunriseLifeSupportUnit
+  name: life support unit
+  description: It makes the air around it fit to breathe, but only a few steps away and only under a roof. It needs no cables and no pipes.
+  components:
+  - type: Transform
+    noRot: true
+  - type: Sprite
+    noRot: true
+    sprite: Structures/Machines/gasrecycler.rsi
+    layers:
+    - state: running
+  - type: InteractionOutline
+  - type: Damageable
+    damageModifierSet: SteelMod
+  - type: AmbientSound
+    volume: -9
+    range: 5
+    sound:
+      path: /Audio/Ambience/Objects/gas_pump.ogg
+  - type: LifeSupport
+    range: 3.5 # Достаёт до любого угла убежища
+    air:
+      volume: 2500
+      temperature: 293.15
+      immutable: true
+      moles:
+        Oxygen: 21.824879
+        Nitrogen: 82.10312
