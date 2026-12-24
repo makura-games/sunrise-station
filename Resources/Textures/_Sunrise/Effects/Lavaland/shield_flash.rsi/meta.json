@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from tgstation at https://github.com/tgstation/tgstation/commit/dc71312d275895d1c6c4c44e660151ff928a2df8, icons/effects/effects.dmi. Edited for Sunrise: faster, fades out at the end",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "shield_flash",
+      "delays": [
+        [0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06]
+      ]
+    }
+  ]
+}

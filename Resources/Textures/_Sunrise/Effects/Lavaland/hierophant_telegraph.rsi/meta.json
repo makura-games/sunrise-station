@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from tgstation at https://github.com/tgstation/tgstation/commit/dc71312d275895d1c6c4c44e660151ff928a2df8, icons/effects/96x96.dmi. Edited for Sunrise: animations slowed down",
+  "size": {
+    "x": 96,
+    "y": 96
+  },
+  "states": [
+    {
+      "name": "plain",
+      "delays": [
+        [0.06, 0.045, 0.045, 0.045, 0.045, 0.06, 0.1]
+      ]
+    },
+    {
+      "name": "cardinal",
+      "delays": [
+        [0.06, 0.045, 0.045, 0.045, 0.045, 0.06, 0.1]
+      ]
+    },
+    {
+      "name": "diagonal",
+      "delays": [
+        [0.06, 0.045, 0.045, 0.045, 0.045, 0.06, 0.1]
+      ]
+    },
+    {
+      "name": "teleport",
+      "delays": [
+        [0.2, 0.16, 0.12, 0.08, 0.04, 0.25, 0.35, 0.15, 0.1, 0.025, 0.05, 0.075, 0.1, 0.1]
+      ]
+    }
+  ]
+}

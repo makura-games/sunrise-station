@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Taken from tgstation at https://github.com/tgstation/tgstation/commit/dc71312d275895d1c6c4c44e660151ff928a2df8, icons/mob/simple/lavaland/nest.dmi. Edited for Sunrise: eggs copied over the animated tendril, glow cut out",
+  "size": {
+    "x": 32,
+    "y": 64
+  },
+  "states": [
+    {
+      "name": "nest",
+      "delays": [
+        [0.5, 0.2, 0.2, 0.2, 0.2]
+      ]
+    },
+    {
+      "name": "nest_unshaded",
+      "delays": [
+        [0.5, 0.2, 0.2, 0.2, 0.2]
+      ]
+    }
+  ]
+}
