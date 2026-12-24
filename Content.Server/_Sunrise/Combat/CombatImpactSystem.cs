@@ -127,6 +127,13 @@ public sealed partial class CombatImpactSystem : EntitySystem
 
         if (hitMob)
         {
+            if (ent.Comp.SunriseGrabContactDamage > 0)
+            {
+                var contactDamage = new DamageSpecifier { DamageDict = { ["Blunt"] = ent.Comp.SunriseGrabContactDamage } };
+                _damage.TryChangeDamage(obstacle, contactDamage, ignoreResistances: true, origin: source,
+                    ignoreGlobalModifiers: true, ignoreVariance: true);
+            }
+
             _stun.TryKnockdown(ent.Owner, TimeSpan.FromSeconds(2), drop: false, force: true);
             // Сбитый человек не завершает полёт и не защищает стоящих за ним.
             _stun.TryKnockdown(obstacle, TimeSpan.FromSeconds(2), drop: false);
@@ -168,7 +175,9 @@ public sealed partial class CombatImpactSystem : EntitySystem
             _ => (0.34f, 10),
         };
 
-        _damage.TryChangeDamage(ent.Owner, new DamageSpecifier { DamageDict = { ["Blunt"] = blunt } }, origin: ent.Comp.Thrower);
+        var applied = _damage.ChangeDamage(ent.Owner, new DamageSpecifier { DamageDict = { ["Blunt"] = blunt } }, origin: ent.Comp.Thrower);
+        if (applied.DamageDict.TryGetValue("Blunt", out var received))
+            ent.Comp.SunriseGrabContactDamage = received * 0.5f;
 
         if (!TryComp<StaminaComponent>(ent, out var stamina) || stamina.Critical)
             return;

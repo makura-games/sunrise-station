@@ -258,6 +258,7 @@ public sealed class GrabTest : InteractionTest
 
         var flightTime = 0d;
         var velocity = 0f;
+        var initialBlunt = 0f;
         var throwResult = false;
         await Server.WaitPost(() =>
         {
@@ -269,6 +270,7 @@ public sealed class GrabTest : InteractionTest
                 SEntMan.EventBus.RaiseLocalEvent(user, ref input);
             }
 
+            initialBlunt = GetBluntDamage(target);
             throwResult = HandSys.ThrowHeldItem(user, start.Offset(new Vector2(6f, 0)));
             var flight = SEntMan.GetComponent<ThrownItemComponent>(target);
             flightTime = (flight.LandTime - flight.ThrownTime)!.Value.TotalSeconds;
@@ -289,7 +291,15 @@ public sealed class GrabTest : InteractionTest
             Assert.That(SEntMan.HasComponent<KnockedDownComponent>(first));
             Assert.That(SEntMan.HasComponent<KnockedDownComponent>(second), Is.False);
             firstImpactDamage = GetBluntDamage(target);
-            Assert.That(firstImpactDamage, Is.Positive);
+            Assert.That(firstImpactDamage, Is.GreaterThan(initialBlunt));
+            Assert.That(GetBluntDamage(first), Is.EqualTo((firstImpactDamage - initialBlunt) / 2f).Within(0.01f));
+            Assert.That(GetBluntDamage(second), Is.Zero);
+        });
+
+        await Server.WaitPost(() =>
+        {
+            var flight = SEntMan.GetComponent<ThrownItemComponent>(target);
+            SEntMan.System<ThrownItemSystem>().ThrowCollideInteraction(flight, target, first);
         });
 
         await RunTicks((int)Math.Ceiling(0.65 / TickPeriod) - firstImpactTicks);
@@ -304,6 +314,11 @@ public sealed class GrabTest : InteractionTest
             // Два контакта и приземление расходуют выносливость за один бросок.
             Assert.That(SEntMan.GetComponent<StaminaComponent>(target).StaminaDamage, Is.EqualTo(25f).Within(0.01f));
             Assert.That(GetBluntDamage(target), Is.EqualTo(firstImpactDamage));
+            var halfDamage = (firstImpactDamage - initialBlunt) / 2f;
+            Assert.That(GetBluntDamage(first), Is.EqualTo(halfDamage).Within(0.01f));
+            Assert.That(GetBluntDamage(second), Is.EqualTo(halfDamage).Within(0.01f));
+            Assert.That(GetBluntDamage(aside), Is.Zero);
+            Assert.That(GetBluntDamage(user), Is.Zero);
         });
     }
 
