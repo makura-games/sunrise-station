@@ -83,8 +83,8 @@ public sealed partial class ScreenImpactSystem : EntitySystem
 
         Subs.CVar(_cfg, SunriseCCVars.ImpactEffects, v => _enabled = v, true);
         Subs.CVar(_cfg, SunriseCCVars.ImpactEffectsStrength, v => _strength = Math.Clamp(v, 0f, 1f), true);
-        Subs.CVar(_cfg, CCVars.DisableFlashEffect, v => _flashDisabled = v, true);
-        Subs.CVar(_cfg, CCVars.ReducedMotion, v => _reducedMotion = v, true);
+        Subs.CVar(_cfg, CCVars.DisableFlashEffect, OnDisableFlashChanged, true);
+        Subs.CVar(_cfg, CCVars.ReducedMotion, OnReducedMotionChanged, true);
     }
 
     public override void FrameUpdate(float frameTime)
@@ -108,6 +108,23 @@ public sealed partial class ScreenImpactSystem : EntitySystem
 
         if (Flash < 0.001f)
             Flash = 0f;
+    }
+
+    private void OnDisableFlashChanged(bool disabled)
+    {
+        _flashDisabled = disabled;
+        if (disabled)
+            Flash = 0f;
+    }
+
+    private void OnReducedMotionChanged(bool reduced)
+    {
+        _reducedMotion = reduced;
+        if (!reduced)
+            return;
+
+        Aberration = 0f;
+        Array.Clear(_waves);
     }
 
     private void OnDamageChanged(Entity<DamageableComponent> ent, ref DamageChangedEvent args)

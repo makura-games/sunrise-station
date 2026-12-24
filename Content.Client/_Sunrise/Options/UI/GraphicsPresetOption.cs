@@ -18,6 +18,9 @@ public sealed class GraphicsPresetOption : BaseOption
 
     // Уровень, которому соответствуют сохранённые CVar.
     private GraphicsQualityLevel _saved;
+
+    // Хранится отдельно: пока вкладка сохраняет опции по одной, CVar могут временно совпасть с выбранным пресетом.
+    private bool _pending;
     private bool _applying;
 
     /// <summary>
@@ -57,6 +60,7 @@ public sealed class GraphicsPresetOption : BaseOption
         dropDown.Button.OnItemSelected += args =>
         {
             dropDown.Button.SelectId(args.Id);
+            _pending = Selected != _saved;
             ValueChanged();
         };
     }
@@ -80,12 +84,15 @@ public sealed class GraphicsPresetOption : BaseOption
     public override void LoadValue()
     {
         _saved = GraphicsQualityPresets.FindLevel(_cfg);
+        _pending = false;
         _dropDown.Button.SelectId((int) _saved);
         Reloaded?.Invoke();
     }
 
     public override void SaveValue()
     {
+        _pending = false;
+
         var level = Selected;
         if (level == GraphicsQualityLevel.Custom)
             return;
@@ -108,12 +115,13 @@ public sealed class GraphicsPresetOption : BaseOption
     public override void ResetToDefault()
     {
         _dropDown.Button.SelectId((int) GraphicsQualityPresets.DefaultLevel);
+        _pending = Selected != _saved;
         Reloaded?.Invoke();
     }
 
     public override bool IsModified()
     {
-        return Selected != _saved;
+        return _pending;
     }
 
     public override bool IsModifiedFromDefault()
@@ -129,11 +137,10 @@ public sealed class GraphicsPresetOption : BaseOption
 
     private void Refresh()
     {
-        var edited = IsModified();
         _saved = GraphicsQualityPresets.FindLevel(_cfg);
 
         // Выбранный, но ещё не применённый пресет не трогаем.
-        if (!edited)
+        if (!_pending)
             _dropDown.Button.SelectId((int) _saved);
 
         ValueChanged();
