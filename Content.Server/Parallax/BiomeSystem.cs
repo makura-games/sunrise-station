@@ -385,6 +385,11 @@ public sealed partial class BiomeSystem : SharedBiomeSystem
             if (!biome.Enabled)
                 continue;
 
+            // Sunrise added start - карта с BiomeStreamingComponent грузит и выгружает чанки постепенно
+            if (TryUpdateStreaming((gridUid, biome, grid)))
+                continue;
+            // Sunrise added end
+
             // Load new chunks
             LoadChunks(biome, gridUid, grid, biome.Seed);
             // Unload old chunks
@@ -753,6 +758,12 @@ public sealed partial class BiomeSystem : SharedBiomeSystem
             component.ModifiedTiles.Remove(chunk);
             _tilePool.Return(modified);
         }
+        // Sunrise added start - набор терялся, и на месте добытой руды порода вырастала заново
+        else
+        {
+            component.ModifiedTiles[chunk] = modified;
+        }
+        // Sunrise added end
 
         component.PendingMarkers.Remove(chunk);
     }
@@ -826,6 +837,7 @@ public sealed partial class BiomeSystem : SharedBiomeSystem
                 }
 
                 loadedEntities.Add(ent, indices);
+                RememberPristine(gridUid, ent, entPrototype); // Sunrise added - образец для IsPristine
             }
         }
 
@@ -934,7 +946,7 @@ public sealed partial class BiomeSystem : SharedBiomeSystem
                 continue;
             }
 
-            if (!EntityManager.IsDefault(ent))
+            if (!IsPristine((gridUid, grid), tile, ent)) // Sunrise edit - IsDefault всегда ложен, если в прототипе указан Transform
             {
                 modified.Add(tile);
                 continue;

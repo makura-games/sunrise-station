@@ -1,0 +1,174 @@
+# Ландшафт Лаваленда по зонам: чем дальше от станции, тем уже проходы, больше лавы и богаче руда.
+#
+# Слои читаются снизу вверх. Скалы стоят там, где шум породы дотянул до threshold, проходы - где не дотянул.
+# Самое узкое место прохода в тайлах: (threshold + 1) / frequency.
+# Шум породы и лавы и его искажение во всех зонах одни и те же, поэтому на границе зон проходы не обрываются.
+# Цели проверяет LavalandTerrainTest: скалы и лава занимают 45-65% зоны, пешком доступно не меньше 85% остальной земли,
+# руда составляет около 4, 6 и 8% породы в ближней, средней и дальней зоне.
+
+- type: biomeTemplate
+  id: SunriseLavalandSafe
+  layers:
+  - &BasaltFloor !type:BiomeTileLayer
+    threshold: -1
+    tile: FloorBasalt
+  - &BasaltDecals !type:BiomeDecalLayer
+    allowedTiles:
+    - FloorBasalt
+    threshold: 0.9
+    noise:
+      seed: 1
+      frequency: 1
+    decals:
+    - Basalt1
+    - Basalt2
+    - Basalt3
+    - Basalt4
+    - Basalt5
+    - Basalt6
+    - Basalt7
+    - Basalt8
+    - Basalt9
+
+- type: biomeTemplate
+  id: SunriseLavalandNear
+  layers:
+  - *BasaltFloor
+  - *BasaltDecals
+  - !type:BiomeVeinLayer
+    allowedTiles:
+    - FloorBasalt
+    threshold: -0.79
+    noise: &RockNoise
+      seed: 10
+      noiseType: Cellular
+      frequency: 0.05
+      cellularDistanceFunction: Euclidean
+      cellularReturnType: Distance2Sub
+    warp: &RockWarp
+      seed: 20
+      frequency: 0.035
+      fractalType: DomainWarpProgressive
+      octaves: 3
+      domainWarpAmp: 16
+    entity: SunriseLavalandRock
+    veins:
+    - entity: FloorLavaEntity
+      threshold: 0.55
+      noise: &LavaNoise
+        seed: 50
+        frequency: 0.02
+        fractalType: FBm
+        octaves: 3
+    - &SaltVein
+      entity: SunriseLavalandRockSalt
+      threshold: 0.95
+      noise:
+        seed: 63
+        frequency: 0.07
+    - &QuartzVein
+      entity: SunriseLavalandRockQuartz
+      threshold: 0.935
+      noise:
+        seed: 61
+        frequency: 0.07
+    - &CoalVein
+      entity: SunriseLavalandRockCoal
+      threshold: 0.93
+      noise:
+        seed: 62
+        frequency: 0.07
+    - &IronVein
+      entity: SunriseLavalandRockIron
+      threshold: 0.905
+      noise:
+        seed: 60
+        frequency: 0.07
+
+- type: biomeTemplate
+  id: SunriseLavalandMiddle
+  layers:
+  - *BasaltFloor
+  - *BasaltDecals
+  - !type:BiomeVeinLayer
+    allowedTiles:
+    - FloorBasalt
+    threshold: -0.82
+    noise: *RockNoise
+    warp: *RockWarp
+    entity: SunriseLavalandRock
+    veins:
+    - entity: FloorLavaEntity
+      threshold: 0.35
+      noise: *LavaNoise
+    - entity: SunriseLavalandRockPlasma
+      threshold: 0.93
+      noise: &PlasmaNoise
+        seed: 66
+        frequency: 0.08
+    - entity: SunriseLavalandRockGold
+      threshold: 0.93
+      noise: &GoldNoise
+        seed: 64
+        frequency: 0.08
+    - entity: SunriseLavalandRockSilver
+      threshold: 0.93
+      noise: &SilverNoise
+        seed: 65
+        frequency: 0.08
+    - *SaltVein
+    - *QuartzVein
+    - *CoalVein
+    - *IronVein
+  - !type:BiomeClearingLayer
+    allowedTiles:
+    - FloorBasalt
+    threshold: 0.72
+    noise: &ClearingNoise
+      seed: 40
+      frequency: 0.025
+
+- type: biomeTemplate
+  id: SunriseLavalandDeep
+  layers:
+  - *BasaltFloor
+  - *BasaltDecals
+  - !type:BiomeVeinLayer
+    allowedTiles:
+    - FloorBasalt
+    threshold: -0.84
+    noise: *RockNoise
+    warp: *RockWarp
+    entity: SunriseLavalandRock
+    veins:
+    - entity: FloorLavaEntity
+      threshold: 0.15
+      noise: *LavaNoise
+    - entity: SunriseLavalandRockDiamond
+      threshold: 0.96
+      noise:
+        seed: 68
+        frequency: 0.12
+    - entity: SunriseLavalandRockUranium
+      threshold: 0.93
+      noise:
+        seed: 67
+        frequency: 0.08
+    - entity: SunriseLavalandRockPlasma
+      threshold: 0.915
+      noise: *PlasmaNoise
+    - entity: SunriseLavalandRockGold
+      threshold: 0.92
+      noise: *GoldNoise
+    - entity: SunriseLavalandRockSilver
+      threshold: 0.92
+      noise: *SilverNoise
+    - *SaltVein
+    - *QuartzVein
+    - *CoalVein
+    - *IronVein
+  - !type:BiomeClearingLayer
+    allowedTiles:
+    - FloorBasalt
+    threshold: 0.78
+    noise: *ClearingNoise

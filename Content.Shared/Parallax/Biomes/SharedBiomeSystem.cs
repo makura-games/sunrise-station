@@ -112,7 +112,7 @@ public abstract partial class SharedBiomeSystem : EntitySystem
     {
         for (var i = layers.Count - 1; i >= 0; i--)
         {
-            var layer = layers[i];
+            var layer = ResolveLayer(layers[i], indices, seed); // Sunrise edit - слой зон подставляет шаблон по расстоянию
             var noiseCopy = GetNoise(layer.Noise, seed);
 
             var invert = layer.Invert;
@@ -215,7 +215,7 @@ public abstract partial class SharedBiomeSystem : EntitySystem
 
         for (var i = layers.Count - 1; i >= 0; i--)
         {
-            var layer = layers[i];
+            var layer = ResolveLayer(layers[i], indices, seed); // Sunrise edit - слой зон подставляет шаблон по расстоянию
 
             switch (layer)
             {
@@ -235,7 +235,7 @@ public abstract partial class SharedBiomeSystem : EntitySystem
             var noiseCopy = GetNoise(layer.Noise, seed);
 
             var invert = layer.Invert;
-            var value = noiseCopy.GetNoise(indices.X, indices.Y);
+            var value = SampleLayer(layer, noiseCopy, indices, seed); // Sunrise edit - порода искажает координаты шума
             value = invert ? value * -1 : value;
 
             if (value < layer.Threshold)
@@ -250,6 +250,11 @@ public abstract partial class SharedBiomeSystem : EntitySystem
 
                 continue;
             }
+
+            // Sunrise added start - порода с жилами
+            if (TryGetVeinEntity(layer, indices, seed, out entity))
+                return true;
+            // Sunrise added end
 
             // Decals might block entity so need to check if there's one in front of us.
             if (layer is not BiomeEntityLayer biomeLayer)
@@ -290,7 +295,7 @@ public abstract partial class SharedBiomeSystem : EntitySystem
 
         for (var i = layers.Count - 1; i >= 0; i--)
         {
-            var layer = layers[i];
+            var layer = ResolveLayer(layers[i], indices, seed); // Sunrise edit - слой зон подставляет шаблон по расстоянию
 
             // Entities might block decal so need to check if there's one in front of us.
             switch (layer)
@@ -310,7 +315,7 @@ public abstract partial class SharedBiomeSystem : EntitySystem
 
             var invert = layer.Invert;
             var noiseCopy = GetNoise(layer.Noise, seed);
-            var value = noiseCopy.GetNoise(indices.X, indices.Y);
+            var value = SampleLayer(layer, noiseCopy, indices, seed); // Sunrise edit - порода искажает координаты шума
             value = invert ? value * -1 : value;
 
             if (value < layer.Threshold)
@@ -373,11 +378,17 @@ public abstract partial class SharedBiomeSystem : EntitySystem
 
     private FastNoiseLite GetNoise(FastNoiseLite seedNoise, int seed)
     {
+        // Sunrise added start - копия создавалась на каждый тайл и слой
+        if (_noiseCache.TryGetValue((seedNoise, seedNoise.GetSeed() + seed), out var cached))
+            return cached;
+        // Sunrise added end
+
         var noiseCopy = new FastNoiseLite();
         _serManager.CopyTo(seedNoise, ref noiseCopy, notNullableOverride: true);
         noiseCopy.SetSeed(noiseCopy.GetSeed() + seed);
         // Ensure re-calculate is run.
         noiseCopy.SetFractalOctaves(noiseCopy.GetFractalOctaves());
+        CacheNoise(seedNoise, noiseCopy); // Sunrise added - готовая копия нужна всем тайлам карты
         return noiseCopy;
     }
 }

@@ -1,0 +1,108 @@
+# Облегчённая порода для массовой расстановки биомом: чанк ставит до 64 таких сущностей за раз.
+# Родитель BaseWall не взят намеренно. Воздух планеты общий и стены не считает, поэтому Airtight здесь только
+# пересчитывал бы карту взрывов, а Anchorable, Rotatable, Pullable, StaticPrice и TTS породе ни к чему.
+- type: entity
+  id: SunriseLavalandRock
+  name: basalt
+  description: Dense volcanic rock. It gives way to a pickaxe or explosives.
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Wall
+  components:
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Clickable
+  - type: Icon
+    sprite: Structures/Walls/stone.rsi
+    state: full
+  - type: Sprite
+    sprite: Structures/Walls/stone.rsi
+    drawdepth: Walls
+  - type: IconSmooth
+    key: stone
+    index: 0
+    base: stone
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+        density: 1000
+  - type: Occluder
+  - type: BlockWeather
+  - type: Damageable
+    damageModifierSet: RockMod
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/break_stone.ogg
+          params:
+            volume: -6
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Gatherable
+    toolWhitelist:
+      tags:
+      - Pickaxe
+  - type: SoundOnGather
+
+# Сканер шахтёра рисует только слой руды, поэтому пустой породе MiningScannerViewable не нужен.
+- type: entity
+  abstract: true
+  parent: SunriseLavalandRock
+  id: SunriseLavalandOreRock
+  components:
+  - type: MiningScannerViewable
+
+- type: entity
+  parent: [ BaseVeinSteel, SunriseLavalandOreRock ]
+  id: SunriseLavalandRockIron
+  suffix: Iron
+
+- type: entity
+  parent: [ BaseVeinQuartz, SunriseLavalandOreRock ]
+  id: SunriseLavalandRockQuartz
+
+- type: entity
+  parent: [ BaseVeinCoal, SunriseLavalandOreRock ]
+  id: SunriseLavalandRockCoal
+
+- type: entity
+  parent: [ BaseVeinSalt, SunriseLavalandOreRock ]
+  id: SunriseLavalandRockSalt
+
+- type: entity
+  parent: [ BaseVeinGold, SunriseLavalandOreRock ]
+  id: SunriseLavalandRockGold
+
+- type: entity
+  parent: [ BaseVeinSilver, SunriseLavalandOreRock ]
+  id: SunriseLavalandRockSilver
+
+- type: entity
+  parent: [ BaseVeinPlasma, SunriseLavalandOreRock ]
+  id: SunriseLavalandRockPlasma
+
+- type: entity
+  parent: [ BaseVeinUranium, SunriseLavalandOreRock ]
+  id: SunriseLavalandRockUranium
+
+- type: entity
+  parent: [ BaseVeinDiamond, SunriseLavalandOreRock ]
+  id: SunriseLavalandRockDiamond
