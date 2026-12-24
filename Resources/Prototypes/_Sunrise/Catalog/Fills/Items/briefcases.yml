@@ -91,9 +91,9 @@
       storagebase: !type:AllSelector
         children:
         - id: WeaponRifleType88AMR
-        - id: MagazineBauer127Penetrator
-        - id: MagazineBauer127
-        - id: MagazineBoxAntiMateriel
+        - id: MagazineAsh13AP
+        - id: MagazineAsh13
+        - id: MagazineBoxHeavyRifle13mm
           amount: 2
 
 - type: entity

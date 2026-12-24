@@ -83,6 +83,7 @@
   - WeaponMechCombatDisabler
   - MagazinePistolSubMachineGunTopMountedRubber
   - MagazinePistolSubMachineGunRubber
+  - SpeedLoaderShotgunBeanbag
   # Sunrise-End
   radioChannels: # Sunrise-Add
   - Security
@@ -128,14 +129,21 @@
   cost: 8000
   recipeUnlocks:
   - Truncheon
-  - EnergyBola # Sunrise-Add
   - TelescopicShield
   - HoloprojectorSecurity
   - WeaponDisablerSMG
-  - FlareGunSecurityUpgrade # Sunrise-Add
-  - VestSecUpgradePlate # Sunrise-Add
-  - VestSecUpgradeStab # Sunrise-Add
-  - VestSecUpgradeHeat # Sunrise-Add
+  # Sunrise-Start
+  - EnergyBola
+  - FlareGunSecurityUpgrade
+  - VestSecUpgradePlate
+  - VestSecUpgradeStab
+  - VestSecUpgradeHeat
+  - BoxShotgunHeavy
+  - BoxShotgunBirdshotHeavy
+  - SpeedLoaderShellShotgun
+  - SpeedLoaderShotgunBirdshot
+  - SpeedLoaderShotgunSlug
+  # Sunrise-End
   radioChannels: # Sunrise-Add
   - Security
 
