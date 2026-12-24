@@ -65,12 +65,6 @@ public sealed partial class ClockworkArsenalSystem
 
         SubscribeLocalEvent<ClockworkArmorReflectEnchantComponent, ItemEnchantedEvent>(OnCuirassReflectEnchanted);
         SubscribeLocalEvent<ClockworkArmorReflectEnchantComponent, ReflectedEvent>(OnCuirassReflected);
-        SubscribeLocalEvent<ClockworkArmorReflectEnchantComponent, HitScanReflectAttemptEvent>(
-            OnCuirassDirectHitscanReflected,
-            after: [typeof(ReflectSystem)]);
-        SubscribeLocalEvent<ClockworkArmorReflectEnchantComponent, InventoryRelayedEvent<HitScanReflectAttemptEvent>>(
-            OnCuirassHitscanReflected,
-            after: [typeof(ReflectSystem)]);
 
         SubscribeLocalEvent<ClockworkArmorAbsorbEnchantComponent, InventoryRelayedEvent<DamageModifyEvent>>(
             OnCuirassAbsorb, after: [typeof(SharedArmorSystem)]);
@@ -424,17 +418,6 @@ public sealed partial class ClockworkArsenalSystem
     private void OnCuirassReflected(Entity<ClockworkArmorReflectEnchantComponent> ent, ref ReflectedEvent args)
     {
         HandleCuirassReflected(ent.Owner);
-    }
-
-    private void OnCuirassHitscanReflected(Entity<ClockworkArmorReflectEnchantComponent> ent, ref InventoryRelayedEvent<HitScanReflectAttemptEvent> args)
-    {
-        OnCuirassDirectHitscanReflected(ent, ref args.Args);
-    }
-
-    private void OnCuirassDirectHitscanReflected(Entity<ClockworkArmorReflectEnchantComponent> ent, ref HitScanReflectAttemptEvent args)
-    {
-        if (args.Reflected && args.Reflector == ent.Owner)
-            HandleCuirassReflected(ent.Owner);
     }
 
     private void HandleCuirassReflected(EntityUid cuirass)

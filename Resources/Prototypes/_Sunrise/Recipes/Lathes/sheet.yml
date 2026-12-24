@@ -3,6 +3,8 @@
 
 - type: latheRecipe
   id: Bluecrystal1
+  printTicket: true
+  ticketProtoId: SalvageTicket20
   result: Bluecrystal1
   completetime: 3
   materials:

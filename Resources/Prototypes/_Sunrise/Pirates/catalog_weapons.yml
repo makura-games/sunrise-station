@@ -290,7 +290,7 @@
     sprite: Structures/Storage/Crates/piratechest.rsi
     state: crate_icon
   product: CratePirateFlintlock
-  cost: 1000
+  cost: 1125
   category: pirateproduct-category-name-weapons
   group: pirateMarketPirate
 
@@ -474,7 +474,7 @@
     sprite: _Sunrise/Objects/Weapons/Guns/Snipers/type88/big.rsi
     state: base
   product: WeaponRifleType88AMRWorn
-  cost: 4500
+  cost: 10750
   category: pirateproduct-category-name-weapons
   group: pirateMarketFreelance
 
@@ -527,7 +527,7 @@
     sprite: Objects/Weapons/Guns/SMGs/c20r.rsi
     state: icon
   product: WeaponSubMachineGunC20rWorn
-  cost: 3500
+  cost: 5550
   category: pirateproduct-category-name-weapons
   group: pirateMarketBaron
 
@@ -537,7 +537,7 @@
     sprite: Objects/Weapons/Guns/Shotguns/bulldog.rsi
     state: icon
   product: WeaponShotgunBulldogWorn
-  cost: 4000
+  cost: 5525
   category: pirateproduct-category-name-weapons
   group: pirateMarketBaron
 
@@ -547,7 +547,7 @@
     sprite: Objects/Weapons/Guns/LMGs/l6.rsi
     state: icon
   product: WeaponLightMachineGunL6Worn
-  cost: 4500
+  cost: 10750
   category: pirateproduct-category-name-weapons
   group: pirateMarketBaron
 

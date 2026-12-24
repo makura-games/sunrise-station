@@ -1,0 +1,58 @@
+- type: entity
+  id: SunriseCrateProtoKineticWeaponsDebug
+  parent: CrateGenericSteel
+  name: proto-kinetic weapons debug crate
+  description: Contains proto-kinetic weapons for testing.
+  suffix: Debug
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: WeaponProtoKineticAccelerator
+        - id: WeaponProtoKineticShotgun
+        - id: SunriseWeaponProtoKineticBlaster
+        - id: WeaponProtoKineticRepeater
+        - id: SunriseWeaponProtoKineticCarbine
+        - id: SunriseWeaponProtoKineticChainAccelerator
+        - id: SunriseWeaponProtoKineticDisassembler
+        - id: SunriseWeaponProtoKineticRailgun
+        - id: WeaponProtoKineticHeavy
+        - id: SunriseWeaponProtoKineticAcceleratorExperimental
+        - id: SunriseWeaponProtoKineticAcceleratorAdmeme
+        - id: WeaponProtoKineticAcceleratorBorg
+        - id: WeaponMechIndustrialKineticAccelerator
+
+- type: entity
+  id: SunriseCrateProtoKineticUpgradesDebug
+  parent: CrateGenericSteel
+  name: proto-kinetic modkits debug crate
+  description: Contains two of each proto-kinetic modkit for testing.
+  suffix: Debug
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: PKAUpgradeDamage
+          amount: 2
+        - id: PKAUpgradeRange
+          amount: 2
+        - id: PKAUpgradeFireRate
+          amount: 2
+        - id: SunrisePKAUpgradeDamageExp
+          amount: 2
+        - id: SunrisePKAUpgradeDamageStruct
+          amount: 2
+        - id: SunrisePKAUpgradeDamageAcid
+          amount: 2
+        - id: SunrisePKAUpgradeDamageAdv
+          amount: 2
+        - id: SunrisePKAUpgradeRangeExp
+          amount: 2
+        - id: SunrisePKAUpgradeRangeAdv
+          amount: 2
+        - id: SunrisePKAUpgradeFireRateExp
+          amount: 2
+        - id: SunrisePKAUpgradeFireRateAdv
+          amount: 2

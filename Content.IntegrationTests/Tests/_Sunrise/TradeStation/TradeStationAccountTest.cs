@@ -32,7 +32,7 @@ public sealed class TradeStationAccountTest : GameTest
         {
             var loader = Server.System<MapLoaderSystem>();
             Assert.That(loader.TryLoadGrid(map.MapId,
-                new ResPath("/Maps/_Sunrise/Shuttles/trading_outpost_new.yml"), out var grid), Is.True);
+                new ResPath("/Maps/_Sunrise/Shuttles/trading_outpost.yml"), out var grid), Is.True);
             Assert.That(grid, Is.Not.Null);
         });
         await Pair.RunTicksSync(90);

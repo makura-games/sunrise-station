@@ -47,7 +47,7 @@
     sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_small.rsi
     state: icon
   product: SunriseCratePirateImprovisedRifleAmmo
-  cost: 200
+  cost: 225
   category: pirateproduct-category-name-ammo
   group: pirateMarket
 
@@ -431,7 +431,7 @@
     sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_small.rsi
     state: icon
   product: SunriseCratePirateIk30Ammo
-  cost: 120
+  cost: 150
   category: pirateproduct-category-name-ammo
   group: pirateMarketFreelance
 

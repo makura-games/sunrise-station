@@ -743,7 +743,7 @@ public sealed class ClockworkSiliconsAndVesselsTest
             var storedMod = em.SpawnEntity("BorgModuleConstruction", coords);
             var heldMod = em.SpawnEntity("BorgModuleCable", coords);
             var miningMod = em.SpawnEntity("BorgModuleMining", coords);
-            var combatMod = em.SpawnEntity("BorgModuleAdvancedCombat", coords);
+            var combatMod = em.SpawnEntity("BorgModuleCombatAdvanced", coords);
             var sheet = em.SpawnEntity("SheetSteel1", coords);
             var ore = em.SpawnEntity("SteelOre1", coords);
             var cartridge = em.SpawnEntity("CartridgeRifleAP", coords);
@@ -921,12 +921,17 @@ public sealed class ClockworkSiliconsAndVesselsTest
             syndieBorg = em.SpawnEntity("BorgChassisSyndicateAssault", coords.Offset(new Vector2(-2, 0)));
             derelictBorg = em.SpawnEntity("JanitorBorgChassisDerelict", coords.Offset(new Vector2(-2, 1)));
 
+        });
+
+        await pair.RunSeconds(0.5f);
+
+        await server.WaitAssertion(() =>
+        {
             aiAura = em.SpawnEntity("SunriseTouchSpellMidas", coords);
             em.GetComponent<SunriseTouchSpellMidasComponent>(aiAura).SiliconConvertDelay = TimeSpan.FromSeconds(0.3);
             Assert.That(handsSys.TryPickupAnyHand(cultist, aiAura), Is.True);
             interactSys.InteractUsing(cultist, aiAura, aiCore, em.GetComponent<TransformComponent>(aiCore).Coordinates);
         });
-
         await pair.RunSeconds(0.5f);
 
         await server.WaitAssertion(() =>

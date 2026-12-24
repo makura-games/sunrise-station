@@ -673,7 +673,7 @@
   - type: Clothing
     clothingVisuals:
       gloves:
-      - sprite: _Sunrise/Objects/Weapons/Guns/Rifles/skm28/Syndicate/tiny.rsi
+      - sprite: _Sunrise/Objects/Weapons/Guns/Rifles/skm28/Base/tiny.rsi
         state: wielded-inhand-right
 
 - type: entity

@@ -374,7 +374,7 @@ public sealed class ClockworkWorldConversionTest
             }
 
             waveMech = em.SpawnEntity("MechRipley", coords.Offset(new Vector2(-3, -3)));
-            floorItem = em.SpawnEntity("Wrench", coords.Offset(new Vector2(3, -2)));
+            floorItem = em.SpawnEntity("Paper", coords.Offset(new Vector2(3, -2)));
             var backpack = em.SpawnEntity("ClothingBackpack", coords.Offset(new Vector2(3, -2)));
             storedItem = em.SpawnEntity("Wrench", coords);
             storedLight = em.SpawnEntity("Wrench", coords);

@@ -12,7 +12,7 @@
     OreArtifactFragment: 0.10
     OreBananium: 0.10
     OreDiamond: 0.03 # Sunrise-Edit - сохраняем алмазную руду Sunrise
-    OreBluecrystal: 0.10 # Sunrise added - добавляем блюспейс руду
+    OreBluecrystal: 0.03 # Sunrise added - добавляем блюспейс руду
 
 - type: oreDunGen
   id: OreIron
@@ -98,9 +98,9 @@
   id: OreBluecrystal # Sunrise-Edit
   replacement: AsteroidRock
   entity: AsteroidRockBluecrystal
-  count: 6
-  minGroupSize: 3
-  maxGroupSize: 6
+  count: 2
+  minGroupSize: 1
+  maxGroupSize: 3
 
 - type: oreDunGen
   id: OreArtifactFragment

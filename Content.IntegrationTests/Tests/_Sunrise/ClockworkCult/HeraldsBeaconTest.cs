@@ -5,6 +5,7 @@ using Content.Shared.EntityEffects;
 using Content.Shared.EntityEffects.Effects.EntitySpawning;
 using Content.Shared.Tag;
 using Content.Server._Sunrise.ClockworkCult.GameRule;
+using Content.Server._Sunrise.Storyteller.Components;
 using Content.Server._Sunrise.AreaEffects;
 using Content.Shared._Sunrise.EntityEffects.Effects;
 using Content.Shared._Sunrise.EntityEffects.Effects.Damage;
@@ -39,11 +40,11 @@ public sealed class HeraldsBeaconTest
     private static readonly ProtoId<TagPrototype> AreaMarkerTag = "Cigarette";
     private static readonly ProtoId<RadialStructureRecipePrototype> BeaconRecipe = "ClockworkRecipeHeraldsBeacon";
 
-    [TestCase(9f, 0f, false)]
-    [TestCase(10f, 0f, true)]
-    [TestCase(11f, 0f, true)]
-    [TestCase(7f, 7f, false)]
-    [TestCase(8f, 8f, true)]
+    [TestCase(14f, 0f, false)]
+    [TestCase(15f, 0f, true)]
+    [TestCase(16f, 0f, true)]
+    [TestCase(10f, 10f, false)]
+    [TestCase(11f, 11f, true)]
     public async Task BeaconSpacingIgnoresNavigationAreas(float x, float y, bool allowed)
     {
         await using var pair = await PoolManager.GetServerClient();
@@ -56,6 +57,7 @@ public sealed class HeraldsBeaconTest
         {
             var station = em.SpawnEntity(null, map.GridCoords);
             em.AddComponent<StationDataComponent>(station);
+            em.AddComponent<MainStationComponent>(station);
             server.System<StationSystem>().AddGridToStation(station, map.Grid);
             ClockworkTestSetup.EnsureFloor(server.System<SharedMapSystem>(),
                 server.ResolveDependency<ITileDefinitionManager>(),

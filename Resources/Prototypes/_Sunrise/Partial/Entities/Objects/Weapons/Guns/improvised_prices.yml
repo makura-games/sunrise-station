@@ -1,0 +1,107 @@
+- type: !PartialOnly entity
+  id: WeaponPistolMakeshiftCrafted
+  components:
+  - type: StaticPrice
+    price: 25
+
+- type: !PartialOnly entity
+  id: WeaponRevolverMakeshift
+  components:
+  - type: StaticPrice
+    price: 25
+
+- type: !PartialOnly entity
+  id: WeaponSubMachineGunMakeshift
+  components:
+  - type: StaticPrice
+    price: 25
+
+- type: !PartialOnly entity
+  id: WeaponSniperMakeshift
+  components:
+  - type: StaticPrice
+    price: 25
+
+- type: !PartialOnly entity
+  id: WeaponMakeshiftLaser
+  components:
+  - type: StaticPrice
+    price: 25
+
+- type: !PartialOnly entity
+  id: WeaponPistolImprovised
+  components:
+  - type: StaticPrice
+    price: 80
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinMakeshift
+  - type: FiringPinHolder
+    supportedPins: [ Makeshift, Rifle, GunUpgrade ]
+
+- type: !PartialOnly entity
+  id: WeaponPistolForged
+  components:
+  - type: StaticPrice
+    price: 80
+
+- type: !PartialOnly entity
+  id: WeaponRevolverImprovised
+  components:
+  - type: StaticPrice
+    price: 80
+
+- type: !PartialOnly entity
+  id: WeaponRevolverForged
+  components:
+  - type: StaticPrice
+    price: 80
+
+- type: !PartialOnly entity
+  id: WeaponSubMachineGunImprovised
+  components:
+  - type: StaticPrice
+    price: 80
+
+- type: !PartialOnly entity
+  id: WeaponSubMachineGunForged
+  components:
+  - type: StaticPrice
+    price: 80
+
+- type: !PartialOnly entity
+  id: WeaponSniperImprovised
+  components:
+  - type: StaticPrice
+    price: 80
+
+- type: !PartialOnly entity
+  id: WeaponSniperForged
+  components:
+  - type: StaticPrice
+    price: 80
+
+- type: !PartialOnly entity
+  id: WeaponShotgunImprovised
+  components:
+  - type: StaticPrice
+    price: 80
+
+- type: !PartialOnly entity
+  id: WeaponShotgunForged
+  components:
+  - type: StaticPrice
+    price: 80
+
+- type: !PartialOnly entity
+  id: WeaponGrenadeLauncherImprovised
+  components:
+  - type: StaticPrice
+    price: 80
+
+- type: !PartialOnly entity
+  id: WeaponImprovisedPneumaticCannon
+  components:
+  - type: StaticPrice
+    price: 80

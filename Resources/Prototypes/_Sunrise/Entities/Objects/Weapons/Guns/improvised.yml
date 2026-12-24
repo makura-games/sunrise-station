@@ -12,4 +12,4 @@
   abstract: true
   components:
   - type: StaticPrice
-    price: 250
+    price: 80

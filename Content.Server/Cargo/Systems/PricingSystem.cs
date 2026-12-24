@@ -219,6 +219,8 @@ public sealed partial class PricingSystem : EntitySystem
             price += GetStaticPrice(uid);
         }
 
+        price = ev.Price + ApplyWeaponDefectDiscount(uid, price - ev.Price); // Sunrise added - учитываем дефекты при оценке оружия
+
         if (includeContents && TryComp<ContainerManagerComponent>(uid, out var containers))
         {
             foreach (var container in containers.Containers.Values)

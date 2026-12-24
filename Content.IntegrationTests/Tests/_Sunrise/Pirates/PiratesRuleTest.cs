@@ -52,13 +52,10 @@ public sealed class PiratesRuleTest
         ["PirateMarketSyndicateSurplusBundle"] = (50000, "pirateMarketBaron"),
         ["PirateMarketAccessBreakerLimited"] = (2000, "pirateMarketPirate"),
         ["PirateMarketIK30"] = (6000, "pirateMarketFreelance"),
-        ["PirateMarketMagazineBatteryLr60"] = (3000, "pirateMarketFreelance"),
         ["PirateMarketAccessBreaker"] = (2250, "pirateMarketFreelance"),
         ["PirateMarketChestRigFilled"] = (5000, "pirateMarketFreelance"),
         ["PirateMarketClothingEyesGlassesThermal"] = (2500, "pirateMarketFreelance"),
         ["PirateMarketSovietArmorVestCrate"] = (5000, "pirateMarket"),
-        ["PirateMarketComputerPirateUplinkFlatpack"] = (5000, "pirateMarketPirate"),
-        ["PirateMarketComputerPirateExchangerFlatpack"] = (3000, "pirateMarketFreelance"),
     };
 
     private static readonly HashSet<ProtoId<CargoMarketPrototype>> PirateMarkets =
