@@ -14,6 +14,10 @@ public partial class InteractionsPanel
         SubscribeLocalEvent<InteractionsComponent, BoundUserInterfaceCheckRangeEvent>(OnCheckRange);
         SubscribeLocalEvent<InteractionsComponent, BoundUIClosedEvent>(OnAfterUiClose);
     }
+    protected override void OnInteractVerb(Entity<UserInterfaceComponent> user, EntityUid target)
+    {
+        OpenUI((user.Owner, user.Comp), target);
+    }
 
     private void OnBUIOpened(Entity<InteractionsComponent> ent, ref BoundUIOpenedEvent args)
     {

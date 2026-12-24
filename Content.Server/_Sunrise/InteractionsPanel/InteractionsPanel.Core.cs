@@ -1,6 +1,7 @@
 using Content.Server.Administration.Logs;
 using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
+using Content.Shared._Sunrise.InteractionsPanel;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
 using Robust.Server.Player;
@@ -13,7 +14,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._Sunrise.InteractionsPanel;
 
 [Virtual]
-public partial class InteractionsPanel : EntitySystem
+public partial class InteractionsPanel : SharedInteractionsPanelSystem
 {
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -29,6 +30,7 @@ public partial class InteractionsPanel : EntitySystem
 
     public override void Initialize()
     {
+        base.Initialize();
         InitializeInteractions();
         InitializeUI();
     }
