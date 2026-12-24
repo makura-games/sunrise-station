@@ -9,6 +9,7 @@
   - SalvageSpecialist
   - MailCarrier # Sunrise-Roles
   - MiningSpecialist # Sunrise-Roles
+  - SunriseExpeditionLeader # Sunrise added - роль сценария «Лаваленд»
 
 - type: department
   id: Civilian

@@ -149,6 +149,9 @@
   id: JobMiningSpecialist
 
 - type: playTimeTracker
+  id: JobSunriseExpeditionLeader
+
+- type: playTimeTracker
   id: AbductorTimeTracker
 
 - type: playTimeTracker

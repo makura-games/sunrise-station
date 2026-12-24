@@ -1,0 +1,49 @@
+- type: job
+  id: SunriseExpeditionLeader
+  name: job-name-sunrise-expedition-leader
+  description: job-description-sunrise-expedition-leader
+  playTimeTracker: JobSunriseExpeditionLeader
+  requirements:
+  - !type:DepartmentTimeRequirement
+    department: Cargo
+    time: 5h
+  - !type:OverallPlaytimeRequirement
+    time: 10h
+  icon: SunriseJobIconExpeditionLeader
+  startingGear: SunriseExpeditionLeaderGear
+  supervisors: job-supervisors-qm
+  alternativeTitles:
+  - job-alt-title-sunrise-pathfinder
+  - job-alt-title-sunrise-field-coordinator
+  guides: [ SunriseLavaland ]
+  access:
+  - Cargo
+  - Salvage
+  - Mining
+  - Maintenance
+  - External
+  extendedAccess:
+  - CargoPurchaseAccess
+
+- type: startingGear
+  id: SunriseExpeditionLeaderGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitExplorer
+    id: SunriseExpeditionLeaderPDA
+    ears: SunriseClothingHeadsetExpeditionLeader
+    belt: ClothingBeltSalvageWebbing
+    pocket1: HandheldGPSBasic
+    pocket2: AdvancedMineralScannerUnpowered
+  storage:
+    back:
+    - HandheldStationMapStatic
+    - RadioHandheld
+    - SurvivalKnife
+    - Flare
+
+- type: chameleonOutfit
+  id: SunriseExpeditionLeaderChameleonOutfit
+  job: SunriseExpeditionLeader
+  equipment:
+    mask: ClothingMaskGasExplorer
+    outerClothing: ClothingOuterWinterMiner

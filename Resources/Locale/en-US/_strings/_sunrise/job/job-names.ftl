@@ -36,6 +36,7 @@ job-name-pathologist = патологоанатом
 job-name-adjutant = адъютант
 job-name-mail-carrier = почтальон
 job-name-miningspec = mining specialist
+job-name-sunrise-expedition-leader = Expedition Leader
 # USSP
 job-name-usspcrew = сотрудник СССП
 job-name-usspguard = милиция СССП
@@ -86,4 +87,5 @@ JobNtrGuard = оперативник ИСН
 JobNtrLeadGuard = командир ИСН
 JobNtrOfficer = офицер ИСН
 JobMailCarrier = почтальон
+JobSunriseExpeditionLeader = Expedition Leader
 job-name-TSF = Trans-Solar Federation

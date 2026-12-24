@@ -233,3 +233,11 @@
   icon:
     sprite: /Textures/_Sunrise/Interface/Misc/job_icons.rsi
     state: Miner
+
+- type: jobIcon
+  parent: JobIcon
+  id: SunriseJobIconExpeditionLeader
+  icon:
+    sprite: /Textures/_Sunrise/Interface/Misc/job_icons.rsi
+    state: ExpeditionLeader
+  jobName: job-name-sunrise-expedition-leader

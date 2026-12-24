@@ -506,6 +506,27 @@
   - Socks
   - Contributors
 
+- type: roleLoadout
+  id: JobSunriseExpeditionLeader
+  groups:
+  - SunriseSalvageHead
+  - SunriseGlasses
+  - SunriseSalvageMask
+  - SunriseSalvageNeck
+  - SunriseSalvageSpecialistOuterClothing
+  - SunriseSalvageGloves
+  - SunriseSalvageSpecialistShoes
+  - SalvageSpecialistBackpack
+  - GroupTankHarness
+  - SunriseSurvival
+  - SunriseTrinkets
+  - TrinketsCargo
+  - GroupSpeciesBreathTool
+  - Bra
+  - Pants
+  - Socks
+  - Contributors
+
 # Silicons
 
 - type: roleLoadout

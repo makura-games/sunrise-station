@@ -12,7 +12,7 @@
   abstract: true
   components:
   - type: Contraband
-    allowedJobs: [ SalvageSpecialist ]
+    allowedJobs: [ SalvageSpecialist, SunriseExpeditionLeader ]
 
 - type: entity
   id: BaseSecuritySalvageContraband
@@ -21,7 +21,7 @@
   components:
   - type: Contraband
     allowedDepartments: [ Security ]
-    allowedJobs: [ SalvageSpecialist ]
+    allowedJobs: [ SalvageSpecialist, SunriseExpeditionLeader ]
 
 - type: entity
   id: BaseMiningContraband
@@ -29,7 +29,7 @@
   abstract: true
   components:
   - type: Contraband
-    allowedJobs: [ MiningSpecialist ]
+    allowedJobs: [ MiningSpecialist, SunriseExpeditionLeader ]
 
 - type: entity
   id: BaseSalvageMiningContraband
@@ -37,7 +37,7 @@
   abstract: true
   components:
   - type: Contraband
-    allowedJobs: [ SalvageSpecialist, MiningSpecialist ]
+    allowedJobs: [ SalvageSpecialist, MiningSpecialist, SunriseExpeditionLeader ]
 
 - type: entity
   id: BaseSovietContraband

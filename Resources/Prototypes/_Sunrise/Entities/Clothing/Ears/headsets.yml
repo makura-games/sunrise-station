@@ -337,6 +337,24 @@
     keySlots: 5
 
 - type: entity
+  parent: ClothingHeadset
+  id: SunriseClothingHeadsetExpeditionLeader
+  name: expedition headset
+  description: "Picks up cargo, medics and engineers at once: a party needs them all."
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyCargo
+      - EncryptionKeyMedical
+      - EncryptionKeyEngineering
+      - EncryptionKeyCommon
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Ears/Headsets/mining.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Ears/Headsets/mining.rsi
+
+- type: entity
   parent: ClothingHeadsetAlt
   id: ClothingHeadsetAltSpecOpsOfficer
   name: special operations officer over-ear headset

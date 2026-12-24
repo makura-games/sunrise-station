@@ -94,6 +94,8 @@ ent-SpawnPointBlueShield = офицер «Синий щит»
 
 ent-SpawnPointCommaid = горничная командования
     .desc = { ent-SpawnPointJobBase.desc }
+ent-SunriseSpawnPointExpeditionLeader = руководитель экспедиций
+    .desc = { ent-SpawnPointJobBase.desc }
 ent-SpawnPointMailCarrier = почтальон
     .desc = { ent-SpawnPointJobBase.desc }
 ent-SpawnPointRoboticist = робототехник

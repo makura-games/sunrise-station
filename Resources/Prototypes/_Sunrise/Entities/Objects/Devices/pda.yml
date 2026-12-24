@@ -468,6 +468,41 @@
 
 - type: entity
   parent: BasePDA
+  id: SunriseExpeditionLeaderPDA
+  name: expedition leader PDA
+  description: Ash has eaten into every seam, but the screen still works.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Devices/pda.rsi
+  - type: Pda
+    id: SunriseExpeditionLeaderIDCard
+  - type: Appearance
+    appearanceDataInit:
+      enum.PdaVisuals.PdaType:
+        !type:String
+        pda-seniorcourier
+  - type: PdaBorderColor
+    borderColor: "#996e2e"
+    accentVColor: "#a3b2cc"
+    accentHColor: "#7a2699"
+  - type: Icon
+    sprite: _Sunrise/Objects/Devices/pda.rsi
+    state: pda-seniorcourier
+  - type: EntityTableContainerFill
+    containers:
+      preinstalled-program-container: !type:AllSelector
+        children:
+        - id: CrewManifestCartridge
+        - id: NotekeeperCartridge
+        - id: NewsReaderCartridge
+        - id: AstroNavCartridge
+        - id: NavigatorCartridge
+        - id: MessengerCartridge
+        - id: PhotoCartridge
+        - id: CorporateLawCartridge
+
+- type: entity
+  parent: BasePDA
   id: CommaidPDA
   name: Command maid PDA
   components:

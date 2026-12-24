@@ -469,6 +469,25 @@
     job: MiningSpecialist
 
 - type: entity
+  parent: IDCardStandard
+  id: SunriseExpeditionLeaderIDCard
+  name: expedition leader ID card
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Misc/id_cards.rsi
+    layers:
+    - state: default
+    - state: department-side
+      color: *color-supply
+    - sprite: *sunrise-icon-rsi
+      offset: *icon-offset
+      state: ExpeditionLeader
+  - type: Item
+    heldPrefix: default
+  - type: PresetIdCard
+    job: SunriseExpeditionLeader
+
+- type: entity
   parent: [ IDCardStandard ]
   id: AbductorIDCard
   name: abductor ID card

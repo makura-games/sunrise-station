@@ -42,4 +42,5 @@ job-description-usspcaptain = Управляйте лучшим местом в 
 job-description-ntrg = Вы являетесь опорой и защитой Юридического Департамента, выполняя решения и постановления самого Магистрата и Представителя NanoTrasen!
 job-description-ntrofficer = Вы являетесь опорой и защитой Юридического Департамента, выполняя решения и постановления самого Магистрата и Представителя NanoTrasen!
 job-description-miningspec = Stay station side and enrich the station with materials using your salvage magnet and ore processors
+job-description-sunrise-expedition-leader = Take missions from the mission board, gather a crew from every department and lead it out onto the surface. Get your people to shelter before the ash storm starts.
 job-description-commaid = Специально подготовленная горничная для приоритетной уборки точек командования.
