@@ -8,10 +8,10 @@
             <BoxContainer Orientation="Vertical">
                 <BoxContainer Name="PageContent" Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" SeparationOverride="12" Margin="16 14">
                     <BoxContainer Orientation="Horizontal" SeparationOverride="12">
-                        <Label Name="Heading" StyleClasses="LabelHeadingBigger" VerticalAlignment="Center" HorizontalExpand="True" ClipText="True" />
-                        <Button MinHeight="40" Name="BackButton" MinWidth="130" Visible="False" Text="{Loc 'sunrise-surveys-list'}" />
-                        <Button MinHeight="40" Name="NewPetitionButton" Visible="False" Text="{Loc 'sunrise-petitions-propose'}" />
-                        <Button MinHeight="40" SetWidth="172" Name="RetryButton" Visible="False" Text="{Loc 'sunrise-surveys-refresh'}" />
+                        <RichTextLabel Name="Heading" VerticalAlignment="Center" HorizontalExpand="True" />
+                        <Button MinHeight="40" Name="BackButton" MinWidth="130" VerticalAlignment="Center" Visible="False" Text="{Loc 'sunrise-surveys-list'}" />
+                        <Button MinHeight="40" Name="NewPetitionButton" VerticalAlignment="Center" Visible="False" Text="{Loc 'sunrise-petitions-propose'}" />
+                        <Button MinHeight="40" SetWidth="172" Name="RetryButton" VerticalAlignment="Center" Visible="False" Text="{Loc 'sunrise-surveys-refresh'}" />
                     </BoxContainer>
                     <custom:HSeparator />
                     <BoxContainer Name="PetitionFilters" Visible="False" SeparationOverride="8">
