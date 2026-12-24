@@ -30,7 +30,6 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
     private static readonly ProtoId<ShaderPrototype> DebugShader = "SunriseGiDebug";
     private static readonly ProtoId<ShaderPrototype> CopyShader = "SunriseGiCopy";
     private static readonly ProtoId<ShaderPrototype> CopyByPixelShader = "SunriseLightTonemapCopy";
-    private static readonly ProtoId<ShaderPrototype> EmissionSeedShader = "SunriseGiEmissionSeed";
 
     // Доля отражённого света прошлого кадра, которую сохраняет пиксель. Больше — глаже, но медленнее реакция.
     private const float HistoryWeight = 0.85f;
@@ -66,7 +65,6 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
     private readonly ShaderInstance _debugShader;
     private readonly ShaderInstance _copyShader;
     private readonly ShaderInstance _copyByPixelShader;
-    private readonly ShaderInstance _emissionSeedShader;
 
     private int _frame;
 
@@ -81,7 +79,6 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
     public float Strength;
     public float Blur;
     public int Debug;
-    public bool Emission;
     public bool Starlight;
     public bool SurfaceColor;
     public float SurfaceTint;
@@ -101,8 +98,9 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
         _compositeShader = _proto.Index(CompositeShader).InstanceUnique();
         _debugShader = _proto.Index(DebugShader).InstanceUnique();
         _copyShader = _proto.Index(CopyShader).InstanceUnique();
+        _copyShader.SetParameter("sourceUv", Vector4.Zero);
+        _copyShader.SetParameter("starlight", Vector3.Zero);
         _copyByPixelShader = _proto.Index(CopyByPixelShader).InstanceUnique();
-        _emissionSeedShader = _proto.Index(EmissionSeedShader).InstanceUnique();
     }
 
     // Приборы ночного и теплового зрения сами подменяют освещение, отражённый свет им только мешает.
@@ -137,61 +135,60 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
             Math.Max(1, (int) MathF.Ceiling(light.Size.X * resolution)),
             Math.Max(1, (int) MathF.Ceiling(light.Size.Y * resolution)));
 
-        var res = _resources.GetForViewport(viewport, static _ => new CachedResources());
-        if (res.SeedA?.Size != size && !TryCreateTargets(res, size))
-            return;
-
         var handle = args.WorldHandle;
         var sizeF = (Vector2) size;
-        var giMatrix = res.SeedA!.GetWorldToLocalMatrix(eye, viewport.RenderScale * (sizeF / viewport.Size));
+        var giMatrix = viewport.GetWorldToLocalMatrix() * Matrix3x2.CreateScale(sizeF / viewport.Size);
         var giBounds = args.WorldBounds.Enlarged(1f);
         var strength = MathF.Max(0f, Strength);
+        var pixelsPerTile = Vector2.TransformNormal(Vector2.UnitX, giMatrix).Length();
+        var maxDistance = float.IsFinite(Distance) ? MathF.Max(1f, Distance * pixelsPerTile) : 1f;
+
+        // За краем экрана нужны только стекло, космос и стены. Свет и история остаются в размере кадра.
+        _overlayManager.TryGetOverlay<ScreenPostProcessOverlay>(out var post);
+        var starlight = Starlight && post != null ? post.Starlight : Vector3.Zero;
+        // Дальность задаёт сервер. Ограничиваем запас одной длинной стороной кадра при большом зуме или ошибочном значении.
+        if (starlight.Z > 0f)
+            maxDistance = MathF.Min(maxDistance, Math.Max(size.X, size.Y));
+
+        var skyRadius = starlight.Z > 0f ? maxDistance : 0f;
+        var (fieldSize, fieldMatrix) = GetTraceField(size, giMatrix, skyRadius);
+        var res = _resources.GetForViewport(viewport, static _ => new CachedResources());
+        if ((res.History?.Size != size || res.SeedA?.Size != fieldSize) && !TryCreateTargets(res, size, fieldSize))
+            return;
+
         var historyValid = Temporal && res.HistoryValid && res.HistoryMap == args.MapId;
 
-        // Тайлы в пиксели цели с учётом зума и поворота глаза.
-        var pixelsPerTile = (Vector2.Transform(Vector2.UnitX, giMatrix) - Vector2.Transform(Vector2.Zero, giMatrix)).Length();
-        var maxDistance = MathF.Max(1f, Distance * pixelsPerTile);
-
-        // 1. Светящиеся спрайты и цвета поверхностей прошлого кадра.
-        var emission = res.Emission!;
-        Texture? emissionSource = null;
+        // 1. История нужна только для цвета поверхностей. Источники света берём из текущего мира.
         Texture? albedoSource = null;
-        var emissionBounds = default(Box2Rotated);
-        var hasEmission = (Emission || Starlight || SurfaceColor)
-                          && _overlayManager.TryGetOverlay<ScreenPostProcessOverlay>(out var post)
-                          && post.TryGetEmission(viewport, args.MapId, out emissionSource, out albedoSource, out emissionBounds);
-
-        Reproject(handle, emission, hasEmission ? emissionSource : null, emissionBounds, giMatrix, Color.Black);
-
+        var albedoBounds = default(Box2Rotated);
+        var hasAlbedo = SurfaceColor && post != null &&
+                        post.TryGetAlbedo(viewport, args.MapId, out albedoSource, out albedoBounds);
         var albedo = res.Albedo!;
-        var hasAlbedo = hasEmission && albedoSource != null;
-        Reproject(handle, albedo, hasAlbedo ? albedoSource : null, emissionBounds, giMatrix, Color.Transparent);
+        Reproject(handle, albedo, albedoSource, albedoBounds, giMatrix);
 
-        // 2. Семена: окклюдеры и светящиеся пиксели.
+        var lightUv = Vector4.Zero;
+        var localLight = post?.DrawSpriteLight(args, _occluders, giMatrix, sizeF, pixelsPerTile, out lightUv);
+
+        // 2. Только реальные окклюдеры преграждают путь лучам.
         var mapId = args.MapId;
-        var queryBounds = args.WorldAABB.Enlarged(1f);
-        handle.RenderInRenderTarget(res.SeedA,
+        var queryBounds = args.WorldAABB.Enlarged(1f + skyRadius / pixelsPerTile);
+        if (res.SkyMask != null)
+            post!.DrawSkyMask(handle, res.SkyMask, mapId, queryBounds, fieldMatrix);
+
+        handle.RenderInRenderTarget(res.SeedA!,
             () =>
             {
                 handle.UseShader(_seedShader);
-                _occluders.Draw(handle, mapId, queryBounds, giMatrix);
-
-                if (hasEmission)
-                {
-                    _emissionSeedShader.SetParameter("targetSize", sizeF);
-                    handle.UseShader(_emissionSeedShader);
-                    handle.SetTransform(giMatrix);
-                    handle.DrawTextureRect(emission.Texture, giBounds);
-                }
+                _occluders.Draw(handle, mapId, queryBounds, fieldMatrix);
             },
-            Color.Transparent);
+            default(Color));
 
         // 3. Jump flood от первой степени двойки за дальностью луча до одного пикселя.
         var step = 1;
-        while (step < maxDistance && step < Math.Max(sizeF.X, sizeF.Y))
+        while (step < maxDistance && step < Math.Max(fieldSize.X, fieldSize.Y))
             step <<= 1;
 
-        _jumpFloodShader.SetParameter("targetSize", sizeF);
+        _jumpFloodShader.SetParameter("targetSize", (Vector2) fieldSize);
         var source = res.SeedA!;
         var dest = res.SeedB!;
         for (; step >= 1; step >>= 1)
@@ -202,10 +199,10 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
                 () =>
                 {
                     handle.UseShader(_jumpFloodShader);
-                    handle.SetTransform(giMatrix);
-                    handle.DrawTextureRect(input.Texture, giBounds);
+                    handle.SetTransform(Matrix3x2.Identity);
+                    handle.DrawTextureRect(input.Texture, Box2.FromDimensions(Vector2.Zero, fieldSize));
                 },
-                Color.Transparent);
+                default(Color));
 
             (source, dest) = (dest, source);
         }
@@ -214,7 +211,7 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
 
         // 4. Отражённый свет прошлого кадра в пикселях этого. Новые области остаются прозрачными и считаются заново.
         var history = res.History!;
-        Reproject(handle, history, historyValid ? res.Accumulated!.Texture : null, res.HistoryBounds, giMatrix, Color.Transparent);
+        Reproject(handle, history, historyValid ? res.Accumulated!.Texture : null, res.HistoryBounds, giMatrix);
 
         // 5. Трассировка с подмешиванием истории.
         _traceShader.SetParameter("LIGHT_TEXTURE", light.Texture);
@@ -222,11 +219,13 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
         _traceShader.SetParameter("maxDistance", maxDistance);
         _traceShader.SetParameter("rays", Math.Clamp(Rays, MinRays, MaxRays));
         _traceShader.SetParameter("HISTORY_TEXTURE", history.Texture);
-        _traceShader.SetParameter("EMISSION_TEXTURE", emission.Texture);
+        _traceShader.SetParameter("fieldSize", (Vector2) fieldSize);
+        _traceShader.SetParameter("STENCIL_TEXTURE", res.SkyMask?.Texture ?? albedo.Texture);
+        _traceShader.SetParameter("starlight", starlight / MathF.Max(strength, 0.01f));
+        _traceShader.SetParameter("pixelsPerTile", pixelsPerTile);
         _traceShader.SetParameter("ALBEDO_TEXTURE", albedo.Texture);
         _traceShader.SetParameter("surfaceTint", hasAlbedo ? Math.Clamp(SurfaceTint, 0f, 1f) : 0f);
         _traceShader.SetParameter("floorBounce", hasAlbedo ? MathF.Max(0f, FloorBounce) : 0f);
-        _traceShader.SetParameter("emissionGain", hasEmission ? 1f / MathF.Max(strength, 0.01f) : 0f);
         _traceShader.SetParameter("historyWeight", Temporal ? HistoryWeight : 0f);
         // Свет, который стена получила от отражений, она тоже отбрасывает, каждый кадр чуть больше.
         _traceShader.SetParameter("feedback", Temporal ? MathF.Min(strength, MaxFeedback) : 0f);
@@ -260,9 +259,6 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
             },
             Color.Black);
 
-        if (Blur > 0f)
-            _clyde.BlurRenderTarget(viewport, bounce, res.BlurBuffer!, eye, Blur);
-
         // 7. Добавление в карту света.
         var lightMatrix = light.GetWorldToLocalMatrix(eye, viewport.RenderScale * (light.Size / (Vector2) viewport.Size));
         ShaderInstance shader;
@@ -271,6 +267,7 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
             shader = _debugShader;
             shader.SetParameter("SDF_TEXTURE", sdf.Texture);
             shader.SetParameter("giSize", sizeF);
+            shader.SetParameter("fieldSize", (Vector2) fieldSize);
             shader.SetParameter("maxDistance", maxDistance);
             shader.SetParameter("mode", Debug);
         }
@@ -288,10 +285,17 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
 
         shader.SetParameter("targetSize", (Vector2) light.Size);
         shader.SetParameter("strength", strength);
+        shader.SetParameter("SPRITE_LIGHT", localLight ?? bounce.Texture);
+        shader.SetParameter("lightUv", lightUv);
 
         handle.RenderInRenderTarget(light,
             () =>
             {
+                // В режиме совместимости Clyde выбирает преобразование sRGB по активной цели.
+                // Размываем линейный буфер GI после привязки линейной карты света.
+                if (Blur > 0f)
+                    _clyde.BlurRenderTarget(viewport, bounce, res.BlurBuffer!, eye, Blur);
+
                 handle.UseShader(shader);
                 handle.SetTransform(lightMatrix);
                 handle.DrawTextureRect(bounce.Texture, giBounds);
@@ -307,26 +311,32 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
         IRenderTexture target,
         Texture? source,
         Box2Rotated sourceBounds,
-        Matrix3x2 matrix,
-        Color clear)
+        Matrix3x2 matrix)
     {
-        if (source == null)
-        {
-            handle.RenderInRenderTarget(target, () => { }, clear);
-            return;
-        }
-
+        // RGB истории уже умножен на альфу. Color.Transparent оставлял белый след на краю обзора.
         handle.RenderInRenderTarget(target,
             () =>
             {
+                if (source == null)
+                    return;
+
                 handle.UseShader(_copyShader);
                 handle.SetTransform(matrix);
                 handle.DrawTextureRect(source, sourceBounds);
             },
-            clear);
+            default(Color));
     }
 
-    private bool TryCreateTargets(CachedResources res, Vector2i size)
+    // Целый отступ сохраняет центры пикселей при переходе между кадром и полем расстояний.
+    internal static (Vector2i Size, Matrix3x2 Matrix) GetTraceField(
+        Vector2i size, Matrix3x2 view, float radius)
+    {
+        var padding = 16 * (int) MathF.Ceiling(radius / 16f);
+        view.Translation += new Vector2(padding);
+        return (size + new Vector2i(padding * 2, padding * 2), view);
+    }
+
+    private bool TryCreateTargets(CachedResources res, Vector2i size, Vector2i fieldSize)
     {
         res.Dispose();
 
@@ -336,12 +346,16 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
             var seedFormat = new RenderTargetFormatParameters(RenderTargetColorFormat.RG32F);
             var format = new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba16F);
             var smooth = new TextureSampleParameters { Filter = true };
-            res.SeedA = _clyde.CreateRenderTarget(size, seedFormat, name: "sunrise-gi-seed-a");
-            res.SeedB = _clyde.CreateRenderTarget(size, seedFormat, name: "sunrise-gi-seed-b");
+            res.SeedA = _clyde.CreateRenderTarget(fieldSize, seedFormat, name: "sunrise-gi-seed-a");
+            res.SeedB = _clyde.CreateRenderTarget(fieldSize, seedFormat, name: "sunrise-gi-seed-b");
+            if (fieldSize != size)
+                res.SkyMask = _clyde.CreateRenderTarget(fieldSize,
+                    new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8),
+                    name: "sunrise-gi-sky-mask");
             res.History = _clyde.CreateRenderTarget(size, format, name: "sunrise-gi-history");
             res.Bounce = _clyde.CreateRenderTarget(size, format, smooth, name: "sunrise-gi-bounce");
-            res.Accumulated = _clyde.CreateRenderTarget(size, format, name: "sunrise-gi-accumulated");
-            res.Emission = _clyde.CreateRenderTarget(size, format, smooth, name: "sunrise-gi-emission-reprojected");
+            // При переносе истории камера может сдвинуться на долю пикселя карты света.
+            res.Accumulated = _clyde.CreateRenderTarget(size, format, smooth, name: "sunrise-gi-accumulated");
             res.Albedo = _clyde.CreateRenderTarget(size, format, smooth, name: "sunrise-gi-albedo-reprojected");
             res.BlurBuffer = _clyde.CreateRenderTarget(size, format, smooth, name: "sunrise-gi-bounce-blur");
             return true;
@@ -365,7 +379,6 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
         _debugShader.Dispose();
         _copyShader.Dispose();
         _copyByPixelShader.Dispose();
-        _emissionSeedShader.Dispose();
         base.DisposeBehavior();
     }
 
@@ -373,6 +386,7 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
     {
         public IRenderTexture? SeedA;
         public IRenderTexture? SeedB;
+        public IRenderTexture? SkyMask;
         public IRenderTexture? Bounce;
         public IRenderTexture? BlurBuffer;
 
@@ -382,8 +396,7 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
         // Accumulated, перенесённый в обзор этого кадра.
         public IRenderTexture? History;
 
-        // Светящиеся спрайты и цвета поверхностей прошлого кадра в пикселях этого.
-        public IRenderTexture? Emission;
+        // Цвета поверхностей прошлого кадра в пикселях этого.
         public IRenderTexture? Albedo;
 
         public bool HistoryValid;
@@ -394,13 +407,13 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
         {
             SeedA?.Dispose();
             SeedB?.Dispose();
+            SkyMask?.Dispose();
             Bounce?.Dispose();
             BlurBuffer?.Dispose();
             Accumulated?.Dispose();
             History?.Dispose();
-            Emission?.Dispose();
             Albedo?.Dispose();
-            SeedA = SeedB = Bounce = BlurBuffer = Accumulated = History = Emission = Albedo = null;
+            SeedA = SeedB = SkyMask = Bounce = BlurBuffer = Accumulated = History = Albedo = null;
             HistoryValid = false;
         }
     }

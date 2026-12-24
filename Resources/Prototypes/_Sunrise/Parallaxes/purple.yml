@@ -19,6 +19,7 @@
         angle: 35
         coreColor: "#FFD9F2"
         armColor: "#C49BFF"
+      drawDepth: 10
       slowness: 0.9997
       tiled: false
       scale: "0.9, 0.9"
@@ -33,6 +34,7 @@
         coronaColor: "#FF5A3A"
         coronaSize: 0.08
         spikeStrength: 0.18
+      drawDepth: 35
       slowness: 0.9993
       tiled: false
       scale: "0.6, 0.6"
@@ -43,6 +45,7 @@
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/planet4.png"
+      drawDepth: 50
       slowness: 0.998046875
       scale: "1, 1"
       tiled: false
@@ -58,6 +61,7 @@
         angle: 35
         coreColor: "#FFD9F2"
         armColor: "#C49BFF"
+      drawDepth: 10
       slowness: 0.9997
       tiled: false
       scale: "0.9, 0.9"

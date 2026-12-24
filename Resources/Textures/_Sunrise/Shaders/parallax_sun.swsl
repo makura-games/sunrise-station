@@ -51,10 +51,7 @@ void fragment()
     highp vec2 centered = UV * 2.0 - 1.0;
     highp float radius = length(centered);
     if (radius >= 1.0)
-    {
-        COLOR = vec4(0.0);
-        return;
-    }
+        discard;
 
     // Окно гасит всё свечение к краю квада вместе с производной, поэтому граница квада не видна.
     highp float window = 1.0 - radius * radius;

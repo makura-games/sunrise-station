@@ -19,6 +19,7 @@
         coronaSize: 0.16
         spikeCount: 6
         spikeStrength: 0.28
+      drawDepth: 35
       slowness: 0.9996
       tiled: false
       scale: "0.7, 0.7"
@@ -30,6 +31,7 @@
         !type:GlobularClusterParallaxTextureSource
         coreColor: "#FFE2B0"
         haloColor: "#C8D8FF"
+      drawDepth: 10
       slowness: 0.9993
       tiled: false
       scale: "0.7, 0.7"
@@ -40,6 +42,7 @@
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/planet2.png"
+      drawDepth: 50
       slowness: 0.998046875
       scale: "1, 1"
       tiled: false
@@ -55,6 +58,7 @@
         coronaSize: 0.16
         spikeCount: 6
         spikeStrength: 0.28
+      drawDepth: 35
       slowness: 0.9996
       tiled: false
       scale: "0.7, 0.7"

@@ -15,6 +15,9 @@ public sealed class TransformedWorldHandle : DrawingHandleWorld
     private readonly ShaderInstance? _fixedShader;
     private Matrix3x2 _local = Matrix3x2.Identity;
 
+    /// <summary>Единый цвет для всех слоёв спрайта при записи в маску.</summary>
+    public Color? MaskColor { get; set; }
+
     public TransformedWorldHandle(DrawingHandleWorld inner, Matrix3x2 outer, ShaderInstance? fixedShader = null)
         : base(Texture.White)
     {
@@ -58,7 +61,7 @@ public sealed class TransformedWorldHandle : DrawingHandleWorld
         => _inner.RenderInRenderTarget(target, a, clearColor);
 
     public override void DrawTexture(Texture texture, Vector2 position, Color? modulate = null)
-        => _inner.DrawTexture(texture, position, modulate);
+        => _inner.DrawTexture(texture, position, MaskColor ?? modulate);
 
     public override void DrawRect(Box2 rect, Color color, bool filled = true) => _inner.DrawRect(rect, color, filled);
 
@@ -73,13 +76,13 @@ public sealed class TransformedWorldHandle : DrawingHandleWorld
         Box2 quad,
         Color? modulate = null,
         UIBox2? subRegion = null)
-        => _inner.DrawTextureRectRegion(texture, quad, modulate, subRegion);
+        => _inner.DrawTextureRectRegion(texture, quad, MaskColor ?? modulate, subRegion);
 
     public override void DrawTextureRectRegion(Texture texture,
         in Box2Rotated quad,
         Color? modulate = null,
         UIBox2? subRegion = null)
-        => _inner.DrawTextureRectRegion(texture, quad, modulate, subRegion);
+        => _inner.DrawTextureRectRegion(texture, quad, MaskColor ?? modulate, subRegion);
 
     public override void DrawTextureRects(Texture texture, ReadOnlySpan<WorldTextureRect> rects)
         => _inner.DrawTextureRects(texture, rects);

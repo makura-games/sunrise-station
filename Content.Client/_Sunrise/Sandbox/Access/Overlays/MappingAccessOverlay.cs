@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._Sunrise.Graphics;
 using Content.Client._Sunrise.Sandbox.Access.Systems;
 using Robust.Client.GameObjects;
 using Content.Client.Stylesheets;
@@ -39,7 +40,7 @@ public sealed partial class MappingAccessOverlay : Overlay
     private readonly EntityQuery<PhysicsComponent> _physicsQuery;
     private readonly MappingAccessReaderResolver _readerResolver;
     private readonly SpriteSystem _spriteSystem;
-    private readonly MappingAccessTightBounds _tightBounds;
+    private readonly SpriteOpaqueBounds _tightBounds;
     private readonly SharedTransformSystem _transformSystem;
     private readonly IPrototypeManager _prototypeManager;
     private readonly ILocalizationManager _loc;
@@ -75,7 +76,7 @@ public sealed partial class MappingAccessOverlay : Overlay
         IResourceCache resourceCache,
         IUserInterfaceManager uiManager,
         MappingAccessReaderResolver readerResolver,
-        MappingAccessTightBounds tightBounds,
+        SpriteOpaqueBounds tightBounds,
         EntityQuery<PhysicsComponent> physicsQuery)
     {
         _ent = entityManager;

@@ -11,7 +11,8 @@
         starfield: SunriseStarfieldStandard
         densityScale: 0.75
         palette: ["#FF6A1F", "#FF9A4A", "#FFC27A", "#FFE6C4", "#FFFFFF"]
-    - texture:
+    - drawDepth: 40
+      texture:
         !type:BlackHoleParallaxTextureSource
         tilt: 0.18
         diskAngle: -12
@@ -27,6 +28,7 @@
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/planet2.png"
+      drawDepth: 50
       slowness: 0.998046875
       scale: "1, 1"
       tiled: false
@@ -34,7 +36,8 @@
     - texture:
         !type:SkyParallaxTextureSource
         starfield: SunriseStarfieldLowQuality
-    - texture:
+    - drawDepth: 40
+      texture:
         !type:BlackHoleParallaxTextureSource
         tilt: 0.18
         diskAngle: -12

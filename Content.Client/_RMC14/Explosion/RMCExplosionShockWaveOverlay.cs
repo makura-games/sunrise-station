@@ -1,6 +1,8 @@
 using System.Numerics;
 using Content.Shared._RMC14.Explosion.Components;
+using Content.Shared.CCVar; // Sunrise added
 using Robust.Client.Graphics;
+using Robust.Shared.Configuration; // Sunrise added
 using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -12,6 +14,7 @@ public sealed partial class RMCExplosionShockWaveOverlay : Overlay, IEntityEvent
     [Dependency] private IEntityManager _entMan = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IConfigurationManager _cfg = default!; // Sunrise added
 
     private SharedTransformSystem? _xformSystem;
 
@@ -28,6 +31,7 @@ public sealed partial class RMCExplosionShockWaveOverlay : Overlay, IEntityEvent
 
     public RMCExplosionShockWaveOverlay()
     {
+        ZIndex = -131; // Sunrise added - используем маску FOV до смены целей отрисовки в ScreenPostProcessOverlay.
         IoCManager.InjectDependencies(this);
         _shader = _prototypeManager.Index<ShaderPrototype>(_shockWave).Instance().Duplicate();
     }
@@ -77,7 +81,7 @@ public sealed partial class RMCExplosionShockWaveOverlay : Overlay, IEntityEvent
                 break;
         }
 
-        return _count > 0;
+        return _count > 0 && !_cfg.GetCVar(CCVars.ReducedMotion); // Sunrise edit - волна двигает кадр, поэтому учитываем настройку доступности.
     }
 
     protected override void Draw(in OverlayDrawArgs args)

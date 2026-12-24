@@ -1,7 +1,12 @@
 # Реакция неба на события раунда.
+# Общая шкала drawDepth со слоями параллакса, от дальних к ближним.
+# 0 — фон и звёзды, 10 — галактики и скопления, 20 — сверхновая, 30 — туманности,
+# 35 — солнце, 40 — чёрная дыра, 50 — планеты, 55 — астероиды, 60 — комета,
+# 70 — корабли, 80 — метеоры. Без drawDepth эффект накладывается поверх неба.
 - type: skyEffect
   id: SunriseSkyMeteorSwarm
   parallax: SunriseSkyEffectMeteors
+  drawDepth: 80
   fadeIn: 6
   fadeOut: 12
   gameRules:
@@ -58,18 +63,24 @@
 - type: skyEffect
   id: SunriseSkySupernova
   parallax: SunriseSkyEffectSupernova
+  drawDepth: 20
   fadeIn: 1
   fadeOut: 5
 
+# При нулевом или пропущенном таймере fallbackDuration задаёт время одного пролёта в секундах.
 - type: skyEffect
   id: SunriseSkyComet
   parallax: SunriseSkyEffectComet
+  drawDepth: 60
+  fallbackDuration: 150
   fadeIn: 3
   fadeOut: 5
 
 - type: skyEffect
   id: SunriseSkyShips
   parallax: SunriseSkyEffectShips
+  drawDepth: 70
+  fallbackDuration: 100
   fadeIn: 2
   fadeOut: 4
 

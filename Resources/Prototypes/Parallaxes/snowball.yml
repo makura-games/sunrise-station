@@ -22,6 +22,7 @@
   - texture:
       !type:ImageParallaxTextureSource
       path: "/Textures/Parallaxes/SnowballParallaxSun.png"
+    drawDepth: 35 # Sunrise-Edit — глубина относительно эффектов неба.
     slowness: 0.97
     scale: "1, 1"
     tiled: false

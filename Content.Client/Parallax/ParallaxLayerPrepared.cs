@@ -28,6 +28,11 @@ public struct ParallaxLayerPrepared
     public IParallaxTextureSource TextureSource { get; set; }
 
     /// <summary>
+    /// Индекс слоя в YAML до сортировки и отбрасывания незагруженных слоёв. Определяет вариации по seed.
+    /// </summary>
+    public int SourceIndex { get; set; }
+
+    /// <summary>
     /// Logical source texture size in pixels. A procedural layer can use a 1x1 backing texture.
     /// </summary>
     public Vector2 TextureSize { get; set; }

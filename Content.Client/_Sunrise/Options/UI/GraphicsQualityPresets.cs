@@ -25,16 +25,18 @@ public static class GraphicsQualityPresets
 {
     private static readonly IEntry[] Entries =
     {
-        E(CVars.LightResolutionScale, 0.5f, 0.5f, 0.5f, 1f),
+        E(CVars.LightResolutionScale, 0.5f, 0.5f, 0.5f, 0.75f),
         E(CVars.LightSoftShadows, false, true, true, true),
         E(CVars.LightBlur, true, true, true, true),
 
         E(CCVars.AmbientOcclusion, false, true, true, true),
+        E(CCVars.AmbientOcclusionResolutionScale, 0.5f, 0.5f, 0.5f, 0.75f),
         E(CCVars.ParallaxLowQuality, true, false, false, false),
 
         E(SunriseCCVars.GlobalIllumination, false, true, true, true),
-        E(SunriseCCVars.GlobalIlluminationRays, 4, 6, 8, 12),
-        E(SunriseCCVars.GlobalIlluminationResolution, 0.25f, 0.25f, 0.5f, 0.5f),
+        E(SunriseCCVars.GlobalIlluminationRays, 4, 6, 8, 10),
+        // Доля от карты света. Относительно экрана у High получаем 0,5 × 0,5 = 25%, у Ultra 0,75 × 0,4 = 30%.
+        E(SunriseCCVars.GlobalIlluminationResolution, 0.25f, 0.25f, 0.5f, 0.4f),
         E(SunriseCCVars.GlobalIlluminationEmission, false, false, true, true),
         E(SunriseCCVars.GlobalIlluminationStarlight, false, false, true, true),
         E(SunriseCCVars.GlobalIlluminationSurfaceColor, false, false, true, true),
@@ -46,9 +48,12 @@ public static class GraphicsQualityPresets
         E(SunriseCCVars.DustMotes, false, false, true, true),
         E(SunriseCCVars.HeatHaze, false, true, true, true),
         E(SunriseCCVars.FloorGloss, false, false, true, true),
+        E(SunriseCCVars.FloorReflections, false, false, false, true),
     };
 
-    private static readonly HashSet<string> CVarNames = Entries.Select(entry => entry.Name).ToHashSet();
+    internal static IEnumerable<CVarDef> Settings => Entries.Select(entry => entry.Definition);
+
+    private static readonly HashSet<string> CVarNames = Settings.Select(def => def.Name).ToHashSet();
 
     /// <summary>
     /// Уровень, которому соответствуют значения CVar по умолчанию.
@@ -63,14 +68,18 @@ public static class GraphicsQualityPresets
         return CVarNames.Contains(cVarName);
     }
 
-    public static void Apply(IConfigurationManager cfg, GraphicsQualityLevel level)
+    /// <summary>
+    /// Записывает CVar выбранного уровня, кроме перечисленных в <paramref name="except"/>.
+    /// </summary>
+    public static void Apply(IConfigurationManager cfg, GraphicsQualityLevel level, IReadOnlySet<string>? except = null)
     {
         if (level == GraphicsQualityLevel.Custom)
             return;
 
         foreach (var entry in Entries)
         {
-            entry.Apply(cfg, level);
+            if (except?.Contains(entry.Definition.Name) != true)
+                entry.Apply(cfg, level);
         }
     }
 
@@ -110,7 +119,7 @@ public static class GraphicsQualityPresets
 
     private interface IEntry
     {
-        string Name { get; }
+        CVarDef Definition { get; }
         void Apply(IConfigurationManager cfg, GraphicsQualityLevel level);
         bool Matches(IConfigurationManager cfg, GraphicsQualityLevel level);
         bool MatchesDefault(GraphicsQualityLevel level);
@@ -119,7 +128,7 @@ public static class GraphicsQualityPresets
     private sealed class Entry<T>(CVarDef<T> cVar, T low, T medium, T high, T ultra) : IEntry
         where T : notnull
     {
-        public string Name => cVar.Name;
+        public CVarDef Definition => cVar;
 
         public void Apply(IConfigurationManager cfg, GraphicsQualityLevel level)
         {

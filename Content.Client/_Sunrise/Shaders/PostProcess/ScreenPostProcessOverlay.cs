@@ -14,11 +14,12 @@ namespace Content.Client._Sunrise.Shaders.PostProcess;
 
 /// <summary>
 /// Полноэкранная постобработка: свечение, мягкий край поля зрения, сумеречное зрение, пылинки, блики пола, марево, эффекты урона и взрывов, цветокоррекция, яркость, виньетка и зерно.
-/// Заодно снимает светящиеся пиксели и цвета поверхностей для <see cref="GlobalIlluminationOverlay"/>.
+/// Заодно готовит подсветку спрайтов и цвета поверхностей для <see cref="GlobalIlluminationOverlay"/>.
 /// </summary>
 public sealed partial class ScreenPostProcessOverlay : Overlay
 {
     private static readonly ProtoId<ShaderPrototype> PostProcessShader = "SunriseScreenPostProcess";
+    private static readonly ProtoId<ShaderPrototype> SourceShader = "SunriseWorldLightSource";
     private static readonly ProtoId<ShaderPrototype> BloomExtractShader = "SunriseBloomExtract";
 
     private const float BloomScale = 0.5f;
@@ -43,6 +44,8 @@ public sealed partial class ScreenPostProcessOverlay : Overlay
     private readonly OverlayResourceCache<CachedResources> _resources = new();
     private readonly ShaderInstance _shader;
     private readonly ShaderInstance _bloomShader;
+    private readonly ShaderInstance _sourceShader;
+    internal readonly Overlay LightSource;
     private readonly GridStencilSystem _gridStencil;
     private readonly EntityLookupSystem _lookup;
     private readonly SpriteSystem _sprite;
@@ -61,6 +64,7 @@ public sealed partial class ScreenPostProcessOverlay : Overlay
     public float Dust;
     public float Haze;
     public float Gloss;
+    public bool FloorReflections;
     public float Brightness = 1f;
     public float BloomThreshold;
     public float BloomRadius;
@@ -75,6 +79,7 @@ public sealed partial class ScreenPostProcessOverlay : Overlay
         ZIndex = -130;
 
         _shader = _proto.Index(PostProcessShader).InstanceUnique();
+        _sourceShader = _proto.Index(SourceShader).InstanceUnique();
         _bloomShader = _proto.Index(BloomExtractShader).InstanceUnique();
         _gridStencil = _entMan.System<GridStencilSystem>();
         _lookup = _entMan.System<EntityLookupSystem>();
@@ -89,7 +94,7 @@ public sealed partial class ScreenPostProcessOverlay : Overlay
         InitializeHeat();
         InitializeWet();
         InitializeEmission();
-        InitializeDoAfter();
+        LightSource = new LightSourceOverlay(this);
         InitializeFov();
     }
 
@@ -114,28 +119,40 @@ public sealed partial class ScreenPostProcessOverlay : Overlay
         return args.Viewport.Eye == _eyeManager.CurrentEye;
     }
 
+    private bool IsLit(in OverlayDrawArgs args)
+    {
+        return args.Viewport.Eye is { DrawLight: true }
+               && _lightManager.Enabled
+               && _lightManager.DrawLighting
+               && _mapQuery.TryComp(args.MapUid, out var map)
+               && map.LightingEnabled;
+    }
+
     protected override void Draw(in OverlayDrawArgs args)
     {
         if (ScreenTexture == null)
             return;
 
         var eye = args.Viewport.Eye!;
-        var lit = eye.DrawLight
-                  && _lightManager.Enabled
-                  && _lightManager.DrawLighting
-                  && _mapQuery.TryComp(args.MapUid, out var map)
-                  && map.LightingEnabled;
+        var lit = IsLit(args);
+        var res = _resources.GetForViewport(args.Viewport, static _ => new CachedResources());
+        var world = res.WorldFrame == _timing.CurFrame && res.WorldMap == args.MapId ? res.World?.Texture : null;
 
         // Без карты света нельзя понять, что светится.
         var bloom = lit ? Bloom : 0f;
-        var bloomTexture = bloom > 0f || (lit && Gloss > 0f) ? DrawBloom(args) : null;
+        Texture? strip = null;
+        var wetTexture = lit && Gloss > 0f ? DrawWet(args, out strip) : null;
+        var stripScale = strip == null ? 0f : args.Viewport.Size.Y / (float) strip.Height;
+        var bloomScale = 1f;
+        var bloomTexture = world != null && lit && (bloom > 0f || Gloss > 0f)
+            ? DrawBloom(args, world, strip, stripScale, out bloomScale)
+            : null;
         var heatTexture = Haze > 0f ? DrawHeat(args) : null;
-        var wetTexture = lit && Gloss > 0f ? DrawWet(args) : null;
 
         var mainEye = IsMainEye(args);
         // Отражённый свет считается только для глаза игрока.
         if (lit && mainEye && EmissionWanted)
-            DrawEmission(args);
+            DrawEmission(args, world);
 
         if (!AnyEffectEnabled && !_impact.HasWaves && !(mainEye && MainEyeEffectsWanted))
         {
@@ -144,6 +161,7 @@ public sealed partial class ScreenPostProcessOverlay : Overlay
         }
 
         _shader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
+        _shader.SetParameter("WORLD_TEXTURE", world ?? ScreenTexture);
         _shader.SetParameter("LIGHT_TEXTURE", args.Viewport.LightRenderTarget.Texture);
         _shader.SetParameter("BLOOM_TEXTURE", bloomTexture ?? ScreenTexture);
         _shader.SetParameter("HEAT_TEXTURE", heatTexture ?? ScreenTexture);
@@ -151,6 +169,10 @@ public sealed partial class ScreenPostProcessOverlay : Overlay
         _shader.SetParameter("haze", heatTexture != null ? Haze : 0f);
         _shader.SetParameter("gloss", wetTexture != null ? Gloss : 0f);
         _shader.SetParameter("glossGlow", bloomTexture != null ? 1f : 0f);
+        _shader.SetParameter("REFLECTION_STRIP", strip ?? ScreenTexture);
+        _shader.SetParameter("stripScale", stripScale);
+        _shader.SetParameter("wetScale", strip == null ? 1f : args.Viewport.Size.Y / (float) (args.Viewport.Size.Y + strip.Height));
+        _shader.SetParameter("bloomScale", bloomScale);
         _shader.SetParameter("lightAvailable", lit ? 1f : 0f);
         _shader.SetParameter("scotopic", Scotopic);
         _shader.SetParameter("bloom", bloomTexture != null ? bloom : 0f);
@@ -195,10 +217,14 @@ public sealed partial class ScreenPostProcessOverlay : Overlay
         DrawEmissionDebug(args);
     }
 
-    private Texture DrawBloom(in OverlayDrawArgs args)
+    private Texture DrawBloom(in OverlayDrawArgs args, Texture world, Texture? strip, float stripScale, out float bloomScale)
     {
         var viewport = args.Viewport;
-        var size = ScaledSize(viewport, BloomScale);
+        var screenSize = ScaledSize(viewport, BloomScale);
+        // Для бликов ламп нужны 12 шагов по 0,12 тайла и небольшой запас для размытия.
+        var padding = strip == null ? 0 : (int) MathF.Ceiling(strip.Height * (ReflectionGlowTiles / ReflectionSourceTiles) * BloomScale);
+        var size = screenSize + new Vector2i(0, padding);
+        bloomScale = screenSize.Y / (float) size.Y;
 
         var res = _resources.GetForViewport(viewport, static _ => new CachedResources());
         if (res.Bloom?.Size != size)
@@ -211,25 +237,22 @@ public sealed partial class ScreenPostProcessOverlay : Overlay
 
         var target = res.Bloom;
         var handle = args.WorldHandle;
-        // Шейдер читает по координатам пикселя, квадрату достаточно покрыть всю цель.
-        var matrix = target.GetWorldToLocalMatrix(viewport.Eye!, viewport.RenderScale * (size / (Vector2) viewport.Size));
-        var bounds = args.WorldBounds.Enlarged(1f);
         var solid = _gridStencil.GetTileStencil(args, "sunrise-solid-floor", "sunrise-solid-floor-stencil", _isSolidFloor);
 
-        _bloomShader.SetParameter("SCREEN_TEXTURE", ScreenTexture!);
+        _bloomShader.SetParameter("SCREEN_TEXTURE", world);
         _bloomShader.SetParameter("LIGHT_TEXTURE", viewport.LightRenderTarget.Texture);
         _bloomShader.SetParameter("STENCIL_TEXTURE", solid.Texture);
-        _bloomShader.SetParameter("targetSize", (Vector2) size);
+        _bloomShader.SetParameter("REFLECTION_STRIP", strip ?? world);
+        _bloomShader.SetParameter("stripScale", stripScale);
+        _bloomShader.SetParameter("targetSize", (Vector2) screenSize);
         _bloomShader.SetParameter("threshold", Math.Clamp(BloomThreshold, 0f, 1f));
 
-        CollectDoAfterBars(args);
         handle.RenderInRenderTarget(target,
             () =>
             {
                 handle.UseShader(_bloomShader);
-                handle.SetTransform(matrix);
-                handle.DrawRect(bounds, Color.White);
-                CutDoAfterBars(handle);
+                handle.SetTransform(Matrix3x2.Identity);
+                handle.DrawRect(Box2.FromDimensions(Vector2.Zero, size), Color.White);
             },
             Color.Black);
 
@@ -260,19 +283,31 @@ public sealed partial class ScreenPostProcessOverlay : Overlay
         _resources.Dispose();
         _shader.Dispose();
         _bloomShader.Dispose();
-        DisposeWet();
+        _sourceShader.Dispose();
+        _reflectionSourceShader.Dispose();
+        _occludedReflectionShader.Dispose();
+        LightSource.Dispose();
         DisposeEmission();
         base.DisposeBehavior();
     }
 
     private sealed class CachedResources : IDisposable
     {
+        public IRenderTexture? World;
+        public uint WorldFrame;
+        public MapId WorldMap;
         public IRenderTexture? Bloom;
         public IRenderTexture? BloomBlur;
         public IRenderTexture? Heat;
         public IRenderTexture? Wet;
+        public IRenderTexture? ReflectionStrip;
         public IRenderTexture? Walls;
-        public IRenderTexture? Emission;
+        public IRenderTexture? SpritePixels;
+        public IRenderTexture? SpriteWalls;
+        public IRenderTexture? Sources;
+        public IRenderTexture? SpriteLight;
+        public Vector4 SourceUv;
+        public uint SpriteFrame;
         public IRenderTexture? Albedo;
         public bool HasAlbedo;
 
@@ -288,19 +323,32 @@ public sealed partial class ScreenPostProcessOverlay : Overlay
 
         public void Dispose()
         {
+            World?.Dispose();
+            World = null;
             DisposeBloom();
             Heat?.Dispose();
             Heat = null;
             Wet?.Dispose();
             Wet = null;
+            ReflectionStrip?.Dispose();
+            ReflectionStrip = null;
             Walls?.Dispose();
             Walls = null;
-            Emission?.Dispose();
-            Emission = null;
+            DisposeSpriteTargets();
             Albedo?.Dispose();
             Albedo = null;
             HasAlbedo = false;
             Stencil = null;
+        }
+
+        public void DisposeSpriteTargets()
+        {
+            SpritePixels?.Dispose();
+            SpriteWalls?.Dispose();
+            Sources?.Dispose();
+            SpriteLight?.Dispose();
+            SpritePixels = SpriteWalls = Sources = SpriteLight = null;
+            SpriteFrame = 0;
         }
 
         public void DisposeBloom()

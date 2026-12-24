@@ -1,0 +1,37 @@
+light_mode unshaded;
+blend_mode none;
+
+uniform sampler2D LIGHT_TEXTURE;
+uniform sampler2D FOV_TEXTURE;
+uniform highp float fovEnabled;
+uniform highp float occluded;
+uniform highp vec2 origin;
+uniform highp vec2 axisX;
+uniform highp vec2 axisY;
+
+// Полоса начинается у верхней границы основного кадра. В ней нет оверлеев интерфейса.
+void fragment()
+{
+    highp vec2 uv = FRAGCOORD.xy * SCREEN_PIXEL_SIZE;
+    // Пишем те же метки видимости, что в world_light_source. Прозрачные участки
+    // слоя не должны стирать предыдущий слой или создавать чёрный силуэт.
+    COLOR = zTexture(UV);
+    if (COLOR.a * MODULATE.a < 0.5)
+        discard;
+
+    COLOR.a = occluded > 0.5 ? 0.5 : 1.0;
+    MODULATE.a = 1.0;
+    if (fovEnabled > 0.5)
+    {
+        highp vec2 diff = origin + axisX * uv.x + axisY * uv.y;
+        highp float angle = atan(diff.y, -diff.x) / 3.141592653589793;
+        highp vec2 moments = zClydeShadowDepthUnpack(texture2D(FOV_TEXTURE, vec2((angle + 1.0) * 0.5, 0.75)));
+        if (moments.x - 0.75 / 32.0 < length(diff))
+            COLOR.a = 0.5;
+    }
+
+    // Карта света заканчивается на краю кадра. Продолжаем последнюю строку
+    // только для обычных слоёв. Отрицательный VtxModulate отмечает слои unshaded.
+    if (VtxModulate.x >= 0.0)
+        COLOR.rgb *= texture2D(LIGHT_TEXTURE, vec2(uv.x, 1.0)).rgb;
+}

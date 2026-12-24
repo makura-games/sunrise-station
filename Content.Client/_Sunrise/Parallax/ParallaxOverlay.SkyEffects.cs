@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Client._Sunrise.Parallax;
 using Robust.Client.Graphics;
 using Robust.Shared.Prototypes;
@@ -6,8 +7,7 @@ using Robust.Shared.Prototypes;
 namespace Content.Client.Parallax;
 
 /// <summary>
-/// Часть оверлея, которая поверх неба карты рисует эффекты неба:
-/// тонировку космоса и дополнительные слои с весом эффекта. Эффекты не кешируются, потому что быстро меняются.
+/// Эффекты между слоями карты входят в кеш неба. Остальные рисуются поверх готового неба.
 /// </summary>
 public sealed partial class ParallaxOverlay
 {
@@ -18,44 +18,36 @@ public sealed partial class ParallaxOverlay
     private SkyEffectSystem? _skyEffect;
     private ShaderInstance? _tintShader;
 
-    /// <param name="args">Аргументы отрисовки оверлея.</param>
-    /// <param name="context">Параметры кадра.</param>
-    /// <param name="visibility">Множитель видимости: во время смены параллакса эффекты новой карты проявляются вместе с ней.</param>
-    private void DrawSkyEffects(in OverlayDrawArgs args, in SkyDrawContext context, float visibility)
+    private static Vector2 GetSunDirection(in OverlayDrawArgs args, SkyEffectSystem system, EntityUid mapUid)
     {
-        // Конструктор оверлея vanilla, поэтому систему получаем лениво.
-        _skyEffect ??= _entManager.System<SkyEffectSystem>();
+        if (!system.TryGetSunDirection(mapUid, out var worldSun))
+            return Vector2.Zero;
 
-        var mapUid = _mapSystem.GetMapOrInvalid(args.MapId);
+        // В экранных координатах X направлен вправо, Y вниз, как у UV полноэкранного слоя.
+        var local = Vector2.TransformNormal(worldSun, args.Viewport.GetWorldToLocalMatrix());
+        return local.LengthSquared() > 0.000001f ? Vector2.Normalize(local) : Vector2.Zero;
+    }
 
-        // Направление на солнце в координатах экрана: X вправо, Y вниз, как у UV полноэкранного слоя.
-        var sunDirection = System.Numerics.Vector2.Zero;
-        if (_skyEffect.TryGetSunDirection(mapUid, out var worldSun))
+    private void DrawSkyEffect(DrawingHandleWorld handle, in SkyDrawContext context, int orderIndex)
+    {
+        var active = context.Effects[context.Order.Effects[orderIndex].SourceIndex];
+        var weight = active.Weight * context.Transition;
+        if (weight <= 0f)
+            return;
+
+        // Тонировка идёт первой, чтобы не гасить собственные слои эффекта.
+        if (active.Effect.TintStrength > 0f)
         {
-            var local = System.Numerics.Vector2.TransformNormal(worldSun, args.Viewport.GetWorldToLocalMatrix());
-            if (local.LengthSquared() > 0.000001f)
-                sunDirection = System.Numerics.Vector2.Normalize(local);
+            var alpha = Math.Clamp(active.Effect.TintStrength * weight, 0f, 1f);
+            DrawTint(handle, context.WorldBounds, active.Effect.Tint.WithAlpha(alpha));
         }
 
-        var effects = _skyEffect.GetActiveEffects(mapUid);
-        for (var i = 0; i < effects.Count; i++)
-        {
-            var active = effects[i];
-            var weight = active.Weight * visibility;
-            if (weight <= 0f)
-                continue;
+        if (active.Effect.Parallax is not { } parallax)
+            return;
 
-            // Тонировка идёт первой, чтобы не гасить собственные слои эффекта.
-            if (active.Effect.TintStrength > 0f)
-                DrawTint(in args, active.Effect.Tint.WithAlpha(Math.Clamp(active.Effect.TintStrength * weight, 0f, 1f)));
-
-            if (active.Effect.Parallax is not { } parallax)
-                continue;
-
-            var layers = _manager.GetParallaxLayers(parallax);
-            ApplyEffectParameters(layers, in active, context.RoundSeed, sunDirection);
-            DrawLayers(args.WorldHandle, layers, in context, Color.White.WithAlpha(weight));
-        }
+        var layers = _manager.GetParallaxLayers(parallax);
+        ApplyEffectParameters(layers, in active, context.RoundSeed, context.SunDirection);
+        DrawLayers(handle, layers, in context, Color.White.WithAlpha(weight));
     }
 
     /// <summary>
@@ -66,7 +58,7 @@ public sealed partial class ParallaxOverlay
         ParallaxLayerPrepared[] layers,
         in SkyEffectSystem.ActiveSkyEffect active,
         int roundSeed,
-        System.Numerics.Vector2 sunDirection)
+        Vector2 sunDirection)
     {
         var seed = (float) ((active.Id * 977 + roundSeed * 131) % 4096);
         foreach (var layer in layers)
@@ -81,11 +73,11 @@ public sealed partial class ParallaxOverlay
         }
     }
 
-    private void DrawTint(in OverlayDrawArgs args, Color color)
+    private void DrawTint(DrawingHandleWorld handle, in Box2Rotated bounds, Color color)
     {
         _tintShader ??= _prototype.Index(TintShader).Instance();
 
-        using var shaderScope = ParallaxDrawingHelpers.PushShader(args.WorldHandle, _tintShader);
-        args.WorldHandle.DrawRect(args.WorldBounds, color);
+        using var shaderScope = ParallaxDrawingHelpers.PushShader(handle, _tintShader);
+        handle.DrawRect(bounds, color);
     }
 }

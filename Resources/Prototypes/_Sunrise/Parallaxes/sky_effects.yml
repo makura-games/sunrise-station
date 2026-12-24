@@ -1,4 +1,4 @@
-# Слои эффектов неба. Подключаются прототипами skyEffect и рисуются поверх параллакса карты.
+# Порядок отрисовки относительно слоёв карты задаёт drawDepth в прототипе skyEffect.
 - type: parallax
   id: SunriseSkyEffectMeteors
   layers:

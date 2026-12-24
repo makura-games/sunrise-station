@@ -18,16 +18,29 @@ public abstract partial class SharedSkyEffectSystem : EntitySystem
     /// </summary>
     /// <param name="map">Сущность карты.</param>
     /// <param name="effect">Прототип эффекта.</param>
-    /// <param name="duration">Длительность. <see langword="null"/> — до явной остановки.</param>
+    /// <param name="duration">
+    /// При <see langword="null"/> или нуле используется <see cref="SkyEffectPrototype.FallbackDuration"/>.
+    /// Если в прототипе её нет, эффект действует до явной остановки.
+    /// </param>
     /// <returns>Идентификатор записи для последующей остановки.</returns>
     public int StartEffect(EntityUid map, ProtoId<SkyEffectPrototype> effect, TimeSpan? duration = null)
     {
         var skyEffects = EnsureComp<SkyEffectsComponent>(map);
         var now = _timing.CurTime;
 
+        var prototype = _prototype.Index(effect);
+        if (duration == null || duration == TimeSpan.Zero)
+            duration = prototype.FallbackDuration;
+
+        if (prototype.FallbackDuration != null)
+        {
+            // Шейдер пролёта рисует одну траекторию. Старая запись не должна вытеснять новую при равном весе.
+            skyEffects.Effects.RemoveAll(entry => entry.Effect == effect);
+        }
+
         TimeSpan? end = null;
         if (duration is { } length)
-            end = now + Max(length, GetMinDuration(effect));
+            end = now + Max(length, prototype.MinDuration);
 
         var id = skyEffects.NextId++;
         skyEffects.Effects.Add(new SkyEffectEntry(id, effect, now, end));

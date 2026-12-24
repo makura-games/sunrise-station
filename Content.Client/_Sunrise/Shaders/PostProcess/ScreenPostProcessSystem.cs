@@ -1,4 +1,7 @@
+using Content.Client.Administration.Managers;
 using Content.Shared._Sunrise.SunriseCCVars;
+using Content.Shared.Administration;
+using Content.Shared.CCVar;
 using Robust.Client.Graphics;
 using Robust.Shared.Configuration;
 
@@ -9,6 +12,7 @@ namespace Content.Client._Sunrise.Shaders.PostProcess;
 /// </summary>
 public sealed partial class ScreenPostProcessSystem : EntitySystem
 {
+    [Dependency] private IClientAdminManager _admin = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IOverlayManager _overlay = default!;
 
@@ -20,11 +24,15 @@ public sealed partial class ScreenPostProcessSystem : EntitySystem
     private float _bloomStrength, _scotopicStrength, _vignetteStrength, _grainStrength, _dustStrength, _hazeStrength, _glossStrength,
         _softFovStrength;
 
+    private bool _heatDistortionDisabled;
+    private int _giDebug;
+
     public override void Initialize()
     {
         base.Initialize();
 
         _postProcess = new ScreenPostProcessOverlay();
+        _overlay.AddOverlay(_postProcess.LightSource);
         _tonemap = new LightTonemapOverlay();
         _gi = new GlobalIlluminationOverlay();
         _overlay.AddOverlay(_postProcess);
@@ -43,7 +51,9 @@ public sealed partial class ScreenPostProcessSystem : EntitySystem
         Subs.CVar(_cfg, SunriseCCVars.DustMotesStrength, v => { _dustStrength = v; UpdateStrengths(); }, true);
         Subs.CVar(_cfg, SunriseCCVars.HeatHaze, v => { _hazeOn = v; UpdateStrengths(); }, true);
         Subs.CVar(_cfg, SunriseCCVars.HeatHazeStrength, v => { _hazeStrength = v; UpdateStrengths(); }, true);
+        Subs.CVar(_cfg, CCVars.DisableHeatDistortion, v => { _heatDistortionDisabled = v; UpdateStrengths(); }, true);
         Subs.CVar(_cfg, SunriseCCVars.FloorGloss, v => { _glossOn = v; UpdateStrengths(); }, true);
+        Subs.CVar(_cfg, SunriseCCVars.FloorReflections, v => _postProcess.FloorReflections = v, true);
         Subs.CVar(_cfg, SunriseCCVars.FloorGlossStrength, v => { _glossStrength = v; UpdateStrengths(); }, true);
         Subs.CVar(_cfg, SunriseCCVars.SoftFov, v => { _softFovOn = v; UpdateStrengths(); }, true);
         Subs.CVar(_cfg, SunriseCCVars.SoftFovStrength, v => { _softFovStrength = v; UpdateStrengths(); }, true);
@@ -61,10 +71,10 @@ public sealed partial class ScreenPostProcessSystem : EntitySystem
             true);
 
         Subs.CVar(_cfg, SunriseCCVars.GlobalIllumination, v => _gi.Enabled = _postProcess.GiEnabled = v, true);
-        Subs.CVar(_cfg, SunriseCCVars.GlobalIlluminationEmission, v => _gi.Emission = _postProcess.GiEmission = v, true);
+        Subs.CVar(_cfg, SunriseCCVars.GlobalIlluminationEmission, v => _postProcess.GiEmission = v, true);
         Subs.CVar(_cfg, SunriseCCVars.GlobalIlluminationStarlight, v => _gi.Starlight = _postProcess.GiStarlight = v, true);
         Subs.CVar(_cfg, SunriseCCVars.GlobalIlluminationSurfaceColor, v => _gi.SurfaceColor = _postProcess.GiSurfaceColor = v, true);
-        Subs.CVar(_cfg, SunriseCCVars.GlobalIlluminationDebug, v => _gi.Debug = _postProcess.GiDebug = v, true);
+        Subs.CVar(_cfg, SunriseCCVars.GlobalIlluminationDebug, v => { _giDebug = v; UpdateGiDebug(); }, true);
         Subs.CVar(_cfg, SunriseCCVars.GlobalIlluminationResolution, v => _gi.Resolution = v, true);
         Subs.CVar(_cfg, SunriseCCVars.GlobalIlluminationTemporal, v => _gi.Temporal = v, true);
         Subs.CVar(_cfg, SunriseCCVars.GlobalIlluminationDistance, v => _gi.Distance = v, true);
@@ -76,10 +86,14 @@ public sealed partial class ScreenPostProcessSystem : EntitySystem
         Subs.CVar(_cfg, SunriseCCVars.GlobalIlluminationEmissionStrength, v => _postProcess.GiEmissionStrength = v, true);
         Subs.CVar(_cfg, SunriseCCVars.GlobalIlluminationEmissionThreshold, v => _postProcess.GiEmissionThreshold = v, true);
         Subs.CVar(_cfg, SunriseCCVars.GlobalIlluminationStarlightStrength, v => _postProcess.GiStarlightStrength = v, true);
+
+        _admin.AdminStatusUpdated += UpdateGiDebug;
     }
 
     public override void Shutdown()
     {
+        _admin.AdminStatusUpdated -= UpdateGiDebug;
+        _overlay.RemoveOverlay(_postProcess.LightSource);
         _overlay.RemoveOverlay(_postProcess);
         _postProcess.Dispose();
         _overlay.RemoveOverlay(_tonemap);
@@ -96,8 +110,14 @@ public sealed partial class ScreenPostProcessSystem : EntitySystem
         _postProcess.Vignette = _vignetteOn ? Math.Clamp(_vignetteStrength, 0f, 1f) : 0f;
         _postProcess.Grain = _grainOn ? Math.Clamp(_grainStrength, 0f, 1f) : 0f;
         _postProcess.Dust = _dustOn ? Math.Clamp(_dustStrength, 0f, 1f) : 0f;
-        _postProcess.Haze = _hazeOn ? Math.Clamp(_hazeStrength, 0f, 1f) : 0f;
+        _postProcess.Haze = _hazeOn && !_heatDistortionDisabled ? Math.Clamp(_hazeStrength, 0f, 1f) : 0f;
         _postProcess.Gloss = _glossOn ? Math.Clamp(_glossStrength, 0f, 1f) : 0f;
         _postProcess.SoftFov = _softFovOn ? Math.Clamp(_softFovStrength, 0f, 1f) * ScreenPostProcessOverlay.MaxSoftFov : 0f;
+    }
+
+    // Отладочный вид снимает темноту и рисует поверх FOV, а команда cvar доступна всем игрокам.
+    private void UpdateGiDebug()
+    {
+        _gi.Debug = _postProcess.GiDebug = _admin.HasFlag(AdminFlags.Debug) ? _giDebug : 0;
     }
 }

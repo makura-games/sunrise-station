@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Client._Sunrise;
+using Content.Client._Sunrise.Parallax;
 using Content.Client.Parallax.Data;
 using Content.Shared._Sunrise.Parallax;
 using Robust.Client;
@@ -115,6 +116,7 @@ public sealed partial class ParallaxManager : IPostInjectInit
                 if (layer.Failed)
                     continue;
 
+                layer.SourceIndex = i;
                 layer.LoadedAt = now;
                 if (layer.TextureSource is ProceduralParallaxTextureSource procedural && layer.Shader != null)
                     procedural.ApplyParameters(layer.Shader, procedural.Seed ?? GetLayerSeed(name, i), _deps);
@@ -122,6 +124,7 @@ public sealed partial class ParallaxManager : IPostInjectInit
                 kept.Add(layer);
             }
 
+            ParallaxDrawOrder.SortLayers(kept);
             result[set] = kept.ToArray();
         }
 

@@ -54,6 +54,13 @@ public sealed partial class ParallaxOverlay
     {
         var mapUid = _mapSystem.GetMapOrInvalid(args.MapId);
         var key = new SkyKey(_parallax.GetParallax(mapUid), _parallax.GetParallaxSeed(mapUid));
+        var state = _skyStates.GetForViewport(args.Viewport, static _ => new SkyViewportState());
+        var transition = UpdateTransition(state, key, realTime);
+        _skyEffect ??= _entManager.System<SkyEffectSystem>();
+        var effects = _skyEffect.GetActiveEffects(mapUid);
+        if (state.Order.Update(layers, effects))
+            state.HasRender = false;
+
         var context = new SkyDrawContext(
             args.WorldAABB,
             args.WorldBounds,
@@ -63,14 +70,16 @@ public sealed partial class ParallaxOverlay
             position,
             GetPixelsPerMeter(in args),
             realTime,
-            key.Seed);
+            key.Seed,
+            effects,
+            state.Order,
+            transition,
+            GetSunDirection(in args, _skyEffect, mapUid));
 
-        var state = _skyStates.GetForViewport(args.Viewport, static _ => new SkyViewportState());
-        var transition = UpdateTransition(state, key, realTime);
-        CollectSkyModifiers(state, args.MapId, mapUid, layers, in context, transition);
+        CollectSkyModifiers(state, args.MapId, layers, in context);
 
         if (!TryDrawCachedLayers(in args, state, key, layers, in context))
-            DrawLayers(args.WorldHandle, layers, in context, Color.White);
+            DrawLayers(args.WorldHandle, layers, in context, Color.White, state.Order.OverlayStart);
 
         // Прошлый параллакс гаснет поверх нового, это и есть плавная смена.
         if (transition < 1f && state.Previous is { } previous)
@@ -84,7 +93,8 @@ public sealed partial class ParallaxOverlay
                 Color.White.WithAlpha(fade));
         }
 
-        DrawSkyEffects(in args, in context, transition);
+        for (var i = state.Order.OverlayStart; i < state.Order.Effects.Count; i++)
+            DrawSkyEffect(args.WorldHandle, in context, i);
     }
 
     /// <summary>
@@ -94,10 +104,8 @@ public sealed partial class ParallaxOverlay
     private void CollectSkyModifiers(
         SkyViewportState state,
         MapId mapId,
-        EntityUid mapUid,
         ParallaxLayerPrepared[] layers,
-        in SkyDrawContext context,
-        float transition)
+        in SkyDrawContext context)
     {
         _lensCount = 0;
 
@@ -109,7 +117,7 @@ public sealed partial class ParallaxOverlay
                 continue;
 
             var halfWorldSize = layer.TextureSize.X * layer.Config.Scale.X / EyeManager.PixelsPerMeter * 0.5f;
-            AddLens(GetLayerCenter(in layer, in context, i), blackHole.Lensing * halfWorldSize);
+            AddLens(GetLayerCenter(in layer, in context, layer.SourceIndex), blackHole.Lensing * halfWorldSize);
         }
 
         // Ось полёта — скорость грида под камерой, то есть самого шаттла.
@@ -121,26 +129,26 @@ public sealed partial class ParallaxOverlay
             state.TravelDirection = Vector2.Normalize(gridPhysics.LinearVelocity);
         }
 
-        _skyEffect ??= _entManager.System<SkyEffectSystem>();
         var warp = 0f;
         var tint = Color.White;
         var tintStrength = 0f;
-        var effects = _skyEffect.GetActiveEffects(mapUid);
+        var effects = context.Effects;
         for (var i = 0; i < effects.Count; i++)
         {
-            var weight = effects[i].Weight;
+            var active = effects[i];
+            var weight = active.Weight;
 
             // Звёзды вытягиваются постепенно: и после входа на карту гиперпространства, и после запуска эффекта.
-            var age = MathF.Min(context.RealTime - state.TransitionStart, effects[i].Elapsed);
+            var age = MathF.Min(context.RealTime - state.TransitionStart, active.Elapsed);
             var ramp = Math.Clamp(age / WarpRampSeconds, 0f, 1f);
             ramp = ramp * ramp * (3f - 2f * ramp);
-            warp = MathF.Max(warp, effects[i].Effect.Warp * weight * ramp);
+            warp = MathF.Max(warp, active.Effect.Warp * weight * ramp);
 
-            var strength = effects[i].Effect.StarTintStrength * weight * transition;
+            var strength = active.Effect.StarTintStrength * weight * context.Transition;
             if (strength > tintStrength)
             {
                 tintStrength = strength;
-                tint = effects[i].Effect.StarTint;
+                tint = active.Effect.StarTint;
             }
         }
 
@@ -202,12 +210,17 @@ public sealed partial class ParallaxOverlay
         DrawingHandleWorld worldHandle,
         ParallaxLayerPrepared[] layers,
         in SkyDrawContext context,
-        Color modulate)
+        Color modulate,
+        int effectCount = 0)
     {
+        var next = 0;
         for (var i = 0; i < layers.Length; i++)
         {
+            while (next < effectCount && context.Order.Effects[next].BeforeLayer == i)
+                DrawSkyEffect(worldHandle, in context, next++);
+
             var fade = ParallaxDrawingHelpers.GetFadeModulate(layers[i], context.RealTime).A;
-            DrawLayer(worldHandle, layers[i], in context, i, modulate.WithAlpha(modulate.A * fade));
+            DrawLayer(worldHandle, layers[i], in context, layers[i].SourceIndex, modulate.WithAlpha(modulate.A * fade));
         }
     }
 
@@ -326,7 +339,7 @@ public sealed partial class ParallaxOverlay
             worldHandle.RenderInRenderTarget(target, () =>
             {
                 worldHandle.SetTransform(worldToLocal);
-                DrawLayers(worldHandle, layers, in renderContext, Color.White);
+                DrawLayers(worldHandle, layers, in renderContext, Color.White, state.Order.OverlayStart);
                 worldHandle.SetTransform(Matrix3x2.Identity);
             }, Color.Black);
 
@@ -370,7 +383,7 @@ public sealed partial class ParallaxOverlay
 
         var elapsed = MathF.Max(context.RealTime - state.RenderTime, 0f);
         var eyeDistance = (context.EyePosition - state.EyePosition).Length();
-        var animated = false;
+        var animated = state.Order.OverlayStart > 0;
 
         foreach (var layer in layers)
         {
@@ -466,7 +479,11 @@ public sealed partial class ParallaxOverlay
         Vector2 EyePosition,
         float PixelsPerMeter,
         float RealTime,
-        int RoundSeed);
+        int RoundSeed,
+        IReadOnlyList<SkyEffectSystem.ActiveSkyEffect> Effects,
+        ParallaxDrawOrder Order,
+        float Transition,
+        Vector2 SunDirection);
 
     /// <summary>
     /// Параллакс и seed, которые сейчас видны в viewport.
@@ -485,6 +502,7 @@ public sealed partial class ParallaxOverlay
         public Vector2 Anchor;
         public float RenderTime;
         public Color StarTint;
+        public readonly ParallaxDrawOrder Order = new();
 
         // Ось движения шаттла: вдоль неё вытягиваются звёзды в гиперпространстве.
         public Vector2 TravelDirection = Vector2.UnitY;
