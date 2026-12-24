@@ -194,6 +194,7 @@ public sealed partial class ContentAudioSystem
             return;
         }
 
+        using var bypass = _soundCategory.Bypass(); // Sunrise added - громкость трека задаётся настройкой лобби
         var playResult = _audio.PlayGlobal(
             soundtrackFilename,
             Filter.Local(),
@@ -239,6 +240,7 @@ public sealed partial class ContentAudioSystem
             return;
         }
 
+        using var bypass = _soundCategory.Bypass(); // Sunrise added - сохраняем уровень звука перезапуска
         _lobbyRoundRestartAudioStream = _audio.PlayGlobal(
             file,
             Filter.Local(),

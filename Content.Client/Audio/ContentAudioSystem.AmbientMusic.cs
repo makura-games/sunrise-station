@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Client._Sunrise.Audio; // Sunrise added - музыка использует собственные настройки
 using Content.Client.Gameplay;
 using Content.Shared.Audio;
 using Content.Shared.CCVar;
@@ -26,6 +27,7 @@ public sealed partial class ContentAudioSystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IStateManager _state = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SoundCategorySystem _soundCategory = default!; // Sunrise added - сохраняем отдельную громкость музыки
     [Dependency] private SharedEntityConditionsSystem _conditions = default!;
 
     private readonly TimeSpan _minAmbienceTime = TimeSpan.FromSeconds(40);
@@ -205,6 +207,7 @@ public sealed partial class ContentAudioSystem
         var track = tracks[^1];
         tracks.RemoveAt(tracks.Count - 1);
 
+        using var bypass = _soundCategory.Bypass(); // Sunrise added - некоторые фоновые треки берутся из коллекций голосов
         var strim = _audio.PlayGlobal(
             track.ToString(),
             Filter.Local(),

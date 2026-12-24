@@ -25,6 +25,13 @@
                           Text="{Loc 'ui-options-trace'}"
                           ToolTip="{Loc 'ui-options-trace-tooltip'}" />
 
+                <Label Text="{Loc 'ui-options-audio-gameplay'}" StyleClasses="LabelKeyText"/>
+                <ui:OptionSlider Name="SliderVolumeFootsteps" Title="{Loc 'ui-options-audio-footsteps'}" />
+                <ui:OptionSlider Name="SliderVolumeCombat" Title="{Loc 'ui-options-audio-combat'}" />
+                <ui:OptionSlider Name="SliderVolumeVoice" Title="{Loc 'ui-options-audio-voice'}" />
+                <ui:OptionSlider Name="SliderVolumeAnnouncements" Title="{Loc 'ui-options-audio-announcements'}" />
+                <ui:OptionSlider Name="SliderVolumeEffects" Title="{Loc 'ui-options-audio-effects'}" />
+
                 <!-- Audio -->
                 <Label Text="{Loc 'ui-options-sunrise-general-audio'}" StyleClasses="LabelKeyText"/>
                 <CheckBox Name="TtsClientCheckBox" Text="{Loc 'ui-options-tts-enabled'}" />

@@ -1,0 +1,151 @@
+- type: soundCategory
+  id: SunriseFootsteps
+  category: Footsteps
+  paths:
+  - /Audio/Effects/Footsteps/
+  - /Audio/_Sunrise/Effects/Footsteps/
+  - /Audio/_Sunrise/Footstep/
+  - /Audio/_Starlight/CosmicCult/footsteps/
+  collections:
+  - FootstepCyborgLegs
+  - Footstep2CyborgLegs
+  - FootstepCyborgSpider
+  - FootstepSkates
+
+# Всплеск при уборке и снятии краски остаётся обычным эффектом.
+- type: soundCategory
+  id: SunriseBorgFootsteps
+  category: Footsteps
+  sourceComponents: [BorgChassis]
+  collections:
+  - FootstepJanitorBorg
+
+- type: soundCategory
+  id: SunriseCombat
+  category: Combat
+  paths:
+  - /Audio/Weapons/
+  - /Audio/_Sunrise/Weapons/
+  - /Audio/_Starlight/Weapons/
+  - /Audio/_Starlight/Armor/
+  - /Audio/_RMC14/Weapons/
+  - /Audio/Effects/gen_hit.ogg
+  - /Audio/Effects/hit_kick.ogg
+  - /Audio/Effects/bite.ogg
+  - /Audio/Effects/flash_bang.ogg
+  - /Audio/_Sunrise/flashbang.ogg
+  - /Audio/_Sunrise/sg_explode.ogg
+  - /Audio/_Sunrise/stab.ogg
+  - /Audio/_Sunrise/FleshCult/spike_gun_shot.ogg
+  - /Audio/_Sunrise/FleshCult/spike_gun_reload.ogg
+  - /Audio/_Sunrise/AssaultOperatives/sunbeam_fire.ogg
+  - /Audio/_Sunrise/AssaultOperatives/sunbeam_loop.ogg
+  - /Audio/_Sunrise/Effects/clown_anomaly_explosion.ogg
+  collections:
+  - GenericHit
+  - WeakHit
+  - BoxingHit
+  - Punch
+  - PunchHard
+  - MetalThud
+  - SquishyHitSlash
+  - SquishyHitPiercing
+  - MeatBulletImpact
+  - MeatLaserImpact
+  - MetalBulletImpact
+  - MetalLaserImpact
+  - NaniteBulletImpact
+  - Explosion
+  - ExplosionSmall
+  - ExplosionFar
+  - ExplosionSmallFar
+
+# Эти файлы используются и для выстрелов, и для обычных эффектов.
+- type: soundCategory
+  id: SunriseGunshots
+  category: Combat
+  sourceComponents: [Gun]
+  paths:
+  - /Audio/Effects/thunk.ogg
+  - /Audio/Effects/drop.ogg
+  - /Audio/Effects/Lightning/lightningshock.ogg
+  - /Audio/Effects/tesla_collapse.ogg
+  - /Audio/Magic/fireball.ogg
+  - /Audio/Misc/stickystretch.ogg
+  - /Audio/_Sunrise/BloodCult/enter_blood.ogg
+
+- type: soundCategory
+  id: SunriseVoice
+  category: Voice
+  paths:
+  - /Audio/Voice/
+  - /Audio/Animals/
+  - /Audio/Effects/Emotes/
+  - /Audio/Effects/Gasp/
+  - /Audio/_Sunrise/Voice/
+  - /Audio/_Sunrise/Effects/CloudEmotes/
+  - /Audio/_Starlight/Voice/
+  - /Audio/_Sunrise/FleshCult/flesh_pudge_dead.ogg
+  - /Audio/_Sunrise/FleshCult/flesh_worm_scream.ogg
+
+# Отделяем эмоции персонажей от звуков игрушек и сигналов оборудования.
+- type: soundCategory
+  id: SunriseVocalEmotes
+  category: Voice
+  sourceComponents: [Vocal]
+  paths:
+  - /Audio/Machines/twobeep.ogg
+  - /Audio/Machines/chime.ogg
+  - /Audio/Machines/buzz-sigh.ogg
+  - /Audio/Machines/buzz-two.ogg
+  - /Audio/Effects/Cargo/ping.ogg
+  - /Audio/Effects/soft_thump.ogg
+  collections:
+  - Weh
+  - Hew
+  - BikeHorn
+  - CluwneHorn
+  - ClownGoblinScream
+  - RobotBeeps
+
+- type: soundCategory
+  id: SunriseAnnouncements
+  category: Announcements
+  paths:
+  - /Audio/Announcements/
+  - /Audio/_Sunrise/Announcements/
+  - /Audio/Effects/alert.ogg
+  - /Audio/Machines/alarm.ogg
+  - /Audio/Machines/Nuke/nuke_alarm.ogg
+  - /Audio/_Sunrise/AssaultOperatives/icarus_alarm.ogg
+  - /Audio/_Sunrise/AssaultOperatives/golden_eye_alarm.ogg
+  - /Audio/Misc/notice1.ogg
+  - /Audio/Misc/notice2.ogg
+  - /Audio/Misc/bluealert.ogg
+  - /Audio/Misc/redalert.ogg
+  - /Audio/Misc/delta.ogg
+  - /Audio/Misc/epsilon.ogg
+  - /Audio/_Sunrise/Misc/siren.ogg
+
+- type: soundCategory
+  id: SunriseUnmixed
+  category: Ignore
+  paths:
+  - /Audio/Announcements/RoundEnd/
+  - /Audio/UserInterface/
+  - /Audio/Jukebox/
+  - /Audio/Lobby/
+  - /Audio/MidiCustom/
+  - /Audio/StationEvents/
+  - /Audio/_Sunrise/UserInterface/
+  - /Audio/_Sunrise/Lobby/
+  - /Audio/_Sunrise/StationEvents/
+  - /Audio/_Sunrise/TapePlayer/
+  - /Audio/_Sunrise/ahelp_new.ogg
+  - /Audio/Misc/adminlarm.ogg
+  - /Audio/Effects/newplayerping.ogg
+  - /Audio/_Sunrise/Effects/adminticketopen.ogg
+  - /Audio/_Sunrise/Misc/ping.ogg
+  - /Audio/_Sunrise/Effects/heartbeat.ogg
+  - /Audio/_Sunrise/jump_mario.ogg
+  - /Audio/_Sunrise/voting.ogg
