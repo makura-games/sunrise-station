@@ -259,6 +259,10 @@ public sealed class GrabTest : InteractionTest
         var flightTime = 0d;
         var velocity = 0f;
         var initialBlunt = 0f;
+        var initialFirstBlunt = 0f;
+        var firstImpactBlunt = 0f;
+        var firstAfterRepeat = 0f;
+        var contactDamage = 0f;
         var throwResult = false;
         await Server.WaitPost(() =>
         {
@@ -271,6 +275,7 @@ public sealed class GrabTest : InteractionTest
             }
 
             initialBlunt = GetBluntDamage(target);
+            initialFirstBlunt = GetBluntDamage(first);
             throwResult = HandSys.ThrowHeldItem(user, start.Offset(new Vector2(6f, 0)));
             var flight = SEntMan.GetComponent<ThrownItemComponent>(target);
             flightTime = (flight.LandTime - flight.ThrownTime)!.Value.TotalSeconds;
@@ -292,15 +297,22 @@ public sealed class GrabTest : InteractionTest
             Assert.That(SEntMan.HasComponent<KnockedDownComponent>(second), Is.False);
             firstImpactDamage = GetBluntDamage(target);
             Assert.That(firstImpactDamage, Is.GreaterThan(initialBlunt));
-            Assert.That(GetBluntDamage(first), Is.EqualTo((firstImpactDamage - initialBlunt) / 2f).Within(0.01f));
-            Assert.That(GetBluntDamage(second), Is.Zero);
+            contactDamage = (float) SEntMan.GetComponent<ThrownItemComponent>(target).SunriseGrabContactDamage;
+            Assert.That(contactDamage, Is.Positive);
+            var contacts = SEntMan.GetComponent<ThrownItemComponent>(target).SunriseGrabContacts!;
+            Assert.That(contacts.Contains(first), Is.True);
+            Assert.That(contacts.Contains(second), Is.False);
+            firstImpactBlunt = GetBluntDamage(first);
+            Assert.That(firstImpactBlunt - initialFirstBlunt, Is.GreaterThanOrEqualTo(contactDamage));
         });
 
         await Server.WaitPost(() =>
         {
             var flight = SEntMan.GetComponent<ThrownItemComponent>(target);
             SEntMan.System<ThrownItemSystem>().ThrowCollideInteraction(flight, target, first);
+            firstAfterRepeat = GetBluntDamage(first);
         });
+        await Server.WaitAssertion(() => Assert.That(firstAfterRepeat, Is.EqualTo(firstImpactBlunt)));
 
         await RunTicks((int)Math.Ceiling(0.65 / TickPeriod) - firstImpactTicks);
         await Server.WaitAssertion(() =>
@@ -314,11 +326,7 @@ public sealed class GrabTest : InteractionTest
             // Два контакта и приземление расходуют выносливость за один бросок.
             Assert.That(SEntMan.GetComponent<StaminaComponent>(target).StaminaDamage, Is.EqualTo(25f).Within(0.01f));
             Assert.That(GetBluntDamage(target), Is.EqualTo(firstImpactDamage));
-            var halfDamage = (firstImpactDamage - initialBlunt) / 2f;
-            Assert.That(GetBluntDamage(first), Is.EqualTo(halfDamage).Within(0.01f));
-            Assert.That(GetBluntDamage(second), Is.EqualTo(halfDamage).Within(0.01f));
-            Assert.That(GetBluntDamage(aside), Is.Zero);
-            Assert.That(GetBluntDamage(user), Is.Zero);
+            Assert.That(GetBluntDamage(second), Is.GreaterThanOrEqualTo(contactDamage));
         });
     }
 

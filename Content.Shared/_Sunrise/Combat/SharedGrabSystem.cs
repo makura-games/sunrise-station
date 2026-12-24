@@ -74,6 +74,7 @@ public sealed partial class SharedGrabSystem : EntitySystem
         SubscribeLocalEvent<PullerComponent, StartCarryAttemptEvent>(OnCarry);
         SubscribeLocalEvent<SunriseGrabbedComponent, StartBeingCarryAttemptEvent>(OnCarried);
         SubscribeLocalEvent<SunriseGrabbedComponent, BeingPulledAttemptEvent>(OnTakeover);
+        SubscribeLocalEvent<ThrownItemComponent, BeingPulledAttemptEvent>(OnThrownPullAttempt);
         SubscribeLocalEvent<SunriseGrabbedComponent, UpdateCanMoveEvent>(OnMove);
         SubscribeLocalEvent<SunriseGrabbedComponent, MoveInputEvent>(OnMoveInput, after: [typeof(PullingSystem)]);
         SubscribeLocalEvent<SunriseGrabbedComponent, SpeakAttemptEvent>(OnSpeak);
@@ -142,6 +143,12 @@ public sealed partial class SharedGrabSystem : EntitySystem
     private void OnTakeover(Entity<SunriseGrabbedComponent> ent, ref BeingPulledAttemptEvent args)
     {
         args.Cancel();
+    }
+
+    private void OnThrownPullAttempt(Entity<ThrownItemComponent> ent, ref BeingPulledAttemptEvent args)
+    {
+        if (ent.Comp.SunriseCombatImpact)
+            args.Cancel();
     }
 
     private void OnMove(Entity<SunriseGrabbedComponent> ent, ref UpdateCanMoveEvent args)

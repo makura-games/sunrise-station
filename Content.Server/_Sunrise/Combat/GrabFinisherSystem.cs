@@ -17,6 +17,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Popups;
+using Content.Shared.Projectiles;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.Stunnable;
 using Content.Shared.Storage.Components;
@@ -26,6 +27,7 @@ using Content.Shared.Throwing;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Wall;
+using Robust.Shared.Audio;
 
 namespace Content.Server._Sunrise.Combat;
 
@@ -158,6 +160,11 @@ public sealed partial class GrabFinisherSystem : EntitySystem
 
         if (!spear)
         {
+            var embeddable = EnsureComp<EmbeddableProjectileComponent>(weapon);
+            embeddable.Sound = new SoundPathSpecifier("/Audio/Weapons/star_hit.ogg");
+            embeddable.Offset = new Vector2(-0.15f, 0f);
+            Dirty(weapon, embeddable);
+
             var weaponDirection = Transform(target).WorldPosition - Transform(weapon).WorldPosition;
             if (weaponDirection.LengthSquared() < 0.001f)
                 weaponDirection = direction;
@@ -289,10 +296,7 @@ public sealed partial class GrabFinisherSystem : EntitySystem
         if (!CanHitGrabbedTargetOnStorage(user, storageUid, out var target, out var pulled, out var storage))
             return false;
 
-        if (!_pull.TryStopPull(target, pulled, user))
-            return false;
-
-        return DoHitGrabbedTargetOnStorage(user, storageUid, target, storage);
+        return DoHitGrabbedTargetOnStorage(user, storageUid, target, pulled, storage);
     }
 
     private bool CanHitGrabbedTargetOnStorage(EntityUid user, EntityUid storageUid, out EntityUid target,
@@ -313,7 +317,7 @@ public sealed partial class GrabFinisherSystem : EntitySystem
     }
 
     private bool DoHitGrabbedTargetOnStorage(EntityUid user, EntityUid storageUid, EntityUid target,
-        EntityStorageComponent storage)
+        PullableComponent pulled, EntityStorageComponent storage)
     {
         if (!_storage.TryCloseStorage(storageUid, user))
             return false;
@@ -325,8 +329,15 @@ public sealed partial class GrabFinisherSystem : EntitySystem
             return false;
         }
 
+        if (!_pull.TryStopPull(target, pulled, user))
+        {
+            _storage.OpenStorage((storageUid, storage), user);
+            return false;
+        }
+
         if (!alreadyInserted && !_storage.Insert(target, storageUid, storage))
         {
+            _pull.TryStartPull(user, target);
             _storage.OpenStorage((storageUid, storage), user);
             return false;
         }

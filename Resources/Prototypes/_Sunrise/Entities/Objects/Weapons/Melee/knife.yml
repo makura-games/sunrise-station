@@ -1,4 +1,52 @@
 - type: entity
+  parent: KitchenKnife
+  id: SunriseKitchenKnife
+  components:
+  - type: EmbeddableProjectile
+    sound: /Audio/Weapons/star_hit.ogg
+    offset: -0.15,0.0
+
+- type: entity
+  parent: ButchCleaver
+  id: SunriseButchCleaver
+  components:
+  - type: EmbeddableProjectile
+    sound: /Audio/Weapons/star_hit.ogg
+    offset: -0.15,0.0
+
+- type: entity
+  parent: Shiv
+  id: SunriseShiv
+  components:
+  - type: EmbeddableProjectile
+    sound: /Audio/Weapons/star_hit.ogg
+    offset: -0.15,0.0
+
+- type: entity
+  parent: ReinforcedShiv
+  id: SunriseReinforcedShiv
+  components:
+  - type: EmbeddableProjectile
+    sound: /Audio/Weapons/star_hit.ogg
+    offset: -0.15,0.0
+
+- type: entity
+  parent: PlasmaShiv
+  id: SunrisePlasmaShiv
+  components:
+  - type: EmbeddableProjectile
+    sound: /Audio/Weapons/star_hit.ogg
+    offset: -0.15,0.0
+
+- type: entity
+  parent: UraniumShiv
+  id: SunriseUraniumShiv
+  components:
+  - type: EmbeddableProjectile
+    sound: /Audio/Weapons/star_hit.ogg
+    offset: -0.15,0.0
+
+- type: entity
   name: finka
   parent: [BaseSovietContraband, CombatKnife]
   id: Finka
