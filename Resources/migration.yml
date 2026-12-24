@@ -1039,7 +1039,6 @@ WeaponEnergyGunMultiphase: WeaponMultiphaseGun
 ClothingBeltAssaultFilled: null
 MagazinePistolSubMachineGunCaseless: BaseMagazinePistolCaselessRifleExtended
 SyndicateCircuitBoard: SyndimovCircuitBoard
-WeaponRifleAKM: WeaponRifleSKM24
 CrateArmoryAKMS: null
 SpawnPointPrisonGuard: null
 # 2025-12-21
