@@ -50,7 +50,9 @@ public sealed partial class AtmosMonitoringConsoleComponent : Component
     /// to be sent to the client, instead of just the delta state
     /// </summary>
     [ViewVariables]
-    public bool ForceFullUpdate = false;
+    // Sunrise edit - тик вместо флага: флаг гас на первом получателе, и остальные игроки получали дельту
+    // public bool ForceFullUpdate = false;
+    public GameTick ForceFullUpdate;
 }
 
 [Serializable, NetSerializable]

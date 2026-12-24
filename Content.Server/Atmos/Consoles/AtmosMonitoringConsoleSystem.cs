@@ -71,7 +71,7 @@ public sealed partial class AtmosMonitoringConsoleSystem : SharedAtmosMonitoring
 
     private void OnConsoleParentChanged(EntityUid uid, AtmosMonitoringConsoleComponent component, EntParentChangedMessage args)
     {
-        component.ForceFullUpdate = true;
+        component.ForceFullUpdate = _gameTiming.CurTick; // Sunrise edit - тик вместо флага
         InitializeAtmosMonitoringConsole(uid, component);
     }
 

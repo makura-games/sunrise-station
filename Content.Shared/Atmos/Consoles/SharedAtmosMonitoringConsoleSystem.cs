@@ -18,9 +18,12 @@ public abstract class SharedAtmosMonitoringConsoleSystem : EntitySystem
         Dictionary<Vector2i, Dictionary<AtmosMonitoringConsoleSubnet, ulong>> chunks;
 
         // Should this be a full component state or a delta-state?
-        if (args.FromTick <= component.CreationTick || component.ForceFullUpdate)
+        // Sunrise edit start - сборка состояния не меняет компонент, поэтому полное состояние получает каждый игрок
+        // if (args.FromTick <= component.CreationTick || component.ForceFullUpdate)
+        if (args.FromTick <= component.CreationTick || args.FromTick <= component.ForceFullUpdate)
         {
-            component.ForceFullUpdate = false;
+            // component.ForceFullUpdate = false;
+            // Sunrise edit end
 
             // Full state
             chunks = new(component.AtmosPipeChunks.Count);
