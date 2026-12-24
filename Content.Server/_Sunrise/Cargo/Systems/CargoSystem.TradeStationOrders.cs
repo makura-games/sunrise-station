@@ -1,3 +1,4 @@
+using Content.Server._Sunrise.StationMetrics;
 using Content.Server._Sunrise.TradeStation;
 using Content.Server.Cargo.Components;
 using Content.Shared._Sunrise.TradeStation;
@@ -67,6 +68,8 @@ public sealed partial class CargoSystem
 
         var cost = (int) total;
         UpdateBankAccount((station, bank), -cost, consoleComponent.Account);
+        var spentEv = new CargoFundsSpentEvent(station, cost);
+        RaiseLocalEvent(ref spentEv);
 
         if (payStation && mainStation is { } recipient && mainBank != null)
         {

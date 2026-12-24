@@ -1,6 +1,5 @@
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 using Robust.Shared.Prototypes;
-using Content.Shared.Roles;
 
 namespace Content.Server._Sunrise.Storyteller.Components;
 
@@ -10,12 +9,6 @@ namespace Content.Server._Sunrise.Storyteller.Components;
 [RegisterComponent, AutoGenerateComponentPause]
 public sealed partial class StorytellerRuleComponent : Component
 {
-    /// <summary>
-    /// The department prototype ID representing ERT / Special Operations.
-    /// </summary>
-    [DataField]
-    public ProtoId<DepartmentPrototype> ErtDepartment = "SpecialOperations";
-
     /// <summary>
     /// Вероятность (0..1) запуска правила Secret на старте раунда.
     /// </summary>
@@ -156,22 +149,28 @@ public sealed partial class StorytellerRuleComponent : Component
     public StorytellerType? ConfiguredStorytellerType;
 
     /// <summary>
-    /// The timestamp when the storyteller rule was started.
+    /// Ожидает ли запуска единственное за текущий цикл фаз событие MajorCalm.
     /// </summary>
-    [AutoPausedField, ViewVariables(VVAccess.ReadWrite)]
-    public TimeSpan RuleStartTime;
+    [ViewVariables(VVAccess.ReadWrite)]
+    public bool MajorCalmPending;
 
     /// <summary>
-    /// Alert level history per station, used to calculate stress based on station codes.
+    /// Время, с которого разрешён запуск MajorCalm в текущем цикле.
     /// </summary>
-    [ViewVariables(VVAccess.ReadOnly)]
-    public Dictionary<EntityUid, List<AlertLevelHistoryEntry>> AlertLevelHistory = new();
-}
+    [AutoPausedField, ViewVariables(VVAccess.ReadWrite)]
+    public TimeSpan NextMajorCalmTime;
 
-public sealed class AlertLevelHistoryEntry
-{
-    public TimeSpan Time;
-    public string Level = string.Empty;
+    /// <summary>
+    /// За сколько минут вес повторившегося Neutral/MinorCalm восстанавливается полностью. Ноль отключает затухание.
+    /// </summary>
+    [DataField, ViewVariables(VVAccess.ReadWrite)]
+    public float RepeatRecoveryMinutes = 60f;
+
+    /// <summary>
+    /// Множитель веса события сразу после его запуска.
+    /// </summary>
+    [DataField, ViewVariables(VVAccess.ReadWrite)]
+    public float RepeatMinWeight = 0.1f;
 }
 
 public enum StorytellerPacingState
