@@ -6,7 +6,6 @@ using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.Systems;
 using Content.Server.Weapons.Ranged.Systems;
-using Content.Server.Humanoid;
 using Content.Shared.NPC;
 using Content.Shared._Sunrise.Schizophrenia;
 using Content.Shared.Body.Components;
@@ -23,7 +22,6 @@ using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Humanoid;
 using Content.Shared.Interaction;
-using Content.Shared.Interaction.Events;
 using Content.Shared.Inventory;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs.Components;
@@ -51,6 +49,7 @@ using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Utility;
 using Content.Shared.Body;
 using Content.Shared.Item;
+using Robust.Shared.Audio;
 
 namespace Content.Server._Sunrise.Schizophrenia;
 
@@ -411,13 +410,23 @@ public sealed partial class SchizophreniaSystem
     /// </summary>
     public void SpawnBloodyCorpses(EntityUid target, SchizophreniaComponent comp, float duration)
     {
+        var crewPool = GetAliveCrewTemplates(target);
         var corpseCount = _random.Next(comp.MinCorpseCount, comp.MaxCorpseCount + 1);
+
         for (var i = 0; i < corpseCount; i++)
         {
             if (!TryFindFreeSpawnCoords(target, 1.5f, comp.CorpseSpawnRadius, out var spawnCoords))
                 continue;
 
-            var corpse = SpawnRandomPlayerClone(target, spawnCoords, duration, despawnOnHit: true, despawnOnInteract: true);
+            EntityUid? template = null;
+            if (crewPool.Count > 0)
+            {
+                var idx = _random.Next(crewPool.Count);
+                template = crewPool[idx];
+                crewPool.RemoveAt(idx);
+            }
+
+            var corpse = SpawnPlayerCloneFromTemplate(target, template, spawnCoords, duration, despawnOnHit: true, despawnOnInteract: true);
             _physics.SetCanCollide(corpse, false);
 
             var lethal = new DamageSpecifier();
@@ -442,6 +451,68 @@ public sealed partial class SchizophreniaSystem
             SetupPhantomVisibility(organ, target, duration, despawnOnHit: true, despawnOnInteract: true);
             _physics.SetCanCollide(organ, false);
         }
+    }
+
+    private List<EntityUid> GetAliveCrewTemplates(EntityUid viewer)
+    {
+        var candidates = new List<EntityUid>();
+        var mobQuery = EntityQueryEnumerator<HumanoidProfileComponent, MobStateComponent, ActorComponent>();
+        while (mobQuery.MoveNext(out var uid, out _, out var mobState, out _))
+        {
+            if (uid == viewer || HasComp<HallucinationEntityComponent>(uid))
+                continue;
+
+            if (!_mobState.IsAlive(uid, mobState))
+                continue;
+
+            candidates.Add(uid);
+        }
+
+        return candidates;
+    }
+
+    private EntityUid SpawnRandomPlayerClone(
+        EntityUid viewer,
+        MapCoordinates spawnCoords,
+        float duration,
+        bool despawnOnHit,
+        bool despawnOnInteract)
+    {
+        var candidates = GetAliveCrewTemplates(viewer);
+        var template = candidates.Count > 0 ? _random.Pick(candidates) : (EntityUid?)null;
+        return SpawnPlayerCloneFromTemplate(viewer, template, spawnCoords, duration, despawnOnHit, despawnOnInteract);
+    }
+
+    private EntityUid SpawnPlayerCloneFromTemplate(
+        EntityUid viewer,
+        EntityUid? preferredTemplate,
+        MapCoordinates spawnCoords,
+        float duration,
+        bool despawnOnHit,
+        bool despawnOnInteract)
+    {
+        var template = preferredTemplate is { } tpl && Exists(tpl) ? tpl : viewer;
+        var protoId = MetaData(template).EntityPrototype?.ID ?? "MobHuman";
+
+        var clone = Spawn(protoId, spawnCoords);
+        EntityManager.RunMapInit(clone, MetaData(clone));
+        PreparePhantomComponents(clone);
+        _standing.Stand(clone, force: true);
+
+        if (TryComp<HumanoidProfileComponent>(template, out var srcProfile) &&
+            TryComp<HumanoidProfileComponent>(clone, out var dstProfile))
+        {
+            _serialization.CopyTo(srcProfile, ref dstProfile, notNullableOverride: true);
+            Dirty(clone, dstProfile);
+        }
+
+        _visualBody.CopyAppearanceFrom(template, clone);
+        _metaData.SetEntityName(clone, MetaData(template).EntityName);
+
+        CopyEquippedClothing(template, clone, viewer, duration);
+        SetupPhantomVisibility(clone, viewer, duration, despawnOnHit, despawnOnInteract);
+
+        return clone;
     }
 
     /// <summary>
@@ -494,50 +565,6 @@ public sealed partial class SchizophreniaSystem
         steering.Coordinates = Transform(target).Coordinates;
     }
 
-    private EntityUid SpawnRandomPlayerClone(
-        EntityUid viewer,
-        MapCoordinates spawnCoords,
-        float duration,
-        bool despawnOnHit,
-        bool despawnOnInteract)
-    {
-        var candidates = new List<EntityUid>();
-        var mobQuery = EntityQueryEnumerator<HumanoidProfileComponent, MobStateComponent, ActorComponent>();
-        while (mobQuery.MoveNext(out var uid, out _, out var mobState, out _))
-        {
-            if (uid == viewer || HasComp<HallucinationEntityComponent>(uid))
-                continue;
-
-            if (!_mobState.IsAlive(uid, mobState))
-                continue;
-
-            candidates.Add(uid);
-        }
-
-        var template = candidates.Count > 0 ? _random.Pick(candidates) : viewer;
-        var protoId = MetaData(template).EntityPrototype?.ID ?? "MobHuman";
-
-        var clone = Spawn(protoId, spawnCoords);
-        EntityManager.RunMapInit(clone, MetaData(clone));
-        PreparePhantomComponents(clone);
-        _standing.Stand(clone, force: true);
-
-        if (TryComp<HumanoidProfileComponent>(template, out var srcProfile) &&
-            TryComp<HumanoidProfileComponent>(clone, out var dstProfile))
-        {
-            _serialization.CopyTo(srcProfile, ref dstProfile, notNullableOverride: true);
-            Dirty(clone, dstProfile);
-        }
-
-        _visualBody.CopyAppearanceFrom(template, clone);
-        _metaData.SetEntityName(clone, MetaData(template).EntityName);
-
-        CopyEquippedClothing(template, clone, viewer, duration);
-        SetupPhantomVisibility(clone, viewer, duration, despawnOnHit, despawnOnInteract);
-
-        return clone;
-    }
-
     private void ExecuteFakeSuicideShot(EntityUid clone, HallucinationEntityComponent comp)
     {
         if (!Exists(clone))
@@ -547,17 +574,28 @@ public sealed partial class SchizophreniaSystem
             ? viewerComp
             : new SchizophreniaComponent();
 
-        _audio.PlayEntity(schizo.FakeGunshotSound, Filter.Entities(comp.Viewer), clone, false);
+        var viewerFilter = Filter.Entities(comp.Viewer);
+        _audio.PlayEntity(schizo.FakeGunshotSound, viewerFilter, clone, false, AudioParams.Default.WithVolume(2f));
+        _audio.PlayGlobal(schizo.FakeSuicideShockedSound, viewerFilter, false, AudioParams.Default.WithVolume(4f));
+
+        if (TryComp<ActorComponent>(comp.Viewer, out var viewerActor))
+        {
+            RaiseNetworkEvent(
+                new SchizophreniaHallucinationEvent(
+                    HallucinationType.FakeSuicide,
+                    GetNetEntity(comp.Viewer),
+                    schizo.FakeSuicideVignetteDuration),
+                viewerActor.PlayerSession);
+        }
 
         comp.DespawnTime = _timing.CurTime + TimeSpan.FromSeconds(schizo.FakeSuicidePostShotDuration);
+        if (TryComp<SchizophreniaComponent>(comp.Viewer, out var activeSchizo))
+            activeSchizo.ActiveHallucinationEndTime = comp.DespawnTime;
 
         if (TryComp<HandsComponent>(clone, out var hands))
         {
             foreach (var held in _hands.EnumerateHeld((clone, hands)))
             {
-                if (TryComp<GunComponent>(held, out var gunComp))
-                    _gun.AttemptShoot(clone, (held, gunComp), Transform(clone).Coordinates, clone);
-
                 _hands.TryDrop((clone, hands), held);
                 if (TryComp<HallucinationEntityComponent>(held, out var gunHallu))
                     gunHallu.DespawnTime = comp.DespawnTime;

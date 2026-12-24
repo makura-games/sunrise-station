@@ -110,6 +110,14 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
     #endregion
 
+    #region Состояние визуальных овелреев
+    private EyeVignetteOverlay? _suicideVignetteOverlay;
+    private TimeSpan _suicideVignetteStartTime;
+    private TimeSpan _suicideVignetteEndTime;
+    private TimeSpan _suicideVignetteFadeOutEndTime;
+
+    #endregion
+
     /// <summary>
     /// Возвращает true, если у игрока сейчас активна галлюцинация подмены иконок интерфейса на глаз.
     /// </summary>
@@ -144,6 +152,9 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+
+        if (_suicideVignetteOverlay != null && _timing.CurTime >= _suicideVignetteFadeOutEndTime)
+            EndSuicideVignette();
 
         if (_brainTickleOverlay != null && _timing.CurTime >= _brainTickleOverlay.EndTime)
             EndBrainTickleIllusion();
@@ -258,6 +269,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
     private void ClearAllClientEffects()
     {
+        EndSuicideVignette();
         EndSpaceIllusion();
         EndEyeUiIllusion();
         EndTeslaIllusion();
@@ -316,7 +328,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                 break;
 
             case HallucinationType.BrainTickle:
-                var variant = _random.Next(1, 4);
+                var variant = ev.Variant is >= 1 and <= 3 ? ev.Variant : _random.Next(1, 4);
                 switch (variant)
                 {
                     case 1:
@@ -336,6 +348,10 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                     ? ev.Duration
                     : _random.NextFloat(comp.MinCorpsesDuration, comp.MaxCorpsesDuration);
                 TriggerHideLivingIllusion(comp, corpseDur);
+                break;
+            case HallucinationType.FakeSuicide:
+                var shockDur = ev.Duration > 0f ? ev.Duration : comp.FakeSuicideVignetteDuration;
+                TriggerSuicideVignette(comp.FakeSuicideVignetteInDuration, shockDur);
                 break;
 
         }
@@ -971,6 +987,34 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             handle.DrawRect(args.WorldBounds, Color.White);
             handle.UseShader(null);
         }
+    }
+    private void TriggerSuicideVignette(float inDuration, float outDuration)
+    {
+        EndSuicideVignette();
+
+        var now = _timing.CurTime;
+        _suicideVignetteStartTime = now;
+        _suicideVignetteEndTime = now + TimeSpan.FromSeconds(inDuration);
+        _suicideVignetteFadeOutEndTime = _suicideVignetteEndTime + TimeSpan.FromSeconds(outDuration);
+
+        _suicideVignetteOverlay = new EyeVignetteOverlay(
+            _timing,
+            _protoManager,
+            () => (_suicideVignetteStartTime, _suicideVignetteEndTime, _suicideVignetteFadeOutEndTime));
+        _overlayManager.AddOverlay(_suicideVignetteOverlay);
+    }
+
+    private void EndSuicideVignette()
+    {
+        if (_suicideVignetteOverlay != null)
+        {
+            _overlayManager.RemoveOverlay(_suicideVignetteOverlay);
+            _suicideVignetteOverlay = null;
+        }
+
+        _suicideVignetteStartTime = TimeSpan.Zero;
+        _suicideVignetteEndTime = TimeSpan.Zero;
+        _suicideVignetteFadeOutEndTime = TimeSpan.Zero;
     }
     private void TriggerHideLivingIllusion(SchizophreniaComponent comp, float duration)
     {

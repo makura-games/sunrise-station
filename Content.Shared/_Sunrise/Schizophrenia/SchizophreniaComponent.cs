@@ -14,13 +14,61 @@ namespace Content.Shared._Sunrise.Schizophrenia;
 [RegisterComponent, NetworkedComponent]
 public sealed partial class SchizophreniaComponent : Component
 {
-    #region Общие настройки приступов
+    #region Общие настройки приступов и тиров
 
     /// <summary>
-    /// Интервал между приступами галлюцинаций (в секундах). По умолчанию 300 секунд (5 минут).
+    /// Начальная задержка перед первым запуском лёгких галлюцинаций при получении компонента (в секундах).
     /// </summary>
     [DataField]
-    public float EpisodeInterval = 300f;
+    public float InitialGracePeriod = 180f;
+
+    /// <summary>
+    /// Интервал проверки лёгких галлюцинаций (в секундах). По умолчанию 300 секунд (5 минут).
+    /// </summary>
+    [DataField]
+    public float LightEpisodeInterval = 300f;
+
+    /// <summary>
+    /// Вероятность срабатывания лёгкой галлюцинации при наступлении таймера (от 0.0 до 1.0).
+    /// </summary>
+    [DataField]
+    public float LightEpisodeChance = 0.85f;
+
+    /// <summary>
+    /// Интервал проверки средних галлюцинаций (в секундах). По умолчанию 900 секунд (15 минут).
+    /// </summary>
+    [DataField]
+    public float MediumEpisodeInterval = 900f;
+
+    /// <summary>
+    /// Вероятность срабатывания средней галлюцинации при наступлении таймера (от 0.0 до 1.0).
+    /// </summary>
+    [DataField]
+    public float MediumEpisodeChance = 0.8f;
+
+    /// <summary>
+    /// Интервал проверки тяжёлых галлюцинаций (в секундах). По умолчанию 1800 секунд (30 минут).
+    /// </summary>
+    [DataField]
+    public float HeavyEpisodeInterval = 1800f;
+
+    /// <summary>
+    /// Вероятность срабатывания тяжёлой галлюцинации при наступлении таймера (от 0.0 до 1.0).
+    /// </summary>
+    [DataField]
+    public float HeavyEpisodeChance = 0.5f;
+
+    /// <summary>
+    /// Вероятность выбора иллюзии космоса в пуле лёгких галлюцинаций (от 0.0 до 1.0). Срабатывает не более одного раза за раунд.
+    /// </summary>
+    [DataField]
+    public float SpaceHallucinationWeightChance = 0.25f;
+
+    /// <summary>
+    /// Задержка повторной проверки, если в момент срабатывания таймера у игрока уже активна другая галлюцинация (в секундах).
+    /// </summary>
+    [DataField]
+    public float OverlapRetryDelay = 15f;
 
     /// <summary>
     /// Урон, наносимый персонажу при каждом приступе.
@@ -29,10 +77,40 @@ public sealed partial class SchizophreniaComponent : Component
     public DamageSpecifier EpisodeDamage = new();
 
     /// <summary>
-    /// Время следующего приступа.
+    /// Время следующей проверки лёгких галлюцинаций.
     /// </summary>
     [DataField]
-    public TimeSpan NextEpisodeTime;
+    public TimeSpan NextLightEpisodeTime;
+
+    /// <summary>
+    /// Время следующей проверки средних галлюцинаций.
+    /// </summary>
+    [DataField]
+    public TimeSpan NextMediumEpisodeTime;
+
+    /// <summary>
+    /// Время следующей проверки тяжёлых галлюцинаций.
+    /// </summary>
+    [DataField]
+    public TimeSpan NextHeavyEpisodeTime;
+
+    /// <summary>
+    /// Время, до которого текущая активная галлюцинация блокирует запуск новых.
+    /// </summary>
+    [DataField]
+    public TimeSpan ActiveHallucinationEndTime;
+
+    /// <summary>
+    /// Список одноразовых типов галлюцинаций, которые уже сработали у этого персонажа в текущем раунде.
+    /// </summary>
+    [DataField]
+    public HashSet<HallucinationType> TriggeredOneTimeEvents = new();
+
+    /// <summary>
+    /// Номера вариантов «пощекотания мозга» (1–3), которые уже сработали в текущем раунде.
+    /// </summary>
+    [DataField]
+    public HashSet<int> UsedBrainTickleVariants = new();
 
     /// <summary>
     /// Персональный бит маски видимости, выделенный этому игроку для изоляции его галлюцинаций.
@@ -351,10 +429,27 @@ public sealed partial class SchizophreniaComponent : Component
     public EntProtoId FakeSuicideGunPrototype = "WeaponPistolMk58";
 
     /// <summary>
+    /// Длительность резкого сужения тёмной виньетки к центру экрана в момент выстрела двойника (в секундах).
+    /// </summary>
+    [DataField]
+    public float FakeSuicideVignetteInDuration = 0.25f;
+
+    /// <summary>
+    /// Длительность плавного отступления тёмной виньетки к краям экрана после выстрела двойника (в секундах).
+    /// </summary>
+    [DataField]
+    public float FakeSuicideVignetteDuration = 6f;
+
+    /// <summary>
     /// Звук выстрела для иллюзии самоубийства.
     /// </summary>
     [DataField]
-    public SoundSpecifier FakeGunshotSound = new SoundPathSpecifier("/Audio/Weapons/Guns/Gunshots/pistol.ogg");
+    public SoundSpecifier FakeGunshotSound = new SoundPathSpecifier("/Audio/_Sunrise/Effects/Schizophrenia/gunshot.ogg");
+    /// <summary>
+    /// Звук контузии и звона в ушах, проигрываемый сразу после выстрела двойника.
+    /// </summary>
+    [DataField]
+    public SoundSpecifier FakeSuicideShockedSound = new SoundPathSpecifier("/Audio/_Sunrise/Effects/Schizophrenia/shocked.ogg");
 
     /// <summary>
     /// Минимальный радиус спавна двойника при фейковом самоубийстве (в тайлах).
@@ -531,10 +626,13 @@ public sealed partial class SchizophreniaHallucinationEvent(
     HallucinationType type,
     NetEntity target,
     float duration = 0f,
-    string? customText = null) : EntityEventArgs
+    string? customText = null,
+    int variant = 0) : EntityEventArgs
 {
     public HallucinationType Type = type;
     public NetEntity Target = target;
     public float Duration = duration;
     public string? CustomText = customText;
+    public int Variant = variant;
 }
+
