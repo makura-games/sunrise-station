@@ -28,14 +28,16 @@ public abstract partial class SharedModsuitSystem
 
     private void OnPartUnequipped(Entity<ModsuitPartComponent> ent, ref GotUnequippedEvent args)
     {
-        if (_timing.ApplyingState || !ent.Comp.Deployed)
+        if (_timing.ApplyingState || ent.Comp.Modsuit == null)
             return;
 
+        // Сам костюм снимает отметку до складывания. Если она стоит, слот освобождает кто-то другой, и занимать его вещью нельзя.
+        var takenByForce = ent.Comp.Deployed;
         ent.Comp.Deployed = false;
         Dirty(ent);
 
         SetPartSealed(ent, false);
-        ReturnOverslotItem(ent, args.EquipTarget);
+        ReturnOverslotItem(ent, args.EquipTarget, toSlot: !takenByForce);
 
         if (TerminatingOrDeleted(ent))
             return;
@@ -59,6 +61,9 @@ public abstract partial class SharedModsuitSystem
 
     private void OnPartUnequipAttempt(Entity<ModsuitPartComponent> ent, ref BeingUnequippedAttemptEvent args)
     {
+        if (ent.Comp.Modsuit == null)
+            return;
+
         args.Cancel();
         args.Reason = "modsuit-popup-part-attached";
     }
@@ -131,6 +136,19 @@ public abstract partial class SharedModsuitSystem
 
         _audio.PlayPredicted(ent.Comp.DeploySound, ent, user);
         return true;
+    }
+
+    /// <summary>
+    /// Сразу выключает и складывает костюм владельца, чтобы его экипировку можно было снять или перенести как обычную.
+    /// </summary>
+    public void FoldWornSuit(EntityUid wearer)
+    {
+        var slots = _inventory.GetSlotEnumerator(wearer);
+        while (slots.NextItem(out var item))
+        {
+            if (_modsuitQuery.TryComp(item, out var modsuit) && modsuit.Wearer == wearer)
+                ResetSuit((item, modsuit));
+        }
     }
 
     private bool CanChangeParts(Entity<ModsuitComponent> ent, EntityUid user, bool quiet = false)
@@ -229,19 +247,26 @@ public abstract partial class SharedModsuitSystem
 
     private void RetractPart(Entity<ModsuitComponent> ent, Entity<ModsuitPartComponent> part)
     {
-        if (part.Comp.Deployed && ent.Comp.Wearer is { } wearer)
-            _inventory.TryUnequip(wearer, part.Comp.Slot, silent: true, force: true);
+        if (!part.Comp.Deployed || ent.Comp.Wearer is not { } wearer)
+            return;
+
+        part.Comp.Deployed = false;
+        Dirty(part);
+        _inventory.TryUnequip(wearer, part.Comp.Slot, silent: true, force: true);
     }
 
     /// <summary>
-    /// Возвращает владельцу вещь, поверх которой была надета деталь.
+    /// Возвращает владельцу вещь, поверх которой была надета деталь: в слот, а если нельзя, то на пол.
     /// </summary>
-    private void ReturnOverslotItem(Entity<ModsuitPartComponent> part, EntityUid wearer)
+    private void ReturnOverslotItem(Entity<ModsuitPartComponent> part, EntityUid wearer, bool toSlot = true)
     {
         if (part.Comp.OverslotContainer.ContainedEntity is not { } item || TerminatingOrDeleted(wearer))
             return;
 
-        if (_inventory.TryEquip(wearer, item, part.Comp.Slot, silent: true, force: true))
+        // Надетое на разорванное тело исчезнет вместе с ним.
+        toSlot &= !EntityManager.IsQueuedForDeletion(wearer);
+
+        if (toSlot && _inventory.TryEquip(wearer, item, part.Comp.Slot, silent: true, force: true))
             return;
 
         _container.Remove(item, part.Comp.OverslotContainer);

@@ -49,6 +49,18 @@
     requiredParts: [ head ]
     conflicts: [ SunriseModsuitVisor ]
 
+# Модуль, который выдвигает инструменты в руки владельца.
+- type: entity
+  abstract: true
+  parent: SunriseBaseModsuitModule
+  id: SunriseBaseModsuitModuleTool
+  components:
+  - type: ModsuitModule
+    moduleType: Tool
+  - type: ContainerContainer
+    containers:
+      modsuit_module_items: !type:Container
+
 # Модуль с гнездом под ядро аномалии: без ядра его нельзя ни установить, ни включить.
 - type: entity
   abstract: true

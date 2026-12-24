@@ -156,3 +156,6 @@
     whitelist:
       components:
       - EntityStorage
+  - type: ContainerContainer
+    containers:
+      cargo_clamp: !type:Container

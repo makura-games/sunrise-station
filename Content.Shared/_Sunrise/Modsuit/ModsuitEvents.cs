@@ -16,6 +16,11 @@ public sealed partial class ModsuitToggleDeployEvent : InstantActionEvent;
 public sealed partial class ModsuitToggleActiveEvent : InstantActionEvent;
 
 /// <summary>
+/// Действие: открыть или закрыть круговое меню модулей.
+/// </summary>
+public sealed partial class ModsuitToggleQuickMenuEvent : InstantActionEvent;
+
+/// <summary>
 /// Действие: включить или применить модуль.
 /// </summary>
 public sealed partial class ModsuitModuleActionEvent : InstantActionEvent;
@@ -106,6 +111,13 @@ public readonly record struct ModsuitModuleDisabledEvent(
     Entity<ModsuitComponent> Modsuit,
     EntityUid Wearer,
     EntityUid Anchor);
+
+/// <summary>
+/// Поднимается на модуле, когда его накладки рисуют на владельце костюма.
+/// </summary>
+/// <param name="Active">Рисовать модуль работающим.</param>
+[ByRefEvent]
+public record struct ModsuitModuleGetVisualsEvent(bool Active);
 
 /// <summary>
 /// Поднимается на модуле перед включением или применением.

@@ -2,14 +2,13 @@ using Content.Shared._Sunrise.Modsuit.Systems.Modules;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._Sunrise.Modsuit.Components.Modules;
 
 /// <summary>
 /// Модуль, который полностью поглощает один удар, а затем перезаряжается.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
+[RegisterComponent, NetworkedComponent]
 [Access(typeof(ShieldModsuitModuleSystem))]
 public sealed partial class ShieldModsuitModuleComponent : Component
 {
@@ -42,10 +41,4 @@ public sealed partial class ShieldModsuitModuleComponent : Component
     /// </summary>
     [DataField]
     public SoundSpecifier? BreakSound = new SoundPathSpecifier("/Audio/_Sunrise/Machines/energyshield_down.ogg");
-
-    /// <summary>
-    /// Время, когда щит снова сможет поглотить удар.
-    /// </summary>
-    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
-    public TimeSpan ReadyTime;
 }

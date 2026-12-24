@@ -187,7 +187,7 @@ public sealed partial class ModsuitWindow : FancyWindow
         }
         else if (part.Value.Comp.Deployed)
         {
-            cell.SetStatus(StyleClass.StatusWarning);
+            cell.SetStatus(ModsuitCell.StyleClassDeployed);
             cell.ToolTip = Loc.GetString("modsuit-ui-part-deployed", ("part", part.Value.Owner));
         }
         else
@@ -404,9 +404,9 @@ public sealed partial class ModsuitWindow : FancyWindow
         return module != null;
     }
 
-    private string GetName(EntityUid uid)
+    private static string GetName(EntityUid module)
     {
-        return _entity.GetComponent<MetaDataComponent>(uid).EntityName;
+        return Loc.GetString("modsuit-ui-module-name", ("module", module));
     }
 
     #endregion

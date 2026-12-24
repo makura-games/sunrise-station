@@ -21,6 +21,7 @@ modsuit-popup-suit-off = The suit is off.
 modsuit-popup-part-not-sealed = The part this module needs is not sealed.
 modsuit-popup-cooldown = The module is not ready yet.
 modsuit-popup-hands-full = You need a free hand.
+modsuit-popup-no-usable-modules = The suit has no modules you can use.
 
 # Examining
 modsuit-examine-complexity = Module complexity: [color=white]{ $used } of { $max }[/color].

@@ -88,3 +88,7 @@
           - AnomalyCore
   - type: ItemModsuitModule
     items: [ SunriseModsuitToolKinesis ]
+  - type: ContainerContainer
+    containers:
+      socket: !type:ContainerSlot
+      modsuit_module_items: !type:Container

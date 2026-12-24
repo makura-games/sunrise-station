@@ -21,6 +21,7 @@ modsuit-popup-suit-off = Костюм выключен.
 modsuit-popup-part-not-sealed = Нужная деталь костюма не загерметизирована.
 modsuit-popup-cooldown = Модуль ещё не готов.
 modsuit-popup-hands-full = Нужна свободная рука.
+modsuit-popup-no-usable-modules = В костюме нет модулей, которые можно применить.
 
 # Осмотр
 modsuit-examine-complexity = Сложность модулей: [color=white]{ $used } из { $max }[/color].

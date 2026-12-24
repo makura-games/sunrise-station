@@ -4,6 +4,7 @@ using Content.Server.Polymorph.Components;
 using Content.Shared.Body;
 using Content.Shared._Sunrise.Humanoid;
 using Content.Server._Sunrise.Movement.Carrying;
+using Content.Server._Sunrise.Modsuit.Systems;
 using Content.Shared.Buckle;
 using Content.Shared.Coordinates;
 using Content.Shared.Damage.Components;
@@ -50,6 +51,7 @@ public sealed partial class PolymorphSystem : EntitySystem
     [Dependency] private SunriseHumanoidBodySystem _sunriseBody = default!;
     [Dependency] private SunriseHumanoidProfileSystem _sunriseProfile = default!;
     [Dependency] private CarryingSystem _carrying = default!;
+    [Dependency] private ModsuitSystem _modsuit = default!;
 
     private static readonly EntProtoId RevertPolymorphId = "ActionRevertPolymorph";
     private static readonly EntProtoId RevertPolymorphConfirmId = "ActionRevertPolymorphConfirm";
@@ -269,6 +271,11 @@ public sealed partial class PolymorphSystem : EntitySystem
             _damageable.SetDamage((child, damageParent), damage);
         }
 
+        // Sunrise added start - разложенные детали модсьюита нельзя переносить отдельно от него
+        if (configuration.Inventory != PolymorphInventoryChange.None)
+            _modsuit.FoldWornSuit(uid);
+        // Sunrise added end
+
         if (configuration.Inventory == PolymorphInventoryChange.Transfer)
         {
             _inventory.TransferEntityInventories(uid, child);
@@ -368,6 +375,8 @@ public sealed partial class PolymorphSystem : EntitySystem
         {
             _damageable.SetDamage((parent, damageParent), damage);
         }
+
+        _modsuit.FoldWornSuit(uid); // Sunrise added - разложенный модсьюит нельзя снять, и он исчез бы вместе с телом
 
         if (component.Configuration.Inventory == PolymorphInventoryChange.Transfer)
         {

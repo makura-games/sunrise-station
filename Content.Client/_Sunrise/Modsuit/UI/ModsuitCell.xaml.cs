@@ -16,6 +16,7 @@ public sealed partial class ModsuitCell : ContainerButton, IEntityControl
     public const string StyleClassFill = "ModsuitCellFill";
     public const string StyleClassCounter = "ModsuitCellCounter";
     public const string StyleClassGhost = "ModsuitCellGhost";
+    public const string StyleClassDeployed = "ModsuitCellDeployed";
     public const string StyleClassPlaceholder = "ModsuitCellPlaceholder";
     public const string StyleClassPlaceholderModule = "ModsuitCellPlaceholderModule";
     public const string StyleClassPlaceholderCore = "ModsuitCellPlaceholderCore";

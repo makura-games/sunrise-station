@@ -1,5 +1,5 @@
 - type: entity
-  parent: SunriseBaseModsuitModule
+  parent: SunriseBaseModsuitModuleTool
   id: SunriseModsuitModuleHealthAnalyzer
   name: health analyzer module
   description: A medical scanner on a hinge in the gauntlet. It unfolds into the palm and never gets left on a table.
@@ -7,7 +7,6 @@
   - type: Sprite
     state: health
   - type: ModsuitModule
-    moduleType: Tool
     activeDraw: 0.1
     requiredParts: [ gloves ]
   - type: ItemModsuitModule
@@ -29,7 +28,7 @@
     - type: CarryModifier
 
 - type: entity
-  parent: SunriseBaseModsuitModule
+  parent: SunriseBaseModsuitModuleTool
   id: SunriseModsuitModuleInjector
   name: injector module
   description: A roomy syringe that slides out of the finger of the gauntlet.
@@ -37,14 +36,13 @@
   - type: Sprite
     state: injector
   - type: ModsuitModule
-    moduleType: Tool
     activeDraw: 0.1
     requiredParts: [ gloves ]
   - type: ItemModsuitModule
     items: [ SunriseModsuitToolInjector ]
 
 - type: entity
-  parent: SunriseBaseModsuitModule
+  parent: SunriseBaseModsuitModuleTool
   id: SunriseModsuitModuleDefibrillator
   name: defibrillator module
   description: Turns the palm of the gauntlet into a set of defibrillator paddles powered by the suit. Clear!
@@ -52,7 +50,6 @@
   - type: Sprite
     state: defibrillator
   - type: ModsuitModule
-    moduleType: Tool
     complexity: 2
     activeDraw: 0.3
     requiredParts: [ gloves ]
@@ -67,7 +64,7 @@
     items: [ DefibrillatorOneHandedUnpowered ]
 
 - type: entity
-  parent: SunriseBaseModsuitModule
+  parent: SunriseBaseModsuitModuleTool
   id: SunriseModsuitModuleSurgicalProcessor
   name: surgical processor module
   description: A whole operating kit on one arm. All that is missing is an operating table and a calm patient.
@@ -75,7 +72,6 @@
   - type: Sprite
     state: surgical_processor
   - type: ModsuitModule
-    moduleType: Tool
     complexity: 2
     activeDraw: 0.3
     requiredParts: [ gloves ]

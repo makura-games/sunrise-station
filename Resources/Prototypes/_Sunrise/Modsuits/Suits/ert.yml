@@ -40,6 +40,17 @@
     walkModifier: 0.9
     sprintModifier: 0.9
 
+# Шлемы ОБР взяты от готовых скафандров, поэтому свойства детали подмешиваются к ним отдельно.
+- type: entity
+  abstract: true
+  id: SunriseBaseERTModsuitHelmet
+  components:
+  - type: ModsuitPart
+    canOverslot: true
+  - type: ContainerContainer
+    containers:
+      modsuit_overslot: !type:ContainerSlot
+
 # region Лидер
 - type: entity
   parent: SunriseBaseERTModsuit
@@ -88,13 +99,10 @@
     level: Rock
 
 - type: entity
-  parent: ClothingHeadHelmetHardsuitERTLeader
+  parent: [ SunriseBaseERTModsuitHelmet, ClothingHeadHelmetHardsuitERTLeader ]
   id: SunriseModsuitHelmetERTLeader
   name: ERT leader helmet
   categories: [ HideSpawnMenu ]
-  components:
-  - type: ModsuitPart
-    canOverslot: true
 # endregion
 
 # region Охрана
@@ -141,13 +149,10 @@
         Caustic: 0.5
 
 - type: entity
-  parent: ClothingHeadHelmetHardsuitERTSecurity
+  parent: [ SunriseBaseERTModsuitHelmet, ClothingHeadHelmetHardsuitERTSecurity ]
   id: SunriseModsuitHelmetERTSecurity
   name: ERT security helmet
   categories: [ HideSpawnMenu ]
-  components:
-  - type: ModsuitPart
-    canOverslot: true
 # endregion
 
 # region Медик
@@ -202,13 +207,10 @@
     modifier: 0.75
 
 - type: entity
-  parent: ClothingHeadHelmetHardsuitERTMedical
+  parent: [ SunriseBaseERTModsuitHelmet, ClothingHeadHelmetHardsuitERTMedical ]
   id: SunriseModsuitHelmetERTMedical
   name: ERT medic helmet
   categories: [ HideSpawnMenu ]
-  components:
-  - type: ModsuitPart
-    canOverslot: true
 # endregion
 
 # region Инженер
@@ -271,13 +273,10 @@
     level: Rock
 
 - type: entity
-  parent: ClothingHeadHelmetHardsuitERTEngineer
+  parent: [ SunriseBaseERTModsuitHelmet, ClothingHeadHelmetHardsuitERTEngineer ]
   id: SunriseModsuitHelmetERTEngineer
   name: ERT engineer helmet
   categories: [ HideSpawnMenu ]
-  components:
-  - type: ModsuitPart
-    canOverslot: true
 # endregion
 
 # region Священник
@@ -324,13 +323,10 @@
         Caustic: 0.5
 
 - type: entity
-  parent: ClothingHeadHelmetHardsuitERTChaplain
+  parent: [ SunriseBaseERTModsuitHelmet, ClothingHeadHelmetHardsuitERTChaplain ]
   id: SunriseModsuitHelmetERTChaplain
   name: ERT chaplain helmet
   categories: [ HideSpawnMenu ]
-  components:
-  - type: ModsuitPart
-    canOverslot: true
 # endregion
 
 # region Уборщик
@@ -393,11 +389,8 @@
     level: Rock
 
 - type: entity
-  parent: ClothingHeadHelmetHardsuitERTJanitor
+  parent: [ SunriseBaseERTModsuitHelmet, ClothingHeadHelmetHardsuitERTJanitor ]
   id: SunriseModsuitHelmetERTJanitor
   name: ERT janitor helmet
   categories: [ HideSpawnMenu ]
-  components:
-  - type: ModsuitPart
-    canOverslot: true
 # endregion
