@@ -387,7 +387,8 @@ namespace Content.Shared.Preferences
             // Sunrise edit start - сохраняем наши данные профиля при новом API рандомизации
             var fullRandom = (randomizeCfg & (RandomizeConfigAll ^ RandomizeCfg.Species)) == (RandomizeConfigAll ^ RandomizeCfg.Species);
             if (fullRandom)
-                profile.SunriseProfile = SunriseCharacterProfile.RandomForSpecies(speciesProto, profile.Sex, IoCManager.Resolve<IRobustRandom>(), prototypeManager);
+                profile.SunriseProfile = SunriseCharacterProfile.RandomForSpecies(speciesProto, profile.Sex, IoCManager.Resolve<IRobustRandom>(), prototypeManager)
+                    .WithJobSettings(baseProfile.SunriseProfile);
             else if (profile.Species != baseProfile.Species || profile.Sex != baseProfile.Sex)
                 profile.AdaptSunriseRandomProfile(speciesProto, prototypeManager);
             // Sunrise edit end

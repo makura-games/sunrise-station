@@ -48,6 +48,7 @@ namespace Content.Server.Database
                 .Include(p => p.Profiles).ThenInclude(h => h.Antags)
                 .Include(p => p.Profiles).ThenInclude(h => h.Traits)
                 .Include(p => p.Profiles).ThenInclude(h => h.JobAlternativeTitles) // Sunrise-Edit - альтернативные названия должностей
+                .Include(p => p.Profiles).ThenInclude(h => h.ScenarioJobs) // Sunrise added - приоритеты ролей по сценариям
                 .Include(p => p.Profiles)
                     .ThenInclude(h => h.Loadouts)
                     .ThenInclude(l => l.Groups)
@@ -107,6 +108,7 @@ namespace Content.Server.Database
                 .Include(p => p.Antags)
                 .Include(p => p.Traits)
                 .Include(p => p.JobAlternativeTitles) // Sunrise-Edit - альтернативные названия должностей
+                .Include(p => p.ScenarioJobs) // Sunrise added - приоритеты ролей по сценариям
                 .Include(p => p.Loadouts)
                     .ThenInclude(l => l.Groups)
                     .ThenInclude(group => group.Loadouts)

@@ -22,6 +22,15 @@ public abstract partial class ServerDbContext
         modelBuilder.Entity<JobAlternativeTitle>()
             .HasIndex(job => new { job.ProfileId, job.JobName })
             .IsUnique();
+
+        modelBuilder.Entity<ScenarioJob>()
+            .HasIndex(job => new { job.ProfileId, job.Scenario, job.JobName })
+            .IsUnique();
+
+        modelBuilder.Entity<ScenarioJob>()
+            .HasIndex(job => new { job.ProfileId, job.Scenario }, "IX_scenario_job_one_high_priority")
+            .IsUnique()
+            .HasFilter("priority = 3");
     }
 }
 
@@ -36,6 +45,7 @@ public partial class Profile
     public int FacialHairColorType { get; set; }
     public string FacialHairExtendedColor { get; set; } = null!;
     public List<JobAlternativeTitle> JobAlternativeTitles { get; } = new();
+    public List<ScenarioJob> ScenarioJobs { get; } = new();
 }
 
 public class JobAlternativeTitle
@@ -49,6 +59,24 @@ public class JobAlternativeTitle
 
     [MaxLength(128)]
     public string Title { get; set; } = null!;
+}
+
+/// <summary>
+/// Приоритет роли в своём наборе сценария. Приоритеты обычной станции остаются в <see cref="Job"/>.
+/// </summary>
+public class ScenarioJob
+{
+    public int Id { get; set; }
+    public Profile Profile { get; set; } = null!;
+    public int ProfileId { get; set; }
+
+    [MaxLength(128)]
+    public string Scenario { get; set; } = null!;
+
+    [MaxLength(128)]
+    public string JobName { get; set; } = null!;
+
+    public DbJobPriority Priority { get; set; }
 }
 
 [Table("ahelp_messages"), Index(nameof(ReceiverUserId))]

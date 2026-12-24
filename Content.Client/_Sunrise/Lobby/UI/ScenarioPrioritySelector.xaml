@@ -1,0 +1,14 @@
+<BoxContainer xmlns="https://spacestation14.io"
+              Orientation="Vertical"
+              Margin="3 5 3 0">
+    <Control Name="ScenarioContainer" />
+    <BoxContainer Orientation="Horizontal"
+                  Margin="0 3 0 0">
+        <Label Name="HintLabel"
+               StyleClasses="LabelSubText"
+               HorizontalExpand="True" />
+        <Button Name="ResetButton"
+                Text="{Loc 'sunrise-scenario-priorities-reset-button'}"
+                ToolTip="{Loc 'sunrise-scenario-priorities-reset-tooltip'}" />
+    </BoxContainer>
+</BoxContainer>

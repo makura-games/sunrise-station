@@ -350,7 +350,7 @@ namespace Content.Client.Lobby.UI
             if (Profile == null)
                 return;
 
-            SpriteView.LoadPreview(Profile, JobOverride, ShowClothes.Pressed);
+            SpriteView.LoadPreview(Profile.ForScenario(_currentScenario), JobOverride, ShowClothes.Pressed); // Sunrise edit - показываем роль из открытой вкладки сценария
 
             // Check and set the dirty flag to enable the save/reset buttons as appropriate.
             SetDirty();

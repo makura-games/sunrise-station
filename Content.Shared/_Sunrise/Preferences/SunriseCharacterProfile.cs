@@ -53,6 +53,7 @@ public sealed partial class SunriseCharacterProfile : IEquatable<SunriseCharacte
         Width = other.Width;
         Height = other.Height;
         _jobAlternativeTitles = new(other._jobAlternativeTitles);
+        _scenarioJobPriorities = other.CloneScenarioJobPriorities();
     }
 
     public static SunriseCharacterProfile DefaultForSpecies(ProtoId<SpeciesPrototype> species, Sex sex)
@@ -194,6 +195,7 @@ public sealed partial class SunriseCharacterProfile : IEquatable<SunriseCharacte
         }
 
         result._jobAlternativeTitles = validAlternativeTitles;
+        result._scenarioJobPriorities = result.GetValidScenarioJobPriorities(prototype);
         return result;
     }
 
@@ -211,7 +213,8 @@ public sealed partial class SunriseCharacterProfile : IEquatable<SunriseCharacte
                BodyType == other.BodyType &&
                MathF.Abs(Width - other.Width) < 0.0001f &&
                MathF.Abs(Height - other.Height) < 0.0001f &&
-               _jobAlternativeTitles.SequenceEqual(other._jobAlternativeTitles);
+               _jobAlternativeTitles.SequenceEqual(other._jobAlternativeTitles) &&
+               ScenarioJobPrioritiesEqual(other);
     }
 
     public override bool Equals(object? obj)

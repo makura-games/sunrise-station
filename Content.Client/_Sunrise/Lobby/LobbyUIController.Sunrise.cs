@@ -5,6 +5,8 @@ using Content.Client.Body;
 using Content.Client.Inventory;
 using Content.Client.Station;
 using Content.Shared._Sunrise.Humanoid;
+using Content.Shared._Sunrise.Scenarios;
+using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared.Clothing;
 using Content.Shared.GameTicking;
 using Content.Shared.Humanoid;
@@ -36,6 +38,15 @@ public sealed partial class LobbyUIController
     private void InitializeSunrisePreviewHelpers()
     {
         IoCManager.Instance!.TryResolveType(out _sponsorsManager);
+
+        _configurationManager.OnValueChanged(SunriseCCVars.ScenarioEnabled, _ => _profileEditor?.RefreshSunriseScenarios());
+        _prototypeManager.PrototypesReloaded += OnScenarioPrototypesReloaded;
+    }
+
+    private void OnScenarioPrototypesReloaded(PrototypesReloadedEventArgs args)
+    {
+        if (args.WasModified<ScenarioPrototype>())
+            _profileEditor?.RefreshSunriseScenarios();
     }
 
     /// <summary>

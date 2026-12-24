@@ -46,6 +46,8 @@ public sealed partial class HumanoidProfileEditor
 
         HeightResetButton.OnPressed += _ => ResetHeight();
         WidthResetButton.OnPressed += _ => ResetWidth();
+
+        InitializeSunriseScenarios();
     }
 
     private void UpdateSunriseControls()
@@ -53,6 +55,7 @@ public sealed partial class HumanoidProfileEditor
         RefreshBodyTypes();
         UpdateSizeControls();
         UpdateTtsVoicesControls();
+        UpdateSunriseScenarioHint();
     }
 
     private void RefreshBodyTypes()

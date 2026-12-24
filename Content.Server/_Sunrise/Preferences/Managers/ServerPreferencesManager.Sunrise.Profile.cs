@@ -30,11 +30,22 @@ public sealed partial class ServerPreferencesManager
             job => new ProtoId<JobPrototype>(job.JobName),
             job => new LocId(job.Title));
 
-        return humanoid
+        var result = humanoid
             .WithTtsVoice(voice)
             .WithBodyType(profile.BodyType)
             .WithSize(profile.Width, profile.Height)
             .WithJobAlternativeTitles(jobAlternativeTitles);
+
+        foreach (var scenario in profile.ScenarioJobs.GroupBy(job => job.Scenario))
+        {
+            result = result.WithScenarioJobPriorities(
+                scenario.Key,
+                scenario.ToDictionary(
+                    job => new ProtoId<JobPrototype>(job.JobName),
+                    job => (JobPriority) job.Priority));
+        }
+
+        return result;
     }
 
     private static void AddSunriseLegacyHairMarkings(List<Marking> markings, Profile profile)

@@ -22,5 +22,19 @@ public abstract partial class ServerDbBase
                 JobName = job.Key,
                 Title = job.Value.Id,
             }));
+
+        profile.ScenarioJobs.Clear();
+        foreach (var (scenario, priorities) in humanoid.SunriseProfile.ScenarioJobPriorities)
+        {
+            profile.ScenarioJobs.AddRange(
+                priorities
+                    .Where(job => job.Value != JobPriority.Never)
+                    .Select(job => new ScenarioJob
+                    {
+                        Scenario = scenario,
+                        JobName = job.Key,
+                        Priority = (DbJobPriority) job.Value,
+                    }));
+        }
     }
 }

@@ -35,7 +35,7 @@ public sealed partial class HumanoidProfileEditor
     {
         foreach (var (jobId, prioritySelector) in _jobPriorities)
         {
-            var priority = Profile?.JobPriorities.GetValueOrDefault(jobId, JobPriority.Never) ?? JobPriority.Never;
+            var priority = GetSunriseJobPriority(jobId); // Sunrise edit - приоритет из открытой вкладки сценария
             prioritySelector.Select((int)priority);
         }
     }
@@ -119,7 +119,7 @@ public sealed partial class HumanoidProfileEditor
         var departments = new List<DepartmentPrototype>();
         foreach (var department in _prototypeManager.EnumeratePrototypes<DepartmentPrototype>())
         {
-            if (department.EditorHidden)
+            if (department.EditorHidden || !IsSunriseDepartmentVisible(department)) // Sunrise edit - без отделов, чьих ролей нет в открытой вкладке
                 continue;
 
             departments.Add(department);
@@ -180,7 +180,7 @@ public sealed partial class HumanoidProfileEditor
             }
 
             var jobs = department.Roles.Select(jobId => _prototypeManager.Index(jobId))
-                .Where(job => job.SetPreference)
+                .Where(job => job.SetPreference && IsSunriseJobVisible(job.ID)) // Sunrise edit - только роли открытой вкладки сценария
                 .ToArray();
 
             if (JobUIComparer.TryCreate(_prototypeManager, null, out var comparer))
@@ -220,7 +220,7 @@ public sealed partial class HumanoidProfileEditor
                 selector.OnSelected += selectedPrio =>
                 {
                     var selectedJobPrio = (JobPriority)selectedPrio;
-                    Profile = Profile?.WithJobPriority(job.ID, selectedJobPrio);
+                    SetSunriseJobPriority(job.ID, selectedJobPrio); // Sunrise edit - пишем в набор открытой вкладки сценария
 
                     foreach (var (jobId, other) in _jobPriorities)
                     {
@@ -236,7 +236,7 @@ public sealed partial class HumanoidProfileEditor
 
                         // Lower any other high priorities to medium.
                         other.Select((int)JobPriority.Medium);
-                        Profile = Profile?.WithJobPriority(jobId, JobPriority.Medium);
+                        SetSunriseJobPriority(jobId, JobPriority.Medium); // Sunrise edit - пишем в набор открытой вкладки сценария
                     }
 
                     // TODO: Only reload on high change (either to or from).
