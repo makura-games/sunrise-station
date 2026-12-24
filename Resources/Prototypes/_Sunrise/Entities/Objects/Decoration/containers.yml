@@ -1,0 +1,60 @@
+- type: entity
+  parent: ShippingContainerKosmologistika
+  id: ShippingContainerKosmologistikaWeapons
+  suffix: USSP weapons
+  components:
+  - type: SpawnEntityTableOnTrigger
+    useMapCoords: true
+    table: !type:GroupSelector
+      rolls: !type:RangeNumberSelector
+        range: 2, 10
+      children:
+      - id: SpawnerCrateUSSPWeapons
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 500
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        offset: 1.5
+        spawn:
+          SheetSteel:
+            min: 10
+            max: 20
+      - !type:TriggerBehavior
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  id: SpawnerCrateUSSPWeapons
+  parent: MarkerBase
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTableSpawner
+    offset: 1.5
+    table: !type:GroupSelector
+      children:
+      - id: CrateAmmunitionSmallLightRifle
+      - id: CrateAmmunitionSmallLightRifleAP
+      - id: CrateAmmunitionSmallLightRifleIncendiary
+      - id: CrateAmmunitionSmallDragunov
+      - id: CrateAmmunitionSmallDP28
+      - id: CrateAmmunitionSmallMaxim
+      - id: CrateAmmunitionSmallSKM24
+      - id: CrateAmmunitionSmallSKM28
+      - id: CrateShelfMosin
+      - id: CratePirateMechKolobokBundle
+        weight: 0.1
+      - id: CratePirateMechBlyashankaBundle
+        weight: 0.1
+      - id: SunriseKolobokPropClosedDamagedSpawner
+        weight: 0.1
+      - id: SunriseKolobokPropOpenDamagedSpawner
+        weight: 0.1
+      - id: SunriseBlyashankaPropClosedDamagedSpawner
+        weight: 0.1
+      - id: SunriseBlyashankaPropOpenDamagedSpawner
+        weight: 0.1

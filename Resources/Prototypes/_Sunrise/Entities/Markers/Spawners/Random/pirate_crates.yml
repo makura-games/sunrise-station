@@ -51,7 +51,6 @@
     - CratePirateImprovisedExplosives
     - CratePirateJetpack
     - CratePirateKidnap
-    - CratePirateMagazineBatteryLr60
     - CratePirateMagazineBoxAntiMateriel
     - CratePirateMagazineBoxAntiMaterielAP
     - CratePirateMagazineBoxAntiMaterielFrag
@@ -68,7 +67,7 @@
     - CratePirateMagazineCannonBallMini
     - CratePirateMagazineChainGun
     - CratePirateMagazineChainGunImprovised
-    - CratePirateMagazineDragunovSP
+    - CratePirateMagazineDragunovFMJ
     - CratePirateMagazineLightRifleBeltBoxAP
     - CratePirateMagazineLightRifleBeltBoxIncendiary
     - CratePirateMagazineLightRifleBeltBoxMixed

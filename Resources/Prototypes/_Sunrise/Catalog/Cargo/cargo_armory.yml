@@ -29,6 +29,16 @@
   group: market
 
 - type: cargoProduct
+  id: SecurityAmmunitionSmallLightRifle
+  icon:
+    sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_small.rsi
+    state: icon
+  product: CrateAmmunitionSmallLightRifle
+  cost: 1200
+  category: cargoproduct-category-name-armory
+  group: market
+
+- type: cargoProduct
   id: SunriseArmoryRandomWeaponSafe
   name: cargoproduct-name-armory-random-weapon-safe
   description: cargoproduct-description-armory-random-weapon-safe
