@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Armor;
 using Content.Shared.Clothing.Components;
@@ -16,6 +17,7 @@ using Content.Shared.Strip.Components;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
+using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
@@ -34,8 +36,15 @@ public abstract partial class InventorySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private EntityWhitelistSystem _whitelistSystem = default!;
     [Dependency] private SharedStrippableSystem _strippable = default!;
+    // Sunrise added - очистка зависимых слотов выполняется только на сервере:
+    // клиент получит удаление предмета из контейнера по синхронизации состояния
+    [Dependency] private INetManager _net = default!;
 
     private static readonly ProtoId<ItemSizePrototype> PocketableItemSize = "Small";
+
+    // Sunrise added - пары (владелец, слот), удаляемые сейчас через TryUnequip: отличает обычное снятие
+    // от удаления из контейнера в обход TryUnequip в OnEntRemoved, не глуша очистку у других сущностей
+    private readonly HashSet<(EntityUid, string)> _tryUnequipRemovals = new();
 
     private void InitializeEquip()
     {
@@ -58,6 +67,18 @@ public abstract partial class InventorySystem
 
         var gotUnequippedEvent = new GotUnequippedEvent(uid, args.Entity, slotDef);
         RaiseLocalEvent(args.Entity, gotUnequippedEvent, true);
+
+        // Sunrise added start - на сервере очищаем зависимые слоты (например suit storage),
+        // если верхняя одежда удалена из контейнера в обход TryUnequip
+        if (_net.IsServer && !_tryUnequipRemovals.Contains((uid, slotDef.Name)))
+        {
+            foreach (var dependentSlotDef in component.Slots)
+            {
+                if (dependentSlotDef.DependsOn == slotDef.Name)
+                    TryUnequip(uid, uid, dependentSlotDef.Name, silent: true, force: true, inventory: component);
+            }
+        }
+        // Sunrise added end
     }
 
     private void OnEntInserted(EntityUid uid, InventoryComponent component, EntInsertedIntoContainerMessage args)
@@ -500,15 +521,31 @@ public abstract partial class InventorySystem
         RaiseLocalEvent(target, beforeUnequipEvent);
 
         // actually unequip the item
-        if (!_containerSystem.Remove(removedItem.Value, slotContainer, force: force, reparent: reparent))
+        // Sunrise edit start - помечаем пару (владелец, слот) на время удаления внутри TryUnequip,
+        // чтобы OnEntRemoved не дублировал очистку зависимых слотов на обычном пути снятия
+        var removalKey = (target, slotDefinition.Name);
+        var ownsRemovalKey = _tryUnequipRemovals.Add(removalKey);
+        bool removedFromContainer;
+        try
+        {
+            removedFromContainer = _containerSystem.Remove(removedItem.Value, slotContainer, force: force, reparent: reparent);
+        }
+        finally
+        {
+            if (ownsRemovalKey)
+                _tryUnequipRemovals.Remove(removalKey);
+        }
+        // Sunrise edit end
+        if (!removedFromContainer)
             return false;
 
         // this is in order to keep track of whether this is the first instance of a recursion call
         var firstRun = itemsDropped == 0;
         ++itemsDropped;
 
-        // TODO: This is not being checked at the moment if we remove clothing by any other means than TryUnequip, for example when deleting the item or teleporting it away.
-        // But checking this in a EntGotRemovedFromContainerMessage subscription is fundamentally incompatible with the current prediction API for popups and audio since we don't have a user.
+        // Sunrise edit start - зависимые слоты при удалении вне TryUnequip очищает OnEntRemoved
+        // без всплывающих подсказок и звука, так как пользователя в этом пути нет
+        // Sunrise edit end
         foreach (var slotDef in inventory.Slots)
         {
             if (slotDef != slotDefinition && slotDef.DependsOn == slotDefinition.Name)
