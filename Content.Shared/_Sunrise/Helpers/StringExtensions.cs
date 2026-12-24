@@ -11,43 +11,39 @@ public static class StringExtensions
     );
 
     // Фильтр для удаления одиночных суррогатов и U+FFFE, после него строка валидна и Normalize безопасен.
-    private static readonly Regex _invalidNormalizationInputRegex  = new Regex(
+    private static readonly Regex _invalidNormalizationInputRegex = new Regex(
         @"[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]|\uFFFE",
         RegexOptions.Compiled | RegexOptions.CultureInvariant
     );
 
+    private const int MaxInputLength = 4096;
+
     /// <summary>
     /// Санитизация пользовательского ввода:
-    /// - Убирает лишние пробелы по краям
+    /// - Убираем пробелы в начале
+    /// - Обрезает до maxLength.
     /// - Убирает одиночные суррогаты и U+FFFE
     /// - Нормализует Unicode
     /// - Убирает недопустимые символы
-    /// - Обрезает до maxLength (если задан).
+    /// - Убирает лишние пробелы в конце
     /// </summary>
     /// <remarks>
     /// Рекомендуется для UI, содержащих LineEdit или подобные возможности передать текст на сервер.
     /// </remarks>
-    public static string SanitizeInput(this string? input, int? maxLength = null)
+    public static string SanitizeInput(this string? input, int? maxLength = MaxInputLength)
     {
         if (string.IsNullOrEmpty(input))
             return string.Empty;
 
-        input = input.Trim();
+        input = input.TrimStart();
+
+        if (maxLength.HasValue && input.Length > maxLength.Value)
+            input = input[..maxLength.Value];
 
         input = _invalidNormalizationInputRegex.Replace(input, string.Empty);
         input = input.Normalize(NormalizationForm.FormC);
         input = _allowedCharsRegex.Replace(input, string.Empty);
 
-        if (maxLength.HasValue && input.Length > maxLength.Value)
-        {
-            var cut = maxLength.Value;
-
-            if (cut > 0 && char.IsHighSurrogate(input[cut - 1]))
-                cut--;
-
-            input = input[..cut];
-        }
-
-        return input;
+        return input.TrimEnd();
     }
 }
