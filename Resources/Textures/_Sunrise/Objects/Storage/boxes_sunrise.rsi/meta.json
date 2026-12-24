@@ -106,6 +106,16 @@
         },
         {
             "name": "shotgun_xl_big"
+        },
+        {
+        "name": "box_of_abduct",
+        "delays": [
+            [
+            0.2,
+            0.2,
+            0.2
+            ]
+        ]
         }
     ]
 }

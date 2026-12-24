@@ -7,6 +7,7 @@ using Content.Shared.Effects;
 using Content.Shared.Inventory;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
+using Content.Shared.Movement.Components;
 using Content.Shared._Sunrise.Antags.Abductor;
 using Content.Shared._Sunrise.Movement.Carrying;
 using Robust.Shared.Audio.Systems;
@@ -32,6 +33,10 @@ public sealed partial class AbductorSystem
     private static readonly EntProtoId<InstantActionComponent> _sendAgent = "ActionSendAgent";
     private static readonly EntProtoId<InstantActionComponent> _sendYourself = "ActionSendYourself";
     private static readonly EntProtoId<InstantActionComponent> _exitAction = "ActionExitConsole";
+    private static readonly EntProtoId<InstantActionComponent> _switchAgentArmor = "ActionAbductorSwitchAgentArmor";
+    private static readonly EntProtoId _sendMessage = "ActionAbductorSendMessage";
+    private static readonly EntProtoId _scanAppearance = "ActionAbductorScanAppearance";
+    private static readonly EntProtoId<InstantActionComponent> _selectAppearance = "ActionAbductorSelectAppearance";
 
     private static readonly EntProtoId _teleportationEffect = "EffectTeleportation";
     private static readonly EntProtoId _teleportationEffectEntity = "EffectTeleportationEntity";
@@ -53,6 +58,9 @@ public sealed partial class AbductorSystem
         SubscribeLocalEvent<AbductorAgentComponent, AbductorSendYourselfDoAfterEvent>(OnDoAfterAbductorAgentSendYourself);
 
         SubscribeLocalEvent<GizmoMarkEvent>(OnGizmoMark);
+        SubscribeLocalEvent<AbductorSwitchAgentArmorEvent>(OnSwitchAgentArmor);
+        SubscribeLocalEvent<AbductorGizmoScanActionEvent>(OnEyeScan);
+        SubscribeLocalEvent<AbductorSelectAppearanceActionEvent>(OnEyeSelectAppearance);
     }
     private void OnStartCollide(Entity<AbductorAlienPadComponent> ent, ref StartCollideEvent args)
     {
@@ -309,6 +317,23 @@ public sealed partial class AbductorSystem
 
     private void OnExit(ExitConsoleEvent ev) => OnCameraExit(ev.Performer);
 
+    private void OnSwitchAgentArmor(AbductorSwitchAgentArmorEvent ev)
+    {
+        if (ev.Handled || !HasComp<RelayInputMoverComponent>(ev.Performer)
+            || !TryComp<AbductorScientistComponent>(ev.Performer, out var scientist)
+            || scientist.Agent is not { } agent
+            || !_inv.TryGetSlotEntity(agent, "outerClothing", out var armor)
+            || !TryComp<AbductorVestComponent>(armor, out var vest))
+            return;
+
+        var next = vest.CurrentState == AbductorArmorModeType.Combat ? "stealth" : "combat";
+        if (_itemSwitch.Switch(armor.Value, next))
+        {
+            UpdateLinkedAbductorConsoles(ev.Performer);
+            ev.Handled = true;
+        }
+    }
+
     private void AddActions(AbductorBeaconChosenBuiMsg args)
     {
         EnsureComp<AbductorsAbilitiesComponent>(args.Actor, out var comp);
@@ -317,6 +342,40 @@ public sealed partial class AbductorSystem
         _actions.AddAction(args.Actor, ref comp.SendYourself, _sendYourself);
         _actions.AddAction(args.Actor, ref comp.GizmoMark, _gizmoMark);
         _actions.AddAction(args.Actor, ref comp.SendAgent, _sendAgent);
+        _actions.AddAction(args.Actor, ref comp.SendMessage, _sendMessage);
+        if (HasComp<AbductorScientistComponent>(args.Actor))
+        {
+            _actions.AddAction(args.Actor, ref comp.SwitchAgentArmor, _switchAgentArmor);
+            UpdateScientistArmorAction(args.Actor);
+            _actions.AddAction(args.Actor, ref comp.ScanAppearance, _scanAppearance);
+            _actions.AddAction(args.Actor, ref comp.SelectAppearance, _selectAppearance);
+        }
+    }
+
+    private void UpdateScientistArmorAction(EntityUid scientist, EntityUid? excludedVest = null)
+    {
+        if (!TryComp<AbductorsAbilitiesComponent>(scientist, out var abilities)
+            || abilities.SwitchAgentArmor is not { } action)
+            return;
+
+        if (!TryComp<AbductorScientistComponent>(scientist, out var scientistComp)
+            || scientistComp.Agent is not { } agent
+            || !_inv.TryGetSlotEntity(agent, "outerClothing", out var armor)
+            || armor == excludedVest
+            || !TryComp<AbductorVestComponent>(armor, out var vest))
+        {
+            _actions.SetEnabled(action, false);
+            return;
+        }
+
+        _actions.SetEnabled(action, true);
+        _actions.SetToggled(action, vest.CurrentState == AbductorArmorModeType.Combat);
+    }
+
+    private void UpdateAgentScientistArmorAction(EntityUid agent, EntityUid? excludedVest = null)
+    {
+        if (TryComp<AbductorAgentComponent>(agent, out var component) && component.Scientist is { } scientist)
+            UpdateScientistArmorAction(scientist, excludedVest);
     }
     private void RemoveActions(EntityUid actor)
     {
@@ -333,6 +392,18 @@ public sealed partial class AbductorSystem
 
         if (comp.GizmoMark is not null)
             _actions.RemoveAction(actor, comp.GizmoMark);
+
+        if (comp.SwitchAgentArmor is not null)
+            _actions.RemoveAction(actor, comp.SwitchAgentArmor);
+
+        if (comp.SendMessage is not null)
+            _actions.RemoveAction(actor, comp.SendMessage);
+
+        if (comp.ScanAppearance is not null)
+            _actions.RemoveAction(actor, comp.ScanAppearance);
+
+        if (comp.SelectAppearance is not null)
+            _actions.RemoveAction(actor, comp.SelectAppearance);
 
         _starlightActions.UnHideActions(actor, comp.HiddenActions);
     }

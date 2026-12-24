@@ -1,33 +1,39 @@
 - type: entity
   id: AbductorDispencer
-  parent: [ BaseMachinePowered, ConstructibleMachine, BaseConstructibleMachineDestructible ]
-  name: alien dispencer
-  description: Dispence something wrong?
+  parent: ChemDispenserEmpty
+  name: alien chemical dispenser
+  description: An alien chemical dispenser stocked with reagents and medicines.
+  suffix: Filled
   components:
-  - type: AbductorDispencer
-  - type: InteractionOutline
-  - type: Physics
-    bodyType: Static
-    canCollide: false
-  - type: Transform
-    anchored: true
-    noRot: true
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape:
-          !type:PhysShapeAabb
-          bounds: "-0.45,-0.45,0.45,0.00"
-        density: 190
-        mask:
-          - MachineMask
   - type: Sprite
     noRot: true
     sprite: _Sunrise/Abductor/Structures/abductor_dispencer.rsi
     layers:
     - state: icon
-      map: ["base"]
-  - type: WirelessNetworkConnection
-    range: 200
-  - type: Appearance
-  - type: CollideOnAnchor
+  - type: Storage
+    whitelist:
+      tags:
+      - ChemDispensable
+      - FitsHardsuit
+  - type: ReagentDispenser
+    beakerSlot:
+      whitelist:
+        components:
+        - FitsInDispenser
+      blacklist:
+        components:
+        - Ampula
+      priority: 9
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: AmpulaAbductorCryo
+        - id: AmpulaAbductorCryoDoxarubixadone
+        - id: AmpulaAbductorCryoArcryox
+        - id: AmpulaAbductorCryoAloxadone
+        - id: AmpulaAbductorCryoH32
+        - id: AmpulaAbductorCryoAntidon
+        - id: AmpulaAbductorCryoBrutedon
+        - id: AmpulaAbductorCryoCelliminol
+        - id: AmpulaAbductorCryoNutricryokomp

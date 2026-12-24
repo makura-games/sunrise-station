@@ -549,14 +549,3 @@
     Plastic: 500
     Gold: 500
     Uranium: 400
-
-- type: latheRecipe
-  parent: BaseWeaponRecipeLong
-  id: WeaponDecloner
-  result: WeaponDecloner
-  materials:
-    Steel: 2000
-    Glass: 1000
-    Plastic: 750
-    Gold: 600
-    Uranium: 600
