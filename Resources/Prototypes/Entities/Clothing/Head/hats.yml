@@ -649,6 +649,18 @@
     - WhitelistChameleon
     - FullCovered
     # Sunrise-End
+  # Sunrise added start - новогодний вариант шапки Санты
+  - type: HolidayVisuals
+    holidays:
+      festive:
+      - FestiveSeason
+  - type: HolidayRsiSwap
+    sprite:
+      festive: _Sunrise/Clothing/Head/Hats/santahat.rsi
+  - type: HolidayClothingSwap
+    sprite:
+      festive: _Sunrise/Clothing/Head/Hats/santahat.rsi
+  # Sunrise added end
 
 - type: entity
   parent: ClothingHeadBase
