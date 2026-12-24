@@ -1,0 +1,231 @@
+# Пандора - небольшой бой для одного-двух игроков. Она спит в пульсирующей опухоли и появляется от прикосновения.
+
+- type: entity
+  parent: BaseStructure
+  id: SunrisePulsingTumor
+  name: pulsing tumor
+  description: A dark red growth has broken through the rock. It swells and sinks as if it were breathing, and the air above it is hot.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Structures/Lavaland/pulsing_tumor.rsi
+    noRot: true
+    layers:
+    - state: idle
+      map: [ "base" ]
+    - state: active_unshaded
+      map: [ "glow" ]
+      shader: unshaded
+      visible: false
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.BossSummonVisuals.Active:
+        base:
+          True: { state: active }
+          False: { state: idle }
+        glow:
+          True: { visible: true }
+          False: { visible: false }
+  - type: PointLight
+    radius: 3
+    energy: 1.5
+    color: "#FF4A2B"
+  - type: InteractionOutline
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.6,-0.45,0.5,0.2"
+        density: 190
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+  - type: BossSummon
+    boss: SunriseMobPandora
+    sound:
+      path: /Audio/Effects/gib1.ogg
+    remains: SunrisePulsingTumorRemains
+
+- type: entity
+  id: SunrisePulsingTumorRemains
+  name: burst tumor
+  description: An empty shell. It is still warm, but nobody lives here anymore.
+  categories: [ HideSpawnMenu ]
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: Sprite
+    sprite: _Sunrise/Structures/Lavaland/pulsing_tumor.rsi
+    state: popped
+    noRot: true
+    drawdepth: FloorObjects
+
+- type: entity
+  parent: SunriseMobLavalandBossBase
+  id: SunriseMobPandora
+  name: Pandora
+  description: A pillar of dark stones floats above the ground. Violet light burns between them.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Mobs/Lavaland/pandora.rsi
+    offset: 0,0.5
+    layers:
+    - state: alive
+      map: [ "enum.DamageStateVisualLayers.Base" ]
+    - state: alive_unshaded
+      map: [ "enum.DamageStateVisualLayers.BaseUnshaded" ]
+      shader: unshaded
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: alive
+        BaseUnshaded: alive_unshaded
+      Dead:
+        Base: dead
+  - type: GenericVisualizer
+    visuals:
+      enum.BossVisuals.State:
+        enum.DamageStateVisualLayers.Base:
+          Normal: { color: "#FFFFFFFF" }
+          Waking: { color: "#FFFFFF80" }
+          Phased: { color: "#FFFFFF00" }
+        enum.DamageStateVisualLayers.BaseUnshaded:
+          Normal: { color: "#FFFFFFFF" }
+          Waking: { color: "#FFFFFF80" }
+          Phased: { color: "#FFFFFF00" }
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        density: 300
+        mask:
+        - FlyingMobMask
+        layer:
+        - FlyingMobLayer
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 1
+    baseSprintSpeed: 1
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      500: Dead
+  - type: HTN
+    rootTask:
+      task: SunriseBossFollowCompound
+    blackboard:
+      VisionRadius: !type:Single
+        25
+  - type: BossEncounter
+    radius: 10
+    wakeDelay: 0
+    wakeTime: 1.5
+    wakeSound:
+      path: /Audio/Magic/ethereal_enter.ogg
+    healthPerExtra: 450
+  - type: BossMoves
+    rageFullAt: 0.75
+    pause: 2.5
+    pausePerRage: -1
+    moves:
+    - move: !type:RandomMove
+        options:
+        - move: !type:TileAttackMove
+            attack: SunriseAttackPandoraLine
+            atTarget: false
+          pauseMultiplier: 0.5
+        - move: !type:TileAttackMove
+            attack: SunriseAttackPandoraBox
+        - move: !type:TileAttackMove
+            attack: SunriseAttackPandoraWave
+        - move: !type:BlinkMove
+            attack: SunriseAttackPandoraBlink
+          pauseMultiplier: 2
+  - type: BossReward
+    tickets: 150
+    chest: SunriseNecropolisChest
+  - type: EmitSoundOnTrigger
+    sound:
+      path: /Audio/Effects/break_stone.ogg
+    positional: true
+
+# Дорожка от Пандоры к цели. Ответ: шаг в сторону
+- type: tileAttack
+  id: SunriseAttackPandoraLine
+  shape: !type:TileAttackLines
+    length: 8
+    angles: [ 0 ]
+    relativeToTarget: true
+    snapAngle: 45
+    stepped: true
+  stepDelay: 0.2
+  damage:
+    types:
+      Heat: 20
+  tileEffect: SunriseEffectRuneBlast
+  impactSound:
+    path: /Audio/Effects/lightburn.ogg
+    params:
+      volume: -8
+
+# Рамка вокруг цели. Ответ: остаться на месте, бежать некуда
+- type: tileAttack
+  id: SunriseAttackPandoraBox
+  shape: !type:TileAttackSquare
+    radius: 3
+    innerRadius: 1
+  damage:
+    types:
+      Heat: 20
+  tileEffect: SunriseEffectRuneBlast
+  warningSound:
+    path: /Audio/Effects/stonedoor_openclose.ogg
+  impactSound:
+    path: /Audio/Effects/lightburn.ogg
+
+# Кольца расходятся от цели. Ответ: уйти и сразу вернуться, внутреннее кольцо второй раз не бьёт
+- type: tileAttack
+  id: SunriseAttackPandoraWave
+  shape: !type:TileAttackSquare
+    radius: 3
+    expand: true
+  stepDelay: 0.25
+  damage:
+    types:
+      Heat: 20
+  tileEffect: SunriseEffectRuneBlast
+  impactSound:
+    path: /Audio/Effects/lightburn.ogg
+    params:
+      volume: -5
+
+# Оба конца телепортации. Ответ: отойти от знака на два тайла
+- type: tileAttack
+  id: SunriseAttackPandoraBlink
+  shape: !type:TileAttackSquare
+    radius: 1
+  delay: 0.3
+  damage:
+    types:
+      Heat: 20
+  centreEffect: SunriseEffectRuneTeleport
+  tileEffect: SunriseEffectRuneBlast
+  warningSound:
+    path: /Audio/Magic/blink.ogg
+  impactSound:
+    path: /Audio/Effects/lightburn.ogg
+
+- type: planetPoi
+  id: SunrisePoiPulsingTumor
+  source: !type:EntityPoiSource
+    prototype: SunrisePulsingTumor
+  radius: 5
+  minDistance: 75
+  maxDistance: 125

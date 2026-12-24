@@ -1,0 +1,542 @@
+# Иерофант - страж арены. Сам он почти не движется и руками не бьёт, опасны только знаки на полу.
+# Чем меньше у него здоровья, тем короче паузы, длиннее кресты и шире кольца, а в конце он бьёт сериями.
+
+- type: entity
+  parent: SunriseMobLavalandBossBase
+  id: SunriseMobHierophant
+  name: Hierophant
+  description: An ancient staff twice as tall as a human. Its head slowly turns to follow you.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Mobs/Lavaland/hierophant.rsi
+    offset: 0,0.4
+    layers:
+    - state: alive
+      map: [ "base" ]
+    - state: alive_unshaded
+      map: [ "glow" ]
+      shader: unshaded
+  - type: GenericVisualizer
+    visuals:
+      enum.BossVisuals.State:
+        base:
+          Normal: { color: "#FFFFFFFF" }
+          Waking: { color: "#C88CFFFF" }
+          Charging: { color: "#C88CFFFF" }
+          Phased: { color: "#FFFFFF00" }
+        glow:
+          Normal: { color: "#FFFFFFFF" }
+          Waking: { color: "#FFFFFFFF" }
+          Charging: { color: "#FFFFFFFF" }
+          Phased: { color: "#FFFFFF00" }
+  - type: PointLight
+    radius: 5
+    energy: 2
+    color: "#B45AFF"
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.45
+        density: 1000
+        mask:
+        - FlyingMobMask
+        layer:
+        - FlyingMobLayer
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 1.2
+    baseSprintSpeed: 1.2
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      1500: Dead
+  - type: HTN
+    rootTask:
+      task: SunriseBossFollowCompound
+    blackboard:
+      VisionRadius: !type:Single
+        30
+  - type: BossEncounter
+    radius: 11
+    wakeSound:
+      path: /Audio/Magic/staff_animation.ogg
+    wakeAttack: SunriseAttackHierophantWake
+    returnEffect: SunriseEffectRuneTeleport
+    deathAttack: SunriseAttackHierophantDeath
+  - type: BossMoves
+    rageFullAt: 0.84
+    pause: 4.5
+    pausePerRage: -2.5
+    moves:
+    # Отгоняет тех, кто встал вплотную
+    - move: !type:TileAttackMove
+        attack: SunriseAttackHierophantQuickBurst
+        atTarget: false
+      maxRange: 1.7
+      cooldown: 3
+    # Большие серии, пока босс замахивается, он стоит на месте
+    - move: !type:RandomMove
+        options:
+        - move: !type:SeriesMove
+            count: 1
+            countPerRage: 4
+            interval: 1
+            windup: 0.9
+            root: true
+            sound:
+              path: /Audio/Magic/staff_chaos.ogg
+            moves:
+            - move: !type:TileAttackMove
+                attack: SunriseAttackHierophantCrossStraight
+            - move: !type:TileAttackMove
+                attack: SunriseAttackHierophantCrossDiagonal
+        - move: !type:SeriesMove
+            count: 1
+            countPerRage: 2.5
+            interval: 1.8
+            windup: 0.9
+            root: true
+            stopRange: 1.5
+            sound:
+              path: /Audio/Magic/staff_chaos.ogg
+            moves:
+            - move: !type:BlinkMove
+                attack: SunriseAttackHierophantBlink
+          minRange: 2
+        - move: !type:SeriesMove
+            count: 4
+            interval: 1.2
+            windup: 0.9
+            root: true
+            sound:
+              path: /Audio/Magic/staff_change.ogg
+            moves:
+            - move: !type:ChaserMove
+                chaser: SunriseHierophantChaser
+      minRage: 0.25
+      chance: 0
+      chancePerRage: 0.4
+      cooldown: 8
+      cooldownPerRage: -3
+    # Погоня. Быстрый преследователь гонит цель, медленный перекрывает ей путь назад
+    - move: !type:SeriesMove
+        sound:
+          path: /Audio/Magic/staff_change.ogg
+        moves:
+        - move: !type:ChaserMove
+            chaser: SunriseHierophantChaser
+            countPerExtraTarget: 0.5
+            maxCount: 3
+        - move: !type:ChaserMove
+            chaser: SunriseHierophantChaserSlow
+          minRange: 1.5
+          chance: 0
+          chancePerRage: 0.5
+        - move: !type:ChaserMove
+            chaser: SunriseHierophantChaserSlow
+          maxRange: 1.5
+      cooldown: 10
+    - move: !type:BlinkMove
+        attack: SunriseAttackHierophantBlink
+      minRange: 2
+      chance: 0.1
+      chancePerRage: 0.25
+      otherTargetChance: 0.4
+    - move: !type:RandomMove
+        options:
+        - move: !type:TileAttackMove
+            attack: SunriseAttackHierophantCrossStraight
+          chance: 0.6
+        - move: !type:TileAttackMove
+            attack: SunriseAttackHierophantCrossDiagonal
+          chance: 0.4
+        - move: !type:TileAttackMove
+            attack: SunriseAttackHierophantCrossFull
+          minRage: 0.6
+          chance: -0.43
+          chancePerRage: 1.43
+      chance: 0.7
+      chancePerRage: -0.5
+      otherTargetChance: 0.4
+    # Этот приём годится всегда, поэтому боссу есть чем ударить
+    - move: !type:TileAttackMove
+        attack: SunriseAttackHierophantBurst
+        atTarget: false
+  - type: BossReward
+    tickets: 500
+    loot:
+      id: SunriseHierophantStaff
+    announcement: sunrise-encounters-hierophant-defeated
+    announcementSound:
+      path: /Audio/Effects/church_bell1.ogg
+  - type: MissionTargetDestroyed
+  # Тело не остаётся, вместо него по арене расходятся последние знаки
+  - type: DeleteOnTrigger
+  - type: EmitSoundOnTrigger
+    sound:
+      path: /Audio/Magic/disintegrate.ogg
+    positional: true
+
+# Кольца от босса. Каждое бьёт один раз, поэтому за ударившим кольцом уже безопасно.
+# Ответ: отойти или проскочить внутрь сразу после удара.
+
+- type: tileAttack
+  id: SunriseAttackHierophantQuickBurst
+  shape: !type:TileAttackSquare
+    radius: 3
+    expand: true
+  stepDelay: 0.15
+  stepDelayRemaining: 0.04
+  damage:
+    types:
+      Heat: 12
+  armorPenetration: 0.5
+  tileEffect: SunriseEffectRuneBlast
+  impactSound:
+    path: /Audio/Effects/lightburn.ogg
+    params:
+      volume: -5
+
+- type: tileAttack
+  parent: SunriseAttackHierophantQuickBurst
+  id: SunriseAttackHierophantBurst
+  shape: !type:TileAttackSquare
+    radius: 3
+    radiusPerRage: 3
+    expand: true
+  stepDelayRemaining: 0.075
+
+# Кресты у цели. Метка в центре заранее показывает, куда пойдут линии. Ответ: встать между ними.
+
+- type: tileAttack
+  id: SunriseAttackHierophantCrossStraight
+  shape: !type:TileAttackLines
+    length: 5
+    lengthPerRage: 4
+    angles: [ 0, 90, 180, 270 ]
+  delay: 0.3
+  damage:
+    types:
+      Heat: 12
+  armorPenetration: 0.5
+  centreEffect: SunriseEffectHierophantCrossStraight
+  tileEffect: SunriseEffectRuneBlast
+  warningSound:
+    path: /Audio/Effects/stonedoor_openclose.ogg
+  impactSound:
+    path: /Audio/Effects/lightburn.ogg
+
+- type: tileAttack
+  parent: SunriseAttackHierophantCrossStraight
+  id: SunriseAttackHierophantCrossDiagonal
+  shape: !type:TileAttackLines
+    length: 5
+    lengthPerRage: 4
+    angles: [ 45, 135, 225, 315 ]
+  centreEffect: SunriseEffectHierophantCrossDiagonal
+
+- type: tileAttack
+  parent: SunriseAttackHierophantCrossStraight
+  id: SunriseAttackHierophantCrossFull
+  shape: !type:TileAttackLines
+    length: 5
+    lengthPerRage: 4
+    angles: [ 0, 45, 90, 135, 180, 225, 270, 315 ]
+  centreEffect: SunriseEffectHierophantCrossFull
+
+# Самый сильный удар боя, но и видно его дольше всех. Ответ: отойти от знака на два тайла
+- type: tileAttack
+  id: SunriseAttackHierophantBlink
+  shape: !type:TileAttackSquare
+    radius: 1
+  delay: 0.3
+  damage:
+    types:
+      Heat: 25
+  armorPenetration: 0.5
+  centreEffect: SunriseEffectRuneTeleport
+  tileEffect: SunriseEffectRuneBlast
+  warningSound:
+    path: /Audio/Magic/blink.ogg
+  impactSound:
+    path: /Audio/Effects/lightburn.ogg
+
+# Безобидные волны: проснулся и умер
+- type: tileAttack
+  id: SunriseAttackHierophantWake
+  shape: !type:TileAttackSquare
+    radius: 6
+    expand: true
+  windup: 0.25
+  stepDelay: 0.12
+  tileEffect: SunriseEffectHierophantSquares
+
+- type: tileAttack
+  id: SunriseAttackHierophantDeath
+  shape: !type:TileAttackSquare
+    radius: 6
+    expand: true
+  windup: 0.25
+  stepDelay: 0.12
+  centreEffect: SunriseEffectRuneTeleport
+  tileEffect: SunriseEffectHierophantSquares
+
+# Преследователь оставляет знак на каждом пройденном тайле и поворачивает раз в четыре шага.
+# Даже в полной ярости он проходит 4 тайла в секунду, а бегущий человек - 4.5. Ответ: бежать и сворачивать.
+
+- type: tileAttack
+  id: SunriseAttackHierophantChaser
+  shape: !type:TileAttackSquare
+    radius: 0
+  damage:
+    types:
+      Heat: 12
+  armorPenetration: 0.5
+  tileEffect: SunriseEffectRuneBlast
+  impactSound:
+    path: /Audio/Effects/lightburn.ogg
+    params:
+      volume: -10
+
+- type: entity
+  id: SunriseHierophantChaser
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TileAttackChaser
+    attack: SunriseAttackHierophantChaser
+    stepDelay: 0.4
+    stepDelayPerRage: -0.15
+
+- type: entity
+  id: SunriseHierophantChaserSlow
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TileAttackChaser
+    attack: SunriseAttackHierophantChaser
+    stepDelay: 0.6
+    stepDelayPerRage: -0.225
+
+- type: entity
+  parent: SunriseEffectBossGroundBase
+  id: SunriseEffectHierophantSquares
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.25
+  - type: Sprite
+    sprite: _Sunrise/Effects/Lavaland/hierophant.rsi
+    layers:
+    - state: squares
+      shader: unshaded
+      loop: false
+
+- type: entity
+  abstract: true
+  parent: SunriseEffectBossGroundBase
+  id: SunriseEffectHierophantCrossBase
+  components:
+  - type: TimedDespawn
+    lifetime: 0.3
+  - type: Sprite
+    sprite: _Sunrise/Effects/Lavaland/hierophant_telegraph.rsi
+
+- type: entity
+  parent: SunriseEffectHierophantCrossBase
+  id: SunriseEffectHierophantCrossStraight
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: cardinal
+      shader: unshaded
+      loop: false
+
+- type: entity
+  parent: SunriseEffectHierophantCrossBase
+  id: SunriseEffectHierophantCrossDiagonal
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: diagonal
+      shader: unshaded
+      loop: false
+
+- type: entity
+  parent: SunriseEffectHierophantCrossBase
+  id: SunriseEffectHierophantCrossFull
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: plain
+      shader: unshaded
+      loop: false
+
+# Арена. Зал круглый, потому что бой идёт в круге радиусом 11 тайлов. Ширмы напротив проходов закрывают середину зала от выстрелов снаружи.
+# От знаков не укрывают ни ширмы, ни колонны. Проходы всегда открыты: уйти или вынести раненого можно в любой момент.
+- type: tileLayout
+  id: SunriseHierophantArena
+  rows:
+  - "########.......########"
+  - "######...........######"
+  - "####...............####"
+  - "###.................###"
+  - "##.....o.......o.....##"
+  - "##...................##"
+  - "#.........#o#.........#"
+  - "#...o.............o...#"
+  - "...........s..........."
+  - "..........s.s.........."
+  - "......#..s...s..#......"
+  - "......o.s..H..s.o......"
+  - "......#..s...s..#......"
+  - "..........s.s.........."
+  - "...........s..........."
+  - "#...o.............o...#"
+  - "#.........#o#.........#"
+  - "##...................##"
+  - "##.....o.......o.....##"
+  - "###.................###"
+  - "####...............####"
+  - "######...........######"
+  - "########.......########"
+  legend:
+    "#":
+      tile: SunriseFloorHierophant
+      entities:
+      - SunriseHierophantWall
+      roof: true
+    o:
+      tile: SunriseFloorHierophantSwirl
+      entities:
+      - SunriseHierophantPillar
+      roof: true
+    ".":
+      tile: SunriseFloorHierophant
+      roof: true
+    s:
+      tile: SunriseFloorHierophantSwirl
+      roof: true
+    H:
+      tile: SunriseFloorHierophantSwirl
+      entities:
+      - SunriseMobHierophant
+      roof: true
+
+- type: planetPoi
+  id: SunrisePoiHierophant
+  source: !type:LayoutPoiSource
+    layout: SunriseHierophantArena
+  radius: 16
+  minDistance: 130
+  maxDistance: 180
+
+- type: tile
+  id: SunriseFloorHierophant
+  name: sunrise-encounters-hierophant-floor
+  sprite: /Textures/_Sunrise/Tiles/Lavaland/hierophant_floor.png
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepTile
+  heatCapacity: 10000
+  weather: true
+  indestructible: true
+
+- type: tile
+  id: SunriseFloorHierophantSwirl
+  name: sunrise-encounters-hierophant-floor
+  sprite: /Textures/_Sunrise/Tiles/Lavaland/hierophant_floor_swirl.png
+  isSubfloor: false
+  footstepSounds:
+    collection: FootstepTile
+  heatCapacity: 10000
+  weather: true
+  indestructible: true
+
+# Стены и колонны нельзя сломать, иначе бой превратился бы в разбор арены
+- type: entity
+  parent: BaseWall
+  id: SunriseHierophantWall
+  name: temple wall
+  description: Grey stone laid so tightly that a knife blade will not fit between the blocks.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Structures/Lavaland/hierophant_wall.rsi
+  - type: Icon
+    sprite: _Sunrise/Structures/Lavaland/hierophant_wall.rsi
+  - type: IconSmooth
+    key: sunriseHierophantWalls
+    base: wall
+
+- type: entity
+  parent: BaseWall
+  id: SunriseHierophantPillar
+  name: temple pillar
+  description: A maze is carved into the grey stone, and all its passages lead to the violet square in the middle. Hiding behind the pillar is no use, the Hierophant strikes from under the floor.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Structures/Lavaland/hierophant_wall.rsi
+    layers:
+    - state: full
+    - state: full_unshaded
+      shader: unshaded
+  - type: Icon
+    sprite: _Sunrise/Structures/Lavaland/hierophant_wall.rsi
+  - type: PointLight
+    radius: 7
+    energy: 2
+    color: "#B45AFF"
+    castShadows: false
+
+- type: entity
+  parent: [ BaseItem, BaseSalvageMiningContraband ]
+  id: SunriseHierophantStaff
+  name: Hierophant's staff
+  description: A splinter of the Hierophant about as long as an arm. It still remembers how to vanish in one place and appear in another.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Lavaland/hierophant_staff.rsi
+    layers:
+    - state: icon
+    - state: ready
+      shader: unshaded
+  - type: Item
+    size: Large
+    sprite: _Sunrise/Objects/Lavaland/hierophant_staff_inhands.rsi
+    inhandVisuals:
+      left:
+      - state: inhand-left
+      - state: inhand-left-unshaded
+        shader: unshaded
+      right:
+      - state: inhand-right
+      - state: inhand-right-unshaded
+        shader: unshaded
+  - type: MeleeWeapon
+    wideAnimationRotation: -135
+    damage:
+      types:
+        Blunt: 15
+    soundHit:
+      collection: MetalThud
+  - type: ActionGrant
+    actions:
+    - SunriseActionHierophantBlink
+  - type: ItemActionGrant
+  - type: StaticPrice
+    price: 3000
+
+# Сквозь стены и стёкла посох не переносит, поэтому на станции им никуда не пробраться
+- type: entity
+  parent: ActionBlink
+  id: SunriseActionHierophantBlink
+  name: Hierophant's leap
+  description: Moves you up to five tiles away, but only where nothing stands in the way.
+  components:
+  - type: Action
+    useDelay: 15
+  - type: TargetAction
+    range: 5
+    checkCanAccess: true

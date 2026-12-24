@@ -1,0 +1,16 @@
+ent-SunriseMobAshDrake = ash drake
+    .desc = A winged lizard with scales the color of cooled lava. The ground around it is scorched.
+ent-SunriseDrakeHide = ash drake hide
+    .desc = The scales are as hard as stone and do not burn. A sharp knife is enough to cut a cloak from the hide.
+ent-SunriseDrakeCloak = ash drake cloak
+    .desc = Hot ash slides off its scales, and fire burns through them half as fast. The one who wears it need not fear the ash storm.
+ent-SunriseDrakeHood = ash drake hood
+    .desc = The scales cover the head down to the eyebrows.
+ent-SunriseLavaStaff = lava staff
+    .desc = The stone on top slowly turns and never cools down. The staff can freeze lava and melt solid ground.
+ent-SunriseActionLavaStaffCool = freeze lava
+    .desc = Turns a three by three patch of lava into solid ground.
+ent-SunriseActionLavaStaffMelt = melt ground
+    .desc = Covers a three by three patch with lava for ten seconds. Cracks warn everyone who stands on it.
+ent-SunriseShortLivedLava = { ent-FloorLavaEntity }
+    .desc = { ent-FloorLavaEntity.desc }

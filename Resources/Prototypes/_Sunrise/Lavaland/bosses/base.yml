@@ -1,0 +1,166 @@
+# Общее для Пандоры и стражей: тело, ИИ и эффекты. Сами бои описаны в соседних файлах.
+#
+# Приёмы читаются по одним правилам. Пока на тайле видно предупреждение, с него ещё можно уйти,
+# удар приходит вместе со вспышкой. Предупреждение на одном тайле или линии длится не меньше 0.9 секунды,
+# на квадрате 3x3 - от 1.2 секунды.
+
+- type: damageModifierSet
+  id: SunriseLavalandBoss
+  coefficients:
+    Piercing: 0.35
+    Heat: 0.5
+    Shock: 0.5
+    Cold: 0.7
+    Poison: 0
+    Radiation: 0
+    Bloodloss: 0
+
+# Босс летает: лава ему не страшна, а в игроков он не упирается и не запирает их в углу
+- type: entity
+  abstract: true
+  parent: BaseControllable
+  id: SunriseMobLavalandBossBase
+  components:
+  - type: Physics
+    bodyType: KinematicController
+  - type: InputMover
+  - type: MobMover
+  - type: LagCompensation
+  - type: NoSlip
+  - type: Tag
+    tags:
+    - CannotSuicide
+    - NoPaint
+    - SlowImmune
+    - StunImmune
+  - type: NpcFactionMember
+    factions:
+    - SimpleHostile
+  - type: Damageable
+    damageModifierSet: SunriseLavalandBoss
+  - type: Injurable
+    damageContainer: Biological
+  - type: ExplosionResistance
+    damageCoefficient: 0.25
+  - type: MobState
+    allowedStates:
+    - Alive
+    - Dead
+  - type: StandingState
+  - type: BossEncounter
+    homeGridOnly: true
+    shieldEffect: SunriseEffectBossShield
+  # Срабатывает в момент смерти, что при этом происходит, решает каждый босс
+  - type: TriggerOnMobstateChange
+    mobState:
+    - Dead
+
+# Цель выбирает BossEncounter, ИИ только ведёт к ней босса
+- type: utilityQuery
+  id: SunriseBossTarget
+  query:
+  - !type:ComponentQuery
+    components:
+    - type: MobState
+  considerations:
+  - !type:OrderedTargetCon
+    curve: !type:BoolCurve
+
+- type: htnCompound
+  id: SunriseBossFollowCompound
+  branches:
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:UtilityOperator
+        proto: SunriseBossTarget
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+
+- type: htnCompound
+  id: SunriseBossMeleeCompound
+  branches:
+  - tasks:
+    - !type:HTNPrimitiveTask
+      operator: !type:UtilityOperator
+        proto: SunriseBossTarget
+    - !type:HTNPrimitiveTask
+      operator: !type:MoveToOperator
+        shutdownState: PlanFinished
+        removeKeyOnFinish: false
+        brakeMaxVelocity: null
+        rangeKey: MeleeRange
+    - !type:HTNPrimitiveTask
+      preconditions:
+      - !type:TargetInRangePrecondition
+        targetKey: Target
+        rangeKey: MeleeRange
+      operator: !type:MeleeOperator
+        targetKey: Target
+
+- type: entity
+  abstract: true
+  id: SunriseEffectBossBase
+  components:
+  - type: Sprite
+    noRot: true
+    drawdepth: Effects
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+# Метки на земле рисуются под мобами и вещами, чтобы не прятать тех, кто на них стоит
+- type: entity
+  abstract: true
+  parent: SunriseEffectBossBase
+  id: SunriseEffectBossGroundBase
+  components:
+  - type: Sprite
+    drawdepth: HighFloorObjects
+
+- type: entity
+  parent: SunriseEffectBossBase
+  id: SunriseEffectBossShield
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.54
+  - type: Sprite
+    sprite: _Sunrise/Effects/Lavaland/shield_flash.rsi
+    scale: 2,2
+    offset: 0,0.5
+    layers:
+    - state: shield_flash
+      shader: unshaded
+      loop: false
+
+# Лиловый знак на тайле. Вспышка в его анимации приходится ровно на 0.9 секунды,
+# поэтому windup атаки с этим знаком должен быть именно таким
+- type: entity
+  parent: SunriseEffectBossGroundBase
+  id: SunriseEffectRuneBlast
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 1.4
+  - type: Sprite
+    sprite: _Sunrise/Effects/Lavaland/hierophant.rsi
+    layers:
+    - state: blast
+      shader: unshaded
+      loop: false
+
+# Место, откуда босс исчезнет или где появится. Вспыхивает через 1.2 секунды вместе со знаками,
+# если они выступили через 0.3 секунды после него
+- type: entity
+  parent: SunriseEffectBossGroundBase
+  id: SunriseEffectRuneTeleport
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 1.7
+  - type: Sprite
+    sprite: _Sunrise/Effects/Lavaland/hierophant_telegraph.rsi
+    layers:
+    - state: teleport
+      shader: unshaded
+      loop: false

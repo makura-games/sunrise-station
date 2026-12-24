@@ -1,0 +1,10 @@
+ent-SunriseMobHierophant = Hierophant
+    .desc = An ancient staff twice as tall as a human. Its head slowly turns to follow you.
+ent-SunriseHierophantWall = temple wall
+    .desc = Grey stone laid so tightly that a knife blade will not fit between the blocks.
+ent-SunriseHierophantPillar = temple pillar
+    .desc = A maze is carved into the grey stone, and all its passages lead to the violet square in the middle. Hiding behind the pillar is no use, the Hierophant strikes from under the floor.
+ent-SunriseHierophantStaff = Hierophant's staff
+    .desc = A splinter of the Hierophant about as long as an arm. It still remembers how to vanish in one place and appear in another.
+ent-SunriseActionHierophantBlink = Hierophant's leap
+    .desc = Moves you up to five tiles away, but only where nothing stands in the way.

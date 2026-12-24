@@ -1,0 +1,600 @@
+# Пепельный дрейк - страж открытых полей. Он рвёт когтями, дышит огнём, взлетает и падает на отмеченное место.
+# После посадки он секунду приходит в себя: это лучшее время, чтобы его бить.
+
+- type: entity
+  parent: SunriseMobLavalandBossBase
+  id: SunriseMobAshDrake
+  name: ash drake
+  description: A winged lizard with scales the color of cooled lava. The ground around it is scorched.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Mobs/Lavaland/ash_drake.rsi
+    offset: 0,1
+    layers:
+    - state: alive
+      map: [ "enum.DamageStateVisualLayers.Base" ]
+    - state: alive_unshaded
+      map: [ "enum.DamageStateVisualLayers.BaseUnshaded" ]
+      shader: unshaded
+    - state: swoop
+      map: [ "flight" ]
+      visible: false
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: alive
+        BaseUnshaded: alive_unshaded
+      Dead:
+        Base: dead
+  # В полёте на земле видна только тень
+  - type: GenericVisualizer
+    visuals:
+      enum.BossVisuals.State:
+        enum.DamageStateVisualLayers.Base:
+          Normal: { color: "#FFFFFFFF" }
+          Waking: { color: "#FFFFFFFF" }
+          Charging: { color: "#FFB27AFF" }
+          Lifting: { color: "#FFFFFF00" }
+          Phased: { color: "#FFFFFF00" }
+        enum.DamageStateVisualLayers.BaseUnshaded:
+          Normal: { color: "#FFFFFFFF" }
+          Waking: { color: "#FFFFFFFF" }
+          Charging: { color: "#FFFFFFFF" }
+          Lifting: { color: "#FFFFFF00" }
+          Phased: { color: "#FFFFFF00" }
+        flight:
+          Normal: { visible: false }
+          Waking: { visible: false }
+          Charging: { visible: false }
+          Lifting: { visible: true, state: swoop, color: "#FFFFFFFF" }
+          Phased: { visible: true, state: shadow, color: "#FFFFFF80" }
+  - type: PointLight
+    radius: 4
+    energy: 1.5
+    color: "#FF6A2B"
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.75
+        density: 1000
+        mask:
+        - FlyingMobMask
+        layer:
+        - FlyingMobLayer
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.2
+    baseSprintSpeed: 2.2
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      1500: Dead
+  - type: CombatMode
+  - type: MeleeWeapon
+    altDisarm: false
+    attackRate: 0.625
+    range: 2
+    damage:
+      types:
+        Slash: 15
+        Piercing: 15
+    animation: WeaponArcClaw
+    soundHit:
+      path: /Audio/Weapons/Xeno/alien_claw_flesh3.ogg
+  - type: HTN
+    rootTask:
+      task: SunriseBossMeleeCompound
+    blackboard:
+      VisionRadius: !type:Single
+        60
+      MeleeRange: !type:Single
+        1.5
+  - type: BossEncounter
+    radius: 25
+    wakeRadius: 8
+    wakeSound:
+      path: /Audio/Animals/space_dragon_roar.ogg
+    resetDelay: 15
+    returnHeal: 0
+    returnHealPerSecond: 0.05
+    returnEffect: SunriseEffectWaveSpawn
+  - type: BossMoves
+    rageFullAt: 0.48
+    pause: 4
+    pausePerRage: -1
+    moves:
+    # Взлёт под дождём из огненных луж, посадка на цель и сразу огонь. Во второй половине боя взлётов два подряд
+    - move: !type:SeriesMove
+        sound:
+          path: /Audio/Voice/Moth/moth_flap.ogg
+          params:
+            pitch: 0.6
+            volume: 4
+        moves:
+        - move: !type:ChaserMove
+            chaser: SunriseDrakePools
+        - move: !type:SwoopMove
+            attack: SunriseAttackDrakeLanding
+        - move: !type:SwoopMove
+            attack: SunriseAttackDrakeLanding
+          maxHealth: 0.5
+        - move: !type:SeriesMove
+            sound:
+              path: /Audio/Animals/space_dragon_breath.ogg
+            moves:
+            - move: !type:TileAttackMove
+                attack: SunriseAttackDrakeCone
+                atTarget: false
+            - move: !type:TileAttackMove
+                attack: SunriseAttackDrakeMeteors
+      chance: 0.15
+      chancePerRage: 0.2
+      cooldown: 12
+      otherTargetChance: 0.5
+    # Три залпа во все стороны, каждый следующий повёрнут на пол-просвета
+    - move: !type:SeriesMove
+        count: 3
+        interval: 2.5
+        windup: 0.8
+        root: true
+        sound:
+          path: /Audio/Effects/demon_attack1.ogg
+        moves:
+        - move: !type:TileAttackMove
+            attack: SunriseAttackDrakeVolley
+            atTarget: false
+        - move: !type:TileAttackMove
+            attack: SunriseAttackDrakeVolleyTurned
+            atTarget: false
+      maxHealth: 0.5
+      chance: 0.1
+      chancePerRage: 0.2
+      cooldown: 12
+    - move: !type:SeriesMove
+        sound:
+          path: /Audio/Animals/space_dragon_breath.ogg
+        moves:
+        - move: !type:TileAttackMove
+            attack: SunriseAttackDrakeCone
+            atTarget: false
+        - move: !type:TileAttackMove
+            attack: SunriseAttackDrakeMeteors
+          chance: 0.5
+      maxRange: 10
+      lineOfSight: true
+    # За скалой от него не отсидеться
+    - move: !type:SwoopMove
+        attack: SunriseAttackDrakeLanding
+      hiddenFor: 4
+    # Этот приём годится всегда, поэтому боссу есть чем ударить
+    - move: !type:TileAttackMove
+        attack: SunriseAttackDrakeMeteors
+  - type: BossReward
+    tickets: 500
+    loot: !type:AllSelector
+      children:
+      - id: SunriseLavaStaff
+      - id: SunriseDrakeHide
+        amount: 6
+    chest: SunriseNecropolisChest
+    announcement: sunrise-encounters-ash-drake-defeated
+    announcementSound:
+      path: /Audio/Effects/explosionsmallfar.ogg
+  - type: MissionTargetDestroyed
+  - type: EmitSoundOnTrigger
+    sound:
+      path: /Audio/Effects/demon_dies.ogg
+    positional: true
+
+# Огонь. Трещины бегут по земле на 0.9 секунды впереди пламени. Ответ: встать между линиями
+
+- type: tileAttack
+  id: SunriseAttackDrakeCone
+  shape: !type:TileAttackLines
+    length: 10
+    angles: [ -40, 0, 40 ]
+    relativeToTarget: true
+    stopAtWalls: true
+    stepped: true
+  stepDelay: 0.2
+  damage:
+    types:
+      Heat: 15
+  fireStacks: 1
+  tileEffect: SunriseEffectDrakeCracks
+  impactEffect: SunriseEffectDrakeFlame
+  impactSound:
+    path: /Audio/Effects/lightburn.ogg
+    params:
+      volume: -8
+
+- type: tileAttack
+  id: SunriseAttackDrakeVolley
+  shape: !type:TileAttackLines
+    length: 10
+    angles: [ 0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330 ]
+    stopAtWalls: true
+    stepped: true
+  stepDelay: 0.2
+  damage:
+    types:
+      Heat: 15
+  fireStacks: 1
+  tileEffect: SunriseEffectDrakeCracks
+  impactEffect: SunriseEffectDrakeFlame
+  impactSound:
+    path: /Audio/Effects/lightburn.ogg
+    params:
+      volume: -5
+
+- type: tileAttack
+  parent: SunriseAttackDrakeVolley
+  id: SunriseAttackDrakeVolleyTurned
+  shape: !type:TileAttackLines
+    length: 10
+    angles: [ 15, 45, 75, 105, 135, 165, 195, 225, 255, 285, 315, 345 ]
+    stopAtWalls: true
+    stepped: true
+
+# Ответ: смотреть под ноги и сойти с отмеченного тайла
+- type: tileAttack
+  id: SunriseAttackDrakeMeteors
+  shape: !type:TileAttackScatter
+    radius: 7
+    chance: 0.1
+    tilesPerExtraTarget: 4
+    maxTiles: 35
+  windup: 1.2
+  damage:
+    types:
+      Heat: 12
+  fireStacks: 1
+  tileEffect: SunriseEffectDrakeMeteor
+  impactEffect: SunriseEffectDrakeFlame
+  impactSound:
+    path: /Audio/Effects/explosion_small1.ogg
+    params:
+      volume: -5
+  destroys:
+    components:
+    - Gatherable
+
+# Ответ: выйти из круга и сразу вернуться, пока дрейк приходит в себя
+- type: tileAttack
+  id: SunriseAttackDrakeLanding
+  shape: !type:TileAttackSquare
+    radius: 1
+  windup: 1.3
+  damage:
+    types:
+      Blunt: 50
+  knockdown: 1
+  throwDistance: 3
+  cameraKickRange: 10
+  centreEffect: SunriseEffectDrakeLanding
+  impactEffect: SunriseEffectVentDust
+  warningSound:
+    path: /Audio/Magic/rumble.ogg
+  impactSound:
+    path: /Audio/Effects/explosion_small2.ogg
+  destroys:
+    components:
+    - Gatherable
+
+# Пока дрейк в воздухе, земля вскипает под ногами его цели. Ответ: бежать по прямой, а не кружить
+- type: tileAttack
+  id: SunriseAttackDrakePool
+  shape: !type:TileAttackSquare
+    radius: 0
+  windup: 1.5
+  damage:
+    types:
+      Heat: 10
+  fireStacks: 1
+  tileEffect: SunriseEffectLavaCracks
+  residue: SunriseBurningGround
+  impactSound:
+    path: /Audio/Effects/lightburn.ogg
+    params:
+      volume: -8
+
+- type: entity
+  id: SunriseDrakePools
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TileAttackChaser
+    attack: SunriseAttackDrakePool
+    targetSpread: 1
+    stepDelay: 0.2
+    lifetime: 2.4
+
+- type: entity
+  parent: SunriseEffectBossGroundBase
+  id: SunriseEffectLavaCracks
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 1.5
+  - type: Sprite
+    sprite: _Sunrise/Effects/Lavaland/drake.rsi
+    layers:
+    - state: pool_warning
+      shader: unshaded
+      loop: false
+
+- type: entity
+  parent: SunriseEffectLavaCracks
+  id: SunriseEffectDrakeCracks
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.9
+
+- type: entity
+  parent: SunriseEffectBossBase
+  id: SunriseEffectDrakeFlame
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.45
+  - type: Sprite
+    sprite: Effects/fire.rsi
+    layers:
+    - state: "3"
+      shader: unshaded
+
+- type: entity
+  parent: SunriseEffectBossBase
+  id: SunriseEffectDrakeMeteor
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 1.2
+  - type: Sprite
+    layers:
+    - sprite: _Sunrise/Effects/Lavaland/drake.rsi
+      state: meteor_marker
+      shader: unshaded
+    - sprite: _Sunrise/Effects/Lavaland/drake_meteor.rsi
+      state: fall
+      shader: unshaded
+      offset: 0,2
+      loop: false
+
+- type: entity
+  parent: SunriseEffectBossGroundBase
+  id: SunriseEffectDrakeLanding
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 1.3
+  - type: Sprite
+    sprite: _Sunrise/Effects/Lavaland/landing.rsi
+    layers:
+    - state: landing
+      shader: unshaded
+
+# Поджигает слабее лавы и быстро гаснет, а тайл под собой не меняет
+- type: entity
+  id: SunriseBurningGround
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 6
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: Effects/fire.rsi
+    noRot: true
+    drawdepth: HighFloorObjects
+    layers:
+    - state: "1"
+      shader: unshaded
+  - type: TileEmission
+    color: "#FF4500"
+  - type: StepTrigger
+    requiredTriggeredSpeed: 0
+    intersectRatio: 0.1
+  - type: TileEntityEffect
+    effects:
+    - !type:Flammable
+      multiplier: 1
+      multiplierOnExisting: 0.5
+    - !type:Ignite
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        layer:
+        - SlipLayer
+        mask:
+        - ItemMask
+        density: 1000
+        hard: false
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: planetPoi
+  id: SunrisePoiAshDrake
+  source: !type:EntityPoiSource
+    prototype: SunriseMobAshDrake
+  radius: 10
+  minDistance: 130
+  maxDistance: 170
+
+- type: entity
+  parent: [ BaseItem, BaseSlicingRefinable ]
+  id: SunriseDrakeHide
+  name: ash drake hide
+  description: The scales are as hard as stone and do not burn. A sharp knife is enough to cut a cloak from the hide.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Lavaland/drake_hide.rsi
+    state: hide
+  - type: Item
+    size: Large
+    shape:
+    - 0,0,2,2
+    sprite: Objects/Materials/hide.rsi
+    heldPrefix: goliathhide
+  - type: ToolRefinable
+    refineResult:
+    - id: SunriseDrakeCloak
+  - type: StaticPrice
+    price: 1500
+
+- type: entity
+  parent: Clothing
+  id: SunriseDrakeCloak
+  name: ash drake cloak
+  description: Hot ash slides off its scales, and fire burns through them half as fast. The one who wears it need not fear the ash storm.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Lavaland/drake_cloak.rsi
+    state: icon
+  - type: Clothing
+    slots:
+    - neck
+  - type: ToggleableClothing
+    action: ActionToggleSuitPiece
+    clothingPrototype: SunriseDrakeHood
+    requiredSlot:
+    - neck
+    slot: head
+  - type: ContainerContainer
+    containers:
+      toggleable-clothing: !type:ContainerSlot {}
+  - type: WeatherProtection
+    coefficients:
+      SunriseWeatherAshStorm: 0
+  - type: FireProtection
+    reduction: 0.5
+  - type: StaticPrice
+    price: 1500
+  # Без метки хамелеона: на обычной станции такого плаща нет
+  - type: Tag
+    tags: []
+
+- type: entity
+  parent: Clothing
+  id: SunriseDrakeHood
+  name: ash drake hood
+  description: The scales cover the head down to the eyebrows.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Lavaland/drake_hood.rsi
+    state: icon
+  - type: Clothing
+    slots:
+    - HEAD
+  - type: HideLayerClothing
+    layers:
+      Hair: HEAD
+  - type: Tag
+    tags:
+    - TopCovered
+
+- type: entity
+  parent: [ BaseItem, BaseSalvageMiningContraband ]
+  id: SunriseLavaStaff
+  name: lava staff
+  description: The stone on top slowly turns and never cools down. The staff can freeze lava and melt solid ground.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Lavaland/lava_staff.rsi
+    state: icon
+  - type: Item
+    size: Large
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - back
+  - type: ActionGrant
+    actions:
+    - SunriseActionLavaStaffCool
+    - SunriseActionLavaStaffMelt
+  - type: ItemActionGrant
+  - type: StaticPrice
+    price: 3000
+
+- type: entity
+  parent: BaseAction
+  id: SunriseActionLavaStaffCool
+  name: freeze lava
+  description: Turns a three by three patch of lava into solid ground.
+  components:
+  - type: Action
+    useDelay: 6
+    itemIconStyle: BigAction
+  - type: Sprite
+    sprite: Objects/Misc/fire_extinguisher.rsi
+    layers:
+    - state: fire_extinguisher_closed
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: TargetAction
+    range: 7
+  - type: WorldTargetAction
+    event: !type:TileAttackActionEvent
+      attack: SunriseAttackLavaStaffCool
+
+- type: entity
+  parent: BaseAction
+  id: SunriseActionLavaStaffMelt
+  name: melt ground
+  description: Covers a three by three patch with lava for ten seconds. Cracks warn everyone who stands on it.
+  components:
+  - type: Action
+    useDelay: 30
+    itemIconStyle: BigAction
+  - type: Sprite
+    sprite: Tiles/TileEntities/liquid-lava.rsi
+    layers:
+    - state: full
+      map: [ "enum.ActionVisuals.Icon" ]
+  - type: TargetAction
+    range: 7
+  - type: WorldTargetAction
+    event: !type:TileAttackActionEvent
+      attack: SunriseAttackLavaStaffMelt
+
+# Жжёт и светится только лава с её роднёй, поэтому воду посох не трогает
+- type: tileAttack
+  id: SunriseAttackLavaStaffCool
+  shape: !type:TileAttackSquare
+    radius: 1
+  windup: 0.3
+  tileEffect: SunriseEffectVentDust
+  impactSound:
+    path: /Audio/Effects/extinguish.ogg
+  destroys:
+    requireAll: true
+    components:
+    - TileEmission
+    - TileEntityEffect
+
+- type: tileAttack
+  id: SunriseAttackLavaStaffMelt
+  shape: !type:TileAttackSquare
+    radius: 1
+  windup: 1.5
+  tileEffect: SunriseEffectLavaCracks
+  residue: SunriseShortLivedLava
+  warningSound:
+    path: /Audio/Magic/rumble.ogg
+  impactSound:
+    path: /Audio/Effects/fire.ogg
+
+- type: entity
+  parent: FloorLavaEntity
+  id: SunriseShortLivedLava
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 10
