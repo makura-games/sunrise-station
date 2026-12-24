@@ -93,7 +93,7 @@ public sealed partial class NpcSleepSystem : EntitySystem
         _lookup.GetEntitiesInRange(npcCoords,
             DisableDistance,
             _players,
-            LookupFlags.Dynamic | LookupFlags.Approximate);
+            LookupFlags.Dynamic | LookupFlags.Approximate | LookupFlags.Contained); // Игрок в мехе тоже рядом
 
         foreach (var ent in _players)
         {
