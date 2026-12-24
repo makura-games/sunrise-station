@@ -37,12 +37,12 @@ sunrise-exp-feature-camera-rework-desc = Completely reworked photography system:
 
 sunrise-exp-feature-storyteller-rework-name = Storyteller Replacing Legacy Modes
 sunrise-exp-feature-storyteller-rework-desc =
-    The Storyteller replaces vanilla game modes and the old two-step vote — players now vote directly between three self-contained modes (alternating calm and action shifts):
-    • [bold]Calm[/bold] — replaces Greenshift: no roundstart Secret mode, major disasters, or heavy antagonists. Slime, snake, and spider hordes were removed; minor events, vent flesh worms, and lighter threats remain — thief, fugitive, silicon liberation, and rare abductors
-    • [bold]Classic[/bold] (25+ players) — combines Secret and Dynamic: ~80% of shifts secretly start a Secret mode (traitor, nukeops, revolutionaries, cults, cult war, xenoborgs, assault ops, rare zombies), deducting its cost from the threat budget as credit while the Storyteller continues the shift with events and new threats
-    • [bold]Chaotic[/bold] (80+ players) — high-chaos mode: no roundstart Secret mode, but threats accumulate faster than in Classic and arrive throughout the shift
+    The Storyteller replaces vanilla game modes and the old two-step vote — players now vote directly between three self-contained modes alternating calm and action shifts (no back-to-back Calm or heavy shifts):
+    • [bold]Calm[/bold] — replaces Greenshift: no roundstart Secret mode, major disasters, or heavy antagonists, featuring minor events and occasional solo threats (thief, fugitive, silicon liberation, rare abductors)
+    • [bold]Classic[/bold] (25+ players) — replaces Secret and Dynamic: ~80% of shifts secretly start a Secret mode (charging its cost to the threat budget as credit), and the Storyteller continues the shift with events and new threats
+    • [bold]Chaotic[/bold] (80+ players) — the familiar high-chaos mode: no roundstart Secret mode, threats accumulate faster than in Classic and arrive throughout the shift
 
-    Station state evaluation was reworked (metrics moved to a dedicated system and noise removed from decisions):
-    • [bold]Crew stress[/bold] — now tracks real crises only: casualties (especially command), atmosphere loss, power deficit, breached containment, and average damage. Passive antagonists, artifacts/anomalies, mess, alert level, and ERT no longer inflate stress
-    • [bold]Station strength[/bold] — tracks living security, armed crew, operational armed mechs (both built and roundstart; hostile-piloted mechs excluded), plus smoothed R&D tech and materials so shuttles leaving, server loss, or cargo spending no longer cause sudden drops
-    • [bold]Balance & anti-spam[/bold] — prevented double event triggers in one tick, limited repeats of pirates, rat kings, and unknown shuttles, and lowered zombie spawn chances
+    Compared to the previous Storyteller, station evaluation and threat pacing were also reworked:
+    • [bold]Accurate crew stress[/bold] — tracks real crises only (casualties, atmosphere loss, power deficit, breached containment, and average damage), without noise from passive antagonists, artifacts, mess, or alert levels
+    • [bold]Station strength[/bold] — accounts for living security, armed crew, operational armed mechs (excluding hostile-piloted ones), and smoothed R&D tech and materials to avoid sudden drops
+    • [bold]Pacing & variety[/bold] — space dust and meteors are back on a dedicated scheduler, while major threats are paced more evenly and repeat less often within a shift
