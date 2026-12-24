@@ -1,0 +1,10 @@
+ent-SunriseHoverBedHolo = голографическая каталка
+    .desc = Лёгкая парящая каталка для перевозки пациентов. В сложенном виде занимает мало места. Имеет слот для пИИ.
+ent-SunriseHoverBedHoloSpawnFolded = { ent-SunriseHoverBedHolo }
+    .desc = { ent-SunriseHoverBedHolo.desc }
+    .suffix = Сложенная
+ent-SunriseHoverBedHoloSmart = смарт голографическая каталка
+    .desc = Компактная голографическая каталка с персональным ИИ. Может следовать за человеком.
+hoverbed-pai-slot = персональный ИИ
+hoverbed-follow-verb = Следовать за мной
+hoverbed-stop-following-verb = Прекратить следование

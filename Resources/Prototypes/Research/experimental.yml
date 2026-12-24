@@ -138,6 +138,7 @@
   tier: 2
   cost: 10000
   recipeUnlocks:
+    - SunriseHoverBedHoloSpawnFolded # Sunrise-added
     - WeaponForceGun
     - WeaponTetherGun
 
