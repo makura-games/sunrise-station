@@ -5,7 +5,7 @@
   description: A device that allows Xenoborgs to go invisible.
   components:
   - type: Sprite
-    sprite: Objects/Specific/Research/anomalyscanner.rsi
+    sprite: Objects/Devices/chameleon_projector.rsi # Sunrise-Edit
     state: icon
   - type: ItemToggle
   - type: ComponentToggler
@@ -44,8 +44,16 @@
   - type: ComponentToggler
     parent: true
     components:
-    - type: Stealth
-      minVisibility: -1
-      lastVisibility: -1
+      # Sunrise-Start исправление параметров для "Невидимая невидимость"
+      - type: Stealth
+        mirage: false
+        hadOutline: false
+        examineThreshold: 0.9
+        minVisibility: 0.01
+        lastVisibility: 0.01
+      - type: StealthOnMove
+        passiveVisibilityRate: -1.5
+        movementVisibilityRate: 0.05
+        # Sunrise-End
   - type: PowerCellDraw
     drawRate: 12 # 30 seconds
