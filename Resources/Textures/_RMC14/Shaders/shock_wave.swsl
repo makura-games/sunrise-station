@@ -1,3 +1,8 @@
+// Sunrise added start - в кадре уже учтено освещение сцены.
+light_mode unshaded;
+blend_mode none;
+// Sunrise added end
+
 uniform sampler2D SCREEN_TEXTURE;
 uniform highp vec2 renderScale;
 uniform lowp int count;
@@ -9,32 +14,36 @@ uniform highp float[10] time;
 
 void fragment() {
     highp vec2 coord = FRAGCOORD.xy * SCREEN_PIXEL_SIZE.xy;
-    highp float ratio = SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x * 0.6;
+    // Sunrise edit start - считаем радиус и суммарное смещение волны в пикселях спрайта.
+    highp vec2 pixel = SCREEN_PIXEL_SIZE.xy * max(renderScale, vec2(0.001));
 
     highp vec2 totalOffset = vec2(0.0);
 
     for (int i = 0; i < count; ++i) {
-        highp vec2 WaveCentre = position[i];
+        highp vec2 delta = (coord - position[i]) / pixel;
+        highp float dist = length(delta);
+        highp float age = time[i];
+        // Скорость фронта 25 тайлов в секунду, ширина кольца по 2,5 тайла с каждой стороны.
+        highp float diff = dist / 800.0 - age;
+        if (abs(diff) >= 0.1)
+            continue;
 
-        highp float Dist = distance(
-            vec2(coord.x, coord.y * ratio),
-            vec2(WaveCentre.x, WaveCentre.y * ratio)
-        );
-
-        highp float CurrentTime = time[i];
-
-        if (Dist <= (CurrentTime + 0.1) && Dist >= (CurrentTime - 0.1)) {
-            highp float Diff = Dist - CurrentTime;
-            highp float ScaleDiff = 1.0 - pow(abs(Diff * sharpness[i]), width[i]);
-            highp float DiffTime = Diff * ScaleDiff;
-            highp vec2 DiffTexCoord = normalize(coord - WaveCentre);
-
-            totalOffset += (DiffTexCoord * DiffTime) / (CurrentTime * Dist * falloffPower[i]);
-        }
+        highp float shape = 1.0 - pow(clamp(abs(diff * sharpness[i]), 0.0, 1.0), max(width[i], 0.01));
+        highp float fade = 1.0 - smoothstep(0.05, 0.1, abs(diff));
+        // В центре смещение сходит к нулю. Деление на расстояние без ограничения выворачивало кадр.
+        highp vec2 direction = delta / max(dist, 16.0);
+        totalOffset += direction * (diff * 160.0 * shape * fade / max(1.0, age * falloffPower[i]));
     }
 
-    coord += totalOffset;
+    // За пределами кольца оставляем исходный кадр без повторной записи цвета.
+    if (dot(totalOffset, totalOffset) == 0.0)
+        discard;
 
-    highp vec4 Color = texture(SCREEN_TEXTURE, coord);
-    COLOR = Color;
+    // Даже у нескольких одновременных взрывов смещение не превышает четверти тайла.
+    totalOffset *= 8.0 / max(8.0, length(totalOffset));
+    coord = clamp(coord + totalOffset * pixel, SCREEN_PIXEL_SIZE * 0.5, vec2(1.0) - SCREEN_PIXEL_SIZE * 0.5);
+
+    // При эмуляции sRGB Clyde кодирует результат на выходе. Сначала декодируем цвет кадра.
+    COLOR = zTextureSpec(SCREEN_TEXTURE, coord);
+    // Sunrise edit end
 }

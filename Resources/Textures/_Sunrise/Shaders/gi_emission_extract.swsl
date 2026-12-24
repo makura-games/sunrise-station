@@ -1,0 +1,36 @@
+light_mode unshaded;
+blend_mode none;
+
+// В TEXTURE лежат только активные светящиеся слои. Альфа результата хранит настоящие препятствия.
+uniform sampler2D WALL_TEXTURE;
+uniform highp vec2 targetSize;
+uniform highp float threshold;
+uniform highp float emissionStrength;
+
+void fragment()
+{
+    highp vec2 uv = FRAGCOORD.xy / targetSize;
+    highp vec3 glow = vec3(0.0);
+    highp vec3 brightest = vec3(0.0);
+    highp float peak = 0.0;
+    for (int y = 0; y < 4; y++)
+    {
+        for (int x = 0; x < 4; x++)
+        {
+            highp vec2 offset = (vec2(float(x), float(y)) - 1.5) * 0.25;
+            highp vec3 candidate = texture2D(TEXTURE, uv + offset / targetSize).rgb;
+            highp float value = max(candidate.r, max(candidate.g, candidate.b));
+            candidate *= smoothstep(threshold, threshold + 0.1, value);
+            glow += candidate;
+            if (value > peak)
+            {
+                peak = value;
+                brightest = candidate;
+            }
+        }
+    }
+
+    // Тонкие линии дисплеев должны быть заметны и при неполном покрытии блока.
+    glow = mix(glow / 16.0, brightest, 0.25) * emissionStrength;
+    COLOR = vec4(glow, texture2D(WALL_TEXTURE, uv).r);
+}

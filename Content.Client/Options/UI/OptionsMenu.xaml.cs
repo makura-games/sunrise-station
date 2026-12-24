@@ -17,6 +17,7 @@ namespace Content.Client.Options.UI
 
             // Sunrise-Start
             SetTabsName();
+            SubscribeGraphicsPreset();
             // Sunrise-End
 
             UpdateTabs();

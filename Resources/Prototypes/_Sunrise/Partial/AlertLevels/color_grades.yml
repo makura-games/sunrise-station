@@ -1,0 +1,25 @@
+# Цветокоррекция обзора на время уровня тревоги.
+
+- type: !PartialOnly alertLevel
+  id: Yellow
+  colorGrade: SunriseColorGradeAlertYellow
+
+- type: !PartialOnly alertLevel
+  id: Red
+  colorGrade: SunriseColorGradeAlertRed
+
+- type: !PartialOnly alertLevel
+  id: Violet
+  colorGrade: SunriseColorGradeAlertViolet
+
+- type: !PartialOnly alertLevel
+  id: DeltaNuke
+  colorGrade: SunriseColorGradeAlertDelta
+
+- type: !PartialOnly alertLevel
+  id: Epsilon
+  colorGrade: SunriseColorGradeAlertEpsilon
+
+- type: !PartialOnly alertLevel
+  id: Gamma
+  colorGrade: SunriseColorGradeAlertGamma

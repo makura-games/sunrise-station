@@ -1,0 +1,42 @@
+light_mode unshaded;
+blend_mode none;
+
+uniform sampler2D SCREEN_TEXTURE;
+uniform sampler2D LIGHT_TEXTURE;
+uniform sampler2D STENCIL_TEXTURE;
+uniform sampler2D REFLECTION_STRIP;
+uniform highp float stripScale;
+
+uniform highp vec2 targetSize;
+uniform highp float threshold;
+
+// Освещённая поверхность редко ярче 0.8 от падающего света, всё что выше — собственное свечение.
+const highp float LIT_ALBEDO = 0.8;
+
+highp vec3 extractGlow(highp vec2 uv, highp vec3 light)
+{
+    highp vec4 source = uv.y >= 1.0 && stripScale > 0.0
+        ? zTextureSpec(REFLECTION_STRIP, vec2(uv.x, (uv.y - 1.0) * stripScale))
+        : zTextureSpec(SCREEN_TEXTURE, uv);
+    // У скрытых источников остаётся только зеркальное отражение.
+    highp vec3 screen = source.rgb * step(0.75, source.a);
+    highp vec3 glow = max(screen - light * LIT_ALBEDO, 0.0);
+    highp float peak = max(glow.r, max(glow.g, glow.b));
+    return glow * smoothstep(threshold, threshold + 0.25, peak);
+}
+
+void fragment()
+{
+    highp vec2 uv = FRAGCOORD.xy / targetSize;
+    highp vec3 light = texture2D(LIGHT_TEXTURE, uv).rgb;
+    // Цель вдвое меньше экрана. Учитываем все четыре пикселя до усреднения, иначе
+    // тонкие линии дисплеев попеременно исчезают и вспыхивают при движении камеры.
+    highp vec2 d = vec2(0.25) / targetSize;
+    highp vec3 glow = (extractGlow(uv - d, light) + extractGlow(uv + d, light)
+        + extractGlow(uv + vec2(d.x, -d.y), light) + extractGlow(uv + vec2(-d.x, d.y), light)) * 0.25;
+
+    // В дополнительной полосе рисуются только спрайты, фона космоса там нет.
+    if (uv.y < 1.0)
+        glow *= step(0.5, texture2D(STENCIL_TEXTURE, uv).a);
+    COLOR = vec4(glow, 1.0);
+}

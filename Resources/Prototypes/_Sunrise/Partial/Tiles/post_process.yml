@@ -1,0 +1,41 @@
+# Глянцевость и прозрачность полов для экранной постобработки.
+
+- type: !PartialOnly tile
+  id: FloorWhiteMarble
+  shine: 0.8
+
+- type: !PartialOnly tile
+  id: FloorWhiteMarbleMono
+  shine: 0.8
+
+- type: !PartialOnly tile
+  id: FloorDarkMarble
+  shine: 0.8
+
+- type: !PartialOnly tile
+  id: FloorDarkMarbleMono
+  shine: 0.8
+
+- type: !PartialOnly tile
+  id: FloorGold
+  shine: 0.7
+
+- type: !PartialOnly tile
+  id: FloorSilver
+  shine: 0.7
+
+- type: !PartialOnly tile
+  id: FloorGlassPlastitanium
+  showsSpace: true
+
+- type: !PartialOnly tile
+  id: FloorGlassBronze
+  showsSpace: true
+
+- type: !PartialOnly tile
+  id: FloorGlassPlasmaReinforced
+  showsSpace: true
+
+- type: !PartialOnly tile
+  id: FloorGlassUraniumReinforced
+  showsSpace: true

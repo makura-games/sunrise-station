@@ -2,6 +2,12 @@
   id: RMCShockWave
   kind: source
   path: "/Textures/_RMC14/Shaders/shock_wave.swsl"
+  # Sunrise added start - Clyde помечает единицей скрытые за стенами пиксели после расчёта FOV.
+  stencil:
+    ref: 1
+    op: Keep
+    func: NotEqual
+  # Sunrise added end
 
 - type: shader
   id: RMCXenoScreechShockWave
