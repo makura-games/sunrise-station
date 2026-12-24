@@ -87,6 +87,11 @@ public sealed partial class WaggingSystem : EntitySystem
     [PublicAPI]
     public bool TryToggleWagging(Entity<WaggingComponent?> ent, bool? desired = null)
     {
+        // Sunrise added start - переключение виляния по фактическому состоянию маркировок
+        if (TryToggleSunriseWagging(ent, desired, out var sunriseResult))
+            return sunriseResult;
+        // Sunrise added end
+
         if (!Resolve(ent, ref ent.Comp))
             return false;
 
@@ -118,7 +123,6 @@ public sealed partial class WaggingSystem : EntitySystem
             {
                 var currentMarkingId = layerMarkings[i].MarkingId;
                 string newMarkingId;
-
                 if (ent.Comp.Wagging)
                 {
                     newMarkingId = $"{currentMarkingId}{ent.Comp.Suffix}";

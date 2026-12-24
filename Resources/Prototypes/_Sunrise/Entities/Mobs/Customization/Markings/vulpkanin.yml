@@ -292,7 +292,8 @@
 
 - type: marking
   id: VulpTailWag
-  parent: BaseSunriseMarkingVulpTail
+  bodyPart: Tail
+  groupWhitelist: []
   sprites:
   - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
     state: vulp_wag
@@ -301,7 +302,8 @@
 
 - type: marking
   id: VulpTailWagTip
-  parent: BaseSunriseMarkingVulpTail
+  bodyPart: Tail
+  groupWhitelist: []
   sprites:
   - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
     state: vulp_wag
@@ -355,7 +357,8 @@
 
 - type: marking
   id: VulpTailFoxWag
-  parent: BaseSunriseMarkingVulpTail
+  bodyPart: Tail
+  groupWhitelist: []
   sprites:
   - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
     state: fox_wag
@@ -364,7 +367,8 @@
 
 - type: marking
   id: VulpTailFoxWagTip
-  parent: BaseSunriseMarkingVulpTail
+  bodyPart: Tail
+  groupWhitelist: []
   sprites:
   - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
     state: fox_wag
@@ -379,25 +383,11 @@
     state: bushfluff
 
 - type: marking
-  id: VulpTailBushyWag
-  parent: BaseSunriseMarkingVulpTail
-  sprites:
-  - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
-    state: bushfluff_wag
-
-- type: marking
   id: VulpTailCoyote
   parent: BaseSunriseMarkingVulpTail
   sprites:
   - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
     state: coyote
-
-- type: marking
-  id: VulpTailCoyoteWag
-  parent: BaseSunriseMarkingVulpTail
-  sprites:
-  - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
-    state: coyote_wag
 
 - type: marking
   id: VulpTailCorgiWag
@@ -430,6 +420,14 @@
     state: fox2
 
 - type: marking
+  id: VulpTailFox2Animated
+  bodyPart: Tail
+  groupWhitelist: []
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
+    state: fox2
+
+- type: marking
   id: VulpTailFox3
   parent: BaseSunriseMarkingVulpTail
   sprites:
@@ -437,6 +435,27 @@
     state: fox3
   - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
     state: fox3-tip
+- type: marking
+  id: BigFoxTailAnimated
+  bodyPart: Tail
+  groupWhitelist: []
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/big_fox_tail.rsi
+    state: tail_fox_wag_stripes_prime
+  - sprite: _Sunrise/Mobs/Customization/big_fox_tail.rsi
+    state: tail_fox_wag_stripes_second
+  - sprite: _Sunrise/Mobs/Customization/big_fox_tail.rsi
+    state: tail_fox_wag_stripes_third
+
+- type: marking
+  id: LizardTailAnimated
+  bodyPart: Tail
+  groupWhitelist: []
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/human_tails.rsi
+    state: lizard_tail_primary
+  - sprite: _Sunrise/Mobs/Customization/human_tails.rsi
+    state: lizard_tail_secondary
 
 - type: marking
   id: VulpTailFennec
@@ -565,7 +584,7 @@
     state: bushfluff_wag
 
 - type: marking
-  id: VulpTailBushyWagAnimated
+  id: VulpTailBushyWag
   bodyPart: Tail
   groupWhitelist: []
   sprites:
@@ -573,7 +592,7 @@
     state: bushfluff_wag
 
 - type: marking
-  id: VulpTailCoyoteWagAnimated
+  id: VulpTailCoyoteWag
   bodyPart: Tail
   groupWhitelist: []
   sprites:
@@ -587,14 +606,6 @@
   sprites:
   - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
     state: corgi_wag
-
-- type: marking
-  id: VulpTailHuskyAltAnimated
-  bodyPart: Tail
-  groupWhitelist: []
-  sprites:
-  - sprite: Mobs/Customization/Vulpkanin/tail_markings.rsi
-    state: husky-wagging
 
 - type: marking
   id: VulpTailDalmatianWagAnimated
@@ -624,13 +635,6 @@
   - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
     state: vulp_wag-tip
 
-- type: marking
-  id: VulpTailFox2Animated
-  bodyPart: Tail
-  groupWhitelist: []
-  sprites:
-  - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
-    state: fox_wag
 
 - type: marking
   id: VulpTailFox3Animated
@@ -638,9 +642,9 @@
   groupWhitelist: []
   sprites:
   - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
-    state: fox_wag
+    state: fox3
   - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
-    state: fox_wag-tip
+    state: fox3-tip # не существует виляющего спрайта
 
 - type: marking
   id: VulpTailOtieAnimated
@@ -650,6 +654,35 @@
   # Для этого хвоста нет отдельных кадров анимации; сохраняем его форму без warning.
   - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
     state: otie
+
+- type: marking
+  id: MoonTailAnimated
+  bodyPart: Tail
+  groupWhitelist: []
+  sprites:
+  # Для этого хвоста нет отдельных кадров анимации; сохраняем его форму без warning.
+  - sprite: _Sunrise/Mobs/Customization/Vulpkanin/moon_tail.rsi
+    state: tail_doubletone_prime
+  - sprite: _Sunrise/Mobs/Customization/Vulpkanin/moon_tail.rsi
+    state: tail_doubletone_second
+
+- type: marking
+  id: FoxTailAnimated
+  bodyPart: Tail
+  groupWhitelist: []
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
+    state: vulp_wag
+  - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
+    state: vulp_wag-tip
+
+- type: marking
+  id: VulpTailHuskyAltAnimated
+  bodyPart: Tail
+  groupWhitelist: []
+  sprites:
+  - sprite: _Sunrise/Mobs/Customization/Vulpkanin/tail_markings.rsi
+    state: husky
 
 - type: marking
   id: VulpTailFluffyAltAnimated
@@ -662,15 +695,14 @@
     state: fluffy-wagging-tip
 
 - type: marking
-  id: MoonTailAnimated
+  id: CatTailStripesAnimated
   bodyPart: Tail
   groupWhitelist: []
   sprites:
-  # Для этого хвоста нет отдельных кадров анимации; сохраняем его форму без warning.
-  - sprite: _Sunrise/Mobs/Customization/Vulpkanin/moon_tail.rsi
-    state: tail_doubletone_prime
-  - sprite: _Sunrise/Mobs/Customization/Vulpkanin/moon_tail.rsi
-    state: tail_doubletone_second
+  - sprite: _Sunrise/Mobs/Customization/cat_parts.rsi
+    state: tail_cat_wag_stripes_prime
+  - sprite: _Sunrise/Mobs/Customization/cat_parts.rsi
+    state: tail_cat_wag_stripes_second
 
 # Body Markings (Chest)
 - type: marking

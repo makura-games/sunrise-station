@@ -1,6 +1,9 @@
 using Content.Client._Sunrise.UserInterface.Controls;
+using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
+using Robust.Client.Graphics;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Utility;
 
 // ReSharper disable once CheckNamespace
@@ -10,6 +13,36 @@ public sealed partial class LayerMarkingItem
 {
     private List<MarkingEffectSelectorSliders>? _sunriseEffectSliders;
     private bool _updatingSunriseEffectFromUi;
+    /// <summary>
+    /// Пытается сформировать текстуры превью маркировки с разворотом в профиль для хвостов.
+    /// </summary>
+    /// <param name="textures">Список результирующих текстур для отображения в UI.</param>
+    /// <returns>Возвращает true, если для текущей маркировки применено кастомное превью.</returns>
+    public bool TryGetSunriseMarkingTextures(out List<Texture> textures)
+    {
+        textures = [];
+
+        if (_layer != HumanoidVisualLayers.Tail)
+            return false;
+
+        foreach (var layer in _markingPrototype.Sprites)
+        {
+            if (layer is SpriteSpecifier.Rsi rsiSpecifier)
+            {
+                var rsi = _sprite.RsiStateLike(rsiSpecifier);
+                var direction = rsi.RsiDirections != RsiDirectionType.Dir1
+                    ? RsiDirection.East
+                    : RsiDirection.South;
+                textures.Add(rsi.GetFrame(direction, 0));
+            }
+            else
+            {
+                textures.Add(_sprite.Frame0(layer));
+            }
+        }
+
+        return true;
+    }
 
     public void UpdateSunriseColorSelectors(Marking marking)
     {

@@ -87,7 +87,13 @@ public sealed partial class LayerMarkingItem : BoxContainer, ISearchableControl
 
     private void UpdateData()
     {
-        MarkingTexture.Textures = _markingPrototype.Sprites.Select(layer => _sprite.Frame0(layer)).ToList();
+        // Sunrise added start - отображение превью хвостов в профиль (Direction.East)
+        if (TryGetSunriseMarkingTextures(out var sunriseTextures))
+            MarkingTexture.Textures = sunriseTextures;
+        else
+            MarkingTexture.Textures = _markingPrototype.Sprites.Select(layer => _sprite.Frame0(layer)).ToList();
+        // Sunrise added end
+
         SelectButton.Text = Loc.GetString($"marking-{_markingPrototype.ID}");
     }
 
