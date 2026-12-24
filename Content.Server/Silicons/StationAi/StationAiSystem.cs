@@ -74,6 +74,11 @@ public sealed partial class StationAiSystem : SharedStationAiSystem
     private readonly ProtoId<AlertPrototype> _batteryAlert = "AiBattery";
     private readonly ProtoId<AlertPrototype> _damageAlert = "BorgHealth";
 
+    // Sunrise-Edit start: поддержка привязки камер к отдельным сетям наблюдения.
+    public bool AddTag(StationAiVisionComponent component, string tag) => component.Tags.Add(tag);
+    public bool RemoveTag(StationAiVisionComponent component, string tag) => component.Tags.Remove(tag);
+    // Sunrise-Edit end
+
     public override void Initialize()
     {
         base.Initialize();

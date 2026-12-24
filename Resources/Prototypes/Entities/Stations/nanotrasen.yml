@@ -13,6 +13,7 @@
     - BaseStation
     - BaseStationNews
     - BaseStationCargo
+    - BaseStationXenobiologyOrders # Sunrise edit - подключаем ксенобиологические заказы к стандартным станциям
     - BaseStationJobsSpawning
     - BaseStationRecords
     - BaseStationArrivals

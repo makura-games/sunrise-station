@@ -1,0 +1,24 @@
+- type: tile
+  id: SunriseFloorBluespace
+  name: ent-SunriseSlimeBluespaceFloorTile
+  sprite: /Textures/_Starlight/Tiles/Xenobiology/bluespace.rsi/bluespace.png
+  baseTurf: Plating
+  deconstructTools: [ Prying ]
+  footstepSounds:
+    collection: FootstepFloor
+  itemDrop: SunriseSlimeBluespaceFloorTile
+  heatCapacity: 10000
+
+- type: entity
+  id: SunriseSlimeBluespaceFloorTile
+  parent: FloorTileItemBase
+  name: bluespace floor tile
+  description: A tile that can be placed to create a patch of fast-moving bluespace flooring.
+  components:
+  - type: Sprite
+    sprite: /Textures/_Starlight/Tiles/Xenobiology/bluespace.rsi
+    state: bluespace
+  - type: FloorTile
+    outputs: [ Plating, SunriseFloorBluespace ]
+  - type: Stack
+    stackType: SunriseSlimeBluespaceFloorTile

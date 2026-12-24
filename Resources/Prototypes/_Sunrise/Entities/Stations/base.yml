@@ -139,3 +139,9 @@
   abstract: true
   components:
   - type: MainStation
+# Sunrise added - выносим общий цикл заказов в родительский прототип станции
+- type: entity
+  id: BaseStationXenobiologyOrders
+  abstract: true
+  components:
+  - type: SlimeOrderStation

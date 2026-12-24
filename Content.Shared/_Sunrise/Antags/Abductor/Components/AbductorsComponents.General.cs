@@ -1,4 +1,5 @@
 using Content.Shared._Sunrise.CollectiveMind;
+using Content.Shared._Sunrise.Computers.RemoteEye;
 using Content.Shared.Actions;
 using Content.Shared.Roles.Components;
 using Robust.Shared.GameStates;
@@ -84,7 +85,7 @@ public sealed partial class AbductorComponent : Component
     public ProtoId<CollectiveMindPrototype> AbductorCollectiveMindProto = "Abductor";
 }
 
-[RegisterComponent, NetworkedComponent, Access(typeof(SharedAbductorSystem)), AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, Access(typeof(SharedAbductorSystem), typeof(SharedRemoteEyeSystem)), AutoGenerateComponentState]
 public sealed partial class RemoteEyeSourceContainerComponent : Component
 {
     [DataField, AutoNetworkedField]

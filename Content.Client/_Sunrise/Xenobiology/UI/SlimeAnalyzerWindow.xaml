@@ -1,0 +1,44 @@
+<controls:FancyWindow
+    xmlns="https://spacestation14.io"
+    xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+    MinWidth="430"
+    MaxHeight="620">
+    <ScrollContainer Margin="8" VerticalExpand="True">
+        <BoxContainer Orientation="Vertical" SeparationOverride="6">
+            <BoxContainer Orientation="Horizontal" SeparationOverride="10">
+                <SpriteView Name="SlimeSprite" OverrideDirection="South" Scale="2 2" SetSize="64 64" />
+                <BoxContainer Orientation="Vertical" VerticalExpand="True" SeparationOverride="3">
+                    <Label Name="NameLabel" StyleClasses="FancyWindowTitle" />
+                    <Label Name="KindLabel" />
+                    <Label Name="TierLabel" />
+                </BoxContainer>
+            </BoxContainer>
+
+            <PanelContainer StyleClasses="LowDivider" />
+
+            <Label Text="{Loc 'slime-analyzer-health-label'}" />
+            <ProgressBar Name="HealthBar" MinValue="0" MaxValue="100" HorizontalExpand="True" />
+            <Label Name="HealthLabel" />
+
+            <Label Text="{Loc 'slime-analyzer-nutrition-label'}" />
+            <ProgressBar Name="NutritionBar" MinValue="0" MaxValue="100" HorizontalExpand="True" />
+            <Label Name="NutritionLabel" />
+
+            <Label Text="{Loc 'slime-analyzer-mutation-label'}" />
+            <Label Name="MutationLabel" />
+
+            <PanelContainer StyleClasses="LowDivider" />
+
+            <Label Text="{Loc 'slime-analyzer-split-label'}" />
+            <Label Name="SplitLabel" />
+
+            <Label Text="{Loc 'slime-analyzer-extract-label'}" />
+            <Label Name="ExtractLabel" />
+
+            <PanelContainer StyleClasses="LowDivider" />
+
+            <Label Text="{Loc 'slime-analyzer-possible-mutations-label'}" />
+            <BoxContainer Name="MutationsContainer" Orientation="Vertical" SeparationOverride="3" />
+        </BoxContainer>
+    </ScrollContainer>
+</controls:FancyWindow>

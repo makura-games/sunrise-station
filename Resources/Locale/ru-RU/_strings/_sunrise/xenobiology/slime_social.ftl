@@ -1,0 +1,14 @@
+slime-orders-server-linked = Сервер подключён
+slime-orders-server-select = Выбрать сервер
+slime-bubble-1 = Блюмп!
+slime-bubble-2 = Бламп!
+slime-bubble-3 = Блю-блюп!
+slime-bubble-4 = Бульк?
+slime-emote-1 = пытается завязаться узлом.
+slime-emote-2 = пускает пузырь и пугается, когда тот лопается.
+slime-emote-3 = ненадолго принимает форму кубика.
+slime-emote-4 = расплывается в довольную лужицу.
+slime-emote-5 = пересчитывает свои капли и сбивается.
+slime-emote-6 = изображает желе на тарелке.
+slime-hug = обнимается с соседом ({ $target }) и тихонько булькает.
+slime-feeding-attach-attempt = Слайм пытается на вас залезть!

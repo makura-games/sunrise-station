@@ -1,5 +1,8 @@
 # region Behavior flags
 - type: Tag
+  id: XenobiologyFood
+
+- type: Tag
   id: CantInteract
 
 - type: Tag

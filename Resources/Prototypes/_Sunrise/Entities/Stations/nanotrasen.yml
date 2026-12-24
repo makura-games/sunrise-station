@@ -4,6 +4,7 @@
   - BaseStation
   - BaseStationNews
   - BaseStationCargo
+  - BaseStationXenobiologyOrders # Sunrise edit - включаем общую квоту ксенобиологических заказов
   - BaseStationJobsSpawning
   - BaseStationRecords
   - BaseStationDeliveries
@@ -23,6 +24,7 @@
   - BaseStation
   - BaseStationNews
   - BaseStationCargo
+  - BaseStationXenobiologyOrders # Sunrise edit - включаем общую квоту ксенобиологических заказов
   - BaseStationJobsSpawning
   - BaseStationRecords
   - BaseStationArrivals

@@ -1,0 +1,15 @@
+﻿{
+  "version": 1,
+  "license": "CC-BY-SA-4.0",
+  "copyright": "Sprites by .askal02 (Discord), supplied in slime02.rar",
+  "size": { "x": 32, "y": 32 },
+  "states": [
+    { "name": "base" },
+    {
+      "name": "light_work",
+      "delays": [[0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1]]
+    },
+    { "name": "on" },
+    { "name": "open" }
+  ]
+}

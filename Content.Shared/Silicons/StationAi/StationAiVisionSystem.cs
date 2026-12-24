@@ -120,6 +120,7 @@ public sealed partial class StationAiVisionSystem : EntitySystem
         _singleTiles.Clear();
         _job.Grid = (grid.Owner, grid.Comp2);
         _job.VisibleTiles = _singleTiles;
+        _job.VisibleTileTags = null;
         _parallel.ProcessNow(_job, _job.Data.Count);
 
         return _job.VisibleTiles.Contains(tile);
@@ -148,11 +149,13 @@ public sealed partial class StationAiVisionSystem : EntitySystem
     /// Gets a byond-equivalent for tiles in the specified worldAABB.
     /// </summary>
     /// <param name="expansionSize">How much to expand the bounds before to find vision intersecting it. Makes this the largest vision size + 1 tile.</param>
-    public void GetView(Entity<BroadphaseComponent, MapGridComponent> grid, Box2Rotated worldBounds, HashSet<Vector2i> visibleTiles, float expansionSize = 8.5f)
+    // Sunrise-Edit start: дополнительно возвращаем теги камер для фильтрации изображения.
+    public void GetView(Entity<BroadphaseComponent, MapGridComponent> grid, Box2Rotated worldBounds, HashSet<Vector2i> visibleTiles, Dictionary<Vector2i, HashSet<string>> visibleTileTags, float expansionSize = 8.5f)
     {
         _viewportTiles.Clear();
         _opaque.Clear();
         _seeds.Clear();
+        visibleTileTags.Clear();
 
         // TODO: Would be nice to be able to run this while running the other stuff.
         _seedJob.Grid = (grid.Owner, grid.Comp2);
@@ -219,8 +222,10 @@ public sealed partial class StationAiVisionSystem : EntitySystem
 
         _job.Grid = (grid.Owner, grid.Comp2);
         _job.VisibleTiles = visibleTiles;
+        _job.VisibleTileTags = visibleTileTags;
         _parallel.ProcessNow(_job, _job.Data.Count);
     }
+    // Sunrise-Edit end
 
     private int GetMaxDelta(Vector2i tile, Vector2i center)
     {
@@ -313,12 +318,31 @@ public sealed partial class StationAiVisionSystem : EntitySystem
         public List<Entity<StationAiVisionComponent>> Data = new();
 
         public required HashSet<Vector2i> VisibleTiles;
+        // Sunrise-Edit start: результат видимости хранит теги каждого источника.
+        public Dictionary<Vector2i, HashSet<string>>? VisibleTileTags;
 
         public readonly List<Dictionary<Vector2i, int>> Vis1 = new();
         public readonly List<Dictionary<Vector2i, int>> Vis2 = new();
 
         public readonly List<HashSet<Vector2i>> SeedTiles = new();
         public readonly List<HashSet<Vector2i>> BoundaryTiles = new();
+
+        private void AddVisibleTile(Vector2i tile, Entity<StationAiVisionComponent> seed)
+        {
+            lock (VisibleTiles)
+            {
+                VisibleTiles.Add(tile);
+                if (VisibleTileTags == null || seed.Comp.Tags.Count == 0)
+                    return;
+
+                if (!VisibleTileTags.TryGetValue(tile, out var tags))
+                    VisibleTileTags[tile] = tags = new();
+
+                foreach (var tag in seed.Comp.Tags)
+                    tags.Add(tag);
+            }
+        }
+        // Sunrise-Edit end
 
         public void Execute(int index)
         {
@@ -337,7 +361,7 @@ public sealed partial class StationAiVisionSystem : EntitySystem
                 {
                     foreach (var tile in squircles)
                     {
-                        VisibleTiles.Add(tile.GridIndices);
+                        AddVisibleTile(tile.GridIndices, seed); // Sunrise-Edit: сохраняем теги камеры для быстрой области видимости.
                     }
                 }
 
@@ -470,7 +494,7 @@ public sealed partial class StationAiVisionSystem : EntitySystem
                     // No idea if it's better to do this inside or out.
                     lock (VisibleTiles)
                     {
-                        VisibleTiles.Add(tile);
+                        AddVisibleTile(tile, seed); // Sunrise-Edit: сохраняем теги камеры для расчётной области видимости.
                     }
                 }
             }

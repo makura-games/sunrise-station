@@ -1,0 +1,14 @@
+﻿{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Sprite provided by the user; prepared as a transparent in-game icon.",
+  "size": { "x": 32, "y": 32 },
+  "states": [
+    { "name": "icon" },
+    { "name": "load_1" },
+    { "name": "load_2" },
+    { "name": "load_3" },
+    { "name": "load_4" },
+    { "name": "load_5" }
+  ]
+}
