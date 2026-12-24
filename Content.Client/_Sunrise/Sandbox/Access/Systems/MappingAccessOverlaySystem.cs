@@ -1,4 +1,5 @@
 using Content.Client.Clickable;
+using Content.Client._Sunrise.Graphics;
 using Content.Client._Sunrise.Sandbox.Access.Overlays;
 using Content.Client.Administration.Managers;
 using Robust.Client.GameObjects;
@@ -33,7 +34,7 @@ public sealed partial class MappingAccessOverlaySystem : EntitySystem
     private MappingAccessOverlay? _overlay;
     private MappingAccessOutlineOverlay? _outlineOverlay;
     private MappingAccessReaderResolver? _readerResolver;
-    private MappingAccessTightBounds? _tightBounds;
+    private SpriteOpaqueBounds? _tightBounds;
 
     /// <summary>
     /// Raised after the overlay state or filter settings change.

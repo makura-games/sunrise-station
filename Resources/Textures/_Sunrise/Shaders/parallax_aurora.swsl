@@ -42,10 +42,7 @@ void fragment()
     // Шторм окружает станцию: в центре экрана сияние почти не мешает игре.
     mediump float edge = smoothstep(0.18, 0.75, length(UV - vec2(0.5)));
     if (edge <= 0.0)
-    {
-        COLOR = vec4(0.0);
-        return;
-    }
+        discard;
 
     // Медленный шум по вертикали изгибает занавесы.
     highp float warp = zFBM(vec2(screenPoint.y * 1.3 + seed * 0.01, time * 0.15)) * 1.6;

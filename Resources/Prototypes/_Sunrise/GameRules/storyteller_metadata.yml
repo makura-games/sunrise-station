@@ -278,6 +278,8 @@
   threatCost: 30
   minStationStrength: 5
   maxStress: 100
+  reoccurrenceDelayMinutes: 90
+  allowRepeatWhileActive: false
 
 - type: storytellerMetadata
   id: KingRatMigrationHighPop
@@ -285,6 +287,8 @@
   threatCost: 60
   minStationStrength: 15
   maxStress: 80
+  reoccurrenceDelayMinutes: 90
+  allowRepeatWhileActive: false
 
 - type: storytellerMetadata
   id: DragonSpawn
@@ -352,6 +356,8 @@
   minStationStrength: 10
   maxStress: 75
   weightModifier: 5.0
+  reoccurrenceDelayMinutes: 90
+  allowRepeatWhileActive: false
 
 - type: storytellerMetadata
   id: ParadoxCloneSpawn
@@ -394,7 +400,7 @@
 - type: storytellerMetadata
   id: ZombieOutbreak
   threatType: MajorAntag
-  threatCost: 220
+  threatCost: 150
   minStationStrength: 30
   maxStress: 75
 
@@ -416,7 +422,7 @@
 - type: storytellerMetadata
   id: Traitor
   threatType: MajorAntag
-  threatCost: 100
+  threatCost: 80
   minStationStrength: 10
   maxStress: 85
   weightModifier: 1.5
@@ -432,7 +438,7 @@
 - type: storytellerMetadata
   id: Nukeops
   threatType: MajorAntag
-  threatCost: 250
+  threatCost: 160
   minStationStrength: 30
   maxStress: 85
   weightModifier: 1.0
@@ -440,7 +446,7 @@
 - type: storytellerMetadata
   id: Revolutionary
   threatType: MajorAntag
-  threatCost: 220
+  threatCost: 150
   minStationStrength: 25
   maxStress: 85
   weightModifier: 0.8
@@ -448,7 +454,7 @@
 - type: storytellerMetadata
   id: Zombie
   threatType: MajorAntag
-  threatCost: 220
+  threatCost: 150
   minStationStrength: 30
   maxStress: 75
   weightModifier: 0.8
@@ -464,16 +470,16 @@
 - type: storytellerMetadata
   id: Pirates
   threatType: MajorAntag
-  threatCost: 50
-  minStationStrength: 0
+  threatCost: 110
+  minStationStrength: 15
   maxStress: 80
-  weightModifier: 2.0
-  allowRepeatWhileActive: true
+  weightModifier: 1.0
+  allowRepeatWhileActive: false
 
 - type: storytellerMetadata
   id: BloodCult
   threatType: MajorAntag
-  threatCost: 220
+  threatCost: 150
   minStationStrength: 30
   maxStress: 75
   weightModifier: 0.8
@@ -481,7 +487,7 @@
 - type: storytellerMetadata
   id: FleshCult
   threatType: MajorAntag
-  threatCost: 220
+  threatCost: 150
   minStationStrength: 30
   maxStress: 75
   weightModifier: 0.8
@@ -489,7 +495,7 @@
 - type: storytellerMetadata
   id: AssaultOps
   threatType: MajorAntag
-  threatCost: 120
+  threatCost: 100
   minStationStrength: 15
   maxStress: 75
   weightModifier: 1.0
@@ -505,7 +511,7 @@
 - type: storytellerMetadata
   id: ClockworkCult
   threatType: MajorAntag
-  threatCost: 220
+  threatCost: 150
   minStationStrength: 30
   maxStress: 75
   weightModifier: 0.8
@@ -513,7 +519,7 @@
 - type: storytellerMetadata
   id: SunriseCultWarRule
   threatType: MajorAntag
-  threatCost: 260
+  threatCost: 180
   minStationStrength: 40
   maxStress: 60
   weightModifier: 0.5

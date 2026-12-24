@@ -17,6 +17,7 @@
         starDensity: 0.95
         coreColor: "#FFDDA8"
         haloColor: "#FFF1D6"
+      drawDepth: 10
       slowness: 0.9995
       tiled: false
       scale: "0.9, 0.9"
@@ -30,6 +31,7 @@
         coreRadius: 0.16
         glowStrength: 0.35
         haloColor: "#A9C4FF"
+      drawDepth: 10
       slowness: 0.9992
       tiled: false
       scale: "0.55, 0.55"
@@ -40,6 +42,7 @@
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/Asteroids.png"
+      drawDepth: 55
       slowness: 0.998046875
       scale: "0.8, 0.8"
   layersLQ:
@@ -52,6 +55,7 @@
         starDensity: 0.95
         coreColor: "#FFDDA8"
         haloColor: "#FFF1D6"
+      drawDepth: 10
       slowness: 0.9995
       tiled: false
       scale: "0.9, 0.9"

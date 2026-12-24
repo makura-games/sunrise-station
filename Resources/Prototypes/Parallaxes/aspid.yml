@@ -19,6 +19,7 @@
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/AspidParallaxNeb.png"
+      drawDepth: 30 # Sunrise-Edit — глубина относительно эффектов неба.
       slowness: 0.967046875
       scale: "1, 1"
     - texture:

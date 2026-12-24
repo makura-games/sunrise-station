@@ -62,10 +62,7 @@ void fragment()
     highp vec2 centered = UV * 2.0 - 1.0;
     highp float radius = length(centered);
     if (radius >= 1.0)
-    {
-        COLOR = vec4(0.0);
-        return;
-    }
+        discard;
 
     mediump float density = clusterDensity(radius);
 

@@ -9,6 +9,7 @@
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/KettleParallaxNeb.png"
+      drawDepth: 30 # Sunrise-Edit — глубина относительно эффектов неба.
       slowness: 0.95
       scale: "1.5, 1.5"
       scrolling: "0.1, -0.05"

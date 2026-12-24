@@ -2,7 +2,8 @@ light_mode unshaded;
 blend_mode none;
 
 // Цвет поверхностей прошлого кадра: экран, делённый на падающий свет, даёт цвет самого пола или стены.
-// Альфа 0 — цвет неизвестен (космос, тёмные места).
+// Альфа 0 — цвет неизвестен (космос, тёмные места). RGB умножен на альфу, иначе при линейной
+// фильтрации неизвестный цвет попал бы к соседям.
 
 uniform sampler2D SCREEN_TEXTURE;
 uniform sampler2D LIGHT_TEXTURE;
@@ -12,7 +13,7 @@ uniform highp vec2 targetSize;
 void fragment()
 {
     highp vec2 uv = FRAGCOORD.xy / targetSize;
-    highp vec3 screen = zTextureSpec(SCREEN_TEXTURE, uv).rgb;
+    highp vec4 source = zTextureSpec(SCREEN_TEXTURE, uv);
     highp vec3 light = texture2D(LIGHT_TEXTURE, uv).rgb;
     highp float station = step(0.5, texture2D(STENCIL_TEXTURE, uv).a);
     highp float peak = max(light.r, max(light.g, light.b));
@@ -20,9 +21,10 @@ void fragment()
     // Канал, которого почти нет в свете, ничего не говорит о поверхности; он берёт среднее остальных,
     // чтобы красная лампа не делала красными все стены.
     highp vec3 known = step(vec3(peak * 0.1), light);
-    highp vec3 ratio = clamp(screen / max(light, vec3(0.001)), 0.0, 1.0);
+    highp vec3 ratio = clamp(source.rgb / max(light, vec3(0.001)), 0.0, 1.0);
     highp float average = dot(ratio, known) / max(dot(known, vec3(1.0)), 1.0);
     highp vec3 albedo = mix(vec3(average), ratio, known);
 
-    COLOR = vec4(albedo, station * step(0.02, peak));
+    highp float confidence = station * step(0.02, peak) * step(0.75, source.a);
+    COLOR = vec4(albedo * confidence, confidence);
 }

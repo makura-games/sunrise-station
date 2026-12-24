@@ -36,7 +36,7 @@ namespace Content.Client.Clickable
         };
 
         private const float Threshold = 0.1f;
-        private const int ClickRadius = 2;
+        internal const int ClickRadius = 2; // Sunrise edit - общий отступ для клика и рамки маппинга.
 
         [Dependency] private IResourceCache _resourceCache = default!;
 
@@ -232,7 +232,7 @@ namespace Content.Client.Clickable
         }
     }
 
-    public interface IClickMapManager
+    public partial interface IClickMapManager // Sunrise edit - partial для доступа к отдельным кадрам.
     {
         public bool IsOccluding(Texture texture, Vector2i pos);
 

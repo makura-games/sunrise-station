@@ -32,6 +32,13 @@ public sealed partial class StorytellerMetadataPrototype : IPrototype
     [DataField]
     public bool AllowRepeatWhileActive;
 
+    /// <summary>
+    /// Минимум минут между повторами события под управлением Рассказчика.
+    /// Если задержка самого события больше, действует она.
+    /// </summary>
+    [DataField]
+    public float ReoccurrenceDelayMinutes;
+
     [DataField("descriptionLocKey")]
     public string? DescriptionLocKey = null;
 

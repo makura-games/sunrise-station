@@ -23,6 +23,7 @@ public sealed partial class OptionsUIController
         if (_sunriseOptionsWindow is not { Disposed: false })
         {
             _sunriseOptionsWindow = UIManager.CreateWindow<SunriseOptionsMenu>();
+            _sunriseOptionsWindow.GraphicsPresetApplying += OnGraphicsPresetApplying;
             _sunriseOptionsWindow.GraphicsPresetApplied += OnGraphicsPresetApplied;
         }
 
@@ -32,6 +33,12 @@ public sealed partial class OptionsUIController
             _sunriseOptionsWindow.OpenCentered();
         }
         _sunriseOptionsWindow.MoveToFront();
+    }
+
+    private void OnGraphicsPresetApplying()
+    {
+        if (_optionsWindow is { Disposed: false, IsOpen: true })
+            _optionsWindow.RememberGraphicsOptions();
     }
 
     private void OnGraphicsPresetApplied()

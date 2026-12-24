@@ -7,6 +7,12 @@ public sealed class SunriseOptionsMenu : DefaultWindow
 {
     private readonly ExtraTab _settings;
 
+    public event Action? GraphicsPresetApplying
+    {
+        add => _settings.GraphicsPresetApplying += value;
+        remove => _settings.GraphicsPresetApplying -= value;
+    }
+
     internal event Action? GraphicsPresetApplied
     {
         add => _settings.GraphicsPresetApplied += value;

@@ -12,6 +12,11 @@
   - Fugitive
   - SiliconLiberation
   - Thief
+  - AbductorsSpawn
+  blockedEvents:
+  - SlimesSpawnHorde
+  - SnakeSpawnHorde
+  - SpiderSpawnHorde
   durationMultiplier: 1
   relaxationMinMinutes: 20
   relaxationMaxMinutes: 40
@@ -28,13 +33,13 @@
 
 - type: storytellerType
   id: Classic
-  budgetModifier: 1.0
+  budgetModifier: 1.25
   maxBudgetModifier: 1.0
   durationMultiplier: 1.0
-  relaxationMinMinutes: 10
-  relaxationMaxMinutes: 20
-  buildUpMinMinutes: 15
-  buildUpMaxMinutes: 30
+  relaxationMinMinutes: 8
+  relaxationMaxMinutes: 15
+  buildUpMinMinutes: 10
+  buildUpMaxMinutes: 20
   peakMinMinutes: 10
   peakMaxMinutes: 20
   recoveryMinMinutes: 10
@@ -42,8 +47,8 @@
   strengthArmedCrewCoefficient: 10
   strengthSecurityCoefficient: 15
   globalEventCooldownMinutes: 1
-  majorEventCooldownMinutes: 12
-  maxMajorBudgetCarryover: 60
+  majorEventCooldownMinutes: 10
+  maxMajorBudgetCarryover: 80
 
 - type: storytellerType
   id: Insane

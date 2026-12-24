@@ -5,6 +5,8 @@ blend_mode add;
 
 uniform highp vec2 targetSize;
 uniform highp float strength;
+uniform sampler2D SPRITE_LIGHT;
+uniform highp vec4 lightUv;
 
 // Карта света к этому проходу уже затемнена вне поля зрения, отражённый свет маскируется так же, иначе он виден сквозь стены.
 uniform sampler2D FOV_TEXTURE;
@@ -30,6 +32,10 @@ highp float fovVisibility(highp vec2 diff)
 void fragment()
 {
     highp vec3 bounce = zTextureSpec(TEXTURE, FRAGCOORD.xy / targetSize).rgb * strength;
+
+    // Локальная подсветка не попадает в историю повторных отражений.
+    if (lightUv.x > 0.0)
+        bounce += texture2D(SPRITE_LIGHT, (FRAGCOORD.xy / targetSize) * lightUv.xy + lightUv.zw).rgb;
 
     // NaN или бесконечность разошлись бы размытием движка по всей карте света; некоторые драйверы их дают.
     if (any(notEqual(bounce, bounce)))

@@ -13,6 +13,7 @@
         veinsFromMask: true
         color: "#C73C75"
         secondaryColor: "#2B0D19"
+      drawDepth: 30
       slowness: 0.9984
       tiled: false
       worldAdjustPosition: "-13.8, -7.425"
@@ -28,6 +29,7 @@
         veinsFromMask: true
         color: "#3CC79A"
         secondaryColor: "#0D2B22"
+      drawDepth: 30
       slowness: 0.9971
       tiled: false
       worldAdjustPosition: "12, 6.75"
@@ -42,6 +44,7 @@
         veinsFromMask: true
         color: "#653CC7"
         secondaryColor: "#160D2B"
+      drawDepth: 30
       slowness: 0.9958
       tiled: false
       worldAdjustPosition: "13.2, -7.762"
@@ -57,6 +60,7 @@
     # Sunrise added start - далёкие скопления и галактика делают небо по умолчанию узнаваемым.
     - texture:
         !type:GlobularClusterParallaxTextureSource
+      drawDepth: 10
       slowness: 0.9995
       tiled: false
       scale: "0.75, 0.75"
@@ -70,6 +74,7 @@
         coreRadius: 0.15
         glowStrength: 0.4
         haloColor: "#A9C4FF"
+      drawDepth: 10
       slowness: 0.9992
       tiled: false
       scale: "0.5, 0.5"
@@ -80,6 +85,7 @@
     - texture:
         !type:SpiralGalaxyParallaxTextureSource
         angle: 18
+      drawDepth: 10
       slowness: 0.9997
       tiled: false
       scale: "0.6, 0.6"
@@ -98,6 +104,7 @@
         veinsFromMask: true
         color: "#C73C75"
         secondaryColor: "#2B0D19"
+      drawDepth: 30
       slowness: 0.9984
       tiled: false
       worldAdjustPosition: "-13.8, -7.425"
@@ -113,6 +120,7 @@
     # Sunrise added start - главный объект неба по умолчанию остаётся и в LQ.
     - texture:
         !type:GlobularClusterParallaxTextureSource
+      drawDepth: 10
       slowness: 0.9995
       tiled: false
       scale: "0.75, 0.75"
