@@ -8,9 +8,6 @@
   - type: Sprite
     sprite: _Sunrise/Modsuits/cores.rsi
   - type: ModsuitCore
-  - type: Tag
-    tags:
-    - ModsuitCore
 
 - type: entity
   parent: [ SunriseBaseModsuitCore, PowerCellSlotMediumItem ]

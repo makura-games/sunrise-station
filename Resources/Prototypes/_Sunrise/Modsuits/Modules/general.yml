@@ -227,6 +227,7 @@
     moduleType: Toggle
     activeDraw: 0.1
     requiredParts: [ head ]
+    conflicts: [ SunriseModsuitFlashlight ]
     idleLayers:
     - sprite: _Sunrise/Modsuits/module_overlays.rsi
       state: flashlight
