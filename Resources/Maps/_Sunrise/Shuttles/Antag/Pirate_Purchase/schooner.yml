@@ -1,11 +1,11 @@
 meta:
   format: 7
   category: Grid
-  engineVersion: 289.0.3
+  engineVersion: 289.0.11
   forkId: ""
   forkVersion: ""
-  time: 10/17/2026 15:04:23
-  entityCount: 505
+  time: 12/24/2026 16:20:02
+  entityCount: 522
 maps: []
 grids:
 - 1
@@ -82,6 +82,11 @@ entities:
       version: 2
       data:
         uniqueMixes:
+        - temperature: 293.14975
+          volume: 2500
+          moles:
+            Oxygen: 21.824879
+            Nitrogen: 82.10312
         - temperature: 293.15
           volume: 2500
           moles:
@@ -95,68 +100,70 @@ entities:
           moles: {}
         tiles:
           0,0:
-            0: 65294
+            0: 256
+            1: 65038
           -1,0:
-            0: 60942
+            1: 60942
           0,1:
-            0: 59455
+            1: 59455
           -1,1:
-            0: 57998
+            1: 57998
           0,2:
-            0: 14190
+            1: 14190
           -1,2:
-            0: 35854
-            1: 256
+            1: 35854
+            2: 256
           0,3:
-            0: 3
-            2: 13056
+            1: 3
+            3: 13056
           -1,3:
-            0: 8
-            2: 34816
-          0,4:
-            2: 1
-            1: 272
-          0,-1:
-            0: 57599
-          1,2:
-            1: 256
-          1,0:
-            1: 2
-            2: 26112
-          1,1:
-            2: 6
-            1: 512
-          1,-1:
-            1: 8192
-            2: 102
-          0,-3:
-            0: 29184
-          -1,-3:
-            0: 51200
-            1: 256
-          0,-2:
-            0: 49663
-          -1,-2:
-            0: 24814
-          -1,-1:
-            0: 57582
-          1,-3:
-            1: 256
-          1,-2:
-            1: 32
-            2: 24576
-          -2,0:
-            2: 52224
             1: 8
+            3: 34816
+          0,4:
+            3: 1
+            2: 272
+          0,-1:
+            1: 57583
+            0: 16
+          1,2:
+            2: 256
+          1,0:
+            2: 2
+            3: 26112
+          1,1:
+            3: 6
+            2: 512
+          1,-1:
+            2: 8192
+            3: 102
+          0,-3:
+            1: 29184
+          -1,-3:
+            1: 51200
+            2: 256
+          0,-2:
+            1: 49663
+          -1,-2:
+            1: 24814
+          -1,-1:
+            1: 57582
+          1,-3:
+            2: 256
+          1,-2:
+            2: 32
+            3: 24576
+          -2,0:
+            3: 52224
+            2: 8
           -2,1:
-            2: 12
-            1: 2048
+            3: 12
+            2: 2048
           -2,-1:
-            1: 32768
-            2: 204
+            2: 32768
+            3: 204
           -2,-2:
-            2: 49152
-            1: 128
+            3: 49152
+            2: 128
         chunkSize: 4
     - type: GasTileOverlay
     - type: RadiationGridResistance
@@ -171,6 +178,7 @@ entities:
       chunkHistory: {}
     - type: ImplicitRoof
     - type: ExplosionAirtightGrid
+    - type: LightTree
 - proto: AccordionInstrument
   entities:
   - uid: 382
@@ -178,18 +186,6 @@ entities:
     - type: Transform
       parent: 1
       pos: -2.5,-0.5
-- proto: AirlockExternalGlassShuttlePirateLocked
-  entities:
-  - uid: 2
-    components:
-    - type: Transform
-      parent: 1
-      pos: -0.5,-9.5
-  - uid: 348
-    components:
-    - type: Transform
-      parent: 1
-      pos: 1.5,-9.5
 - proto: APCBasic
   entities:
   - uid: 3
@@ -514,6 +510,106 @@ entities:
     - type: Transform
       parent: 1
       pos: 1.5,15.5
+- proto: BarricadeSandbags
+  entities:
+  - uid: 303
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -5.5,4.5
+  - uid: 508
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -5.5,2.5
+  - uid: 509
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 6.5,4.5
+  - uid: 510
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 6.5,2.5
+  - uid: 511
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 6.5,-2.5
+  - uid: 512
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 6.5,-4.5
+  - uid: 513
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -5.5,-4.5
+  - uid: 514
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -5.5,-2.5
+- proto: BarricadeWood
+  entities:
+  - uid: 515
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -2.5,4.5
+  - uid: 516
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 3.5,4.5
+  - uid: 517
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 3.5,2.5
+  - uid: 518
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -2.5,2.5
+  - uid: 519
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 2.5,3.5
+  - uid: 520
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -1.5,3.5
+  - uid: 521
+    components:
+    - type: Transform
+      parent: 1
+      rot: 1.5707963267948966 rad
+      pos: 3.5,-2.5
+  - uid: 522
+    components:
+    - type: Transform
+      parent: 1
+      rot: -1.5707963267948966 rad
+      pos: -2.5,-2.5
 - proto: Bed
   entities:
   - uid: 64
@@ -2139,18 +2235,18 @@ entities:
       pos: 1.5,2.5
 - proto: CratePirateChestCannonBall
   entities:
-  - uid: 250
+  - uid: 386
+    components:
+    - type: Transform
+      parent: 1
+      pos: -0.5,2.5
+- proto: CratePirateChestSecure
+  entities:
+  - uid: 507
     components:
     - type: Transform
       parent: 1
       pos: 0.5,-2.5
-- proto: CratePirateChestSecure
-  entities:
-  - uid: 303
-    components:
-    - type: Transform
-      parent: 1
-      pos: 0.5,2.5
 - proto: d6Dice
   entities:
   - uid: 223
@@ -2412,13 +2508,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 6.5,-4.5
-- proto: SunriseGyroscopePirate
-  entities:
-  - uid: 282
-    components:
-    - type: Transform
-      parent: 1
-      pos: -2.5,7.5
 - proto: HandLabeler
   entities:
   - uid: 283
@@ -3367,6 +3456,32 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 0.5,7.5
+- proto: SunriseAirlockExternalGlassShuttlePirateLocked
+  entities:
+  - uid: 2
+    components:
+    - type: Transform
+      parent: 1
+      pos: -0.5,-9.5
+  - uid: 348
+    components:
+    - type: Transform
+      parent: 1
+      pos: 1.5,-9.5
+- proto: SunriseGyroscopePirate
+  entities:
+  - uid: 282
+    components:
+    - type: Transform
+      parent: 1
+      pos: -2.5,7.5
+- proto: SunriseResearchDataSiphonBeacon
+  entities:
+  - uid: 250
+    components:
+    - type: Transform
+      parent: 1
+      pos: 0.5,-8.5
 - proto: TableFancyOrange
   entities:
   - uid: 271
@@ -3857,7 +3972,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 0.5,3.5
-- proto: WeaponCapacitorRecharger
+- proto: WeaponCapacitorRechargerPirate
   entities:
   - uid: 304
     components:

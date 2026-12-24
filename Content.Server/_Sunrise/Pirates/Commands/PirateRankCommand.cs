@@ -19,6 +19,40 @@ public sealed partial class PirateRankCommand : IConsoleCommand
     public string Description => Loc.GetString("pirate-rank-command-description");
     public string Help => Loc.GetString("pirate-rank-command-help");
 
+    public CompletionResult GetCompletion(IConsoleShell shell, string[] args)
+    {
+        if (args.Length is < 1 or > 2)
+            return CompletionResult.Empty;
+
+        var jobs = _entities.System<SalvageJobBoardSystem>();
+        var stations = new List<(EntityUid Uid, int MaxRank)>();
+        var query = _entities.AllEntityQueryEnumerator<PirateStationComponent, SalvageJobsDataComponent>();
+        while (query.MoveNext(out var uid, out _, out _))
+        {
+            if (jobs.TryGetPirateDebugRankLimit(uid, out var maxRank))
+                stations.Add((uid, maxRank));
+        }
+
+        if (args.Length == 1)
+        {
+            var options = new List<string> { "reset", "max" };
+            if (stations.Count > 0)
+                options.AddRange(Enumerable.Range(0, stations.Max(station => station.MaxRank) + 1).Select(rank => rank.ToString()));
+
+            return CompletionResult.FromOptions(options);
+        }
+
+        var isNumber = int.TryParse(args[0], out var selectedRank);
+        var isKeyword = args[0].Equals("reset", StringComparison.OrdinalIgnoreCase) ||
+                        args[0].Equals("max", StringComparison.OrdinalIgnoreCase);
+        if (!isKeyword && (!isNumber || selectedRank < 0))
+            return CompletionResult.Empty;
+
+        return CompletionResult.FromOptions(stations
+            .Where(station => isKeyword || selectedRank <= station.MaxRank)
+            .Select(station => _entities.GetNetEntity(station.Uid).ToString()));
+    }
+
     public void Execute(IConsoleShell shell, string argStr, string[] args)
     {
         if (args.Length is < 1 or > 2)

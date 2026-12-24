@@ -153,7 +153,7 @@
   parent: BasePirateShip
   name: shipyard-vessel-pirate-asteroid-name
   description: shipyard-vessel-pirate-asteroid-description
-  price: 2
+  price: 3
   gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/asteroid.yml
 
 - type: shipyardVessel
@@ -165,27 +165,27 @@
   gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/manowar.yml
 
 - type: shipyardVessel
-  id: PirateShipBocakillo
-  parent: BasePirateShip
-  name: shipyard-vessel-pirate-bocakillo-name
-  description: shipyard-vessel-pirate-bocakillo-description
-  price: 8
-  gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/bocakillo.yml
-
-- type: shipyardVessel
   id: PirateShipSchooner
   parent: BasePirateShip
   name: shipyard-vessel-pirate-schooner-name
   description: shipyard-vessel-pirate-schooner-description
-  price: 10
+  price: 9
   gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/schooner.yml
+
+- type: shipyardVessel
+  id: PirateShipBocakillo
+  parent: BasePirateShip
+  name: shipyard-vessel-pirate-bocakillo-name
+  description: shipyard-vessel-pirate-bocakillo-description
+  price: 15
+  gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/bocakillo.yml
 
 - type: shipyardVessel
   id: PirateShipFalcon
   parent: BasePirateShip
   name: shipyard-vessel-pirate-falcon-name
   description: shipyard-vessel-pirate-falcon-description
-  price: 15
+  price: 20
   gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/falcon.yml
 
 - type: shipyardVessel
@@ -193,8 +193,16 @@
   parent: BasePirateShip
   name: shipyard-vessel-pirate-turncoat-name
   description: shipyard-vessel-pirate-turncoat-description
-  price: 25
+  price: 20
   gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/turncoat.yml
+
+- type: shipyardVessel
+  id: PirateShipSantia
+  parent: BasePirateShip
+  name: shipyard-vessel-pirate-santia-name
+  description: shipyard-vessel-pirate-santia-description
+  price: 25
+  gridPath: /Maps/_Sunrise/Shuttles/Antag/Pirate_Purchase/santia.yml
 
 - type: shipyardVessel
   id: PirateShipBrass
