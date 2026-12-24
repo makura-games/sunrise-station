@@ -278,6 +278,8 @@
   threatCost: 30
   minStationStrength: 5
   maxStress: 100
+  reoccurrenceDelayMinutes: 90
+  allowRepeatWhileActive: false
 
 - type: storytellerMetadata
   id: KingRatMigrationHighPop
@@ -285,6 +287,8 @@
   threatCost: 60
   minStationStrength: 15
   maxStress: 80
+  reoccurrenceDelayMinutes: 90
+  allowRepeatWhileActive: false
 
 - type: storytellerMetadata
   id: RevenantSpawn
@@ -346,6 +350,8 @@
   minStationStrength: 10
   maxStress: 75
   weightModifier: 5.0
+  reoccurrenceDelayMinutes: 90
+  allowRepeatWhileActive: false
 
 - type: storytellerMetadata
   id: ParadoxCloneSpawn

@@ -12,6 +12,11 @@
   - Fugitive
   - SiliconLiberation
   - Thief
+  - AbductorsSpawn
+  blockedEvents:
+  - SlimesSpawnHorde
+  - SnakeSpawnHorde
+  - SpiderSpawnHorde
   durationMultiplier: 1
   relaxationMinMinutes: 20
   relaxationMaxMinutes: 40

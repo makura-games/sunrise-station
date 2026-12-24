@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Server._Sunrise.StationMetrics; // Sunrise added - учёт трат карго
 using Content.Server.Cargo.Components;
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.BUI;
@@ -271,6 +272,10 @@ namespace Content.Server.Cargo.Systems
 
             orderDatabase.Orders[component.Account].Remove(order);
             UpdateBankAccount((station.Value, bank), -cost, order.Account);
+            // Sunrise added start - учёт трат карго в метриках станции
+            var spentEv = new CargoFundsSpentEvent(station.Value, cost);
+            RaiseLocalEvent(ref spentEv);
+            // Sunrise added end
             UpdateOrders(station.Value);
         }
 
