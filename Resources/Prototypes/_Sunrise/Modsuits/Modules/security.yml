@@ -91,22 +91,6 @@
 
 - type: entity
   parent: [ SunriseBaseModsuitModule, BaseSecurityContraband ]
-  id: SunriseModsuitModuleProjectileDampener
-  name: projectile dampener module
-  description: Surrounds the wearer with a field in which bullets grow slow and lazy. It treats your own bullets the same way.
-  components:
-  - type: Sprite
-    state: projectile_dampener
-  - type: ModsuitModule
-    moduleType: Toggle
-    complexity: 3
-    activeDraw: 0.3
-    cooldown: 1.5
-  - type: AuraModsuitModule
-    prototype: SunriseModsuitDampenerField
-
-- type: entity
-  parent: [ SunriseBaseModsuitModule, BaseSecurityContraband ]
   id: SunriseModsuitModuleActiveSonar
   name: active sonar module
   description: Sends out a pulse and marks every living thing nearby, walls or no walls. They will hear it too.

@@ -412,17 +412,6 @@
 
 - type: latheRecipe
   parent: SunriseBaseModsuitModuleRecipe
-  id: SunriseModsuitModuleProjectileDampener
-  result: SunriseModsuitModuleProjectileDampener
-  materials:
-    Steel: 500
-    Glass: 250
-    Plastic: 250
-    Gold: 200
-    Diamond: 50
-
-- type: latheRecipe
-  parent: SunriseBaseModsuitModuleRecipe
   id: SunriseModsuitModuleActiveSonar
   result: SunriseModsuitModuleActiveSonar
   materials:

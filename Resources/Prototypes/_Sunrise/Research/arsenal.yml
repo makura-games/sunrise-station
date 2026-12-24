@@ -407,7 +407,6 @@
   tier: 3
   cost: 10000
   recipeUnlocks:
-  - SunriseModsuitModuleProjectileDampener
   - SunriseModsuitModuleBulwark
   - SunriseModsuitModuleVisorNight
   technologyPrerequisites:
