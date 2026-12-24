@@ -58,6 +58,7 @@
   - PKAUpgradeFireRate
   - WeaponTetherGun
   - WeaponGauntletGorilla
+  - FiringPinExpedition # Sunrise added - экспедиционный ударник
 
 # Only contains parts for making basic modular grenades, no actual explosives
 - type: latheRecipePack

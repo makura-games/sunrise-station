@@ -88433,7 +88433,7 @@ entities:
     - type: Transform
       parent: 2
       pos: -79.5,-6.5
-- proto: GunSafeSuperweaponRocketLauncher
+- proto: GunSafeSuperweaponSmartGun
   entities:
   - uid: 11273
     components:

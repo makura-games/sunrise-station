@@ -378,7 +378,7 @@
 
 - type: entity
   name: Vector Super
-  parent: [BaseWeaponSubMachineGun, BaseSyndicateContraband]
+  parent: [BaseSyndicateFiringPin, BaseWeaponSubMachineGun, BaseSyndicateContraband]
   id: WeaponSubMachineGunVector
   description: An early 30-round Vector Super by Waffle Corp chambered in .40. Effective at short to medium range, it fires in two-round bursts or full auto. Its delayed-blowback system redirects the bolt assembly downward.
   components:

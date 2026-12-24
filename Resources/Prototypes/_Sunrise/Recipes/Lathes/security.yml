@@ -560,3 +560,24 @@
     Plastic: 750
     Gold: 600
     Uranium: 600
+
+- type: latheRecipe
+  id: FiringPinExpedition
+  result: FiringPinExpedition
+  categories:
+  - Weapons
+  completetime: 3
+  materials:
+    Steel: 300
+    Glass: 100
+    Silver: 100
+
+- type: latheRecipe
+  id: FiringPinLaser
+  result: FiringPinLaser
+  categories:
+  - Weapons
+  completetime: 7
+  materials:
+    Steel: 200
+    Glass: 500

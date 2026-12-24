@@ -63,7 +63,7 @@
     containers:
       storagebase: !type:AllSelector
         children:
-        - id: WeaponShotgunBulldogBiocode # Sunrise-edit
+        - id: WeaponShotgunBulldog # Sunrise-edit
         - id: MagazineShotgun
           amount: 3
         - id: ShotGunKitSmall # Sunrise-edit
@@ -79,7 +79,7 @@
     containers:
       storagebase: !type:AllSelector
         children:
-        - id: WeaponSubMachineGunC20rBiocode # Sunrise-edit
+        - id: WeaponSubMachineGunC20r # Sunrise-edit
         - id: MagazinePistolSubMachineGun
           amount: 2
         - id: SMGAmmoKit  # Sunrise-edit
@@ -96,7 +96,7 @@
     containers:
       storagebase: !type:AllSelector
         children:
-        - id: WeaponRifleEstocBiocode # Sunrise-edit
+        - id: WeaponRifleEstoc # Sunrise-edit
         - id: MagazineRifle
           amount: 2
         - id: RifleAmmoKit  # Sunrise-edit
@@ -126,7 +126,7 @@
     containers:
       storagebase: !type:AllSelector
         children:
-        - id: WeaponLightMachineGunL6Biocode # Sunrise-edit
+        - id: WeaponLightMachineGunL6 # Sunrise-edit
         - id: MagazineRifleBoxSP
           amount: 2 #Sunrise-add
         - id: MagazineRifleBoxFMJ #Sunrise-add
