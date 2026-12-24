@@ -24,7 +24,7 @@ public sealed partial class NPCUseActionOnTargetSystem : EntitySystem
 
     public bool TryUseTentacleAttack(Entity<NPCUseActionOnTargetComponent?> user, EntityUid target)
     {
-        if (!Resolve(user, ref user.Comp, false))
+        if (!Resolve(user, ref user.Comp, false) || TerminatingOrDeleted(target)) // Sunrise edit - цель могли удалить раньше, чем моб сменил её
             return false;
 
         if (_actions.GetAction(user.Comp.ActionEnt) is not {} action)
