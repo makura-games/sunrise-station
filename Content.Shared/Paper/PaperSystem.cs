@@ -112,7 +112,12 @@ public sealed partial class PaperSystem : EntitySystem
     private void OnInteractUsing(Entity<PaperComponent> entity, ref InteractUsingEvent args)
     {
         // only allow editing if there are no stamps or when using a cyberpen
-        var editable = entity.Comp.StampedBy.Count == 0 || _tagSystem.HasTag(args.Used, WriteIgnoreStampsTag);
+        // Sunrise added start - учитываем наличие подписей при проверке возможности редактирования
+        var hasSignatures = TryComp<Content.Shared._Sunrise.Paper.PaperSignComponent>(entity, out var signComp)
+                            && signComp.SignedBy.Count > 0;
+        var editable = (entity.Comp.StampedBy.Count == 0 && !hasSignatures)
+                       || _tagSystem.HasTag(args.Used, WriteIgnoreStampsTag);
+        // Sunrise added end
         if (_tagSystem.HasTag(args.Used, WriteTag))
         {
             if (editable)
@@ -146,6 +151,11 @@ public sealed partial class PaperSystem : EntitySystem
                 entity.Comp.Mode = PaperAction.Write;
                 _uiSystem.OpenUi(entity.Owner, PaperUiKey.Key, args.User);
                 UpdateUserInterface(entity);
+            }
+            else if (hasSignatures)
+            {
+                // Sunrise edit - сообщение о блокировки редактирования
+                _popupSystem.PopupEntity(Loc.GetString("paper-signed-write-blocked"), entity, args.User);
             }
             args.Handled = true;
             return;
@@ -187,8 +197,10 @@ public sealed partial class PaperSystem : EntitySystem
         var ev = new PaperWriteAttemptEvent(entity.Owner);
         RaiseLocalEvent(args.Actor, ref ev);
         if (ev.Cancelled)
+        {
+            SendSaveRejected(entity.Owner, args.Actor); // Sunrise edit - уведомляем клиент об отклонении сохранения
             return;
-
+        }
         if (args.Text.Length <= entity.Comp.ContentSize)
         {
             SetContent(entity, args.Text);

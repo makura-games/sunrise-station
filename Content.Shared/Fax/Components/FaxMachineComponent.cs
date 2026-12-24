@@ -191,15 +191,23 @@ public sealed partial class FaxPrintout
     // Sunrise-Start
     [DataField]
     public SpriteSpecifier? ImageContent { get; set; }
+
     [DataField]
     public Vector2? ImageScale { get; set; }
+
+    /// <summary>
+    /// Список имён подписавших документ; пустой список означает отсутствие подписей.
+    /// </summary>
+    [DataField]
+    public List<string> SignedBy { get; private set; } = new();
     // Sunrise-End
 
     private FaxPrintout()
     {
     }
 
-    public FaxPrintout(string content, string name, string? label = null, string? prototypeId = null, string? stampState = null, List<StampDisplayInfo>? stampedBy = null, bool locked = false, string? senderFaxName = null, SpriteSpecifier? imageContent = null, Vector2? imageScale = null)
+    // Sunrise edit
+    public FaxPrintout(string content, string name, string? label = null, string? prototypeId = null, string? stampState = null, List<StampDisplayInfo>? stampedBy = null, bool locked = false, string? senderFaxName = null, SpriteSpecifier? imageContent = null, Vector2? imageScale = null, List<string>? signedBy = null)
     {
         Content = content;
         Name = name;
@@ -212,6 +220,7 @@ public sealed partial class FaxPrintout
         // Sunrise-Start
         ImageContent = imageContent;
         ImageScale = imageScale;
+        SignedBy = signedBy ?? new List<string>();
         // Sunrise-End
     }
 }
