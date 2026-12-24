@@ -49,6 +49,12 @@
           sizes:
           - Tiny
           - Small
+          blacklist:
+            tags:
+            - Underwear
+  - type: Tag
+    tags:
+    - Underwear
   - type: ContainerContainer
     containers:
       storagebase: !type:ContainerSlot

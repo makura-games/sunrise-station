@@ -200,7 +200,7 @@
   - type: Solution
     solution:
       reagents:
-      - ReagentId: RootBeerSunrise # Sunrise-edit
+      - ReagentId: RootBeer
         Quantity: 40
   - type: Sprite
     sprite: Objects/Consumable/Drinks/rootbeer.rsi
@@ -236,7 +236,7 @@
   - type: Solution
     solution:
       reagents:
-      - ReagentId: SpaceMountainWindSunrise # Sunrise-edit
+      - ReagentId: SpaceMountainWind
         Quantity: 40
   - type: Sprite
     sprite: Objects/Consumable/Drinks/space_mountain_wind.rsi
@@ -252,7 +252,7 @@
   - type: Solution
     solution:
       reagents:
-      - ReagentId: SpaceUpSunrise # Sunrise-edit
+      - ReagentId: SpaceUp
         Quantity: 40
   - type: Sprite
     sprite: Objects/Consumable/Drinks/space-up.rsi
@@ -268,7 +268,7 @@
   - type: Solution
     solution:
       reagents:
-      - ReagentId: SolDrySunrise # Sunrise-edit
+      - ReagentId: SolDry
         Quantity: 40
   - type: Sprite
     sprite: Objects/Consumable/Drinks/sol_dry.rsi
@@ -284,7 +284,7 @@
   - type: Solution
     solution:
       reagents:
-      - ReagentId: StarkistSunrise # Sunrise-edit
+      - ReagentId: Starkist
         Quantity: 40
   - type: Sprite
     sprite: Objects/Consumable/Drinks/starkist.rsi
@@ -316,7 +316,7 @@
   - type: Solution
     solution:
       reagents:
-      - ReagentId: FourteenLokoSunrise # Sunrise-edit
+      - ReagentId: FourteenLoko
         Quantity: 40
   - type: Sprite
     sprite: Objects/Consumable/Drinks/fourteen_loko.rsi
@@ -332,7 +332,7 @@
   - type: Solution
     solution:
       reagents:
-      - ReagentId: ChangelingStingSunrise # Sunrise-edit
+      - ReagentId: ChangelingSting
         Quantity: 40
   - type: Sprite
     sprite: Objects/Consumable/Drinks/changelingsting.rsi
@@ -348,7 +348,7 @@
   - type: Solution
     solution:
       reagents:
-      - ReagentId: DrGibbSunrise # Sunrise-edit
+      - ReagentId: DrGibb
         Quantity: 40
   - type: Sprite
     sprite: Objects/Consumable/Drinks/dr_gibb.rsi
@@ -384,7 +384,7 @@
   - type: Solution
     solution:
       reagents:
-      - ReagentId: EnergyDrinkSunrise # Sunrise-edit
+      - ReagentId: EnergyDrink
         Quantity: 40
   - type: Sprite
     sprite: Objects/Consumable/Drinks/energy_drink.rsi
@@ -400,7 +400,7 @@
   - type: Solution
     solution:
       reagents:
-      - ReagentId: ShamblersJuiceSunrise # Sunrise-edit
+      - ReagentId: ShamblersJuice
         Quantity: 40
   - type: Sprite
     sprite: Objects/Consumable/Drinks/shamblersjuice.rsi
@@ -416,7 +416,7 @@
   - type: Solution
     solution:
       reagents:
-      - ReagentId: PwrGameSunrise # Sunrise-edit
+      - ReagentId: PwrGame
         Quantity: 40
   - type: Sprite
     sprite: Objects/Consumable/Drinks/pwrgame.rsi

@@ -1,21 +1,8 @@
-- type: reagent
-  id: ColaSunrise
-  name: reagent-name-cola-sunrise
-  parent: BaseSoda
-  desc: reagent-desc-cola
-  physicalDesc: reagent-physical-desc-fizzy
-  flavor: soda
-  color: "#6c2828"
-  recognizable: true
-  metamorphicSprite:
-    sprite: Objects/Consumable/Drinks/colaglass.rsi
-    state: icon_empty
-  metamorphicMaxFillLevels: 5
-  metamorphicFillBaseName: fill-
-  metamorphicChangeColor: false
+- type: !PartialOnly reagent
+  id: Cola
   metabolisms:
     Digestion:
-      effects:
+      effects: !Clear
       - !type:Satiate
         satiationType: Thirst
         factor: 2
@@ -31,14 +18,8 @@
           min: 310
         amount: -6000
 
-- type: reagent
-  id: ChangelingStingSunrise
-  name: reagent-name-changeling-sting-sunrise
-  parent: BaseSoda
-  desc: reagent-desc-changeling-sting
-  physicalDesc: reagent-physical-desc-fizzy
-  flavor: soda
-  color: "#2E6671"
+- type: !PartialOnly reagent
+  id: ChangelingSting
   metabolisms:
     Digestion:
       effects:
@@ -47,203 +28,95 @@
         probability: 0.0008365
         conditions:
         - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
-          min: 5
-      - !type:AdjustReagent
-        reagent: ChangelingStingSunrise
-        amount: -1000
-        probability: 0.083
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
+          reagent: ChangelingSting
           min: 5
       - !type:Polymorph
         prototype: ChangelingStingReptilian
         probability: 0.001682
         conditions:
         - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
-          min: 5
-      - !type:AdjustReagent
-        reagent: ChangelingStingSunrise
-        amount: -1000
-        probability: 0.167
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
+          reagent: ChangelingSting
           min: 5
       - !type:Polymorph
         prototype: ChangelingStingTajaran
         probability: 0.0025154
         conditions:
         - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
-          min: 5
-      - !type:AdjustReagent
-        reagent: ChangelingStingSunrise
-        amount: -1000
-        probability: 0.25
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
+          reagent: ChangelingSting
           min: 5
       - !type:Polymorph
         prototype: ChangelingStingSlime
         probability: 0.0033519
         conditions:
         - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
-          min: 5
-      - !type:AdjustReagent
-        reagent: ChangelingStingSunrise
-        amount: -1000
-        probability: 0.333
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
+          reagent: ChangelingSting
           min: 5
       - !type:Polymorph
         prototype: ChangelingStingMoth
         probability: 0.0041974
         conditions:
         - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
-          min: 5
-      - !type:AdjustReagent
-        reagent: ChangelingStingSunrise
-        amount: -1000
-        probability: 0.417
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
+          reagent: ChangelingSting
           min: 5
       - !type:Polymorph
         prototype: ChangelingStingSwine
         probability: 0.0050338
         conditions:
         - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
-          min: 5
-      - !type:AdjustReagent
-        reagent: ChangelingStingSunrise
-        amount: -1000
-        probability: 0.5
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
+          reagent: ChangelingSting
           min: 5
       - !type:Polymorph
         prototype: ChangelingStingResomi
         probability: 0.0058673
         conditions:
         - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
-          min: 5
-      - !type:AdjustReagent
-        reagent: ChangelingStingSunrise
-        amount: -1000
-        probability: 0.583
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
+          reagent: ChangelingSting
           min: 5
       - !type:Polymorph
         prototype: ChangelingStingVox
         probability: 0.0067128
         conditions:
         - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
-          min: 5
-      - !type:AdjustReagent
-        reagent: ChangelingStingSunrise
-        amount: -1000
-        probability: 0.667
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
+          reagent: ChangelingSting
           min: 5
       - !type:Polymorph
         prototype: ChangelingStingVulpkanin
         probability: 0.0075493
         conditions:
         - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
-          min: 5
-      - !type:AdjustReagent
-        reagent: ChangelingStingSunrise
-        amount: -1000
-        probability: 0.75
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
+          reagent: ChangelingSting
           min: 5
       - !type:Polymorph
         prototype: ChangelingStingFelinid
         probability: 0.0083857
         conditions:
         - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
-          min: 5
-      - !type:AdjustReagent
-        reagent: ChangelingStingSunrise
-        amount: -1000
-        probability: 0.833
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
+          reagent: ChangelingSting
           min: 5
       - !type:Polymorph
         prototype: ChangelingStingHumanoidXeno
         probability: 0.0092312
         conditions:
         - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
-          min: 5
-      - !type:AdjustReagent
-        reagent: ChangelingStingSunrise
-        amount: -1000
-        probability: 0.917
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
+          reagent: ChangelingSting
           min: 5
       - !type:Polymorph
         prototype: ChangelingStingHumanRename
         probability: 0.0100647
         conditions:
         - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
-          min: 5
-      - !type:AdjustReagent
-        reagent: ChangelingStingSunrise
-        amount: -1000
-        probability: 1
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingStingSunrise
+          reagent: ChangelingSting
           min: 5
 
-- type: reagent
-  id: DrGibbSunrise
-  name: reagent-name-dr-gibb-sunrise
-  parent: BaseSoda
-  desc: reagent-desc-dr-gibb
-  physicalDesc: reagent-physical-desc-fizzy
-  flavor: drgibb
-  color: "#102000"
-  metamorphicSprite:
-    sprite: Objects/Consumable/Drinks/dr_gibb_glass.rsi
-    state: icon_empty
-  metamorphicMaxFillLevels: 5
-  metamorphicFillBaseName: fill-
-  metamorphicChangeColor: false
+- type: !PartialOnly reagent
+  id: DrGibb
   metabolisms:
     Bloodstream:
       effects:
       - !type:PopupMessage
         conditions:
         - !type:ReagentCondition
-          reagent: DrGibbSunrise
+          reagent: DrGibb
           min: 2
         type: Local
         visualType: LargeCaution
@@ -252,7 +125,7 @@
       - !type:HealthChange
         conditions:
         - !type:ReagentCondition
-          reagent: DrGibbSunrise
+          reagent: DrGibb
           min: 2
         probability: 0.0001
         damage:
@@ -266,17 +139,11 @@
           min: 310
         amount: -6000
 
-- type: reagent
-  id: EnergyDrinkSunrise
-  name: reagent-name-energy-drink-sunrise
-  parent: BaseSoda
-  desc: reagent-desc-energy-drink
-  physicalDesc: reagent-physical-desc-fizzy
-  flavor: energydrink
-  color: "#ffffbf"
+- type: !PartialOnly reagent
+  id: EnergyDrink
   metabolisms:
     Digestion:
-      effects:
+      effects: !Clear
       - !type:Satiate
         satiationType: Thirst
         factor: 2
@@ -291,12 +158,12 @@
         type: Add
         conditions:
         - !type:ReagentCondition
-          reagent: EnergyDrinkSunrise
+          reagent: EnergyDrink
           min: 5
       - !type:Jitter
         conditions:
         - !type:ReagentCondition
-          reagent: EnergyDrinkSunrise
+          reagent: EnergyDrink
           min: 10
       - !type:AdjustTemperature
         amount: -1500
@@ -305,20 +172,9 @@
         - !type:TemperatureCondition
           min: 310
         amount: -6000
-      - !type:AdjustReagent
-        reagent: Theobromine
-        amount: 0.1
-  fizziness: 0.4
 
-- type: reagent
-  id: PwrGameSunrise
-  name: reagent-name-pwr-game-sunrise
-  parent: BaseSoda
-  desc: reagent-desc-pwr-game
-  physicalDesc: reagent-physical-desc-fizzy
-  flavor: pwrgamesoda
-  color: "#9385bf"
-  fizziness: 0.9 # gamers crave the fizz
+- type: !PartialOnly reagent
+  id: PwrGame
   metabolisms:
     Digestion:
       effects:
@@ -356,20 +212,8 @@
         effectProto: StatusEffectAdrenaline
         time: 2
 
-- type: reagent
-  id: RootBeerSunrise
-  name: reagent-name-root-beer-sunrise
-  parent: BaseSoda
-  desc: reagent-desc-root-beer
-  physicalDesc: reagent-physical-desc-fizzy
-  flavor: rootbeersoda
-  color: "#381c07"
-  metamorphicSprite:
-    sprite: Objects/Consumable/Drinks/rootbeerglass.rsi
-    state: icon_empty
-  metamorphicMaxFillLevels: 6
-  metamorphicFillBaseName: fill-
-  metamorphicChangeColor: false
+- type: !PartialOnly reagent
+  id: RootBeer
   metabolisms:
     Digestion:
       effects:
@@ -405,7 +249,7 @@
         - !type:MetabolizerTypeCondition
           type: [Plant]
         - !type:ReagentCondition
-          reagent: RootBeerSunrise
+          reagent: RootBeer
           min: 50
         damage:
           types:
@@ -422,21 +266,8 @@
       amount: 1
     - !type:RobustHarvest {}
 
-- type: reagent
-  id: RootBeerFloatSunrise
-  name: reagent-name-root-beer-float-sunrise
-  parent: BaseSoda
-  desc: reagent-desc-root-beer-float
-  physicalDesc: reagent-physical-desc-fizzy-and-creamy
-  flavor: rootbeerfloat
-  color: "#4f361f"
-  metamorphicSprite:
-    sprite: Objects/Consumable/Drinks/rootbeerfloatglass.rsi
-    state: icon_empty
-  metamorphicMaxFillLevels: 7
-  metamorphicFillBaseName: fill-
-  metamorphicChangeColor: false
-  fizziness: 0.4
+- type: !PartialOnly reagent
+  id: RootBeerFloat
   metabolisms:
     Digestion:
       effects:
@@ -472,7 +303,7 @@
         - !type:MetabolizerTypeCondition
           type: [Plant]
         - !type:ReagentCondition
-          reagent: RootBeerFloatSunrise
+          reagent: RootBeerFloat
           min: 50
         damage:
           types:
@@ -489,20 +320,8 @@
       amount: 1
     - !type:RobustHarvest {}
 
-- type: reagent
-  id: SolDrySunrise
-  name: reagent-name-sol-dry-sunrise
-  parent: BaseSoda
-  desc: reagent-desc-sol-dry
-  physicalDesc: reagent-physical-desc-fizzy
-  flavor: gingersoda
-  color: "#ccb87e"
-  metamorphicSprite:
-    sprite: Objects/Consumable/Drinks/sol_dry_glass.rsi
-    state: icon_empty
-  metamorphicMaxFillLevels: 5
-  metamorphicFillBaseName: fill-
-  metamorphicChangeColor: false
+- type: !PartialOnly reagent
+  id: SolDry
   metabolisms:
     Digestion:
       effects:
@@ -523,20 +342,8 @@
         excluded: Charcoal
         cleanseRate: 2
 
-- type: reagent
-  id: SpaceMountainWindSunrise
-  name: reagent-name-space-mountain-wind-sunrise
-  parent: BaseSoda
-  desc: reagent-desc-space-mountain-wind
-  physicalDesc: reagent-physical-desc-fizzy
-  flavor: sodacitrus
-  color: "#a6fa5a"
-  metamorphicSprite:
-    sprite: Objects/Consumable/Drinks/space_mountain_wind_glass.rsi
-    state: icon_empty
-  metamorphicMaxFillLevels: 5
-  metamorphicFillBaseName: fill-
-  metamorphicChangeColor: false
+- type: !PartialOnly reagent
+  id: SpaceMountainWind
   metabolisms:
     Digestion:
       effects:
@@ -562,20 +369,8 @@
           types:
             Asphyxiation: -2
 
-- type: reagent
-  id: SpaceUpSunrise
-  name: reagent-name-space-up-sunrise
-  parent: BaseSoda
-  desc: reagent-desc-space-up
-  physicalDesc: reagent-physical-desc-fizzy
-  flavor: spaceup
-  color: "#e3e3e37d"
-  metamorphicSprite:
-    sprite: Objects/Consumable/Drinks/space-up_glass.rsi
-    state: icon_empty
-  metamorphicMaxFillLevels: 6
-  metamorphicFillBaseName: fill-
-  metamorphicChangeColor: false
+- type: !PartialOnly reagent
+  id: SpaceUp
   metabolisms:
     Digestion:
       effects:
@@ -589,7 +384,7 @@
         probability: 0.5
         conditions:
         - !type:ReagentCondition
-          reagent: SpaceUpSunrise
+          reagent: SpaceUp
           min: 10
       - !type:ModifyStatusEffect
         effectProto: StatusEffectStutter
@@ -607,14 +402,8 @@
           types:
             Blunt: -1
 
-- type: reagent
-  id: StarkistSunrise
-  name: reagent-name-starkist-sunrise
-  parent: BaseSoda
-  desc: reagent-desc-starkist
-  physicalDesc: reagent-physical-desc-fizzy
-  flavor: starkistsoda
-  color: "#9F3400"
+- type: !PartialOnly reagent
+  id: Starkist
   metabolisms:
     Digestion:
       effects:
@@ -637,29 +426,14 @@
           max: 310
         amount: 6000
 
-- type: reagent
-  id: FourteenLokoSunrise
-  name: reagent-name-fourteen-loko-sunrise
-  parent: BaseSoda
-  desc: reagent-desc-fourteen-loko
-  physicalDesc: reagent-physical-desc-fizzy
-  flavor: fourteenlokosoda
-  color: "#deb928"
-  metamorphicSprite:
-    sprite: Objects/Consumable/Drinks/fourteen_loko_glass.rsi
-    state: icon_empty
-  metamorphicMaxFillLevels: 5
-  metamorphicFillBaseName: fill-
-  metamorphicChangeColor: false
+- type: !PartialOnly reagent
+  id: FourteenLoko
   metabolisms:
     Digestion:
-      effects:
+      effects: !Clear
       - !type:Satiate
         satiationType: Thirst
         factor: 2
-      - !type:AdjustReagent
-        reagent: Theobromine
-        amount: 0.1
     Bloodstream:
       effects:
       - !type:HealthChange
@@ -674,14 +448,8 @@
         walkSpeedModifier: 1.16
         sprintSpeedModifier: 1.16
 
-- type: reagent
-  id: ShamblersJuiceSunrise
-  name: reagent-name-shamblers-juice-sunrise
-  parent: BaseSoda
-  desc: reagent-desc-shamblers-juice
-  physicalDesc: reagent-physical-desc-fizzy
-  flavor: metallic
-  color: "#66538F"
+- type: !PartialOnly reagent
+  id: ShamblersJuice
   metabolisms:
     Digestion:
       effects:
@@ -691,13 +459,13 @@
         type: Add
         conditions:
         - !type:ReagentCondition
-          reagent: ShamblersJuiceSunrise
+          reagent: ShamblersJuice
           min: 15
       - !type:CureZombieInfection
         probability: 0.35
         conditions:
         - !type:ReagentCondition
-          reagent: ShamblersJuiceSunrise
+          reagent: ShamblersJuice
           min: 15
       - !type:AdjustTemperature
         amount: -2000
@@ -706,3 +474,4 @@
         - !type:TemperatureCondition
           min: 310
         amount: -6000
+

@@ -101,6 +101,7 @@
   - type: ClothingSpeedModifier
     walkModifier: 0.9
     sprintModifier: 0.9
+    requireActivated: true  # Sunrsie-Edit # Need cause BaseJetpack gave passive speed debuff
   - type: GasTank
     releasePressure: 42.6
     air:
