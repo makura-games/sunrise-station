@@ -12,6 +12,7 @@ using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Server.Preferences.Managers;
 using Content.Shared._Sunrise.Scenarios;
 using Content.Shared._Sunrise.SunriseCCVars;
+using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Inventory;
 using Content.Shared.Preferences;
@@ -29,19 +30,22 @@ using Robust.Shared.Prototypes;
 namespace Content.IntegrationTests.Tests._Sunrise.Scenarios;
 
 /// <summary>
-/// Путь приоритетов сценария из редактора персонажа на сервер.
+/// Путь приоритетов сценария из редактора персонажа на сервер и одежда куклы в лобби.
 /// </summary>
 [TestOf(typeof(ScenarioPrioritySelector))]
 public sealed class ScenarioPrioritiesLobbyTest : GameTest
 {
     private const string Scenario = "SunriseTestLobbyScenario";
 
-    // У людей тон кожи проходит через ползунок и может потерять точность, тогда редактор сам пометит профиль изменённым.
+    // У людей тон кожи проходит через ползунок и порой теряет точность, тогда редактор сам пометит профиль изменённым.
     private static readonly ProtoId<SpeciesPrototype> Species = "Reptilian";
 
     private static readonly ProtoId<JobPrototype> Passenger = "Passenger";
     private static readonly ProtoId<JobPrototype> Engineer = "StationEngineer";
     private static readonly ProtoId<JobPrototype> Captain = "Captain";
+
+    // Маска клоуна прячет морду
+    private static readonly ProtoId<JobPrototype> Clown = "Clown";
 
     [TestPrototypes]
     private static readonly string Prototypes = $@"
@@ -77,7 +81,8 @@ public sealed class ScenarioPrioritiesLobbyTest : GameTest
             forged.SunriseProfile.ScenarioJobPriorities;
         sets[ScenarioPrototype.OrdinaryStation] = null!;
 
-        await Client.WaitPost(() => _clientNet.ClientSendMessage(new MsgUpdateCharacter { Profile = forged, Slot = 0 }));
+        await Client.WaitPost(() =>
+            _clientNet.ClientSendMessage(new MsgUpdateCharacter { Profile = forged, Slot = 0 }));
         await RunTicksSync(5);
 
         Assert.That(
@@ -97,13 +102,15 @@ public sealed class ScenarioPrioritiesLobbyTest : GameTest
         var scenarioJobs = new[] { GetName(Passenger), GetName(Engineer) };
 
         await Server.WaitPost(() => Server.CfgMan.SetCVar(SunriseCCVars.ScenarioEnabled, true));
-        await Client.WaitPost(() => _clientPreferences.UpdateCharacter(HumanoidCharacterProfile.DefaultWithSpecies(Species), 0));
+        await Client.WaitPost(() =>
+            _clientPreferences.UpdateCharacter(HumanoidCharacterProfile.DefaultWithSpecies(Species), 0));
         await RunTicksSync(5);
 
         var lobby = (LobbyState) _clientState.CurrentState;
         await Client.WaitPost(() =>
         {
-            // Персонаж из базы случайный. Редактор примерит новый профиль на его куклу, а у части видов для этого нет спрайтов.
+            // Персонаж из базы случайный. Редактор примерит новый профиль на его куклу,
+            // а у части видов для этого нет спрайтов.
             foreach (var preview in lobby.Lobby!.GetControlOfType<ProfilePreviewSpriteView>())
             {
                 preview.ClearPreview();
@@ -181,13 +188,22 @@ public sealed class ScenarioPrioritiesLobbyTest : GameTest
     {
         var original = _clientPreferences.Preferences!.SelectedCharacter;
         await SaveOnClient(new HumanoidCharacterProfile()
+            .WithJobPriority(Clown, JobPriority.High)
             .WithScenarioJobPriorities(Scenario, new() { [Engineer] = JobPriority.High }));
 
         await OverrideCVar(Side.Server, SunriseCCVars.ScenarioCurrent, Scenario);
-        Assert.That(GetDollHeadset(), Is.EqualTo(GetHeadset(Engineer)));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(GetDollHeadset(), Is.EqualTo(GetHeadset(Engineer)));
+            Assert.That(IsDollSnoutHidden(), Is.False);
+        }
 
         await OverrideCVar(Side.Server, SunriseCCVars.ScenarioCurrent, ScenarioPrototype.OrdinaryStation.Id);
-        Assert.That(GetDollHeadset(), Is.EqualTo(GetHeadset(Passenger)));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(GetDollHeadset(), Is.EqualTo(GetHeadset(Clown)));
+            Assert.That(IsDollSnoutHidden(), Is.True, "The mask was put on without hiding the snout.");
+        }
 
         await SaveOnClient(original);
     }
@@ -203,14 +219,24 @@ public sealed class ScenarioPrioritiesLobbyTest : GameTest
         return _serverPreferences.GetPreferences(ServerSession!.UserId).SelectedCharacter;
     }
 
-    private EntProtoId? GetDollHeadset()
+    private EntityUid GetDoll()
     {
         var lobby = (LobbyState) _clientState.CurrentState;
         var panel = lobby.Lobby!.GetControlOfType<LobbyCharacterPreviewPanel>().Single();
+        return panel.ProfilePreviewSpriteView.PreviewDummy;
+    }
 
-        return _clientInventory.TryGetSlotEntity(panel.ProfilePreviewSpriteView.PreviewDummy, "ears", out var headset)
+    private EntProtoId? GetDollHeadset()
+    {
+        return _clientInventory.TryGetSlotEntity(GetDoll(), "ears", out var headset)
             ? CEntMan.GetComponent<MetaDataComponent>(headset.Value).EntityPrototype?.ID
             : null;
+    }
+
+    private bool IsDollSnoutHidden()
+    {
+        var layers = CEntMan.GetComponent<HideableHumanoidLayersComponent>(GetDoll());
+        return layers.HiddenLayers.ContainsKey(HumanoidVisualLayers.Snout);
     }
 
     private EntProtoId GetHeadset(ProtoId<JobPrototype> job)

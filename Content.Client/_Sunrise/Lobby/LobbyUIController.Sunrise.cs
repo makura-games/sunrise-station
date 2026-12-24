@@ -39,8 +39,13 @@ public sealed partial class LobbyUIController
     {
         IoCManager.Instance!.TryResolveType(out _sponsorsManager);
 
-        _configurationManager.OnValueChanged(SunriseCCVars.ScenarioEnabled, _ => _profileEditor?.RefreshSunriseScenarios());
-        _configurationManager.OnValueChanged(SunriseCCVars.ScenarioCurrent, _ => RefreshLobbyPreview());
+        // Настройки с сервера меняются посреди применения состояния, а одежда в это время не прячет слои куклы.
+        _configurationManager.OnValueChanged(
+            SunriseCCVars.ScenarioEnabled,
+            _ => UIManager.DeferAction(() => _profileEditor?.RefreshSunriseScenarios()));
+        _configurationManager.OnValueChanged(
+            SunriseCCVars.ScenarioCurrent,
+            _ => UIManager.DeferAction(RefreshLobbyPreview));
         _prototypeManager.PrototypesReloaded += OnScenarioPrototypesReloaded;
     }
 
