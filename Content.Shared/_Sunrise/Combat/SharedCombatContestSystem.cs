@@ -27,13 +27,30 @@ public sealed partial class SharedCombatContestSystem : EntitySystem
         return Math.Clamp(mass * leverage * fatigue, 0.8f, 1.25f);
     }
 
+    /// <summary>
+    /// Возвращает отношение массы атакующего к массе цели.
+    /// </summary>
+    public float MassRatio(EntityUid attacker, EntityUid target)
+    {
+        var attackerWeight = ProfileWeight(attacker);
+        var targetWeight = ProfileWeight(target);
+        if (attackerWeight is > 0f && targetWeight is > 0f)
+            return attackerWeight.Value / targetWeight.Value;
+
+        if (TryComp<PhysicsComponent>(attacker, out var a) && TryComp<PhysicsComponent>(target, out var b)
+            && a.FixturesMass > 0f && b.FixturesMass > 0f)
+            return a.FixturesMass / b.FixturesMass;
+
+        return 1f;
+    }
+
     public float ThrowRangeFactor(EntityUid user)
     {
         if (!TryProfile(user, out var species, out var profile))
             return 1f;
 
-        var standard = species.StandardWeight + species.StandardDensity * (species.DefaultWidth * species.DefaultHeight - 1f);
-        var weight = species.StandardWeight + species.StandardDensity * (profile.Width * profile.Height - 1f);
+        var standard = CalculateProfileWeight(species, species.DefaultWidth, species.DefaultHeight);
+        var weight = CalculateProfileWeight(species, profile.Width, profile.Height);
         return standard > 0 ? Math.Clamp(MathF.Sqrt(MathF.Max(weight, 0) / standard), 0.85f, 1.15f) : 1f;
     }
 
@@ -59,5 +76,19 @@ public sealed partial class SharedCombatContestSystem : EntitySystem
         species = default!;
         return TryComp(uid, out profile!) && TryComp<HumanoidProfileComponent>(uid, out var humanoid)
             && ProtoMan.TryIndex(humanoid.Species, out species!);
+    }
+
+    private float? ProfileWeight(EntityUid uid)
+    {
+        if (!TryProfile(uid, out var species, out var profile))
+            return null;
+
+        var weight = CalculateProfileWeight(species, profile.Width, profile.Height);
+        return weight > 0f ? weight : null;
+    }
+
+    private static float CalculateProfileWeight(SpeciesPrototype species, float width, float height)
+    {
+        return species.StandardWeight + species.StandardDensity * (width * height - 1f);
     }
 }

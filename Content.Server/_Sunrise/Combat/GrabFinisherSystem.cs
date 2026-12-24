@@ -43,6 +43,7 @@ public sealed partial class GrabFinisherSystem : EntitySystem
     [Dependency] private ThrowingSystem _throwing = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedCombatContestSystem _contest = default!;
     [Dependency] private DoorSystem _doors = default!;
     [Dependency] private EntityStorageSystem _storage = default!;
     [Dependency] private LockSystem _locks = default!;
@@ -174,10 +175,18 @@ public sealed partial class GrabFinisherSystem : EntitySystem
 
         var direction = Transform(wall).WorldPosition - Transform(target).WorldPosition;
         if (direction.LengthSquared() > 0.001f)
-            _throwing.TryThrow(target, Vector2.Normalize(direction) * Math.Clamp(direction.Length(), 0.5f, 1f), 10f,
+            _throwing.TryThrow(target, Vector2.Normalize(direction) * Math.Clamp(direction.Length(), 0.5f, 2f), 10f,
                 user, pushbackRatio: 0f, compensateFriction: false, doSpin: false);
 
-        _stamina.TakeStaminaDamage(target, 40f, source: user);
+        var massRatio = _contest.MassRatio(user, target);
+        var bluntDamage = massRatio switch
+        {
+            > 1.25f => 15,
+            < 0.80f => 5,
+            _ => 10,
+        };
+        _damage.TryChangeDamage(target, new DamageSpecifier { DamageDict = { ["Blunt"] = bluntDamage } }, origin: user);
+        _stamina.TakeStaminaDamage(target, 30f, source: user);
         _popup.PopupEntity(Loc.GetString("sunrise-grab-wall-user"), target, user, PopupType.LargeCaution);
         _popup.PopupEntity(Loc.GetString("sunrise-grab-wall-target"), target, target, PopupType.LargeCaution);
     }
