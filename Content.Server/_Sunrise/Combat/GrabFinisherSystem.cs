@@ -1,10 +1,13 @@
 using System.Numerics;
+using Content.Server.Administration.Logs;
 using Content.Server.Doors.Systems;
 using Content.Server.Storage.EntitySystems;
 using Content.Shared._Sunrise.Combat;
+using Content.Shared.Administration.Logs;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Database;
 using Content.Shared.Doors;
 using Content.Shared.Doors.Components;
 using Content.Shared.Doors.Systems;
@@ -28,6 +31,7 @@ namespace Content.Server._Sunrise.Combat;
 
 public sealed partial class GrabFinisherSystem : EntitySystem
 {
+    [Dependency] private IAdminLogManager _adminLogger = default!;
     [Dependency] private TagSystem _tags = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private SharedStaminaSystem _stamina = default!;
@@ -103,7 +107,10 @@ public sealed partial class GrabFinisherSystem : EntitySystem
             return false;
 
         var damage = _melee.GetDamage(weapon, user) * (spear ? 1 : 2);
-        _damage.TryChangeDamage(target, damage, origin: user);
+        _damage.TryChangeDamage(target, damage, out var damageResult, origin: user);
+        _adminLogger.Add(LogType.MeleeHit,
+            LogImpact.Medium,
+            $"{ToPrettyString(user):actor} melee attacked (grab finisher) {ToPrettyString(target):subject} using {ToPrettyString(weapon):tool} and dealt {damageResult.GetTotal():damage} damage");
         if (!spear)
             _statuses.TryUpdateStatusEffectDuration(target, "StatusEffectMuted", TimeSpan.FromSeconds(15));
 
