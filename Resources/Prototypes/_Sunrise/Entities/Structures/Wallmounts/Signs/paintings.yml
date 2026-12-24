@@ -1,0 +1,18 @@
+﻿- type: entity
+  parent: PaintingBase
+  id: SunrisePaintingBase
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Structures/Wallmounts/paintings.rsi
+
+#region start Праздничные картины
+- type: entity
+  parent: SunrisePaintingBase
+  id: SunrisePaintingOutgoingOldYear
+  name: the outgoing old year
+  description: A painting that makes you think about how different the year was and what the New Year will bring.
+  components:
+  - type: Sprite
+    state: painting0_ny
+#endregion

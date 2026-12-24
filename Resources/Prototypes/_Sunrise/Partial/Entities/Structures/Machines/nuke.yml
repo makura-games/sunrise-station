@@ -1,0 +1,11 @@
+﻿- type: !PartialOnly entity
+  id: BaseNuclearBomb
+  components:
+  - type: GenericVisualizer
+    visuals:
+      enum.HolidayVisuals.Holiday:
+        christmas:
+          festive:
+            sprite: _Sunrise/HolidayMarkings/festiveseason32.rsi
+            state: nuke_festive
+            visible: true

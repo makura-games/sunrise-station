@@ -731,3 +731,164 @@
     - state: icon-up
       map: ["foldedLayer"]
       visible: false
+
+# NewYear
+- type: entity
+  parent: ClothingHeadBase
+  id: SunriseClothingHeadSantaCapWhite
+  name: white santa cap
+  description: white santa cap
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Head/Hats/SantaCap/white.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Head/Hats/SantaCap/white.rsi
+  - type: Tag
+    tags:
+    - ClothMade
+    - TopCovered # INTERACTIONS
+    - WhitelistChameleon
+
+- type: entity
+  parent: ClothingHeadBase
+  id: SunriseClothingHeadSantaCapBlack
+  name: black santa cap
+  description: black santa cap
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Head/Hats/SantaCap/black.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Head/Hats/SantaCap/black.rsi
+  - type: Tag
+    tags:
+    - ClothMade
+    - TopCovered # INTERACTIONS
+    - WhitelistChameleon
+
+- type: entity
+  parent: ClothingHeadBase
+  id: SunriseClothingHeadSantaCapBotanist
+  name: botanist santa cap
+  description: botanist santa cap
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Head/Hats/SantaCap/botanist.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Head/Hats/SantaCap/botanist.rsi
+  - type: Tag
+    tags:
+    - ClothMade
+    - TopCovered # INTERACTIONS
+    - WhitelistChameleon
+
+- type: entity
+  parent: ClothingHeadBase
+  id: SunriseClothingHeadSantaCapCargo
+  name: cargo santa cap
+  description: cargo santa cap
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Head/Hats/SantaCap/cargo.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Head/Hats/SantaCap/cargo.rsi
+  - type: Tag
+    tags:
+    - ClothMade
+    - TopCovered # INTERACTIONS
+    - WhitelistChameleon
+
+- type: entity
+  parent: ClothingHeadBase
+  id: SunriseClothingHeadSantaCapCommand
+  name: command santa cap
+  description: command santa cap
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Head/Hats/SantaCap/command.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Head/Hats/SantaCap/command.rsi
+  - type: Tag
+    tags:
+    - ClothMade
+    - TopCovered # INTERACTIONS
+    - WhitelistChameleon
+
+- type: entity
+  parent: ClothingHeadBase
+  id: SunriseClothingHeadSantaCapEngineer1
+  name: engineers santa cap
+  description: engineers santa cap
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Head/Hats/SantaCap/engineer1.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Head/Hats/SantaCap/engineer1.rsi
+  - type: Tag
+    tags:
+    - ClothMade
+    - TopCovered # INTERACTIONS
+    - WhitelistChameleon
+
+- type: entity
+  parent: ClothingHeadBase
+  id: SunriseClothingHeadSantaCapEngineer2
+  name: engineers santa cap
+  description: engineers santa cap
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Head/Hats/SantaCap/engineer2.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Head/Hats/SantaCap/engineer2.rsi
+  - type: Tag
+    tags:
+    - ClothMade
+    - TopCovered # INTERACTIONS
+    - WhitelistChameleon
+
+- type: entity
+  parent: ClothingHeadBase
+  id: SunriseClothingHeadSantaCapMedical
+  name: medical santa cap
+  description: medical santa cap
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Head/Hats/SantaCap/medical.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Head/Hats/SantaCap/medical.rsi
+  - type: Tag
+    tags:
+    - ClothMade
+    - TopCovered # INTERACTIONS
+    - WhitelistChameleon
+
+- type: entity
+  parent: ClothingHeadBase
+  id: SunriseClothingHeadSantaCapScience
+  name: science santa cap
+  description: science santa cap
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Head/Hats/SantaCap/science.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Head/Hats/SantaCap/science.rsi
+  - type: Tag
+    tags:
+    - ClothMade
+    - TopCovered # INTERACTIONS
+    - WhitelistChameleon
+
+- type: entity
+  parent: ClothingHeadBase
+  id: SunriseClothingHeadSantaCapSecurity
+  name: security santa cap
+  description: security santa cap
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Head/Hats/SantaCap/security.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Head/Hats/SantaCap/security.rsi
+  - type: Tag
+    tags:
+    - ClothMade
+    - TopCovered # INTERACTIONS
+    - WhitelistChameleon

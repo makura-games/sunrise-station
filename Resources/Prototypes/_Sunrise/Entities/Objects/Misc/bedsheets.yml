@@ -286,3 +286,20 @@
   components:
   - type: Sprite
     state: sheetyellow
+
+- type: entity
+  parent: BedsheetBase
+  id: SunriseBedsheetChristmas
+  name: christmas bedsheet
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Misc/bedsheets.rsi
+    state: sheetchristmas
+
+- type: entity
+  parent: DoubleBedsheetBase
+  id: SunriseDoubleBedsheetChristmas
+  name: christmas bedsheet
+  components:
+  - type: Sprite
+    state: sheetchristmas
