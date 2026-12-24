@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Modsuit;
 using Content.Shared._Sunrise.Modsuit.Components;
 using Content.Shared.Clothing;
 using Content.Shared.Clothing.EntitySystems;
@@ -54,12 +55,25 @@ public sealed partial class ModsuitSystem
             _item.VisualsChanged(GetAnchor((owner, modsuit), ent));
     }
 
+    /// <summary>
+    /// Перерисовывает накладки модуля на владельце костюма.
+    /// </summary>
+    public void RefreshModuleVisuals(Entity<ModsuitModuleComponent?> module)
+    {
+        if (Resolve(module, ref module.Comp, false) && module.Comp.Modsuit is { } modsuit)
+            RefreshModuleVisuals((module, module.Comp), modsuit);
+    }
+
     private void AddModuleLayers(Entity<ModsuitComponent> ent, EntityUid anchor, GetEquipmentVisualsEvent args)
     {
         foreach (var module in GetModules(ent))
         {
-            if (GetAnchor(ent, module) == anchor)
-                AddLayers(module, module.Comp.Enabled ? module.Comp.ActiveLayers : module.Comp.IdleLayers, args);
+            if (GetAnchor(ent, module) != anchor)
+                continue;
+
+            var ev = new ModsuitModuleGetVisualsEvent(module.Comp.Enabled);
+            RaiseLocalEvent(module, ref ev);
+            AddLayers(module, ev.Active ? module.Comp.ActiveLayers : module.Comp.IdleLayers, args);
         }
     }
 

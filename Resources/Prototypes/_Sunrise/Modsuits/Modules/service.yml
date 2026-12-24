@@ -37,7 +37,7 @@
         collection: FootstepClown
 
 - type: entity
-  parent: SunriseBaseModsuitModule
+  parent: SunriseBaseModsuitModuleTool
   id: SunriseModsuitModuleJanitorialMister
   name: janitorial mister module
   description: A tank of space cleaner that refills itself, with a wide sprayer on a hose. Dirt has nowhere left to run.
@@ -45,7 +45,6 @@
   - type: Sprite
     state: mister
   - type: ModsuitModule
-    moduleType: Tool
     complexity: 2
     activeDraw: 0.3
   - type: ItemModsuitModule

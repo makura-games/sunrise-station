@@ -18,6 +18,19 @@ public sealed partial class StatusReadoutModsuitModuleSystem : EntitySystem
     [Dependency] private SharedModsuitSystem _modsuit = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
 
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        SubscribeLocalEvent<StatusReadoutModsuitModuleComponent, BoundUIOpenedEvent>(OnUiOpened);
+    }
+
+    private void OnUiOpened(Entity<StatusReadoutModsuitModuleComponent> ent, ref BoundUIOpenedEvent args)
+    {
+        // Показания, отправленные в одном тике с открытием, клиент получит раньше самого окна и потеряет.
+        ent.Comp.NextUpdate = _timing.CurTime + _timing.TickPeriod;
+    }
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);

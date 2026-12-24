@@ -18,7 +18,7 @@
         type: StationMapBoundUserInterface
 
 - type: entity
-  parent: SunriseBaseModsuitModule
+  parent: SunriseBaseModsuitModuleTool
   id: SunriseModsuitModuleHydraulicClamp
   name: hydraulic clamp module
   description: Hydraulic arms that lift whole crates and carry them on the back. No forklift licence required.
@@ -26,7 +26,6 @@
   - type: Sprite
     state: clamp
   - type: ModsuitModule
-    moduleType: Tool
     complexity: 3
     activeDraw: 0.3
     requiredParts: [ gloves ]
@@ -40,7 +39,7 @@
     items: [ SunriseModsuitToolClamp ]
 
 - type: entity
-  parent: SunriseBaseModsuitModule
+  parent: SunriseBaseModsuitModuleTool
   id: SunriseModsuitModuleDrill
   name: drill module
   description: A mining drill that folds out of the gauntlet. Rock gives way politely, everything else does not.
@@ -48,7 +47,6 @@
   - type: Sprite
     state: drill
   - type: ModsuitModule
-    moduleType: Tool
     activeDraw: 0.3
     requiredParts: [ gloves ]
     activeLayers:

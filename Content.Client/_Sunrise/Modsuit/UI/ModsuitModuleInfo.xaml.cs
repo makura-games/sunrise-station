@@ -73,10 +73,9 @@ public sealed partial class ModsuitModuleInfo : PanelContainer
         HintLabel.Visible = false;
         ModuleContents.Visible = true;
 
-        var meta = _entity.GetComponent<MetaDataComponent>(module);
         ModuleView.SetEntity(module);
-        NameLabel.Text = meta.EntityName;
-        DescriptionLabel.SetMessage(meta.EntityDescription);
+        NameLabel.Text = Loc.GetString("modsuit-ui-module-name", ("module", module.Owner));
+        DescriptionLabel.SetMessage(_entity.GetComponent<MetaDataComponent>(module).EntityDescription);
 
         UpdateStatus(modsuit, module);
         UpdateStats(modsuit, module);
@@ -118,7 +117,7 @@ public sealed partial class ModsuitModuleInfo : PanelContainer
         foreach (var slot in module.Comp.RequiredParts)
         {
             if (_modsuit.TryGetCoveringPart(modsuit, slot, out var part))
-                AddStat(_entity.GetComponent<MetaDataComponent>(part.Value).EntityName);
+                AddStat(Loc.GetString("modsuit-ui-module-part", ("part", part.Value.Owner)));
         }
     }
 

@@ -73,7 +73,7 @@
         volume: -4
 
 - type: entity
-  parent: SunriseBaseModsuitModule
+  parent: SunriseBaseModsuitModuleTool
   id: SunriseModsuitModuleStamper
   name: stamper module
   description: A pair of rubber stamps in the gauntlets. One says yes, the other says no, and you do not have to say anything.
@@ -81,7 +81,6 @@
   - type: Sprite
     state: stamp
   - type: ModsuitModule
-    moduleType: Tool
     activeDraw: 0.1
     requiredParts: [ gloves ]
   - type: ItemModsuitModule

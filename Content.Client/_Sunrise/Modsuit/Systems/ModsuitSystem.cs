@@ -41,7 +41,7 @@ public sealed partial class ModsuitSystem : SharedModsuitSystem
         if (!TryGetModsuit(ent.AsNullable(), out var modsuit))
             return;
 
-        _item.VisualsChanged(GetAnchor(modsuit.Value, ent));
+        RefreshModuleVisuals(ent, modsuit.Value);
         UpdateUi(modsuit.Value);
     }
 

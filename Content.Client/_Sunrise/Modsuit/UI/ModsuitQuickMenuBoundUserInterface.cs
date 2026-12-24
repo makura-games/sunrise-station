@@ -49,7 +49,7 @@ public sealed class ModsuitQuickMenuBoundUserInterface(EntityUid owner, Enum uiK
             {
                 Order = options.Count,
                 IconSpecifier = RadialMenuIconSpecifier.With(module.Owner),
-                ToolTip = EntMan.GetComponent<MetaDataComponent>(module).EntityName,
+                ToolTip = Loc.GetString("modsuit-ui-module-name", ("module", module.Owner)),
                 BackgroundColor = module.Comp.Enabled ? EnabledBackground : null,
                 HoverBackgroundColor = module.Comp.Enabled ? EnabledHoverBackground : null,
             });

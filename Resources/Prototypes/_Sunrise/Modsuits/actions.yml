@@ -5,7 +5,6 @@
   components:
   - type: Action
     itemIconStyle: NoItem
-    priority: -21
   - type: Sprite
     sprite: _Sunrise/Modsuits/actions.rsi
 
@@ -17,6 +16,7 @@
   components:
   - type: Action
     useDelay: 1
+    priority: -24
   - type: Sprite
     layers:
     - state: deploy
@@ -31,6 +31,7 @@
   components:
   - type: Action
     useDelay: 1
+    priority: -23
   - type: Sprite
     layers:
     - state: activate
@@ -43,6 +44,8 @@
   name: Modsuit Panel
   description: Open the control panel with the suit's modules.
   components:
+  - type: Action
+    priority: -22
   - type: Sprite
     layers:
     - state: panel
@@ -56,12 +59,13 @@
   name: Modsuit Modules
   description: Pick a module of the suit from a radial menu.
   components:
+  - type: Action
+    priority: -21
   - type: Sprite
     layers:
     - state: module
   - type: InstantAction
-    event: !type:OpenUiActionEvent
-      key: enum.ModsuitUiKey.QuickMenu
+    event: !type:ModsuitToggleQuickMenuEvent
 
 # Имя, описание и иконку этим действиям даёт сам модуль.
 - type: entity

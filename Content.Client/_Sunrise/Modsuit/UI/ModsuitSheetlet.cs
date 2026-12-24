@@ -1,7 +1,6 @@
 using Content.Client.Resources;
 using Content.Client.Stylesheets;
 using Content.Client.Stylesheets.Fonts;
-using Content.Client.Stylesheets.Palette;
 using Content.Client.Stylesheets.SheetletConfigs;
 using Content.Client.Stylesheets.Sheetlets;
 using Robust.Client.Graphics;
@@ -41,9 +40,9 @@ public sealed class ModsuitSheetlet<T> : Sheetlet<T> where T : PalettedStyleshee
         [
             // Рамка ячейки
             E<ModsuitCell>().Box(frame).Modulate(sheet.SecondaryPalette.BackgroundLight),
+            E<ModsuitCell>().Class(ModsuitCell.StyleClassDeployed).Modulate(sheet.PrimaryPalette.Element),
             E<ModsuitCell>().PseudoHovered().Modulate(sheet.PrimaryPalette.HoveredElement),
             E<ModsuitCell>().PseudoPressed().Modulate(sheet.PrimaryPalette.PressedElement),
-            E<ModsuitCell>().Class(StyleClass.StatusWarning).Modulate(Palettes.Status.Warning),
             E<ModsuitCell>().Class(StyleClass.Positive).Modulate(sheet.PositivePalette.Element),
             E<ModsuitCell>().Class(StyleClass.Positive).PseudoHovered().Modulate(sheet.PositivePalette.HoveredElement),
             E<ModsuitCell>().Class(StyleClass.Negative).Modulate(sheet.NegativePalette.Element),
@@ -56,6 +55,11 @@ public sealed class ModsuitSheetlet<T> : Sheetlet<T> where T : PalettedStyleshee
                 .Class(ModsuitCell.StyleClassFill)
                 .Panel(fill)
                 .Modulate(sheet.SecondaryPalette.BackgroundDark),
+            E<PanelContainer>()
+                .Class(ModsuitCell.StyleClassFill)
+                .Class(ModsuitCell.StyleClassDeployed)
+                .Panel(fill)
+                .Modulate(sheet.PrimaryPalette.BackgroundDark),
             E<PanelContainer>()
                 .Class(ModsuitCell.StyleClassFill)
                 .Class(StyleClass.Positive)

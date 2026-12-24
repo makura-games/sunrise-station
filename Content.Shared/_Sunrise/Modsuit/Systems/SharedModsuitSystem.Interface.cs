@@ -16,6 +16,7 @@ public abstract partial class SharedModsuitSystem
         // Модули, батарейки и топливо попадают в костюм раньше, чем хранилище успеет убрать их внутрь.
         SubscribeLocalEvent<ModsuitComponent, InteractUsingEvent>(OnInteractUsing,
             before: [typeof(SharedStorageSystem), typeof(ItemSlotsSystem)]);
+        SubscribeLocalEvent<ModsuitComponent, ModsuitToggleQuickMenuEvent>(OnQuickMenuAction);
 
         Subs.BuiEvents<ModsuitComponent>(ModsuitUiKey.Panel, subs =>
         {
@@ -47,6 +48,12 @@ public abstract partial class SharedModsuitSystem
         // Подходит ли предмет как батарейка или топливо, решает само ядро.
         if (TryGetCore(ent, out var core) && CanChangeModules(ent, args.User, quiet: true))
             RaiseLocalEvent(core.Value, args);
+    }
+
+    private void OnQuickMenuAction(Entity<ModsuitComponent> ent, ref ModsuitToggleQuickMenuEvent args)
+    {
+        if (!args.Handled)
+            args.Handled = TryToggleQuickMenu(ent, args.Performer);
     }
 
     private void OnToggleDeployMessage(Entity<ModsuitComponent> ent, ref ModsuitToggleDeployMessage args)
@@ -92,6 +99,29 @@ public abstract partial class SharedModsuitSystem
     {
         if (TryGetInstalledModule(ent, args.Module, out var module))
             TryTogglePin(ent, module.Value, args.Actor);
+    }
+
+    /// <summary>
+    /// Открывает или закрывает круговое меню, если в нём есть что показать.
+    /// </summary>
+    public bool TryToggleQuickMenu(Entity<ModsuitComponent> ent, EntityUid user)
+    {
+        if (HasUsableModules(ent))
+            return _userInterface.TryToggleUi(ent.Owner, ModsuitUiKey.QuickMenu, user);
+
+        _popup.PopupEntity(Loc.GetString("modsuit-popup-no-usable-modules"), ent, user);
+        return false;
+    }
+
+    private bool HasUsableModules(Entity<ModsuitComponent> ent)
+    {
+        foreach (var module in GetModules(ent))
+        {
+            if (module.Comp.ModuleType != ModsuitModuleType.Passive)
+                return true;
+        }
+
+        return false;
     }
 
     private bool TryGetInstalledModule(

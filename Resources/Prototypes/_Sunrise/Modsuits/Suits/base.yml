@@ -129,6 +129,9 @@
   - type: Clothing
     quickEquip: false
   - type: ModsuitPart
+  - type: ContainerContainer
+    containers:
+      modsuit_overslot: !type:ContainerSlot
   - type: Tag
     tags:
     - NoPaint

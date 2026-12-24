@@ -9,6 +9,11 @@
   - type: ModsuitModule
     complexity: 3
     idleDraw: 0.15
+    requiredParts: [ head ] # Поле закрывает всю фигуру, а выше шлема слоёв одежды нет.
+    activeLayers:
+    - sprite: _Sunrise/Modsuits/module_overlays.rsi
+      state: energy_shield-on
+      shader: unshaded
   - type: ShieldModsuitModule
 
 - type: entity

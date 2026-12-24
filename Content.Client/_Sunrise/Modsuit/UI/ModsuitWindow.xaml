@@ -3,12 +3,12 @@
                       xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
                       xmlns:ui="clr-namespace:Content.Client._Sunrise.Modsuit.UI"
                       Resizable="False"
-                      SetSize="768 560">
+                      SetSize="764 572">
     <BoxContainer Orientation="Horizontal" SeparationOverride="12" Margin="10">
         <BoxContainer Orientation="Vertical" SeparationOverride="8" SetWidth="284">
             <PanelContainer StyleClasses="BackgroundPanelDark" VerticalExpand="True">
                 <SpriteView Name="SuitView"
-                            Scale="5 5"
+                            Scale="6 6"
                             Stretch="None"
                             OverrideDirection="South"
                             HorizontalAlignment="Center"
@@ -42,9 +42,9 @@
             </BoxContainer>
             <controls:SegmentedBarChart Name="ComplexityBar" MinHeight="14" ShowRuler="False" Gap="2" />
             <ScrollContainer HScrollEnabled="False" VerticalExpand="True">
-                <GridContainer Name="ModuleCells" Columns="6" HSeparationOverride="4" VSeparationOverride="4" />
+                <GridContainer Name="ModuleCells" Columns="6" HSeparationOverride="8" VSeparationOverride="8" />
             </ScrollContainer>
-            <ui:ModsuitModuleInfo Name="ModuleInfo" Access="Public" SetHeight="204" />
+            <ui:ModsuitModuleInfo Name="ModuleInfo" Access="Public" SetHeight="228" />
         </BoxContainer>
     </BoxContainer>
 </controls:FancyWindow>

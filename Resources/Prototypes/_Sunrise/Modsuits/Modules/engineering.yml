@@ -57,7 +57,7 @@
     - type: NoSlip
 
 - type: entity
-  parent: SunriseBaseModsuitModule
+  parent: SunriseBaseModsuitModuleTool
   id: SunriseModsuitModuleTether
   name: emergency tether module
   description: Fires a grappling hook out of the gauntlet. The last argument between you and open space.
@@ -65,7 +65,6 @@
   - type: Sprite
     state: tether
   - type: ModsuitModule
-    moduleType: Tool
     complexity: 2
     activeDraw: 0.15
     requiredParts: [ gloves ]
@@ -90,7 +89,7 @@
         Radiation: 0.25
 
 - type: entity
-  parent: SunriseBaseModsuitModule
+  parent: SunriseBaseModsuitModuleTool
   id: SunriseModsuitModuleWaterMister
   name: water mister module
   description: A fire hose that condenses its own water. Slowly, but it never has to be refilled.
@@ -98,7 +97,6 @@
   - type: Sprite
     state: mister
   - type: ModsuitModule
-    moduleType: Tool
     complexity: 2
     activeDraw: 0.1
   - type: ItemModsuitModule

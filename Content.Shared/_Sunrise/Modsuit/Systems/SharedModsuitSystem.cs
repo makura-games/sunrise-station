@@ -51,6 +51,7 @@ public abstract partial class SharedModsuitSystem : EntitySystem
     [Dependency] private SharedItemSystem _item = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedUserInterfaceSystem _userInterface = default!;
     [Dependency] private ToggleableClothingSystem _toggleableClothing = default!;
 
     [Dependency] private EntityQuery<ModsuitComponent> _modsuitQuery;
