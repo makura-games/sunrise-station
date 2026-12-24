@@ -30,11 +30,6 @@ public partial class BaseShuttleControl : MapGridControl
     // Cache grid drawing data as it can be expensive to build
     public readonly Dictionary<EntityUid, GridDrawData> GridData = new();
 
-    // Per-draw caching
-    private readonly List<Vector2i> _gridTileList = new();
-    private readonly HashSet<Vector2i> _gridNeighborSet = new();
-    private readonly List<(Vector2 Start, Vector2 End)> _edges = new();
-
     private Vector2[] _allVertices = Array.Empty<Vector2>();
 
     private (DirectionFlag, Vector2i)[] _neighborDirections;
@@ -117,9 +112,6 @@ public partial class BaseShuttleControl : MapGridControl
 
     protected void DrawGrid(DrawingHandleScreen handle, Matrix3x2 gridToView, Entity<MapGridComponent> grid, Color color, float alpha = 0.01f)
     {
-        var rator = Maps.GetAllTiles(grid.Owner, grid.Comp);
-        var tileSize = grid.Comp.TileSize;
-
         // Check if we even have data
         // TODO: Need to prune old grid-data if we don't draw it.
         var gridData = GridData.GetOrNew(grid.Owner);
@@ -127,80 +119,12 @@ public partial class BaseShuttleControl : MapGridControl
         if (gridData.LastBuild < grid.Comp.LastTileModifiedTick)
         {
             gridData.Vertices.Clear();
-            _gridTileList.Clear();
-            _gridNeighborSet.Clear();
 
-            // Okay so there's 2 steps to this
-            // 1. Is that get we get a set of all tiles. This is used to decompose into triangle-strips
-            // 2. Is that we get a list of all tiles. This is used for edge data to decompose into line-strips.
-            while (rator.MoveNext(out var tileRef))
-            {
-                var index = tileRef.Value.GridIndices;
-                _gridNeighborSet.Add(index);
-                _gridTileList.Add(index);
-
-                var bl = Maps.TileToVector(grid, index);
-                var br = bl + new Vector2(tileSize, 0f);
-                var tr = bl + new Vector2(tileSize, tileSize);
-                var tl = bl + new Vector2(0f, tileSize);
-
-                gridData.Vertices.Add(bl);
-                gridData.Vertices.Add(br);
-                gridData.Vertices.Add(tl);
-
-                gridData.Vertices.Add(br);
-                gridData.Vertices.Add(tl);
-                gridData.Vertices.Add(tr);
-            }
+            // Sunrise edit start - построение геометрии тайлов вынесено в partial-часть форка
+            BuildSunriseTileGeometry(grid, gridData);
+            // Sunrise edit end
 
             gridData.EdgeIndex = gridData.Vertices.Count;
-            _edges.Clear();
-
-            foreach (var index in _gridTileList)
-            {
-                // We get all of the raw lines up front
-                // then we decompose them into longer lines in a separate step.
-                foreach (var (dir, dirVec) in _neighborDirections)
-                {
-                    var neighbor = index + dirVec;
-
-                    if (_gridNeighborSet.Contains(neighbor))
-                        continue;
-
-                    var bl = Maps.TileToVector(grid, index);
-                    var br = bl + new Vector2(tileSize, 0f);
-                    var tr = bl + new Vector2(tileSize, tileSize);
-                    var tl = bl + new Vector2(0f, tileSize);
-
-                    // Could probably rotate this but this might be faster?
-                    Vector2 actualStart;
-                    Vector2 actualEnd;
-
-                    switch (dir)
-                    {
-                        case DirectionFlag.South:
-                            actualStart = bl;
-                            actualEnd = br;
-                            break;
-                        case DirectionFlag.East:
-                            actualStart = br;
-                            actualEnd = tr;
-                            break;
-                        case DirectionFlag.North:
-                            actualStart = tr;
-                            actualEnd = tl;
-                            break;
-                        case DirectionFlag.West:
-                            actualStart = tl;
-                            actualEnd = bl;
-                            break;
-                        default:
-                            throw new NotImplementedException();
-                    }
-
-                    _edges.Add((actualStart, actualEnd));
-                }
-            }
 
             // Decompose the edges into longer lines to save data.
             // Now we decompose the lines into longer lines (less data to send to the GPU)
