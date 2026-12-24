@@ -33,22 +33,16 @@ void fragment() {
         highp float luma = dot(darkened, vec3(0.299, 0.587, 0.114));
         col = mix(darkened, vec3(luma), 0.35);
     } else {
-        // bt3 (10 сек): Яркие ядовито-кислотные цвета без затемнения экрана
-        // Слегка высветляем тени, чтобы экран оставался ярким и читаемым
-        col = pow(clamp(col, 0.0, 1.0), vec3(0.75));
+        // bt3 (10 сек): Фиксированный кислотный сдвиг всех цветов + повышенная яркость без переливов
+        col = pow(clamp(col, 0.0, 1.0), vec3(0.68));
+        col = clamp(col * 1.25, 0.0, 1.0);
 
-        // Поворачиваем цветовой круг и выкручиваем кислотную насыщенность
-        col = hueShift(col, time * 2.8 + 1.5);
+        // Статичный разворот цветового круга на 120 градусов (без анимации по time)
+        col = hueShift(col, 2.094);
+
+        // Выкручиваем кислотную насыщенность новых цветов
         highp float luma = dot(col, vec3(0.299, 0.587, 0.114));
-        col = mix(vec3(luma), col, 1.0 + 2.6 * intensity);
-
-        // Добавляем лёгкий неоновый перелив без потери яркости
-        highp vec3 neonGlow = vec3(
-            0.5 + 0.5 * sin(time * 3.2),
-            0.5 + 0.5 * sin(time * 3.2 + 2.094),
-            0.5 + 0.5 * sin(time * 3.2 + 4.188)
-        );
-        col = clamp(col + neonGlow * 0.18 * intensity, 0.0, 1.0);
+        col = clamp(mix(vec3(luma), col, 2.4), 0.0, 1.0);
     }
 
     highp vec3 finalRgb = mix(baseCol.rgb, clamp(col, 0.0, 1.0), intensity);

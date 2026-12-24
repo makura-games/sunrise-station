@@ -1,3 +1,19 @@
+alerts-schizophrenia-name-0 = Clear Mind!
+alerts-schizophrenia-desc-0 = Everything is calm. You are in full control of your thoughts.
+
+alerts-schizophrenia-name-1 = Strange things are appearing
+alerts-schizophrenia-desc-1 = You should take your medication to feel better.
+
+alerts-schizophrenia-name-2 = Reality is warping
+alerts-schizophrenia-desc-2 = You need to take your medication as soon as possible.
+
+alerts-schizophrenia-name-3 = Severe clouding of the mind!
+alerts-schizophrenia-desc-3 = Strong hallucinations are occurring. Take your medication NOW!
+
+alerts-schizophrenia-name-4 = WHERE IS MY MEDICATION!?
+alerts-schizophrenia-desc-4 = I NEED IT RIGHT NOW!!
+
+
 schizophrenia-heard-1 = Kill yourself, {$name}.
 schizophrenia-heard-2 = {$name}, do you have a wrench?
 schizophrenia-heard-3 = {$name} is a Syndicate agent!
@@ -40,6 +56,10 @@ schizophrenia-ui-btn-eye = Hallucination: eyes in interface
 schizophrenia-ui-btn-airlock-steps = Hallucination: airlock and footsteps behind wall
 schizophrenia-ui-btn-speech-replace = Hallucination: replace others' speech
 schizophrenia-ui-btn-bloody-corpses = Hallucination: bloody corpses around
+
+schizophrenia-voice-kill-1 = A voice whispers: "{$player}, kill {$target}."
+schizophrenia-voice-kill-2 = A voice whispers: "{$player}, kill {$target} before it's too late."
+schizophrenia-voice-kill-3 = A voice whispers: "{$target} is watching you, {$player}... Kill them."
 
 
 schizophrenia-replace-1-1 = {$name}, none of this is real, wake up.

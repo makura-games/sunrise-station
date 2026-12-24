@@ -10,6 +10,7 @@ using Content.Shared.CCVar;
 using Content.Shared.Chat;
 using Content.Shared.Doors.Components;
 using Content.Shared.Examine;
+using Content.Shared.Humanoid;
 using Content.Shared.Maps;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Standing;
@@ -298,7 +299,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                 break;
 
             case HallucinationType.VoiceInHead:
-                TriggerVoiceInHead(comp, ev.CustomText);
+                TriggerVoiceInHead(player, comp, ev.CustomText);
                 break;
 
             case HallucinationType.FakeSpeech:
@@ -354,6 +355,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                 TriggerSuicideVignette(comp.FakeSuicideVignetteInDuration, shockDur);
                 break;
 
+
         }
     }
     private void OnOpenAdminUi(SchizophreniaOpenAdminUiEvent ev)
@@ -386,7 +388,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
             if (_unusedSpeechIndices.Count == 0)
             {
-                TriggerVoiceInHead(comp);
+                TriggerVoiceInHead(player, comp);
                 return;
             }
         }
@@ -407,7 +409,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
         if (candidates.Count == 0)
         {
-            TriggerVoiceInHead(comp, customText);
+            TriggerVoiceInHead(player, comp, customText);
             return;
         }
 
@@ -441,17 +443,60 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     }
 
 
-    private void TriggerVoiceInHead(SchizophreniaComponent comp, string? customText = null)
+    private void TriggerVoiceInHead(EntityUid player, SchizophreniaComponent comp, string? customText = null)
     {
-        var text = !string.IsNullOrWhiteSpace(customText)
-            ? customText
-            : Loc.GetString($"schizophrenia-voice-{_random.Next(1, 6)}");
+        string text;
+        if (!string.IsNullOrWhiteSpace(customText))
+        {
+            text = customText;
+        }
+        else if (_random.Prob(comp.VoiceKillTargetChance) &&
+                 TryGetNearbyLivingName(player, comp.FakeSpeechRadius, out var targetName))
+        {
+            var playerName = MetaData(player).EntityName;
+            var phraseId = _random.Next(1, comp.VoiceKillPhraseCount + 1);
+            text = Loc.GetString(
+                $"schizophrenia-voice-kill-{phraseId}",
+                ("player", playerName),
+                ("target", targetName));
+        }
+        else
+        {
+            text = Loc.GetString($"schizophrenia-voice-{_random.Next(1, 6)}");
+        }
 
         var chatController = _uiManager.GetUIController<ChatUIController>();
         chatController.ProcessChatMessage(new ChatMessage(ChatChannel.Emotes, text, text, NetEntity.Invalid, null));
 
         if (comp.WhisperSound != null)
             _audio.PlayGlobal(comp.WhisperSound, Filter.Local(), false);
+    }
+    private bool TryGetNearbyLivingName(EntityUid player, float radius, out string targetName)
+    {
+        targetName = string.Empty;
+        var coords = _transform.GetMapCoordinates(player);
+        var candidates = new List<EntityUid>();
+
+        foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(coords, radius))
+        {
+            if (mob.Owner == player || HasComp<HallucinationEntityComponent>(mob.Owner))
+                continue;
+
+            if (!HasComp<HumanoidProfileComponent>(mob.Owner))
+                continue;
+
+            if (!_examine.InRangeUnOccluded(player, mob.Owner, radius))
+                continue;
+
+            candidates.Add(mob.Owner);
+        }
+
+        if (candidates.Count == 0)
+            return false;
+
+        var chosen = _random.Pick(candidates);
+        targetName = MetaData(chosen).EntityName;
+        return true;
     }
 
     private void TriggerSpaceIllusion(EntityUid player, float duration)

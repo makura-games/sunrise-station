@@ -1,3 +1,21 @@
+alerts-schizophrenia-name = Ясность рассудка
+alerts-schizophrenia-desc = Показывает тяжесть ваших галлюцинаций.
+
+alerts-schizophrenia-name-0 = Рассудок ясный!
+alerts-schizophrenia-desc-0 = Всё спокойно. Вы полностью контролируете свои мысли.
+
+alerts-schizophrenia-name-1 = Начинают мерещиться странности
+alerts-schizophrenia-desc-1 = Нужно принять лекарство, чтобы стало лучше.
+
+alerts-schizophrenia-name-2 = Реальность искажается
+alerts-schizophrenia-desc-2 = Нужно принять лекарство как можно скорее.
+
+alerts-schizophrenia-name-3 = Тяжёлое помрачение рассудка!
+alerts-schizophrenia-desc-3 = Наблюдаются сильные галлюцинации. Лекарство нужно принять СЕЙЧАС!
+
+alerts-schizophrenia-name-4 = ГДЕ МОЁ ЛЕКАРСТВО!?
+alerts-schizophrenia-desc-4 = ОНО НУЖНО МНЕ СЕЙЧАС!!
+
 schizophrenia-heard-1 = Убей себя, {$name}.
 schizophrenia-heard-2 = {$name}, у тебя есть гаечный ключ?
 schizophrenia-heard-3 = {$name} — агент Синдиката!
@@ -13,6 +31,11 @@ schizophrenia-heard-12 = Уберите {$name} отсюда, пока не ст
 schizophrenia-heard-13 = {$name}, твоя ID-карта не настоящая.
 schizophrenia-heard-14 = Все смотрят на тебя, {$name}.
 schizophrenia-heard-15 = {$name}, это всё не по-настоящему, проснись.
+
+schizophrenia-voice-kill-1 = Голос нашёптывает: "{$player}, убей {$target}."
+schizophrenia-voice-kill-2 = Голос нашёптывает: "{$player}, убей {$target}, пока не поздно."
+schizophrenia-voice-kill-3 = Голос нашёптывает: "{$target} следит за тобой, {$player}... Убей его."
+
 
 schizophrenia-voice-1 = Тебе кажется, что за спиной кто-то дышит...
 schizophrenia-voice-2 = «Не верь им, они все заодно...»

@@ -36,7 +36,6 @@ using Content.Shared.Standing;
 using Content.Shared.Throwing;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.Events;
-using Content.Shared.Weapons.Ranged.Components;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
@@ -50,11 +49,16 @@ using Robust.Shared.Utility;
 using Content.Shared.Body;
 using Content.Shared.Item;
 using Robust.Shared.Audio;
+using Content.Shared.IdentityManagement;
+using Content.Shared.Mobs;
+using Content.Shared.Emoting;
+using Content.Shared.Speech.Components;
 
 namespace Content.Server._Sunrise.Schizophrenia;
 
 public sealed partial class SchizophreniaSystem
 {
+    [Dependency] private IdentitySystem _identity = default!;
     [Dependency] private ISerializationManager _serialization = default!;
     [Dependency] private IChatManager _chatManager = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
@@ -508,6 +512,7 @@ public sealed partial class SchizophreniaSystem
 
         _visualBody.CopyAppearanceFrom(template, clone);
         _metaData.SetEntityName(clone, MetaData(template).EntityName);
+        _identity.QueueIdentityUpdate(clone);
 
         CopyEquippedClothing(template, clone, viewer, duration);
         SetupPhantomVisibility(clone, viewer, duration, despawnOnHit, despawnOnInteract);
@@ -698,6 +703,9 @@ public sealed partial class SchizophreniaSystem
         RemComp<SSDIndicatorComponent>(uid);
         RemComp<MeleeChemicalInjectorComponent>(uid);
         RemComp<SolutionRegenerationComponent>(uid);
+        RemComp<DeathgaspComponent>(uid);
+        RemComp<EmotingComponent>(uid);
+        RemComp<VocalComponent>(uid);
 
         if (_solution.TryGetSolution(uid, "melee", out var meleeSol))
             _solution.RemoveAllSolution(meleeSol.Value);

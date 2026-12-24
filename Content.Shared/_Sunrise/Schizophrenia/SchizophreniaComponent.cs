@@ -1,3 +1,5 @@
+using Content.Shared.Alert;
+using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Damage;
 using Content.Shared.DoAfter;
 using Robust.Shared.Audio;
@@ -14,6 +16,76 @@ namespace Content.Shared._Sunrise.Schizophrenia;
 [RegisterComponent, NetworkedComponent]
 public sealed partial class SchizophreniaComponent : Component
 {
+    #region Стадии тяжести и лечение (Маннитол)
+
+    /// <summary>
+    /// Прототип индикатора (Alert) в интерфейсе, отображающий текущую стадию шизофрении.
+    /// </summary>
+    [DataField]
+    public ProtoId<AlertPrototype> SeverityAlert = "SchizophreniaSeverity";
+
+    /// <summary>
+    /// Идентификатор реагента, который снижает стадию шизофрении при наличии в организме.
+    /// </summary>
+    [DataField]
+    public ProtoId<ReagentPrototype> TreatmentReagent = "Mannitol";
+
+    /// <summary>
+    /// Текущая стадия тяжести симптомов (от 0 до 4).
+    /// </summary>
+    [DataField]
+    public short SeverityStage;
+
+    /// <summary>
+    /// Максимальная стадия тяжести симптомов.
+    /// </summary>
+    [DataField]
+    public short MaxSeverityStage = 4;
+
+    /// <summary>
+    /// Интервалы перехода на следующую стадию без лечения (в секундах): 0->1, 1->2, 2->3, 3->4.
+    /// </summary>
+    [DataField]
+    public List<float> StageProgressionIntervals = new()
+    {
+        480f,  // 0 -> 1 (8 минут)
+        900f,  // 1 -> 2 (15 минут)
+        1500f, // 2 -> 3 (25 минут)
+        2100f  // 3 -> 4 (35 минут)
+    };
+
+    /// <summary>
+    /// Интервал снижения стадии на 1 при наличии лекарства в крови (в секундах).
+    /// </summary>
+    [DataField]
+    public float TreatmentStepInterval = 5f;
+
+    /// <summary>
+    /// Множитель интервалов между приступами на 4-й (критической) стадии тяжести.
+    /// </summary>
+    [DataField]
+    public float Stage4IntervalMultiplier = 0.7f;
+
+    /// <summary>
+    /// Время следующего повышения стадии без лечения.
+    /// </summary>
+    [DataField]
+    public TimeSpan NextStageIncreaseTime;
+
+    /// <summary>
+    /// Время следующего снижения стадии под действием лекарства.
+    /// </summary>
+    [DataField]
+    public TimeSpan NextTreatmentTickTime;
+
+    /// <summary>
+    /// Время следующей проверки кровотока на наличие лекарства.
+    /// </summary>
+    [DataField]
+    public TimeSpan NextBloodstreamCheckTime;
+
+    #endregion
+
     #region Общие настройки приступов и тиров
 
     /// <summary>
@@ -121,6 +193,18 @@ public sealed partial class SchizophreniaComponent : Component
     #endregion
 
     #region Голоса в голове и ложная речь
+
+    /// <summary>
+    /// Вероятность того, что голос в голове назовёт имя ближайшего игрока и прикажет его убить, если кто-то есть рядом (от 0.0 до 1.0).
+    /// </summary>
+    [DataField]
+    public float VoiceKillTargetChance = 0.45f;
+
+    /// <summary>
+    /// Количество вариантов фраз голоса в голове с призывом убить ближайшего игрока в локализации.
+    /// </summary>
+    [DataField]
+    public int VoiceKillPhraseCount = 3;
 
     /// <summary>
     /// Звук шёпота при голосах в голове.

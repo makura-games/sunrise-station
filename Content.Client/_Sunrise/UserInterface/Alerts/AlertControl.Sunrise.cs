@@ -39,11 +39,21 @@ public sealed partial class AlertControl
 
     private Control? TrySupplySunriseTooltip()
     {
-        if (_sunriseIconOverride == null && _sunriseNameOverride == null && _sunriseDescOverride == null)
-            return null;
+        var loc = IoCManager.Resolve<ILocalizationManager>();
+        var hasSeverityName = loc.TryGetString($"{Alert.Name}-{_severity}", out var severityName);
+        var hasSeverityDesc = loc.TryGetString($"{Alert.Description}-{_severity}", out var severityDesc);
 
-        var title = _sunriseNameOverride ?? Loc.GetString(Alert.Name);
-        var desc = _sunriseDescOverride ?? Loc.GetString(Alert.Description);
+        if (_sunriseIconOverride == null &&
+            _sunriseNameOverride == null &&
+            _sunriseDescOverride == null &&
+            !hasSeverityName &&
+            !hasSeverityDesc)
+        {
+            return null;
+        }
+
+        var title = _sunriseNameOverride ?? (hasSeverityName && severityName != null ? severityName : loc.GetString(Alert.Name));
+        var desc = _sunriseDescOverride ?? (hasSeverityDesc && severityDesc != null ? severityDesc : loc.GetString(Alert.Description));
 
         return new ActionAlertTooltip(
             FormattedMessage.FromMarkupPermissive(title),
