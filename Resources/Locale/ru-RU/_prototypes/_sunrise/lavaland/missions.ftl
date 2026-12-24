@@ -1,0 +1,10 @@
+ent-SunriseStormSensor = датчик бури
+    .desc = Мачта, которая слушает ветер и пепел. Сбившийся датчик замечает бурю, только когда она уже началась.
+ent-SunriseStasisPod = капсула стазиса
+    .desc = Аварийная капсула, которая замедляет все процессы в организме. Она не лечит, но помогает дождаться врача.
+ent-SunriseMissionStasisPod = { ent-SunriseStasisPod }
+    .desc = { ent-SunriseStasisPod.desc }
+    .suffix = Миссия, пострадавший
+ent-SunriseMissionSurvivor = участник экспедиции
+    .desc = Один из исследователей с шаттла, который не долетел до станции.
+    .suffix = Миссия

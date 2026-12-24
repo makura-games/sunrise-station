@@ -1,0 +1,46 @@
+- type: entity
+  parent: BaseComputerAiAccess
+  id: SunriseComputerStationMissions
+  name: mission board
+  description: Lists the jobs that wait outside the station. It takes on only one at a time, so choose wisely.
+  components:
+  - type: Sprite
+    layers:
+    - map: ["computerLayerBody"]
+      state: computer
+    - map: ["computerLayerKeyboard"]
+      state: generic_keyboard
+    - map: ["computerLayerScreen"]
+      state: mining
+    - map: ["computerLayerKeys"]
+      state: generic_keys
+    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
+      state: generic_panel_open
+  - type: StationMissionConsole
+  - type: AccessReader
+    access: [["Cargo"], ["Salvage"]]
+  - type: ActivatableUI
+    key: enum.StationMissionConsoleUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.StationMissionConsoleUiKey.Key:
+        type: StationMissionConsoleBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: Computer
+    board: SunriseStationMissionsComputerCircuitboard
+  - type: PointLight
+    radius: 1.5
+    energy: 4.0
+    color: "#b89f25"
+
+- type: entity
+  parent: BaseComputerCircuitboard
+  id: SunriseStationMissionsComputerCircuitboard
+  name: mission computer board
+  description: A computer printed circuit board for a mission board.
+  components:
+  - type: Sprite
+    state: cpu_supply
+  - type: ComputerBoard
+    prototype: SunriseComputerStationMissions

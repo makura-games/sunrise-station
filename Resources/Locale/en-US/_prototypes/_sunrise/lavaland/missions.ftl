@@ -1,0 +1,10 @@
+ent-SunriseStormSensor = storm sensor
+    .desc = A mast that listens to the wind and the ash. When it is out of tune, it notices a storm only after the storm has hit.
+ent-SunriseStasisPod = stasis pod
+    .desc = An emergency pod that slows down everything that happens to a body. It does not heal, but it buys time until a medic arrives.
+ent-SunriseMissionStasisPod = { ent-SunriseStasisPod }
+    .desc = { ent-SunriseStasisPod.desc }
+    .suffix = Mission, Survivor
+ent-SunriseMissionSurvivor = expedition survivor
+    .desc = One of the explorers from the shuttle that never made it to the station.
+    .suffix = Mission

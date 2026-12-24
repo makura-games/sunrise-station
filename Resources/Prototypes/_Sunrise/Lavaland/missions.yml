@@ -1,0 +1,393 @@
+- type: stationMission
+  id: SunriseMissionStormSensors
+  name: sunrise-missions-storm-sensors-name
+  description: sunrise-missions-storm-sensors-description
+  crew: sunrise-missions-storm-sensors-crew
+  rewardDescription: sunrise-missions-storm-sensors-reward
+  earliestRoundTime: 2m
+  maxCompletions: 1
+  timeLimit: 25m
+  targets:
+  - poi: SunrisePoiStormSensorNear
+    marker: sunrise-missions-storm-sensors-marker
+    temporary: true
+  - poi: SunrisePoiStormSensorMiddle
+    count: 2
+    marker: sunrise-missions-storm-sensors-marker
+    temporary: true
+  - poi: SunrisePoiStormSensorDeep
+    marker: sunrise-missions-storm-sensors-marker
+    temporary: true
+  rewards:
+  - !type:StormWarningReward
+    duration: 2m
+  participantTickets: 200
+
+- type: stationMission
+  id: SunriseMissionGreatVein
+  name: sunrise-missions-great-vein-name
+  description: sunrise-missions-great-vein-description
+  crew: sunrise-missions-great-vein-crew
+  rewardDescription: sunrise-missions-great-vein-reward
+  minPlayers: 5
+  earliestRoundTime: 10m
+  maxCompletions: 2
+  timeLimit: 30m
+  targets:
+  - poi: SunrisePoiOreVentLarge
+    marker: sunrise-missions-great-vein-marker
+  rewards:
+  - !type:MoneyReward
+    amount: 5000
+  participantTickets: 150 # За оборону отдельно платит сама жила
+
+- type: stationMission
+  id: SunriseMissionLostExpedition
+  name: sunrise-missions-lost-expedition-name
+  description: sunrise-missions-lost-expedition-description
+  crew: sunrise-missions-lost-expedition-crew
+  rewardDescription: sunrise-missions-lost-expedition-reward
+  minPlayers: 5
+  earliestRoundTime: 10m
+  maxCompletions: 2
+  timeLimit: 25m
+  targets:
+  - poi: SunrisePoiExpeditionWreck
+    marker: sunrise-missions-lost-expedition-marker
+  requiredTargets: 2
+  rewards:
+  - !type:MoneyReward
+    amount: 6000
+    account: Medical
+  - !type:JobSlotsReward
+    slots:
+      MiningSpecialist: 1
+      Paramedic: 1
+  participantTickets: 300
+
+- type: stationMission
+  id: SunriseMissionNestingGround
+  name: sunrise-missions-nesting-ground-name
+  description: sunrise-missions-nesting-ground-description
+  crew: sunrise-missions-nesting-ground-crew
+  rewardDescription: sunrise-missions-nesting-ground-reward
+  minPlayers: 8
+  earliestRoundTime: 15m
+  timeLimit: 25m
+  targets:
+  - poi: SunrisePoiMissionNestWatcher
+    marker: sunrise-missions-nesting-ground-marker
+  - poi: SunrisePoiMissionNestGoliath
+    marker: sunrise-missions-nesting-ground-marker
+    clusterRadius: 40
+  - poi: SunrisePoiMissionNestLegion
+    marker: sunrise-missions-nesting-ground-marker
+    clusterRadius: 40
+  rewards:
+  - !type:ResearchPointsReward
+    points: 8000
+  - !type:SuppressPopulationReward
+    distance: 70
+    duration: 20m
+  participantTickets: 250
+
+- type: stationMission
+  id: SunriseMissionGuardian
+  name: sunrise-missions-guardian-name
+  description: sunrise-missions-guardian-description
+  crew: sunrise-missions-guardian-crew
+  rewardDescription: sunrise-missions-guardian-reward
+  minPlayers: 15
+  earliestRoundTime: 60m
+  maxCompletions: 1
+  timeLimit: 40m
+  targets:
+  - poi: SunrisePoiHierophant
+    marker: sunrise-missions-guardian-marker
+  - poi: SunrisePoiAshDrake
+    marker: sunrise-missions-guardian-marker
+  requiredTargets: 1
+  rewards:
+  - !type:ResearchPointsReward
+    points: 10000
+  - !type:DeliveryReward
+    entities:
+    - CrateSalvageEquipment
+  participantTickets: 250 # За победу отдельно платит сам страж
+
+- type: planetPoi
+  id: SunrisePoiStormSensorNear
+  source: !type:EntityPoiSource
+    prototype: SunriseStormSensor
+  radius: 1
+  minDistance: 30
+  maxDistance: 65
+
+- type: planetPoi
+  id: SunrisePoiStormSensorMiddle
+  source: !type:EntityPoiSource
+    prototype: SunriseStormSensor
+  radius: 1
+  minDistance: 75
+  maxDistance: 125
+
+- type: planetPoi
+  id: SunrisePoiStormSensorDeep
+  source: !type:EntityPoiSource
+    prototype: SunriseStormSensor
+  radius: 1
+  minDistance: 135
+  maxDistance: 170
+
+- type: entity
+  parent: BaseStructure
+  id: SunriseStormSensor
+  name: storm sensor
+  description: A mast that listens to the wind and the ash. When it is out of tune, it notices a storm only after the storm has hit.
+  components:
+  - type: Transform
+    noRot: true
+  - type: Sprite
+    noRot: true
+    drawdepth: Mobs
+    sprite: _Sunrise/Structures/Lavaland/storm_sensor.rsi
+    offset: 0, 0.5
+    layers:
+    - state: base
+    - state: off
+      map: [ "lamp" ]
+      shader: unshaded
+    - state: screen
+      map: [ "screen" ]
+      shader: unshaded
+      visible: false
+  - type: InteractionOutline
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.35,-0.25,0.35,0.25"
+        density: 60
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.MissionTargetVisuals.State:
+        lamp:
+          Idle: { state: off }
+          Working: { state: calibrating }
+          Done: { state: on }
+        screen:
+          Idle: { visible: false }
+          Working: { visible: false }
+          Done: { visible: true }
+  - type: MissionTargetActivated
+    tool: Pulsing
+    sound:
+      path: /Audio/Machines/high_tech_confirm.ogg
+
+# Гнёзда одной миссии стоят рядом, для этого им нужны меньший промежуток и общая полоса расстояний
+
+- type: planetPoi
+  id: SunrisePoiMissionNestWatcher
+  source: !type:EntityPoiSource
+    prototype: SunriseNecropolisNestWatcher
+  radius: 4
+  spacing: 12
+  minDistance: 80
+  maxDistance: 150
+
+- type: planetPoi
+  id: SunrisePoiMissionNestGoliath
+  source: !type:EntityPoiSource
+    prototype: SunriseNecropolisNestGoliath
+  radius: 4
+  spacing: 12
+  minDistance: 80
+  maxDistance: 150
+
+- type: planetPoi
+  id: SunrisePoiMissionNestLegion
+  source: !type:EntityPoiSource
+    prototype: SunriseNecropolisNestLegion
+  radius: 4
+  spacing: 12
+  minDistance: 80
+  maxDistance: 150
+
+- type: planetPoi
+  id: SunrisePoiExpeditionWreck
+  source: !type:LayoutPoiSource
+    layout: SunriseExpeditionWreck
+  radius: 8
+  minDistance: 70
+  maxDistance: 125
+
+# Шаттл лежит носом на запад, корма оторвана. Уцелевшая крыша укрывает от бури
+- type: tileLayout
+  id: SunriseExpeditionWreck
+  rows:
+  - "   ######    "
+  - "  ##....#G   "
+  - " ##P...P.,,  "
+  - " WKc.....,s  "
+  - " WKc..g...,r "
+  - " W.......,,  "
+  - " ##....P.M   "
+  - "  ##....##s  "
+  - "   ##W###    "
+  legend:
+    "#":
+      tile: Plating
+      entities:
+      - WallShuttle
+      roof: true
+    W:
+      tile: Plating
+      entities:
+      - Grille
+      - ShuttleWindow
+      roof: true
+    ".":
+      tile: FloorShuttleWhite
+      roof: true
+    K:
+      tile: FloorShuttleWhite
+      entities:
+      - ComputerBroken
+      roof: true
+    c:
+      tile: FloorShuttleWhite
+      entities:
+      - ChairPilotSeat
+      roof: true
+    P:
+      tile: FloorShuttleWhite
+      entities:
+      - SunriseMissionStasisPod
+      roof: true
+    g:
+      tile: FloorShuttleWhite
+      entities:
+      - ShardGlass
+      roof: true
+    G:
+      tile: Plating
+      entities:
+      - Girder
+    M:
+      tile: PlatingDamaged
+      entities:
+      - MachineFrameDestroyed
+    ",":
+      tile: PlatingDamaged
+    s:
+      entities:
+      - SheetSteel1
+    r:
+      entities:
+      - PartRodMetal1
+
+- type: entity
+  parent: [ BaseStructure, StructureHealthContainerStrong ]
+  id: SunriseStasisPod
+  name: stasis pod
+  description: An emergency pod that slows down everything that happens to a body. It does not heal, but it buys time until a medic arrives.
+  components:
+  - type: Transform
+    noRot: true
+  - type: Sprite
+    noRot: true
+    sprite: Structures/cryostorage.rsi
+    layers:
+    - state: sleeper_1
+      map: [ "base" ]
+  - type: InteractionOutline
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.05"
+        density: 190
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+  - type: PointLight
+    color: Lime
+    radius: 1.5
+    energy: 0.5
+    castShadows: false
+  - type: Damageable
+    damageModifierSet: SteelMod
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.StorageVisuals.Open:
+        base:
+          True: { state: sleeper_0 }
+          False: { state: sleeper_1 }
+  - type: ContainerContainer
+    containers:
+      entity_storage: !type:Container
+  - type: EntityStorage
+    capacity: 1
+    # Герметичное хранилище берёт воздух у сетки, а у земли планеты его нет: внутри оказался бы вакуум
+    airtight: false
+    whitelist:
+      components:
+      - MobState
+    openSound:
+      path: /Audio/Machines/windoor_open.ogg
+    closeSound:
+      path: /Audio/Machines/windoor_open.ogg
+  - type: Weldable
+    time: 8
+    weldedExamineMessage: sunrise-stasis-pods-examine-jammed
+  - type: ResistLocker
+  - type: AntiRottingContainer
+  - type: StasisPod
+
+- type: entity
+  parent: SunriseStasisPod
+  id: SunriseMissionStasisPod
+  suffix: Mission, Survivor
+  components:
+  - type: ContainerFill
+    containers:
+      entity_storage:
+      - SunriseMissionSurvivor
+  - type: Weldable
+    isWelded: true
+
+# Раны держат его в критическом состоянии: дышать он не может и вне капсулы без врача протянет считаные минуты.
+# Хорошее настроение поднимает порог этого состояния со 100 до 120 урона.
+- type: entity
+  parent: MobHuman
+  id: SunriseMissionSurvivor
+  name: expedition survivor
+  description: One of the explorers from the shuttle that never made it to the station.
+  suffix: Mission
+  components:
+  - type: RandomHumanoidAppearance
+  - type: Damageable
+    damage:
+      types:
+        Blunt: 60
+        Slash: 35
+        Heat: 35
+  - type: Loadout
+    prototypes:
+    - CargoTechCorpseGear
+    - DoctorCorpseGear
+    - MinerCorpseGear
+    - SalvageSpecialistCorpseGear
+    - StationEngineerCorpseGear
+  - type: MissionTargetDelivered

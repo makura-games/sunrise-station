@@ -1,0 +1,24 @@
+<BoxContainer xmlns="https://spacestation14.io"
+              xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+              xmlns:customControls="clr-namespace:Content.Client.Administration.UI.CustomControls"
+              Margin="10 10 10 0"
+              HorizontalExpand="True">
+    <PanelContainer StyleClasses="BackgroundPanel" HorizontalExpand="True">
+        <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="2">
+            <Label Name="NameLabel" StyleClasses="LabelHeading"/>
+            <customControls:HSeparator Margin="0 2 0 4"/>
+            <RichTextLabel Name="DescriptionLabel" Margin="0 0 0 8"/>
+            <RichTextLabel Name="CrewLabel"/>
+            <RichTextLabel Name="SitesLabel"/>
+            <RichTextLabel Name="TimeLimitLabel" Visible="False"/>
+            <RichTextLabel Name="RewardLabel"/>
+            <RichTextLabel Name="TicketsLabel" Visible="False"/>
+            <controls:ConfirmButton Name="AcceptButton"
+                                    Text="{Loc 'sunrise-missions-ui-accept'}"
+                                    ConfirmationText="{Loc 'sunrise-missions-ui-accept-confirm'}"
+                                    HorizontalAlignment="Right"
+                                    MinWidth="160"
+                                    Margin="0 6 0 0"/>
+        </BoxContainer>
+    </PanelContainer>
+</BoxContainer>
