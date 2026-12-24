@@ -1,0 +1,93 @@
+# Не наследник StandardNanotrasenStation: убрать у родителя прибытие, утилизационный магнит,
+# рудный шаттл, экспедиции, планету-тюрьму и метеориты нельзя, а на поверхности им нечего делать.
+- type: entity
+  categories: [ HideSpawnMenu ]
+  id: SunriseLavalandStation
+  parent:
+  - BaseStation
+  - BaseStationNews
+  - BaseStationCargo
+  - BaseStationJobsSpawning
+  - BaseStationRecords
+  - BaseStationCentComm
+  - BaseStationEvacuation
+  - BaseStationAlertLevels
+  - BaseStationSalvageJobs
+  - BaseStationSiliconLawCrewsimov
+  - BaseStationAllEventsEligible
+  - BaseStationNanotrasen
+  - BaseStationDeliveries
+  - BaseStationSpam
+  - BaseStationTransitHub
+  - BaseStationDontSelling
+  - BaseStationAntagsTargets
+  - BaseStationCryoTeleport
+  - BaseStationRandomXenoArtifact
+  - BaseStationCriminalRecords
+  - BaseStationCorporateLaw
+  - BaseStationMainStation
+  components:
+  - type: Transform
+  - type: StationPlanet
+    profile: SunriseLavaland
+  - type: StationMissions
+    missions:
+    - SunriseMissionStormSensors
+    - SunriseMissionGreatVein
+    - SunriseMissionLostExpedition
+    - SunriseMissionNestingGround
+    - SunriseMissionGuardian
+  - type: StationCargoOrderDatabase
+    markets:
+    - market
+    - SunriseLavalandMarket
+  # Задания обычных станций просят зубы карпов, бананиум и советские карты, а их на планете не достать.
+  - type: SalvageJobsData
+    rankThresholds:
+      0:
+        title: salvage-job-rank-title-0
+        bountyGroup: SunriseLavalandSalvageJobTier1
+      2:
+        title: salvage-job-rank-title-1
+        bountyGroup: SunriseLavalandSalvageJobTier2
+        unlockedMarket: SalvageJobReward2
+      4:
+        title: salvage-job-rank-title-2
+        bountyGroup: SunriseLavalandSalvageJobTier3
+        unlockedMarket: SalvageJobReward3
+  - type: StationRequiredEntities
+    landmarks:
+      SunriseComputerStationMissions: ComputerCargoOrders
+  # Карты обычных станций не знают ролей этого сценария и нескольких ролей Sunrise.
+  - type: JobSpawnFallback
+    jobs:
+      SunriseExpeditionLeader: [ SalvageSpecialist, Quartermaster ]
+      MailCarrier: [ CargoTechnician ]
+      NtrOfficer: [ NtrGuard, Lawyer ]
+      ClownBorg: [ Borg ]
+      JanitorBorg: [ Borg ]
+      MiningBorg: [ Borg ]
+      PeaceBorg: [ Borg ]
+      ServiceBorg: [ Borg ]
+  - type: StationJobExtras
+    jobs:
+      Paramedic:
+        access: [ External, Mining ]
+        items: [ SunriseFultonMedevac, FultonBeacon, ClothingMaskBreathMedical ]
+      Scientist:
+        access: [ External ]
+  - type: StationResearchModifier
+    passivePoints: 0.5
+  - type: StationGoal
+    goals:
+    - Artifacts
+    - Zoo
+    - Containment
+    - SampleCollection
+    - Anomaly
+    - Farm
+    - DormsBuild
+    - MaintsRepair
+    - Replenishment
+    - HumanitarianAid
+    - Transit

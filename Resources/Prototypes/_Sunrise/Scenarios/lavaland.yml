@@ -1,0 +1,37 @@
+- type: scenario
+  id: SunriseLavaland
+  name: sunrise-scenario-lavaland-name
+  description: sunrise-scenario-lavaland-description
+  color: "#E0622D"
+  order: 1
+  departments:
+  - Command
+  - Service
+  - Engineering
+  - Medical
+  - Science
+  - Security
+  - Cargo
+  - Civilian
+  - Law
+  - BlueShield
+  - Silicon
+  # Роли, для которых на картах сценария нет мест.
+  excludedJobs:
+  - SecurityPilot
+  - Magistrat
+  - BlueShieldEnsign
+  - BlueShieldOperative
+  - EngineerBorg
+  - MedicalBorg
+  - SecurityBorg
+  exclusiveJobs:
+  - SunriseExpeditionLeader
+
+- type: scenarioRound
+  id: SunriseLavaland
+  mapPool: SunriseLavalandMapPool
+  presetPool: SunriseLavalandPresetPool
+  defaultPreset: SunriseLavalandCalm
+  fallbackPresets:
+  - SunriseLavalandCalm

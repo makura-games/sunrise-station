@@ -1,0 +1,123 @@
+# Задания доски утилизаторов на Лаваленде: всё, что в них просят, есть на самой планете.
+# Если менять их число, нужно сверить пороги рангов у станции SunriseLavalandStation.
+
+- type: cargoBountyGroup
+  id: SunriseLavalandSalvageJobTier1
+
+- type: cargoBountyGroup
+  id: SunriseLavalandSalvageJobTier2
+
+- type: cargoBountyGroup
+  id: SunriseLavalandSalvageJobTier3
+
+# Первый ранг
+
+- type: cargoBounty
+  id: SunriseLavalandSalvageJobGold
+  reward: 7500
+  description: bounty-description-salvage-ore-gold
+  group: SunriseLavalandSalvageJobTier1
+  sprite:
+    sprite: Objects/Materials/ore.rsi
+    state: gold
+  entries:
+  - name: bounty-item-ore-gold
+    amount: 45
+    whitelist:
+      tags:
+      - OreGold
+
+- type: cargoBounty
+  id: SunriseLavalandSalvageJobSilver
+  reward: 7500
+  description: bounty-description-salvage-ore-silver
+  group: SunriseLavalandSalvageJobTier1
+  sprite:
+    sprite: Objects/Materials/ore.rsi
+    state: silver
+  entries:
+  - name: bounty-item-ore-silver
+    amount: 45
+    whitelist:
+      tags:
+      - OreSilver
+
+# Повелители роя здесь слабее ванильных и водятся недалеко от станции, поэтому задание не третьего ранга, а первого
+- type: cargoBounty
+  id: SunriseLavalandSalvageJobHivelordRemains
+  reward: 7500
+  description: sunrise-salvage-jobs-hivelord-remains-description
+  group: SunriseLavalandSalvageJobTier1
+  sprite:
+    sprite: Mobs/Aliens/Asteroid/hivelord.rsi
+    state: hivelord
+  entries:
+  - name: bounty-item-remains
+    amount: 3
+    whitelist:
+      tags:
+      - HivelordRemains
+
+# Второй ранг
+
+- type: cargoBounty
+  id: SunriseLavalandSalvageJobPlasma
+  reward: 12500
+  description: bounty-description-salvage-ore-plasma
+  group: SunriseLavalandSalvageJobTier2
+  sprite:
+    sprite: Objects/Materials/ore.rsi
+    state: plasma
+  entries:
+  - name: bounty-item-ore-plasma
+    amount: 45
+    whitelist:
+      tags:
+      - OrePlasma
+
+- type: cargoBounty
+  id: SunriseLavalandSalvageJobUranium
+  reward: 12500
+  description: bounty-description-salvage-ore-uranium
+  group: SunriseLavalandSalvageJobTier2
+  sprite:
+    sprite: Objects/Materials/ore.rsi
+    state: uranium
+  entries:
+  - name: bounty-item-ore-uranium
+    amount: 30
+    whitelist:
+      tags:
+      - OreUranium
+
+# Третий ранг
+
+- type: cargoBounty
+  id: SunriseLavalandSalvageJobGoliathPlates
+  reward: 20000
+  description: bounty-description-plates
+  group: SunriseLavalandSalvageJobTier3
+  sprite:
+    sprite: _Sunrise/Mobs/Lavaland/goliath.rsi
+    state: alive
+  entries:
+  - name: bounty-item-plates
+    amount: 3 # Со здешнего голиафа снимают одну пластину, а не три
+    whitelist:
+      tags:
+      - GoliathPlate
+
+- type: cargoBounty
+  id: SunriseLavalandSalvageJobDiamonds
+  reward: 20000
+  description: sunrise-salvage-jobs-diamonds-description
+  group: SunriseLavalandSalvageJobTier3
+  sprite:
+    sprite: Objects/Materials/materials.rsi
+    state: diamond
+  entries:
+  - name: bounty-item-diamond
+    amount: 3
+    whitelist:
+      tags:
+      - Diamond

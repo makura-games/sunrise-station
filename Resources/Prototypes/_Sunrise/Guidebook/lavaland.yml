@@ -1,0 +1,36 @@
+- type: guideEntry
+  id: SunriseLavaland
+  name: guide-entry-sunrise-lavaland
+  text: "/ServerInfo/Guidebook/_Sunrise/Lavaland/Lavaland.xml"
+  priority: 5
+  children:
+  - SunriseLavalandSurface
+  - SunriseLavalandOreVents
+  - SunriseLavalandNests
+  - SunriseLavalandMissions
+  - SunriseLavalandAshWalkers
+
+- type: guideEntry
+  id: SunriseLavalandSurface
+  name: guide-entry-sunrise-lavaland-surface
+  text: "/ServerInfo/Guidebook/_Sunrise/Lavaland/Surface.xml"
+
+- type: guideEntry
+  id: SunriseLavalandOreVents
+  name: guide-entry-sunrise-lavaland-ore-vents
+  text: "/ServerInfo/Guidebook/_Sunrise/Lavaland/OreVents.xml"
+
+- type: guideEntry
+  id: SunriseLavalandNests
+  name: guide-entry-sunrise-lavaland-nests
+  text: "/ServerInfo/Guidebook/_Sunrise/Lavaland/Nests.xml"
+
+- type: guideEntry
+  id: SunriseLavalandMissions
+  name: guide-entry-sunrise-lavaland-missions
+  text: "/ServerInfo/Guidebook/_Sunrise/Lavaland/Missions.xml"
+
+- type: guideEntry
+  id: SunriseLavalandAshWalkers
+  name: guide-entry-sunrise-lavaland-ash-walkers
+  text: "/ServerInfo/Guidebook/_Sunrise/Lavaland/AshWalkers.xml"

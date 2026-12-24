@@ -49,7 +49,7 @@ public sealed partial class ResearchSystem
 
         if (!CanRun(uid))
             return;
-        ModifyServerResearchPoints(uid, GetPointsPerSecond(uid, component) * time, component); // Sunrise-Edit
+        ModifyServerResearchPoints(uid, GetPointsPerSecond(uid, component) * time, component, GetPassivePointsModifier(uid)); // Sunrise edit - пассивные очки зависят от онлайна и от станции
     }
 
     /// <summary>

@@ -1,4 +1,6 @@
 using System.Linq;
+using Content.Shared._Sunrise.Scenarios; // Sunrise added - роли сценариев
+using Content.Shared._Sunrise.SunriseCCVars; // Sunrise added - роли сценариев
 using Content.Shared.Access;
 using Content.Shared.Access.Systems;
 using Content.Shared.CCVar;
@@ -67,6 +69,11 @@ namespace Content.Client.Access.UI
                 {
                     continue;
                 }
+
+                // Sunrise added start - ролей других сценариев в этом раунде нет
+                if (ScenarioPrototype.IsForeignJob(job.ID, _cfgManager.GetCVar(SunriseCCVars.ScenarioCurrent), _prototypeManager))
+                    continue;
+                // Sunrise added end
 
                 _jobPrototypeIds.Add(job.ID);
                 JobPresetOptionButton.AddItem(Loc.GetString(job.Name), _jobPrototypeIds.Count - 1);

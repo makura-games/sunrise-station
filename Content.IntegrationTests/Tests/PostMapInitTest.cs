@@ -114,6 +114,7 @@ namespace Content.IntegrationTests.Tests
             "SunriseBox",
             "SunriseDelta",
             "SunriseBagel",
+            "SunriseLavalandBox",
         };
 
         private static readonly string[] SunriseDoNotMapWhitelist =
@@ -426,6 +427,9 @@ namespace Content.IntegrationTests.Tests
                 {
                     var gridEnt = grid.Owner;
                     if (!memberQuery.HasComponent(gridEnt))
+                        continue;
+
+                    if (entManager.HasComponent<MapComponent>(gridEnt)) // Sunrise added - земля планеты тоже принадлежит станции, но доков на ней нет
                         continue;
 
                     var area = grid.Comp.LocalAABB.Width * grid.Comp.LocalAABB.Height;

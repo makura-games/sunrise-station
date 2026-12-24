@@ -1,0 +1,62 @@
+- type: gamePreset
+  id: SunriseLavalandCalm
+  alias:
+  - lavaland-calm
+  name: sunrise-scenario-lavaland-preset-calm-title
+  description: sunrise-scenario-lavaland-preset-calm-description
+  showInVote: true
+  rules:
+  - SunriseLavalandCalmEventScheduler
+  - BasicRoundstartVariation
+
+- type: gamePreset
+  id: SunriseLavalandTraitor
+  alias:
+  - lavaland-traitor
+  name: sunrise-scenario-lavaland-preset-traitor-title
+  description: sunrise-scenario-lavaland-preset-traitor-description
+  showInVote: true
+  hide: true
+  minPlayers: 5
+  rules:
+  - DummyNonAntagChance
+  - Traitor
+  - SubGamemodesRuleNoWizardNoXenoborg
+  - SunriseLavalandAntagEventScheduler
+  - BasicRoundstartVariation
+
+- type: gamePreset
+  id: SunriseLavalandThieves
+  alias:
+  - lavaland-thieves
+  name: sunrise-scenario-lavaland-preset-thieves-title
+  description: sunrise-scenario-lavaland-preset-thieves-description
+  showInVote: true
+  hide: true
+  minPlayers: 5
+  rules:
+  - Thief
+  - SunriseLavalandAntagEventScheduler
+  - BasicRoundstartVariation
+
+- type: gamePreset
+  id: SunriseLavalandChangeling
+  alias:
+  - lavaland-changeling
+  name: sunrise-scenario-lavaland-preset-changeling-title
+  description: sunrise-scenario-lavaland-preset-changeling-description
+  showInVote: true
+  hide: true
+  minPlayers: 20
+  rules:
+  - Changeling
+  - SunriseLavalandAntagEventScheduler
+  - BasicRoundstartVariation
+
+- type: gamePresetPool
+  id: SunriseLavalandPresetPool
+  presets:
+    SunriseLavalandCalm: { min: 0, max: 200 }
+    SunriseLavalandTraitor: { min: 10, max: 200 }
+    SunriseLavalandThieves: { min: 5, max: 200 }
+    SunriseLavalandChangeling: { min: 20, max: 200 }

@@ -1,0 +1,46 @@
+# Сюда не попадают события, которым нужен космос: метеориты, гости на шаттлах и всё, что появляется вдали от станции.
+- type: entityTable
+  id: SunriseLavalandCalmEventsTable
+  table: !type:AllSelector
+    children:
+    - !type:NestedSelector
+      tableId: BasicCalmEventsTable
+    - !type:NestedSelector
+      tableId: CargoGiftsTable
+    - !type:NestedSelector
+      tableId: CalmPestEventsTable
+
+- type: entityTable
+  id: SunriseLavalandAntagEventsTable
+  table: !type:AllSelector
+    children:
+    - !type:NestedSelector
+      tableId: SunriseLavalandCalmEventsTable
+    - !type:NestedSelector
+      tableId: SpicyPestEventsTable
+    - id: ClosetSkeleton
+    - id: ParadoxCloneSpawn
+    - id: RevenantSpawn
+
+# Бури, миссии и гнёзда сами задают темп, поэтому события станции идут реже обычного.
+- type: entity
+  parent: BaseGameRule
+  id: SunriseLavalandCalmEventScheduler
+  components:
+  - type: BasicStationEventScheduler
+    minMaxEventTiming:
+      min: 360
+      max: 900
+    scheduledGameRules: !type:NestedSelector
+      tableId: SunriseLavalandCalmEventsTable
+
+- type: entity
+  parent: BaseGameRule
+  id: SunriseLavalandAntagEventScheduler
+  components:
+  - type: BasicStationEventScheduler
+    minMaxEventTiming:
+      min: 360
+      max: 900
+    scheduledGameRules: !type:NestedSelector
+      tableId: SunriseLavalandAntagEventsTable

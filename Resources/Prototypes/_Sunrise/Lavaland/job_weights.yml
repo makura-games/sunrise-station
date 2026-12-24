@@ -1,0 +1,7 @@
+# Без шахтёров, утилизаторов и парамедиков поверхность останется пустой, поэтому их места заполняются раньше.
+- type: jobWeight
+  id: SunriseLavalandJobWeight
+  weights:
+    Paramedic: 35
+    MiningSpecialist: 30
+    SalvageSpecialist: 25

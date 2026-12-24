@@ -1,4 +1,5 @@
 using Content.Server._Sunrise.Research.Components;
+using Content.Server._Sunrise.Station;
 using Content.Server.Station.Systems;
 using Content.Shared.GameTicking;
 using Content.Shared.Ghost.Components;
@@ -72,20 +73,34 @@ public sealed partial class ResearchSystem
         UpdatePopulationModifierCalculateAt();
     }
 
-    public void ModifyServerResearchPoints(EntityUid uid, int points, ResearchServerComponent? component = null)
+    /// <summary>
+    /// Меняет очки сервера. Прибавка умножается на поправку за число игроков, трата нет.
+    /// </summary>
+    /// <param name="modifier">Множитель, который действует вместе с поправкой на число игроков.</param>
+    public void ModifyServerResearchPoints(EntityUid uid, int points, ResearchServerComponent? component = null, float modifier = 1f)
     {
         if (!Resolve(uid, ref component))
             return;
 
         if (points > 0)
         {
-            var modifier = _roundPopulationModifier ?? 1f;
+            modifier *= _roundPopulationModifier ?? 1f;
 
             if (modifier != 1f)
                 points = (int) MathF.Round(points * modifier, MidpointRounding.AwayFromZero);
         }
 
         ModifyServerPoints(uid, points, component);
+    }
+
+    /// <summary>
+    /// Во сколько раз станция изменяет очки, которые сервер копит сам.
+    /// </summary>
+    private float GetPassivePointsModifier(EntityUid server)
+    {
+        return TryComp<StationResearchModifierComponent>(_stationSystem.GetOwningStation(server), out var modifier)
+            ? modifier.PassivePoints
+            : 1f;
     }
 
     private void OnRoundStarted(RoundStartedEvent _)
