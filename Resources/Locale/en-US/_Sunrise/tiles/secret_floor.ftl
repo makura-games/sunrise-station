@@ -3,9 +3,8 @@ tiles-secret-steel-tile = secret steel tile
 stack-secret-dark-tile = secret dark tile
 stack-secret-steel-tile = secret steel tile
 
-ent-FloorTileItemSecret = secret dark tile
-    .desc = A suspiciously hefty dark tile. Station sensors mistake it for a solid wall.
+ent-SunriseFloorTileItemSecret = secret dark tile
+    .desc = A dark steel tile with a specialized thickening capable of fooling station scanner sensors.
 
-ent-FloorTileItemSecretLight = secret steel tile
-    .desc = A suspiciously hefty steel tile. Station sensors mistake it for a solid wall.
-
+ent-SunriseFloorTileItemSecretLight = secret steel tile
+    .desc = A light steel tile with a specialized thickening capable of fooling station scanner sensors.
