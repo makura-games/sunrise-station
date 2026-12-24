@@ -5300,7 +5300,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 1.5,1.5
-- proto: WeaponCapacitorRecharger
+- proto: WeaponCapacitorRechargerPirate
   entities:
   - uid: 762
     components:

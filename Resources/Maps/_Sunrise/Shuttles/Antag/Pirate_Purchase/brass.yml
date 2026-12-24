@@ -6409,7 +6409,7 @@ entities:
     - type: Transform
       pos: -3.5,-8.5
       parent: 1
-- proto: WeaponCapacitorRecharger
+- proto: WeaponCapacitorRechargerPirate
   entities:
   - uid: 115
     components:
