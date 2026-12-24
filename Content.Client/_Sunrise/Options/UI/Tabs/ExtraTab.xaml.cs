@@ -34,7 +34,12 @@ public sealed partial class ExtraTab : Control
     private readonly GraphicsPresetOption _graphicsPreset;
 
     /// <summary>
-    /// Вызывается после применения пресета графики: он меняет и опции других вкладок.
+    /// Вызывается перед применением пресета графики: он меняет и опции других вкладок.
+    /// </summary>
+    public event Action? GraphicsPresetApplying;
+
+    /// <summary>
+    /// Вызывается после применения пресета графики.
     /// </summary>
     public event Action? GraphicsPresetApplied;
 
@@ -151,6 +156,7 @@ public sealed partial class ExtraTab : Control
         // Добавляется последним: сохраняется после остальных опций и видит уже загруженные контролы.
         _graphicsPreset = Control.AddOption(new GraphicsPresetOption(Control, _cfg, GraphicsPresetDropDown, _loc));
         _graphicsPreset.Reloaded += UpdateGraphicsOptionsVisibility;
+        _graphicsPreset.Applying += () => GraphicsPresetApplying?.Invoke();
         _graphicsPreset.Applied += OnGraphicsPresetApplied;
 
         Control.Initialize();

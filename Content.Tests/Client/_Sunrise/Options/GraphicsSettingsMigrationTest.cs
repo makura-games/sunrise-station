@@ -26,10 +26,10 @@ public sealed class GraphicsSettingsMigrationTest
     }
 
     [Test]
-    public void ResetsPresetAndIndividualEffects()
+    public void ResetsNewEffects()
     {
         var cfg = CreateConfig();
-        GraphicsQualityPresets.Apply(cfg, GraphicsQualityLevel.Ultra);
+        cfg.SetCVar(SunriseCCVars.FloorReflections, true);
         cfg.SetCVar(SunriseCCVars.GlobalIlluminationEmission, false);
         cfg.SetCVar(SunriseCCVars.GlobalIlluminationTemporal, false);
         cfg.SetCVar(SunriseCCVars.SoftFov, false);
@@ -43,6 +43,43 @@ public sealed class GraphicsSettingsMigrationTest
         Assert.That(cfg.GetCVar(SunriseCCVars.SoftFov), Is.True);
         Assert.That(cfg.GetCVar(SunriseCCVars.SoftFovStrength), Is.EqualTo(SunriseCCVars.SoftFovStrength.DefaultValue));
         Assert.That(cfg.GetCVar(SunriseCCVars.ScreenBrightness), Is.EqualTo(SunriseCCVars.ScreenBrightness.DefaultValue));
+    }
+
+    [Test]
+    public void KeepsOldSettings()
+    {
+        var cfg = CreateConfig();
+        cfg.SetCVar(CVars.LightResolutionScale, 1f);
+        cfg.SetCVar(CCVars.AmbientOcclusionResolutionScale, 0.75f);
+        cfg.SetCVar(SunriseCCVars.LightBloomEnabled, false);
+        cfg.SetCVar(SunriseCCVars.LightBloomStrength, 1.5f);
+
+        Assert.That(GraphicsSettingsMigration.TryApply(cfg), Is.True);
+        Assert.That(cfg.GetCVar(CVars.LightResolutionScale), Is.EqualTo(1f));
+        Assert.That(cfg.GetCVar(CCVars.AmbientOcclusionResolutionScale), Is.EqualTo(0.75f));
+        Assert.That(cfg.GetCVar(SunriseCCVars.LightBloomEnabled), Is.False);
+        Assert.That(cfg.GetCVar(SunriseCCVars.LightBloomStrength), Is.EqualTo(1.5f));
+        Assert.That(cfg.GetCVar(SunriseCCVars.GlobalIllumination), Is.True);
+        Assert.That(cfg.GetCVar(SunriseCCVars.FloorGloss), Is.True);
+    }
+
+    [TestCase("light.resolution_scale", 0.125f)]
+    [TestCase("light.soft_shadows", false)]
+    [TestCase("light.blur", false)]
+    [TestCase("light.ambient_occlusion", false)]
+    [TestCase("light.ambient_occlusion_resolution_scale", 0.25f)]
+    [TestCase("parallax.low_quality", true)]
+    public void SetsLowEffectsForLoweredSettings(string name, object value)
+    {
+        var cfg = CreateConfig();
+        cfg.SetCVar(name, value);
+
+        Assert.That(GraphicsSettingsMigration.TryApply(cfg), Is.True);
+        Assert.That(cfg.GetCVar(name), Is.EqualTo(value));
+        Assert.That(cfg.GetCVar(SunriseCCVars.LightBloomEnabled), Is.True);
+        Assert.That(cfg.GetCVar(SunriseCCVars.GlobalIllumination), Is.False);
+        Assert.That(cfg.GetCVar(SunriseCCVars.FloorGloss), Is.False);
+        Assert.That(cfg.GetCVar(SunriseCCVars.HeatHaze), Is.False);
     }
 
     [Test]

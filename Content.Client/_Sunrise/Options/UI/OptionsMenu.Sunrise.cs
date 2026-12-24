@@ -18,6 +18,7 @@ public sealed partial class OptionsMenu
     // Пресет графики меняет и опции вкладки графики, без перезагрузки она сохранила бы старые значения.
     private void SubscribeGraphicsPreset()
     {
-        ExtraTab.GraphicsPresetApplied += GraphicsTab.Control.ReloadValues;
+        ExtraTab.GraphicsPresetApplying += GraphicsTab.Control.RememberUnedited;
+        ExtraTab.GraphicsPresetApplied += GraphicsTab.Control.ReloadUnedited;
     }
 }

@@ -2,7 +2,8 @@ light_mode unshaded;
 blend_mode none;
 
 // Цвет поверхностей прошлого кадра: экран, делённый на падающий свет, даёт цвет самого пола или стены.
-// Альфа 0 — цвет неизвестен (космос, тёмные места).
+// Альфа 0 — цвет неизвестен (космос, тёмные места). RGB умножен на альфу, иначе при линейной
+// фильтрации неизвестный цвет попал бы к соседям.
 
 uniform sampler2D SCREEN_TEXTURE;
 uniform sampler2D LIGHT_TEXTURE;
@@ -24,6 +25,6 @@ void fragment()
     highp float average = dot(ratio, known) / max(dot(known, vec3(1.0)), 1.0);
     highp vec3 albedo = mix(vec3(average), ratio, known);
 
-    // При линейной фильтрации цвет скрытого пикселя тоже попал бы к соседям.
-    COLOR = vec4(albedo, station * step(0.02, peak)) * step(0.75, source.a);
+    highp float confidence = station * step(0.02, peak) * step(0.75, source.a);
+    COLOR = vec4(albedo * confidence, confidence);
 }

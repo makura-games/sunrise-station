@@ -2,24 +2,24 @@
 
 - type: !PartialOnly alertLevel
   id: Yellow
-  colorGrade: ColorGradeAlertYellow
+  colorGrade: SunriseColorGradeAlertYellow
 
 - type: !PartialOnly alertLevel
   id: Red
-  colorGrade: ColorGradeAlertRed
+  colorGrade: SunriseColorGradeAlertRed
 
 - type: !PartialOnly alertLevel
   id: Violet
-  colorGrade: ColorGradeAlertViolet
+  colorGrade: SunriseColorGradeAlertViolet
 
 - type: !PartialOnly alertLevel
   id: DeltaNuke
-  colorGrade: ColorGradeAlertDelta
+  colorGrade: SunriseColorGradeAlertDelta
 
 - type: !PartialOnly alertLevel
   id: Epsilon
-  colorGrade: ColorGradeAlertEpsilon
+  colorGrade: SunriseColorGradeAlertEpsilon
 
 - type: !PartialOnly alertLevel
   id: Gamma
-  colorGrade: ColorGradeAlertGamma
+  colorGrade: SunriseColorGradeAlertGamma

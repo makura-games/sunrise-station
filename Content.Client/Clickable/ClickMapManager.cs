@@ -87,33 +87,37 @@ namespace Content.Client.Clickable
             }
         }
 
-        // Sunrise edit start - разрешаем кадр атласа один раз при расчёте границ спрайта.
         public bool IsOccluding(Texture texture, Vector2i pos)
         {
-            return GetFrame(texture) is { } frame && SampleClickMap(frame.Map, pos, frame.Size, frame.Offset);
+            if (!_textureMaps.TryGetValue(texture, out var clickMap))
+            {
+                return false;
+            }
+
+            return SampleClickMap(clickMap, pos, clickMap.Size, Vector2i.Zero);
         }
 
         public bool IsOccluding(RSI rsi, RSI.StateId state, RsiDirection dir, int frame, Vector2i pos)
         {
-            return GetFrame(rsi, state, dir, frame) is { } data && SampleClickMap(data.Map, pos, data.Size, data.Offset);
-        }
+            if (!_rsiMaps.TryGetValue(rsi, out var rsiData))
+            {
+                return false;
+            }
 
-        public ClickMapFrame? GetFrame(Texture texture)
-        {
-            return _textureMaps.TryGetValue(texture, out var map) ? new ClickMapFrame(map, Vector2i.Zero, map.Size) : null;
-        }
+            if (!rsiData.Offsets.TryGetValue(state, out var stateDat) || stateDat.Length <= (int) dir)
+            {
+                return false;
+            }
 
-        public ClickMapFrame? GetFrame(RSI rsi, RSI.StateId state, RsiDirection dir, int frame)
-        {
-            if (!_rsiMaps.TryGetValue(rsi, out var data) ||
-                !data.Offsets.TryGetValue(state, out var offsets) ||
-                (uint) dir >= offsets.Length ||
-                (uint) frame >= offsets[(int) dir].Length)
-                return null;
+            var dirDat = stateDat[(int) dir];
+            if (dirDat.Length <= frame)
+            {
+                return false;
+            }
 
-            return new ClickMapFrame(data.ClickMap, offsets[(int) dir][frame], rsi.Size);
+            var offset = dirDat[frame];
+            return SampleClickMap(rsiData.ClickMap, pos, rsi.Size, offset);
         }
-        // Sunrise edit end
 
         private static bool SampleClickMap(ClickMap map, Vector2i pos, Vector2i bounds, Vector2i offset)
         {
@@ -228,18 +232,10 @@ namespace Content.Client.Clickable
         }
     }
 
-    public interface IClickMapManager
+    public partial interface IClickMapManager // Sunrise edit - partial для доступа к отдельным кадрам.
     {
         public bool IsOccluding(Texture texture, Vector2i pos);
 
         public bool IsOccluding(RSI rsi, RSI.StateId state, RsiDirection dir, int frame, Vector2i pos);
-
-        // Sunrise added start - доступ к отдельному кадру без расширения области клика.
-        internal ClickMapFrame? GetFrame(Texture texture);
-        internal ClickMapFrame? GetFrame(RSI rsi, RSI.StateId state, RsiDirection dir, int frame);
-        // Sunrise added end
     }
-
-    // Sunrise added - область одного кадра в карте прозрачности атласа.
-    internal readonly record struct ClickMapFrame(ClickMapManager.ClickMap Map, Vector2i Offset, Vector2i Size);
 }

@@ -21,6 +21,11 @@ public sealed class GraphicsPresetOption : BaseOption
     private bool _applying;
 
     /// <summary>
+    /// Вызывается перед записью CVar пресета, чтобы вкладки запомнили несохранённые правки.
+    /// </summary>
+    public event Action? Applying;
+
+    /// <summary>
     /// Вызывается после записи CVar пресета, чтобы вкладки перечитали свои значения.
     /// </summary>
     public event Action? Applied;
@@ -46,6 +51,9 @@ public sealed class GraphicsPresetOption : BaseOption
             dropDown.Button.AddItem(loc.GetString(key), (int) level);
         }
 
+        // «Своё» лишь показывает, что значения не совпали ни с одним пресетом. Применять в нём нечего.
+        dropDown.Button.SetItemDisabled(dropDown.Button.GetIdx((int) GraphicsQualityLevel.Custom), true);
+
         dropDown.Button.OnItemSelected += args =>
         {
             dropDown.Button.SelectId(args.Id);
@@ -61,7 +69,7 @@ public sealed class GraphicsPresetOption : BaseOption
     public void Subscribe()
     {
         _cfg.OnCVarValueChanged += OnCVarValueChanged;
-        RefreshIfNotEdited();
+        Refresh();
     }
 
     public void Unsubscribe()
@@ -82,6 +90,7 @@ public sealed class GraphicsPresetOption : BaseOption
         if (level == GraphicsQualityLevel.Custom)
             return;
 
+        Applying?.Invoke();
         _applying = true;
         try
         {
@@ -115,17 +124,18 @@ public sealed class GraphicsPresetOption : BaseOption
     private void OnCVarValueChanged(CVarChangeInfo info)
     {
         if (!_applying && GraphicsQualityPresets.Tracks(info.Name))
-            RefreshIfNotEdited();
+            Refresh();
     }
 
-    private void RefreshIfNotEdited()
+    private void Refresh()
     {
-        // Выбранный, но ещё не применённый пресет не трогаем.
-        if (Selected != _saved)
-            return;
-
+        var edited = IsModified();
         _saved = GraphicsQualityPresets.FindLevel(_cfg);
-        _dropDown.Button.SelectId((int) _saved);
+
+        // Выбранный, но ещё не применённый пресет не трогаем.
+        if (!edited)
+            _dropDown.Button.SelectId((int) _saved);
+
         ValueChanged();
     }
 }

@@ -50,6 +50,7 @@ public sealed partial class SunriseCCVars
     /// <summary>
     /// Отладочный вид: 0 — выключен, 1 — поле расстояний, 2 — только отражённый свет,
     /// 3 — светящиеся пиксели, 4 — цвета поверхностей, 5 — маска тайлов станции.
+    /// Действует только у админов с флагом Debug.
     /// </summary>
     public static readonly CVarDef<int> GlobalIlluminationDebug =
         CVarDef.Create("sunrise.gi_debug", 0, CVar.CLIENTONLY);

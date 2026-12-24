@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._Sunrise.SunriseCCVars;
+using Content.Shared.CCVar;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Explosion;
@@ -67,6 +68,8 @@ public sealed partial class ScreenImpactSystem : EntitySystem
     private readonly Wave[] _waves = new Wave[MaxWaves];
 
     private bool _enabled;
+    private bool _flashDisabled;
+    private bool _reducedMotion;
     private float _strength;
     private EntityUid? _viewer;
     private TimeSpan _ignoreDamageUntil;
@@ -80,6 +83,8 @@ public sealed partial class ScreenImpactSystem : EntitySystem
 
         Subs.CVar(_cfg, SunriseCCVars.ImpactEffects, v => _enabled = v, true);
         Subs.CVar(_cfg, SunriseCCVars.ImpactEffectsStrength, v => _strength = Math.Clamp(v, 0f, 1f), true);
+        Subs.CVar(_cfg, CCVars.DisableFlashEffect, v => _flashDisabled = v, true);
+        Subs.CVar(_cfg, CCVars.ReducedMotion, v => _reducedMotion = v, true);
     }
 
     public override void FrameUpdate(float frameTime)
@@ -183,6 +188,9 @@ public sealed partial class ScreenImpactSystem : EntitySystem
 
     private void AddWave(MapCoordinates epicenter, float radius)
     {
+        if (_reducedMotion)
+            return;
+
         // Свободный слот, иначе самая старая волна.
         var slot = 0;
         for (var i = 0; i < MaxWaves; i++)
@@ -208,7 +216,11 @@ public sealed partial class ScreenImpactSystem : EntitySystem
 
     private void Kick(float aberration, float flash, Vector3 flashColor)
     {
-        Aberration = MathF.Max(Aberration, aberration * _strength);
+        if (!_reducedMotion)
+            Aberration = MathF.Max(Aberration, aberration * _strength);
+
+        if (_flashDisabled)
+            return;
 
         var scaledFlash = flash * _strength;
         if (scaledFlash <= Flash)
