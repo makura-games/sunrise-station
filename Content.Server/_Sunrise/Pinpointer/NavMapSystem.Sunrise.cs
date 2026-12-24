@@ -7,7 +7,7 @@ namespace Content.Server.Pinpointer;
 
 public sealed partial class NavMapSystem
 {
-    private bool IsNavMapWallTile(Tile tile)
+    private bool IsNavMapWallTile(Tile tile) 
         => !tile.IsEmpty && _turfSystem.GetContentTileDefinition(tile).AppearsAsWallOnNavMap;
 
     private void RefreshNavMapForWallFlagChanges(ref TileChangedEvent ev, NavMapComponent navMap)
