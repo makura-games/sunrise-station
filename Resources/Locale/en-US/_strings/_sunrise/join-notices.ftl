@@ -19,6 +19,8 @@ sunrise-join-notice-team-message =
 sunrise-join-notice-team-action = Become a volunteer (opens Discord)
 
 sunrise-experimental-build-window-title = Experimental Build
+sunrise-experimental-build-read = Read
+sunrise-experimental-build-button = Testing
 sunrise-experimental-build-click-for-details = Click for details
 sunrise-experimental-build-title = Experimental Build
 sunrise-experimental-build-desc = You are playing on an experimental build. New mechanics and changes are being tested here — bugs and balance adjustments based on your feedback are possible.
@@ -32,3 +34,15 @@ sunrise-exp-feature-clockwork-cult-name = Clockwork Cult
 sunrise-exp-feature-clockwork-cult-desc = Added a new team antagonist — the Clockwork Cult of Ratvar: brass structures, workshop, rituals, cogscarabs, summoning the Heart of Ratvar, and unique cultist equipment.
 sunrise-exp-feature-camera-rework-name = Camera Rework
 sunrise-exp-feature-camera-rework-desc = Completely reworked photography system: instant scene snapshots, updated photo preview, printing, and PDA photo cartridge integration.
+
+sunrise-exp-feature-storyteller-rework-name = Storyteller Replacing Legacy Modes
+sunrise-exp-feature-storyteller-rework-desc =
+    The Storyteller replaces vanilla game modes and the old two-step vote — players now vote directly between three self-contained modes (alternating calm and action shifts):
+    • [bold]Calm[/bold] — replaces Greenshift: no roundstart Secret mode, major disasters, or heavy antagonists. Slime, snake, and spider hordes were removed; minor events, vent flesh worms, and lighter threats remain — thief, fugitive, silicon liberation, and rare abductors
+    • [bold]Classic[/bold] (25+ players) — combines Secret and Dynamic: ~80% of shifts secretly start a Secret mode (traitor, nukeops, revolutionaries, cults, cult war, xenoborgs, assault ops, rare zombies), deducting its cost from the threat budget as credit while the Storyteller continues the shift with events and new threats
+    • [bold]Chaotic[/bold] (80+ players) — high-chaos mode: no roundstart Secret mode, but threats accumulate faster than in Classic and arrive throughout the shift
+
+    Station state evaluation was reworked (metrics moved to a dedicated system and noise removed from decisions):
+    • [bold]Crew stress[/bold] — now tracks real crises only: casualties (especially command), atmosphere loss, power deficit, breached containment, and average damage. Passive antagonists, artifacts/anomalies, mess, alert level, and ERT no longer inflate stress
+    • [bold]Station strength[/bold] — tracks living security, armed crew, operational armed mechs (both built and roundstart; hostile-piloted mechs excluded), plus smoothed R&D tech and materials so shuttles leaving, server loss, or cargo spending no longer cause sudden drops
+    • [bold]Balance & anti-spam[/bold] — prevented double event triggers in one tick, limited repeats of pirates, rat kings, and unknown shuttles, and lowered zombie spawn chances

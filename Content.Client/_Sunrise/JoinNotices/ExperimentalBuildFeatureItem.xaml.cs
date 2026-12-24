@@ -34,6 +34,12 @@ public sealed partial class ExperimentalBuildFeatureItem : ContainerButton
 
     public ExperimentalBuildFeaturePrototype? Feature { get; private set; }
 
+    public bool IsRead
+    {
+        get => ReadLabel.Visible;
+        set => ReadLabel.Visible = value;
+    }
+
     public ExperimentalBuildFeatureItem()
     {
         RobustXamlLoader.Load(this);
