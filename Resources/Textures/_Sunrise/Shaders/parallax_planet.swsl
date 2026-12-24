@@ -1,0 +1,16 @@
+light_mode unshaded;
+
+uniform highp vec2 surfaceCenter;
+uniform highp float surfaceRadius;
+
+void fragment()
+{
+    highp vec4 planet = zTexture(UV);
+    highp float radius = length(UV / TEXTURE_PIXEL_SIZE - surfaceCenter);
+    highp float surface = 1.0 - smoothstep(surfaceRadius - 0.5, surfaceRadius + 0.5, radius);
+
+    // Альфа в текстуре передаёт освещённость ночной стороны. Подложка закрывает
+    // дальние слои, сохраняя исходную яркость поверхности и прозрачность атмосферы.
+    highp float opacity = mix(planet.a, 1.0, surface);
+    COLOR = vec4(planet.rgb * (planet.a / max(opacity, 0.0001)), opacity);
+}

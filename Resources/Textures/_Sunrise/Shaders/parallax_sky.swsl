@@ -1,0 +1,274 @@
+// Звёздное небо одним проходом: до шести бесконечных плоскостей звёзд в координатах неба.
+// UV2 содержит смещение пикселя от глаза в метрах, сдвиг каждой плоскости приходит из C#.
+// Стили звёзд основаны на StarPrimitiveShader и TelescopeStarFieldShader из Wrath of the Gods.
+light_mode unshaded;
+
+uniform highp float pixelsPerMeter;
+uniform highp float planeCount;
+uniform highp vec2[6] planeShift;
+uniform highp vec2[6] planeGrid;
+uniform mediump vec2[6] planeRadius;
+uniform mediump vec2[6] planeLight;
+uniform mediump vec2[6] planeTwinkle;
+uniform mediump vec2[6] planeStyle;
+uniform lowp vec4[6] planeTint;
+uniform lowp vec4[5] palette;
+uniform mediump float paletteWhiteMix;
+uniform highp float[6] planeCluster;
+uniform mediump float clusterContrast;
+uniform highp float seed;
+uniform highp float roundSeed;
+uniform highp vec2[4] lensCenter;
+uniform highp float[4] lensRadius;
+uniform highp float lensCount;
+uniform highp float warpStretch;
+uniform highp vec2 warpDirection;
+uniform highp float warpAnchor;
+uniform lowp vec4 starTint;
+
+highp float skyHash(highp vec2 value)
+{
+    // Период 4096 ячеек совпадает с заворотом сдвига плоскости в C#, поэтому шва нет.
+    highp vec2 cell = mod(floor(value), vec2(4096.0));
+    highp vec3 hashValue = fract(vec3(cell.x, cell.y, cell.x) * vec3(0.1031, 0.1030, 0.0973));
+    hashValue += dot(hashValue, hashValue.yzx + vec3(33.33));
+    return fract((hashValue.x + hashValue.y) * hashValue.z);
+}
+
+mediump vec3 samplePalette(highp float selector)
+{
+    // Квадрат селектора делает горячие звёзды редкими.
+    mediump float position = pow(selector, 2.0) * 4.0;
+    mediump vec3 color;
+    if (position < 1.0)
+        color = mix(palette[0].rgb, palette[1].rgb, position);
+    else if (position < 2.0)
+        color = mix(palette[1].rgb, palette[2].rgb, position - 1.0);
+    else if (position < 3.0)
+        color = mix(palette[2].rgb, palette[3].rgb, position - 2.0);
+    else
+        color = mix(palette[3].rgb, palette[4].rgb, position - 3.0);
+
+    return mix(color, vec3(1.0), paletteWhiteMix);
+}
+
+// Яркая звезда с ядром и ореолом. Возвращает излучаемый свет.
+mediump vec3 bloomStar(
+    highp vec2 coordinate,
+    highp vec2 cell,
+    highp vec2 seedOffset,
+    highp float pixelsPerCell,
+    mediump float cutoff,
+    mediump vec2 radiusRange,
+    mediump float sizeExponent,
+    mediump vec2 light,
+    mediump vec2 twinkleParams)
+{
+    highp vec2 seededCell = mod(cell, vec2(4096.0)) + seedOffset;
+    if (skyHash(seededCell) < cutoff)
+        return vec3(0.0);
+
+    highp vec2 offsetRandom = vec2(
+        skyHash(seededCell + vec2(37.0, 17.0)),
+        skyHash(seededCell + vec2(11.0, 83.0)));
+    // Центр не ближе 0.2 ячейки к краю, чтобы ореол помещался в соседние ячейки.
+    highp vec2 starCenter = cell + vec2(0.2) + offsetRandom * 0.6;
+    highp float distanceToCenter = length(coordinate - starCenter) * pixelsPerCell;
+
+    mediump float radius = mix(radiusRange.x, radiusRange.y, pow(skyHash(seededCell + vec2(53.0, 47.0)), sizeExponent));
+
+    // Ореол обрезается внутри просматриваемых соседних ячеек, иначе при отдалении появился бы квадратный срез.
+    highp float reach = min(radius * 3.0, pixelsPerCell * 1.15);
+    if (distanceToCenter >= reach)
+        return vec3(0.0);
+
+    // Профиль как у снимка: гауссово ядро и степенные крылья рассеяния, без резкой границы диска.
+    highp float coreScaled = distanceToCenter / max(radius * 0.32, 0.25);
+    mediump float core = exp(-coreScaled * coreScaled);
+    highp float haloScaled = distanceToCenter / max(radius * 0.55, 0.25);
+    mediump float halo = pow(1.0 + haloScaled * haloScaled, -1.6);
+    mediump float fade = 1.0 - smoothstep(reach * 0.6, reach, distanceToCenter);
+
+    // Мерцание меняет только яркость, со своей фазой у каждой звезды.
+    highp float phase = skyHash(seededCell + vec2(71.0, 13.0)) * 6.2831853;
+    mediump float twinkle = 1.0 + sin(TIME * twinkleParams.x + phase) * twinkleParams.y * 0.35;
+
+    // Яркость растёт с размером, а белое ядро делает цвет звезды заметным только в ореоле.
+    mediump float magnitude = pow(radius / max(radiusRange.y, 0.001), 1.5);
+    mediump vec3 paletteColor = samplePalette(skyHash(seededCell + vec2(97.0, 31.0)));
+    mediump vec3 coreColor = mix(paletteColor, vec3(1.0), 0.7);
+    mediump vec3 emitted = coreColor * core + paletteColor * halo * 0.6;
+    return emitted * fade * magnitude * twinkle * light.x * light.y;
+}
+
+// Тусклая точечная звезда, привязанная к узлу сетки. Возвращает излучаемый свет.
+mediump vec3 pointStar(
+    highp vec2 coordinate,
+    highp vec2 cell,
+    highp vec2 seedOffset,
+    highp float pixelsPerCell,
+    mediump float cutoff,
+    mediump float tentRadius,
+    mediump float brightnessExponent,
+    mediump vec2 light,
+    mediump vec2 twinkleParams,
+    mediump vec3 tint)
+{
+    highp vec2 seededCell = mod(cell, vec2(4096.0)) + seedOffset;
+    highp float randomBrightness = skyHash(seededCell);
+    if (randomBrightness < cutoff)
+        return vec3(0.0);
+
+    highp float normalized = (randomBrightness - cutoff) / max(1.0 - cutoff, 0.0001);
+    mediump float baseBrightness = pow(normalized, brightnessExponent);
+    mediump float twinkle = 1.0 + cos(TIME * twinkleParams.x + baseBrightness * 150.0 + randomBrightness * 40.0) * twinkleParams.y;
+    mediump float brightness = clamp(baseBrightness * light.x * twinkle, 0.0, 1.0);
+    if (brightness <= 0.001)
+        return vec3(0.0);
+
+    // Круглый tent-фильтр сохраняет яркость при субпиксельном движении.
+    highp float distanceToCenter = length(coordinate - cell) * pixelsPerCell;
+    mediump float profile = clamp(1.0 - distanceToCenter / max(tentRadius, 0.1), 0.0, 1.0);
+    return tint * brightness * profile * light.y;
+}
+
+// Шум размером в одну восьмибитную ступень. Без него слабое свечение распадается на видимые полосы.
+highp float ditherNoise(highp vec2 fragCoord)
+{
+    return fract(52.9829189 * fract(dot(fragCoord, vec2(0.06711056, 0.00583715)))) - 0.5;
+}
+
+// Плавный шум плотности на решётке из clusterCells ячеек. Решётка заворачивается с тем же периодом,
+// что и хеш звёзд, поэтому скопления не меняются при завороте сдвига плоскости.
+mediump float clusterValue(highp vec2 coordinate, highp float clusterCells, highp vec2 seedOffset)
+{
+    highp vec2 point = coordinate / clusterCells;
+    highp vec2 base = floor(point);
+    highp vec2 blend = point - base;
+    blend = blend * blend * (3.0 - 2.0 * blend);
+    highp vec2 period = vec2(4096.0 / clusterCells);
+    highp vec2 salt = seedOffset + vec2(211.0, 173.0);
+    mediump float bottomLeft = skyHash(mod(base, period) + salt);
+    mediump float bottomRight = skyHash(mod(base + vec2(1.0, 0.0), period) + salt);
+    mediump float topLeft = skyHash(mod(base + vec2(0.0, 1.0), period) + salt);
+    mediump float topRight = skyHash(mod(base + vec2(1.0, 1.0), period) + salt);
+    return mix(mix(bottomLeft, bottomRight, blend.x), mix(topLeft, topRight, blend.x), blend.y);
+}
+
+// Переводит излучаемый свет в цвет с альфой, чтобы свечение складывалось с чёрным космосом.
+highp vec4 emissive(highp vec3 light, highp vec2 fragCoord)
+{
+    highp float alpha = clamp(max(max(light.r, light.g), light.b), 0.0, 1.0);
+    alpha = clamp(alpha + ditherNoise(fragCoord) / 255.0, 0.0, 1.0);
+    if (alpha <= 0.0)
+        return vec4(0.0);
+
+    return vec4(clamp(light / max(alpha, 0.0001), 0.0, 1.0), alpha);
+}
+
+void fragment()
+{
+    highp vec2 skyPosition = UV2;
+
+    // Гравитационное линзирование точечной массой: точка на расстоянии d берёт звёзды из d - R^2 / d.
+    // Внутри радиуса Эйнштейна появляется перевёрнутое второе изображение, как у настоящей линзы.
+    for (lowp int l = 0; l < 4; l++)
+    {
+        if (float(l) >= lensCount)
+            break;
+
+        highp vec2 lensOffset = skyPosition - lensCenter[l];
+        highp float distanceSquared = max(dot(lensOffset, lensOffset), 0.0004);
+        highp float deflection = max(1.0 - lensRadius[l] * lensRadius[l] / distanceSquared, -4.0);
+        skyPosition = lensCenter[l] + lensOffset * deflection;
+    }
+
+    // Гиперпространство: небо сжимается вдоль оси полёта, поэтому каждая звезда на экране
+    // вытягивается в полосу во столько же раз. Якорь впереди по курсу уводит звёзды назад.
+    if (warpStretch > 1.001)
+    {
+        highp float along = dot(skyPosition, warpDirection);
+        highp float compressed = warpAnchor + (along - warpAnchor) / warpStretch;
+        skyPosition += warpDirection * (compressed - along);
+    }
+
+    mediump vec3 light = vec3(0.0);
+
+    // Шесть — максимум плоскостей, его же проверяет C#.
+    for (lowp int i = 0; i < 6; i++)
+    {
+        if (float(i) >= planeCount)
+            break;
+
+        highp float cellSize = max(planeGrid[i].x, 0.001);
+        highp vec2 planePosition = skyPosition + planeShift[i];
+        highp vec2 coordinate = planePosition / cellSize;
+        highp float pixelsPerCell = max(pixelsPerMeter * cellSize, 0.0001);
+        highp vec2 seedOffset = vec2(seed + roundSeed + float(i) * 131.0, (seed + roundSeed) * 0.417 + float(i) * 57.0);
+
+        // Крупный шум плотности даёт скопления и пустоты, разные на каждой плоскости.
+        mediump float clusterNoise = clusterValue(coordinate, max(planeCluster[i], 1.0), seedOffset);
+        mediump float cluster = mix(1.0, smoothstep(0.2, 0.9, clusterNoise) * 2.2, clusterContrast);
+        mediump float cutoff = 1.0 - clamp(planeGrid[i].y * cluster, 0.0, 1.0);
+        if (cutoff >= 1.0)
+            continue;
+
+        if (planeStyle[i].x < 0.5)
+        {
+            highp vec2 baseCell = floor(coordinate);
+            mediump vec3 best = vec3(0.0);
+            for (lowp int y = -1; y <= 1; y++)
+            {
+                for (lowp int x = -1; x <= 1; x++)
+                {
+                    mediump vec3 candidate = bloomStar(
+                        coordinate,
+                        baseCell + vec2(float(x), float(y)),
+                        seedOffset,
+                        pixelsPerCell,
+                        cutoff,
+                        planeRadius[i],
+                        planeStyle[i].y,
+                        planeLight[i],
+                        planeTwinkle[i]);
+                    best = max(best, candidate);
+                }
+            }
+
+            light += best;
+        }
+        else
+        {
+            // Точечные звёзды стоят в узлах сетки, поэтому достаточно четырёх ближайших узлов.
+            highp vec2 shifted = coordinate - vec2(0.5);
+            highp vec2 baseCell = floor(shifted);
+            mediump vec3 best = vec3(0.0);
+            for (lowp int y = 0; y <= 1; y++)
+            {
+                for (lowp int x = 0; x <= 1; x++)
+                {
+                    mediump vec3 candidate = pointStar(
+                        shifted,
+                        baseCell + vec2(float(x), float(y)),
+                        seedOffset,
+                        pixelsPerCell,
+                        cutoff,
+                        planeRadius[i].y,
+                        planeStyle[i].y,
+                        planeLight[i],
+                        planeTwinkle[i],
+                        planeTint[i].rgb);
+                    best = max(best, candidate);
+                }
+            }
+
+            light += best;
+        }
+    }
+
+    // Эффекты неба перекрашивают звёзды, сохраняя их яркость.
+    mediump float luminance = max(max(light.r, light.g), light.b);
+    light = mix(light, starTint.rgb * luminance, starTint.a);
+
+    COLOR = emissive(light, FRAGCOORD.xy);
+}

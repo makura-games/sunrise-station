@@ -1,0 +1,101 @@
+// Солнечная вспышка: звезда за краем экрана заливает небо светом, по нему прокатываются ударные волны
+// выбросов массы, а объёмные лучи медленно дрейфуют.
+light_mode unshaded;
+
+uniform highp vec2 uvPixelSpan;
+uniform highp float seed;
+uniform highp float effectTime;
+uniform highp float effectDuration;
+uniform highp float effectSeed;
+uniform highp vec2 origin;
+uniform highp vec2 sunDirection;
+uniform lowp vec4 hotColor;
+uniform lowp vec4 glowColor;
+uniform mediump float intensity;
+uniform mediump float rayStrength;
+uniform mediump float waveStrength;
+uniform highp float wavePeriod;
+
+// Шум размером в одну восьмибитную ступень. Без него слабое свечение распадается на видимые полосы.
+highp float ditherNoise(highp vec2 fragCoord)
+{
+    return fract(52.9829189 * fract(dot(fragCoord, vec2(0.06711056, 0.00583715)))) - 0.5;
+}
+
+highp vec4 flareOutput(highp vec3 light, highp vec2 fragCoord)
+{
+    highp float alpha = clamp(max(max(light.r, light.g), light.b), 0.0, 1.0);
+    alpha = clamp(alpha + ditherNoise(fragCoord) / 255.0, 0.0, 1.0);
+    if (alpha <= 0.0)
+        return vec4(0.0);
+
+    return vec4(clamp(light / max(alpha, 0.0001), 0.0, 1.0), alpha);
+}
+
+void fragment()
+{
+    // Координаты в единицах высоты экрана, чтобы эффект не растягивался на широких мониторах.
+    highp float aspect = uvPixelSpan.y / max(uvPixelSpan.x, 0.000001);
+    highp vec2 screenPoint = vec2(UV.x * aspect, UV.y);
+    highp vec2 screenCenter = vec2(0.5 * aspect, 0.5);
+    highp vec2 source = vec2(origin.x * aspect, origin.y);
+
+    // Если известно направление на солнце карты, источник встаёт за край экрана с той стороны,
+    // куда смотрят солнечные панели. Иначе используется положение из прототипа.
+    if (dot(sunDirection, sunDirection) > 0.25)
+    {
+        highp vec2 extent = vec2(0.5 * aspect + 0.12, 0.62);
+        highp float reach = min(
+            extent.x / max(abs(sunDirection.x), 0.0001),
+            extent.y / max(abs(sunDirection.y), 0.0001));
+        source = screenCenter + sunDirection * reach;
+    }
+    highp vec2 offset = screenPoint - source;
+    highp float distanceToSource = length(offset);
+    highp float time = effectTime;
+
+    // Угол считается от направления на центр экрана, поэтому шов atan всегда позади источника.
+    highp vec2 toCenter = normalize(screenCenter - source);
+    highp vec2 direction = offset / max(distanceToSource, 0.0001);
+    highp float angle = atan(toCenter.x * direction.y - toCenter.y * direction.x, dot(toCenter, direction));
+
+    // Неравномерные всплески: медленная основа и редкие яркие толчки.
+    mediump float burstNoise = zNoise(vec2(time * 0.35, effectSeed * 0.01));
+    mediump float flicker = 0.82 + 0.25 * burstNoise + 0.18 * smoothstep(0.8, 0.95, zNoise(vec2(time * 1.3, 7.0)));
+
+    // Ослепительный источник: ядро и степенное рассеяние, белое у звезды и тёплое дальше.
+    highp float glareScaled = distanceToSource / 0.14;
+    mediump float glare = exp(-distanceToSource / 0.3) * 0.85 + pow(1.0 + glareScaled * glareScaled, -1.1) * 0.6;
+    mediump vec3 glareColor = mix(glowColor.rgb, hotColor.rgb, exp(-distanceToSource / 0.25));
+    mediump vec3 light = glareColor * glare * flicker;
+
+    // Объёмные лучи: две октавы углового шума, медленно дрейфующие, тают с расстоянием.
+    mediump float rays = zNoise(vec2(angle * 14.0 + time * 0.03, time * 0.04 + seed * 0.01)) * 0.6
+        + zNoise(vec2(angle * 37.0 - time * 0.05, time * 0.07)) * 0.4;
+    rays = pow(rays, 3.0) * 2.2;
+    light += glareColor * rays * exp(-distanceToSource / 0.9) * rayStrength * flicker;
+
+    // Ударные волны выбросов массы: кольца от источника с цветной кромкой и рваным фронтом.
+    for (lowp int i = 0; i < 3; i++)
+    {
+        highp float wavePhase = fract(time / wavePeriod + float(i) / 3.0);
+        highp float waveRadius = wavePhase * 2.2;
+        highp float waveWidth = 0.02 + wavePhase * 0.12;
+        mediump float front = zNoise(vec2(angle * 6.0 + float(i) * 13.0, time * 0.1)) * 0.6 + 0.4;
+        mediump float waveFade = (1.0 - wavePhase) * smoothstep(0.0, 0.05, wavePhase) * front;
+
+        // Красный край чуть дальше синего: так фронт выглядит как преломлённый свет.
+        highp float redOffset = (distanceToSource - waveRadius - waveWidth * 0.3) / waveWidth;
+        highp float greenOffset = (distanceToSource - waveRadius) / waveWidth;
+        highp float blueOffset = (distanceToSource - waveRadius + waveWidth * 0.3) / waveWidth;
+        mediump vec3 wave = vec3(
+            exp(-redOffset * redOffset),
+            exp(-greenOffset * greenOffset),
+            exp(-blueOffset * blueOffset));
+        light += mix(glowColor.rgb, vec3(1.0), 0.3) * wave * waveFade * waveStrength;
+    }
+
+    // Эффект плавно набирает силу после начала события.
+    mediump float onset = smoothstep(0.0, 6.0, time);
+    COLOR = flareOutput(light * intensity * onset, FRAGCOORD.xy);
+}
