@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._Sunrise.Scenarios; // Sunrise added - сценарии раунда
 using Content.Server.Administration;
 using Content.Server.Maps;
 using Content.Shared.Administration;
@@ -27,6 +28,7 @@ namespace Content.Server.GameTicking.Commands
             var name = args[0];
 
             gameMap.SelectMap(name);
+            IoCManager.Resolve<IEntityManager>().System<ScenarioSystem>().FitToSelectedMap(); // Sunrise added - карта решает, какой будет сценарий
             shell.WriteLine(Loc.GetString("set-map-command-success", ("map", name)));
         }
 

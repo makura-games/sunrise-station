@@ -149,6 +149,12 @@ namespace Content.Client.Entry
             _prototypeManager.RegisterIgnore("sponsorLoadout");
             _prototypeManager.RegisterIgnore("holidayGiveawayItem");
             _prototypeManager.RegisterIgnore("gamePresetPool");
+            _prototypeManager.RegisterIgnore("scenarioRound");
+            _prototypeManager.RegisterIgnore("planetProfile");
+            _prototypeManager.RegisterIgnore("planetPoi");
+            _prototypeManager.RegisterIgnore("tileLayout");
+            _prototypeManager.RegisterIgnore("waveDefense");
+            _prototypeManager.RegisterIgnore("stationMission");
             // Sunrise-End
 
             _componentFactory.GenerateNetIds();

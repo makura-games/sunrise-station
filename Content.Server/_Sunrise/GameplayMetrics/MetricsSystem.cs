@@ -171,7 +171,7 @@ public sealed partial class MetricsSystem : EntitySystem
             if (prefs.SelectedCharacter is not HumanoidCharacterProfile profile)
                 continue;
 
-            foreach (var (jobId, priority) in profile.JobPriorities)
+            foreach (var (jobId, priority) in _gameTicker.GetRoundProfile(profile).JobPriorities)
             {
                 _roundStartSnapshot.Add(new RoundStartSample(JobPriorityVotesTotal, jobId.Id, GetPriorityLabel(priority)));
             }

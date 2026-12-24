@@ -11,11 +11,13 @@ using Content.Client.Lobby;
 using Content.Client.Parallax.Managers;
 using Content.Client.Resources;
 using Content.Client.Stylesheets.Palette;
+using Content.Shared._Sunrise.Scenarios;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Configuration;
 using Robust.Shared.Maths;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
 namespace Content.Client._Sunrise.Lobby.UI;
@@ -31,6 +33,7 @@ public sealed partial class SunriseLobbyGui : UIScreen
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IUriOpener _uri = default!;
     [Dependency] private ILocalizationManager _loc = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
 
     public string LobbyParallax = "FastSpace";
     public bool ShowParallax;
@@ -231,6 +234,21 @@ public sealed partial class SunriseLobbyGui : UIScreen
     private void OnReplaysLinkChanged(string url)
     {
         ReplaysButton.Visible = !string.IsNullOrEmpty(url);
+    }
+
+    private void OnScenarioChanged(string scenarioId)
+    {
+        if (scenarioId == ScenarioPrototype.OrdinaryStation ||
+            !_prototype.TryIndex<ScenarioPrototype>(scenarioId, out var scenario))
+        {
+            ScenarioLabel.Visible = false;
+            return;
+        }
+
+        ScenarioLabel.Visible = true;
+        ScenarioLabel.Text = _loc.GetString("sunrise-scenario-lobby-label", ("scenario", _loc.GetString(scenario.Name)));
+        ScenarioLabel.ToolTip = _loc.GetString(scenario.Description);
+        ScenarioLabel.FontColorOverride = scenario.Color;
     }
 
     private void OnLobbyOpacityChanged(float opacity)

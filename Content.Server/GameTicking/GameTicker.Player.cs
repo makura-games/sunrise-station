@@ -201,7 +201,7 @@ namespace Content.Server.GameTicking
 
         public HumanoidCharacterProfile GetPlayerProfile(ICommonSession p)
         {
-            return (HumanoidCharacterProfile) _prefsManager.GetPreferences(p.UserId).SelectedCharacter;
+            return GetRoundProfile((HumanoidCharacterProfile) _prefsManager.GetPreferences(p.UserId).SelectedCharacter); // Sunrise edit - приоритеты ролей из сценария раунда
         }
 
         public void PlayerJoinGame(ICommonSession session, bool silent = false)

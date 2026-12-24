@@ -1,6 +1,5 @@
 using Content.Server.Chat.Managers;
 using Content.Server.Jobs;
-using Content.Server.Preferences.Managers;
 using Content.Server.Revolutionary.Components;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Preferences;
@@ -14,7 +13,6 @@ public abstract partial class GameRuleSystem<T> where T : IComponent
 {
     [Dependency] private IChatManager _sunriseChat = default!;
     [Dependency] private IComponentFactory _sunriseComponentFactory = default!;
-    [Dependency] private IServerPreferencesManager _sunrisePreferences = default!;
 
     private void InitializeSunriseGameRule()
     {
@@ -67,10 +65,7 @@ public abstract partial class GameRuleSystem<T> where T : IComponent
 
         foreach (var playerSession in args.Players)
         {
-            if (_sunrisePreferences.GetPreferences(playerSession.UserId).SelectedCharacter is not HumanoidCharacterProfile profile)
-                continue;
-
-            foreach (var (jobId, priority) in profile.JobPriorities)
+            foreach (var (jobId, priority) in GameTicker.GetPlayerProfile(playerSession).JobPriorities)
             {
                 if (priority == JobPriority.Never ||
                     commandJobs.Contains(jobId) ||

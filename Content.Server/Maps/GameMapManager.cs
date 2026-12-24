@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Server._Sunrise.Scenarios; // Sunrise added - пул карт сценария
 using Content.Server.GameTicking;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared.CCVar;
@@ -125,7 +126,8 @@ public sealed partial class GameMapManager : IGameMapManager
 
     public IEnumerable<GameMapPrototype> AllVotableMaps()
     {
-        var poolPrototype = _entityManager.System<GameTicker>().Preset?.MapPool ??
+        var poolPrototype = _entityManager.System<ScenarioSystem>().GetMapPool() ?? // Sunrise edit - у сценария раунда свой пул карт
+                   _entityManager.System<GameTicker>().Preset?.MapPool ??
                    _configurationManager.GetCVar(CCVars.GameMapPool);
 
         if (_prototypeManager.TryIndex<GameMapPoolPrototype>(poolPrototype, out var pool))

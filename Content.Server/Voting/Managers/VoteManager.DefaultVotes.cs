@@ -3,6 +3,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using Content.Server._Sunrise.Presets;
+using Content.Server._Sunrise.Scenarios;
 using Content.Server._Sunrise.Storyteller.Systems;
 using Content.Server.Administration;
 using Content.Server.Administration.Managers;
@@ -317,6 +318,8 @@ namespace Content.Server.Voting.Managers
             {
                 maps.Add(map.MapName, map);
             }
+
+            var scenario = _entityManager.System<ScenarioSystem>().GetUpcomingScenario();
             // Sunrise-End
 
             var alone = _playerManager.PlayerCount == 1 && initiator != null;
@@ -361,6 +364,11 @@ namespace Content.Server.Voting.Managers
                 var ticker = _entityManager.EntitySysManager.GetEntitySystem<GameTicker>();
                 if (ticker.RunLevel == GameRunLevel.PreRoundLobby) // Sunrise-Edit
                 {
+                    // Sunrise added start - карта прежнего сценария вернула бы его вместо выбранного
+                    if (TryDiscardSunriseVote(picked.ID, scenario))
+                        return;
+                    // Sunrise added end
+
                     if (_gameMapManager.CheckMapExists(picked.ID))
                     {
                         _gameMapManager.SelectMap(picked.ID);

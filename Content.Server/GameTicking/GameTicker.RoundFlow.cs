@@ -413,7 +413,7 @@ namespace Content.Server.GameTicking
                 HumanoidCharacterProfile profile;
                 if (_prefsManager.TryGetCachedPreferences(userId, out var preferences))
                 {
-                    profile = (HumanoidCharacterProfile)preferences.SelectedCharacter;
+                    profile = GetRoundProfile((HumanoidCharacterProfile)preferences.SelectedCharacter); // Sunrise edit - приоритеты ролей из сценария раунда
                 }
                 else
                 {

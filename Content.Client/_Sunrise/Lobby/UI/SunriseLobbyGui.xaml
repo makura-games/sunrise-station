@@ -453,6 +453,12 @@
                                             HorizontalAlignment="Left"
                                             Margin="3,3,3,3"
                                             Name="StationTime" />
+                                        <Label
+                                            HorizontalAlignment="Left"
+                                            Margin="3,3,3,3"
+                                            MouseFilter="Pass"
+                                            Name="ScenarioLabel"
+                                            Visible="False" />
                                     </BoxContainer>
                                 </BoxContainer>
                                 <BoxContainer

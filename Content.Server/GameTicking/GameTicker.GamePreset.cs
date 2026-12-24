@@ -64,7 +64,7 @@ public sealed partial class GameTicker
 
         if (_cfg.GetCVar(CCVars.GameLobbyFallbackEnabled))
         {
-            var fallbackPresets = _cfg.GetCVar(CCVars.GameLobbyFallbackPreset).Split(",");
+            var fallbackPresets = _scenario.GetFallbackPresets() ?? _cfg.GetCVar(CCVars.GameLobbyFallbackPreset).Split(","); // Sunrise edit - у сценария раунда свои запасные режимы
             var startFailed = true;
 
             _sawmill.Info($"Fallback - Failed to start round, attempting to start fallback presets.");
@@ -207,6 +207,7 @@ public sealed partial class GameTicker
         if (DummyTicker || Preset == null)
             return false;
 
+        RaiseBeforeGamePresetRulesAdded(); // Sunrise added - сценарий закрепляется за раундом и может сменить режим
         CurrentPreset = Preset;
         foreach (var rule in Preset.Rules)
         {

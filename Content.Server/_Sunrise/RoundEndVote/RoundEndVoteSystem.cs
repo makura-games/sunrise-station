@@ -1,3 +1,4 @@
+using Content.Server._Sunrise.Scenarios;
 using Content.Server.GameTicking;
 using Content.Server.RoundEnd;
 using Content.Server.Voting.Managers;
@@ -15,6 +16,8 @@ public sealed partial class RoundEndVoteSystem : EntitySystem
     [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private IVoteManager _voteManager = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private ScenarioSystem _scenario = default!;
+    [Dependency] private ScenarioVoteSystem _scenarioVote = default!;
 
     private TimeSpan? _voteStartTime;
 
@@ -53,7 +56,13 @@ public sealed partial class RoundEndVoteSystem : EntitySystem
         if (_gameTicker.RunLevel != GameRunLevel.PreRoundLobby)
             return;
 
-        if (_cfg.GetCVar(SunriseCCVars.RunMapVoteAfterRestart))
+        if (!_scenarioVote.TryStartVote(StartMapAndPresetVotes))
+            StartMapAndPresetVotes();
+    }
+
+    private void StartMapAndPresetVotes()
+    {
+        if (_cfg.GetCVar(SunriseCCVars.RunMapVoteAfterRestart) && _scenario.HasMapChoice())
             _voteManager.CreateStandardVote(null, StandardVoteType.Map);
 
         if (_cfg.GetCVar(SunriseCCVars.RunPresetVoteAfterRestart))

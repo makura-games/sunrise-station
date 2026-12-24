@@ -479,26 +479,7 @@ namespace Content.Server.Voting.Managers
                 Logger.Error($"Vote handle with Id {v.Id} does not exist in _voteHandles.");
             }
 
-            var activeVotes = 0;
-            foreach (var vote in _votes)
-            {
-                if (vote.Value.Finished)
-                    continue;
-                activeVotes += 1;
-            }
-
-            if (activeVotes < 1)
-            {
-                _entityManager.System<SharedAudioSystem>().Stop(_voteAudioStream);
-                if (_entityManager.System<GameTicker>().RunLevel == GameRunLevel.PreRoundLobby)
-                {
-                    if (_cfg.GetCVar(SunriseCCVars.VotePause))
-                        _entityManager.System<GameTicker>().PauseStart(false);
-                    if (_cfg.GetCVar(SunriseCCVars.VoteDisableOOC))
-                        _cfg.SetCVar(CCVars.OocEnabled, true);
-                }
-            }
-
+            ResumeAfterVotes();
             // Sunrise-End
 
             DirtyCanCallVoteAll();
@@ -513,6 +494,7 @@ namespace Content.Server.Voting.Managers
             v.Finished = true;
             v.Dirty = true;
             v.OnCancelled?.Invoke(_voteHandles[v.Id]);
+            ResumeAfterVotes(); // Sunrise added - после отмены музыка и пауза лобби тоже должны закончиться
             DirtyCanCallVoteAll();
         }
 

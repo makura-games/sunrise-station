@@ -160,6 +160,7 @@ public sealed partial class SunriseLobbyGui
         _cfg.OnValueChanged(SunriseCCVars.ServersHubEnable, OnServersHubEnableChanged, true);
         _cfg.OnValueChanged(SunriseCCVars.ContributorsEnable, OnContributorsEnableChanged, true);
         _cfg.OnValueChanged(SunriseCCVars.ServerName, OnServerNameChanged, true);
+        _cfg.OnValueChanged(SunriseCCVars.ScenarioCurrent, OnScenarioChanged, true);
 
         _cfg.OnValueChanged(CCVars.InfoLinksDiscord, OnDiscordLinkChanged, true);
         _cfg.OnValueChanged(CCVars.InfoLinksWiki, OnWikiLinkChanged, true);
@@ -178,6 +179,7 @@ public sealed partial class SunriseLobbyGui
         _cfg.UnsubValueChanged(SunriseCCVars.ServersHubEnable, OnServersHubEnableChanged);
         _cfg.UnsubValueChanged(SunriseCCVars.ContributorsEnable, OnContributorsEnableChanged);
         _cfg.UnsubValueChanged(SunriseCCVars.ServerName, OnServerNameChanged);
+        _cfg.UnsubValueChanged(SunriseCCVars.ScenarioCurrent, OnScenarioChanged);
 
         _cfg.UnsubValueChanged(CCVars.InfoLinksDiscord, OnDiscordLinkChanged);
         _cfg.UnsubValueChanged(CCVars.InfoLinksWiki, OnWikiLinkChanged);

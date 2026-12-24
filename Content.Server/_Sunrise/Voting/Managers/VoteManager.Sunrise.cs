@@ -1,12 +1,16 @@
 using System.Linq;
 using Content.Server._Sunrise.Presets;
+using Content.Server._Sunrise.Scenarios;
 using Content.Server._Sunrise.Storyteller.Systems;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Presets;
+using Content.Shared._Sunrise.Scenarios;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared.CCVar;
 using Content.Shared.Database;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
 // ReSharper disable once CheckNamespace
@@ -33,7 +37,8 @@ public sealed partial class VoteManager
     private Dictionary<string, string> GetSunriseRegularPresetsForVote(IReadOnlySet<string>? excludedPresets = null)
     {
         var ticker = _entityManager.System<GameTicker>();
-        var presetPoolId = _cfg.GetCVar(SunriseCCVars.GamePresetPool);
+        var scenarioPoolId = _entityManager.System<ScenarioSystem>().GetPresetPool();
+        var presetPoolId = scenarioPoolId ?? _cfg.GetCVar(SunriseCCVars.GamePresetPool);
 
         if (!_prototypeManager.TryIndex<GamePresetPoolPrototype>(presetPoolId, out var presetPoolProto))
             return new Dictionary<string, string>();
@@ -47,28 +52,36 @@ public sealed partial class VoteManager
 
         foreach (var (presetId, title) in eligiblePresets)
         {
-            if (!StorytellerSystem.IsStorytellerPreset(presetId))
+            // В пул сценария Рассказчик попадает только намеренно.
+            if (scenarioPoolId != null || !StorytellerSystem.IsStorytellerPreset(presetId))
                 result[presetId] = title;
         }
 
         return result;
     }
 
+    private Dictionary<string, string> GetSunriseStorytellerPresetsForVote(IReadOnlySet<string> excludedPresets)
+    {
+        if (!_entityManager.System<ScenarioSystem>().IsStorytellerAllowed())
+            return new Dictionary<string, string>();
+
+        return _entityManager.System<StorytellerSystem>().GetAvailableVotePresets(excludedPresets);
+    }
+
     private (Dictionary<string, string> Regular, Dictionary<string, string> Storyteller, bool ResetExclusions)
         GetSunrisePresetVoteChoices()
     {
         var ticker = _entityManager.System<GameTicker>();
-        var storyteller = _entityManager.System<StorytellerSystem>();
 
         var excludedPresets = ticker.ExcludedPresets.ToHashSet();
         var regularPresets = GetSunriseRegularPresetsForVote(excludedPresets);
-        var storytellerPresets = storyteller.GetAvailableVotePresets(excludedPresets);
+        var storytellerPresets = GetSunriseStorytellerPresetsForVote(excludedPresets);
 
         var resetExclusions = false;
         if (regularPresets.Count == 0 && storytellerPresets.Count == 0 && excludedPresets.Count > 0)
         {
             regularPresets = GetSunriseRegularPresetsForVote();
-            storytellerPresets = storyteller.GetAvailableVotePresets(new HashSet<string>());
+            storytellerPresets = GetSunriseStorytellerPresetsForVote(new HashSet<string>());
             resetExclusions = true;
         }
 
@@ -96,6 +109,7 @@ public sealed partial class VoteManager
 
     private bool TryCreateSunriseTwoStagePresetVote(ICommonSession? initiator)
     {
+        var scenario = _entityManager.System<ScenarioSystem>().GetUpcomingScenario();
         var (regularPresets, storytellerPresets, resetExclusions) = GetSunrisePresetVoteChoices();
 
         if (resetExclusions)
@@ -113,7 +127,7 @@ public sealed partial class VoteManager
                 _loc.GetString("ui-vote-preset-category-auto-set",
                     ("category", _loc.GetString("ui-vote-storyteller-entry"))));
             _adminLogger.Add(LogType.Vote, LogImpact.Medium, $"Preset category vote skipped, auto-selected: Storyteller");
-            CreateSunriseStorytellerTypeVote(storytellerPresets, initiator);
+            CreateSunriseStorytellerTypeVote(storytellerPresets, initiator, scenario);
             return true;
         }
 
@@ -123,7 +137,7 @@ public sealed partial class VoteManager
                 _loc.GetString("ui-vote-preset-category-auto-set",
                     ("category", _loc.GetString("ui-vote-preset-category-regular"))));
             _adminLogger.Add(LogType.Vote, LogImpact.Medium, $"Preset category vote skipped, auto-selected: Regular");
-            CreateSunriseRegularPresetVote(regularPresets, initiator);
+            CreateSunriseRegularPresetVote(regularPresets, initiator, scenario);
             return true;
         }
 
@@ -154,11 +168,11 @@ public sealed partial class VoteManager
 
             if (picked == StorytellerVoteOptionId)
             {
-                CreateSunriseStorytellerTypeVote(storytellerPresets, initiator);
+                CreateSunriseStorytellerTypeVote(storytellerPresets, initiator, scenario);
                 return;
             }
 
-            CreateSunriseRegularPresetVote(regularPresets, initiator);
+            CreateSunriseRegularPresetVote(regularPresets, initiator, scenario);
         };
 
         return true;
@@ -172,9 +186,11 @@ public sealed partial class VoteManager
     /// The collection is not recalculated if the player count changes during the first stage.
     /// </param>
     /// <param name="initiator">The player who started the vote, or <see langword="null"/> for a server vote.</param>
+    /// <param name="scenario">Сценарий, для которого собраны режимы.</param>
     private void CreateSunriseRegularPresetVote(
         IReadOnlyDictionary<string, string> presets,
-        ICommonSession? initiator)
+        ICommonSession? initiator,
+        ProtoId<ScenarioPrototype> scenario)
     {
         if (presets.Count == 1)
         {
@@ -182,7 +198,7 @@ public sealed partial class VoteManager
             _chatManager.DispatchServerAnnouncement(
                 _loc.GetString("ui-vote-gamemode-auto-set", ("preset", _loc.GetString(singlePreset.Value))));
             _adminLogger.Add(LogType.Vote, LogImpact.Medium, $"Regular preset vote skipped, auto-selected: {singlePreset.Key}");
-            _entityManager.System<GameTicker>().SetGamePreset(singlePreset.Key);
+            SetSunriseVotedPreset(singlePreset.Key, scenario);
             return;
         }
 
@@ -210,7 +226,7 @@ public sealed partial class VoteManager
             }
 
             _adminLogger.Add(LogType.Vote, LogImpact.Medium, $"Regular preset vote finished: {picked}");
-            _entityManager.System<GameTicker>().SetGamePreset(picked);
+            SetSunriseVotedPreset(picked, scenario);
         };
     }
 
@@ -222,9 +238,11 @@ public sealed partial class VoteManager
     /// The collection is not recalculated if the player count changes during the first stage.
     /// </param>
     /// <param name="initiator">The player who started the vote, or <see langword="null"/> for a server vote.</param>
+    /// <param name="scenario">Сценарий, для которого собраны режимы.</param>
     private void CreateSunriseStorytellerTypeVote(
         IReadOnlyDictionary<string, string> presets,
-        ICommonSession? initiator)
+        ICommonSession? initiator,
+        ProtoId<ScenarioPrototype> scenario)
     {
         if (presets.Count == 1)
         {
@@ -234,7 +252,7 @@ public sealed partial class VoteManager
             _chatManager.DispatchServerAnnouncement(
                 _loc.GetString("ui-vote-storyteller-auto-set", ("type", singleSubtypeName)));
             _adminLogger.Add(LogType.Vote, LogImpact.Medium, $"Storyteller type vote skipped, auto-selected: {singleSubtypeId}");
-            _entityManager.System<GameTicker>().SetGamePreset(singleSubtypeId);
+            SetSunriseVotedPreset(singleSubtypeId, scenario);
             return;
         }
 
@@ -266,8 +284,55 @@ public sealed partial class VoteManager
             }
 
             _adminLogger.Add(LogType.Vote, LogImpact.Medium, $"Storyteller type vote finished: {picked}");
-            _entityManager.System<GameTicker>().SetGamePreset(picked);
+            SetSunriseVotedPreset(picked, scenario);
         };
+    }
+
+    /// <summary>
+    /// Включает режим, победивший в голосовании.
+    /// </summary>
+    private void SetSunriseVotedPreset(string presetId, ProtoId<ScenarioPrototype> scenario)
+    {
+        if (TryDiscardSunriseVote(presetId, scenario))
+            return;
+
+        // Режим сценария действует один раунд, чтобы не остаться на обычной станции.
+        int? resetDelay = scenario == ScenarioPrototype.OrdinaryStation ? null : 1;
+        _entityManager.System<GameTicker>().SetGamePreset(presetId, resetDelay: resetDelay);
+        _entityManager.System<ScenarioSystem>().SetPresetScenario(scenario);
+    }
+
+    /// <summary>
+    /// Отбрасывает итог голосования, если за это время сменился сценарий: варианты собирали для прежнего.
+    /// </summary>
+    private bool TryDiscardSunriseVote(string picked, ProtoId<ScenarioPrototype> scenario)
+    {
+        if (_entityManager.System<ScenarioSystem>().GetUpcomingScenario() == scenario)
+            return false;
+
+        _adminLogger.Add(LogType.Vote, LogImpact.Medium, $"Vote result ignored because the scenario has changed: {picked}");
+        return true;
+    }
+
+    /// <summary>
+    /// Когда активных голосований не осталось, выключает их музыку и снимает паузу лобби и запрет OOC.
+    /// </summary>
+    private void ResumeAfterVotes()
+    {
+        if (_votes.Values.Any(vote => !vote.Finished))
+            return;
+
+        _entityManager.System<SharedAudioSystem>().Stop(_voteAudioStream);
+
+        var ticker = _entityManager.System<GameTicker>();
+        if (ticker.RunLevel != GameRunLevel.PreRoundLobby)
+            return;
+
+        if (_cfg.GetCVar(SunriseCCVars.VotePause))
+            ticker.PauseStart(false);
+
+        if (_cfg.GetCVar(SunriseCCVars.VoteDisableOOC))
+            _cfg.SetCVar(CCVars.OocEnabled, true);
     }
 
     private string GetPresetCategoryName(string categoryId)
