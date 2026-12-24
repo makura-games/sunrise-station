@@ -153,16 +153,16 @@
           prob: 0.3
           cost: 5
         - proto: SunriseMechReactorEmperor
-          prob: 0.3
+          prob: 0.0033
           cost: 5
         - proto: SunriseMechReactorBurnout
-          prob: 0.8
+          prob: 0.2
           cost: 5
         - proto: SunriseMechReactorPaladin
-          prob: 0.3
+          prob: 0.05
           cost: 5
         - proto: SunriseMechReactorCavalier
-          prob: 0.3
+          prob: 0.1
           cost: 5
         - proto: ProtolatheMachineCircuitboard
         - proto: RandomArtifactSpawner
@@ -262,7 +262,7 @@
           prob: 0.5
           cost: 5
         - proto: SunriseMechReactorEmperor
-          prob: 0.5
+          prob: 0.1667
           cost: 5
         - proto: SunriseMechReactorBurnout
           prob: 0.5
@@ -586,7 +586,7 @@
           prob: 0.75
           cost: 5
         - proto: SunriseMechReactorEmperor
-          prob: 0.75
+          prob: 0.25
           cost: 5
         - proto: SunriseMechReactorBurnout
           prob: 0.75
@@ -781,12 +781,16 @@
         - proto: PowerCellAntiqueProto
           cost: 5
         - proto: SunriseMechReactorEmperor
+          prob: 0.0333
           cost: 5
         - proto: SunriseMechReactorBurnout
+          prob: 0.1
           cost: 5
         - proto: SunriseMechReactorPaladin
+          prob: 0.1
           cost: 5
         - proto: SunriseMechReactorCavalier
+          prob: 0.1
           cost: 5
         - proto: SalvageSpawnerEquipment
         - proto: SalvageSpawnerEquipmentValuable

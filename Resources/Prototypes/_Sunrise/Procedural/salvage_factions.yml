@@ -332,12 +332,6 @@
     - proto: MobPirateT3Rifle
       cost: 9
       prob: 0.15
-    - proto: MobPirateT3LaserSMG
-      cost: 9
-      prob: 0.08
-    - proto: MobPirateT3LaserCannon
-      cost: 11
-      prob: 0.08
     - proto: MobPirateT3Revolver
       cost: 11
       prob: 0.05
