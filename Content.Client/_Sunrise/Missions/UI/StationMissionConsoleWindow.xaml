@@ -15,12 +15,12 @@
                       Margin="10 8 10 0"
                       Visible="False">
             <BoxContainer Orientation="Horizontal">
-                <Label Text="{Loc 'sunrise-missions-ui-targets'}" MinWidth="150"/>
+                <Label Text="{Loc 'sunrise-missions-ui-targets'}" MinWidth="160"/>
                 <ProgressBar Name="TargetsBar" HorizontalExpand="True" MinValue="0" SetHeight="22"/>
                 <Label Name="TargetsLabel" Align="Right" MinWidth="60"/>
             </BoxContainer>
             <BoxContainer Name="TimeBox" Orientation="Horizontal">
-                <Label Text="{Loc 'sunrise-missions-ui-time-left'}" MinWidth="150"/>
+                <Label Text="{Loc 'sunrise-missions-ui-time-left'}" MinWidth="160"/>
                 <ProgressBar Name="TimeBar" HorizontalExpand="True" MinValue="0" MaxValue="1" SetHeight="22"/>
                 <Label Name="TimeLabel" Align="Right" MinWidth="60"/>
             </BoxContainer>

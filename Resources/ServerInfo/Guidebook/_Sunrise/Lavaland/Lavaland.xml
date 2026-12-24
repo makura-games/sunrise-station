@@ -8,7 +8,7 @@
   <Box>
     <GuideEntityEmbed Entity="ClothingMaskBreath"/>
     <GuideEntityEmbed Entity="OxygenTankFilled"/>
-    <GuideEntityEmbed Entity="HandheldGPSBasic"/>
+    <GuideEntityEmbed Entity="HandheldGPSBasic" Caption="GPS"/>
     <GuideEntityEmbed Entity="MineralScannerUnpowered"/>
   </Box>
 

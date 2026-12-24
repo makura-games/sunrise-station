@@ -216,7 +216,11 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
             return;
         }
 
-        PreviewPanel.ProfilePreviewSpriteView.LoadPreview(humanoid);
+        // Sunrise edit start - на кукле одежда роли из сценария ближайшего раунда
+        // PreviewPanel.ProfilePreviewSpriteView.LoadPreview(humanoid);
+        var scenario = _configurationManager.GetCVar(SunriseCCVars.ScenarioCurrent);
+        PreviewPanel.ProfilePreviewSpriteView.LoadPreview(humanoid.ForScenario(scenario));
+        // Sunrise edit end
         PreviewPanel.SetSummaryText(humanoid.Summary);
     }
 

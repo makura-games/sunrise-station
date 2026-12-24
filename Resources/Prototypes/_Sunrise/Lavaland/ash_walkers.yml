@@ -248,7 +248,7 @@
   - " ####I.....I#### "
   - " ##rrr..N...CC## "
   - "##brrrE...E....##"
-  - "##brrr..E.....W##"
+  - "##brfr..E.....W##"
   - "##brrr.......WW##"
   - "###rr...F....WW##"
   - " ###.........### "
@@ -263,9 +263,14 @@
       - SunriseLavalandRock
     ".":
       tile: FloorBasalt
-    # Навес, под которым можно переждать бурю
+    # Навес, под которым можно переждать бурю. Небо его не освещает, поэтому внутри свой очаг
     r:
       tile: FloorBasalt
+      roof: true
+    f:
+      tile: FloorBasalt
+      entities:
+      - Bonfire
       roof: true
     b:
       tile: FloorBasalt

@@ -13,11 +13,13 @@ using Content.Server.Preferences.Managers;
 using Content.Shared._Sunrise.Scenarios;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared.Humanoid.Prototypes;
+using Content.Shared.Inventory;
 using Content.Shared.Preferences;
 using Content.Shared.Roles;
 using Robust.Client.State;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.GameObjects;
 using Robust.Shared.Input;
 using Robust.Shared.Localization;
 using Robust.Shared.Map;
@@ -56,6 +58,7 @@ public sealed class ScenarioPrioritiesLobbyTest : GameTest
     [SidedDependency(Side.Client)] private readonly IClientPreferencesManager _clientPreferences = default!;
     [SidedDependency(Side.Client)] private readonly ILocalizationManager _clientLoc = default!;
     [SidedDependency(Side.Client)] private readonly IStateManager _clientState = default!;
+    [SidedDependency(Side.Client)] private readonly InventorySystem _clientInventory = default!;
 
     public override PoolSettings PoolSettings => new() { InLobby = true };
 
@@ -173,6 +176,22 @@ public sealed class ScenarioPrioritiesLobbyTest : GameTest
         await Client.WaitPost(() => lobby.SwitchState(SunriseLobbyGui.LobbyGuiState.Default));
     }
 
+    [Test]
+    public async Task DollWearsGearOfRoundScenario()
+    {
+        var original = _clientPreferences.Preferences!.SelectedCharacter;
+        await SaveOnClient(new HumanoidCharacterProfile()
+            .WithScenarioJobPriorities(Scenario, new() { [Engineer] = JobPriority.High }));
+
+        await OverrideCVar(Side.Server, SunriseCCVars.ScenarioCurrent, Scenario);
+        Assert.That(GetDollHeadset(), Is.EqualTo(GetHeadset(Engineer)));
+
+        await OverrideCVar(Side.Server, SunriseCCVars.ScenarioCurrent, ScenarioPrototype.OrdinaryStation.Id);
+        Assert.That(GetDollHeadset(), Is.EqualTo(GetHeadset(Passenger)));
+
+        await SaveOnClient(original);
+    }
+
     private async Task SaveOnClient(HumanoidCharacterProfile profile)
     {
         await Client.WaitPost(() => _clientPreferences.UpdateCharacter(profile, 0));
@@ -182,6 +201,21 @@ public sealed class ScenarioPrioritiesLobbyTest : GameTest
     private HumanoidCharacterProfile GetServerProfile()
     {
         return _serverPreferences.GetPreferences(ServerSession!.UserId).SelectedCharacter;
+    }
+
+    private EntProtoId? GetDollHeadset()
+    {
+        var lobby = (LobbyState) _clientState.CurrentState;
+        var panel = lobby.Lobby!.GetControlOfType<LobbyCharacterPreviewPanel>().Single();
+
+        return _clientInventory.TryGetSlotEntity(panel.ProfilePreviewSpriteView.PreviewDummy, "ears", out var headset)
+            ? CEntMan.GetComponent<MetaDataComponent>(headset.Value).EntityPrototype?.ID
+            : null;
+    }
+
+    private EntProtoId GetHeadset(ProtoId<JobPrototype> job)
+    {
+        return CProtoMan.Index(CProtoMan.Index(job).StartingGear!.Value).Equipment["ears"];
     }
 
     private string GetName(ProtoId<JobPrototype> job)

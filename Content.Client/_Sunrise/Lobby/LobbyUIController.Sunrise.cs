@@ -40,6 +40,7 @@ public sealed partial class LobbyUIController
         IoCManager.Instance!.TryResolveType(out _sponsorsManager);
 
         _configurationManager.OnValueChanged(SunriseCCVars.ScenarioEnabled, _ => _profileEditor?.RefreshSunriseScenarios());
+        _configurationManager.OnValueChanged(SunriseCCVars.ScenarioCurrent, _ => RefreshLobbyPreview());
         _prototypeManager.PrototypesReloaded += OnScenarioPrototypesReloaded;
     }
 

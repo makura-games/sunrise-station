@@ -37,7 +37,10 @@ public sealed partial class StencilOverlay
 
         foreach (var (uid, weather, status) in weathers)
         {
-            var alpha = _weather.GetWeatherPercent((uid, status));
+            // Sunrise edit start - прозрачность цвета погоды тоже учитывается
+            // var alpha = _weather.GetWeatherPercent((uid, status));
+            var alpha = _weather.GetWeatherPercent((uid, status)) * (weather.Color?.A ?? 1f);
+            // Sunrise edit end
             var sprite = _sprite.GetFrame(weather.Sprite, curTime);
 
             // Draw the rain

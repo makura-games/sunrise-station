@@ -4,6 +4,9 @@
   name: ash storm
   description: Wind full of hot ash. Burns everyone who is out in the open without protection.
   components:
+  # Сам спрайт непрозрачен: под ним не видно ни себя, ни зверя рядом
+  - type: WeatherStatusEffect
+    color: "#FFFFFF80"
   - type: WeatherHazard
     interval: 2
     effects:
@@ -21,3 +24,10 @@
       messages:
       - sunrise-weather-ash-storm-burn-1
       - sunrise-weather-ash-storm-burn-2
+
+- type: entity
+  parent: WeatherAshfall
+  id: SunriseWeatherAshfall
+  components:
+  - type: WeatherStatusEffect
+    color: "#FFFFFF80"

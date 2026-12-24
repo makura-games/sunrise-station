@@ -42,7 +42,8 @@ public sealed partial class StationMissionSystem
 
     private void Deny(Entity<StationMissionConsoleComponent> console, EntityUid user, LocId message)
     {
-        _popup.PopupEntity(Loc.GetString(message), console, user);
+        // Сообщение над доской спряталось бы под её же окном.
+        _popup.PopupCursor(Loc.GetString(message), user);
         _audio.PlayPvs(console.Comp.ErrorSound, console);
     }
 
