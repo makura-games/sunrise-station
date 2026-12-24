@@ -196,6 +196,18 @@
     sprite: Structures/Storage/Crates/sec_gear.rsi
   - type: AccessReader
     access: [["Security"]]
+  # Sunrise-start
+  - type: Damageable
+    damageModifierSet: SunriseReinforcedPlasteelMod
+  - type: RattleOnDamage
+    radioChannels:
+    - Security
+    damageThreshold: 10
+    sound:
+      path: /Audio/Machines/warning_buzzer.ogg
+      params:
+        volume: 10
+  # Sunrise-end
 
 - type: entity
   parent: CrateBaseSecure
@@ -338,6 +350,18 @@
     access: [["Armory"]]
   - type: Pierceable # Sunrise-edit - прострел ящиков
     level: Metal
+  # Sunrise-start
+  - type: Damageable
+    damageModifierSet: SunriseReinforcedPlasteelMod
+  - type: RattleOnDamage
+    radioChannels:
+    - Security
+    damageThreshold: 10
+    sound:
+      path: /Audio/Machines/warning_buzzer.ogg
+      params:
+        volume: 10
+  # Sunrise-end
 
 
 - type: entity
@@ -351,6 +375,18 @@
     sprite: Structures/Storage/Crates/sec_gear.rsi
   - type: AccessReader
     access: [["Armory"]]
+  # Sunrise-start
+  - type: Damageable
+    damageModifierSet: SunriseReinforcedPlasteelMod
+  - type: RattleOnDamage
+    radioChannels:
+    - Security
+    damageThreshold: 10
+    sound:
+      path: /Audio/Machines/warning_buzzer.ogg
+      params:
+        volume: 10
+  # Sunrise-end
 
 - type: entity
   parent: CrateBaseSecure
@@ -363,12 +399,23 @@
     sprite: Structures/Storage/Crates/command.rsi
   - type: AccessReader
     access: [["Command"]]
-    # Sunrise-start
+  # Sunrise-start
     alertAccesses:
       red: RedAlertAccesses
       blue: BlueAlertAccessesHOS
       gamma: GammaAlertAccesses
-    # Sunrise-end
+  - type: Damageable
+    damageModifierSet: SunriseReinforcedPlasteelMod
+  - type: RattleOnDamage
+    radioChannels:
+    - Security
+    - Command
+    damageThreshold: 10
+    sound:
+      path: /Audio/Machines/warning_buzzer.ogg
+      params:
+        volume: 10
+  # Sunrise-end
 
 - type: entity
   parent: CrateBaseSecure
@@ -382,6 +429,10 @@
     sprite: Structures/Storage/Crates/syndicate_secure.rsi
   - type: AccessReader
     access: [["SyndicateAgent", "NuclearOperative"]]
+  # Sunrise-start
+  - type: Damageable
+    damageModifierSet: SunriseReinforcedPlasteelMod
+  # Sunrise-end
 
 - type: entity
   parent: [ BaseCrate, StructureHealthContainerFlimsy ]
