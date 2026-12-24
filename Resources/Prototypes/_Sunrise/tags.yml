@@ -433,9 +433,6 @@
   id: HardsuitMining
 
 - type: Tag
-  id: ModsuitCore
-
-- type: Tag
   id: NightVisionDevice
 
 - type: Tag
@@ -446,6 +443,9 @@
 
 - type: Tag
   id: SunriseModsuitEmpShield
+
+- type: Tag
+  id: SunriseModsuitFlashlight
 
 - type: Tag
   id: SunriseModsuitJetpack
