@@ -18,6 +18,10 @@ public abstract partial class SharedBorgSystem
         SubscribeLocalEvent<MMIComponent, MindRemovedMessage>(OnMMIMindRemoved);
 
         SubscribeLocalEvent<MMIComponent, EntRemovedFromContainerMessage>(OnMMILinkedRemoved);
+
+        // Sunrise added start - подписки сброса роли ММИ и позднего разума мозга в Sunrise partial-классе
+        InitializeMMISunrise();
+        // Sunrise added end
     }
 
     private void OnMMIInit(Entity<MMIComponent> ent, ref ComponentInit args)
@@ -35,15 +39,21 @@ public abstract partial class SharedBorgSystem
 
         var brain = args.Entity;
 
-        if (_mind.TryGetMind(brain, out var mindId, out var mindComp))
+        // Sunrise edit start - наличие разума фиксируем до TransferTo, иначе мозг после переноса ошибочно считается пустым
+        var brainHadMind = _mind.TryGetMind(brain, out var mindId, out var mindComp);
+        if (brainHadMind)
         {
             _mind.TransferTo(mindId, ent.Owner, true, mind: mindComp);
 
             if (!_roles.MindHasRole<SiliconBrainRoleComponent>(mindId))
                 _roles.MindAddRole(mindId, SiliconBrainRole, silent: true);
         }
+        // Sunrise edit end
 
         _appearance.SetData(ent.Owner, MMIVisuals.BrainPresent, true);
+
+        // Sunrise added - сервер создаёт гостевую роль только для изначально пустого мозга
+        OnMmiBrainInserted(ent, brain, brainHadMind);
     }
 
     private void OnMMIMindAdded(Entity<MMIComponent> ent, ref MindAddedMessage args)
@@ -73,5 +83,8 @@ public abstract partial class SharedBorgSystem
         }
 
         _appearance.SetData(ent, MMIVisuals.BrainPresent, false);
+
+        // Sunrise added - сервер убирает с извлечённого мозга только гостевую роль, созданную системой ММИ
+        OnMmiBrainRemoved(ent, args.Entity);
     }
 }
