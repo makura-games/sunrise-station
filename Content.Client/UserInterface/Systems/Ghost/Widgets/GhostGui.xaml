@@ -11,6 +11,7 @@
         <BoxContainer Orientation="Horizontal" HorizontalAlignment="Center">
             <Button Name="ChangeServerButton" Text="{Loc ghost-gui-change-server}"/>
             <Button Name="RespawnButton" Text="{Loc ghost-gui-respawn-button}" Disabled="True"/>
+            <Button Name="SurveysButton" Text="{Loc sunrise-surveys-title}" Visible="False"/> <!-- Sunrise added - кнопка опросов для призраков -->
         </BoxContainer>
         <!-- Sunrise-Sponsor-End -->
     </BoxContainer>

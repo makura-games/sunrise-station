@@ -7,6 +7,7 @@ using Content.Server.Players.PlayTimeTracking;
 using Content.Shared._Sunrise.Surveys;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
+using Content.Shared.Ghost.Components;
 using Content.Shared.Players.PlayTimeTracking;
 using Robust.Server.Player;
 using Robust.Shared.Configuration;
@@ -50,6 +51,7 @@ public sealed partial class SurveySystem : EntitySystem
         base.Initialize();
         InitializeMessages();
         SubscribeLocalEvent<PlayerJoinedLobbyEvent>(OnJoinedLobby);
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
         SubscribeNetworkEvent<RequestSurveysEvent>(OnRequest);
         SubscribeNetworkEvent<PetitionRequestEvent>(OnPetition);
         SubscribeNetworkEvent<RequestSurveyLibraryEvent>(OnLibrary);
@@ -230,8 +232,15 @@ public sealed partial class SurveySystem : EntitySystem
         _players.TryGetSessionById(session.UserId, out var connected) && connected == session &&
         _ticker.PlayerGameStatuses.TryGetValue(session.UserId, out var status) && status != PlayerGameStatus.JoinedGame;
 
+    private bool IsGhost(ICommonSession session) =>
+        session.AttachedEntity is { } entity && HasComp<GhostComponent>(entity);
+
+    private bool CanUseSurveys(ICommonSession session) =>
+        _players.TryGetSessionById(session.UserId, out var connected) && connected == session &&
+        (InLobby(session) || IsGhost(session));
+
     private bool Current(Visit visit) =>
-        _visits.GetValueOrDefault(visit.Id) == visit && InLobby(visit.Session);
+        _visits.GetValueOrDefault(visit.Id) == visit && CanUseSurveys(visit.Session);
 
     private bool TrySeconds(ICommonSession session, out long seconds)
     {

@@ -68,6 +68,7 @@ sunrise-surveys-start = Заполнить анкету
 sunrise-surveys-vote = Проголосовать
 sunrise-surveys-voted = Голос учтён!
 sunrise-surveys-questions = Вопросов: { $count }
+sunrise-surveys-responses-count = Ответов: { $count }
 sunrise-surveys-public = Опубликованные итоги
 sunrise-surveys-completed = Пройденные опросы
 sunrise-surveys-tests-heading = Подробные анкеты

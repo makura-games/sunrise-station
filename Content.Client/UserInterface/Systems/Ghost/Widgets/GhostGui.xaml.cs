@@ -19,6 +19,7 @@ public sealed partial class GhostGui : UIWidget
     private int _prevNumberRoles;
     public event Action? RespawnPressed; // Sunrise-Edit
     public event Action? ChangeServerPressed;
+    public event Action? SurveysPressed; // Sunrise added - открытие окна опросов для призраков
 
     public GhostGui()
     {
@@ -35,6 +36,7 @@ public sealed partial class GhostGui : UIWidget
         GhostRolesButton.OnPressed += _ => GhostRolesButton.StyleClasses.Remove(StyleClass.Negative);
         RespawnButton.OnPressed += _ => RespawnPressed?.Invoke(); // Sunrise-Edit
         ChangeServerButton.OnPressed += _ => ChangeServerPressed?.Invoke();
+        SurveysButton.OnPressed += _ => SurveysPressed?.Invoke(); // Sunrise added - открытие окна опросов для призраков
     }
 
     public void Hide()
@@ -73,6 +75,12 @@ public sealed partial class GhostGui : UIWidget
         // Sunrise-End
 
         TargetWindow.Populate();
+    }
+
+    // Sunrise added - видимость кнопки опросов для призраков
+    public void SetSurveysVisible(bool visible)
+    {
+        SurveysButton.Visible = visible;
     }
 
     protected override void Dispose(bool disposing)

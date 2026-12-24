@@ -17,7 +17,7 @@ public static class SurveyMapper
     private sealed record Form(int SchemaVersion, Guid Id, int Revision, string Kind,
         string Title, string? Description, int Priority, long MinPlaytimeSeconds, Question[] Questions,
         string? Category, string? RoleTracker, int MinAccountDays, long? MaxPlaytimeSeconds, long MinRoleSeconds,
-        Dictionary<string, SurveyTranslation>? Translations);
+        Dictionary<string, SurveyTranslation>? Translations, int ResponsesCount = 0);
 
     private sealed record Question(string Key, SurveyQuestionType? Type, string Label, string? Hint,
         bool Required, SurveyOption[]? Options, int MaxLength, int? MinSelections, int? MaxSelections,
@@ -90,6 +90,7 @@ public static class SurveyMapper
             Description = form.Description ?? "",
             Priority = form.Priority,
             MinPlaytimeSeconds = form.MinPlaytimeSeconds,
+            ResponsesCount = Math.Max(0, form.ResponsesCount),
             Questions = questions.ToArray(),
         };
     }

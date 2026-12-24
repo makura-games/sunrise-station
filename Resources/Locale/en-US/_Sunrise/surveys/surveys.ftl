@@ -68,6 +68,7 @@ sunrise-surveys-start = Fill out questionnaire
 sunrise-surveys-vote = Vote
 sunrise-surveys-voted = Vote recorded!
 sunrise-surveys-questions = Questions: { $count }
+sunrise-surveys-responses-count = Responses: { $count }
 sunrise-surveys-public = Published results
 sunrise-surveys-completed = Completed surveys
 sunrise-surveys-tests-heading = Detailed questionnaires

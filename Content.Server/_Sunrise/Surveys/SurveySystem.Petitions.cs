@@ -97,7 +97,7 @@ public sealed partial class SurveySystem
         }
 
         visit.PetitionPending = true;
-        Run(client, () => client.ChangePetitionAsync(visit.Id, seconds, msg), response =>
+        Run(client, () => client.ChangePetitionAsync(visit.Id, seconds, msg, session.Name), response =>
         {
             if (!Current(visit))
                 return;
