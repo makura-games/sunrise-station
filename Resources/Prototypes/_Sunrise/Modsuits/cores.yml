@@ -1,0 +1,84 @@
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: SunriseBaseModsuitCore
+  components:
+  - type: Item
+    size: Normal
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/cores.rsi
+  - type: ModsuitCore
+  - type: Tag
+    tags:
+    - ModsuitCore
+
+- type: entity
+  parent: [ SunriseBaseModsuitCore, PowerCellSlotMediumItem ]
+  id: ModsuitCore
+  name: modsuit core
+  description: The heart of a modsuit. It feeds the suit from the power cell inside.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Other/core.rsi
+    state: icon
+
+- type: entity
+  parent: ModsuitCore
+  id: SunriseModsuitCoreEmpty
+  suffix: Empty
+  components:
+  - type: ItemSlots
+    slots:
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        whitelist:
+          tags:
+          - PowerCell
+
+- type: entity
+  parent: [ PowerCellSlotHighItem, ModsuitCore ]
+  id: SunriseModsuitCoreHigh
+  suffix: High
+
+- type: entity
+  parent: ModsuitCore
+  id: SunriseModsuitCoreMicroreactor
+  suffix: Microreactor
+  components:
+  - type: ItemSlots
+    slots:
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        startingItem: PowerCellMicroreactor
+        whitelist:
+          tags:
+          - PowerCell
+
+- type: entity
+  parent: SunriseBaseModsuitCore
+  id: SunriseModsuitCorePlasma
+  name: plasma modsuit core
+  description: Burns plasma to power a modsuit. It takes sheets as well as raw ore.
+  components:
+  - type: Sprite
+    state: plasma
+  - type: Battery
+    maxCharge: 1080
+    startingCharge: 1080
+  - type: ExaminableBattery
+  - type: StackFuelBattery
+    fuels:
+      Plasma: 216
+      PlasmaOre: 160
+
+- type: entity
+  parent: SunriseBaseModsuitCore
+  id: SunriseModsuitCoreInfinite
+  name: infinite modsuit core
+  description: A tiny star is locked inside this core. It will never run dry.
+  suffix: Admeme
+  components:
+  - type: Sprite
+    state: infinite
+  - type: ModsuitCore
+    infinite: true

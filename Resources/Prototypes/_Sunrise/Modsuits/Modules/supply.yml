@@ -1,0 +1,81 @@
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleGps
+  name: GPS module
+  description: Projects a map of the surroundings with a you-are-here mark. Works even when the suit is switched off.
+  components:
+  - type: Sprite
+    state: gps
+  - type: ModsuitModule
+    moduleType: Usable
+    allowInactive: true
+  - type: InterfaceModsuitModule
+    key: enum.StationMapUiKey.Key
+  - type: StationMap
+  - type: UserInterface
+    interfaces:
+      enum.StationMapUiKey.Key:
+        type: StationMapBoundUserInterface
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleHydraulicClamp
+  name: hydraulic clamp module
+  description: Hydraulic arms that lift whole crates and carry them on the back. No forklift licence required.
+  components:
+  - type: Sprite
+    state: clamp
+  - type: ModsuitModule
+    moduleType: Tool
+    complexity: 3
+    activeDraw: 0.3
+    requiredParts: [ gloves ]
+    idleLayers:
+    - sprite: _Sunrise/Modsuits/module_overlays.rsi
+      state: clamp
+    activeLayers:
+    - sprite: _Sunrise/Modsuits/module_overlays.rsi
+      state: clamp-on
+  - type: ItemModsuitModule
+    items: [ SunriseModsuitToolClamp ]
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleDrill
+  name: drill module
+  description: A mining drill that folds out of the gauntlet. Rock gives way politely, everything else does not.
+  components:
+  - type: Sprite
+    state: drill
+  - type: ModsuitModule
+    moduleType: Tool
+    activeDraw: 0.3
+    requiredParts: [ gloves ]
+    activeLayers:
+    - sprite: _Sunrise/Modsuits/module_overlays.rsi
+      state: drill-on
+  - type: ItemModsuitModule
+    items: [ SunriseModsuitToolDrill ]
+
+- type: entity
+  parent: [ SunriseBaseModsuitModule, BaseStorageItem ]
+  id: SunriseModsuitModuleOreBag
+  name: ore bag module
+  description: Sucks up loose ore from under your feet and pours it all out in one pile when told to.
+  components:
+  - type: Sprite
+    state: ore
+  - type: ModsuitModule
+    moduleType: Usable
+    cooldown: 0.5
+  - type: Storage
+    maxItemSize: Normal
+    grid:
+    - 0,0,9,3
+    quickInsert: true
+    areaInsert: true
+    whitelist:
+      tags:
+      - ArtifactFragment
+      - Ore
+  - type: CollectorModsuitModule

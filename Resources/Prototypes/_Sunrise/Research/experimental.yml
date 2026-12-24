@@ -41,3 +41,36 @@
 #   - PhazonTargetingElectronics
 #   technologyPrerequisites:
 #   - Durand
+
+- type: technology
+  id: SunriseModsuitsScience
+  name: research-technology-modsuits-science
+  icon:
+    sprite: _Sunrise/Modsuits/Suits/research.rsi
+    state: icon
+  discipline: Experimental
+  tier: 2
+  cost: 5000
+  recipeUnlocks:
+  - SunriseModsuitResearch
+  - SunriseModsuitModuleReagentScanner
+  technologyPrerequisites:
+  - Modsuits
+
+- type: technology
+  id: SunriseModsuitsAnomalous
+  name: research-technology-modsuits-anomalous
+  icon:
+    sprite: _Sunrise/Modsuits/Suits/research.rsi
+    state: icon
+  discipline: Experimental
+  tier: 3
+  cost: 12500
+  recipeUnlocks:
+  - SunriseModsuitModuleStorageHolding
+  - SunriseModsuitModuleAntigravity
+  - SunriseModsuitModuleTeleporter
+  - SunriseModsuitModuleKinesis
+  technologyPrerequisites:
+  - SunriseModsuitsScience
+  - AnomalyCoreHarnessing

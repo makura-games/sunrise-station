@@ -1,0 +1,90 @@
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleSpringlock
+  name: springlock module
+  description: Old spring clasps snap the suit shut twice as fast. The label begs you to keep them dry, and the label knows what it is talking about.
+  components:
+  - type: Sprite
+    state: springlock
+  - type: ModsuitModule
+    complexity: 3
+  - type: SealDelayModsuitModule
+  - type: SpringlockModsuitModule
+    damage:
+      types:
+        Piercing: 150
+
+- type: entity
+  parent: SunriseBaseModsuitModuleVisor
+  id: SunriseModsuitModuleVisorRave
+  name: rave visor module
+  description: Replaces the visor with a disco ball and plays along. Everyone around is now at the party.
+  components:
+  - type: Sprite
+    state: rave_visor
+  - type: ModsuitModule
+    activeLayers:
+    - sprite: _Sunrise/Modsuits/module_overlays.rsi
+      state: rave_visor-on
+      shader: unshaded
+  - type: AuraModsuitModule
+    prototype: SunriseModsuitRaveAura
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleBalloonBlower
+  name: balloon blower module
+  description: A strange little pump by the mouthpiece. It makes balloons out of the air you were going to breathe.
+  components:
+  - type: Sprite
+    state: bloon
+  - type: ModsuitModule
+    moduleType: Usable
+    useCost: 2
+    cooldown: 15
+    requiredParts: [ head ]
+  - type: DispenserModsuitModule
+    items:
+    - BalloonNT
+    - BalloonCorgi
+    sound:
+      path: /Audio/Effects/refill.ogg
+      params:
+        volume: -4
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModulePaperDispenser
+  name: paper dispenser module
+  description: Feeds a fresh sheet of paper out of the sleeve. A bureaucrat's second best friend, right after the stamp.
+  components:
+  - type: Sprite
+    state: paper_maker
+  - type: ModsuitModule
+    moduleType: Usable
+    useCost: 2
+    cooldown: 5
+    requiredParts: [ gloves ]
+  - type: DispenserModsuitModule
+    items: [ Paper ]
+    sound:
+      path: /Audio/Machines/printer.ogg
+      params:
+        volume: -4
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleStamper
+  name: stamper module
+  description: A pair of rubber stamps in the gauntlets. One says yes, the other says no, and you do not have to say anything.
+  components:
+  - type: Sprite
+    state: stamp
+  - type: ModsuitModule
+    moduleType: Tool
+    activeDraw: 0.1
+    requiredParts: [ gloves ]
+  - type: ItemModsuitModule
+    items:
+    - RubberStampApproved
+    - RubberStampDenied

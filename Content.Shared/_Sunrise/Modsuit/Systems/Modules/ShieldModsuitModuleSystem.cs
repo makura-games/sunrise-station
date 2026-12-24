@@ -1,0 +1,62 @@
+using Content.Shared._Sunrise.Modsuit.Components.Modules;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Systems;
+using Robust.Shared.Audio.Systems;
+using Robust.Shared.Network;
+using Robust.Shared.Timing;
+
+namespace Content.Shared._Sunrise.Modsuit.Systems.Modules;
+
+/// <summary>
+/// Поглощает атаки по владельцу костюма, пока щит заряжен.
+/// </summary>
+public sealed partial class ShieldModsuitModuleSystem : EntitySystem
+{
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private SharedModsuitSystem _modsuit = default!;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        SubscribeLocalEvent<ShieldModsuitModuleComponent, ModsuitModuleRelayedEvent<DamageModifyEvent>>(OnDamageModify);
+    }
+
+    private void OnDamageModify(Entity<ShieldModsuitModuleComponent> ent, ref ModsuitModuleRelayedEvent<DamageModifyEvent> args)
+    {
+        // Без источника урон наносят не атаки, а среда: холод, радиация, голод.
+        if (args.Args.Origin is not { } origin
+            || origin == args.Modsuit.Comp.Wearer
+            || !args.Args.Damage.AnyPositive())
+        {
+            return;
+        }
+
+        var ready = _timing.CurTime >= ent.Comp.ReadyTime && _modsuit.HasCharge(args.Modsuit, ent.Comp.BlockCost);
+
+        if (ready && args.Args.Damage.GetTotal() <= ent.Comp.FreeDamage)
+        {
+            args.Args.Damage = new DamageSpecifier();
+            return;
+        }
+
+        // Любое серьёзное попадание начинает перезарядку заново.
+        ent.Comp.ReadyTime = _timing.CurTime + ent.Comp.RechargeDelay;
+        Dirty(ent);
+
+        if (!ready)
+            return;
+
+        args.Args.Damage = new DamageSpecifier();
+        _modsuit.ChangeCharge(args.Modsuit, -ent.Comp.BlockCost);
+
+        // Попадание пули клиент стрелка не предсказывает, поэтому звук для всех шлёт сервер.
+        if (_net.IsClient)
+            return;
+
+        _audio.PlayPvs(ent.Comp.BlockSound, args.Modsuit);
+        _audio.PlayPvs(ent.Comp.BreakSound, args.Modsuit);
+    }
+}

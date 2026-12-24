@@ -48,6 +48,14 @@ namespace Content.Server.Atmos.EntitySystems
             {
                 UpdateCachedResistances(uid, barotrauma);
             }
+            // Sunrise added start - защита могла появиться или пропасть у уже надетой вещи
+            else if (_inventorySystem.TryGetContainingSlot(uid, out var slot))
+            {
+                var wearer = Transform(uid).ParentUid;
+                if (TryComp(wearer, out barotrauma) && barotrauma.ProtectionSlots.Contains(slot.Name))
+                    UpdateCachedResistances(wearer, barotrauma);
+            }
+            // Sunrise added end
         }
 
         private void OnPressureProtectionEquipped(EntityUid uid, PressureProtectionComponent pressureProtection, GotEquippedEvent args)

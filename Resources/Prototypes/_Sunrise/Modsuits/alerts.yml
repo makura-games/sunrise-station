@@ -1,0 +1,9 @@
+- type: alertCategory
+  id: SunriseModsuitCharge
+
+- type: alert
+  parent: BorgBattery
+  id: SunriseModsuitCharge
+  category: SunriseModsuitCharge
+  name: alerts-modsuit-charge-name
+  description: alerts-modsuit-charge-desc

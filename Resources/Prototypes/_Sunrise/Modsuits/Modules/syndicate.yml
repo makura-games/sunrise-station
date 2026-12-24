@@ -1,0 +1,172 @@
+- type: entity
+  parent: [ SunriseBaseModsuitModule, BaseSyndicateContraband ]
+  id: SunriseModsuitModuleEnergyShield
+  name: energy shield module
+  description: Swallows one hit whole, then sulks for a while before it is ready to swallow another.
+  components:
+  - type: Sprite
+    state: energy_shield
+  - type: ModsuitModule
+    complexity: 3
+    idleDraw: 0.15
+  - type: ShieldModsuitModule
+
+- type: entity
+  parent: [ SunriseBaseModsuitModule, BaseSyndicateContraband ]
+  id: SunriseModsuitModuleAntiSlip
+  name: anti-slip module
+  description: Soft grippy soles for suit boots. Puddles, soap and banana peels have met their match.
+  components:
+  - type: Sprite
+    state: noslip
+  - type: ModsuitModule
+    idleDraw: 0.05
+    requiredParts: [ shoes ]
+  - type: ComponentModsuitModule
+    wearerComponents:
+    - type: NoSlip
+
+- type: entity
+  parent: [ SunriseBaseModsuitModule, BaseSyndicateContraband ]
+  id: SunriseModsuitModulePlateCompression
+  name: plate compression module
+  description: Squeezes a folded modsuit down to the size of a lunchbox. There is no room left for lunch.
+  components:
+  - type: Sprite
+    state: plate_compression
+  - type: ModsuitModule
+    complexity: 2
+    conflicts: [ SunriseModsuitStorage ]
+  - type: CompactModsuitModule
+
+- type: entity
+  parent: [ SunriseBaseModsuitModule, BaseSyndicateContraband ]
+  id: SunriseModsuitModuleStealth
+  name: prototype cloaking module
+  description: Bends light around the suit until the wearer fades into the background. Falls apart at the first blow, in either direction.
+  components:
+  - type: Sprite
+    state: cloak
+  - type: ModsuitModule
+    moduleType: Toggle
+    complexity: 4
+    activeDraw: 0.6
+    useCost: 36
+    cooldown: 5
+    requiredParts: [ outerClothing, head, gloves ]
+    conflicts: [ SunriseModsuitStealth ]
+  - type: ComponentModsuitModule
+    wearerComponents:
+    - type: Stealth
+    - type: StealthOnMove
+  - type: InterruptModsuitModule
+
+- type: entity
+  parent: SunriseModsuitModuleStealth
+  id: SunriseModsuitModuleStealthAdvanced
+  name: advanced cloaking module
+  description: A cloaking field that recovers sooner and eats half as much. The Spider Clan would like it back.
+  components:
+  - type: Sprite
+    state: cloak_ninja
+  - type: ModsuitModule
+    activeDraw: 0.3
+    useCost: 18
+    cooldown: 3
+
+- type: entity
+  parent: [ SunriseBaseModsuitModule, BaseSyndicateContraband ]
+  id: SunriseModsuitModuleStarDispenser
+  name: star dispenser module
+  description: Prints throwing stars that fall apart half a minute later. Leaves holes, but no evidence.
+  components:
+  - type: Sprite
+    state: dispenser
+  - type: ModsuitModule
+    moduleType: Usable
+    complexity: 3
+    useCost: 7
+    cooldown: 1
+    requiredParts: [ gloves ]
+  - type: DispenserModsuitModule
+    items: [ ThrowingStarNinja ]
+
+- type: entity
+  parent: [ SunriseBaseModsuitModule, BaseSyndicateContraband ]
+  id: SunriseModsuitModuleEmpPulse
+  name: EMP pulse module
+  description: Turns an EMP shield inside out. The suit stays safe, and everything around it does not.
+  components:
+  - type: Sprite
+    state: emp_pulse
+  - type: ModsuitModule
+    moduleType: Usable
+    complexity: 2
+    idleDraw: 0.1
+    useCost: 72
+    cooldown: 20
+    conflicts: [ SunriseModsuitEmpShield ]
+  - type: EmpShieldModsuitModule
+  - type: TriggerOnModsuitModuleUse
+  - type: EmpOnTrigger
+    targetUser: true
+    range: 2.75
+    energyConsumption: 50000
+    disableDuration: 10
+
+- type: entity
+  parent: [ SunriseBaseModsuitModule, BaseSyndicateContraband ]
+  id: SunriseModsuitModuleAdrenaline
+  name: adrenaline boost module
+  description: One jab puts the wearer back on their feet, whatever knocked them down. Works even when they cannot move a finger.
+  components:
+  - type: Sprite
+    state: adrenaline_boost
+  - type: ModsuitModule
+    moduleType: Usable
+    complexity: 3
+    useCost: 72
+    cooldown: 60
+    allowIncapacitated: true
+    action: SunriseActionModsuitModuleIncapacitated
+  - type: TriggerOnModsuitModuleUse
+  - type: EntityEffectOnTrigger
+    targetUser: true
+    effects:
+    - !type:ModifyStatusEffect
+      effectProto: StatusEffectStunned
+      time: 60
+      type: Remove
+    - !type:ModifyKnockdown
+      time: 60
+      type: Remove
+    - !type:StaminaDamage
+      damage: -200
+  - type: AddSolutionOnTrigger
+    solution: bloodstream
+    targetUser: true
+    addedSolution:
+      reagents:
+      - ReagentId: Stimulants
+        Quantity: 5
+  - type: EmitSoundOnTrigger
+    targetUser: true
+    predicted: true
+    sound:
+      path: /Audio/Items/hypospray.ogg
+
+- type: entity
+  parent: [ SunriseBaseModsuitModule, BaseSyndicateContraband ]
+  id: SunriseModsuitModuleDnaLockReinforced
+  name: reinforced DNA lock module
+  description: A DNA lock with a very good memory. It shrugs off pulses and cards alike.
+  components:
+  - type: Sprite
+    state: dnalock_ninja
+  - type: ModsuitModule
+    moduleType: Usable
+    useCost: 2
+    cooldown: 1
+    conflicts: [ SunriseModsuitDnaLock ]
+  - type: DnaLockModsuitModule
+    reinforced: true

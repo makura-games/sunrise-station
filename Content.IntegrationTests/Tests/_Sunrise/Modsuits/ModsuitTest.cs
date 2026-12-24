@@ -1,0 +1,307 @@
+#nullable enable
+using System.Linq;
+using Content.Client._Sunrise.Modsuit.UI;
+using Content.IntegrationTests.Fixtures.Attributes;
+using Content.Shared._Sunrise.Modsuit;
+using Content.Shared._Sunrise.Modsuit.Components;
+using Content.Shared._Sunrise.Modsuit.Systems;
+using Content.Shared.Alert;
+using Content.Shared.Pinpointer;
+using Content.Shared.Power.EntitySystems;
+using Content.Shared.PowerCell;
+using Content.Shared.Slippery;
+using Robust.Client.UserInterface.Controls;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
+
+namespace Content.IntegrationTests.Tests._Sunrise.Modsuits;
+
+/// <summary>
+/// Проверяет модульный костюм на живом игроке: раскладывание, питание, модули и панель управления.
+/// </summary>
+[TestOf(typeof(SharedModsuitSystem))]
+public sealed class ModsuitTest : ModsuitTestBase
+{
+    private const string GlovesSlot = "gloves";
+    private const string Gloves = "ClothingHandsGlovesColorYellow";
+    private const string LockedSuit = "ClothingCommonModsuit";
+    private const string ToggleModule = "ModsuitTestModuleToggle";
+    private const string ConflictingModule = "ModsuitTestModuleConflicting";
+    private const string HeavyModule = "ModsuitTestModuleHeavy";
+    private const string MapModule = "SunriseModsuitModuleGps";
+
+    private static readonly ProtoId<AlertPrototype> ChargeAlert = "SunriseModsuitCharge";
+
+    [TestPrototypes]
+    private const string ModulePrototypes = @"
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: ModsuitTestModuleToggle
+  components:
+  - type: ModsuitModule
+    moduleType: Toggle
+    complexity: 4
+    activeDraw: 1
+    requiredParts: [ shoes ]
+    conflicts: [ SunriseModsuitVisor ]
+  - type: ComponentModsuitModule
+    wearerComponents:
+    - type: NoSlip
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: ModsuitTestModuleConflicting
+  components:
+  - type: ModsuitModule
+    conflicts: [ SunriseModsuitVisor ]
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: ModsuitTestModuleHeavy
+  components:
+  - type: ModsuitModule
+    complexity: 7
+";
+
+    [SidedDependency(Side.Server)] private readonly PowerCellSystem _powerCell = null!;
+    [SidedDependency(Side.Server)] private readonly SharedBatterySystem _battery = null!;
+    [SidedDependency(Side.Client)] private readonly AlertsSystem _clientAlerts = null!;
+
+    [Test]
+    public async Task Deploy_KeepsWornItemUnderPart()
+    {
+        var suit = await EquipSuit();
+        var gloves = await EquipGloves();
+
+        await ToggleDeploy(suit);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Modsuit.HasMissingParts(suit), Is.False);
+            Assert.That(Modsuit.TryGetPart(suit, GlovesSlot, out var part));
+            Assert.That(GetWorn(GlovesSlot), Is.EqualTo(part!.Value.Owner));
+            Assert.That(part.Value.Comp.OverslotContainer.ContainedEntity, Is.EqualTo(gloves));
+        });
+
+        await ToggleDeploy(suit);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Modsuit.HasDeployedParts(suit), Is.False);
+            Assert.That(GetWorn(GlovesSlot), Is.EqualTo(gloves));
+        });
+    }
+
+    [Test]
+    public async Task Activate_SealsPartsAndShowsCharge()
+    {
+        var suit = await EquipSuit();
+
+        await Activate(suit);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Modsuit.GetParts(suit).Count(), Is.EqualTo(suit.Comp.Parts.Count));
+            Assert.That(Modsuit.GetParts(suit).All(part => part.Comp is { Deployed: true, Sealed: true }));
+            Assert.That(Modsuit.GetTimeLeft(suit), Is.Not.Null, "An active suit must drain its cell.");
+        });
+        await Client.WaitAssertion(() => Assert.That(_clientAlerts.IsShowingAlert(CPlayer, ChargeAlert)));
+
+        await Server.WaitAssertion(() => Assert.That(Modsuit.TryToggleActive(suit, SPlayer)));
+        await WaitForState(suit, ModsuitState.Inactive);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Modsuit.GetParts(suit).All(part => part.Comp is { Deployed: true, Sealed: false }));
+            Assert.That(Modsuit.GetTimeLeft(suit), Is.Null, "A switched off suit must not drain its cell.");
+        });
+        await Client.WaitAssertion(() => Assert.That(_clientAlerts.IsShowingAlert(CPlayer, ChargeAlert), Is.False));
+    }
+
+    [Test]
+    public async Task EmptyCell_ShutsSuitDown()
+    {
+        var suit = await EquipSuit();
+        await Activate(suit);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Modsuit.TryGetCore(suit, out var core));
+            Assert.That(_powerCell.TryGetBatteryFromSlotOrEntity(core!.Value.Owner, out var battery));
+            // Заряда остаётся меньше чем на секунду работы, дальше костюм должен разрядиться сам.
+            _battery.SetCharge(battery!.Value.AsNullable(), suit.Comp.BaseDraw / 2f);
+        });
+
+        await WaitForState(suit, ModsuitState.Inactive);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Modsuit.HasPower(suit), Is.False);
+            Assert.That(Modsuit.GetParts(suit).Any(part => part.Comp.Sealed), Is.False);
+            Assert.That(Modsuit.TryToggleActive(suit, SPlayer), Is.False, "A suit without power must not activate.");
+        });
+    }
+
+    [Test]
+    public async Task StrippedUnit_FoldsPartsAndReturnsItems()
+    {
+        var suit = await EquipSuit();
+        var gloves = await EquipGloves();
+        await Activate(suit);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Inventory.CanUnequip(SPlayer, BackSlot, out _), Is.False, "The wearer must fold the suit first.");
+            Assert.That(Inventory.TryUnequip(SPlayer, BackSlot, force: true));
+        });
+        await RunTicks(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(suit.Comp.State, Is.EqualTo(ModsuitState.Inactive));
+            Assert.That(suit.Comp.Wearer, Is.Null);
+            Assert.That(suit.Comp.PartContainer.ContainedEntities, Has.Count.EqualTo(suit.Comp.Parts.Count));
+            Assert.That(GetWorn(GlovesSlot), Is.EqualTo(gloves));
+        });
+    }
+
+    [Test]
+    public async Task Install_RespectsComplexityAndConflicts()
+    {
+        var suit = await EquipSuit();
+
+        Assert.That(await TryInstall(suit, ToggleModule));
+        Assert.That(await TryInstall(suit, ToggleModule), Is.False, "The same module must not fit twice.");
+        Assert.That(await TryInstall(suit, ConflictingModule), Is.False, "Modules with a common tag must conflict.");
+        Assert.That(await TryInstall(suit, HeavyModule), Is.False, "Complexity must be limited.");
+
+        Assert.That(Modsuit.GetUsedComplexity(suit), Is.EqualTo(4));
+    }
+
+    [Test]
+    public async Task ToggleModule_WorksOnlyWhileSuitIsActive()
+    {
+        var suit = await EquipSuit();
+        var module = await InsertModule(suit, ToggleModule);
+
+        await Server.WaitAssertion(() =>
+            Assert.That(Modsuit.TryUseModule(suit, module, SPlayer), Is.False, "The suit is still switched off."));
+
+        await Activate(suit);
+        await Server.WaitAssertion(() => Assert.That(Modsuit.TryUseModule(suit, module, SPlayer)));
+        await RunTicks(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(module.Comp.Enabled);
+            Assert.That(SEntMan.HasComponent<NoSlipComponent>(SPlayer));
+            Assert.That(Modsuit.GetDraw(suit), Is.EqualTo(suit.Comp.BaseDraw + module.Comp.ActiveDraw).Within(0.001f));
+        });
+        await Client.WaitAssertion(() => Assert.That(CEntMan.HasComponent<NoSlipComponent>(CPlayer)));
+
+        await Server.WaitAssertion(() => Assert.That(Modsuit.TryToggleActive(suit, SPlayer)));
+        await RunTicks(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(module.Comp.Enabled, Is.False);
+            Assert.That(SEntMan.HasComponent<NoSlipComponent>(SPlayer), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task ModuleInterface_StaysOpenOnlyWhileSuitIsWorn()
+    {
+        var suit = await EquipSuit();
+        var module = await InsertModule(suit, MapModule);
+
+        await Server.WaitAssertion(() => Assert.That(Modsuit.TryUseModule(suit, module, SPlayer)));
+        await RunTicks(10);
+
+        await Server.WaitAssertion(() => Assert.That(SUiSys.IsUiOpen(module.Owner, StationMapUiKey.Key, SPlayer)));
+
+        await Server.WaitAssertion(() => Assert.That(Inventory.TryUnequip(SPlayer, BackSlot, force: true)));
+        await RunTicks(10);
+
+        await Server.WaitAssertion(() => Assert.That(SUiSys.IsUiOpen(module.Owner, StationMapUiKey.Key, SPlayer), Is.False));
+    }
+
+    [Test]
+    public async Task DnaLock_BindsToFirstWearer()
+    {
+        var suit = await EquipSuit(LockedSuit);
+        var stranger = await SpawnTarget(PlayerPrototype);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Inventory.TryUnequip(SPlayer, BackSlot, force: true));
+            Assert.That(Modsuit.CanOperate(suit, SPlayer, quiet: true));
+            Assert.That(Modsuit.CanOperate(suit, ToServer(stranger), quiet: true), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task Panel_InstallsAndEjectsModuleFromHand()
+    {
+        var suit = await EquipSuit();
+
+        await Server.WaitAssertion(() => Assert.That(SUiSys.TryOpenUi(suit.Owner, ModsuitUiKey.Panel, SPlayer)));
+        await RunTicks(10);
+
+        var window = GetWindow<ModsuitWindow>();
+        var cells = GetControlFromField<GridContainer>("ModuleCells", window);
+        var held = await PlaceInHands(ToggleModule);
+        await RunTicks(5);
+
+        await ClickControl(cells.GetChild(0));
+        await RunTicks(10);
+
+        var module = Modsuit.GetModules(suit).Single();
+        Assert.That(FromServer(module.Owner), Is.EqualTo(held));
+        Assert.That(((ModsuitCell) cells.GetChild(0)).Entity, Is.EqualTo(ToClient(held)));
+
+        await ClickControl(cells.GetChild(0));
+        await RunTicks(5);
+        await ClickControl(GetControlFromField<Button>("EjectButton", window.ModuleInfo));
+        await RunTicks(10);
+
+        Assert.That(Modsuit.GetModules(suit), Is.Empty);
+        Assert.That(HandSys.GetActiveItem((SPlayer, Hands)), Is.EqualTo(module.Owner));
+        Assert.That(((ModsuitCell) cells.GetChild(0)).Entity, Is.Null);
+    }
+
+    private async Task<EntityUid> EquipGloves()
+    {
+        EntityUid gloves = default;
+
+        await Server.WaitAssertion(() =>
+        {
+            gloves = SEntMan.SpawnEntity(Gloves, SEntMan.GetCoordinates(PlayerCoords));
+            Assert.That(Inventory.TryEquip(SPlayer, gloves, GlovesSlot));
+        });
+
+        return gloves;
+    }
+
+    private async Task ToggleDeploy(Entity<ModsuitComponent> suit)
+    {
+        await Server.WaitAssertion(() => Assert.That(Modsuit.TryToggleDeploy(suit, SPlayer)));
+        await RunTicks(5);
+    }
+
+    private EntityUid? GetWorn(string slot)
+    {
+        return Inventory.TryGetSlotEntity(SPlayer, slot, out var item) ? item : null;
+    }
+
+    private async Task<bool> TryInstall(Entity<ModsuitComponent> suit, string prototype)
+    {
+        var installed = false;
+        var held = await PlaceInHands(prototype);
+
+        await Server.WaitPost(() =>
+            installed = Modsuit.TryInstallModule(suit, SEntity<ModsuitModuleComponent>(ToServer(held)), SPlayer));
+
+        return installed;
+    }
+}

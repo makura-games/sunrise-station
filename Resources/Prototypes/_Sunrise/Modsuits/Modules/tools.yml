@@ -1,0 +1,158 @@
+# Инструменты, которые модули выдвигают в руки. Без модуля они в игре не встречаются.
+- type: entity
+  parent: [ SolutionInjector, SolutionToolTiny, BaseItem ]
+  id: SunriseModsuitToolInjector
+  name: gauntlet injector
+  description: A syringe that slides out of the gauntlet of a modsuit. It holds twice as much as a regular one.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Chemistry/syringe.rsi
+    layers:
+    - state: syringe1
+      map: [ "enum.SolutionContainerLayers.Fill" ]
+      visible: false
+    - state: syringe_base0
+      map: [ "enum.SolutionContainerLayers.Base" ]
+  - type: Item
+    size: Tiny
+    sprite: Objects/Specific/Chemistry/syringe.rsi
+  - type: Solution
+    solution:
+      maxVol: 30
+  - type: Injector
+    activeModeProtoId: SunriseModsuitInjectorDrawMode
+    allowedModes:
+    - SunriseModsuitInjectorDrawMode
+    - SunriseModsuitInjectorInjectMode
+  - type: ExaminableSolution
+    solution: injector
+    exactVolume: true
+  - type: Appearance
+  - type: SolutionContainerVisuals
+    maxFillLevels: 2
+    fillBaseName: syringe
+    inHandsMaxFillLevels: 3
+    inHandsFillBaseName: -fill-
+
+- type: injectorMode
+  abstract: true
+  id: SunriseBaseModsuitInjectorMode
+  mobTime: 3
+  delayPerVolume: 0.05
+  transferAmounts:
+  - 5
+  - 10
+  - 15
+  - 30
+
+- type: injectorMode
+  parent: [ SunriseBaseModsuitInjectorMode, BaseInjectMode ]
+  id: SunriseModsuitInjectorInjectMode
+
+- type: injectorMode
+  parent: [ SunriseBaseModsuitInjectorMode, BaseDrawMode ]
+  id: SunriseModsuitInjectorDrawMode
+
+- type: entity
+  parent: ScalpelLaser
+  id: SunriseModsuitToolSurgery
+  name: surgical processor
+  description: A manipulator with a scalpel, clamps, a saw, a drill and a tube of bone gel. The patient only has to lie still.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Retractor
+  - type: BoneSaw
+  - type: BoneSetter
+  - type: BoneGel
+  - type: SurgicalDrill
+  - type: SurgeryTool
+    speed: 0.5
+
+- type: entity
+  parent: FireExtinguisher
+  id: SunriseModsuitToolWaterMister
+  name: water mister
+  description: The nozzle of a fire hose fed from the back of a modsuit. The water comes back by itself.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SolutionRegeneration
+    generated:
+      reagents:
+      - ReagentId: Water
+        Quantity: 1
+
+- type: entity
+  parent: MegaSprayBottle
+  id: SunriseModsuitToolCleanerMister
+  name: janitorial mister
+  description: A wide sprayer fed from the back of a modsuit. The space cleaner comes back by itself.
+  suffix: ""
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: SpaceCleaner
+        Quantity: 100
+  - type: SolutionRegeneration
+    generated:
+      reagents:
+      - ReagentId: SpaceCleaner
+        Quantity: 0.5
+
+- type: entity
+  parent: BaseWeaponGravityGun
+  id: SunriseModsuitToolKinesis
+  name: kinesis gauntlet
+  description: Grabs distant objects with a gravity beam. Point at the target and lead it wherever you need.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Launchers/tether_gun.rsi
+    layers:
+    - state: base
+    - state: base-unshaded
+      map: [ "unshaded" ]
+      shader: unshaded
+      visible: false
+  - type: TetherGun
+    frequency: 5
+    dampingRatio: 4
+
+- type: entity
+  parent: WeaponGauntletDrill
+  id: SunriseModsuitToolDrill
+  name: gauntlet drill
+  description: A mining drill that folds out of the gauntlet of a modsuit.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: MeleeWeapon
+    attackRate: 4
+    damage:
+      types:
+        Piercing: 5
+        Structural: 12
+
+- type: entity
+  parent: BaseItem
+  id: SunriseModsuitToolClamp
+  name: hydraulic clamp
+  description: Picks up a crate and holds it on the back of the suit. Use it on a crate to take it, and on the floor to put it down.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Mech/mecha_equipment.rsi
+    state: mecha_clamp
+  - type: Item
+    size: Normal
+    sprite: Objects/Specific/Mech/mecha_equipment.rsi
+    inhandVisuals:
+      left:
+      - state: inhand-left-big
+      right:
+      - state: inhand-right-big
+  - type: CargoClamp
+    whitelist:
+      components:
+      - EntityStorage

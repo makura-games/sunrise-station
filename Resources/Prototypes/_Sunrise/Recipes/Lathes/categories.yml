@@ -17,3 +17,11 @@
 - type: latheCategory
   id: Implants
   name: lathe-category-implants
+
+- type: latheCategory
+  id: SunriseModsuits
+  name: lathe-category-modsuits
+
+- type: latheCategory
+  id: SunriseModsuitModules
+  name: lathe-category-modsuit-modules

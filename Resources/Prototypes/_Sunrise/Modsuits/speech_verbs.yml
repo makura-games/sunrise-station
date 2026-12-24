@@ -1,0 +1,9 @@
+- type: speechVerb
+  id: SunriseModsuitMegaphone
+  name: modsuit-speech-verb-name-megaphone
+  bold: true
+  fontSize: 18
+  speechVerbStrings:
+  - modsuit-speech-verb-megaphone-1
+  - modsuit-speech-verb-megaphone-2
+  - modsuit-speech-verb-megaphone-3

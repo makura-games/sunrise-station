@@ -1,0 +1,10 @@
+ent-SunriseModsuitModuleHealthAnalyzer = health analyzer module
+    .desc = A medical scanner on a hinge in the gauntlet. It unfolds into the palm and never gets left on a table.
+ent-SunriseModsuitModuleQuickCarry = quick carry module
+    .desc = Servos in the gauntlets take most of the weight when you pick someone up. Your patients will wish you did not run so fast.
+ent-SunriseModsuitModuleInjector = injector module
+    .desc = A roomy syringe that slides out of the finger of the gauntlet.
+ent-SunriseModsuitModuleDefibrillator = defibrillator module
+    .desc = Turns the palm of the gauntlet into a set of defibrillator paddles powered by the suit. Clear!
+ent-SunriseModsuitModuleSurgicalProcessor = surgical processor module
+    .desc = A whole operating kit on one arm. All that is missing is an operating table and a calm patient.

@@ -1,0 +1,403 @@
+# Костюмы отрядов быстрого реагирования. Карманы и защита такие же, как у рюкзаков и скафандров ОБР.
+- type: entity
+  abstract: true
+  parent: [ SunriseModsuitCoreSlotMicroreactor, SunriseBaseModsuit, BaseCentcommContraband ]
+  id: SunriseBaseERTModsuit
+  components:
+  - type: NestingContainer
+  - type: Clothing
+    unequipDelay: 10
+  - type: Storage
+    grid:
+    - 0,0,1,3
+    - 3,0,11,3
+  - type: EntityTableContainerFill
+    containers:
+      storagebase:
+        id: PouchBackpackPockets
+  - type: ExplosionResistance
+    damageCoefficient: 0.1
+  - type: Modsuit
+    maxComplexity: 20
+
+- type: entity
+  abstract: true
+  parent: [ HardsuitSlotAmpulaCombat, SunriseBaseModsuitChestplate ]
+  id: SunriseBaseERTModsuitChestplate
+  components:
+  - type: Sprite
+    state: icon
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.05
+      lowPressureMultiplier: 1000
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+  - type: StaminaResistance
+    damageCoefficient: 0.3
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+
+# region Лидер
+- type: entity
+  parent: SunriseBaseERTModsuit
+  id: ClothingModsuitERTLeader
+  name: ERT leader modsuit
+  description: An armoured military modsuit built for the leader of an emergency response team.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Back/Backpacks/ERT/ertleader.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Back/Backpacks/ERT/ertleader.rsi
+  - type: Modsuit
+    parts:
+    - slot: outerClothing
+      prototype: SunriseModsuitChestplateERTLeader
+      covers: [ gloves, shoes ]
+    - slot: head
+      prototype: SunriseModsuitHelmetERTLeader
+    startingModules:
+    - SunriseModsuitModuleEmpShieldAdvanced
+    - SunriseModsuitModuleMagneticHarness
+    - SunriseModsuitModuleActiveSonar
+
+- type: entity
+  parent: SunriseBaseERTModsuitChestplate
+  id: SunriseModsuitChestplateERTLeader
+  name: ERT leader chestplate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertleader.rsi
+  - type: Clothing
+    sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertleader.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.4
+        Slash: 0.4
+        Piercing: 0.3
+        Heat: 0.5
+        Radiation: 0.25
+        Caustic: 0.4
+  - type: StaminaResistance
+    damageCoefficient: 0.1
+  - type: Pierceable
+    level: Rock
+
+- type: entity
+  parent: ClothingHeadHelmetHardsuitERTLeader
+  id: SunriseModsuitHelmetERTLeader
+  name: ERT leader helmet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ModsuitPart
+    canOverslot: true
+# endregion
+
+# region Охрана
+- type: entity
+  parent: SunriseBaseERTModsuit
+  id: ClothingModsuitERTSecurity
+  name: ERT security modsuit
+  description: An armoured military modsuit built for security officers of an emergency response team.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Back/Backpacks/ERT/ertsec.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Back/Backpacks/ERT/ertsec.rsi
+  - type: Modsuit
+    parts:
+    - slot: outerClothing
+      prototype: SunriseModsuitChestplateERTSecurity
+      covers: [ gloves, shoes ]
+    - slot: head
+      prototype: SunriseModsuitHelmetERTSecurity
+    startingModules:
+    - SunriseModsuitModuleEmpShieldAdvanced
+    - SunriseModsuitModuleMagneticHarness
+    - SunriseModsuitModulePepperShoulders
+
+- type: entity
+  parent: SunriseBaseERTModsuitChestplate
+  id: SunriseModsuitChestplateERTSecurity
+  name: ERT security chestplate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertsecurity.rsi
+  - type: Clothing
+    sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertsecurity.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.5
+        Heat: 0.5
+        Radiation: 0.5
+        Caustic: 0.5
+
+- type: entity
+  parent: ClothingHeadHelmetHardsuitERTSecurity
+  id: SunriseModsuitHelmetERTSecurity
+  name: ERT security helmet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ModsuitPart
+    canOverslot: true
+# endregion
+
+# region Медик
+- type: entity
+  parent: SunriseBaseERTModsuit
+  id: ClothingModsuitERTMedical
+  name: ERT medic modsuit
+  description: An armoured military modsuit built for medics of an emergency response team.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Back/Backpacks/ERT/ertmed.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Back/Backpacks/ERT/ertmed.rsi
+  - type: Modsuit
+    parts:
+    - slot: outerClothing
+      prototype: SunriseModsuitChestplateERTMedical
+      covers: [ gloves, shoes ]
+    - slot: head
+      prototype: SunriseModsuitHelmetERTMedical
+    startingModules:
+    - SunriseModsuitModuleEmpShieldAdvanced
+    - SunriseModsuitModuleMagneticHarness
+    - SunriseModsuitModuleQuickCarry
+    - SunriseModsuitModuleDefibrillator
+
+- type: entity
+  parent: SunriseBaseERTModsuitChestplate
+  id: SunriseModsuitChestplateERTMedical
+  name: ERT medic chestplate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertmedical.rsi
+  - type: Clothing
+    sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertmedical.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.5
+        Heat: 0.5
+        Radiation: 0.25
+        Caustic: 0.25
+        Bloodloss: 0.5
+  - type: ExplosionResistance
+    damageCoefficient: 0.35
+  - type: FireProtection
+    reduction: 0.5
+  - type: ClothingSlowOnDamageModifier
+    modifier: 0.75
+
+- type: entity
+  parent: ClothingHeadHelmetHardsuitERTMedical
+  id: SunriseModsuitHelmetERTMedical
+  name: ERT medic helmet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ModsuitPart
+    canOverslot: true
+# endregion
+
+# region Инженер
+- type: entity
+  parent: SunriseBaseERTModsuit
+  id: ClothingModsuitERTEngineer
+  name: ERT engineer modsuit
+  description: An armoured military modsuit built for engineers of an emergency response team.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Back/Backpacks/ERT/erteng.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Back/Backpacks/ERT/erteng.rsi
+  - type: Modsuit
+    parts:
+    - slot: outerClothing
+      prototype: SunriseModsuitChestplateERTEngineer
+      covers: [ gloves, shoes ]
+    - slot: head
+      prototype: SunriseModsuitHelmetERTEngineer
+    startingModules:
+    - SunriseModsuitModuleEmpShieldAdvanced
+    - SunriseModsuitModuleMagneticHarness
+    - SunriseModsuitModuleRadiationProtection
+    - SunriseModsuitModuleTrayScanner
+
+- type: entity
+  parent: SunriseBaseERTModsuitChestplate
+  id: SunriseModsuitChestplateERTEngineer
+  name: ERT engineer chestplate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertengineer.rsi
+  - type: Clothing
+    sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertengineer.rsi
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.02
+      lowPressureMultiplier: 1000
+    - type: TemperatureProtection
+      coefficient: 0.01
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.2
+        Radiation: 0.01
+        Caustic: 0.5
+  - type: ExplosionResistance
+    damageCoefficient: 0.3
+  - type: StaminaResistance
+    damageCoefficient: 0.2
+  - type: FireProtection
+    reduction: 0.8
+  - type: Pierceable
+    level: Rock
+
+- type: entity
+  parent: ClothingHeadHelmetHardsuitERTEngineer
+  id: SunriseModsuitHelmetERTEngineer
+  name: ERT engineer helmet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ModsuitPart
+    canOverslot: true
+# endregion
+
+# region Священник
+- type: entity
+  parent: SunriseBaseERTModsuit
+  id: ClothingModsuitERTChaplain
+  name: ERT chaplain modsuit
+  description: An armoured military modsuit built for chaplains of an emergency response team.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Back/Backpacks/ERT/ertchaplain.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Back/Backpacks/ERT/ertchaplain.rsi
+  - type: Modsuit
+    parts:
+    - slot: outerClothing
+      prototype: SunriseModsuitChestplateERTChaplain
+      covers: [ gloves, shoes ]
+    - slot: head
+      prototype: SunriseModsuitHelmetERTChaplain
+    startingModules:
+    - SunriseModsuitModuleEmpShieldAdvanced
+    - SunriseModsuitModuleMagneticHarness
+    - SunriseModsuitModuleInjector
+
+- type: entity
+  parent: SunriseBaseERTModsuitChestplate
+  id: SunriseModsuitChestplateERTChaplain
+  name: ERT chaplain chestplate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertchaplain.rsi
+  - type: Clothing
+    sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertchaplain.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.5
+        Heat: 0.5
+        Radiation: 0.5
+        Caustic: 0.5
+
+- type: entity
+  parent: ClothingHeadHelmetHardsuitERTChaplain
+  id: SunriseModsuitHelmetERTChaplain
+  name: ERT chaplain helmet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ModsuitPart
+    canOverslot: true
+# endregion
+
+# region Уборщик
+- type: entity
+  parent: SunriseBaseERTModsuit
+  id: ClothingModsuitERTJanitor
+  name: ERT janitor modsuit
+  description: An armoured military modsuit built for janitors of an emergency response team.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Back/Backpacks/ERT/ertjanitor.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Back/Backpacks/ERT/ertjanitor.rsi
+  - type: Modsuit
+    parts:
+    - slot: outerClothing
+      prototype: SunriseModsuitChestplateERTJanitor
+      covers: [ gloves, shoes ]
+    - slot: head
+      prototype: SunriseModsuitHelmetERTJanitor
+    startingModules:
+    - SunriseModsuitModuleEmpShieldAdvanced
+    - SunriseModsuitModuleMagneticHarness
+    - SunriseModsuitModuleAntiSlip
+    - SunriseModsuitModuleJanitorialMister
+
+- type: entity
+  parent: SunriseBaseERTModsuitChestplate
+  id: SunriseModsuitChestplateERTJanitor
+  name: ERT janitor chestplate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertjanitor.rsi
+  - type: Clothing
+    sprite: Clothing/OuterClothing/Hardsuits/ERTSuits/ertjanitor.rsi
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.02
+      lowPressureMultiplier: 1000
+    - type: TemperatureProtection
+      coefficient: 0.01
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.2
+        Radiation: 0.01
+        Caustic: 0.5
+  - type: ExplosionResistance
+    damageCoefficient: 0.3
+  - type: StaminaResistance
+    damageCoefficient: 0.2
+  - type: FireProtection
+    reduction: 0.8
+  - type: Pierceable
+    level: Rock
+
+- type: entity
+  parent: ClothingHeadHelmetHardsuitERTJanitor
+  id: SunriseModsuitHelmetERTJanitor
+  name: ERT janitor helmet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ModsuitPart
+    canOverslot: true
+# endregion

@@ -1,0 +1,69 @@
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: SunriseBaseModsuitModule
+  components:
+  - type: Item
+    sprite: Objects/Specific/Robotics/borgmodule.rsi
+    storedRotation: -90
+    inhandVisuals:
+      left:
+      - state: base-icon-inhand-left
+        color: "#d9a441"
+      - state: base-module-inhand-left
+        color: "#5b6470"
+      - state: base-part-inhand-left
+      - state: base-stripes-inhand-left
+        color: "#a9b2bd"
+      right:
+      - state: base-icon-inhand-right
+        color: "#d9a441"
+      - state: base-module-inhand-right
+        color: "#5b6470"
+      - state: base-part-inhand-right
+      - state: base-stripes-inhand-right
+        color: "#a9b2bd"
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/modules.rsi
+  - type: ModsuitModule
+  - type: StaticPrice
+    price: 100
+
+- type: entity
+  abstract: true
+  parent: SunriseBaseModsuitModule
+  id: SunriseBaseModsuitModuleStorage
+  components:
+  - type: ModsuitModule
+    conflicts: [ SunriseModsuitStorage ]
+  - type: StorageModsuitModule
+
+- type: entity
+  abstract: true
+  parent: SunriseBaseModsuitModule
+  id: SunriseBaseModsuitModuleVisor
+  components:
+  - type: ModsuitModule
+    moduleType: Toggle
+    activeDraw: 0.1
+    requiredParts: [ head ]
+    conflicts: [ SunriseModsuitVisor ]
+
+# Модуль с гнездом под ядро аномалии: без ядра его нельзя ни установить, ни включить.
+- type: entity
+  abstract: true
+  parent: SunriseBaseModsuitModule
+  id: SunriseBaseModsuitModuleAnomaly
+  components:
+  - type: SocketModsuitModule
+  - type: ItemSlots
+    slots:
+      socket:
+        name: modsuit-slot-anomaly-core
+        whitelist:
+          tags:
+          - AnomalyCore
+  - type: ContainerContainer
+    containers:
+      socket: !type:ContainerSlot
+  - type: Appearance

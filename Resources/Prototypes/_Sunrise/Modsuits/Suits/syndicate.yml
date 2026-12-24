@@ -1,0 +1,234 @@
+# region Syndicate
+- type: entity
+  parent: [ SunriseModsuitCoreSlotHigh, SunriseBaseFullModsuit, BaseSyndicateContraband ]
+  id: SunriseModsuitSyndicate
+  name: syndicate modsuit
+  description: A blood-red combat modsuit. People tend to stop asking questions once the visor comes down.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+  - type: Modsuit
+    maxComplexity: 20
+    parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsSyndicate
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsSyndicate
+    - slot: outerClothing
+      prototype: SunriseModsuitChestplateSyndicate
+    - slot: head
+      prototype: SunriseModsuitHelmetSyndicate
+    startingModules:
+    - SunriseModsuitModuleStorageSyndicate
+    - SunriseModsuitModuleJetpack
+    - SunriseModsuitModuleShockAbsorber
+    - SunriseModsuitModuleEmpShield
+    - SunriseModsuitModuleMagneticHarness
+    - SunriseModsuitModuleFlashlight
+    - SunriseModsuitModuleDnaLock
+
+- type: entity
+  parent: SunriseBaseFullModsuitHelmet
+  id: SunriseModsuitHelmetSyndicate
+  name: syndicate modsuit helmet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.3
+      lowPressureMultiplier: 1000
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
+        Heat: 0.9
+
+- type: entity
+  parent: SunriseBaseFullModsuitChestplate
+  id: SunriseModsuitChestplateSyndicate
+  name: syndicate modsuit chestplate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.05
+      lowPressureMultiplier: 1000
+    - type: TemperatureProtection
+      coefficient: 0.01
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.55
+        Slash: 0.55
+        Piercing: 0.55
+        Heat: 0.55
+        Radiation: 0.5
+        Caustic: 0.5
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+  - type: StaminaResistance
+    damageCoefficient: 0.4
+  - type: Pierceable
+    level: Rock
+
+- type: entity
+  parent: SunriseBaseFullModsuitGauntlets
+  id: SunriseModsuitGauntletsSyndicate
+  name: syndicate modsuit gauntlets
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+  - type: Insulated
+    coefficient: 0
+
+- type: entity
+  parent: SunriseBaseFullModsuitBoots
+  id: SunriseModsuitBootsSyndicate
+  name: syndicate modsuit boots
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+# endregion
+
+# region Elite
+- type: entity
+  parent: [ SunriseModsuitCoreSlotHigh, SunriseBaseFullModsuit, BaseSyndicateContraband ]
+  id: SunriseModsuitElite
+  name: elite syndicate modsuit
+  description: A black modsuit for those who come to finish the job. Fire, explosions and good manners cannot touch it.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/elite.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/elite.rsi
+  - type: Modsuit
+    maxComplexity: 20
+    parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsElite
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsElite
+    - slot: outerClothing
+      prototype: SunriseModsuitChestplateElite
+    - slot: head
+      prototype: SunriseModsuitHelmetElite
+    startingModules:
+    - SunriseModsuitModuleStorageSyndicate
+    - SunriseModsuitModuleJetpackAdvanced
+    - SunriseModsuitModuleJumpJet
+    - SunriseModsuitModuleShockAbsorber
+    - SunriseModsuitModuleEmpShieldAdvanced
+    - SunriseModsuitModuleMagneticHarness
+    - SunriseModsuitModuleFlashlight
+    - SunriseModsuitModuleDnaLock
+
+- type: entity
+  parent: SunriseBaseFullModsuitHelmet
+  id: SunriseModsuitHelmetElite
+  name: elite syndicate modsuit helmet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/elite.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/elite.rsi
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.08
+      lowPressureMultiplier: 1000
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
+        Heat: 0.9
+  - type: FireProtection
+    reduction: 0.2
+
+- type: entity
+  parent: SunriseBaseFullModsuitChestplate
+  id: SunriseModsuitChestplateElite
+  name: elite syndicate modsuit chestplate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/elite.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/elite.rsi
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.02
+      lowPressureMultiplier: 1000
+    - type: TemperatureProtection
+      coefficient: 0.01
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.5
+        Heat: 0.3
+        Radiation: 0.1
+        Caustic: 0.4
+  - type: ExplosionResistance
+    damageCoefficient: 0.35
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+  - type: StaminaResistance
+    damageCoefficient: 0.3
+  - type: FireProtection
+    reduction: 0.8
+  - type: Pierceable
+    level: Rock
+
+- type: entity
+  parent: SunriseBaseFullModsuitGauntlets
+  id: SunriseModsuitGauntletsElite
+  name: elite syndicate modsuit gauntlets
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/elite.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/elite.rsi
+  - type: Insulated
+    coefficient: 0
+
+- type: entity
+  parent: SunriseBaseFullModsuitBoots
+  id: SunriseModsuitBootsElite
+  name: elite syndicate modsuit boots
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/elite.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/elite.rsi
+# endregion

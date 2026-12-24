@@ -1,0 +1,349 @@
+# region Блоки управления
+# Превращает заплечную сумку в блок управления. Родителя указывают первым, чтобы сумка не вернула свои слоты и интерфейсы.
+- type: entity
+  abstract: true
+  id: SunriseModsuitControl
+  components:
+  - type: Item
+    size: Colossal
+  - type: Clothing
+    quickEquip: false
+    stripDelay: 10
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+      modsuit_core: !type:ContainerSlot
+      modsuit_parts: !type:Container
+      modsuit_modules: !type:Container
+  - type: ItemSlots
+    slots:
+      modsuit_core:
+        name: modsuit-slot-core
+        disableEject: true
+        swap: false
+        whitelist:
+          components:
+          - ModsuitCore
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+      enum.ModsuitUiKey.Panel:
+        type: ModsuitBoundUserInterface
+      enum.ModsuitUiKey.QuickMenu:
+        type: ModsuitQuickMenuBoundUserInterface
+  - type: ActivatableUI
+    key: enum.ModsuitUiKey.Panel
+    verbOnly: true
+    verbText: modsuit-verb-open-panel
+  - type: Tag
+    tags:
+    - WhitelistChameleon
+    - Backpack
+    - NoPaint
+
+- type: entity
+  abstract: true
+  parent: [ SunriseModsuitControl, BackpackSounds, Clothing, ContentsExplosionResistanceBase ]
+  id: SunriseBaseModsuit
+  components:
+  - type: ContainerInteractionAnimationVisuals
+  - type: Sprite
+    state: icon
+  - type: Item
+    sprite: _Sunrise/Clothing/Back/Resprites/Backpacks/backpack.rsi
+  - type: Clothing
+    slots:
+    - back
+  - type: Storage
+    grid:
+    - 0,0,6,0
+    maxItemSize: Huge
+    blacklist:
+      tags:
+      - TrashBag
+      - TrashBagHolding
+  - type: UseDelay
+    delay: 0.5
+  - type: ExplosionResistance
+    damageCoefficient: 0.9
+
+# Костюм из четырёх деталей, который меняет вид после герметизации.
+- type: entity
+  abstract: true
+  parent: SunriseBaseModsuit
+  id: SunriseBaseFullModsuit
+  components:
+  - type: Sprite
+    layers:
+    - state: icon
+      map: [ "enum.ModsuitVisualLayers.Base" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ModsuitVisuals.Sealed:
+        enum.ModsuitVisualLayers.Base:
+          True: { state: icon-sealed }
+          False: { state: icon }
+  - type: Modsuit
+    sealedPrefix: sealed
+
+# Ядро, вставленное на заводе. Родителя с ядром указывают первым, чтобы он заменил пустой слот.
+- type: entity
+  abstract: true
+  id: SunriseModsuitCoreSlotHigh
+  components:
+  - type: ItemSlots
+    slots:
+      modsuit_core:
+        name: modsuit-slot-core
+        startingItem: SunriseModsuitCoreHigh
+        disableEject: true
+        swap: false
+        whitelist:
+          components:
+          - ModsuitCore
+
+- type: entity
+  abstract: true
+  id: SunriseModsuitCoreSlotMicroreactor
+  components:
+  - type: ItemSlots
+    slots:
+      modsuit_core:
+        name: modsuit-slot-core
+        startingItem: SunriseModsuitCoreMicroreactor
+        disableEject: true
+        swap: false
+        whitelist:
+          components:
+          - ModsuitCore
+# endregion
+
+# region Детали
+- type: entity
+  abstract: true
+  parent: Clothing
+  id: SunriseBaseModsuitPart
+  components:
+  - type: Clothing
+    quickEquip: false
+  - type: ModsuitPart
+  - type: Tag
+    tags:
+    - NoPaint
+
+- type: entity
+  abstract: true
+  parent: SunriseBaseModsuitPart
+  id: SunriseBaseModsuitHelmet
+  name: modsuit helmet
+  description: Folds out of the collar of a modsuit. Holds air only after the suit is sealed.
+  components:
+  - type: Clothing
+    slots: [ HEAD ]
+  - type: ModsuitPart
+    canOverslot: true
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.5
+      lowPressureMultiplier: 1000
+    - type: TemperatureProtection
+      coefficient: 0.6
+  - type: BreathMask
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.95
+        Slash: 0.95
+        Piercing: 0.95
+        Heat: 0.95
+  - type: GroupExamine
+  - type: Tag
+    tags:
+    - NoPaint
+    - FullCovered
+
+- type: entity
+  abstract: true
+  parent: [ SunriseBaseModsuitPart, AllowSuitStorageClothing ]
+  id: SunriseBaseModsuitChestplate
+  name: modsuit chestplate
+  description: Plates of a modsuit that close around the torso. Hold air only after the suit is sealed.
+  components:
+  - type: Clothing
+    slots: [ outerClothing ]
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.5
+      lowPressureMultiplier: 1000
+    - type: TemperatureProtection
+      coefficient: 0.05
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.95
+        Slash: 0.95
+        Piercing: 0.95
+        Heat: 0.95
+  - type: ExplosionResistance
+    damageCoefficient: 0.9
+  - type: Pierceable
+    level: Metal
+  - type: GroupExamine
+  - type: ClothingSpeedModifier
+    walkModifier: 0.85
+    sprintModifier: 0.85
+  - type: BedHealModifierClothing
+    multiplier: 0.25
+  - type: ArmorSparkEffect
+  - type: HideLayerClothing
+    slots:
+    - Tail
+  - type: ProtectedFromStepTriggers
+    slots: WITHOUT_POCKET
+  - type: DamageOnInteractProtection
+    damageProtection:
+      flatReductions:
+        Heat: 10
+    slots: OUTERCLOTHING
+  - type: ContainerContainer
+    containers:
+      modsuit_overslot: !type:ContainerSlot
+      beakerSlot: !type:ContainerSlot
+  - type: Inject
+    openCloseDelay: 1.5
+    autoClose: true
+    autoCloseDelay: 6
+  - type: ItemSlots
+    slots:
+      beakerSlot:
+        whitelist:
+          tags:
+          - FitsHardsuit
+  - type: Tag
+    tags:
+    - NoPaint
+    - FullBodyOuter
+
+# Шлем с забралом, которое закрывает лицо и без герметизации.
+- type: entity
+  abstract: true
+  parent: SunriseBaseModsuitHelmet
+  id: SunriseBaseClosedModsuitHelmet
+  components:
+  - type: IdentityBlocker
+  - type: IngestionBlocker
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - FacialHair
+    - Snout
+    - HeadTop
+    - HeadSide
+
+- type: entity
+  abstract: true
+  parent: SunriseBaseModsuitHelmet
+  id: SunriseBaseFullModsuitHelmet
+  components:
+  - type: Sprite
+    layers:
+    - state: helmet
+      map: [ "enum.ModsuitVisualLayers.Base" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ModsuitVisuals.Sealed:
+        enum.ModsuitVisualLayers.Base:
+          True: { state: helmet-sealed }
+          False: { state: helmet }
+  - type: ModsuitPart
+    sealedPrefix: sealed
+    sealedLayers:
+    - state: visor-equipped-HELMET
+      shader: unshaded
+    sealedHiddenLayers:
+    - Hair
+    - FacialHair
+    - Snout
+    - HeadTop
+    - HeadSide
+    sealedComponents:
+    - type: IdentityBlocker
+    - type: IngestionBlocker
+
+- type: entity
+  abstract: true
+  parent: SunriseBaseModsuitChestplate
+  id: SunriseBaseFullModsuitChestplate
+  components:
+  - type: Sprite
+    layers:
+    - state: chestplate
+      map: [ "enum.ModsuitVisualLayers.Base" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ModsuitVisuals.Sealed:
+        enum.ModsuitVisualLayers.Base:
+          True: { state: chestplate-sealed }
+          False: { state: chestplate }
+  - type: ModsuitPart
+    sealedPrefix: sealed
+
+- type: entity
+  abstract: true
+  parent: SunriseBaseModsuitPart
+  id: SunriseBaseFullModsuitGauntlets
+  name: modsuit gauntlets
+  description: Armoured gloves of a modsuit. They fit over whatever you already have on your hands.
+  components:
+  - type: Sprite
+    layers:
+    - state: gauntlets
+      map: [ "enum.ModsuitVisualLayers.Base" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ModsuitVisuals.Sealed:
+        enum.ModsuitVisualLayers.Base:
+          True: { state: gauntlets-sealed }
+          False: { state: gauntlets }
+  - type: Clothing
+    slots: [ gloves ]
+  - type: ModsuitPart
+    canOverslot: true
+    sealedPrefix: sealed
+  - type: Insulated
+    coefficient: 0.5
+  - type: Fiber
+    fiberMaterial: fibers-synthetic
+  - type: FingerprintMask
+
+- type: entity
+  abstract: true
+  parent: SunriseBaseModsuitPart
+  id: SunriseBaseFullModsuitBoots
+  name: modsuit boots
+  description: Heavy boots of a modsuit. They close over ordinary shoes.
+  components:
+  - type: Sprite
+    layers:
+    - state: boots
+      map: [ "enum.ModsuitVisualLayers.Base" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ModsuitVisuals.Sealed:
+        enum.ModsuitVisualLayers.Base:
+          True: { state: boots-sealed }
+          False: { state: boots }
+  - type: Clothing
+    slots: [ FEET ]
+  - type: ModsuitPart
+    canOverslot: true
+    sealedPrefix: sealed
+  - type: ProtectedFromStepTriggers
+# endregion

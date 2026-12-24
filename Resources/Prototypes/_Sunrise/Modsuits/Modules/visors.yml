@@ -1,0 +1,87 @@
+- type: entity
+  parent: SunriseBaseModsuitModuleVisor
+  id: SunriseModsuitModuleVisorMedical
+  name: medical visor module
+  description: Overlays the visor with the vital signs of everyone in view.
+  components:
+  - type: Sprite
+    state: medhud_visor
+  - type: ComponentModsuitModule
+    partComponents:
+    - type: ShowHealthBars
+    - type: ShowHealthIcons
+
+- type: entity
+  parent: SunriseBaseModsuitModuleVisor
+  id: SunriseModsuitModuleVisorDiagnostic
+  name: diagnostic visor module
+  description: Overlays the visor with the condition of machines, borgs and mechs, and reads the access settings of doors.
+  components:
+  - type: Sprite
+    state: diaghud_visor
+  - type: ComponentModsuitModule
+    partComponents:
+    - type: ShowHealthBars
+      damageContainers:
+      - Inorganic
+      - Silicon
+      - Mech
+    - type: ShowAccessReaderSettings
+
+- type: entity
+  parent: [ SunriseBaseModsuitModuleVisor, BaseSecurityContraband ]
+  id: SunriseModsuitModuleVisorSecurity
+  name: security visor module
+  description: Overlays the visor with jobs, implants and criminal records. Everyone is guilty until the database says otherwise.
+  components:
+  - type: Sprite
+    state: sechud_visor
+  - type: ComponentModsuitModule
+    partComponents:
+    - type: ShowJobIcons
+    - type: ShowMindShieldIcons
+    - type: ShowCriminalRecordIcons
+    - type: ShowContrabandDetails
+
+- type: entity
+  parent: SunriseBaseModsuitModuleVisor
+  id: SunriseModsuitModuleVisorMeson
+  name: meson visor module
+  description: Pings the rock around you and highlights the ore inside it.
+  components:
+  - type: Sprite
+    state: meson_visor
+  - type: ComponentModsuitModule
+    wearerComponents:
+    - type: MiningScannerViewer
+      viewRange: 7
+      pingDelay: 3
+      nextPingTime: 0
+
+- type: entity
+  parent: [ SunriseBaseModsuitModuleVisor, BaseSyndicateContraband ]
+  id: SunriseModsuitModuleVisorThermal
+  name: thermal visor module
+  description: Shows body heat through walls. Privacy not included.
+  components:
+  - type: Sprite
+    state: thermal_visor
+  - type: ModsuitModule
+    activeDraw: 0.3
+  - type: ComponentModsuitModule
+    wearerComponents:
+    - type: ThermalVision
+
+- type: entity
+  parent: SunriseBaseModsuitModuleVisor
+  id: SunriseModsuitModuleVisorNight
+  name: night visor module
+  description: Amplifies whatever light is left. The dark is still there, it just stops being a problem.
+  components:
+  - type: Sprite
+    state: night_visor
+  - type: ComponentModsuitModule
+    partComponents:
+    - type: NightVision
+      relayOverlay: true
+      lightingColor: "#12AC2726"

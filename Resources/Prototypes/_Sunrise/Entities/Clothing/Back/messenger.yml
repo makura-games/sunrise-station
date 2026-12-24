@@ -338,9 +338,11 @@
         color: "#96907c"
 
 - type: entity
-  abstract: true
-  parent: ClothingBackpackMessengerPirate
-  id: BaseSunriseClothingBackpackMessengerPirateMurmillo
+  parent: [ SunriseModsuitControl, ClothingBackpackMessengerPirate ]
+  id: SunriseClothingBackpackMessengerPirateMurmillo
+  name: murmillo MOD-messenger
+  description: A pirate messenger bag containing a Murmillo MOD-suit awaiting a MOD core.
+  suffix: Pirate, MOD, Inactive
   components:
   - type: Sprite
     sprite: _Sunrise/Clothing/Back/ModS/murmillo.rsi
@@ -358,46 +360,21 @@
       right:
       - state: inhand-right
   - type: Modsuit
-  - type: ToggleableClothing
-    clothingPrototype: SunriseClothingShoesBootsMagPirateMurmilloActive
-    requiredSlot: back
-    slot: shoes
+    # Скафандр сам замедляет владельца, приводы ему не помогают.
+    unpoweredSpeedModifier: 1
+    parts:
+    - slot: shoes
+      prototype: SunriseClothingShoesBootsMagPirateMurmillo
+    - slot: outerClothing
+      prototype: ClothingOuterHardsuitMurmillo
+      covers: [ gloves ]
 
 - type: entity
-  parent: BaseSunriseClothingBackpackMessengerPirateMurmillo
+  parent: [ SunriseModsuitCoreSlotHigh, SunriseClothingBackpackMessengerPirateMurmillo ]
   id: SunriseClothingBackpackMessengerPirateMurmilloActive
   name: murmillo MOD-messenger
-  description: A pirate messenger bag containing a Murmillo MOD-suit ready to deploy without a MOD core.
+  description: A pirate messenger bag containing a Murmillo MOD-suit ready to deploy. The MOD core is already in place.
   suffix: Pirate, MOD, Active
-  components:
-  - type: ContainerContainer
-    containers:
-      storagebase: !type:Container
-      toggleable-clothing: !type:ContainerSlot
-  - type: Modsuit
-    isActivated: true
-
-- type: entity
-  parent: BaseSunriseClothingBackpackMessengerPirateMurmillo
-  id: SunriseClothingBackpackMessengerPirateMurmillo
-  name: murmillo MOD-messenger
-  description: A pirate messenger bag containing a Murmillo MOD-suit awaiting a MOD core.
-  suffix: Pirate, MOD, Inactive
-  components:
-  - type: ItemSlots
-    slots:
-      modsuit_core:
-        name: power-cell-slot-component-slot-name-default
-        disableEject: true
-        swap: false
-        whitelist:
-          tags:
-          - ModsuitCore
-  - type: ContainerContainer
-    containers:
-      storagebase: !type:Container
-      toggleable-clothing: !type:ContainerSlot
-      modsuit_core: !type:ContainerSlot
 
 - type: entity
   parent: SunriseClothingBackpackMessengerPirateMurmillo
@@ -406,5 +383,10 @@
   description: A pirate messenger bag containing a damaged Murmillo MOD-suit awaiting a MOD core.
   suffix: Pirate, MOD, Damaged, Inactive
   components:
-  - type: ToggleableClothing
-    clothingPrototype: SunriseClothingShoesBootsMagPirateMurmilloDamagedActive
+  - type: Modsuit
+    parts:
+    - slot: shoes
+      prototype: SunriseClothingShoesBootsMagPirateMurmillo
+    - slot: outerClothing
+      prototype: ClothingOuterHardsuitMurmilloDamaged
+      covers: [ gloves ]

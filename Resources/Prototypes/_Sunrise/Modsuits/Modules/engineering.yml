@@ -1,0 +1,105 @@
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleWelding
+  name: welding protection module
+  description: Darkens the visor of a modsuit before the arc or the flash can reach your eyes.
+  components:
+  - type: Sprite
+    state: welding
+  - type: ModsuitModule
+    requiredParts: [ head ]
+    idleLayers:
+    - sprite: _Sunrise/Modsuits/module_overlays.rsi
+      state: welding
+    activeLayers:
+    - sprite: _Sunrise/Modsuits/module_overlays.rsi
+      state: welding
+  - type: ComponentModsuitModule
+    partComponents:
+    - type: EyeProtection
+    - type: FlashImmunity
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleTrayScanner
+  name: t-ray scanner module
+  description: Shows wires and pipes under the floor right on the visor, and leaves your hands free for the crowbar.
+  components:
+  - type: Sprite
+    state: tray
+  - type: ModsuitModule
+    moduleType: Toggle
+    activeDraw: 0.15
+    requiredParts: [ head ]
+  - type: ComponentModsuitModule
+    partComponents:
+    - type: TrayScanner
+      enabled: true
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleMagboots
+  name: magnetic stability module
+  description: Electromagnets in the soles hold you on the deck while the air, the furniture and your colleagues fly past.
+  components:
+  - type: Sprite
+    state: magnet
+  - type: ModsuitModule
+    moduleType: Toggle
+    complexity: 2
+    activeDraw: 0.15
+    requiredParts: [ shoes ]
+  - type: GravityModsuitModule
+    speedModifier: 0.8
+    alert: Magboots
+  - type: ComponentModsuitModule
+    wearerComponents:
+    - type: NoSlip
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleTether
+  name: emergency tether module
+  description: Fires a grappling hook out of the gauntlet. The last argument between you and open space.
+  components:
+  - type: Sprite
+    state: tether
+  - type: ModsuitModule
+    moduleType: Tool
+    complexity: 2
+    activeDraw: 0.15
+    requiredParts: [ gloves ]
+  - type: ItemModsuitModule
+    items: [ WeaponGrapplingGun ]
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleRadiationProtection
+  name: radiation protection module
+  description: Extra lead and a powered dampening field over the whole suit. Closes the gap between warm and glowing.
+  components:
+  - type: Sprite
+    state: radshield
+  - type: ModsuitModule
+    complexity: 2
+    idleDraw: 0.1
+    requiredParts: [ outerClothing, head, gloves, shoes ]
+  - type: ArmorModsuitModule
+    modifiers:
+      coefficients:
+        Radiation: 0.25
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleWaterMister
+  name: water mister module
+  description: A fire hose that condenses its own water. Slowly, but it never has to be refilled.
+  components:
+  - type: Sprite
+    state: mister
+  - type: ModsuitModule
+    moduleType: Tool
+    complexity: 2
+    activeDraw: 0.1
+  - type: ItemModsuitModule
+    items: [ SunriseModsuitToolWaterMister ]

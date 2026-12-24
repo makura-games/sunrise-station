@@ -1,0 +1,344 @@
+# region Хранилища
+- type: entity
+  parent: SunriseBaseModsuitModuleStorage
+  id: SunriseModsuitModuleStorageCompact
+  name: compact storage module
+  description: A few folding pockets for the back of a modsuit. Takes little room and holds just as little.
+  components:
+  - type: Sprite
+    state: storage
+  - type: StorageModsuitModule
+    rows: 2
+
+- type: entity
+  parent: SunriseBaseModsuitModuleStorage
+  id: SunriseModsuitModuleStorageLarge
+  name: large storage module
+  description: Turns the control unit of a modsuit into a proper backpack, straps not included.
+  components:
+  - type: Sprite
+    state: storage_large
+  - type: ModsuitModule
+    complexity: 3
+  - type: StorageModsuitModule
+    rows: 3
+
+- type: entity
+  parent: [ SunriseBaseModsuitModuleStorage, BaseSyndicateContraband ]
+  id: SunriseModsuitModuleStorageSyndicate
+  name: syndicate storage module
+  description: A storage module lined with red cloth. Somebody clearly expected to carry out more than they carried in.
+  components:
+  - type: Sprite
+    state: storage_syndi
+  - type: ModsuitModule
+    complexity: 3
+  - type: StorageModsuitModule
+    rows: 4
+
+- type: entity
+  parent: SunriseBaseModsuitModuleStorage
+  id: SunriseModsuitModuleStorageHolding
+  name: bluespace storage module
+  description: Folds the insides of the control unit through bluespace until there is room for half a warehouse.
+  components:
+  - type: Sprite
+    state: storage_holding
+  - type: ModsuitModule
+    complexity: 4
+  - type: StorageModsuitModule
+    rows: 8
+# endregion
+
+# region Передвижение
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleJetpack
+  name: ion jetpack module
+  description: Ion thrusters that run on the power of the modsuit and need no gas. They only push where nothing pulls you down.
+  components:
+  - type: Sprite
+    state: jetpack
+  - type: ModsuitModule
+    moduleType: Toggle
+    complexity: 3
+    activeDraw: 0.3
+    conflicts: [ SunriseModsuitJetpack ]
+    idleLayers:
+    - sprite: _Sunrise/Modsuits/module_overlays.rsi
+      state: jetpack
+    activeLayers:
+    - sprite: _Sunrise/Modsuits/module_overlays.rsi
+      state: jetpack-on
+      shader: unshaded
+  - type: JetpackModsuitModule
+
+- type: entity
+  parent: [ SunriseBaseModsuitModule, BaseSyndicateContraband ]
+  id: SunriseModsuitModuleJetpackAdvanced
+  name: advanced jetpack module
+  description: The same ion thrusters, only angrier. They pick up speed faster and brake sharper.
+  components:
+  - type: Sprite
+    state: jetpack_advanced
+  - type: ModsuitModule
+    moduleType: Toggle
+    complexity: 3
+    activeDraw: 0.3
+    conflicts: [ SunriseModsuitJetpack ]
+    idleLayers:
+    - sprite: _Sunrise/Modsuits/module_overlays.rsi
+      state: jetpack_advanced
+    activeLayers:
+    - sprite: _Sunrise/Modsuits/module_overlays.rsi
+      state: jetpack_advanced-on
+      shader: unshaded
+  - type: JetpackModsuitModule
+    acceleration: 1.5
+    friction: 0.5
+    speedModifier: 1.4
+
+- type: entity
+  parent: [ SunriseBaseModsuitModule, BaseSyndicateContraband ]
+  id: SunriseModsuitModuleJumpJet
+  name: jump jet module
+  description: Dumps all of its charge into one kick that throws the wearer forward. Landing is up to you.
+  components:
+  - type: Sprite
+    state: jump_jet
+  - type: ModsuitModule
+    moduleType: Usable
+    complexity: 3
+    useCost: 18
+    cooldown: 30
+  - type: LeapModsuitModule
+# endregion
+
+# region Защита и питание
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleEmpShield
+  name: EMP shield module
+  description: Shields the electronics of a modsuit from electromagnetic pulses. The wearer's pockets are not covered.
+  components:
+  - type: Sprite
+    state: empshield
+  - type: ModsuitModule
+    idleDraw: 0.1
+    conflicts: [ SunriseModsuitEmpShield ]
+  - type: EmpShieldModsuitModule
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleEmpShieldAdvanced
+  name: advanced EMP shield module
+  description: Shields both the modsuit and the body inside it from electromagnetic pulses. Synthetic wearers will appreciate it.
+  components:
+  - type: Sprite
+    state: empshield
+  - type: ModsuitModule
+    complexity: 2
+    idleDraw: 0.1
+    conflicts: [ SunriseModsuitEmpShield ]
+  - type: EmpShieldModsuitModule
+  - type: ComponentModsuitModule
+    wearerComponents:
+    - type: EmpResistance
+      strengthMultiplier: 0
+      durationMultiplier: 0
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleShockAbsorber
+  name: shock absorber module
+  description: Grounds stun batons and soaks up the blows that would tire you out before they hurt you.
+  components:
+  - type: Sprite
+    state: no_baton
+  - type: ModsuitModule
+    idleDraw: 0.1
+  - type: ComponentModsuitModule
+    partComponents:
+    - type: StaminaResistance
+      damageCoefficient: 0.6
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleDnaLock
+  name: DNA lock module
+  description: Remembers one owner and ignores everybody else. A good pulse makes it forget.
+  components:
+  - type: Sprite
+    state: dnalock
+  - type: ModsuitModule
+    moduleType: Usable
+    useCost: 11
+    cooldown: 1
+    conflicts: [ SunriseModsuitDnaLock ]
+  - type: DnaLockModsuitModule
+
+- type: entity
+  parent: SunriseModsuitModuleDnaLock
+  id: SunriseModsuitModuleDnaLockPersonal
+  name: personal lock module
+  description: Remembers the first person to put the suit on. Neither pulses nor cards will change its mind.
+  components:
+  - type: ModsuitModule
+    removable: false
+  - type: DnaLockModsuitModule
+    bindOnWear: true
+    reinforced: true
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleJointTorsion
+  name: torsion ratchet module
+  description: Springs in the joints wind up with every step and give the energy back to the core. The more you walk, the longer it lasts.
+  components:
+  - type: Sprite
+    state: joint_torsion
+  - type: ModsuitModule
+    requiredParts: [ shoes ]
+  - type: KineticChargerModsuitModule
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleThermalRegulator
+  name: thermal regulator module
+  description: Pumps heat in or out until the body inside the suit is comfortable again.
+  components:
+  - type: Sprite
+    state: regulator
+  - type: ModsuitModule
+    moduleType: Toggle
+    activeDraw: 0.1
+  - type: ThermoregulatorModsuitModule
+# endregion
+
+# region Удобства
+- type: entity
+  abstract: true
+  parent: SunriseBaseModsuitModule
+  id: SunriseBaseModsuitModuleFlashlight
+  components:
+  - type: Sprite
+    state: flashlight
+  - type: ModsuitModule
+    moduleType: Toggle
+    activeDraw: 0.1
+    requiredParts: [ head ]
+    idleLayers:
+    - sprite: _Sunrise/Modsuits/module_overlays.rsi
+      state: flashlight
+    activeLayers:
+    - sprite: _Sunrise/Modsuits/module_overlays.rsi
+      state: flashlight-on
+      shader: unshaded
+
+- type: entity
+  parent: SunriseBaseModsuitModuleFlashlight
+  id: SunriseModsuitModuleFlashlight
+  name: flashlight module
+  description: A pair of lamps for the helmet of a modsuit. No more fumbling for a lantern in the dark.
+  components:
+  - type: ComponentModsuitModule
+    partComponents:
+    - type: PointLight
+      radius: 6
+      energy: 2
+      color: "#ffe4b8"
+
+- type: entity
+  parent: SunriseBaseModsuitModuleFlashlight
+  id: SunriseModsuitModuleFlashlightPink
+  name: pink flashlight module
+  description: Helmet lamps with a pink filter. The monsters under the bed will have to put up with it.
+  components:
+  - type: Sprite
+    color: "#ffb3dc"
+  - type: ComponentModsuitModule
+    partComponents:
+    - type: PointLight
+      radius: 6
+      energy: 2
+      color: "#ff8fd0"
+
+- type: entity
+  parent: SunriseBaseModsuitModuleFlashlight
+  id: SunriseModsuitModuleFlashlightGold
+  name: golden flashlight module
+  description: Helmet lamps with a warm golden glow, picked to match the braid on a uniform.
+  components:
+  - type: Sprite
+    color: "#ffdf8a"
+  - type: ComponentModsuitModule
+    partComponents:
+    - type: PointLight
+      radius: 6
+      energy: 2
+      color: "#ffd700"
+
+- type: entity
+  parent: SunriseBaseModsuitModuleFlashlight
+  id: SunriseModsuitModuleFlashlightBlue
+  name: blue flashlight module
+  description: Helmet lamps with a cold blue light. They make everyone look a little guilty.
+  components:
+  - type: Sprite
+    color: "#a8c8ff"
+  - type: ComponentModsuitModule
+    partComponents:
+    - type: PointLight
+      radius: 6
+      energy: 2
+      color: "#6ea8ff"
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleStatusReadout
+  name: status readout module
+  description: Shows the condition of the wearer, wound by wound. Some prefer not to know.
+  components:
+  - type: Sprite
+    state: status
+  - type: ModsuitModule
+    moduleType: Usable
+  - type: InterfaceModsuitModule
+    key: enum.HealthAnalyzerUiKey.Key
+  - type: StatusReadoutModsuitModule
+  - type: UserInterface
+    interfaces:
+      enum.HealthAnalyzerUiKey.Key:
+        type: HealthAnalyzerBoundUserInterface
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleEatingApparatus
+  name: eating apparatus module
+  description: A sealed hatch with a small airlock, right in front of the mouth. Eat and drink without taking off the helmet.
+  components:
+  - type: Sprite
+    state: apparatus
+  - type: ModsuitModule
+    requiredParts: [ head ]
+  - type: ComponentModsuitModule
+    suppressedComponents:
+    - type: IngestionBlocker
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleBurgerDispenser
+  name: burger dispenser module
+  description: Prints a hot burger straight into the hand. Nobody asked for it, and nobody has turned it down yet.
+  components:
+  - type: Sprite
+    state: dispenser
+  - type: ModsuitModule
+    moduleType: Usable
+    complexity: 3
+    useCost: 7
+    cooldown: 5
+    requiredParts: [ gloves ]
+  - type: DispenserModsuitModule
+    items: [ FoodBurgerPlain ]
+# endregion

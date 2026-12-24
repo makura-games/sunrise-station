@@ -194,6 +194,17 @@
     - WeaponSunriseLaserPistol
     - FlareGunSecurityUpgrade
     - EnergyBola
+    # Modsuits
+    - SunriseModsuitSecurity
+    - SunriseModsuitModuleMagneticHarness
+    - SunriseModsuitModulePepperShoulders
+    - SunriseModsuitModuleHolster
+    - SunriseModsuitModuleMegaphone
+    - SunriseModsuitModuleProjectileDampener
+    - SunriseModsuitModuleActiveSonar
+    - SunriseModsuitModuleBulwark
+    - SunriseModsuitModuleVisorSecurity
+    - SunriseModsuitModuleVisorNight
 # Sunrise-TODO: Нужен ребаланс с учетом типов боеприпасов
 #    - BaseMagazinePistolCaselessRifleExtended
 #    - MagazinePPSH41Extended

@@ -1,0 +1,90 @@
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleReagentScanner
+  name: reagent scanner module
+  description: The visor names everything inside a beaker at a glance. It does not tell you whether to drink it.
+  components:
+  - type: Sprite
+    state: scanner
+  - type: ModsuitModule
+    moduleType: Toggle
+    activeDraw: 0.06
+    requiredParts: [ head ]
+  - type: ComponentModsuitModule
+    wearerComponents:
+    - type: SolutionScanner
+
+- type: entity
+  parent: SunriseBaseModsuitModuleAnomaly
+  id: SunriseModsuitModuleAntigravity
+  name: anti-gravity module
+  description: Lifts the wearer off the floor for as long as there is a gravity core in the socket. Steering is a separate matter.
+  components:
+  - type: Sprite
+    state: antigrav
+  - type: ModsuitModule
+    moduleType: Toggle
+    complexity: 2
+    activeDraw: 0.2
+  - type: ItemMapper
+    containerWhitelist: [ socket ]
+    mapLayers:
+      antigrav-core:
+        whitelist:
+          tags:
+          - AnomalyCore
+  - type: GravityModsuitModule
+    weightless: true
+
+- type: entity
+  parent: SunriseBaseModsuitModuleAnomaly
+  id: SunriseModsuitModuleTeleporter
+  name: teleporter module
+  description: Bends space around a bluespace core and moves the wearer to any spot in sight. The stomach arrives a moment later.
+  components:
+  - type: Sprite
+    state: teleporter
+  - type: ModsuitModule
+    moduleType: Usable
+    complexity: 3
+    useCost: 90
+    cooldown: 8
+    action: SunriseActionModsuitModuleTarget
+  - type: ItemMapper
+    containerWhitelist: [ socket ]
+    mapLayers:
+      teleporter-core:
+        whitelist:
+          tags:
+          - AnomalyCore
+  - type: BlinkModsuitModule
+
+- type: entity
+  parent: SunriseBaseModsuitModuleAnomaly
+  id: SunriseModsuitModuleKinesis
+  name: kinesis module
+  description: Grabs distant objects with a gravity beam and tosses them around the room. Great for loading cargo and for winning arguments.
+  components:
+  - type: Sprite
+    state: kinesis
+  - type: ModsuitModule
+    moduleType: Tool
+    complexity: 3
+    activeDraw: 0.6
+    requiredParts: [ gloves ]
+    idleLayers:
+    - sprite: _Sunrise/Modsuits/module_overlays.rsi
+      state: kinesis
+    activeLayers:
+    - sprite: _Sunrise/Modsuits/module_overlays.rsi
+      state: kinesis-on
+      shader: unshaded
+  - type: ItemMapper
+    containerWhitelist: [ socket ]
+    mapLayers:
+      kinesis-core:
+        whitelist:
+          tags:
+          - AnomalyCore
+  - type: ItemModsuitModule
+    items: [ SunriseModsuitToolKinesis ]

@@ -411,6 +411,24 @@
   id: NVDHandcrafted
 
 - type: Tag
+  id: SunriseModsuitDnaLock
+
+- type: Tag
+  id: SunriseModsuitEmpShield
+
+- type: Tag
+  id: SunriseModsuitJetpack
+
+- type: Tag
+  id: SunriseModsuitStealth
+
+- type: Tag
+  id: SunriseModsuitStorage
+
+- type: Tag
+  id: SunriseModsuitVisor
+
+- type: Tag
   id: Vest
 
 - type: Tag

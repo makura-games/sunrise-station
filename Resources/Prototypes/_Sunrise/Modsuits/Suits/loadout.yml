@@ -1,0 +1,277 @@
+# Костюмы из лодаутов: без ядра, с готовым хранилищем и фонарём. Перчаток и ботинок у них нет, их закрывает нагрудник.
+- type: entity
+  abstract: true
+  parent: SunriseBaseModsuitChestplate
+  id: SunriseBaseLoadoutModsuitChestplate
+  components:
+  - type: Sprite
+    state: icon
+  - type: ModsuitPart
+    sealedComponents:
+    - type: TemperatureProtection
+      coefficient: 0.01
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+  - type: Pierceable
+    level: Wood
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
+        Caustic: 0.8
+
+- type: entity
+  abstract: true
+  parent: SunriseBaseClosedModsuitHelmet
+  id: SunriseBaseLoadoutModsuitHelmet
+  components:
+  - type: Sprite
+    state: icon
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.08
+      lowPressureMultiplier: 1000
+
+# region Синий щит
+- type: entity
+  parent: SunriseBaseModsuit
+  id: ClothingBlueShieldModsuit
+  name: blueshield modsuit
+  description: Tough and dependable, just like its owner.
+  suffix: No Core
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Backpack/Qillu/blueshield.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Backpack/Qillu/blueshield.rsi
+  - type: Modsuit
+    parts:
+    - slot: outerClothing
+      prototype: ClothingModsuitBlueshield
+      covers: [ gloves, shoes ]
+    - slot: head
+      prototype: ClothingHeadHelmetBlueshieldModsuit
+    startingModules:
+    - SunriseModsuitModuleStorageLarge
+    - SunriseModsuitModuleDnaLockPersonal
+    - SunriseModsuitModuleFlashlightBlue
+
+- type: entity
+  parent: SunriseBaseLoadoutModsuitChestplate
+  id: ClothingModsuitBlueshield
+  name: blueshield modsuit chestplate
+  description: Tough and dependable, just like its owner.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Clothing/Hardsuits/Qillu/blueshield.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Clothing/Hardsuits/Qillu/blueshield.rsi
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.525
+      lowPressureMultiplier: 10000
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.45
+        Slash: 0.45
+        Piercing: 0.45
+        Heat: 0.45
+        Radiation: 0.2
+        Caustic: 0.4
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+  - type: Pierceable
+    level: Metal
+
+- type: entity
+  parent: SunriseBaseLoadoutModsuitHelmet
+  id: ClothingHeadHelmetBlueshieldModsuit
+  name: blueshield modsuit helmet
+  description: Blue.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Clothing/Head/Qillu/blueshield.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Clothing/Head/Qillu/blueshield.rsi
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.45
+      lowPressureMultiplier: 10000
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.8
+        Slash: 0.8
+        Piercing: 0.8
+# endregion
+
+# region Представитель НТ
+- type: entity
+  parent: SunriseBaseModsuit
+  id: ClothingModsuitNanoTrasenRepresentative
+  name: representative modsuit
+  description: A luxurious modsuit made to order for the corporate representative aboard the station.
+  suffix: No Core
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Backpack/Qillu/representative.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Backpack/Qillu/representative.rsi
+  - type: Modsuit
+    parts:
+    - slot: outerClothing
+      prototype: ClothingModsuitRepresentative
+      covers: [ gloves, shoes ]
+    - slot: head
+      prototype: ClothingHeadHelmetRepresentativeModsuit
+    startingModules:
+    - SunriseModsuitModuleStorageLarge
+    - SunriseModsuitModuleDnaLockPersonal
+    - SunriseModsuitModuleFlashlightGold
+
+- type: entity
+  parent: SunriseBaseLoadoutModsuitChestplate
+  id: ClothingModsuitRepresentative
+  name: representative modsuit chestplate
+  description: Its whole look is meant to display the greatness of the corporation and of its representative.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Clothing/Hardsuits/Qillu/representative.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Clothing/Hardsuits/Qillu/representative.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.8
+        Caustic: 0.7
+  - type: ExplosionResistance
+    damageCoefficient: 0.4
+  - type: ClothingSpeedModifier
+    walkModifier: 0.8
+    sprintModifier: 0.8
+  - type: Pierceable
+    level: Metal
+
+- type: entity
+  parent: SunriseBaseLoadoutModsuitHelmet
+  id: ClothingHeadHelmetRepresentativeModsuit
+  name: representative modsuit helmet
+  description: A helmet that conveys the importance of the head inside it.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Clothing/Head/Qillu/representative.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Clothing/Head/Qillu/representative.rsi
+# endregion
+
+# region Горничная командования
+- type: entity
+  parent: SunriseBaseModsuit
+  id: ClothingModsuitComMaid
+  name: command maid modsuit
+  description: A basic modsuit, decorated to satisfy the aesthetic needs of the command staff.
+  suffix: No Core
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Backpack/Qillu/commaid.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Backpack/Qillu/commaid.rsi
+  - type: Modsuit
+    parts:
+    - slot: outerClothing
+      prototype: ClothingModsuitCommaid
+      covers: [ gloves, shoes ]
+    - slot: head
+      prototype: ClothingHeadHelmetModsuitCommaid
+    startingModules:
+    - SunriseModsuitModuleStorageLarge
+    - SunriseModsuitModuleDnaLockPersonal
+    - SunriseModsuitModuleFlashlightPink
+
+- type: entity
+  parent: SunriseBaseLoadoutModsuitChestplate
+  id: ClothingModsuitCommaid
+  name: command maid chestplate
+  description: Sturdy plates under a neat apron, meant for special cleaning operations.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Clothing/Hardsuits/Qillu/commaid.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Clothing/Hardsuits/Qillu/commaid.rsi
+
+- type: entity
+  parent: SunriseBaseLoadoutModsuitHelmet
+  id: ClothingHeadHelmetModsuitCommaid
+  name: command maid helmet
+  description: A sturdy helmet, meant for special cleaning operations.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Clothing/Head/Qillu/commaid.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Clothing/Head/Qillu/commaid.rsi
+# endregion
+
+# region Пассажир
+- type: entity
+  parent: SunriseBaseModsuit
+  id: ClothingCommonModsuit
+  name: passenger modsuit
+  description: A basic spacesuit reborn as a modsuit.
+  suffix: No Core
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Backpack/passenger.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Backpack/passenger.rsi
+  - type: Modsuit
+    parts:
+    - slot: outerClothing
+      prototype: ClothingModsuitCommon
+      covers: [ gloves, shoes ]
+    - slot: head
+      prototype: ClothingHeadHelmetCommonModsuit
+    startingModules:
+    - SunriseModsuitModuleStorageLarge
+    - SunriseModsuitModuleDnaLockPersonal
+    - SunriseModsuitModuleFlashlight
+
+- type: entity
+  parent: SunriseBaseLoadoutModsuitChestplate
+  id: ClothingModsuitCommon
+  name: passenger modsuit chestplate
+  description: The plates of a basic spacesuit reborn as a modsuit.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Clothing/Hardsuits/passenger.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Clothing/Hardsuits/passenger.rsi
+
+- type: entity
+  parent: SunriseBaseLoadoutModsuitHelmet
+  id: ClothingHeadHelmetCommonModsuit
+  name: passenger modsuit helmet
+  description: The helmet of a basic spacesuit reborn as a modsuit.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Clothing/Head/passenger.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Clothing/Head/passenger.rsi
+# endregion

@@ -1,0 +1,138 @@
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleMagneticHarness
+  name: magnetic harness module
+  description: Yanks a dropped gun back onto the chest of the suit before anyone else gets a hand on it.
+  components:
+  - type: Sprite
+    state: mag_harness
+  - type: ModsuitModule
+    complexity: 2
+    requiredParts: [ outerClothing ]
+  - type: HarnessModsuitModule
+    whitelist:
+      components:
+      - Gun
+
+- type: entity
+  parent: [ SunriseBaseModsuitModule, BaseSecurityContraband ]
+  id: SunriseModsuitModulePepperShoulders
+  name: pepper shoulders module
+  description: Vents tear gas from the shoulders when someone lands a blow on the wearer, or when the wearer asks nicely.
+  components:
+  - type: Sprite
+    state: pepper_shoulder
+  - type: ModsuitModule
+    moduleType: Usable
+    useCost: 3.6
+    cooldown: 5
+    allowIncapacitated: true
+    requiredParts: [ outerClothing ]
+    idleLayers:
+    - sprite: _Sunrise/Modsuits/module_overlays.rsi
+      state: pepper_shoulder
+  - type: ReactiveModsuitModule
+  - type: TriggerOnModsuitModuleUse
+  - type: SmokeOnTrigger
+    targetUser: true
+    duration: 5
+    spreadAmount: 8
+    smokePrototype: TearGasSmokeWhite
+    solution:
+      reagents:
+      - ReagentId: TearGas
+        Quantity: 5
+  - type: EmitSoundOnTrigger
+    targetUser: true
+    sound:
+      path: /Audio/Effects/spray2.ogg
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleHolster
+  name: holster module
+  description: A hidden compartment for a sidearm. The gun jumps into the hand faster than you can say freeze.
+  components:
+  - type: Sprite
+    state: holster
+  - type: ModsuitModule
+    moduleType: Usable
+    complexity: 2
+    cooldown: 0.5
+    allowInactive: true
+  - type: HolsterModsuitModule
+  - type: ItemSlots
+    slots:
+      holster:
+        name: modsuit-slot-holster
+        insertSound: /Audio/Weapons/Guns/MagIn/revolver_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/revolver_magout.ogg
+        whitelist:
+          tags:
+          - Sidearm
+  - type: ContainerContainer
+    containers:
+      holster: !type:ContainerSlot
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleMegaphone
+  name: megaphone module
+  description: Loudspeakers for a helmet. When reason and arguments run out, volume remains.
+  components:
+  - type: Sprite
+    state: megaphone
+  - type: ModsuitModule
+    moduleType: Toggle
+    activeDraw: 0.15
+    requiredParts: [ head ]
+  - type: SpeechModsuitModule
+    verb: SunriseModsuitMegaphone
+
+- type: entity
+  parent: [ SunriseBaseModsuitModule, BaseSecurityContraband ]
+  id: SunriseModsuitModuleProjectileDampener
+  name: projectile dampener module
+  description: Surrounds the wearer with a field in which bullets grow slow and lazy. It treats your own bullets the same way.
+  components:
+  - type: Sprite
+    state: projectile_dampener
+  - type: ModsuitModule
+    moduleType: Toggle
+    complexity: 3
+    activeDraw: 0.3
+    cooldown: 1.5
+  - type: AuraModsuitModule
+    prototype: SunriseModsuitDampenerField
+
+- type: entity
+  parent: [ SunriseBaseModsuitModule, BaseSecurityContraband ]
+  id: SunriseModsuitModuleActiveSonar
+  name: active sonar module
+  description: Sends out a pulse and marks every living thing nearby, walls or no walls. They will hear it too.
+  components:
+  - type: Sprite
+    state: active_sonar
+  - type: ModsuitModule
+    moduleType: Usable
+    complexity: 2
+    idleDraw: 0.15
+    useCost: 11
+    cooldown: 15
+    requiredParts: [ head ]
+  - type: SonarModsuitModule
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleBulwark
+  name: bulwark module
+  description: Stiffens the plating and roots the wearer in place. Shoving them is about as useful as shoving a wall.
+  components:
+  - type: Sprite
+    state: bulwark
+  - type: ModsuitModule
+    complexity: 3
+    requiredParts: [ outerClothing ]
+  - type: ComponentModsuitModule
+    wearerComponents:
+    - type: ShoveImmunity

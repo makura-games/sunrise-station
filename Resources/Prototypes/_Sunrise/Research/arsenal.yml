@@ -374,3 +374,43 @@
   - ScanGateMachineCircuitboard
   radioChannels:
   - Security
+
+- type: technology
+  id: SunriseModsuitsSecurity
+  name: research-technology-modsuits-security
+  icon:
+    sprite: _Sunrise/Modsuits/Suits/security.rsi
+    state: icon
+  discipline: Arsenal
+  tier: 2
+  cost: 10000
+  recipeUnlocks:
+  - SunriseModsuitSecurity
+  - SunriseModsuitModuleMagneticHarness
+  - SunriseModsuitModulePepperShoulders
+  - SunriseModsuitModuleHolster
+  - SunriseModsuitModuleMegaphone
+  - SunriseModsuitModuleActiveSonar
+  - SunriseModsuitModuleVisorSecurity
+  technologyPrerequisites:
+  - Modsuits
+  radioChannels:
+  - Security
+
+- type: technology
+  id: SunriseModsuitsCombat
+  name: research-technology-modsuits-combat
+  icon:
+    sprite: _Sunrise/Modsuits/Suits/security.rsi
+    state: icon
+  discipline: Arsenal
+  tier: 3
+  cost: 10000
+  recipeUnlocks:
+  - SunriseModsuitModuleProjectileDampener
+  - SunriseModsuitModuleBulwark
+  - SunriseModsuitModuleVisorNight
+  technologyPrerequisites:
+  - SunriseModsuitsSecurity
+  radioChannels:
+  - Security
