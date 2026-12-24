@@ -20,10 +20,3 @@ ent-MagazineBoxAntiMaterielHP = ammunition box (15mm hollow point)
     .desc = { ent-BaseSunriseMagazineBoxAntiMateriel.desc }
 ent-MagazineBoxAntiMaterielFrag = ammunition box (15mm frag)
     .desc = { ent-BaseSunriseMagazineBoxAntiMateriel.desc }
-
-ent-BaseMagazineBoxBeltLight127 = 12.7mm ammunition belt
-    .desc = A large ammunition belt for the mounted Kord machine gun.
-ent-MagazineBoxBeltLight127Empty = { ent-BaseMagazineBoxBeltLight127 }
-    .desc = { ent-BaseMagazineBoxBeltLight127.desc }
-ent-MagazineBoxBeltLight127 = { ent-BaseMagazineBoxBeltLight127 }
-    .desc = { ent-BaseMagazineBoxBeltLight127.desc }
