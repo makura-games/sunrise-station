@@ -2,6 +2,7 @@ using System.Linq;
 using System.Threading;
 using Content.Server.GameTicking;
 using Content.Shared._Sunrise.Surveys;
+using Content.Shared.GameTicking;
 using Robust.Shared.Player;
 using Vars = Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars;
 
@@ -43,10 +44,11 @@ public sealed partial class SurveySystem
         if (_api == null)
             return;
 
+        // При входе на сервер окно автоматически не открываем — только готовим состояние игрока.
         var session = ev.PlayerSession;
-        var visit = new Visit(session, Now + TimeSpan.FromSeconds(15), true)
+        var visit = new Visit(session, Now + TimeSpan.FromSeconds(15), false)
         {
-            Waiting = _cfg.GetCVar(Vars.SurveysAutoOpen),
+            Waiting = false,
             Started = Now,
             HttpBefore = HttpRequests,
         };
@@ -54,10 +56,33 @@ public sealed partial class SurveySystem
         _nextBatch = TimeSpan.Zero;
     }
 
+    private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
+    {
+        if (_api == null || !_cfg.GetCVar(Vars.SurveysAutoOpen))
+            return;
+
+        // Автооткрытие срабатывает при возвращении игроков в лобби после конца раунда.
+        foreach (var session in _players.Sessions)
+        {
+            if (!InLobby(session))
+                continue;
+
+            var visit = new Visit(session, Now + TimeSpan.FromSeconds(15), true)
+            {
+                Waiting = true,
+                Started = Now,
+                HttpBefore = HttpRequests,
+            };
+            _visits[visit.Id] = visit;
+        }
+
+        _nextBatch = TimeSpan.Zero;
+    }
+
     private void OnRequest(RequestSurveysEvent msg, EntitySessionEventArgs args)
     {
         var session = args.SenderSession;
-        if (!InLobby(session))
+        if (!CanUseSurveys(session))
             return;
 
         if (_api == null)
@@ -160,7 +185,11 @@ public sealed partial class SurveySystem
         var forms = _catalog.Forms.Where(f => !state.Completed.Contains(f.Id) && !visit.Completed.Contains(f.Id) &&
             seconds >= f.MinPlaytimeSeconds && (f.MaxPlaytimeSeconds == null || seconds <= f.MaxPlaytimeSeconds) &&
             (f.MinAccountDays == 0 || visit.AccountDays >= f.MinAccountDays) &&
-            (f.RoleTracker == null || times.GetValueOrDefault(f.RoleTracker) >= f.MinRoleSeconds)).ToArray();
+            (f.RoleTracker == null || times.GetValueOrDefault(f.RoleTracker) >= f.MinRoleSeconds))
+            .OrderByDescending(f => f.Priority)
+            .ThenBy(f => f.ResponsesCount)
+            .ThenBy(_ => Random.Shared.Next())
+            .ToArray();
         Deliver(visit, forms, SurveyResult.Success);
     }
 

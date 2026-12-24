@@ -85,6 +85,7 @@ public sealed class SurveyDefinition
     public int MinAccountDays { get; init; }
     public int Priority { get; init; }
     public long MinPlaytimeSeconds { get; init; }
+    public int ResponsesCount { get; init; }
     public required SurveyQuestion[] Questions { get; init; }
 }
 

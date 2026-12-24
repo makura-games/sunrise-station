@@ -229,7 +229,7 @@ public sealed class SurveyApiClient : IDisposable
         return new SurveyReceipt(result, []);
     }
 
-    public async Task<PetitionChange> ChangePetitionAsync(Guid userId, long playtimeSeconds, PetitionRequestEvent request)
+    public async Task<PetitionChange> ChangePetitionAsync(Guid userId, long playtimeSeconds, PetitionRequestEvent request, string? ckey = null)
     {
         var path = request.Action switch
         {
@@ -239,7 +239,7 @@ public sealed class SurveyApiClient : IDisposable
             _ => throw new ArgumentOutOfRangeException(nameof(request)),
         };
         var payload = request.Action == PetitionAction.Propose
-            ? Body(new { userId, playtimeSeconds, request.Title, request.Description })
+            ? Body(new { userId, playtimeSeconds, ckey, request.Title, request.Description })
             : Body(new { userId, playtimeSeconds });
         using var response = await PostAsync("../petitions/" + path, payload, request.Action.ToString()).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)

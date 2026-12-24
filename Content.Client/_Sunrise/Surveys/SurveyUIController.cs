@@ -2,9 +2,11 @@ using System.Linq;
 using Content.Client._Sunrise.Lobby.UI;
 using Content.Client._Sunrise.Surveys.UI;
 using Content.Client._Sunrise.UserInterface.Systems.JoinWindowQueue;
+using Content.Client.Ghost;
 using Content.Client.Lobby;
 using Content.Client.Stylesheets;
 using Content.Shared._Sunrise.Surveys;
+using Content.Shared.Ghost.Components;
 using Robust.Client.UserInterface.Controllers;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
@@ -16,6 +18,7 @@ using Vars = Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars;
 namespace Content.Client._Sunrise.Surveys;
 
 public sealed partial class SurveyUIController : UIController, IOnSystemChanged<SurveySystem>,
+    IOnSystemChanged<GhostSystem>,
     IOnStateEntered<LobbyState>, IOnStateExited<LobbyState>
 {
     private const string JoinWindowId = "sunrise-surveys";
@@ -26,6 +29,7 @@ public sealed partial class SurveyUIController : UIController, IOnSystemChanged<
     [Dependency] private IClientNetManager _net = default!;
 
     private SurveySystem? _system;
+    private GhostSystem? _ghost;
     private SunriseLobbyGui? _lobby;
     private SurveyWindow? _window;
     private SurveyFormState[] _forms = [];
@@ -67,6 +71,28 @@ public sealed partial class SurveyUIController : UIController, IOnSystemChanged<
         _cfg.UnsubValueChanged(Vars.SurveysEnabled, OnEnabled);
         _system = null;
         OnEnabled(false);
+    }
+
+    public void OnSystemLoaded(GhostSystem system)
+    {
+        _ghost = system;
+        system.PlayerDetached += OnGhostLeft;
+        system.PlayerRemoved += OnGhostRemoved;
+    }
+
+    public void OnSystemUnloaded(GhostSystem system)
+    {
+        system.PlayerDetached -= OnGhostLeft;
+        system.PlayerRemoved -= OnGhostRemoved;
+        _ghost = null;
+    }
+
+    private void OnGhostRemoved(GhostComponent component) => OnGhostLeft();
+
+    private void OnGhostLeft()
+    {
+        if (_lobby == null)
+            Reset();
     }
 
     public void OnStateEntered(LobbyState state)
@@ -129,7 +155,7 @@ public sealed partial class SurveyUIController : UIController, IOnSystemChanged<
 
     public void OpenManually()
     {
-        if (!_enabled || _system == null || _lobby == null)
+        if (!_enabled || _system == null || (_lobby == null && !(_ghost?.IsGhost ?? false)))
             return;
 
         _joinWindowQueue.Cancel(JoinWindowId);

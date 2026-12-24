@@ -7,6 +7,7 @@ using Content.Shared.Ghost.Systems;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controllers;
 using Content.Client._Sunrise.ServersHub;
+using Content.Client._Sunrise.Surveys; // Sunrise added - кнопка опросов для призраков
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Sunrise.Interfaces.Shared;
 using Robust.Shared.Configuration;
@@ -36,6 +37,7 @@ public sealed partial class GhostUIController : UIController, IOnSystemChanged<G
         gameplayStateLoad.OnScreenUnload += OnScreenUnload;
 
         IoCManager.Instance!.TryResolveType(out _sponsorsManager); // Sunrise-Sponsors
+        _cfg.OnValueChanged(SunriseCCVars.SurveysEnabled, _ => UpdateGui(), true); // Sunrise added - синхронизация кнопки опросов
     }
 
     private void OnScreenLoad()
@@ -102,6 +104,7 @@ public sealed partial class GhostUIController : UIController, IOnSystemChanged<G
         // Sunrise-End
 
         Gui.Update(_system?.AvailableGhostRoleCount, _system?.Player?.CanReturnToBody, canRespawn);
+        Gui.SetSurveysVisible(_cfg.GetCVar(SunriseCCVars.SurveysEnabled)); // Sunrise added - кнопка опросов для призраков
     }
 
     private void OnPlayerRemoved(GhostComponent component)
@@ -176,6 +179,7 @@ public sealed partial class GhostUIController : UIController, IOnSystemChanged<G
         Gui.GhostRolesPressed += GhostRolesPressed;
         Gui.RespawnPressed += Respawn; // Sunrise-Sponsors
         Gui.ChangeServerPressed += ChangeServerPressed;
+        Gui.SurveysPressed += SurveysPressed; // Sunrise added - открытие опросов для призраков
         Gui.TargetWindow.WarpClicked += OnWarpClicked;
         Gui.TargetWindow.OnGhostnadoClicked += OnGhostnadoClicked;
         Gui.TargetWindow.OnWarpToRandomFollowedClicked += OnWarpToRandomFollowedClicked;
@@ -194,6 +198,7 @@ public sealed partial class GhostUIController : UIController, IOnSystemChanged<G
         Gui.GhostRolesPressed -= GhostRolesPressed;
         Gui.RespawnPressed -= Respawn; // Sunrise-Sponsors
         Gui.ChangeServerPressed -= ChangeServerPressed;
+        Gui.SurveysPressed -= SurveysPressed; // Sunrise added - открытие опросов для призраков
         Gui.TargetWindow.WarpClicked -= OnWarpClicked;
 
         Gui.Hide();
@@ -227,5 +232,11 @@ public sealed partial class GhostUIController : UIController, IOnSystemChanged<G
     private void ChangeServerPressed()
     {
         _serversHubManager.ToggleWindow();
+    }
+
+    // Sunrise added - открытие окна опросов из панели призрака
+    private void SurveysPressed()
+    {
+        UIManager.GetUIController<SurveyUIController>().OpenManually();
     }
 }

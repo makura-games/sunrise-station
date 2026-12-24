@@ -471,8 +471,10 @@ public sealed partial class SurveyWindow : DefaultWindow
 
             var footer = new BoxContainer { SeparationOverride = 12 };
             var count = Loc.GetString("sunrise-surveys-questions", ("count", definition.Questions.Length));
+            var responses = Loc.GetString("sunrise-surveys-responses-count", ("count", definition.ResponsesCount));
+            var meta = $"{count}  ·  {responses}";
             footer.AddChild(SurveyQuestionControl.Plain(string.IsNullOrWhiteSpace(definition.Category)
-                ? count : $"{definition.Category}  ·  {count}", true));
+                ? meta : $"{definition.Category}  ·  {meta}", true));
             var button = new Button { Text = community ? Loc.GetString("sunrise-surveys-vote") : Loc.GetString("sunrise-surveys-start"), MinHeight = 40, MinWidth = 160 };
             button.OnPressed += _ => ShowForm(form);
             footer.AddChild(button);
