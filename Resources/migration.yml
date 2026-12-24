@@ -1354,6 +1354,8 @@ SyndieBreachingHammer: null
 SecBreachingHammer: null
 WeaponEnergyShotgun: SpawnPointWardenWeapon
 CargoTelepad: SunriseCargoTelepadInactive # TODO: Убрать 18.05.2027
+EncryptionKeyBlueShield: null
+BoxEncryptionKeyBlueShield: null
 # region Sunrise-End
 
 # 2026-07-16
