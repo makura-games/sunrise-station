@@ -27,6 +27,8 @@
                            MouseFilter="Ignore" />
             <BoxContainer Orientation="Horizontal"
                           HorizontalExpand="True"
+                          SeparationOverride="8"
+                          MinHeight="21"
                           MouseFilter="Ignore">
                 <PanelContainer Name="TagBadge"
                                 Visible="False"
@@ -43,6 +45,15 @@
                            StyleClasses="LabelSubText"
                            MouseFilter="Ignore" />
                 </PanelContainer>
+                <Label Name="ReadLabel"
+                       Text="{Loc 'sunrise-experimental-build-read'}"
+                       StyleClasses="LabelSubText"
+                       HorizontalExpand="True"
+                       Align="Right"
+                       VAlign="Center"
+                       FontColorOverride="#95d7ac"
+                       Visible="False"
+                       MouseFilter="Ignore" />
             </BoxContainer>
         </BoxContainer>
     </BoxContainer>

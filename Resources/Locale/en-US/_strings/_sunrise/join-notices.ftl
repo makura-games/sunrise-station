@@ -19,6 +19,8 @@ sunrise-join-notice-team-message =
 sunrise-join-notice-team-action = Become a volunteer (opens Discord)
 
 sunrise-experimental-build-window-title = Experimental Build
+sunrise-experimental-build-read = Read
+sunrise-experimental-build-button = Testing
 sunrise-experimental-build-click-for-details = Click for details
 sunrise-experimental-build-title = Experimental Build
 sunrise-experimental-build-desc = You are playing on an experimental build. New mechanics and changes are being tested here — bugs and balance adjustments based on your feedback are possible.
@@ -43,12 +45,15 @@ sunrise-exp-feature-clockwork-cult-desc =
 
 sunrise-exp-feature-storyteller-rework-name = Storyteller Replacing Legacy Modes
 sunrise-exp-feature-storyteller-rework-desc =
-    The Storyteller replaces vanilla game modes and the old two-step vote — players now vote directly between three self-contained modes:
-    • [bold]Calm[/bold] — replaces Greenshift without being empty: no major disasters or heavy antagonists, but mild roleplay events
-    • [bold]Classic[/bold] — combines Secret and Dynamic: a hidden starting mode with escalating threats throughout the shift
-    • [bold]Chaotic[/bold] — high-chaos mode in the spirit of Survival
+    The Storyteller replaces vanilla game modes and the old two-step vote — players now vote directly between three self-contained modes alternating calm and action shifts (no back-to-back Calm or heavy shifts):
+    • [bold]Calm[/bold] — replaces Greenshift: no roundstart Secret mode, major disasters, or heavy antagonists, featuring minor events and occasional solo threats (thief, fugitive, silicon liberation, rare abductors)
+    • [bold]Classic[/bold] (25+ players) — replaces Secret and Dynamic: ~80% of shifts secretly start a Secret mode (charging its cost to the threat budget as credit), and the Storyteller continues the shift with events and new threats
+    • [bold]Chaotic[/bold] (80+ players) — the familiar high-chaos mode: no roundstart Secret mode, threats accumulate faster than in Classic and arrive throughout the shift
 
-    The new rotation alternates calm and action shifts and increases the chance of seeing rare modes.
+    Compared to the previous Storyteller, station evaluation and threat pacing were also reworked:
+    • [bold]Accurate crew stress[/bold] — tracks real crises only (casualties, atmosphere loss, power deficit, breached containment, and average damage), without noise from passive antagonists, artifacts, mess, or alert levels
+    • [bold]Station strength[/bold] — accounts for living security, armed crew, operational armed mechs (excluding hostile-piloted ones), and smoothed R&D tech and materials to avoid sudden drops
+    • [bold]Pacing & variety[/bold] — space dust and meteors are back on a dedicated scheduler, while major threats are paced more evenly and repeat less often within a shift
 
 sunrise-exp-feature-abductors-name = Abductor Rework
 sunrise-exp-feature-abductors-desc =

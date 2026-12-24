@@ -114,14 +114,14 @@ public static class JoinNoticeStorage
     /// </summary>
     public static string ComputeHash(JoinNoticePrototype proto)
     {
-        var sb = new StringBuilder();
-        AppendField(sb, proto.ID);
-        AppendField(sb, proto.Title);
-        AppendField(sb, proto.Subtitle);
-        AppendField(sb, proto.Message);
-        AppendField(sb, proto.ActionText);
-        AppendField(sb, proto.ActionUrl);
-        return ComputeFnv1A64(sb.ToString());
+        var hash = new JoinWindowHashBuilder();
+        hash.AppendField(proto.ID);
+        hash.AppendField(proto.Title);
+        hash.AppendField(proto.Subtitle);
+        hash.AppendField(proto.Message);
+        hash.AppendField(proto.ActionText);
+        hash.AppendField(proto.ActionUrl);
+        return hash.ComputeHash();
     }
 
     /// <summary>
@@ -157,43 +157,29 @@ public static class JoinNoticeStorage
         ExperimentalBuildNoticePrototype proto,
         IReadOnlyList<ExperimentalBuildFeaturePrototype> features)
     {
-        var sb = new StringBuilder();
-        AppendField(sb, proto.ID);
-        AppendField(sb, proto.WindowTitle);
-        AppendField(sb, proto.Title);
-        AppendField(sb, proto.Description);
+        var hash = new JoinWindowHashBuilder();
+        hash.AppendField(proto.ID);
+        hash.AppendField(proto.WindowTitle);
+        hash.AppendField(proto.Title);
+        hash.AppendField(proto.Description);
         foreach (var feature in features)
         {
-            AppendField(sb, feature.ID);
-            AppendField(sb, feature.Name);
-            AppendField(sb, feature.Description);
-            AppendField(sb, feature.Tag);
+            hash.AppendField(feature.ID);
+            hash.AppendField(feature.Name);
+            hash.AppendField(feature.Description);
+            hash.AppendField(feature.Tag);
         }
 
-        return ComputeFnv1A64(sb.ToString());
+        return hash.ComputeHash();
     }
 
-    private static void AppendField(StringBuilder sb, string? value)
+    public static string ComputeFeatureHash(ExperimentalBuildFeaturePrototype feature, ILocalizationManager loc)
     {
-        var text = value ?? string.Empty;
-        sb.Append(text.Length);
-        sb.Append(':');
-        sb.Append(text);
-        sb.Append('|');
-    }
-
-    private static string ComputeFnv1A64(string input)
-    {
-        unchecked
-        {
-            var hash = 14695981039346656037UL;
-            foreach (var c in input)
-            {
-                hash ^= c;
-                hash *= 1099511628211UL;
-            }
-
-            return hash.ToString("X16");
-        }
+        var hash = new JoinWindowHashBuilder();
+        hash.AppendField(feature.Notice.Id);
+        hash.AppendField(ResolveText(loc, feature.Name));
+        hash.AppendField(ResolveText(loc, feature.Description));
+        hash.AppendField(feature.Tag == null ? null : ResolveText(loc, feature.Tag));
+        return hash.ComputeHash();
     }
 }
