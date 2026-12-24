@@ -1,9 +1,9 @@
 ﻿using System.Linq;
 using Content.Client._Sunrise.UserInterface.Controls;
 using Robust.Client.UserInterface.Controls;
-using GhostWarpPlayer = Content.Shared.Ghost.SharedGhostSystem.GhostWarpPlayer;
-using GhostWarpPlace = Content.Shared.Ghost.SharedGhostSystem.GhostWarpPlace;
-using GhostWarpGlobalAntagonist = Content.Shared.Ghost.SharedGhostSystem.GhostWarpGlobalAntagonist;
+using GhostWarpPlayer = Content.Shared.Ghost.Systems.SharedGhostSystem.GhostWarpPlayer;
+using GhostWarpPlace = Content.Shared.Ghost.Systems.SharedGhostSystem.GhostWarpPlace;
+using GhostWarpGlobalAntagonist = Content.Shared.Ghost.Systems.SharedGhostSystem.GhostWarpGlobalAntagonist;
 using Robust.Shared.Utility;
 
 
@@ -117,7 +117,7 @@ public sealed partial class SunriseGhostTargetWindow
             var placeButton = new RichTextButton
             {
                 ModulateSelfOverride = PlaceButtonColor,
-                Text = FormattedMessage.EscapeText(TruncateWithEllipsis(place.Name, MaxLenghtWithoutIcons)),
+                Text = FormattedMessage.EscapeText(UiTextHelper.TruncateWithEllipsis(place.Name, MaxLenghtWithoutIcons)),
                 TextAlign = Label.AlignMode.Right,
                 HorizontalAlignment = HAlignment.Center,
                 VerticalAlignment = VAlignment.Center,
@@ -169,7 +169,7 @@ public sealed partial class SunriseGhostTargetWindow
                 var playerButton = new RichTextButton
                 {
                     ModulateSelfOverride = AntagonistButtonColor,
-                    Text = FormattedMessage.EscapeText(TruncateWithEllipsis(antag.Name, MaxLenghtWithoutIcons)),
+                    Text = FormattedMessage.EscapeText(UiTextHelper.TruncateWithEllipsis(antag.Name, MaxLenghtWithoutIcons)),
                     TextAlign = Label.AlignMode.Right,
                     HorizontalAlignment = HAlignment.Center,
                     VerticalAlignment = VAlignment.Center,

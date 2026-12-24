@@ -12,7 +12,10 @@
   recipeUnlocks:
   - WeaponProtoKineticAccelerator
   - ShuttleGunKineticCircuitboard
+  - WeaponProtoKineticRepeater # Sunrise-Add
+  - WeaponProtoKineticShotgun # Sunrise-Add
   - MechEquipmentKineticAccelerator # Sunrise-Add
+  - BorgModuleMiningCombat # Sunrise-Add
   # These are roundstart but not replenishable for salvage
 
 - type: technology
@@ -59,8 +62,7 @@
   - WeaponLaserCarbine
   # Sunrise-Start
   - WeaponMechCombatFiredartLaser
-  - WeaponEnergyGun
-  - WeaponMiniEnergyGun
+  - WeaponSunriseLaserPistol
   # Sunrise-End
 
 - type: technology
@@ -100,7 +102,6 @@
   - MagazinePistolSubMachineGunUranium
   - MagazineLightRifleUranium
   - SpeedLoaderMagnumUranium
-  - MagazineMagnumUranium
   - MagazineBoxPistolUranium
   - MagazineBoxMagnumUranium
   - MagazineBoxLightRifleUranium
@@ -127,6 +128,7 @@
   cost: 8000
   recipeUnlocks:
   - Truncheon
+  - EnergyBola # Sunrise-Add
   - TelescopicShield
   - HoloprojectorSecurity
   - WeaponDisablerSMG
@@ -228,10 +230,9 @@
   - ShellFlashArtillery # Sunrise-Edit
   - ShellBlastArtillery # Sunrise-Edit
   - ShellFragArtillery # Sunrise-Add
+  - RifleHeavyMagazineEmpty # Sunrise-Add
   - RifleHeavyMagazineFMJ # Sunrise-Add
-  - RifleHeavyMagazineHP # Sunrise-Add
   - RifleHeavyMagazineSP # Sunrise-Add
-  - RifleHeavyMagazineArtillery # Sunrise-Add
   - ShuttleGunSvalinnMachineGunCircuitboard
   - ShuttleGunPerforatorCircuitboard
   - ShuttleGunFriendshipCircuitboard
@@ -270,7 +271,6 @@
   - WeaponAdvancedLaser
   - PortableRecharger
   - WeaponMechCombatImmolationGun # Sunrise-Add
-  - WeaponMechCombatIon # Sunrise-Add
   radioChannels: # Sunrise-Add
   - Security
 
@@ -299,22 +299,31 @@
   - ShellEMPArtillery # Sunrise-Edit
   - PowerCageHigh
   - ShuttleGunDusterCircuitboard
-  - ShuttleGunLongbowCircuitboard # Sunrise-start
+  # Sunrise-start
+  - ComputerGunneryCircuitboard
+  - ShuttleGunLongbowCircuitboard
   - ShuttleGunVympelCircuitboard
   - ShuttleGunTeslaOrionCircuitboard
   - ShuttleGunBeamstormMachineGunCircuitboard
   - MagazineBauer127
-  - MagazineBauer127Penetrator
-  - MagazineBauer127Blast
+  #- MagazineBauer127Penetrator # To much
   - MagazineBauer127Frag
   - MagazineBauer127Emp
   - MagazineBoxBelt127Empty
-  - MagazineBoxBelt127
+  #- MagazineBoxBelt127 # To much
   - MagazineBoxBelt127Artillery
-  - MagazineBoxBelt127Blast
   - MagazineBoxBelt127Frag
-  - MagazineBoxBelt127Emp # Sunrise-end
+  - MagazineBoxBelt127Emp
+  - RifleHeavyMagazineAP # Sunrise-Add
+  - RifleHeavyMagazineIncendiary # Sunrise-Add
+  - RifleHeavyMagazineUranium # Sunrise-Add
+  # Sunrise-end
   technologyPrerequisites:
   - BasicShuttleArmament
+  # Sunrise-start
+  - ArmorPenetrationMunitions
+  - DraconicMunitions
+  - UraniumMunitions
+  # Sunrise-end
   radioChannels: # Sunrise-Add
   - Security

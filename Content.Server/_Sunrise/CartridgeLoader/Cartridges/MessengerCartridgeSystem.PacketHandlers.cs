@@ -1,8 +1,9 @@
 using System.Linq;
 using Content.Server._Sunrise.Messenger;
-using Content.Server.CartridgeLoader;
+using Content.Shared.CartridgeLoader;
 using Content.Shared.DeviceNetwork;
 using Content.Shared.DeviceNetwork.Events;
+using DeviceNetworkPacketEvent = Content.Shared.DeviceNetwork.Events.DeviceNetworkPacketEvent<Content.Shared._Sunrise.DeviceNetwork.SunriseNetworkPayload>;
 using Content.Shared._Sunrise.Messenger;
 using Content.Shared.DeviceNetwork.Components;
 using Content.Shared.PDA.Ringer;
@@ -16,16 +17,17 @@ namespace Content.Server._Sunrise.CartridgeLoader.Cartridges;
 /// </summary>
 public sealed partial class MessengerCartridgeSystem
 {
-    private void OnPacketReceived(EntityUid uid, MessengerCartridgeComponent component, CartridgeDeviceNetPacketEvent args)
+    private void OnPacketReceived(Entity<MessengerCartridgeComponent> ent, ref CartridgeRelayedEvent<DeviceNetworkPacketEvent> args)
     {
-        var packet = args.PacketEvent;
+        var (uid, component) = ent;
+        var packet = args.Args;
 
         if (!packet.Data.TryGetValue(DeviceNetworkConstants.Command, out string? command))
         {
             return;
         }
 
-        var loaderUid = args.Loader;
+        EntityUid loaderUid = args.Loader;
         if (loaderUid == EntityUid.Invalid)
         {
             Sawmill.Warning($"Packet received but LoaderUid is invalid");
@@ -218,18 +220,6 @@ public sealed partial class MessengerCartridgeSystem
             groups.Add(new MessengerGroup(groupId, groupName, new HashSet<string>(membersList ?? new List<string>()), groupType, autoGroupPrototypeId, ownerId));
         }
 
-        var existingGroupIds = component.Groups.Select(g => g.GroupId).ToHashSet();
-        foreach (var group in groups)
-        {
-            if (group.Type == MessengerGroupType.Automatic && group.AutoGroupPrototypeId != null)
-            {
-                if (!existingGroupIds.Contains(group.GroupId) && !component.MutedGroupChats.Contains(group.GroupId))
-                {
-                    component.MutedGroupChats.Add(group.GroupId);
-                }
-            }
-        }
-
         component.Groups = groups;
 
         if (serverUnreadCounts != null)
@@ -403,8 +393,7 @@ public sealed partial class MessengerCartridgeSystem
                 if (newMessages.Count > 0)
                 {
                     existingMessages.AddRange(newMessages);
-                    existingMessages = existingMessages.OrderBy(m => m.Timestamp)
-                        .ThenBy(m => m.MessageId)
+                    existingMessages = existingMessages.OrderBy(m => m.MessageId)
                         .ThenBy(m => m.SenderId)
                         .ThenBy(m => m.Content)
                         .ToList();
@@ -412,7 +401,7 @@ public sealed partial class MessengerCartridgeSystem
                 component.MessageHistory[chatId] = existingMessages;
             }
             else
-                component.MessageHistory[chatId] = messages.OrderBy(m => m.Timestamp).ThenBy(m => m.MessageId).ThenBy(m => m.SenderId).ThenBy(m => m.Content).ToList();
+                component.MessageHistory[chatId] = messages.OrderBy(m => m.MessageId).ThenBy(m => m.SenderId).ThenBy(m => m.Content).ToList();
         }
 
         UpdateUiState(uid, loaderUid, component);
@@ -529,8 +518,7 @@ public sealed partial class MessengerCartridgeSystem
         if (existingMessage == null)
         {
             history.Add(message);
-            history = history.OrderBy(m => m.Timestamp)
-                .ThenBy(m => m.MessageId)
+            history = history.OrderBy(m => m.MessageId)
                 .ThenBy(m => m.SenderId)
                 .ThenBy(m => m.Content)
                 .ToList();

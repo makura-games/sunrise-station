@@ -6,6 +6,7 @@
   components:
   - type: VendingMachine
     pack: BarberInventory
+  - type: VendingMachineVisuals
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -36,6 +37,7 @@
   components:
   - type: VendingMachine
     pack: HohohonkersInventory
+  - type: VendingMachineVisuals
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -77,6 +79,7 @@
   components:
   - type: VendingMachine
     pack: EVASuitDispenserInventory
+  - type: VendingMachineVisuals
     offState: off
     brokenState: broken
     normalState: normal-unshaded
@@ -94,3 +97,161 @@
     - state: panel
       map: ["enum.WiresVisualLayers.MaintenancePanel"]
   - type: PlayerCountDependentStock
+
+- type: entity
+  id: BaseTicketVendingMachine
+  parent: [ BaseMachinePowered, BaseMachineDestructible ]
+  name: vending machine
+  description: Just add capitalism!
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Structures/Machines/VendingMachines/mining.rsi
+    snapCardinals: true
+    layers:
+    - state: off
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: normal-unshaded
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+  #- type: StationAiWhitelist No more Fun =()
+  - type: AmbientOnPowered
+  - type: AmbientSound
+    volume: -9
+    range: 3
+    enabled: false
+    sound:
+      path: /Audio/Ambience/Objects/vending_machine_hum.ogg
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.3,-0.16,0.3,0.40"
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+        density: 19000
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Breakage"]
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalGlassBreak
+  - type: Repairable
+    doAfterDelay: 8
+  - type: UserInterface
+    interfaces:
+      enum.StoreUiKey.Key:
+        type: StoreBoundUserInterface
+  - type: ActivatableUI
+    key: enum.StoreUiKey.Key
+  - type: ActivatableUIRequiresPower
+  - type: WiresPanel
+  - type: Wires
+    layoutId: Vending
+  - type: Anchorable
+    delay: 45
+  - type: Electrified
+    enabled: false
+    usesApcPower: true
+  - type: PointLight
+    enabled: false
+    castShadows: false
+    radius: 1.5
+  - type: LitOnPowered
+  - type: ApcPowerReceiver
+    powerLoad: 10000
+  - type: StaticPrice
+    price: 100
+  - type: Appearance
+  - type: WiresVisuals
+  - type: Store
+    name: store-preset-name-spellbook
+    categories: []
+    currencyWhitelist:
+    - NTCredit
+
+- type: entity
+  parent: BaseTicketVendingMachine
+  id: VendingMachineSalvageTicket
+  name: salvage ticket machine
+  components:
+  - type: AccessReader
+    access: [["Salvage"]]
+  - type: ActivatableUIRequiresAccess
+  - type: Sprite
+    sprite: _Sunrise/Structures/Machines/VendingMachines/salvage.rsi
+    snapCardinals: true
+    layers:
+    - state: off
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: normal-unshaded
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+  - type: PointLight
+    radius: 1.2
+    energy: 0.6
+    castShadows: false
+    color: "#e592e7"
+  - type: Store
+    name: vendor-salvage-ticket-machine
+    categories:
+    - SalvageEquipment
+    - TicketTools
+    - SalvageWeapons
+    - TicketConsumeables
+    - SalvageAmmo
+    currencyWhitelist:
+    - SalvageTicket
+
+- type: entity
+  parent: BaseTicketVendingMachine
+  id: VendingMachineMiningTicket
+  name: mining ticket machine
+  components:
+  - type: AccessReader
+    access: [["Mining"]]
+  - type: ActivatableUIRequiresAccess
+  - type: Sprite
+    sprite: _Sunrise/Structures/Machines/VendingMachines/mining.rsi
+    snapCardinals: true
+    layers:
+    - state: off
+      map: ["enum.VendingMachineVisualLayers.Base"]
+    - state: normal-unshaded
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+  - type: PointLight
+    radius: 1.2
+    energy: 0.6
+    castShadows: false
+    color: "#9be792"
+  - type: Store
+    name: vendor-mining-ticket-machine
+    categories:
+    - MiningEquipment
+    - TicketTools
+    - MiningMech
+    - TicketConsumeables
+    currencyWhitelist:
+    - SalvageTicket

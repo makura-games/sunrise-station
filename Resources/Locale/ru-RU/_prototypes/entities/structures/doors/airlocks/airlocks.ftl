@@ -100,3 +100,5 @@ ent-AirlockXeno = { ent-Airlock }
 ent-AirlockGlassXeno = { ent-AirlockGlass }
     .suffix = Ксено
     .desc = { ent-AirlockGlass.desc }
+ent-AirlockXenoborg = { ent-AirlockXeno }
+    .desc = { ent-AirlockXeno.desc }

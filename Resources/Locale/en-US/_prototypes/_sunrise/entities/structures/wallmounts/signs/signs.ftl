@@ -1,8 +1,16 @@
 ent-SignSec = security sign
     .desc = A sign indicating the Security department.
-ent-SignLastIdiot = Zero Days Since Last Idiot
+ent-SignLastIdiot = zero Days Since Last Idiot
     .desc = Must be an Engineering joke.
 ent-SignConspiracyBoard = conspiracy board
     .desc = Perfect for tracking the multiple layers of criminal activities.
 ent-SignDojo = dojo sign
     .desc = A sign indicating a place with discipline and tatami mats.
+ent-SignCoreXeno = core sign
+    .desc = A sign indicating the xenoborg core. Nice of them to mark this for you.
+ent-SignDoorsXeno = doors sign
+    .desc = A sign warning of doors. Don't stand in them when closing, you wouldn't want to be gibbed would you?
+ent-SignPowerXeno = power sign
+    .desc = A sign indicating the xenoborg power systems. Electrical hazards ahead.
+ent-SignSpaceXeno = space sign
+    .desc = A sign indicating these doors leads to space. That heavy xenoborg might be lost forever! Don't end up like them.

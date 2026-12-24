@@ -1,7 +1,7 @@
 - type: entity
   name: monkey
   id: MobBasePirateMonkey
-  parent: MobBaseAncestor
+  parent: [ SunrisePrimateDarviniumBody, MobBaseAncestor ]
   description: New church of neo-darwinists actually believe that EVERY animal evolved from a monkey. Tastes like pork, and killing them is both fun and relaxing.
   suffix: fake pirate
   components:
@@ -63,28 +63,28 @@
       id: OrganHumanBrain
       prob: 0.01
     - !type:EntSelector
-      id: LeftArmHuman
+      id: OrganHumanArmLeft
       prob: 0.01
     - !type:EntSelector
-      id: RightArmHuman
+      id: OrganHumanArmRight
       prob: 0.01
     - !type:EntSelector
-      id: LeftHandHuman
+      id: OrganHumanHandLeft
       prob: 0.01
     - !type:EntSelector
-      id: RightHandHuman
+      id: OrganHumanHandRight
       prob: 0.01
     - !type:EntSelector
-      id: LeftLegHuman
+      id: OrganHumanLegLeft
       prob: 0.01
     - !type:EntSelector
-      id: RightLegHuman
+      id: OrganHumanLegRight
       prob: 0.01
     - !type:EntSelector
-      id: LeftFootHuman
+      id: OrganHumanFootLeft
       prob: 0.01
     - !type:EntSelector
-      id: RightFootHuman
+      id: OrganHumanFootRight
       prob: 0.01
     - !type:EntSelector
       id: ScrapMedkit
@@ -121,7 +121,10 @@
   - MobHumanoidInvetorySimplified
   - MobPassiveRegen
   id: MobPirateBase
+  suffix: AI, Pirate
   components:
+  - type: NameIdentifier
+    group: GenericNumber
   # Allows ghosts/admins to quickly warp to pirates from the ghost teleport panel
   - type: GhostPanelAntagonistMarker
     name: ghost-panel-antagonist-pirate-name
@@ -129,10 +132,26 @@
     priority: 45
   - type: Damageable
     damageModifierSet: MobPirateT1
+  - type: ExplosionResistance
+    damageCoefficient: 0.8
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.3
+        density: 50
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
   - type: NpcFactionMember
     factions:
     - Pirate
-  - type: PirateVeteranFollower
+  - type: Access
+    tags:
+    - Pirate
+  - type: NpcVeteranFollower
   - type: CollectiveMind
     minds:
     - Pirate
@@ -140,8 +159,37 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      110: Critical
+      100: Critical
       120: Dead
+  - type: TriggerOnMobstateChange
+    mobState:
+    - Dead
+  - type: TimedDespawn
+    lifetime: 3600
+  - type: SpawnOnDespawn
+    prototype: RedspaceImplantEffect
+  - type: RemoveComponentsOnTrigger
+    triggerOnce: true
+    components:
+    - type: Gun
+    - type: Flammable
+      damage:
+        types:
+          Heat: 1.5
+    - type: Reflect
+    - type: HellSpawnRush
+  - type: AddComponentsOnTrigger
+    triggerOnce: true
+    removeExisting: true
+    components:
+    - type: TimedDespawn
+      lifetime: 600
+    - type: Strippable
+    - type: Pullable
+  - type: TimedRemoveComponents
+    removeAfter: 0
+    components:
+    - type: Pullable
   - type: Destructible
     thresholds:
     - trigger:
@@ -189,7 +237,6 @@
     allowedStates:
     - Alive
     - Critical
-    damageCap: 125
   - type: Stamina
     baseCritThreshold: 150
   - type: DamageStateVisuals
@@ -197,7 +244,6 @@
     defaultRotation: 90
     horizontalRotation: 90
   - type: Butcherable
-    butcheringType: Spike
     spawned:
     - id: FoodMeatHuman
       amount: 5
@@ -205,7 +251,6 @@
     rechargeCooldown: 3
     rechargeSound:
       path: /Audio/_Sunrise/Effects/silence.ogg
-  - type: Strippable
   - type: Tool
     speedModifier: 11
     qualities:
@@ -220,8 +265,11 @@
     interfaces:
       enum.StrippingUiKey.Key:
        type: StrippableBoundUserInterface
-  - type: ToggleableNightVision
-    effect: EffectNightVisionPirate
+  - type: NightVision
+    enabled: false
+    action: ActionToggleNightVision
+    prioritized: false
+    lightingColor: '#FF983326'
   - type: ComplexInteraction
   - type: AnomalyAccent
   - type: TTS
@@ -258,17 +306,15 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      80: Critical
+      75: Critical
       100: Dead
   - type: PassiveDamage
     allowedStates:
     - Alive
     - Critical
-    damageCap: 100
   - type: Stamina
     baseCritThreshold: 100
   - type: Butcherable
-    butcheringType: Spike
     spawned:
     - id: FoodMeat
       amount: 5
@@ -291,8 +337,20 @@
 - type: entity
   abstract: true
   parent: MobPirateBase
+  id: MobPirateVeteranChatterBase
+  components:
+  - type: DatasetVocalizer
+    dataset: PirateChatterNPCVeteran
+    minVocalizeInterval: 30s
+    maxVocalizeInterval: 90s
+    hideChat: true
+
+- type: entity
+  abstract: true
+  parent: MobPirateBase
   id: MobPirateBaseT2
   components:
+  - type: NoSlip
   - type: Damageable
     damageModifierSet: MobPirateT2
   - type: GhostRole
@@ -309,6 +367,7 @@
   parent: MobPirateBase
   id: MobPirateBaseT3
   components:
+  - type: NoSlip
   - type: Damageable
     damageModifierSet: MobPirateT3
   - type: GhostRole
@@ -319,6 +378,17 @@
     rules: ghost-role-information-expedition-pirate-rules
     raffle:
       settings: default
+
+- type: entity
+  abstract: true
+  parent: MobPirateBaseT2
+  id: MobPirateVeteranChatterBaseT2
+  components:
+  - type: DatasetVocalizer
+    dataset: PirateChatterNPCVeteran
+    minVocalizeInterval: 45s
+    maxVocalizeInterval: 120s
+    hideChat: true
 
 - type: entity
   abstract: true
@@ -350,6 +420,45 @@
 
 - type: entity
   abstract: true
+  parent:
+  - MobPirateBaseT2
+  - MobHumanoidHostileAISimpleRanged
+  id: MobPirateVeteranChatterBaseT2Ranged
+  components:
+  - type: DatasetVocalizer
+    dataset: PirateChatterNPCVeteran
+    minVocalizeInterval: 45s
+    maxVocalizeInterval: 120s
+    hideChat: true
+
+- type: entity
+  abstract: true
+  parent:
+  - MobPirateBaseT2
+  - MobHumanoidHostileAISimpleMelee
+  id: MobPirateVeteranChatterBaseT2Melee
+  components:
+  - type: DatasetVocalizer
+    dataset: PirateChatterNPCVeteran
+    minVocalizeInterval: 45s
+    maxVocalizeInterval: 120s
+    hideChat: true
+
+- type: entity
+  abstract: true
+  parent:
+  - MobPirateBaseT3
+  - MobHumanoidHostileAISimpleRanged
+  id: MobPirateVeteranChatterBaseT3Ranged
+  components:
+  - type: DatasetVocalizer
+    dataset: PirateChatterNPCVeteran
+    minVocalizeInterval: 45s
+    maxVocalizeInterval: 120s
+    hideChat: true
+
+- type: entity
+  abstract: true
   id: MobPirateSparkEffectBase
   components:
   - type: CyborgSparkEffect
@@ -367,6 +476,8 @@
     baseCritThreshold: 500
   - type: Damageable
     damageModifierSet: MobPirateT2
+  - type: ExplosionResistance
+    damageCoefficient: 0.7
   - type: Destructible
     thresholds:
     - trigger:
@@ -403,12 +514,13 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: WeldingFuel
-        Quantity: 200
+        Quantity: 100
   - type: FootstepModifier
     footstepSoundCollection:
       collection: FootstepCyborgLegs
   - type: Reflect
     reflectProb: 0.1
+  - type: MechVulnerableToEMP
 
 # region Spawners
 - type: entity
@@ -428,7 +540,6 @@
       - MobPirateT1Knife
       - MobPirateT1KnifeTearGas
       - MobPirateT1KnifeStinger
-      - MobPirateT1KnifeFirebomb
       - MobPirateT1KnifeBola
       - MobPirateT1KnifeEMP
       - MobPirateT1MonkeyKnuckleDusters
@@ -446,6 +557,12 @@
       - MobPirateT1SMG
       - MobPirateT1Flintlock
     rarePrototypes:
+      - PirateSquadT1LMG
+      - PirateSquadT1Breach
+      - PirateSquadT1Assault
+      - PirateSquadT1Heavy
+      - PirateSquadT1Infiltrator
+      - PirateSquadT1Monkey
       - MobPirateT1MonkeyFireBomb
       - MobPirateT1MonkeyEDagger
       - MobPirateT1Hunter
@@ -462,7 +579,7 @@
       - MobPirateT1BorgAssault
       - MobPirateT1BorgMining
       - MobPirateT1BorgDerelict
-    rareChance: 0.2
+    rareChance: 0.15
 
 - type: entity
   name: pirate T2 spawner
@@ -483,8 +600,6 @@
       - MobPirateT2ECutlassTearGas
       - MobPirateT2ECutlassStinger
       - MobPirateT2ECutlassFirebomb
-      - MobPirateT2ECutlassBola
-      - MobPirateT2ECutlassFuzeCannonBall
       - MobPirateT2Sledgehammer
       - MobPirateT2GauntletDrill
 
@@ -493,7 +608,6 @@
       - MobPirateT2ShotgunGlass
       - MobPirateT2Musket
       - MobPirateT2MusketEMP
-      - MobPirateT2MusketBlast
       - MobPirateT2MusketFrag
       - MobPirateT2MusketPenetrator
       - MobPirateT2MachineCannon
@@ -507,8 +621,10 @@
       - MobPirateT2Mech
       - MobPirateT2Juggernaut
       - MobPirateT2JuggernautMG
+      - MobPirateT1BorgAssault
       - MobPirateT2BorgAssault
-    rareChance: 0.2
+      - MobPirateT1BorgMining
+    rareChance: 0.15
 
 - type: entity
   name: pirate T3 spawner
@@ -518,6 +634,7 @@
   - type: Sprite
     layers:
     - state: red
+    - state: three
     - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
       state: icon
   - type: RandomSpawner
@@ -543,8 +660,8 @@
       - MobPirateT3Grenadier
       - MobPirateT3Infiltrator
       - MobPirateT3Sniper
-      - MobPirateT3BorgAssault
-    rareChance: 0.2
+      - MobPirateT1BorgAssault
+    rareChance: 0.15
 
 # mixed all tiers spawner
 - type: entity
@@ -609,11 +726,13 @@
       state: equipped-HELMET
     - sprite: Objects/Weapons/Guns/Shotguns/flaregun.rsi
       state: inhand-left
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 5
   - type: BasicEntityAmmoProvider
     proto: ShellShotgunImprovised
   - type: Gun
     showExamineText: false
-    fireRate: 0.4
+    fireRate: 0.3
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto
@@ -794,7 +913,7 @@
     layers:
     - sprite: _Sunrise/Mobs/Species/Templates/human.rsi
       state: human
-    - sprite: Clothing/Uniforms/Jumpsuit/pirate.rsi
+    - sprite: Clothing/Uniforms/Jumpsuits/Special/pirate.rsi
       state: equipped-INNERCLOTHING
     - sprite: _Sunrise/Clothing/OuterClothing/Suits/pirateeva_armored.rsi
       state: equipped-OUTERCLOTHING-reptilian
@@ -821,6 +940,11 @@
     - SemiAuto
     soundGunshot:
       path: /Audio/Effects/drop.ogg
+  - type: NPCUseActionWhenTargetInRange
+    actions:
+    - actionId: ActionGunGrenadeFireBomb
+      minRange: 6
+      maxRange: 12
 
 - type: entity
   parent: MobPirateT1Knife
@@ -837,15 +961,6 @@
   components:
   - type: BasicEntityAmmoProvider
     proto: BulletGrenadeStinger
-    capacity: 1
-    count: 1
-
-- type: entity
-  parent: MobPirateT1Knife
-  id: MobPirateT1KnifeFirebomb
-  components:
-  - type: BasicEntityAmmoProvider
-    proto: BulletImprovisedGrenadeFirebomb
     capacity: 1
     count: 1
 
@@ -870,7 +985,7 @@
 - type: entity
   name: Scrap boarder
   description: Swings with the characteristic Vshuuu Vshuuu sound of an energy sword, constantly showing off just how awesome these Eeeee-blades are.
-  parent: [MobMovementSpeedModifierEVAMelee, MobPirateBase]
+  parent: [MobMovementSpeedModifierEVAMelee, MobPirateVeteranChatterBase]
   id: MobPirateT1ECutlass
   components:
   - type: Loadout
@@ -896,11 +1011,19 @@
     - FootstepSound
     - DoorBumpOpener
     - CannotSuicide
-    - PirateVeteranLeader
+    - NpcVeteranLeader
+  - type: NPCUseActionWhenTargetInRange
+    actions:
+    - actionId: ActionGunGrenadeFireBomb
+      minRange: 6
+      maxRange: 12
+    - actionId: ActionGunGrenadeGlassShrapnel
+      minRange: 6
+      maxRange: 12
 
 - type: entity
   name: Scrap miner
-  parent: [MobMovementSpeedModifierEVAMelee, MobPirateBase]
+  parent: [MobMovementSpeedModifierEVAMelee, MobPirateVeteranChatterBase]
   id: MobPirateT1EPickaxe
   description: A looter that scavenged enough coins to afford some decent equipment.
   components:
@@ -927,7 +1050,15 @@
     - FootstepSound
     - DoorBumpOpener
     - CannotSuicide
-    - PirateVeteranLeader
+    - NpcVeteranLeader
+  - type: NPCUseActionWhenTargetInRange
+    actions:
+    - actionId: ActionGunGrenadeFireBomb
+      minRange: 6
+      maxRange: 12
+    - actionId: ActionGunGrenadeGlassShrapnel
+      minRange: 6
+      maxRange: 12
 
 - type: entity
   name: Scrap miner
@@ -975,7 +1106,7 @@
 
 - type: entity
   name: goliath hunter
-  parent: [MobMovementSpeedModifierEVAMelee, MobPirateBaseT2Melee]
+  parent: [MobMovementSpeedModifierEVAMelee, MobPirateVeteranChatterBaseT2Melee]
   id: MobPirateT1Hunter
   description: Veteran scrappers, these salvagers are wealthy enough to explore abandoned ruins for the adrenaline rush and adventure alone.
   components:
@@ -985,7 +1116,7 @@
     - FootstepSound
     - DoorBumpOpener
     - CannotSuicide
-    - PirateVeteranLeader
+    - NpcVeteranLeader
   - type: Loadout
     prototypes:
     - MobPirateT1HunterGear
@@ -1017,9 +1148,10 @@
     count: 1
   - type: LeechOnMarker
     leech:
-      groups:
-        Brute: -30
       types:
+        Blunt: -10
+        Slash: -10
+        Piercing: -10
         Heat: -10
         Bloodloss: -5
         Mangleness: -5
@@ -1045,7 +1177,7 @@
 
 - type: entity
   name: goliath smasher
-  parent: [MobMovementSpeedModifierEVAMelee, MobPirateBaseT2Melee]
+  parent: [MobMovementSpeedModifierEVAMelee, MobPirateVeteranChatterBaseT2Melee]
   id: MobPirateT1HunterSmash
   description: Veteran scrappers, these salvagers are bulky enough to use heavy crusher-axe.
   components:
@@ -1055,7 +1187,7 @@
     - FootstepSound
     - DoorBumpOpener
     - CannotSuicide
-    - PirateVeteranLeader
+    - NpcVeteranLeader
   - type: Loadout
     prototypes:
     - MobPirateT1HunterSmashGear
@@ -1088,9 +1220,10 @@
     count: 1
   - type: LeechOnMarker
     leech:
-      groups:
-        Brute: -30
       types:
+        Blunt: -10
+        Slash: -10
+        Piercing: -10
         Heat: -10
         Bloodloss: -5
         Mangleness: -5
@@ -1125,7 +1258,7 @@
 - type: entity
   name: Scrap salvager
   description: A seasoned pirate-salvager. With a plasma cutter, capable of slicing through shuttle hulls and clearing a path for the boarding team.
-  parent: [MobMovementSpeedModifierEVARanged, MobPirateBaseT2Ranged]
+  parent: [MobMovementSpeedModifierEVARanged, MobPirateVeteranChatterBaseT2Ranged]
   id: MobPirateT1PlasmaCutter
   components:
   - type: Loadout
@@ -1183,7 +1316,7 @@
     - FootstepSound
     - DoorBumpOpener
     - CannotSuicide
-    - PirateVeteranLeader
+    - NpcVeteranLeader
 
 - type: entity
   name: powder bird
@@ -1220,8 +1353,7 @@
     speechSounds: Parrot
     speechVerb: Parrot
   - type: Vocal
-    sounds:
-      Unsexed: Parrot
+    emoteSounds: Parrot
   - type: ActiveListener
   - type: Vocalizer
   - type: RadioVocalizer
@@ -1286,14 +1418,18 @@
   parent: MobPirateT1Pistol
   id: MobPirateT1Medic
   components:
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.25
+    baseSprintSpeed: 2.25
   - type: Loadout
     prototypes:
     - MobPirateT1MedicGear
   - type: MobThresholds
     thresholds:
       0: Alive
-      90: Critical
+      80: Critical
       100: Dead
+  - type: ShowHealthBars
   - type: Sprite
     drawdepth: Mobs
     layers:
@@ -1314,15 +1450,50 @@
     capacity: 7
     count: 7
   - type: AoEHeal
+    healSelf: false
+    range: 4
     threshold: 0.9
+    aliveTargets: false
     damage:
-      groups:
-        Brute: -20
-        Burn: -10
-        Airloss: -5
+      types:
+        Blunt: -6.67
+        Slash: -6.67
+        Piercing: -6.66
+        Heat: -2.5
+        Shock: -2.5
+        Cold: -2.5
+        Caustic: -2.5
+        Asphyxiation: -2.5
+        Bloodloss: -2.5
     whitelist:
       components:
-      - PirateVeteranFollower
+      - NpcVeteranFollower
+  - type: TriggerOnMobstateChange
+    mobState:
+    - Critical
+    - Dead
+  - type: RemoveComponentsOnTrigger
+    triggerOnce: true
+    components:
+    - type: AoEHeal
+      healSelf: false
+      range: 4
+      threshold: 0.9
+      aliveTargets: false
+      damage:
+        types:
+          Blunt: -6.67
+          Slash: -6.67
+          Piercing: -6.66
+          Heat: -2.5
+          Shock: -2.5
+          Cold: -2.5
+          Caustic: -2.5
+          Asphyxiation: -2.5
+          Bloodloss: -2.5
+      whitelist:
+        components:
+        - NpcVeteranFollower
 
 - type: entity
   name: pirate medic
@@ -1330,14 +1501,18 @@
   parent: [MobMovementSpeedModifierEVARanged, MobPirateBaseT2Ranged]
   id: MobPirateT2Medic
   components:
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.25
+    baseSprintSpeed: 2.25
   - type: Loadout
     prototypes:
     - MobPirateT2MedicGear
   - type: MobThresholds
     thresholds:
       0: Alive
-      90: Critical
+      80: Critical
       100: Dead
+  - type: ShowHealthBars
   - type: Sprite
     drawdepth: Mobs
     layers:
@@ -1373,15 +1548,50 @@
     - FullAuto
     soundGunshot: /Audio/Weapons/Guns/Gunshots/pistol.ogg
   - type: AoEHeal
+    healSelf: false
+    range: 5
     threshold: 0.9
+    aliveTargets: false
     damage:
-      groups:
-        Brute: -20
-        Burn: -10
-        Airloss: -5
+      types:
+        Blunt: -6.67
+        Slash: -6.67
+        Piercing: -6.66
+        Heat: -2.5
+        Shock: -2.5
+        Cold: -2.5
+        Caustic: -2.5
+        Asphyxiation: -2.5
+        Bloodloss: -2.5
     whitelist:
       components:
-      - PirateVeteranFollower
+      - NpcVeteranFollower
+  - type: TriggerOnMobstateChange
+    mobState:
+    - Critical
+    - Dead
+  - type: RemoveComponentsOnTrigger
+    triggerOnce: true
+    components:
+    - type: AoEHeal
+      healSelf: false
+      range: 5
+      threshold: 0.9
+      aliveTargets: false
+      damage:
+        types:
+          Blunt: -6.67
+          Slash: -6.67
+          Piercing: -6.66
+          Heat: -2.5
+          Shock: -2.5
+          Cold: -2.5
+          Caustic: -2.5
+          Asphyxiation: -2.5
+          Bloodloss: -2.5
+      whitelist:
+        components:
+        - NpcVeteranFollower
 
 - type: entity
   name: Privateer combat medic
@@ -1389,18 +1599,22 @@
   parent: [MobMovementSpeedModifierEVARanged, MobPirateBaseT3Ranged]
   id: MobPirateT3Medic
   components:
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.25
+    baseSprintSpeed: 2.25
   - type: Loadout
     prototypes:
     - MobPirateT3MedicGear
   - type: MobThresholds
     thresholds:
       0: Alive
-      90: Critical
+      80: Critical
       100: Dead
+  - type: ShowHealthBars
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Mask/neckgaiter.rsi
       state: equipped-MASK
@@ -1422,7 +1636,7 @@
     proto: CartridgePistolSP
     fireCost: 1
   - type: BatterySelfRecharger
-    autoRechargePauseTime: 3
+    autoRechargePauseTime: 5
     autoRechargeRate: 999
   - type: Battery
     maxCharge: 10
@@ -1439,15 +1653,50 @@
     - FullAuto
     soundGunshot: /Audio/Weapons/Guns/Gunshots/pistol.ogg
   - type: AoEHeal
+    healSelf: false
+    range: 6
     threshold: 0.9
+    aliveTargets: false
     damage:
-      groups:
-        Brute: -30
-        Burn: -20
-        Airloss: -10
+      types:
+        Blunt: -10
+        Slash: -10
+        Piercing: -10
+        Heat: -5
+        Shock: -5
+        Cold: -5
+        Caustic: -5
+        Asphyxiation: -5
+        Bloodloss: -5
     whitelist:
       components:
-      - PirateVeteranFollower
+      - NpcVeteranFollower
+  - type: TriggerOnMobstateChange
+    mobState:
+    - Critical
+    - Dead
+  - type: RemoveComponentsOnTrigger
+    triggerOnce: true
+    components:
+    - type: AoEHeal
+      healSelf: false
+      range: 6
+      threshold: 0.9
+      aliveTargets: false
+      damage:
+        types:
+          Blunt: -10
+          Slash: -10
+          Piercing: -10
+          Heat: -5
+          Shock: -5
+          Cold: -5
+          Caustic: -5
+          Asphyxiation: -5
+          Bloodloss: -5
+      whitelist:
+        components:
+        - NpcVeteranFollower
 
 - type: entity
   name: Scrap rifleman
@@ -1490,7 +1739,7 @@
 
 - type: entity
   name: Scrap raider
-  description: Loves guns. Has built as many weapons with his own hands as he�s blown up. Armed with an improvised SMG.
+  description: Loves guns. Has built as many weapons with his own hands as he's blown up. Armed with an improvised SMG.
   parent: [MobMovementSpeedModifierEVARanged, MobPirateBase]
   id: MobPirateT1ScrapSMG
   components:
@@ -1533,7 +1782,7 @@
   name: Scrap Automatic
   parent: [MobMovementSpeedModifierEVARanged, MobPirateBase]
   id: MobPirateT1ScrapRifle
-  description: In a team where everyone is armed with whatever they could grab, he picked up a rifle � at least it used to be one�
+  description: In a team where everyone is armed with whatever they could grab, he picked up a rifle - at least it used to be one.
   components:
   - type: Loadout
     prototypes:
@@ -1556,7 +1805,7 @@
     proto: CartridgeLightRifleImprovised
     fireCost: 1
   - type: BatterySelfRecharger
-    autoRechargePauseTime: 3
+    autoRechargePauseTime: 5
     autoRechargeRate: 99
   - type: Battery
     maxCharge: 30
@@ -1580,9 +1829,9 @@
 
 - type: entity
   name: Scrap raider
-  parent: [MobMovementSpeedModifierEVARanged, MobPirateBase]
+  parent: [MobMovementSpeedModifierEVARanged, MobPirateVeteranChatterBase]
   id: MobPirateT1SMG
-  description: In a team where everyone is armed with whatever they could grab, he picked up a rifle � at least it used to be one�
+  description: In a team where everyone is armed with whatever they could grab, he picked up an SMG - and somehow made it work.
   components:
   - type: Tag
     tags:
@@ -1590,7 +1839,7 @@
     - FootstepSound
     - DoorBumpOpener
     - CannotSuicide
-    - PirateVeteranLeader
+    - NpcVeteranLeader
   - type: Loadout
     prototypes:
     - MobPirateT1SMGGear
@@ -1616,7 +1865,7 @@
     proto: CartridgePistolSP
     fireCost: 1
   - type: BatterySelfRecharger
-    autoRechargePauseTime: 2
+    autoRechargePauseTime: 5
     autoRechargeRate: 99
   - type: Battery
     maxCharge: 30
@@ -1639,7 +1888,7 @@
 - type: entity
   name: Scrap gunner
   description: A hardened scrapper veteran who keeps a cheap SMK-24.
-  parent: [MobMovementSpeedModifierEVARanged, MobPirateBase]
+  parent: [MobMovementSpeedModifierEVARanged, MobPirateVeteranChatterBase]
   id: MobPirateT1RifleAlt
   components:
   - type: Loadout
@@ -1648,7 +1897,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
       state: equipped-HELMET
@@ -1659,7 +1908,7 @@
     proto: CartridgeLightRifleSP
     fireCost: 1
   - type: BatterySelfRecharger
-    autoRechargePauseTime: 3
+    autoRechargePauseTime: 5
     autoRechargeRate: 99
   - type: Battery
     maxCharge: 20
@@ -1686,12 +1935,12 @@
     - FootstepSound
     - DoorBumpOpener
     - CannotSuicide
-    - PirateVeteranLeader
+    - NpcVeteranLeader
 
 - type: entity
   name: Scrap veteran gunner
   description: A hardened scrapper veteran who keeps a PPSH close and a bandolier closer.
-  parent: [MobMovementSpeedModifierEVARanged, MobPirateBase]
+  parent: [MobMovementSpeedModifierEVARanged, MobPirateVeteranChatterBase]
   id: MobPirateT1Rifle
   components:
   - type: Tag
@@ -1700,14 +1949,14 @@
     - FootstepSound
     - DoorBumpOpener
     - CannotSuicide
-    - PirateVeteranLeader
+    - NpcVeteranLeader
   - type: Loadout
     prototypes:
     - MobPirateT1RifleGear
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
       state: equipped-HELMET
@@ -1878,7 +2127,7 @@
     proto: CartridgeLightRifleImprovised
     fireCost: 1
   - type: BatterySelfRecharger
-    autoRechargePauseTime: 2
+    autoRechargePauseTime: 5
     autoRechargeRate: 99
   - type: Battery
     maxCharge: 15
@@ -1906,7 +2155,7 @@
   id: MobPirateT2BorgAssault
   components:
   - type: BatteryAmmoProvider
-    proto: CartridgeRifleFMJ
+    proto: CartridgeRifleSP
   - type: Battery
     maxCharge: 20
     startingCharge: 20
@@ -1929,6 +2178,10 @@
   parent: [MobMovementSpeedModifierRanged, MobPirateBorgBase]
   id: MobPirateT1BorgMining
   components:
+  - type: FootprintEmitter
+    placementOffset: 0,0
+    leftBareFootState: [ footprint-tracked ]
+    rightBareFootState: [ footprint-tracked ]
   - type: Loadout
     prototypes:
     - MobPirateT1BorgMiningGear
@@ -2092,7 +2345,7 @@
 - type: entity
   name: pirate boarder
   description: Shock troopers that specialize in using the element of surprise and swift, aggressive action to achieve their objectives.
-  parent: [MobMovementSpeedModifierEVAMelee, MobPirateBaseT2Melee]
+  parent: [MobMovementSpeedModifierEVAMelee, MobPirateVeteranChatterBaseT2Melee]
   id: MobPirateT2ECutlass
   components:
   - type: Loadout
@@ -2101,15 +2354,15 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/pirate.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/pirate.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Head/Hardsuits/piratecaptainhelm.rsi
-      state: equipped-HELMET
+      state: equipped-head
     - sprite: Clothing/Head/Hardsuits/piratecaptainhelm.rsi
-      state: equipped-HELMET-unshaded
+      state: equipped-head-unshaded
       shader: unshaded
   - type: BasicEntityAmmoProvider
-    proto: BolaSecurity
+    proto: Bola
     capacity: 1
     count: 1
   - type: RechargeBasicEntityAmmo
@@ -2128,7 +2381,15 @@
     - FootstepSound
     - DoorBumpOpener
     - CannotSuicide
-    - PirateVeteranLeader
+    - NpcVeteranLeader
+  - type: NPCUseActionWhenTargetInRange
+    actions:
+    - actionId: ActionGunGrenadeFuzeBall
+      minRange: 6
+      maxRange: 12
+    - actionId: ActionGunGrenadeGlassShrapnel
+      minRange: 6
+      maxRange: 12
 
 - type: entity
   name: pirate boarder
@@ -2164,30 +2425,8 @@
     count: 1
 
 - type: entity
-  name: pirate boarder
-  description: Shock troopers that specialize in using the element of surprise and swift, aggressive action to achieve their objectives.
-  parent: MobPirateT2ECutlass
-  id: MobPirateT2ECutlassBola
-  components:
-  - type: BasicEntityAmmoProvider
-    proto: BolaSecurity
-    capacity: 1
-    count: 1
-
-- type: entity
-  name: pirate boarder
-  description: Shock troopers that specialize in using the element of surprise and swift, aggressive action to achieve their objectives.
-  parent: MobPirateT2ECutlass
-  id: MobPirateT2ECutlassFuzeCannonBall
-  components:
-  - type: BasicEntityAmmoProvider
-    proto: BulletFuzeCannonBall
-    capacity: 1
-    count: 1
-
-- type: entity
   name: pirate breacher
-  description: A boarding team member armed with a sledgehammer, capable of breaking through an airlock � or someone�s skull.
+  description: A boarding team member armed with a sledgehammer, capable of breaking through an airlock - or someone's skull.
   parent: [MobMovementSpeedModifierEVAMelee, MobPirateBaseT2Melee]
   id: MobPirateT2Sledgehammer
   components:
@@ -2204,12 +2443,12 @@
     - sprite: _Sunrise/Clothing/Head/Helmets/pirate_eva_alt.rsi
       state: on-equipped-HELMET
       shader: unshaded
-    - sprite: Clothing/Uniforms/Jumpsuit/gladiator.rsi
+    - sprite: Clothing/Uniforms/Jumpsuits/Civilian/gladiator.rsi
       state: equipped-INNERCLOTHING
     - sprite: Clothing/Head/Hats/gladiator.rsi
       state: equipped-HELMET
   - type: BasicEntityAmmoProvider
-    proto: BolaSecurity
+    proto: EnergyBola
     capacity: 1
     count: 1
   - type: RechargeBasicEntityAmmo
@@ -2224,10 +2463,15 @@
     soundGunshot: /Audio/Weapons/bolathrow.ogg
   - type: SlowOnDamage
     speedModifierThresholds:
-      40: 1.05
-      80: 1.15
-      110: 1.25
-      130: 1.3
+      25: 1.05
+      50: 1.15
+      75: 1.25
+      80: 1.3
+  - type: NPCUseActionWhenTargetInRange
+    actions:
+    - actionId: ActionGunGrenadeFuzeBall
+      minRange: 6
+      maxRange: 12
 
 - type: entity
   name: pirate breacher
@@ -2241,12 +2485,12 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/pirate.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/pirate.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Head/Helmets/podwars_helmet.rsi
       state: equipped-HELMET
     - sprite: Clothing/Head/Hardsuits/piratecaptainhelm.rsi
-      state: equipped-HELMET-unshaded
+      state: equipped-head-unshaded
       shader: unshaded
     - sprite: Clothing/Head/Hats/gladiator.rsi
       state: equipped-HELMET
@@ -2273,6 +2517,11 @@
     - DoorBumpOpener
     - FootstepSound
     - Pickaxe
+  - type: NPCUseActionWhenTargetInRange
+    actions:
+    - actionId: ActionGunGrenadeFuzeBall
+      minRange: 6
+      maxRange: 12
 
 - type: entity
   name: Big Yarrke
@@ -2280,9 +2529,12 @@
   parent: [MobPirateBaseT2, MobPirateSparkEffectBase]
   id: MobPirateT2Mech
   components:
+  - type: MechVulnerableToEMP
   - type: Loadout
     prototypes:
     - MobPirateT2MechGear
+  - type: ExplosionResistance
+    damageCoefficient: 0.7
   - type: Sprite
     drawdepth: Mobs
     noRot: true
@@ -2310,12 +2562,17 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: WeldingFuel
-        Quantity: 300
+        Quantity: 250
   - type: MobThresholds
     thresholds:
       0: Alive
-      350: Critical
-      375: Dead
+      330: Critical
+      331: Dead
+  - type: TriggerOnMobstateChange
+    mobState:
+    - Dead
+  - type: SpawnOnTrigger
+    proto: MobPirateT2RevolverCutlass
   - type: Destructible
     thresholds:
     - trigger:
@@ -2337,7 +2594,6 @@
     allowedStates:
     - Alive
     - Critical
-    damageCap: 400
   - type: SlowOnDamage
     speedModifierThresholds:
       50: 1.1
@@ -2363,18 +2619,17 @@
   - type: MeleeWeapon
     hidden: true
     autoAttack: true
-    attackRate: 4
+    attackRate: 3
     damage:
       types:
         Structural: 40
-        Piercing: 5
-        Slash: 5
-        Blunt: 5
-    bluntStaminaDamageFactor: 0.5
+        Piercing: 13
+        Blunt: 1
+    bluntStaminaDamageFactor: 5
     soundHit:
       path: "/Audio/Items/drill_use.ogg"
   - type: Reflect
-    reflectProb: 0.1
+    reflectProb: 0.05
     spread: 180
     soundOnReflect: /Audio/_Starlight/Armor/Ricochet/ricochet1_1.ogg
     reflects:
@@ -2400,6 +2655,9 @@
   parent: [MobPirateBaseT2, MobPirateSparkEffectBase]
   id: MobPirateT2Juggernaut
   components:
+  - type: FootprintEmitter # Sunrise-Add
+    leftBareFootState: [ footprint-suit-heavy ]
+    rightBareFootState: [ footprint-suit-heavy ]
   - type: Loadout
     prototypes:
     - MobPirateT2JuggernautGear
@@ -2423,24 +2681,22 @@
     allowedStates:
     - Alive
     - Critical
-    damageCap: 250
   - type: SlowOnDamage
     speedModifierThresholds:
-      25: 1.1
-      75: 1.15
+      50: 1.1
       100: 1.2
       125: 1.3
       150: 1.4
       175: 1.5
       200: 1.6
       215: 1.8
-      225: 2
+      225: 1.9
   - type: Stamina
     baseCritThreshold: 500
   - type: HellSpawnInvincibility
   - type: MovementSpeedModifier
-    baseWalkSpeed: 2
-    baseSprintSpeed: 2.75
+    baseWalkSpeed: 1.5
+    baseSprintSpeed: 2
   - type: FootstepModifier
     footstepSoundCollection:
       collection: FootstepCyborgLegs
@@ -2460,10 +2716,10 @@
     count: 1
   - type: LeechOnMarker
     leech:
-      groups:
-        Brute: -45
       types:
-        Piercing: -10
+        Blunt: -10
+        Slash: -10
+        Piercing: -25
         Heat: -5
         Bloodloss: -5
         Mangleness: -5
@@ -2473,13 +2729,13 @@
     damage:
       types:
         Blunt: 8
-        Slash: 12
+        Slash: 8
         Structural: 40
     bluntStaminaDamageFactor: 1
     soundHit:
       collection: MetalThud
   - type: Reflect
-    reflectProb: 0.25
+    reflectProb: 0.15
     spread: 180
     soundOnReflect: /Audio/_Starlight/Armor/Ricochet/ricochet1_1.ogg
     reflects:
@@ -2490,7 +2746,7 @@
     netsync: false
     radius: 1.75
     energy: 1.5
-    mask: /Textures/Effects/LightMasks/soft_cone.png
+    mask: /Textures/Effects/LightMasks/triple.png
     color: "#8cff00"
   - type: AmbientSound
     range: 4
@@ -2510,6 +2766,9 @@
   id: MobPirateT2JuggernautMG
   suffix: Machine gunner
   components:
+  - type: FootprintEmitter
+    leftBareFootState: [ footprint-suit-heavy ]
+    rightBareFootState: [ footprint-suit-heavy ]
   - type: Loadout
     prototypes:
     - MobPirateT2JuggernautGearAlt
@@ -2525,13 +2784,12 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      240: Critical
+      230: Critical
       250: Dead
   - type: PassiveDamage
     allowedStates:
     - Alive
     - Critical
-    damageCap: 250
   - type: Stamina
     baseCritThreshold: 500
   - type: FootstepModifier
@@ -2541,21 +2799,19 @@
         volume: -8
   - type: SlowOnDamage
     speedModifierThresholds:
-      50: 1.05
-      75: 1.1
-      100: 1.2
-      125: 1.3
-      150: 1.4
-      175: 1.5
-      200: 1.6
-      215: 1.8
-      225: 2
+      50: 1.1
+      75: 1.2
+      100: 1.3
+      125: 1.4
+      150: 1.5
+      175: 1.75
+      200: 2
   - type: MovementSpeedModifier
     baseWalkSpeed: 1
-    baseSprintSpeed: 1.75
+    baseSprintSpeed: 1.5
     baseAcceleration: 10
   - type: Reflect
-    reflectProb: 0.15
+    reflectProb: 0.1
     spread: 180
     soundOnReflect: /Audio/_Starlight/Armor/Ricochet/ricochet1_1.ogg
     reflects:
@@ -2583,7 +2839,7 @@
 - type: entity
   name: Pirate bootsman
   description: A battle-hardened pirate boatsman. Combines the skill of a sharpshooter with the ferocity of a boarder. Prefers to shoot first and finish off what remains.
-  parent: MobPirateBaseT2
+  parent: MobPirateVeteranChatterBaseT2
   id: MobPirateT2RevolverCutlass
   components:
   - type: Loadout
@@ -2616,10 +2872,17 @@
     availableModes:
     - SemiAuto
     soundGunshot: /Audio/Weapons/Guns/Gunshots/revolver.ogg
+  - type: Tag
+    tags:
+    - CanPilot
+    - FootstepSound
+    - DoorBumpOpener
+    - CannotSuicide
+    - NpcVeteranLeader
 
 - type: entity
   name: Shrap'nel Thunder
-  description: Turns everything into cheese with holes. Claims that �shrapnel is just another form of art.
+  description: Turns everything into cheese with holes. Claims that 'shrapnel is just another form of art.'
   parent: [MobMovementSpeedModifierEVARanged, MobPirateBaseT2Ranged]
   id: MobPirateT2Grapeshot
   components:
@@ -2631,14 +2894,14 @@
     layers:
     - sprite: Mobs/Species/Vox/parts.rsi
       state: vox_m
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/pirate.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/pirate.rsi
       state: equipped-OUTERCLOTHING-vox
     - sprite: Clothing/Shoes/Boots/jumpboots.rsi
       state: equipped-FEET-vox
     - sprite: Clothing/Head/Hardsuits/piratecaptainhelm.rsi
-      state: equipped-HELMET-vox
+      state: equipped-head-vox
     - sprite: Clothing/Head/Hardsuits/piratecaptainhelm.rsi
-      state: equipped-HELMET-unshaded-vox
+      state: equipped-head-unshaded-vox
       shader: unshaded
   - type: BasicEntityAmmoProvider
     proto: CannonBallGrapeshot
@@ -2678,12 +2941,12 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/pirate.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/pirate.rsi
       state: equipped-OUTERCLOTHING-reptilian
     - sprite: Clothing/Head/Hardsuits/piratecaptainhelm.rsi
-      state: equipped-HELMET-reptilian
+      state: equipped-head-reptilian
     - sprite: Clothing/Head/Hardsuits/piratecaptainhelm.rsi
-      state: equipped-HELMET-unshaded-reptilian
+      state: equipped-head-unshaded-reptilian
       shader: unshaded
   - type: BasicEntityAmmoProvider
     proto: CannonBall
@@ -2706,9 +2969,9 @@
     - sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
       state: equipped-OUTERCLOTHING-reptilian
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-HELMET
+      state: equipped-head
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: on-equipped-HELMET
+      state: equipped-head-unshaded
       shader: unshaded
     - sprite: Clothing/Belt/assault.rsi
       state: equipped-BELT
@@ -2716,7 +2979,7 @@
     proto: CartridgeMagnumImprovised
     fireCost: 10
   - type: BatterySelfRecharger
-    autoRechargePauseTime: 2
+    autoRechargePauseTime: 3
     autoRechargeRate: 999
   - type: Battery
     maxCharge: 20
@@ -2751,9 +3014,9 @@
     - sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
       state: equipped-OUTERCLOTHING-reptilian
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-HELMET
+      state: equipped-head
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: on-equipped-HELMET
+      state: equipped-head-unshaded
       shader: unshaded
     - sprite: Clothing/Belt/assault.rsi
       state: equipped-BELT
@@ -2761,14 +3024,14 @@
     proto: CartridgeMagnumAP
     fireCost: 10
   - type: BatterySelfRecharger
-    autoRechargePauseTime: 6
+    autoRechargePauseTime: 10
     autoRechargeRate: 999
   - type: Battery
     maxCharge: 20
     startingCharge: 20
   - type: Gun
     showExamineText: false
-    fireRate: 12
+    fireRate: 10
     minAngle: 1
     maxAngle: 8
     selectedMode: SemiAuto
@@ -2798,9 +3061,9 @@
     - sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-HELMET
+      state: equipped-head
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: on-equipped-HELMET
+      state: equipped-head-unshaded
       shader: unshaded
   - type: BasicEntityAmmoProvider
     proto: CannonBallGrapeshotMini
@@ -2827,9 +3090,9 @@
     - sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-HELMET
+      state: equipped-head
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: on-equipped-HELMET
+      state: equipped-head-unshaded
       shader: unshaded
   - type: BasicEntityAmmoProvider
     proto: CannonBallGlassshot
@@ -2849,9 +3112,9 @@
     - sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-HELMET
+      state: equipped-head
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: on-equipped-HELMET
+      state: equipped-head-unshaded
       shader: unshaded
   - type: BasicEntityAmmoProvider
     proto: CannonBallMini
@@ -2873,9 +3136,9 @@
     - sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
       state: equipped-OUTERCLOTHING-vox
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-HELMET-vox
+      state: equipped-head-vox
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: on-equipped-HELMET-vox
+      state: equipped-head-unshaded-vox
       shader: unshaded
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 8
@@ -2901,8 +3164,7 @@
     speechSounds: Parrot
     speechVerb: Parrot
   - type: Vocal
-    sounds:
-      Unsexed: Parrot
+    emoteSounds: Parrot
   - type: ActiveListener
   - type: Vocalizer
   - type: RadioVocalizer
@@ -2918,16 +3180,6 @@
   components:
   - type: BasicEntityAmmoProvider
     proto: CartridgeAntiMaterielEmp
-
-- type: entity
-  name: pirate musketeer
-  description: Armed with an antique large-caliber musket. Color of tip on ammo in his bandolier was brown.
-  parent: MobPirateT2Musket
-  id: MobPirateT2MusketBlast
-  suffix: Blast
-  components:
-  - type: BasicEntityAmmoProvider
-    proto: CartridgeAntiMaterielBlast
 
 - type: entity
   name: pirate musketeer
@@ -2966,9 +3218,9 @@
     - sprite: Clothing/OuterClothing/Hardsuits/pirateeva.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: equipped-HELMET
+      state: equipped-head
     - sprite: Clothing/Head/Hardsuits/pirateeva.rsi
-      state: on-equipped-HELMET
+      state: equipped-head-unshaded
       shader: unshaded
     - sprite: Clothing/Belt/assault.rsi
       state: equipped-BELT
@@ -2978,7 +3230,7 @@
     proto: CannonBallMini
     fireCost: 1
   - type: BatterySelfRecharger
-    autoRechargePauseTime: 3
+    autoRechargePauseTime: 5
     autoRechargeRate: 999
   - type: Battery
     maxCharge: 15
@@ -3013,7 +3265,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
       state: equipped-HELMET
@@ -3022,20 +3274,17 @@
       shader: unshaded
     - sprite: Objects/Tanks/oxygen.rsi
       state: equipped-SUITSTORAGE
-  - type: BasicEntityAmmoProvider
-    proto: BolaSyndicateDespawn
-    capacity: 1
-    count: 1
-  - type: RechargeBasicEntityAmmo
-    rechargeCooldown: 5
-  - type: Gun
-    projectileSpeed: 13
-    showExamineText: false
-    fireRate: 0.2
-    selectedMode: SemiAuto
-    availableModes:
-    - SemiAuto
-    soundGunshot: /Audio/Weapons/bolathrow.ogg
+  - type: NPCUseActionWhenTargetInRange
+    actions:
+    - actionId: ActionGunGrenadeStinger
+      minRange: 6
+      maxRange: 12
+    - actionId: ActionGunGrenadeIncendiary
+      minRange: 6
+      maxRange: 12
+    - actionId: ActionGunGrenadeShrapnel
+      minRange: 6
+      maxRange: 12
 
 - type: entity
   name: Privateer hunter
@@ -3049,7 +3298,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer_armored.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer_armored.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
       state: equipped-HELMET
@@ -3058,20 +3307,17 @@
       shader: unshaded
     - sprite: Objects/Tanks/oxygen.rsi
       state: equipped-SUITSTORAGE
-  - type: BasicEntityAmmoProvider
-    proto: BulletGrenadeStinger
-    capacity: 1
-    count: 1
-  - type: RechargeBasicEntityAmmo
-    rechargeCooldown: 10
-  - type: Gun
-    projectileSpeed: 10
-    showExamineText: false
-    fireRate: 1
-    selectedMode: SemiAuto
-    availableModes:
-    - SemiAuto
-    soundGunshot: /Audio/Effects/countdown.ogg
+  - type: NPCUseActionWhenTargetInRange
+    actions:
+    - actionId: ActionGunGrenadeStinger
+      minRange: 6
+      maxRange: 12
+    - actionId: ActionGunGrenadeIncendiary
+      minRange: 6
+      maxRange: 12
+    - actionId: ActionGunGrenadeShrapnel
+      minRange: 6
+      maxRange: 12
   - type: Reflect
     reflectProb: 0.9
     spread: 360
@@ -3091,7 +3337,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
       state: equipped-HELMET
@@ -3121,6 +3367,17 @@
     useKey: true
     soundGunshot:
       collection: m1984
+  - type: NPCUseActionWhenTargetInRange
+    actions:
+    - actionId: ActionGunGrenadeStinger
+      minRange: 6
+      maxRange: 12
+    - actionId: ActionGunGrenadeIncendiary
+      minRange: 6
+      maxRange: 12
+    - actionId: ActionGunGrenadeShrapnel
+      minRange: 6
+      maxRange: 12
 
 - type: entity
   name: Privateer boarder
@@ -3134,7 +3391,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
       state: equipped-HELMET
@@ -3163,6 +3420,17 @@
     - FullAuto
     soundGunshot:
       path: /Audio/_Sunrise/Weapons/Guns/SMGs/scorpion/scorpion_shot.ogg
+  - type: NPCUseActionWhenTargetInRange
+    actions:
+    - actionId: ActionGunGrenadeStinger
+      minRange: 6
+      maxRange: 12
+    - actionId: ActionGunGrenadeIncendiary
+      minRange: 6
+      maxRange: 12
+    - actionId: ActionGunGrenadeShrapnel
+      minRange: 6
+      maxRange: 12
 
 - type: entity
   name: Privateer sharpshooter
@@ -3176,7 +3444,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Mask/neckgaiter.rsi
       state: equipped-MASK
@@ -3220,6 +3488,11 @@
   - type: StealthOnMove
     passiveVisibilityRate: -0.05
     movementVisibilityRate: 0.9
+  - type: NPCUseActionWhenTargetInRange
+    actions:
+    - actionId: ActionGunGrenadeSmokeSpell
+      minRange: 6
+      maxRange: 14
 
 - type: entity
   name: Tachanka
@@ -3233,7 +3506,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer_armored.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer_armored.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Helmets/pirate_eva_alt.rsi
       state: equipped-HELMET
@@ -3247,10 +3520,10 @@
   - type: MovementSpeedModifier
     baseSprintSpeed: 2
   - type: BatteryAmmoProvider
-    proto: CartridgeHeavyRifleRFMJ
+    proto: CartridgeHeavyRifleRSP
     fireCost: 1
   - type: BatterySelfRecharger
-    autoRechargePauseTime: 8
+    autoRechargePauseTime: 9
     autoRechargeRate: 999
   - type: Battery
     maxCharge: 47
@@ -3275,17 +3548,22 @@
 
 - type: entity
   name: Scrapshade
-  description: Boo! Scared? Don�t worry, I won�t hurt you.
+  description: Boo! Scared? Don't worry, I won't hurt you.
   parent: MobPirateT3DMR
   id: MobPirateT3Infiltrator
   components:
+  - type: DatasetVocalizer
+    dataset: PirateChatterNPCVeteran
+    minVocalizeInterval: 45s
+    maxVocalizeInterval: 120s
+    hideChat: true
   - type: Loadout
     prototypes:
     - MobPirateGearRangedT4Alt
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer_armored.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer_armored.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Mask/neckgaiter.rsi
       state: equipped-MASK
@@ -3330,13 +3608,18 @@
   - type: EyeCursorOffset
     maxOffset: 7
     pvsIncrease: 0.7
+  - type: NPCUseActionWhenTargetInRange
+    actions:
+    - actionId: ActionGunGrenadeSmokeSpell
+      minRange: 6
+      maxRange: 14
   - type: Tag
     tags:
     - CanPilot
     - FootstepSound
     - DoorBumpOpener
     - CannotSuicide
-    - PirateVeteranLeader
+    - NpcVeteranLeader
 
 - type: entity
   name: Privateer rifleman
@@ -3350,7 +3633,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
       state: equipped-HELMET
@@ -3363,7 +3646,7 @@
     proto: CartridgeLightRifleFMJ
     fireCost: 1
   - type: BatterySelfRecharger
-    autoRechargePauseTime: 3
+    autoRechargePauseTime: 5
     autoRechargeRate: 99
   - type: Battery
     maxCharge: 30
@@ -3391,6 +3674,11 @@
   parent: MobPirateT3Rifle
   id: MobPirateT3Rifle2
   components:
+  - type: DatasetVocalizer
+    dataset: PirateChatterNPCVeteran
+    minVocalizeInterval: 45s
+    maxVocalizeInterval: 120s
+    hideChat: true
   - type: Loadout
     prototypes:
     - MobPirateT3Rifle2Gear
@@ -3422,12 +3710,12 @@
     - FootstepSound
     - DoorBumpOpener
     - CannotSuicide
-    - PirateVeteranLeader
+    - NpcVeteranLeader
 
 - type: entity
   name: Privateer machinegunner
   description: A pirate who has found sponsors, well-armed and suitably dangerous.
-  parent: [MobMovementSpeedModifierEVARanged, MobPirateBaseT3Ranged]
+  parent: [MobMovementSpeedModifierEVARanged, MobPirateVeteranChatterBaseT3Ranged]
   id: MobPirateT3L6
   components:
   - type: Tag
@@ -3436,7 +3724,7 @@
     - FootstepSound
     - DoorBumpOpener
     - CannotSuicide
-    - PirateVeteranLeader
+    - NpcVeteranLeader
   - type: Loadout
     prototypes:
     - MobPirateT3L6Gear
@@ -3456,7 +3744,7 @@
     proto: CartridgeRifleSP
     fireCost: 1
   - type: BatterySelfRecharger
-    autoRechargePauseTime: 2
+    autoRechargePauseTime: 5
     autoRechargeRate: 999
   - type: Battery
     maxCharge: 50
@@ -3496,7 +3784,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
       state: equipped-HELMET
@@ -3562,6 +3850,11 @@
   - type: EyeCursorOffset
     maxOffset: 11
     pvsIncrease: 1.1
+  - type: NPCUseActionWhenTargetInRange
+    actions:
+    - actionId: ActionGunGrenadeSmokeSpell
+      minRange: 6
+      maxRange: 14
 
 - type: entity
   name: Privateer machinegunner
@@ -3575,7 +3868,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer_armored.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer_armored.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
       state: equipped-HELMET
@@ -3620,7 +3913,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
       state: equipped-HELMET
@@ -3633,7 +3926,7 @@
     proto: RedLightLaser
     fireCost: 1
   - type: BatterySelfRecharger
-    autoRechargePauseTime: 2
+    autoRechargePauseTime: 5
     autoRechargeRate: 999
   - type: Battery
     maxCharge: 20
@@ -3662,7 +3955,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer_armored.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer_armored.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
       state: equipped-HELMET
@@ -3699,7 +3992,7 @@
 
 - type: entity
   name: Privateer grenadier
-  description: Covered in fireworks and explosives. Hasn�t heard of safety regulations or just ignores them loudly.
+  description: Covered in fireworks and explosives. Hasn't heard of safety regulations or just ignores them loudly.
   parent: [MobMovementSpeedModifierEVARanged, MobPirateBaseT3Ranged]
   id: MobPirateT3Grenadier
   components:
@@ -3719,7 +4012,7 @@
       state: on-equipped-HELMET
       shader: unshaded
   - type: RechargeBasicEntityAmmo
-    rechargeCooldown: 7
+    rechargeCooldown: 8
     rechargeSound:
       path: /Audio/Weapons/Guns/MagIn/batrifle_magin.ogg
   - type: BasicEntityAmmoProvider
@@ -3727,13 +4020,24 @@
     capacity: 1
     count: 1
   - type: Gun
-    projectileSpeed: 15
+    projectileSpeed: 14
     showExamineText: false
     fireRate: 1
     selectedMode: FullAuto
     availableModes:
     - FullAuto
     soundGunshot: /Audio/Weapons/Guns/Gunshots/grenade_launcher.ogg
+  - type: NPCUseActionWhenTargetInRange
+    actions:
+    - actionId: ActionGunGrenadeStinger
+      minRange: 6
+      maxRange: 12
+    - actionId: ActionGunGrenadeIncendiary
+      minRange: 6
+      maxRange: 12
+    - actionId: ActionGunGrenadeShrapnel
+      minRange: 6
+      maxRange: 12
 
 - type: entity
   name: bounty hunter
@@ -3747,7 +4051,7 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/privateer_armored.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer_armored.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/OuterClothing/Coats/hos_trenchcoat.rsi
       state: equipped-OUTERCLOTHING
@@ -3782,10 +4086,29 @@
 # region Tier 1-3 Boss
 - type: entity
   name: Captain Rustfist
-  description: An old salvage veteran, more metal than man. His fists creak, his armor�s held together by bolts and faith, and if he swings at you, it�s best to play dead and hope he buys it.
-  parent: [MobHostileBossBase, MobPirateBase, MobPirateSparkEffectBase]
+  description: An old salvage veteran, more metal than man. His fists creak, his armor's held together by bolts and faith, and if he swings at you, it's best to play dead and hope he buys it.
+  parent: [MobHostileBossBase, MobPirateVeteranChatterBase, MobPirateSparkEffectBase]
   id: MobPirateT1Boss
   components:
+  - type: RadarBlip
+    color: "#FF7A33FF"
+    scale: 2
+    shape: Triangle
+    requireInSpace: false
+  - type: TriggerOnMobstateChange
+    mobState:
+    - Dead
+  - type: RemoveComponentsOnTrigger
+    triggerOnce: true
+    components:
+    - type: Gun
+    - type: Flammable
+      damage:
+        types:
+          Heat: 1.5
+    - type: Reflect
+    - type: HellSpawnRush
+    - type: RadarBlip
   - type: Loadout
     prototypes:
     - MobPirateGearMeleeT4Alt
@@ -3806,21 +4129,6 @@
       - !type:PlaySoundBehavior
         sound:
           collection: MeatLaserImpact
-    - trigger:
-        !type:DamageTypeTrigger
-        damageType: Radiation
-        damage: 15
-      behaviors:
-      - !type:PopupBehavior
-        popup: mouth-taste-metal
-        popupType: LargeCaution
-        targetOnly: true
-    - trigger:
-        !type:DamageTypeTrigger
-        damageType: Radiation
-        damage: 40
-      behaviors:
-      - !type:VomitBehavior
   - type: Sprite
     scale: 1.18,1.08
     drawdepth: Mobs
@@ -3830,7 +4138,7 @@
     - sprite: Clothing/OuterClothing/Hardsuits/maxim.rsi
       state: equipped-OUTERCLOTHING
     - sprite: Clothing/Head/Hardsuits/maxim.rsi
-      state: equipped-HELMET-reptilian
+      state: equipped-head-reptilian
     - sprite: Clothing/Shoes/Boots/jumpboots.rsi
       state: equipped-FEET
   - type: HellSpawnInvincibility
@@ -3874,9 +4182,28 @@
 - type: entity
   name: Captain Gold Bolt
   description: Space legend, feared and drunk in equal measure.
-  parent: [MobHostileBossBase, MobPirateBaseT2Ranged]
+  parent: [MobHostileBossBase, MobPirateVeteranChatterBaseT2Ranged]
   id: MobPirateT2Boss
   components:
+  - type: RadarBlip
+    color: "#FFD447FF"
+    scale: 2
+    shape: Circle
+    requireInSpace: false
+  - type: TriggerOnMobstateChange
+    mobState:
+    - Dead
+  - type: RemoveComponentsOnTrigger
+    triggerOnce: true
+    components:
+    - type: Gun
+    - type: Flammable
+      damage:
+        types:
+          Heat: 1.5
+    - type: Reflect
+    - type: HellSpawnRush
+    - type: RadarBlip
   - type: Loadout
     prototypes:
     - MobPirateGearRangedT4
@@ -3897,30 +4224,15 @@
       - !type:PlaySoundBehavior
         sound:
           collection: MeatLaserImpact
-    - trigger:
-        !type:DamageTypeTrigger
-        damageType: Radiation
-        damage: 15
-      behaviors:
-      - !type:PopupBehavior
-        popup: mouth-taste-metal
-        popupType: LargeCaution
-        targetOnly: true
-    - trigger:
-        !type:DamageTypeTrigger
-        damageType: Radiation
-        damage: 40
-      behaviors:
-      - !type:VomitBehavior
   - type: Sprite
     drawdepth: Mobs
     layers:
     - sprite: _Sunrise/Mobs/Species/Templates/human.rsi
       state: human
-    - sprite: Clothing/Uniforms/Jumpsuit/color.rsi
+    - sprite: Clothing/Uniforms/Jumpsuits/Color/color.rsi
       state: equipped-INNERCLOTHING
       color: "#d3bf86"
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/piratecaptain.rsi
+    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/piratecaptain.rsi
       state: equipped-OUTERCLOTHING
     - sprite: _Sunrise/Clothing/Head/Hardsuits/piratecaptainhelm.rsi
       state: equipped-HELMET
@@ -3949,23 +4261,47 @@
 - type: entity
   name: Skull House
   description: The Heavy Mech USSP, a communist variant of the Durand, features stronger armor and a powerful machine gun.
-  parent: [MobHostileBossBase, MobPirateBaseT3Ranged, MobPirateSparkEffectBase]
+  parent: [MobHostileBossBase, MobPirateVeteranChatterBaseT3Ranged, MobPirateSparkEffectBase]
   id: MobPirateT3Boss
   components:
+  - type: RadarBlip
+    color: "#C642FFFF"
+    scale: 2
+    shape: Square
+    requireInSpace: false
+  - type: MechVulnerableToEMP
+  - type: NPCUseActionWhenTargetInRange
+    delay: 2
+    actions:
+    - actionId: ActionHellSpawnSpiral
+      minRange: 6
+      maxRange: 0
+    - actionId: ActionActivateBorgLaughImplant
+      minRange: 1
+      maxRange: 0
   - type: Loadout
     prototypes:
     - MobPirateT3MechGear
+  - type: ExplosionResistance
+    damageCoefficient: 0.7
   - type: Sprite
     drawdepth: Mobs
     noRot: true
-    sprite: Objects/Specific/Mech/durand.rsi
+    sprite: _Sunrise/Objects/Specific/Mech/durand.rsi
     scale: 1.08, 1.08
     layers:
-    - map: ["enum.DamageStateVisualLayers.Base"]
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
       state: warboss
     - map: [ "enum.DamageStateVisualLayers.BaseUnshaded"]
       state: warboss-unshaded
       shader: unshaded
+  - type: SpriteMovement
+    movementLayers:
+      movement:
+        state: warboss-moving
+    noMovementLayers:
+      movement:
+        state: warboss
   - type: RotationVisuals
     defaultRotation: 0
     horizontalRotation: 0
@@ -3982,12 +4318,28 @@
     bloodReferenceSolution:
       reagents:
       - ReagentId: WeldingFuel
-        Quantity: 300
+        Quantity: 250
   - type: MobThresholds
     thresholds:
       0: Alive
-      449: Critical
-      450: Dead
+      800: Critical
+      801: Dead
+  - type: TriggerOnMobstateChange
+    mobState:
+    - Dead
+  - type: RemoveComponentsOnTrigger
+    triggerOnce: true
+    components:
+    - type: Gun
+    - type: Flammable
+      damage:
+        types:
+          Heat: 1.5
+    - type: Reflect
+    - type: HellSpawnRush
+    - type: RadarBlip
+  - type: SpawnOnTrigger
+    proto: MobPirateT3Revolver
   - type: Destructible
     thresholds:
     - trigger:
@@ -4005,26 +4357,10 @@
       - !type:PlaySoundBehavior
         sound:
           collection: MeatLaserImpact
-    - trigger:
-        !type:DamageTypeTrigger
-        damageType: Radiation
-        damage: 15
-      behaviors:
-      - !type:PopupBehavior
-        popup: mouth-taste-metal
-        popupType: LargeCaution
-        targetOnly: true
-    - trigger:
-        !type:DamageTypeTrigger
-        damageType: Radiation
-        damage: 40
-      behaviors:
-      - !type:VomitBehavior
   - type: PassiveDamage
     allowedStates:
     - Alive
     - Critical
-    damageCap: 450
   - type: SlowOnDamage
     speedModifierThresholds:
       150: 0.9
@@ -4034,10 +4370,8 @@
   - type: Stamina
     baseCritThreshold: 9999
   - type: MovementSpeedModifier
-    baseWalkSpeed: 1.5
-    baseSprintSpeed: 2.25
-  - type: Damageable
-    damageModifierSet: MediumArmorSyndi
+    baseWalkSpeed: 1
+    baseSprintSpeed: 1
   - type: Repairable
     fuelCost: 25
     doAfterDelay: 10
@@ -4060,7 +4394,7 @@
     soundGunshot:
       path: /Audio/_Sunrise/Weapons/Guns/SMGs/mp38/mp38_shot.ogg
   - type: Reflect
-    reflectProb: 0.15
+    reflectProb: 0.1
     spread: 360
     soundOnReflect: /Audio/_Starlight/Armor/Ricochet/ricochet1_1.ogg
     reflects:
@@ -4084,14 +4418,12 @@
   - type: EyeCursorOffset
     maxOffset: 5
     pvsIncrease: 0.6
-  - type: Magboots
   - type: HellSpawnInvincibility
-  - type: HellSpawnSpiral
   - type: AutoImplant
     implants:
-    - SmokeScreenImplant
-    - ScramImplant
     - CreepyLaughImplant
   - type: GhostRole
     prob: 0.35
     makeSentient: true
+
+

@@ -1,0 +1,23 @@
+# rat king variant without guards for lower population
+- type: entity
+  id: MobRatKingNoGuard
+  parent: MobRatKing
+  suffix: No Guard
+  components:
+  - type: RatKing
+    maxGuardCount: 1
+
+- type: entity
+  parent: BaseAction
+  id: ActionRatKingRaiseGuard
+  name: Raise Guard
+  description: Spend a large amount of hunger to summon an elite rat guard to serve you.
+  components:
+  - type: Action
+    useDelay: 180
+  - type: Sprite
+    sprite: Interface/Actions/actions_rat_king.rsi
+    layers:
+    - state: ratKingGuard
+  - type: InstantAction
+    event: !type:RatKingRaiseGuardActionEvent

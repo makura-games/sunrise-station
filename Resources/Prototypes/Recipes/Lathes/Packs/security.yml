@@ -10,6 +10,7 @@
   - TargetHuman
   - TargetSyndicate
   - Zipties
+  - SecurityBola
 
 # Practice ammo/mags and practice weapons
 - type: latheRecipePack
@@ -86,6 +87,7 @@
   - ShuttleGunVympelCircuitboard
   - ShuttleGunSquallCircuitboard
   - ShuttleGunQuadlingCircuitboard
+  - ShuttleGunBullfrogCircuitboard
   - ShuttleGunBeamstormMachineGunCircuitboard
   - ShuttleGunTeslaOrionCircuitboard
   - ShuttleGunTeslaHyperionCircuitboard

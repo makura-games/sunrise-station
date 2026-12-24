@@ -479,7 +479,20 @@ public enum LogType
     /// </summary>
     Instrument = 103,
 
-    // Sunrise-Start
-    Interactions = 104,
-    // Sunrise-End
+    /// <summary>
+    /// Events related to players connecting/disconnecting.
+    /// </summary>
+    Connection = 104,
+
+    // Sunrise added start - сохраняем существующий тип журналирования и его номер в БД
+    /// <summary>
+    /// Sunrise interaction logs.
+    /// </summary>
+    Interactions = 105,
+    // Sunrise added end
+
+    /// <summary>
+    /// Silicon law changes.
+    /// </summary>
+    SiliconLaw = 106, // Sunrise-Edit - сохраняем числовое значение существующего Interactions для совместимости БД
 }

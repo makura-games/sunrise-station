@@ -9,7 +9,7 @@
   flavor: medicine
   color: "#081a80"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:ModifyStatusEffect
         effectProto: StatusEffectScrambled
@@ -27,21 +27,21 @@
   flavor: medicine
   color: "#3a1d8a"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:HealthChange
         damage:
           types:
             Poison: -1.5 # Sunrise-Edit # Бафф диловена из-за того что яды порой очень тяжело лечатся
-            Mangleness: 0.1 #Sunrise-Edit
+            Mangleness: 0.05 #Sunrise-Edit
       - !type:HealthChange
         conditions:
         - !type:ReagentCondition
           reagent: Dylovene
           min: 20
         damage:
-          groups:
-            Brute: 2
+          types:
+            Blunt: 2
       - !type:Jitter
         conditions:
         - !type:ReagentCondition
@@ -82,7 +82,7 @@
   flavor: medicine
   color: "#64ffe6"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:AdjustReagent
         reagent: Histamine
@@ -98,7 +98,7 @@
         damage:
           types:
             Poison: -3
-            Mangleness: 0.45 #Sunrise-Edit
+            Mangleness: 0.225 #Sunrise-Edit
 
 - type: reagent
   id: Ethylredoxrazine
@@ -109,7 +109,7 @@
   flavor: medicine
   color: "#2d5708"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:ModifyStatusEffect
         effectProto: StatusEffectDrunk
@@ -119,7 +119,7 @@
         damage:
           types:
             Poison: -0.5
-            Mangleness: 0.1 #Sunrise-Edit
+            Mangleness: 0.05 #Sunrise-Edit
 
 - type: reagent
   id: Arithrazine
@@ -130,15 +130,14 @@
   flavor: medicine
   color: "#bd5902"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:HealthChange
         damage:
           types:
             Radiation: -3
-            Mangleness: 0.45 #Sunrise-Edit
-          groups:
-            Brute: 1.5
+            Blunt: 1.5
+            Mangleness: 0.225 #Sunrise-Edit
 
 - type: reagent
   id: Bicaridine
@@ -149,13 +148,13 @@
   flavor: medicine
   color: "#ffaa00"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
         #Sunrise-Start
       - !type:HealthChange
         damage:
           types:
-            Mangleness: 0.1
+            Mangleness: 0.05
         #Sunrise-End
       - !type:EvenHealthChange
         damage:
@@ -197,19 +196,30 @@
     amount: 5
   - !type:PlantCryoxadone {}
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
-        - !type:EvenHealthChange
-          conditions:
-          - !type:TemperatureCondition
-            # this is a little arbitrary but they gotta be pretty cold
-            max: 213.0
-          damage:
-          # todo scale with temp like SS13
-            Airloss: -3
-            Brute: -2
-            Burn: -2
-            Toxin: -2
+      - !type:AdjustTemperature
+        amount: 80000 # Heats you up as it metabolizes necessitating constant cooling.
+      - !type:EvenHealthChange
+        conditions:
+        - !type:TemperatureCondition
+          # taken from tg, must be below freezing.
+          max: 273.15
+        damage:
+        # todo scale with temp like SS13
+          Airloss: -3
+          Brute: -2
+          Burn: -2
+          Toxin: -2
+        #Sunrise-Start
+      - !type:HealthChange
+        conditions:
+        - !type:TemperatureCondition
+          max: 213.0
+        damage:
+          types:
+            Mangleness: -0.5
+        #Sunrise-End
 
 - type: reagent
   id: Doxarubixadone
@@ -220,12 +230,12 @@
   flavor: medicine
   color: "#32cd32"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
         - !type:HealthChange
           conditions:
           - !type:TemperatureCondition
-            max: 213.0
+            max: 273.15
           damage:
             types:
              Cellular: -2
@@ -239,7 +249,7 @@
   flavor: medicine
   color: "#215263"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:HealthChange
         damage:
@@ -247,7 +257,7 @@
             Heat: -1.5
             Shock: -1.5
             Cold: -1.5
-            Mangleness: 0.2 #Sunrise-Edit
+            Mangleness: 0.1 #Sunrise-Edit
       - !type:HealthChange
         conditions:
         - !type:ReagentCondition
@@ -257,8 +267,7 @@
           types:
             Asphyxiation: 1
             Cold: 2
-          groups:
-            Brute: 0.5
+            Blunt: 0.5
       - !type:Jitter
         conditions:
         - !type:ReagentCondition
@@ -274,14 +283,14 @@
   flavor: medicine
   color: "#0041a8"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:HealthChange
         damage:
           types:
             Asphyxiation: -1
             Bloodloss: -0.5
-            Mangleness: 0.05 #Sunrise-Edit
+            Mangleness: 0.025 #Sunrise-Edit
       - !type:HealthChange
         conditions:
           - !type:ReagentCondition
@@ -301,14 +310,14 @@
   flavor: medicine
   color: "#4da0bd"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:HealthChange
         damage:
           types:
             Asphyxiation: -3.5
             Bloodloss: -3
-            Mangleness: 0.15 #Sunrise-Edit
+            Mangleness: 0.075 #Sunrise-Edit
       - !type:AdjustReagent
         conditions:
         - !type:ReagentCondition
@@ -336,7 +345,7 @@
   flavor: medicine
   color: "#d2fffa"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:AdjustReagent
         conditions:
@@ -357,9 +366,17 @@
           types:
             Asphyxiation: -3
             Poison: -0.5
-          groups:
-            Brute: -1 # Sunrise-Edit # Бафф эпинефрина, ибо он лечил крайне мало
-            Burn: -1 # Sunrise-Edit
+      - !type:EvenHealthChange
+        conditions:
+          # they gotta be in crit first
+        - !type:MobStateCondition
+          mobstate: Critical
+        - !type:ReagentCondition
+          reagent: Epinephrine
+          max: 20
+        damage:
+          Brute: -1 # Sunrise-Edit # Бафф эпинефрина, ибо он лечил крайне мало
+          Burn: -1 # Sunrise-Edit
       - !type:HealthChange
         conditions:
         - !type:ReagentCondition
@@ -394,9 +411,8 @@
       - !type:ModifyKnockdown
         time: 0.75
         type: Remove
-      - !type:GenericStatusEffect
-        key: Adrenaline # Guess what epinephrine is...
-        component: IgnoreSlowOnDamage
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectAdrenaline # Guess what epinephrine is...
         time: 5 # lingers less than hivemind reagent to give it a niche
 
 - type: reagent
@@ -408,13 +424,13 @@
   flavor: medicine
   color: "#4cb580"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:HealthChange
         damage:
           types:
             Radiation: -1
-            Mangleness: 0.1 #Sunrise-Edit
+            Mangleness: 0.05 #Sunrise-Edit
       - !type:Vomit
         probability: 0.02
       - !type:HealthChange
@@ -442,7 +458,7 @@
   flavor: medicine
   color: "#422912"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:Vomit
         conditions:
@@ -460,7 +476,7 @@
   flavor: medicine
   color: "#731024"
   metabolisms:
-    Medicine:
+    Bloodstream:
       metabolismRate: 0.1 # Smaller doses stabilize critical people for longer. Gives it a specific usecase as to not be entirely outclassed by dex+
       effects:
       - !type:HealthChange
@@ -483,7 +499,7 @@
   flavor: medicine
   color: "#bf3d19"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:HealthChange
         damage:
@@ -491,8 +507,9 @@
             Heat: -0.33
             Shock: -0.33
             Cold: -0.33
-            Mangleness: 0.05 #Sunrise-Edit
-      - !type:SatiateThirst
+            Mangleness: 0.025 #Sunrise-Edit
+      - !type:Satiate
+        satiationType: Thirst
         factor: -10
         conditions:
         - !type:ReagentCondition
@@ -519,23 +536,23 @@
   flavor: medicine
   color: "#ff7db5"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:HealthChange
         damage:
           types:
             Cold: -4
-            Mangleness: 0.05 #Sunrise-Edit
+            Mangleness: 0.025 #Sunrise-Edit
       - !type:AdjustTemperature
         conditions:
         - !type:TemperatureCondition
           max: 293.15
-        amount: 100000 # thermal energy, not temperature!
+        amount: 1000000 # thermal energy, not temperature!
       - !type:AdjustTemperature
         conditions:
         - !type:TemperatureCondition
           min: 293.15
-        amount: -10000
+        amount: -1000000
       - !type:PopupMessage
         type: Local
         visualType: Medium
@@ -554,13 +571,13 @@
   flavor: medicine
   color: "#ff867d"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       #Sunrise-Start
       - !type:HealthChange
         damage:
           types:
-            Mangleness: 0.05
+            Mangleness: 0.025
       #Sunrise-End
       - !type:HealthChange
         probability: 0.3
@@ -581,9 +598,9 @@
           - !type:ReagentCondition
             reagent: Barozine
             min: 30
-      - !type:GenericStatusEffect
-        key: PressureImmunity
-        component: PressureImmunity
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectPressureImmunity
+        type: Add
       - !type:GenericStatusEffect
         key: Stutter
         component: StutteringAccent
@@ -608,10 +625,12 @@
   plantMetabolism:
     - !type:PlantAdjustToxins
       amount: 6
-    - !type:PlantPhalanximine
+    - !type:PlantChangeTraits
+      trait: PlantTraitUnviable
+      type: Remove
       minScale: 4
   metabolisms:
-    Medicine:
+    Bloodstream:
       metabolismRate: 0.1
       effects:
       - !type:HealthChange
@@ -620,7 +639,6 @@
             Cellular: -0.3
             Radiation: 0.15
             Caustic: 0.15
-            Mangleness: 0.1 #Sunrise-Edit
       - !type:HealthChange
         conditions:
         - !type:ReagentCondition
@@ -647,15 +665,18 @@
   flavor: violets
   color: "#9423FF"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
+      - !type:EvenHealthChange
+        damage:
+          Brute: -1.75
+          Airloss: -1
+      # Sunrise edit start=
       - !type:HealthChange
         damage:
-          groups:
-            Brute: -3.5
           types:
-            Asphyxiation: -2.5
-            Mangleness: 0.1 #Sunrise-Edit
+            Mangleness: 0.05
+      # Sunrise edit end
       - !type:HealthChange
         conditions:
         - !type:ReagentCondition
@@ -676,13 +697,20 @@
   flavor: medicine
   color: "#86caf7"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
         - !type:CureZombieInfection
           conditions:
             - !type:ReagentCondition
               reagent: Ambuzol
-              min: 10
+              min: 15
+    Digestion:
+      effects:
+        - !type:CureZombieInfection
+          conditions:
+            - !type:ReagentCondition
+              reagent: Ambuzol
+              min: 15
 
 - type: reagent
   id: AmbuzolPlus
@@ -693,7 +721,7 @@
   flavor: medicine
   color: "#1274b5"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
         - !type:CureZombieInfection
           innoculate: true
@@ -701,6 +729,14 @@
             - !type:ReagentCondition
               reagent: AmbuzolPlus
               min: 5
+    Digestion:
+      effects:
+      - !type:CureZombieInfection
+        innoculate: true
+        conditions:
+        - !type:ReagentCondition
+          reagent: AmbuzolPlus
+          min: 5
 
 - type: reagent
   id: PulpedBananaPeel
@@ -711,7 +747,7 @@
   flavor: medicine
   color: "#FFE774"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:ModifyBleed
         amount: -0.5
@@ -725,22 +761,19 @@
   flavor: salty
   color: "#0064C8"
   metabolisms:
-    Drink:
+    Bloodstream:
       effects:
-        #Sunrise-Start
+        - !type:Satiate
+          satiationType: Thirst
+          factor: 6
+        - !type:ModifyBloodLevel
+          amount: 6
+      #Sunrise-Start
         - !type:HealthChange
           damage:
             types:
               Mangleness: -0.25
-        #Sunrise-End
-        - !type:SatiateThirst
-          factor: 6
-          conditions:
-          - !type:MetabolizerTypeCondition
-            type: [ Dwarf ]
-            inverted: true
-        - !type:ModifyBloodLevel
-          amount: 6
+      #Sunrise-End
 
 - type: reagent
   id: Siderlac
@@ -751,13 +784,13 @@
   flavor: medicine
   color: "#f4dab8"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:HealthChange
         damage:
           types:
             Caustic: -5
-            Mangleness: 0.15 #Sunrise-Edit
+            Mangleness: 0.075 #Sunrise-Edit
 
 - type: reagent
   id: Stellibinin
@@ -767,14 +800,17 @@
   physicalDesc: reagent-physical-desc-starry
   flavor: medicine
   color: "#2b2f77"
+  plantMetabolism:
+  - !type:PlantAdjustToxins
+    amount: -5
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:HealthChange
         damage:
           types:
             Poison: -4
-            Mangleness: 0.15 #Sunrise-Edit
+            Mangleness: 0.075 #Sunrise-Edit
       - !type:AdjustReagent
         conditions:
         - !type:ReagentCondition
@@ -792,7 +828,7 @@
   flavor: medicine
   color: "#d49a2f"
   metabolisms:
-    Poison:
+    Bloodstream:
       effects:
       - !type:HealthChange
         damage:
@@ -819,7 +855,7 @@
   flavor: medicine
   color: "#ba7d7d"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       # Medium-large quantities can hurt you instead,
       # but still technically stop your bleeding.
@@ -829,7 +865,7 @@
       - !type:HealthChange
         damage:
           types:
-            Mangleness: 0.3
+            Mangleness: 0.15
         #Sunrise-End
       - !type:HealthChange
         conditions:
@@ -849,21 +885,23 @@
   flavor: medicine
   color: "#00e5ff"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
+      - !type:EvenHealthChange
+        conditions:
+        - !type:MobStateCondition # no healing in crit so that dedicated single damage type meds can still have a niche.
+          mobstate: Alive
+        damage:
+          Brute: -1
+          Burn: -1
       - !type:HealthChange
         conditions:
-        - !type:TotalDamageCondition
-          max: 50
+        - !type:MobStateCondition
+          mobstate: Alive
         damage:
-          groups:
-            Brute: -1
           types:
-            Poison: -0.5 ##Should be about what it was when it healed the toxin group
-            Heat: -0.33
-            Shock: -0.33
-            Cold: -0.33
-            Mangleness: -0.05 #Sunrise-Edit
+            Poison: -0.5 # Same as what it was before the second coming of offmed
+            Mangleness: -0.05 # Sunrise-Edit — лечение кастомного типа урона.
 
 - type: reagent
   id: Lipozine
@@ -876,10 +914,11 @@
   flavor: medicine
   color: "#2690b5"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       # what the hell, this isn't satiating at all!!
-      - !type:SatiateHunger
+      - !type:Satiate
+        satiationType: Hunger
         factor: -1
 
   # Should heal quite literally everything, use in very small amounts
@@ -892,7 +931,7 @@
   flavor: medicine
   color: "#fcf7f9"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       #Sunrise-Start
       - !type:HealthChange
@@ -925,7 +964,7 @@
   flavor: medicine
   color: "#520e30"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:EvenHealthChange
         conditions:
@@ -942,10 +981,9 @@
           min: 0
           max: 20
         damage:
-          groups:
-            Brute: 1.5
           types:
-            Mangleness: 0.1 #Sunrise-Edit
+            Blunt: 1.5
+            Mangleness: 0.05 #Sunrise-Edit
       - !type:EvenHealthChange
         conditions:
         - !type:ReagentCondition
@@ -959,8 +997,8 @@
           reagent: Ultravasculine
           min: 20
         damage:
-          groups:
-            Brute: 6
+          types:
+            Blunt: 6
       - !type:AdjustReagent
         conditions:
         - !type:ReagentCondition
@@ -985,7 +1023,7 @@
   flavor: medicine
   color: "#404040"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:EyeDamage
 
@@ -998,7 +1036,7 @@
   flavor: magical
   color: "#b50ee8"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:MakeSentient
         conditions:
@@ -1015,7 +1053,7 @@
   flavor: medicine
   color: "#d5d5e4"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:Jitter
       - !type:GenericStatusEffect
@@ -1045,7 +1083,7 @@
   flavor: medicine
   color: "#b0abaa"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:ModifyStatusEffect
         effectProto: StatusEffectDrowsiness
@@ -1071,14 +1109,14 @@
   flavor: sweet
   color: "#e0a5b9"
   metabolisms:
-    Medicine:
+    Bloodstream:
       metabolismRate: 0.25
       effects:
       - !type:HealthChange
         damage:
           types:
             Caustic: -2 # Sunrise-Edit # 5 per u # Бафф сигината ибо он слабовато лечил, а требовал работы ботаников, которые иногда забивали хрен
-            Mangleness: 0.25 # Sunrise-Edit
+            Mangleness: 0.125 # Sunrise-Edit
       - !type:HealthChange
         conditions:
         - !type:ReagentCondition
@@ -1132,7 +1170,7 @@
   flavor: syrupy
   color: "#283332"
   metabolisms:
-    Medicine:
+    Bloodstream:
       metabolismRate: 0.25
       effects:
       - !type:HealthChange
@@ -1140,7 +1178,7 @@
           types:
             Slash: -2 # 8 per u
             Heat: 0.2 # 0.8 per u
-            Mangleness: 0.25 #Sunrise-Edit
+            Mangleness: 0.125 #Sunrise-Edit
       - !type:HealthChange
         conditions:
         - !type:ReagentCondition
@@ -1159,7 +1197,7 @@
   flavor: fizzy
   color: "#b9bf93"
   metabolisms:
-    Medicine:
+    Bloodstream:
       metabolismRate: 0.25
       effects:
       - !type:HealthChange
@@ -1167,7 +1205,7 @@
           types:
             Piercing: -2.5 # 10 per u
             Radiation: 0 # Sunrise-Edit
-            Mangleness: 0.25 #Sunrise-Edit
+            Mangleness: 0.125 #Sunrise-Edit
       - !type:HealthChange
         conditions:
         - !type:ReagentCondition
@@ -1186,15 +1224,16 @@
   flavor: sour
   color: "#ff3636"
   metabolisms:
-    Medicine:
+    Bloodstream:
       metabolismRate: 0.25
       effects:
       - !type:HealthChange
         damage:
           types:
             Blunt: -2.25 # 9 per u
-            Mangleness: 0.25 #Sunrise-Edit
-      - !type:SatiateHunger
+            Mangleness: 0.125 #Sunrise-Edit
+      - !type:Satiate
+        satiationType: Hunger
         factor: -1
       - !type:HealthChange
         conditions:
@@ -1215,40 +1254,22 @@
   flavor: holy
   color: "#91C3F7"
   metabolisms:
-    Drink:
+    Digestion:
       metabolismRate: 0.2 # Sunrise-Edit Для нормального деконверта
       effects:
-      # Sunrise-Start
+      - !type:Satiate
+        satiationType: Thirst
+        factor: 1.6
       - !type:DeconvertCultist
         conditions:
         - !type:ReagentCondition
           reagent: Holywater
           min: 10 # Пусть культистов крови не будут выбивать сразу из раунда, а попробуют перевести в нормальных людей
       # Sunrise-End
-    Medicine:
+    Bloodstream:
       effects:
-      #If vampire
       - !type:HealthChange
         conditions:
-        - !type:MetabolizerTypeCondition
-          type: [ Vampire ]
-        damage:
-          types:
-            Heat: 2
-      - !type:Emote
-        conditions:
-        - !type:MetabolizerTypeCondition
-          type: [ Vampire ]
-        emote: Scream
-        probability: 0.3
-      #If not vampire
-      - !type:HealthChange
-        conditions:
-        - !type:TotalDamageCondition
-          max: 50
-        - !type:MetabolizerTypeCondition
-          type: [ Vampire ]
-          inverted: true
         damage:
           types:
             # Sunrise-Start
@@ -1296,14 +1317,14 @@
   flavor: syrupy
   color: "#aa4308"
   metabolisms:
-    Medicine:
+    Bloodstream:
       metabolismRate: 0.1 # slow metabolism to not be a godly combat med, its for treating burn victims efficiently
       effects:
       - !type:HealthChange
         damage:
           types:
             Heat: -1
-            Mangleness: 0.1 #Sunrise-Edit
+            Mangleness: 0.05 #Sunrise-Edit
       # od causes massive bleeding
       - !type:HealthChange
         conditions:
@@ -1337,7 +1358,7 @@
   flavor: metallic
   color: "#8147ff"
   metabolisms:
-    Medicine:
+    Bloodstream:
       metabolismRate: 0.25
       effects:
       # heals shocks and removes shock chems
@@ -1345,7 +1366,7 @@
         damage:
           types:
             Shock: -1.5 # 6 per u
-            Mangleness: 0.25 #Sunrise-Edit
+            Mangleness: 0.125 #Sunrise-Edit
       - !type:AdjustReagent
         reagent: Licoxide
         amount: -2
@@ -1386,14 +1407,16 @@
   color: "#b5e36d"
   worksOnTheDead: true
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
+        - !type:AdjustTemperature
+         amount: 80000
         - !type:ReduceRotting
           seconds: 10
           conditions:
           #Patient must be dead and in a cryo tube (or something cold)
           - !type:TemperatureCondition
-            max: 150.0
+            max: 273.15
           - !type:MobStateCondition
             mobstate: Dead
 
@@ -1407,63 +1430,20 @@
   color: "#0cbfe9"
   worksOnTheDead: true
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
+      - !type:AdjustTemperature
+        amount: 80000 # Heats you up as it metabolizes necessitating constant cooling.
       - !type:EvenHealthChange
         conditions:
         - !type:TemperatureCondition
-          max: 213.0
-        - !type:TotalDamageCondition
-          min: 199.9
+          max: 273.15
         damage:
-          Brute: -2
-          Burn: -2
-      - !type:EvenHealthChange
-        conditions:
-        - !type:TemperatureCondition
-          max: 213.0
-        - !type:TotalDamageCondition
-          min: 500
-        damage:
-          Brute: -4
-          Burn: -4
+          Brute: -3
+          Burn: -3
 
 - type: reagent
-  id: Necrosol
-  name: reagent-name-necrosol
-  group: Medicine
-  desc: reagent-desc-necrosol
-  physicalDesc: reagent-physical-desc-necrotic
-  flavor: medicine
-  color: "#86a5bd"
-  worksOnTheDead: true
-  plantMetabolism:
-  - !type:PlantAdjustToxins
-    amount: -5
-  - !type:PlantAdjustHealth
-    amount: 5
-  - !type:PlantCryoxadone {}
-  metabolisms:
-    Medicine:
-      effects:
-        - !type:EvenHealthChange
-          conditions:
-          - !type:TemperatureCondition
-            max: 213.0
-          damage:
-            Brute: -2
-            Burn: -2
-        - !type:HealthChange
-          conditions:
-          - !type:TemperatureCondition
-            max: 213.0
-          damage:
-            types:
-              Poison: -4 # Sunrise-Edit
-              Mangleness: -5 #Sunrise-Edit
-
-- type: reagent
-  id : Aloxadone
+  id: Aloxadone
   name: reagent-name-aloxadone
   group: Medicine
   desc: reagent-desc-aloxadone
@@ -1472,14 +1452,16 @@
   color: "#89f77f"
   worksOnTheDead: true
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
+      - !type:AdjustTemperature
+        amount: 80000
       - !type:EvenHealthChange
         conditions:
         - !type:TemperatureCondition
-          max: 213.0
+          max: 273.15
         damage:
-          Burn: -4.5
+          Burn: -6
 
 - type: reagent
   id : Mannitol # currently this is just a way to create psicodine
@@ -1490,7 +1472,7 @@
   flavor: sweet
   color: "#A0A0A0"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:PopupMessage
         conditions:
@@ -1511,7 +1493,7 @@
   flavor: bitter
   color: "#07E79E"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:HealthChange
         conditions:
@@ -1555,11 +1537,10 @@
   flavor: medicine
   color: "#baa15d"
   metabolisms:
-    Medicine:
+    Digestion:
       effects:
-      - !type:GenericStatusEffect
-        key: RadiationProtection
-        component: RadiationProtection
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectRadiationProtection
         time: 2
         type: Add
       - !type:HealthChange
@@ -1580,11 +1561,10 @@
   flavor: medicine
   color: "#27870a"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
       - !type:Emote
         emote: Yawn
-        showInChat: true
         probability: 0.1
       - !type:ModifyStatusEffect
         effectProto: StatusEffectDrowsiness
@@ -1624,17 +1604,17 @@
         amount: -3.0
 
 - type: reagent
-  id: Warfarin
-  name: reagent-name-warfarin
+  id: Heparin
+  name: reagent-name-heparin
   group: Medicine
-  desc: reagent-desc-warfarin
+  desc: reagent-desc-heparin
   physicalDesc: reagent-physical-desc-thin
   allowedDepartments:
   - Medical
   flavor: medicine
   color: "#d0e21b"
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects: # One day this could be useful for treating blood clots, if we get those
       - !type:ModifyStatusEffect
         effectProto: StatusEffectAnticoagulant
@@ -1643,6 +1623,6 @@
       - !type:ModifyBleed
         conditions:
         - !type:ReagentCondition
-          reagent: Warfarin
+          reagent: Heparin
           min: 15
         amount: 0.25

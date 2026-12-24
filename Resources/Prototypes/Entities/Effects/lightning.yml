@@ -10,7 +10,6 @@
     - state: "lightning_1"
       shader: unshaded
   - type: Physics
-    canCollide: false
   - type: Electrified
     requirePower: false
   - type: Lightning
@@ -28,6 +27,10 @@
   - type: Tag
     tags:
       - HideContextMenu
+  # At least one fixture is needed for the CanCollide field of the PhysicsComponent to not always be false.
+  - type: Fixtures
+    fixtures:
+      fix1: {}
 
 - type: entity
   name: lightning
@@ -38,21 +41,6 @@
     - type: Lightning
       canArc: true
       
-- type: entity
-  name: lightning
-  id: VampireLightning
-  parent: BaseLightning
-  categories: [ HideSpawnMenu ]
-  components:
-    - type: Lightning
-      canArc: true
-    - type: Sprite
-      sprite: /Textures/Effects/lightning.rsi
-      drawdepth: Effects
-      layers:
-      - state: "yellow_lightning"
-        shader: unshaded
-
 - type: entity
   name: spooky lightning
   id: LightningRevenant

@@ -1,9 +1,9 @@
-- type: entity
+﻿- type: entity
   name: syndicate power cell
   description: A rechargeable standardized power cell. This one looks like a rare and powerful Syndicate combat variant.
   id: PowerCellSyndicate
   suffix: Full
-  parent: BasePowerCell
+  parent: PowerCellHyper
   components:
   - type: Sprite
     layers:
@@ -12,9 +12,6 @@
     - map: [ "enum.PowerCellVisualLayers.Unshaded" ]
       state: o2
       shader: unshaded
-  - type: Battery
-    maxCharge: 1800
-    startingCharge: 1800
   - type: EmpImmune
 
 - type: entity
@@ -22,7 +19,7 @@
   description: A rechargeable standardized power cell. This one looks like a rare and powerful NanoTrasen combat variant.
   id: PowerCellNanoTrasen
   suffix: Full
-  parent: BasePowerCell
+  parent: PowerCellHyper
   components:
   - type: Sprite
     layers:
@@ -31,9 +28,6 @@
     - map: [ "enum.PowerCellVisualLayers.Unshaded" ]
       state: o2
       shader: unshaded
-  - type: Battery
-    maxCharge: 1800
-    startingCharge: 1800
   - type: EmpImmune
 
 - type: entity #makeshift, by Noychik
@@ -60,58 +54,20 @@
     node: makeshiftcage
 
 - type: entity
-  name: small xenoborg power cell
-  description: A rechargeable standardized power cell. This one looks like massproduced combat xenoborg variant with EMP immune.
-  id: PowerCellXenoborgSmall
-  parent: BasePowerCell
+  id: PowerCageOmega # Sunrise-Add
+  parent: BasePowerCage
+  name: omega power cage
+  description: A high-tier power cage for heavy systems. Designed for extreme output and sustained draw.
   components:
   - type: Sprite
+    sprite: Objects/Power/power_cages.rsi
     layers:
     - map: [ "enum.PowerCellVisualLayers.Base" ]
-      state: nanotrasen
+      state: combat
     - map: [ "enum.PowerCellVisualLayers.Unshaded" ]
       state: o2
       shader: unshaded
   - type: Battery
-    maxCharge: 740
-    startingCharge: 740
+    maxCharge: 12400
+    startingCharge: 12400
   - type: EmpImmune
-
-- type: entity
-  name: small xenoborg power cell
-  description: A rechargeable standardized power cell. This one looks like massproduced combat xenoborg variant with EMP immune.
-  id: PowerCellXenoborgSmallPrinted
-  suffix: Empty
-  parent: PowerCellXenoborgSmall
-  components:
-  - type: Battery
-    startingCharge: 0
-
-- type: entity
-  name: xenoborg power cell
-  description: A rechargeable standardized power cell. This one looks like a rare and powerful xenoborg variant with EMP immune.
-  id: PowerCellXenoborg
-  parent: PowerCellXenoborgSmall
-  components:
-  - type: Battery
-    maxCharge: 1080
-    startingCharge: 1080
-
-- type: entity
-  name: advance xenoborg power cell
-  description: A rechargeable standardized power cell. This one looks like a rarest and powerful xenoborg combat variant with auto recharging.
-  id: PowerCellXenoborgAdvance
-  parent: BasePowerCell
-  components:
-  - type: Sprite
-    layers:
-    - map: [ "enum.PowerCellVisualLayers.Base" ]
-      state: nanotrasen
-    - map: [ "enum.PowerCellVisualLayers.Unshaded" ]
-      state: o2
-      shader: unshaded
-  - type: Battery
-    maxCharge: 1080
-    startingCharge: 1080
-  - type: BatterySelfRecharger
-    autoRechargeRate: 10

@@ -41,12 +41,6 @@
       shuttlePath: /Maps/_Sunrise/Shuttles/arrivals.yml # Sunrise-edit
 
 - type: entity
-  id: BaseStationGateway
-  abstract: true
-  components:
-    - type: GatewayGenerator
-
-- type: entity
   id: BaseStationShuttles
   abstract: true
   components:
@@ -56,12 +50,6 @@
           priorityTag: DockMining
         - gridPath: /Maps/_Sunrise/Shuttles/Security/security.yml
           priorityTag: DockSecurity
-        - gridPath: /Maps/_Sunrise/Shuttles/personal.yml
-          priorityTag: DockPersonal
-        - gridPath: /Maps/_Sunrise/Shuttles/personal.yml
-          priorityTag: DockPersonal
-        - gridPath: /Maps/_Sunrise/Shuttles/personal.yml
-          priorityTag: DockPersonal
 #    - type: StationCargoShuttle
 #      path: /Maps/Shuttles/cargo.yml
     - type: GridSpawn
@@ -90,7 +78,7 @@
           - /Maps/Ruins/hydro_outpost.yml
           - /Maps/Ruins/old_ai_sat.yml
           - /Maps/Ruins/ruined_prison_ship.yml
-          - /Maps/Ruins/syndicate_dropship.yml
+          #- /Maps/Ruins/syndicate_dropship.yml # Sunrise-Edit
           - /Maps/_Sunrise/Ruins/whiteship_ancient.yml # Sunrise-Edit
           - /Maps/Ruins/whiteship_bluespacejumper.yml
           - /Maps/Ruins/wrecklaimer.yml
@@ -103,9 +91,6 @@
           minCount: 12
           maxCount: 16
           addComponents:
-          - type: Gravity
-            enabled: true
-            inherent: true
           - type: IFF
             flags: HideLabel
             color: "#88b0d1"
@@ -115,20 +100,19 @@
           - ChunkDebrisSmall
           - ChunkDebrisSmall
           - ChunkDebris
-        vgroid: !type:DungeonSpawnGroup
-          minimumDistance: 300
-          maximumDistance: 350
-          nameDataset: NamesBorer
-          stationGrid: false
-          addComponents:
-          - type: Gravity
-            enabled: true
-            inherent: true
-          - type: IFF
-            flags: HideLabel
-            color: "#d67e27"
-          protos:
-          - VGRoid
+  # Sunrise-Start: Удалён планетоид до удаления его Wizard апстримом при запланированной ими переработке Salvage работы
+        # vgroid: !type:DungeonSpawnGroup
+        #   minimumDistance: 300
+        #   maximumDistance: 350
+        #   nameDataset: NamesBorer
+        #   stationGrid: false
+        #   addComponents:
+        #   - type: Gravity
+        #     enabled: true
+        #     inherent: true
+        #   protos:
+        #   - VGRoid
+  # Sunrise-End
 
 # Sunrise-Edit: Вынесено в _Sunrise
 #- type: entity
@@ -142,13 +126,6 @@
   abstract: true
   components:
     - type: StationEmergencyShuttle
-
-- type: entity
-  id: BaseStationAlertLevels
-  abstract: true
-  components:
-    - type: AlertLevel
-      alertLevelPrototype: stationAlerts
 
 - type: entity
   id: BaseStationExpeditions

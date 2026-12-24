@@ -1,11 +1,17 @@
 - type: entity
-  parent: [ BaseMachinePowered, ConstructibleMachine ]
+  parent: [ BaseMachinePowered, ConstructibleMachine, BaseConstructibleMachineDestructible ]
   id: CopyMachine
   name: copy machine
   description: Bureaucratic perfection. Stores a database of all Nanotrasen documents, and lets you print them as long as you have paper.
   components:
   - type: Appearance
   - type: WiresVisuals
+  - type: GenericVisualizer
+    visuals:
+      enum.CopyMachineVisuals.IsRunning:
+        enum.LatheVisualLayers.IsRunning:
+          True: { state: building }
+          False: { state: icon }
   - type: Sprite
     sprite: _Sunrise/Structures/Machines/copy_machine.rsi
     snapCardinals: true
@@ -26,6 +32,7 @@
     board: CopyMachineMachineCircuitboard
   - type: CopyMachine
     solution: inc
+    templateCategoryGroupId: CopyMachineDefaultCategories
     copySlot:
       insertSound: /Audio/Effects/packetrip.ogg
       ejectSound: /Audio/Effects/packetrip.ogg
@@ -39,10 +46,10 @@
     storage:
       officePaper: 0
     dropOnDeconstruct: false
-  - type: SolutionContainerManager
-    solutions:
-      inc:
-        maxVol: 250
+  - type: Solution
+    id: inc
+    solution:
+      maxVol: 500
   - type: Spillable
     solution: inc
   - type: RefillableSolution
@@ -104,10 +111,36 @@
   components:
   - type: MaterialStorage
     storage:
+      officePaper: 2000
+  - type: Solution
+    id: inc
+    solution:
+      reagents:
+      - ReagentId: Inc
+        Quantity: 15
+
+- type: entity
+  parent: CopyMachine
+  id: CopyMachineCentcom
+  name: centcom copy machine
+  suffix: CentCom
+  description: A secure document printer configured for Central Command.
+  components:
+  - type: CopyMachine
+    templateCategoryGroupId: CopyMachineCentcomCategories
+
+- type: entity
+  parent: CopyMachineCentcom
+  id: CopyMachineCentcomFilled
+  name: centcom copy machine
+  suffix: CentCom, Filled
+  components:
+  - type: MaterialStorage
+    storage:
       officePaper: 3000
-  - type: SolutionContainerManager
-    solutions:
-      inc:
-        reagents:
-        - ReagentId: Inc
-          Quantity: 30
+  - type: Solution
+    id: inc
+    solution:
+      reagents:
+      - ReagentId: Inc
+        Quantity: 30

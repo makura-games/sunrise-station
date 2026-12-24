@@ -1,7 +1,7 @@
 ﻿- type: entity
   name: basic slime
   id: BaseMobAdultSlimes
-  parent: [ SimpleMobBase, MobCombat ]
+  parent: [ SunriseWildSlimeDarviniumBody, BaseMobSlimes, SimpleMobBase, MobCombat, BaseSlicingRefinable, MobNightVision, BaseMobDestructible ] # Sunrise-Edit - подключаем метаболизатор Darvinium
   abstract: true
   description: It looks so much like jelly. I wonder what it tastes like?
   components:
@@ -26,7 +26,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      120: Dead
+      60: Dead # Sunrise-Edit
   - type: MovementSpeedModifier
     baseWalkSpeed: 2
     baseSprintSpeed: 4
@@ -37,9 +37,8 @@
     tags:
     - FootstepSound
     - DoorBumpOpener
-  - type: Butcherable
-    butcheringType: Knife
-    spawned:
+  - type: ToolRefinable
+    refineResult:
     - id: FoodMeatSlime
       amount: 2
   - type: Respirator
@@ -51,7 +50,6 @@
         Asphyxiation: -1.0
     maxSaturation: 15
   - type: Damageable
-    damageContainer: Biological
     damageModifierSet: Slime
   - type: Bloodstream
     bloodReferenceSolution:
@@ -90,9 +88,6 @@
         type: Local
         messages: [ "slime-hurt-by-water-popup" ]
         probability: 0.25
-  - type: Body
-    prototype: Slimes
-    requiredLegs: 1
   - type: MeleeWeapon
     altDisarm: false
     soundHit:
@@ -102,7 +97,6 @@
     damage:
       types:
         Blunt: 6
-        Structural: 4
         Caustic: 4
   - type: InteractionPopup
     successChance: 0.5
@@ -158,7 +152,6 @@
       Dead:
         Base: blue_adult_slime_dead
   # Sunrise-start
-  - type: Carriable
   - type: CanEscapeInventory
   # Sunrise-end
 
@@ -179,7 +172,6 @@
       raffle:
         settings: short
 # Sunrise-start
-    - type: Carriable
     - type: CanEscapeInventory
     - type: GhostPanelAntagonistMarker
       name: ghost-panel-antagonist-slime-name
@@ -206,11 +198,9 @@
       damage:
         types:
           Blunt: 6
-          Structural: 4
           Caustic: 1
           Poison: 4
 # Sunrise-start
-    - type: Carriable
     - type: CanEscapeInventory
 # Sunrise-end
 
@@ -231,7 +221,6 @@
       raffle:
         settings: short
 # Sunrise-start
-    - type: Carriable
     - type: CanEscapeInventory
     - type: GhostPanelAntagonistMarker
       name: ghost-panel-antagonist-slime-name
@@ -258,10 +247,8 @@
       damage:
         types:
           Blunt: 6
-          Structural: 4
           Caustic: 4
 # Sunrise-start
-    - type: Carriable
     - type: CanEscapeInventory
 # Sunrise-end
 
@@ -282,7 +269,6 @@
       raffle:
         settings: short
 # Sunrise-start
-    - type: Carriable
     - type: CanEscapeInventory
     - type: GhostPanelAntagonistMarker
       name: ghost-panel-antagonist-slime-name

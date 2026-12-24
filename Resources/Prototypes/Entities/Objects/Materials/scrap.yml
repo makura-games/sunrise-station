@@ -12,8 +12,9 @@
     sprite: Objects/Materials/Scrap/generic.rsi
     size: Normal
   - type: Damageable
-    damageContainer: Inorganic
     damageModifierSet: FlimsyMetallic
+  - type: Injurable
+    damageContainer: Inorganic
   - type: Destructible
     thresholds:
     - trigger:
@@ -37,8 +38,9 @@
   components:
   - type: InteractionOutline
   - type: Damageable
-    damageContainer: Inorganic
     damageModifierSet: FlimsyMetallic
+  - type: Injurable
+    damageContainer: Inorganic
   - type: Destructible
     thresholds:
     - trigger:
@@ -92,6 +94,7 @@
   - type: PhysicalComposition
     materialComposition:
       Steel: 3000 # 30 sheets
+      SalvageTicket: 30 # 30 tickets # Sunrise Add
 
 - type: entity
   parent: BaseScrap
@@ -121,6 +124,7 @@
     materialComposition:
       Glass: 1500 # 15 sheets
       Steel: 500 # 5 sheets
+      SalvageTicket: 20 # 20 tickets # Sunrise Add
 
 - type: entity
   parent: BaseScrap
@@ -141,11 +145,12 @@
     size: Large
     shape:
     - 0,0,4,4 # 5x5
-    heldPrefix: "airlock"
+    heldPrefix: "airlock-1"
   - type: MultiHandedItem
   - type: PhysicalComposition
     materialComposition:
       Steel: 1500 # 15 sheets
+      SalvageTicket: 15 # 15 tickets # Sunrise Add
 
 - type: entity
   parent: BaseScrap
@@ -160,10 +165,12 @@
     size: Normal
     shape:
     - 0,0,3,0
+    heldPrefix: "airlock-3"
   - type: PhysicalComposition
     materialComposition:
       Steel: 200 # 2 sheets
       Glass: 500 # 5 sheets
+      SalvageTicket: 7 # 7 tickets # Sunrise Add
 
 - type: entity
   parent: BaseScrap
@@ -174,9 +181,12 @@
   - type: Sprite
     layers:
     - state: junk-bucket
+  - type: Item
+    heldPrefix: "bucket"
   - type: PhysicalComposition
     materialComposition:
       Plastic: 300 # 3 sheets
+      SalvageTicket: 3 # 3 tickets # Sunrise Add
 
 - type: entity
   parent: BaseScrap
@@ -187,10 +197,13 @@
   - type: Sprite
     layers:
     - state: junk-camera
+  - type: Item
+    heldPrefix: "camera"
   - type: PhysicalComposition
     materialComposition:
       Steel: 500 # 5 sheets
       Glass: 100 # 1 sheet
+      SalvageTicket: 6 # 6 tickets # Sunrise Add
 
 - type: entity
   parent: BaseScrap
@@ -201,9 +214,12 @@
   - type: Sprite
     layers:
     - state: junk-canister-1
+  - type: Item
+    heldPrefix: "canister-1"
   - type: PhysicalComposition
     materialComposition:
       Steel: 300 # 3 sheets
+      SalvageTicket: 3 # 3 tickets # Sunrise Add
 
 - type: entity
   parent: BaseScrap
@@ -216,9 +232,11 @@
     - state: junk-canister-2
   - type: Item
     size: Small
+    heldPrefix: "canister-2"
   - type: PhysicalComposition
     materialComposition:
       Steel: 200 # 2 sheets
+      SalvageTicket: 2 # 2 tickets # Sunrise Add
 
 - type: entity
   parent: BaseScrap
@@ -238,6 +256,7 @@
   - type: PhysicalComposition
     materialComposition:
       Steel: 1500 # 15 sheets
+      SalvageTicket: 15 # 15 tickets # Sunrise Add
 
 - type: entity
   parent: BaseScrap
@@ -250,10 +269,13 @@
     - state: junk-fax
   - type: Item
     size: Huge
+    heldPrefix: "fax"
+  - type: MultiHandedItem
   - type: PhysicalComposition
     materialComposition:
       Plastic: 800 # 8 sheets
       Steel: 200 # 2 sheets
+      SalvageTicket: 10 # 10 tickets # Sunrise Add
 
 - type: entity
   parent: BaseScrap
@@ -264,9 +286,12 @@
   - type: Sprite
     layers:
     - state: junk-fireextinguisher
+  - type: Item
+    heldPrefix: "extinguisher"
   - type: PhysicalComposition
     materialComposition:
       Steel: 600 # 6 sheets
+      SalvageTicket: 6 # 6 tickets # Sunrise Add
 
 - type: entity
   parent: BaseScrap
@@ -281,11 +306,12 @@
     size: Large
     shape:
     - 0,0,4,4 # 5x5
-    heldPrefix: firelock-1
+    heldPrefix: "firelock-1"
   - type: MultiHandedItem
   - type: PhysicalComposition
     materialComposition:
       Steel: 2000 # 20 sheets
+      SalvageTicket: 20 # 20 tickets # Sunrise Add
 
 - type: entity
   parent: BaseScrap
@@ -300,11 +326,12 @@
     size: Large
     shape:
     - 0,0,4,4 # 5x5
-    heldPrefix: firelock-2
+    heldPrefix: "firelock-2"
   - type: MultiHandedItem
   - type: PhysicalComposition
     materialComposition:
       Steel: 2000 # 20 sheets
+      SalvageTicket: 20 # 20 tickets # Sunrise Add
 
 - type: entity
   parent: BaseScrap
@@ -316,9 +343,11 @@
     - state: junk-firelock-3
   - type: Item
     size: Large
+    heldPrefix: "firelock-3"
   - type: PhysicalComposition
     materialComposition:
       Steel: 700 # 7 sheets
+      SalvageTicket: 7 # 7 tickets # Sunrise Add
 
 - type: entity
   parent: BaseScrap
@@ -337,10 +366,12 @@
         junk-intercom-2: ""
         junk-intercom-3: ""
   - type: Item
+    heldPrefix: "intercom"
   - type: PhysicalComposition
     materialComposition:
       Steel: 400 # 4 sheets
       Plastic: 300 # 3 sheets
+      SalvageTicket: 7 # 7 tickets # Sunrise Add
 
 - type: entity
   parent: BaseScrap
@@ -353,11 +384,12 @@
     - state: junk-jetpack
   - type: Item
     size: Huge
-    heldPrefix: jetpack
+    heldPrefix: "jetpack"
   - type: PhysicalComposition
     materialComposition:
       Steel: 1000 # 10 sheets
       Plastic: 200 # 2 sheets
+      SalvageTicket: 12 # 12 tickets # Sunrise Add
 
 - type: entity
   parent: BaseScrap
@@ -376,9 +408,11 @@
         junk-medkit-2: ""
   - type: Item
     size: Large
+    heldPrefix: "medkit"
   - type: PhysicalComposition
     materialComposition:
       Plastic: 500 # 5 sheets
+      SalvageTicket: 5 # 5 tickets # Sunrise Add
 
 - type: entity
   parent: BaseScrap
@@ -391,9 +425,27 @@
     - state: junk-mop-bucket
   - type: Item
     size: Huge
+    heldPrefix: "mop"
   - type: PhysicalComposition
     materialComposition:
       Plastic: 1500 # 15 sheets
+      SalvageTicket: 15 # 15 tickets # Sunrise Add
+
+- type: entity
+  parent: BaseScrap
+  id: ScrapTarget
+  name: bloodied target
+  description: Seems like something must have gotten in the way of its purpose.
+  components:
+  - type: Sprite
+    layers:
+    - state: junk-target
+  - type: Item
+    size: Huge
+    heldPrefix: "target"
+  - type: PhysicalComposition
+    materialComposition:
+      Wood: 1000 # 10 sheets
 
 - type: entity
   parent: BaseScrap
@@ -406,10 +458,12 @@
     - state: junk-pai
   - type: Item
     size: Small
+    heldPrefix: "pai"
   - type: PhysicalComposition
     materialComposition:
       Steel: 300 # 3 sheets
       Plastic: 200 # 2 sheets
+      SalvageTicket: 5 # 5 tickets # Sunrise Add
 
 - type: entity
   parent: BaseScrap
@@ -422,10 +476,12 @@
     - state: junk-pai-gold
   - type: Item
     size: Small
+    heldPrefix: "gold"
   - type: PhysicalComposition
     materialComposition:
       Gold: 100 # 1 sheet
       Plastic: 400 # 4 sheets
+      SalvageTicket: 5 # 5 tickets # Sunrise Add
 
 - type: entity
   parent: BaseScrap
@@ -448,10 +504,12 @@
         tube-y: ""
   - type: Item
     size: Small
+    heldPrefix: "tube"
   - type: PhysicalComposition
     materialComposition:
       Glass: 500 # 5 sheets
       Plastic: 100 # 1 sheet
+      SalvageTicket: 6 # 6 tickets # Sunrise Add
 
 - type: entity
   parent: BaseScrapLarge
@@ -470,6 +528,7 @@
       Steel: 4000 # 40 sheets
       Plasma: 2500 # 25 sheets
       Plastic: 500 # 5 sheets
+      SalvageTicket: 70 # 70 tickets # Sunrise Add
 
 - type: entity
   parent: BaseScrapLarge
@@ -486,6 +545,7 @@
       Steel: 4000 # 40 sheets
       Plasma: 1000 # 10 sheets
       Plastic: 500 # 5 sheets
+      SalvageTicket: 55 # 55 tickets # Sunrise Add
 
 - type: entity
   parent: BaseScrapLarge
@@ -513,6 +573,7 @@
       Steel: 4000 # 40 sheets
       Uranium: 2500 # 25 sheets
       Plastic: 500 # 5 sheets
+      SalvageTicket: 70 # 70 tickets # Sunrise Add
   - type: RadiationSource
     intensity: 1.0
 
@@ -537,6 +598,7 @@
       Steel: 4000 # 40 sheets
       Uranium: 1000 # 10 sheets
       Plastic: 500 # 5 sheets
+      SalvageTicket: 55 # 55 tickets # Sunrise Add
   - type: RadiationSource
     intensity: 0.5
 
@@ -553,6 +615,7 @@
   - type: PhysicalComposition
     materialComposition:
       Steel: 1500 # 15 sheets
+      SalvageTicket: 15 # 15 tickets # Sunrise Add
 
 - type: entity
   parent: BaseScrap
@@ -564,7 +627,11 @@
     sprite: Objects/Materials/Scrap/generator.rsi
     layers:
       - state: uranium_generator_fuel_tank
+  - type: Item
+    sprite: Objects/Materials/Scrap/generator.rsi
+    heldPrefix: "fuel"
   - type: PhysicalComposition
     materialComposition:
       Steel: 200 # 2 sheets
       Uranium: 500 # 5 sheets
+      SalvageTicket: 7 # 7 tickets # Sunrise Add

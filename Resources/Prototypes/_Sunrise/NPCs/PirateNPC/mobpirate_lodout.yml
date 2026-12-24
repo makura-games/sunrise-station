@@ -114,7 +114,7 @@
   equipment:
     gloves: ClothingHandsWeaponPka
     back: ClothingBackScrapperRangedT1
-    belt: MaterialBag
+    belt: MaterialBagSunrise
     shoes: ClothingShoesBootsSalvage
     pocket1: HandheldGPSBasic
     pocket2: AppraisalTool
@@ -166,7 +166,7 @@
 - type: startingGear
   id: MobPirateT1SMGGear
   equipment:
-    gloves: ClothingHandsMp38
+    gloves: ClothingHandsSMGForged
     back: ClothingBackPirateMessengerT1SMG
     pocket1: PouchAmmoFilledSMG
     pocket2: Gauze1
@@ -293,7 +293,7 @@
   id: MobPirateGearRangedT2
   equipment:
     gloves: ClothingHandsMercRevolvers
-    belt: ClothingBeltWebbingMercenaryTier2Revolver
+    belt: ClothingBeltWebbingMercenaryTier3Revolver
     pocket1: FlippoLighterSunriseContractor
     pocket2: CigPackSyndicate
     shoes: ClothingShoesBootsSalvage
@@ -385,7 +385,7 @@
 - type: startingGear
   id: MobPirateT3RPDGear
   equipment:
-    gloves: ClothingHandsRPD
+    gloves: ClothingHandsPirateRPD
     belt: ClothingBeltAssaultT3RPD
     pocket1: StimkitFilled
     pocket2: AutoMenderBruteFilled
@@ -447,7 +447,7 @@
 - type: startingGear
   id: MobPirateT3SMGGear
   equipment:
-    gloves: ClothingHandsSMGC40
+    gloves: ClothingHandsSMGVectorSuper
     belt: ClothingBeltSyndieWebbingTier3SMG
     pocket1: PouchAmmoFilledPistol40
     pocket2: MagazinePistol40SubMachineGunSP
@@ -465,7 +465,7 @@
 - type: startingGear
   id: MobPirateT3MedicGear
   equipment:
-    gloves: ClothingHandsSMGC40
+    gloves: ClothingHandsSMGVectorSuper
     back: ClothingBackDuffelMercenaryTier3Medic
     belt: ClothingBeltMedicalFilled
     shoes: ClothingShoesBootsMagCombat
@@ -477,6 +477,8 @@
   equipment:
     gloves: ClothingHandsBlackM79
     back: ClothingBackDuffelMercenaryTier3Grenade
+    pocket1: PouchExplosiveFilled
+    pocket2: PouchExplosiveFilled
     shoes: ClothingShoesBootsMagCombat
 
 - type: startingGear
@@ -485,27 +487,26 @@
     gloves: ClothingHandsPirateArmorT2Invisible
     pocket1: RipleyCentralElectronics
     pocket2: RipleyPeripheralsElectronics
-    shoes: MechPaintClarkeRipleyBigBrother
+    shoes: ClothingBackOreCrateTier1Mech
     belt: BorgOreBag
-    back: ClothingBackOreCrateTier1Mech
 
 - type: startingGear
   id: MobPirateT1BorgAssaultGear
   equipment:
     gloves: ClothingHandsPirateArmorT1Invisible
-    back: ClothingBackOreCrateTier2Cyborg
+    shoes: ClothingBackOreCrateTier2Cyborg
 
 - type: startingGear
   id: MobPirateT1BorgMiningGear
   equipment:
     gloves: ClothingHandsPirateArmorT1Invisible
-    back: ClothingBackOreCrateTier1Cyborg
+    shoes: ClothingBackOreCrateTier1Cyborg
 
 - type: startingGear
   id: MobPirateT1BorgDerelictGear
   equipment:
     gloves: ClothingHandsPirateArmorT1Invisible
-    back: ClothingBackOreCrateTier1Cyborg
+    shoes: ClothingBackOreCrateTier1Cyborg
 
 # region Pirate Boss
 - type: startingGear
@@ -529,15 +530,15 @@
 - type: startingGear
   id: MobPirateGearRangedT4LMG
   equipment:
-    gloves: ClothingHandsDp28
+    gloves: ClothingHandsPirateDP28
     belt: ClothingBeltBandolierT4LMG
     pocket1: PouchAmmo
 
 - type: startingGear
   id: MobPirateT2JuggernautGear
   equipment:
-    gloves: ClothingHandsPirateArmorT2Invisible
-    back: ClothingBackOreCrateBoss
+    gloves: ClothingHandsPirateArmorMurmilo
+    shoes: ClothingBackOreCrateBoss
     pocket1: ClothingHeadHatGladiator
     pocket2: StimkitFilled
 
@@ -562,8 +563,7 @@
     gloves: ClothingHandsMechMaxim
     pocket1: DurandCentralElectronics
     pocket2: DurandPeripheralsElectronics
-    shoes: DurandTargetingElectronics
-    back: ClothingBackOreCrateTier3Mech
-    belt: MechPaintDurandDollhouse
+    shoes: ClothingBackOreCrateTier3Mech
+    back: DurandTargetingElectronics
 
 

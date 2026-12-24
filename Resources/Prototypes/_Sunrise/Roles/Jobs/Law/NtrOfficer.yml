@@ -13,8 +13,6 @@
   startingGear: NtrOfficerGear
   icon: "JobIconNtrGuard"
   supervisors: job-supervisors-ntrg
-  canBeAntag: false
-  displayWeight: 40
   access:
   - Command
   - Bar
@@ -55,13 +53,11 @@
     id: NtrGuardPDA
     ears: ClothingHeadsetMagistrate
     belt: ClothingBeltSecurityFilled
-  inhand:
-  - WeaponEnergyGunPulseRevolver
   storage:
     back:
     - CrowbarRed
     - MedkitCombatFilled
-  
+
 - type: chameleonOutfit
   id: NtrOfficerChameleonOutfit
   job: NtrOfficer

@@ -18,11 +18,6 @@ public sealed partial class StrapComponent : Component
     [DataField, AutoNetworkedField]
     public HashSet<EntityUid> BuckledEntities = new();
 
-    // Sunrise-Start
-    [DataField, AutoNetworkedField]
-    public Dictionary<EntityUid, Vector2> CurrentOffsets { get; set; } = new();
-    // Sunrise-End
-
     /// <summary>
     /// Entities that this strap accepts and can buckle
     /// If null it accepts any entity
@@ -46,7 +41,7 @@ public sealed partial class StrapComponent : Component
     /// The buckled entity will be offset by this amount from the center of the strap object.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public List<Vector2> BuckleOffsets { get; set; } = []; // Sunrise-Edit
+    public Vector2 BuckleOffset = Vector2.Zero;
 
     /// <summary>
     /// The angle to rotate the player by when they get strapped
@@ -98,6 +93,12 @@ public sealed partial class StrapComponent : Component
     /// </summary>
     [DataField]
     public bool BuckleOnInteractHand = true;
+
+    /// <summary>
+    /// Whether being buckled to this entity should change the buckled ent's drawdepth.
+    /// </summary>
+    [DataField]
+    public bool ModifyBuckleDrawDepth = true;
 }
 
 public enum StrapPosition

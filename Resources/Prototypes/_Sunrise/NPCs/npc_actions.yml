@@ -1,0 +1,311 @@
+# region Grenade
+- type: entity
+  id: GunGrenadeExplosiveShrapnel
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 180
+    rechargeSound:
+      path: /Audio/_Sunrise/Effects/silence.ogg
+  - type: BasicEntityAmmoProvider
+    proto: BulletGrenadeExplosiveShrapnel
+    capacity: 1
+    count: 1
+  - type: Gun
+    fireRate: 1
+    projectileSpeed: 8
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/grenade_launcher.ogg
+
+- type: entity
+  id: ActionGunGrenadeExplosiveShrapnel
+  parent: BaseAction
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 180
+    checkCanInteract: false
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: Objects/Weapons/Grenades/grenade.rsi
+    layers:
+    - state: icon
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:SunriseActionGunShootEvent
+  - type: SpeakOnAction
+    sentence: action-speech-soviet-grenade
+
+- type: entity
+  id: GunGrenadeSmoke
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 120
+    rechargeSound:
+      path: /Audio/_Sunrise/Effects/silence.ogg
+  - type: BasicEntityAmmoProvider
+    proto: BulletSmokeGrenadeQuick
+    capacity: 1
+    count: 1
+  - type: Gun
+    fireRate: 1
+    projectileSpeed: 5
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/grenade_launcher.ogg
+
+- type: entity
+  id: ActionGunGrenadeSmoke
+  parent: BaseAction
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 180
+    checkCanInteract: false
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: Objects/Weapons/Grenades/smoke.rsi
+    layers:
+    - state: icon
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:SunriseActionGunShootEvent
+  - type: SpeakOnAction
+    sentence: action-speech-soviet-smoke
+
+- type: entity
+  id: ActionGunGrenadeStinger
+  parent: BaseAction
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 180
+    checkCanInteract: false
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: Objects/Weapons/Grenades/stingergrenade.rsi
+    layers:
+    - state: icon
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:ProjectileSpellEvent
+      prototype: BulletGrenadeStinger
+      projectileSpeed: 8
+  - type: SpeakOnAction
+    sentence: action-speech-pirate-grenade-stinger
+
+- type: entity
+  id: ActionGunGrenadeIncendiary
+  parent: BaseAction
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 180
+    checkCanInteract: false
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: Objects/Weapons/Grenades/pyrogrenade.rsi
+    layers:
+    - state: icon
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:ProjectileSpellEvent
+      prototype: BulletGrenadeIncendiary
+      projectileSpeed: 8
+  - type: SpeakOnAction
+    sentence: action-speech-pirate-grenade-incendiary
+
+- type: entity
+  id: ActionGunGrenadeShrapnel
+  parent: BaseAction
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 180
+    checkCanInteract: false
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: Objects/Weapons/Grenades/shrapnelgrenade.rsi
+    layers:
+    - state: icon
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:ProjectileSpellEvent
+      prototype: BulletGrenadeShrapnel
+      projectileSpeed: 8
+  - type: SpeakOnAction
+    sentence: action-speech-pirate-grenade-shrapnel
+
+- type: entity
+  id: ActionGunGrenadeFireBomb
+  parent: BaseAction
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 180
+    checkCanInteract: false
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: Objects/Weapons/Bombs/ied.rsi
+    layers:
+    - state: icon
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:ProjectileSpellEvent
+      prototype: BulletImprovisedGrenadeFirebomb
+      projectileSpeed: 8
+  - type: SpeakOnAction
+    sentence: action-speech-pirate-grenade-firebomb
+
+- type: entity
+  id: ActionGunGrenadeGlassShrapnel
+  parent: BaseAction
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 180
+    checkCanInteract: false
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Casings/explosives.rsi
+    layers:
+    - state: glass
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:ProjectileSpellEvent
+      prototype: BulletImprovisedGrenadeGlassShrapnel
+      projectileSpeed: 8
+  - type: SpeakOnAction
+    sentence: action-speech-pirate-grenade-glass-shrapnel
+
+- type: entity
+  id: ActionGunGrenadeFuzeBall
+  parent: BaseAction
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 180
+    checkCanInteract: false
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi
+    layers:
+    - state: fuzeball
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:ProjectileSpellEvent
+      prototype: BulletFuzeCannonBall
+      projectileSpeed: 8
+  - type: SpeakOnAction
+    sentence: action-speech-pirate-grenade-fuze-ball
+
+- type: entity
+  id: ActionGunGrenadeSmokeSpell
+  parent: BaseAction
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 120
+    checkCanInteract: false
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: Objects/Weapons/Grenades/smoke.rsi
+    layers:
+    - state: icon
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:ProjectileSpellEvent
+      prototype: BulletSmokeGrenadeQuick
+      projectileSpeed: 8
+  - type: SpeakOnAction
+    sentence: action-speech-soviet-smoke
+
+- type: entity
+  id: ActionGunGrenadeExplosiveShrapnelSpell
+  parent: BaseAction
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 180
+    checkCanInteract: false
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: Objects/Weapons/Grenades/grenade.rsi
+    layers:
+    - state: icon
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:ProjectileSpellEvent
+      prototype: BulletGrenadeExplosiveShrapnel
+      projectileSpeed: 8
+  - type: SpeakOnAction
+    sentence: action-speech-soviet-grenade
+  # endregion
+
+# region Soviet
+- type: entity
+  id: GunSideArmFan
+  name: trusty Lucky 45
+  description: Shoots bullets.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 5
+    rechargeSound:
+      path: /Audio/Weapons/Guns/MagIn/revolver_magin.ogg
+  - type: BasicEntityAmmoProvider
+    proto: CartridgeMagnumIncendiary
+    capacity: 5
+    count: 5
+  - type: Gun
+    minAngle: 3
+    maxAngle: 9
+    fireRate: 3
+    selectedMode: FullAuto
+    availableModes:
+      - FullAuto
+    soundGunshot: /Audio/Weapons/Guns/Gunshots/revolver.ogg
+    soundEmpty: null
+    projectileSpeed: 20
+
+- type: entity
+  id: ActionSideArmFan
+  parent: BaseAction
+  name: "[color=yellow]Lucky 45[/color]"
+  description: "Luck always beats skill, ya weasel. [color=yellow]5 second between ammo recharges.[/color]"
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 5
+    priority: 2
+    itemIconStyle: BigAction
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Revolvers/python.rsi
+    layers:
+    - state: icon
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:SunriseActionGunShootEvent
+  # endregion

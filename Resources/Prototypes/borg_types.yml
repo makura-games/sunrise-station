@@ -17,10 +17,12 @@
     - BorgModuleScience #until sciborgs are added
 
   defaultModules:
+  - BorgModulePrying
   - BorgModuleTool
   - BorgModuleInflatable
   - BorgModuleArtifact
   - BorgModuleAnomaly
+  - BorgModuleRobotics # Sunrise-Edit
 
   radioChannels:
   - Science
@@ -64,6 +66,7 @@
 
   defaultModules:
   - BorgModuleStandart
+  - BorgModulePrying
   - BorgModuleAdvancedTool
   - BorgModuleCable
   - BorgModuleConstruction
@@ -122,11 +125,11 @@
 
   defaultModules:
   - BorgModuleStandart
+  - BorgModulePrying
+  - BorgModuleTool
   - BorgModuleMining
   - BorgModuleTraversal
   - BorgModuleAppraisal
-  - BorgModuleMiningCombat
-
   radioChannels:
   - Supply
   - Science
@@ -138,17 +141,6 @@
       volume: -15
 
   addComponents:
-  - type: BorgJetpack
-    acceleration: 1
-    friction: 0.3
-    weightlessModifier: 1.3
-  - type: Appearance
-  - type: GenericVisualizer
-    visuals:
-      enum.JetpackVisuals.Enabled:
-        enum.JetpackVisuals.Layer:
-          True: {state: icon-on}
-          False: {state: icon}
   - type: InnateItem
     instantActions:
     - HandheldStationMapUnpowered
@@ -186,6 +178,7 @@
 
   defaultModules:
   - BorgModuleStandart
+  - BorgModulePrying
   - BorgModuleCleaning
   - BorgModuleCustodial
 
@@ -198,7 +191,7 @@
     collection: FootstepJanitorBorg
     params:
       volume: -5
-  # Sunrise-Start
+  # Sunrise-End
 
   # Visual
   inventoryTemplateId: borgShort
@@ -215,10 +208,10 @@
   - type: FootprintAreaCleaner
   - type: Absorbent
     pickupAmount: 500
-  - type: SolutionContainerManager
-    solutions:
-      absorbed:
-        maxVol: 500
+  - type: Solution
+    id: absorbed
+    solution:
+      maxVol: 500
   - type: Spillable
     solution: absorbed
   - type: RefillableSolution
@@ -243,7 +236,7 @@
     - BorgModuleMedical
 
   defaultModules:
-  - BorgModuleStandart
+  - BorgModulePrying
   - BorgModuleChemical
   - BorgModuleTopicals
   - BorgModuleRescue
@@ -270,9 +263,9 @@
   - type: InnateItem
     instantActions:
     - HandheldStationMapUnpowered
-    - HandheldEmergencyCrewMonitor
+    - HandheldEmergencyCrewMonitorBorg
     entityTargetActions:
-    - HandheldHealthAnalyzerUnpowered
+    - HandheldHealthAnalyzer
   # Sunrise-End
 
   # Visual
@@ -310,17 +303,24 @@
     - BorgModuleGeneric
     - BorgModuleService
 
+  # Sunrise-Start
   defaultModules:
   - BorgModuleStandart
+  - BorgModulePrying
   - BorgModuleMusique
-  - BorgModuleService
+  - BorgModulePaperwork
+  - BorgModuleBartender
+  - BorgModuleCooking
   - BorgModuleClowning
-  - BorgModuleGardening
-  - BorgModuleHarvesting
+  - BorgModuleExtensiveGardening
+  # Sunrise-End
 
   radioChannels:
   - Science
   - Service
+
+  addComponents:
+  - type: SolutionScanner
 
   # Visual
   inventoryTemplateId: borgTall

@@ -27,15 +27,6 @@
     brightness: 1.5
 
 - type: shader
-  id: ModernNightVisionShader
-  kind: source
-  path: "/Textures/_Sunrise/Shaders/night.swsl"
-  params:
-    NightVisionBoost: 2.0
-    NightVisionThreshold: 0.3
-    BlueTintIntensity: 0.6
-
-- type: shader
   id: Gradient
   kind: source
   path: "/Textures/_Sunrise/Shaders/gradient.swsl"
@@ -44,3 +35,11 @@
   id: RoughGradient
   kind: source
   path: "/Textures/_Sunrise/Shaders/gradient_rough.swsl"
+
+- type: shader
+  id: TutorialTargetOutline
+  kind: source
+  path: "/Textures/Shaders/outline.swsl"
+  params:
+    outline_color: "#FFD84DCC"
+    outline_fullbright: true

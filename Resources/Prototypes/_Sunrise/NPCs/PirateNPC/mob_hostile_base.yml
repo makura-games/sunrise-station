@@ -3,8 +3,7 @@
   abstract: true
   components:
   - type: Temperature
-    currentTemperature: 310.15
-    specificHeat: 42
+    temperature: 310.15
   - type: TemperatureDamage
     heatDamageThreshold: 2000 # Should prevent mobs from taking damage on planets with extreme heat
     coldDamageThreshold: -250 # Should make mobs immune to cold planets
@@ -33,13 +32,19 @@
   - type: PassiveDamage
     allowedStates:
     - Alive
-    damageCap: 125
     damage:
-      groups:
-        Brute: -0.5
-        Burn: -0.5
-        Airloss: -0.25
-        Genetic: -0.25
+      types:
+        Blunt: -0.17
+        Slash: -0.17
+        Piercing: -0.16
+        Heat: -0.13
+        Shock: -0.13
+        Cold: -0.12
+        Caustic: -0.12
+        Asphyxiation: -0.13
+        Bloodloss: -0.12
+        Cellular: -0.13
+        Mangleness: -0.12
 
 - type: entity
   id: MobPassiveRegen
@@ -49,13 +54,19 @@
     allowedStates:
     - Alive
     - Critical
-    damageCap: 125
     damage:
-      groups:
-        Brute: -1
-        Burn: -1
-        Airloss: -1
-        Genetic: -1
+      types:
+        Blunt: -0.17
+        Slash: -0.17
+        Piercing: -0.16
+        Heat: -0.13
+        Shock: -0.13
+        Cold: -0.12
+        Caustic: -0.12
+        Asphyxiation: -0.5
+        Bloodloss: -0.5
+        Cellular: -0.5
+        Mangleness: -0.5
 
 - type: entity
   id: MobPassiveRegenMedium
@@ -65,13 +76,19 @@
     allowedStates:
     - Alive
     - Critical
-    damageCap: 125
     damage:
-      groups:
-        Brute: -2
-        Burn: -2
-        Airloss: -3
-        Genetic: -3
+      types:
+        Blunt: -0.33
+        Slash: -0.33
+        Piercing: -0.34
+        Heat: -0.25
+        Shock: -0.25
+        Cold: -0.25
+        Caustic: -0.25
+        Asphyxiation: -0.75
+        Bloodloss: -0.75
+        Cellular: -0.75
+        Mangleness: -0.75
 
 - type: entity
   id: MobPassiveRegenStrong
@@ -82,13 +99,19 @@
     - Alive
     - Critical
     - Dead
-    damageCap: 9999
     damage:
-      groups:
-        Brute: -1
-        Burn: -1
-        Airloss: -1
-        Genetic: -1
+      types:
+        Blunt: -0.33
+        Slash: -0.33
+        Piercing: -0.34
+        Heat: -0.25
+        Shock: -0.25
+        Cold: -0.25
+        Caustic: -0.25
+        Asphyxiation: -0.5
+        Bloodloss: -0.5
+        Cellular: -0.5
+        Mangleness: -0.5
 
 #endregion
 
@@ -97,9 +120,8 @@
   id: MobEnhancedMovement
   abstract: true
   components:
-  - type: MovementAlwaysTouching
-  - type: MovementIgnoreGravity
-  - type: NoSlip
+  #- type: MovementAlwaysTouching
+  #- type: MovementIgnoreGravity
   - type: ProtectedFromStepTriggers
   - type: Climbing
   - type: Tool
@@ -153,8 +175,8 @@
   abstract: true
   components:
   - type: MovementSpeedModifier
-    baseWalkSpeed : 5
-    baseSprintSpeed : 5
+    baseWalkSpeed : 5.5
+    baseSprintSpeed : 5.5
 
 - type: entity
   id: MobMovementSpeedModifierBoss
@@ -193,6 +215,7 @@
   id: MobHostileBossBase
   abstract: true
   parent:
+  - MobDungeonAtmos
   - MobEnhancedMovement
   - MobStaminaBoss
   - MobMovementSpeedModifierBoss
@@ -208,7 +231,7 @@
     - FootstepSound
     - DoorBumpOpener
     - CannotSuicide
-    - PirateBoss
+    - NpcBoss
 #endregion
 
 #region Inventories
@@ -296,7 +319,7 @@
 # Human NPC, uses equipment, immune to vacuum/low pressure
 - type: entity
   save: false
-  suffix: AI, Hostile
+  suffix: AI, SimpleHostile
   abstract: true
   parent:
   - MobDungeonAtmos
@@ -305,10 +328,11 @@
   - MobBloodstream
   - MobFlammable
   - MobEnhancedMovement
-  - BaseMobSpecies
+  - MobHuman
   - MobHumanoidHostileAIComplex
   id: MobHumanoidHostileBase
   components:
+  - type: Climbing
   - type: NPCRetaliation
     attackMemoryLength: 10
   - type: MobMover
@@ -326,14 +350,12 @@
       60: 0.5
   - type: Blindable
   - type: Butcherable
-    butcheringType: Spike
     spawned:
     - id: FoodMeatRotten
       amount: 2
   - type: NpcFactionMember
     factions:
     - SimpleHostile
-  - type: Carriable # Carrying system from nyanotrasen.
   - type: Respirator
     updateInterval: 99999 # Shouldn't run often, if ever.
     suffocationThreshold: -100 # Should never happen.
@@ -341,11 +363,19 @@
       types: {}
     damageRecovery:
       types: {}
+  - type: Bloodstream
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: Blood
+        Quantity: 200 # Less Messy around
+  - type: MeleeWeapon
+    hidden: true
+    animation: WeaponArcInvisibleNPC
 
 # NonHuman NPC base, no equipment, immune to vacuum/low pressure
 - type: entity
   save: false
-  suffix: AI, Pirate
+  suffix: AI, SimpleHostile
   abstract: true
   parent:
   - BaseMob
@@ -384,8 +414,6 @@
   - type: ZombieImmune
   - type: Hands
   - type: Puller
-  - type: NameIdentifier
-    group: GenericNumber
   - type: SlowOnDamage
     speedModifierThresholds:
       45: 0.7
@@ -403,13 +431,20 @@
   - type: NpcFactionMember
     factions:
     - SimpleHostile
-  - type: Carriable # Carrying system from nyanotrasen.
   - type: Tag
     tags:
     - CanPilot
     - FootstepSound
     - DoorBumpOpener
     - CannotSuicide
+  - type: Bloodstream
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: Blood
+        Quantity: 150
+  - type: MeleeWeapon
+    hidden: true
+    animation: WeaponArcInvisibleNPC
 
 #region Gibb
 - type: entity
@@ -422,3 +457,4 @@
     deleteOrgans: true
     gib: false
     useArgumentEntity: true
+

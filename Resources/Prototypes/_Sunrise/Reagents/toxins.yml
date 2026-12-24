@@ -1,4 +1,3 @@
-# © SUNRISE, An EULA/CLA with a hosting restriction, full text: https://github.com/space-sunrise/space-station-14/blob/master/CLA.txt
 - type: reagent
   id: FluorosulfuricAcidHumanoidXeno
   name: reagent-name-fluorosulfuric-acid
@@ -7,8 +6,8 @@
   physicalDesc: reagent-physical-desc-strong-smelling
   flavor: acid
   color: "#44944A"
-  boilingPoint: 165
-  meltingPoint: -87
+  boilingPoint: 78.2
+  meltingPoint: -19.4
   reactiveEffects:
     Acidic:
       methods: [ Touch ]
@@ -22,7 +21,7 @@
         ignoreResistances: false
         damage:
           types:
-            Caustic: 5
+            Caustic: 1
       - !type:Emote
         conditions:
         - !type:TagCondition
@@ -31,7 +30,7 @@
         emote: Scream
         probability: 0.2
   metabolisms:
-    Poison:
+    Bloodstream:
       metabolismRate: 3.00 # High damage, high metabolism rate. You need a lot of units to crit. Simulates acid burning through you fast.
       effects:
       - !type:HealthChange
@@ -41,7 +40,7 @@
           inverted: true
         damage:
           types:
-            Caustic: 15
+            Caustic: 7
       - !type:PopupMessage
         conditions:
         - !type:TagCondition
@@ -90,7 +89,7 @@
           emote: Scream
           probability: 0.8
   metabolisms:
-    Poison:
+    Bloodstream:
       effects:
         - !type:HealthChange
           conditions:
@@ -120,13 +119,29 @@
   physicalDesc: reagent-physical-desc-translucent
   flavor: bitter
   color: "#61b440"
+  plantMetabolism:
+  - !type:PlantAdjustMutationLevel
+    amount: 0.3
+    mutationTable: RandomPlantMutations
   metabolisms:
-    Medicine:
+    Bloodstream:
+      metabolismRate: 0.25
       effects:
       - !type:HealthChange
         damage:
           types:
-            Poison: 5
+            Radiation: 0.05
+            Poison: 0.05
+            Caustic: 0.05
+            Mangleness: 0.05
+      - !type:PopupMessage
+        type: Local
+        visualType: Large
+        messages: [ "generic-reagent-effect-burning-insides" ]
+        probability: 0.15
+      - !type:Emote
+        emote: Scream
+        probability: 0.2
 
 - type: reagent
   id: MuteToxinAbductor
@@ -138,11 +153,10 @@
   boilingPoint: 255.0
   meltingPoint: 36.0
   metabolisms:
-    Narcotic:
+    Bloodstream:
       effects:
-      - !type:GenericStatusEffect
-        key: Muted
-        component: Muted
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectMuted
         type: Add
         time: 30
 
@@ -156,7 +170,7 @@
   boilingPoint: 444.0
   meltingPoint: 128.0
   metabolisms:
-    Narcotic:
+    Bloodstream:
       effects: # It would be nice to have speech slurred or mumbly, but accents are a bit iffy atm. Same for distortion effects.
       - !type:MovementSpeedModifier
         walkSpeedModifier: 0.65

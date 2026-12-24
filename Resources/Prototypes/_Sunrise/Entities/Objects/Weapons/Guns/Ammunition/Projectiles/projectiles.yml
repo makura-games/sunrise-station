@@ -4,6 +4,11 @@
   categories: [ HideSpawnMenu ]
   name: bullet (.308 incendiary)
   components:
+  - type: RadarBlip
+    color: "#FF6A6A"
+    scale: 0.3
+    shape: Triangle
+    requireInSpace: true
   - type: Projectile
     damage:
       types:
@@ -24,6 +29,7 @@
       shader: unshaded
     color: "#d15b00"
   - type: Projectile
+    armorPenetration: -0.3
     damage:
       types:
         Piercing: 1.5

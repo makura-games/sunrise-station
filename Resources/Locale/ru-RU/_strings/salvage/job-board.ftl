@@ -7,13 +7,13 @@ job-board-ui-window-title = Доска объявлений
 job-board-ui-label-rank = [bold]Ранг:[/bold]
 job-board-ui-label-items = Цель: [color=red]{ $item }[/color]
 job-board-label-text =
-    {"[head=2]Груз для утилизации[/head]"}
+    { "[head=2]Груз для утилизации[/head]" }
     { "[italic]Для использования только при официальных внестанционных грузах для утилизации.[/italic]" }
-
+    
     { "[bold]Цель:[/bold]" } { $target }
     { "[bold]Награда:[/bold]" } ${ $reward }
-
-
+    
+    
     { "[italic]Грузы подлежат проверке корпорацией Donk[/italic]" }
 salv-job-board-name-BountyTeethSpaceCarp = Космический карп
 salv-job-board-name-BountySalvageScrap = Глубоководный космический мусор
@@ -26,6 +26,8 @@ salv-job-board-name-BountyTeethSharkminnow = Акуломинь
 salv-job-board-name-BountyGoliathPlates = Голиаф
 salv-job-board-name-BountyHivelordRemains = Повелитель улья
 salv-job-board-name-BountySalvageDiamond = Алмаз
+salv-job-board-name-SunriseBountySalvageSovietDamagedIDCardsCollector = Поврежденные советские ID-карты
+salv-job-board-name-SunriseBountySalvageSovietDamagedOfficerIDCardsCollector = Поврежденные офицерские советские ID-карты
 bounty-description-tooth-space-carp = Нам нужен образец зубов космического карпа. Вы можете найти этих парней на всевозможных обломках. Только будьте осторожны с их укусом.
 bounty-description-salvage-scrap = Мы исследуем влияние глубокого космоса на станционные материалы, и нам нужны образцы. Найдите старый хлам на обломках и принесите его нам.
 bounty-description-salvage-ore-gold = Мы занимаемся экспериментальным новым процессом производства электроники. Доставьте нам большое количество неочищенной золотой руды. Она может быть получена из любого источника.

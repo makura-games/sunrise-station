@@ -14,12 +14,11 @@ using Robust.Shared.Random;
 
 namespace Content.Server.Audio;
 
-public sealed class ContentAudioSystem : SharedContentAudioSystem
+public sealed partial class ContentAudioSystem : SharedContentAudioSystem
 {
-    [Dependency] private readonly AudioSystem _serverAudio = default!;
-    [Dependency] private readonly IRobustRandom _robustRandom = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
+    [Dependency] private AudioSystem _serverAudio = default!;
+    [Dependency] private IRobustRandom _robustRandom = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
 
     private SoundCollectionPrototype? _lobbyMusicCollection = default!;
     private string[]? _lobbyPlaylist;
@@ -36,7 +35,7 @@ public sealed class ContentAudioSystem : SharedContentAudioSystem
             {
                 //Checks to see if the sound collection exists. If it does change it if not defaults to null
                 // as the new _lobbyMusicCollection meaning it wont play anything in the lobby.
-                if(_prototypeManager.TryIndex<SoundCollectionPrototype>(x, out var outputSoundCollection))
+                if(ProtoMan.TryIndex<SoundCollectionPrototype>(x, out var outputSoundCollection))
                 {
                     _lobbyMusicCollection = outputSoundCollection;
                 }
@@ -55,6 +54,9 @@ public sealed class ContentAudioSystem : SharedContentAudioSystem
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundCleanup);
         SubscribeLocalEvent<RoundStartingEvent>(OnRoundStart);
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnProtoReload);
+        // Sunrise added start - обновляем lobby playlist для свежего лобби после cleanup.
+        InitializeSunriseRoundFlowAudio();
+        // Sunrise added end
     }
 
     private void OnRoundCleanup(RoundRestartCleanupEvent ev)
@@ -86,12 +88,10 @@ public sealed class ContentAudioSystem : SharedContentAudioSystem
 
     private void OnRoundEnd(RoundEndMessageEvent ev)
     {
-        // The lobby song is set here instead of in RestartRound,
-        // because ShowRoundEndScoreboard triggers the start of the music playing
-        // at the end of a round, and this needs to be set before RestartRound
-        // in order for the lobby song status display to be accurate.
-        _lobbyPlaylist = ShuffleLobbyPlaylist();
-        RaiseNetworkEvent(new LobbyPlaylistChangedEvent(_lobbyPlaylist));
+        // Sunrise edit start - сбрасываем старый плейлист, чтобы PlayerJoinLobby не отправил устаревшие tracks.
+        // A fresh shuffled playlist is generated after cleanup in the Sunrise round-flow hook.
+        HandleSunriseRoundEndLobbyPlaylist();
+        // Sunrise edit end
     }
 
     private string[] ShuffleLobbyPlaylist()

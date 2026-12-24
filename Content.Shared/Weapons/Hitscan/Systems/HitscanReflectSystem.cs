@@ -6,7 +6,7 @@ using Robust.Shared.Random;
 
 namespace Content.Shared.Weapons.Hitscan.Systems;
 
-public sealed class HitscanReflectSystem : EntitySystem
+public sealed partial class HitscanReflectSystem : EntitySystem
 {
     public override void Initialize()
     {
@@ -43,7 +43,6 @@ public sealed class HitscanReflectSystem : EntitySystem
             ShotDirection = ev.Direction,
             Gun = data.Gun,
             Shooter = data.HitEntity.Value,
-            OutputTrace = data.OutputTrace, // Starlight
         };
 
         RaiseLocalEvent(hitscan, ref hitFiredEvent);

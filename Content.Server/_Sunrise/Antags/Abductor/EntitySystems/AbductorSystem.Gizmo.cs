@@ -1,84 +1,111 @@
 ﻿using Content.Shared._Sunrise.Antags.Abductor;
-using Content.Shared.Actions;
-using Content.Shared.DoAfter;
-using Content.Shared.Effects;
-using Robust.Shared.Player;
-using Robust.Shared.Prototypes;
-using Robust.Shared.Spawners;
-using Robust.Server.GameObjects;
-using Content.Shared.Interaction;
-using Content.Shared.Weapons.Melee.Events;
-using System.Linq;
-using Content.Shared.Tag;
-using Content.Shared.Popups;
-using System;
 using Content.Shared.ActionBlocker;
+using Content.Shared.DoAfter;
+using Content.Shared.Interaction;
+using Content.Shared.Popups;
 using Content.Shared.Starlight.Medical.Surgery;
+using Content.Shared.Weapons.Melee.Events;
+using Robust.Shared.Player;
 
 namespace Content.Server._Sunrise.Antags.Abductor;
 
-public sealed partial class AbductorSystem : SharedAbductorSystem
+public sealed partial class AbductorSystem
 {
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly ActionBlockerSystem _actionBlockerSystem = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private ActionBlockerSystem _actionBlockerSystem = default!;
 
-    private static readonly ProtoId<TagPrototype> _abductor = "Abductor";
     public void InitializeGizmo()
     {
         SubscribeLocalEvent<AbductorGizmoComponent, AfterInteractEvent>(OnGizmoInteract);
         SubscribeLocalEvent<AbductorGizmoComponent, MeleeHitEvent>(OnGizmoHitInteract);
-
         SubscribeLocalEvent<AbductorGizmoComponent, AbductorGizmoMarkDoAfterEvent>(OnGizmoDoAfter);
     }
 
     private void OnGizmoHitInteract(Entity<AbductorGizmoComponent> ent, ref MeleeHitEvent args)
     {
-        if (args.HitEntities.Count != 1) return;
-        var target = args.HitEntities[0];
-        if (!HasComp<SurgeryTargetComponent>(target)) return;
-        GizmoUse(ent, target, args.User);
+        if (args.Handled || !args.IsHit)
+            return;
+
+        if (args.HitEntities.Count != 1)
+            return;
+
+        if (TryStartMarkingTarget(ent, args.HitEntities[0], args.User))
+            args.Handled = true;
     }
 
     private void OnGizmoInteract(Entity<AbductorGizmoComponent> ent, ref AfterInteractEvent args)
     {
-        if (!_actionBlockerSystem.CanInstrumentInteract(args.User, args.Used, args.Target)) return;
-        if (!args.Target.HasValue) return;
+        if (args.Handled || args.Target is not { } target)
+            return;
 
-        if (TryComp<AbductorConsoleComponent>(args.Target, out var console))
+        if (!args.CanReach)
+            return;
+
+        if (!_actionBlockerSystem.CanInstrumentInteract(args.User, args.Used, args.Target))
+            return;
+
+        if (TryComp<AbductorConsoleComponent>(target, out var console))
         {
             console.Target = ent.Comp.Target;
+            Dirty(target, console);
+
             _popup.PopupEntity(Loc.GetString("abductors-ui-gizmo-transferred"), args.User);
-            _color.RaiseEffect(Color.FromHex("#00BA00"), new List<EntityUid>(2) { ent.Owner, args.Target.Value }, Filter.Pvs(args.User, entityManager: EntityManager));
-            UpdateGui(console.Target, (args.Target.Value, console));
+            _color.RaiseEffect(Color.FromHex("#00BA00"), new List<EntityUid> { ent.Owner, target },
+                Filter.Pvs(args.User, entityManager: EntityManager));
+
+            UpdateGui(console.Target, (target, console));
+            args.Handled = true;
             return;
         }
 
-        if (HasComp<SurgeryTargetComponent>(args.Target))
-            GizmoUse(ent, args.Target.Value, args.User);
-    }
-
-    private void GizmoUse(Entity<AbductorGizmoComponent> ent, EntityUid target, EntityUid user)
-    {
-        var time = TimeSpan.FromSeconds(6);
-        if (_tags.HasTag(target, _abductor))
-            time = TimeSpan.FromSeconds(0.5);
-
-        var doAfter = new DoAfterArgs(EntityManager, user, time, new AbductorGizmoMarkDoAfterEvent(), ent, target, ent.Owner)
-        {
-            BreakOnMove = true,
-            BreakOnDamage = true,
-            DistanceThreshold = 1f
-        };
-        _doAfter.TryStartDoAfter(doAfter);
+        if (TryStartMarkingTarget(ent, target, args.User))
+            args.Handled = true;
     }
 
     private void OnGizmoDoAfter(Entity<AbductorGizmoComponent> ent, ref AbductorGizmoMarkDoAfterEvent args)
     {
-        if (args.Target is null) return;
-        ent.Comp.Target = GetNetEntity(args.Target);
-        EnsureComp<AbductorVictimComponent>(args.Target.Value, out var victimComponent);
-        victimComponent.LastActivation = _time.CurTime + TimeSpan.FromMinutes(5);
+        if (args.Handled || args.Cancelled || args.Target is not { } target)
+            return;
 
-        victimComponent.Position ??= EnsureComp<TransformComponent>(args.Target.Value).Coordinates;
+        if (!CanMarkTarget(target))
+            return;
+
+        DoMarkTarget(ent, target);
+        args.Handled = true;
+    }
+
+    private bool TryStartMarkingTarget(Entity<AbductorGizmoComponent> gizmo, EntityUid target, EntityUid user)
+    {
+        if (!CanMarkTarget(target))
+            return false;
+
+        var doAfter = new DoAfterArgs(EntityManager, user, GetMarkDelay(gizmo, target),
+                                        new AbductorGizmoMarkDoAfterEvent(),
+                                        gizmo, target, gizmo.Owner)
+        {
+            BreakOnMove = true,
+            BreakOnDamage = true,
+            DistanceThreshold = 1f,
+            CancelDuplicate = false,
+        };
+
+        return _doAfter.TryStartDoAfter(doAfter);
+    }
+
+    private bool CanMarkTarget(EntityUid target)
+        => Exists(target) && HasComp<SurgeryTargetComponent>(target);
+
+    private TimeSpan GetMarkDelay(Entity<AbductorGizmoComponent> gizmo, EntityUid target)
+        => _tags.HasTag(target, gizmo.Comp.FastMarkTag) ? gizmo.Comp.FastMarkDelay : gizmo.Comp.MarkDelay;
+
+    private void DoMarkTarget(Entity<AbductorGizmoComponent> gizmo, EntityUid target)
+    {
+        gizmo.Comp.Target = GetNetEntity(target);
+        Dirty(gizmo);
+
+        EnsureComp<AbductorVictimComponent>(target, out var victim);
+        victim.LastActivation = _time.CurTime + gizmo.Comp.VictimActivationDelay;
+        victim.Position ??= Transform(target).Coordinates;
+        Dirty(target, victim);
     }
 }

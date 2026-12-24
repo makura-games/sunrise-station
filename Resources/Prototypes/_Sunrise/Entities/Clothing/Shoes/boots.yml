@@ -35,7 +35,7 @@
   parent: ClothingShoesBaseButcherable
   id: ClothingShoesUSSPBlack
   name: USSP leather boots
-  description: Old stuff, straight out of SSSP.
+  description: Old stuff, straight out of USSP.
   components:
   - type: Sprite
     sprite: _Sunrise/Clothing/Shoes/ussp.rsi
@@ -74,3 +74,36 @@
     sprite: _Sunrise/Clothing/Shoes/metaton.rsi
   - type: Clothing
     sprite: _Sunrise/Clothing/Shoes/metaton.rsi
+
+- type: entity
+  parent: ClothingShoesBootsCombat
+  id: ClothingShoesBootsAbductor
+  name: abductor boots
+  description: The boots of the abductors, made from a strange material. They are also very comfortable to wear, making them a popular choice among abductors.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Abductor/Clothing/Shoes/Boots/abductor.rsi
+  - type: Clothing
+    sprite: _Sunrise/Abductor/Clothing/Shoes/Boots/abductor.rsi
+
+- type: entity
+  parent: ClothingShoesBaseButcherable
+  id: ClothingShoesBootsArbiter
+  name: arbiter shoes
+  description: Heavy shoes with gold hardware. They pinch a little at the sides, testing your composure, but the sole is a true pocket of warmth. In them you can stand for hours on the icy floor of an archive without fearing a chill.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Shoes/Boots/arbiter_shoes.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Shoes/Boots/arbiter_shoes.rsi
+
+- type: entity
+  parent: ClothingShoesBaseButcherable
+  id: ClothingShoesBootsRedMist
+  name: red mist boots
+  description: Field boots in a dark finish with reinforced shaping. Meant for long movement and short conversations.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Shoes/Boots/redmist_shoes.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Shoes/Boots/redmist_shoes.rsi

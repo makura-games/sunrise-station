@@ -35,7 +35,7 @@
   abstract: true
   components:
   - type: StationTransitHub
-    map: /Maps/_Sunrise/Nonstations/transit_hub.yml
+    map: /Maps/_Sunrise/Nonstations/transit_hub_big.yml # Временно, пока не домапят
     biomes:
     - PlainGrasslands
     - PlainLowDesert
@@ -80,7 +80,17 @@
   abstract: true
   components:
   - type: AlertLevel
-    alertLevelPrototype: stationPrisonAlerts
+    availableAlertLevels:
+    - SunrisePrisonRollCall
+    - SunrisePrisonBreakfast
+    - SunrisePrisonWork
+    - SunrisePrisonExercise
+    - SunrisePrisonRest
+    - SunrisePrisonShower
+    - SunrisePrisonLightsOut
+    - SunrisePrisonLockdown
+    defaultAlertLevel: SunrisePrisonLightsOut
+    currentAlertLevel: SunrisePrisonLightsOut
 
 - type: entity
   id: BaseStationAntagsTargets
@@ -111,3 +121,21 @@
   abstract: true
   components:
   - type: StationMessengerSpam
+
+- type: entity
+  id: BaseStationCriminalRecords
+  abstract: true
+  components:
+  - type: StationCriminalRecords
+
+- type: entity
+  id: BaseStationCorporateLaw
+  abstract: true
+  components:
+  - type: StationCorporateLaw
+
+- type: entity
+  id: BaseStationMainStation
+  abstract: true
+  components:
+  - type: MainStation

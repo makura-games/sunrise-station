@@ -54,6 +54,12 @@
     - BassGuitarInstrument
 
 - type: loadout
+  id: FretlessBassGuitar
+  storage:
+    back:
+    - FretlessBassGuitarInstrument
+
+- type: loadout
   id: RockGuitar
   storage:
     back:
@@ -167,14 +173,3 @@
     back:
     - BagpipeInstrument
 
-# Sunrise-start
-
-- type: loadout
-  id: SuperSynthesizer
-  equipment:
-    back: SuperSynthesizerInstrument
-  effects:
-  - !type:GroupLoadoutEffect
-    proto: MusicGoldenInstrument
-
-# Sunrise-end

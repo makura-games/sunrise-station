@@ -9,6 +9,7 @@
     containers:
       key_slots: !type:Container
   - type: Headset
+    toggleAction: ActionToggleHeadset
   - type: EncryptionKeyHolder
     keySlots: 4
   - type: Sprite
@@ -19,6 +20,10 @@
     slots:
     - ears
     sprite: Clothing/Ears/Headsets/base.rsi
+  - type: UserInterface
+    interfaces:
+      enum.HeadsetUiKey.Key:
+        type: HeadsetBoundUserInterface
 
 - type: entity
   abstract: true
@@ -111,7 +116,7 @@
     sprite: _Sunrise/Clothing/Ears/Headsets/command.rsi
 
 - type: entity
-  parent: ClothingHeadset
+  parent: [ClothingHeadset, BaseCommandContraband]
   id: ClothingHeadsetBlueShieldEnsign
   name: blue shield ensign headset
   description:
@@ -138,6 +143,7 @@
       key_slots:
       - EncryptionKeyBlueShield
       - EncryptionKeyCommon
+      - EncryptionKeyCommand # Cause we dont have Ensign on station.
   - type: Sprite
     sprite: _Sunrise/Clothing/Ears/Headsets/command.rsi
   - type: Clothing
@@ -256,6 +262,113 @@
   - type: EncryptionKeyHolder
     keySlots: 5
   - type: Sprite
-    sprite: Clothing/Ears/Headsets/syndicate.rsi
+    sprite: _Sunrise/Clothing/Ears/Headsets/syndicate.rsi
   - type: Clothing
-    sprite: Clothing/Ears/Headsets/syndicate.rsi
+    sprite: _Sunrise/Clothing/Ears/Headsets/syndicate.rsi
+
+- type: entity
+  parent: [ClothingHeadset, BaseTSFContraband]
+  id: ClothingHeadsetTSFTrader
+  name: Trans-Solar Trader's headset
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyTSF
+      - EncryptionKeyCommon
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Ears/Headsets/cargo.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Ears/Headsets/cargo.rsi
+
+- type: entity
+  parent: [ClothingHeadsetAlt, BaseTSFContraband]
+  id: ClothingHeadsetAltTSF
+  name: Trans-Solar Marine Corps bowman headset
+  description: An ergonomic combat headset used by the TSMC. Protects against loud noises.
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyTSF
+      - EncryptionKeyCommand
+      - EncryptionKeyCommon
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Ears/Headsets/command.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Ears/Headsets/command.rsi
+
+- type: entity
+  parent: ClothingHeadsetAlt
+  id: ClothingHeadsetAltERT
+  name: ert over-ear headset
+  description: The ERT headset
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyERT
+      - EncryptionKeyStationMaster
+      - EncryptionKeyBlueShield
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Ears/Headsets/ert.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Ears/Headsets/ert.rsi
+  - type: EncryptionKeyHolder
+
+- type: entity
+  parent: ClothingHeadsetAlt
+  id: ClothingHeadsetAltDeathSquad
+  name: death squad over-ear headset
+  description: A headset for an unknown squad.
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyDeathSquad
+      - EncryptionKeyERT
+      - EncryptionKeyStationMaster
+      - EncryptionKeyBlueShield
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Ears/Headsets/deathsquad.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Ears/Headsets/deathsquad.rsi
+  - type: EncryptionKeyHolder
+    keySlots: 5
+
+- type: entity
+  parent: ClothingHeadsetAlt
+  id: ClothingHeadsetAltSpecOpsOfficer
+  name: special operations officer over-ear headset
+  description: Headset of a special operations officer.
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyCentCom
+      - EncryptionKeyDeathSquad
+      - EncryptionKeyERT
+      - EncryptionKeyStationMaster
+      - EncryptionKeyBlueShield
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Ears/Headsets/specopsofficer.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Ears/Headsets/specopsofficer.rsi
+  - type: EncryptionKeyHolder
+    keySlots: 6
+
+- type: entity
+  parent: [ClothingHeadsetAlt, BaseCommandContraband]
+  id: ClothingHeadsetAltRepresentativeNT
+  name: representative over-ear headset
+  description: A headset for a corporate representative, featuring a modified intercom module.
+  components:
+  - type: ContainerFill
+    containers:
+      key_slots:
+      - EncryptionKeyStationMaster
+      - EncryptionKeyBlueShield
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Ears/Headsets/representative.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Ears/Headsets/representative.rsi

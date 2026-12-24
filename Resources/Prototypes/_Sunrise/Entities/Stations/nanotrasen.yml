@@ -3,11 +3,15 @@
   parent:
   - BaseStation
   - BaseStationNews
+  - BaseStationCargo
   - BaseStationJobsSpawning
   - BaseStationRecords
+  - BaseStationDeliveries
   - BaseStationNanotrasen
   - BaseStationSiliconLawCrewsimov
   - PrisonStationAlertLevels
+  - BaseStationCriminalRecords
+  - BaseStationCorporateLaw
   categories: [ HideSpawnMenu ]
   components:
   - type: Transform
@@ -22,7 +26,6 @@
   - BaseStationJobsSpawning
   - BaseStationRecords
   - BaseStationArrivals
-  - BaseStationGateway
   - BaseStationEvacuation
   - BaseStationAlertLevels
   - BaseStationMagnet
@@ -33,5 +36,7 @@
   - BaseStationNanotrasen
   - BaseStationDeliveries
   - BaseStationTransitHub
+  - BaseStationCorporateLaw
+  - BaseStationMainStation
   components:
   - type: Transform

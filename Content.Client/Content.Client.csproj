@@ -3,7 +3,7 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <OutputPath>..\bin\Content.Client\</OutputPath>
     <OutputType Condition="'$(FullRelease)' != 'True'">Exe</OutputType>
-    <WarningsAsErrors>RA0032;nullable</WarningsAsErrors>
+    <WarningsAsErrors>RA0032;nullable;CS8785</WarningsAsErrors>
   </PropertyGroup>
   <Import Project="../MSBuild/Content.props" />
   <ItemGroup>
@@ -27,10 +27,12 @@
     <Compile Include="..\SunrisePrivate\Content.Client\**\*.cs" Link="%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\SunrisePrivate\Content.Client\**\*.xaml" Link="%(RecursiveDir)%(Filename)%(Extension)" />
     <AdditionalFiles Include="..\SunrisePrivate\Content.Client\**\*.xaml" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Remove="Launcher\LauncherConnecting.cs" Condition="Exists('..\SunrisePrivate\Content.Client\Launcher\LauncherConnecting.cs')" />
   </ItemGroup>
   <PropertyGroup Condition="Exists('..\SunrisePrivate\Content.Client')">
     <DefineConstants>$(DefineConstants);SUNRISE_PRIVATE</DefineConstants>
   </PropertyGroup>
   <Import Project="..\RobustToolbox\MSBuild\Robust.Properties.targets" />
   <Import Project="..\RobustToolbox\MSBuild\XamlIL.targets" />
+  <Import Project="..\RobustToolbox\MSBuild\Robust.EntitySystemSubscriptionsGenerator.targets" />
 </Project>

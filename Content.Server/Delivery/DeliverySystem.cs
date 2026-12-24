@@ -1,7 +1,7 @@
+using Content.Server._Sunrise.Messenger;
 using Content.Server.Cargo.Systems;
 using Content.Server.Chat.Systems;
 using Content.Server.Station.Systems;
-using Content.Server.StationRecords.Systems;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Prototypes;
 using Content.Shared.Chat;
@@ -9,6 +9,7 @@ using Content.Shared.Delivery;
 using Content.Shared.FingerprintReader;
 using Content.Shared.Labels.EntitySystems;
 using Content.Shared.StationRecords;
+using Content.Shared.StationRecords.Systems;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
@@ -21,16 +22,16 @@ namespace Content.Server.Delivery;
 /// </summary>
 public sealed partial class DeliverySystem : SharedDeliverySystem
 {
-    [Dependency] private readonly CargoSystem _cargo = default!;
-    [Dependency] private readonly SharedAppearanceSystem _appearance = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly StationRecordsSystem _records = default!;
-    [Dependency] private readonly StationSystem _station = default!;
-    [Dependency] private readonly FingerprintReaderSystem _fingerprintReader = default!;
-    [Dependency] private readonly LabelSystem _label = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
-    [Dependency] private readonly ChatSystem _chat = default!;
-    [Dependency] private readonly IPrototypeManager _protoMan = default!;
+    [Dependency] private CargoSystem _cargo = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private StationRecordsSystem _records = default!;
+    [Dependency] private StationSystem _station = default!;
+    [Dependency] private FingerprintReaderSystem _fingerprintReader = default!;
+    [Dependency] private LabelSystem _label = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
+    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private MessengerServerSystem _messengerServer = default!;
 
     /// <summary>
     /// Default reason to use if the penalization is triggered
@@ -55,7 +56,7 @@ public sealed partial class DeliverySystem : SharedDeliverySystem
 
         // Sunrise-Start
         HashSet<uint> siliconIds = new();
-        if (_records.GetRecordsOfType<GeneralStationRecord>(stationId, null) is { } records)
+        if (_records.GetRecordsOfType<GeneralStationRecord>(stationId) is { } records)
         {
             foreach (var (id, record) in records)
             {
@@ -65,7 +66,11 @@ public sealed partial class DeliverySystem : SharedDeliverySystem
         }
         // Sunrise-End
 
-        if (!_records.TryGetRandomRecord<GeneralStationRecord>(stationId, out var entry, siliconIds)) // Sunrise-Edit
+        if (!_records.TryGetRandomRecord<GeneralStationRecord>(
+                stationId,
+                out var entry,
+                siliconIds,
+                seedEntity: ent)) // Sunrise-Edit
             return;
 
         ent.Comp.RecipientName = entry.Name;
@@ -80,6 +85,28 @@ public sealed partial class DeliverySystem : SharedDeliverySystem
         {
             _fingerprintReader.AddAllowedFingerprint((ent.Owner, reader), entry.Fingerprint);
         }
+
+        // Sunrise-Start: Send PDA notification
+        var messengerServer = _messengerServer.GetServerEntity(stationId);
+        if (messengerServer != null)
+        {
+            var (serverUid, component) = messengerServer.Value;
+            foreach (var user in component.Users.Values)
+            {
+                if (user.Name == ent.Comp.RecipientName)
+                {
+                    _messengerServer.SendFakePersonalMessage(
+                        serverUid,
+                        user.UserId,
+                        "post",
+                        Loc.GetString("delivery-messenger-notification-sender"),
+                        Loc.GetString("delivery-messenger-notification-content")
+                    );
+                    break;
+                }
+            }
+        }
+        // Sunrise-End
 
         Dirty(ent);
     }
@@ -115,7 +142,7 @@ public sealed partial class DeliverySystem : SharedDeliverySystem
         if (ent.Comp.WasPenalized)
             return;
 
-        if (!_protoMan.Resolve(ent.Comp.PenaltyBankAccount, out var accountInfo))
+        if (!ProtoMan.Resolve(ent.Comp.PenaltyBankAccount, out var accountInfo))
             return;
 
         var multiplier = GetDeliveryMultiplier(ent);

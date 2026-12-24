@@ -13,6 +13,7 @@
     quickEquip: false
     slots:
     - belt
+    - suitStorage
   - type: Item
     size: Ginormous
   - type: Storage
@@ -37,4 +38,7 @@
         - PartRodMetal
         - Board
         - StationMapElectronics
+      components:
+        - DoorElectronics
+        - Circuitboard
   - type: Dumpable

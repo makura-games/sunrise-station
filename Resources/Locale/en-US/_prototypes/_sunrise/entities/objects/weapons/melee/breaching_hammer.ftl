@@ -1,2 +1,2 @@
 ent-SecBreachingHammer = breaching hammer
-    .desc = A large, heavy hammer with a long handle, used for breaking stones or other heavy material such as the skulls of violent criminals, also perfect for forcing your way trough airlocks.
+    .desc = A large, heavy breaching hammer with a long handle, designed for forcing open powered airlocks. Its weight makes it effective against obstacles, but not particularly suited for combat.

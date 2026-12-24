@@ -13,17 +13,27 @@
     - !type:DepartmentTimeRequirement
       department: Cargo
       time: 10h
-  weight: 10
+    # Sunrise added start - сохраняем чёрный список при переносе в требования роли
+    - !type:SpeciesRequirement
+      species: [Vox]
+      inverted: true
+    # Sunrise added end
   startingGear: QuartermasterGear
   icon: "JobIconQuarterMaster"
   supervisors: job-supervisors-captain
-  canBeAntag: true # Sunrise-Edit
   radioBold: true # Sunrise-Edit
-  displayWeight: 40  # Sunrise-Edit
+  # Sunrise-Start
+  alternativeTitles:
+  - job-alt-title-intendant
+  - job-alt-title-director-of-logistics
+  # Sunrise-End
   access:
   - Cargo
   - Salvage
-  - CargoPurchaseAccess  # Sunrise-Edit
+  # Sunrise-start
+  - CargoPurchaseAccess
+  - Mining
+  # Sunrise-end
   - Quartermaster
   - Maintenance
   - External
@@ -36,8 +46,6 @@
   - !type:AddComponentSpecial
     components:
       - type: CommandStaff
-  speciesBlacklist:
-  - Vox # Sunrise-Edit
 
 - type: startingGear
   id: QuartermasterGear

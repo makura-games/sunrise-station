@@ -104,6 +104,9 @@
   - unpausemap
   - restart
   - shutdown
+  - loadgrid
+  - addmap
+  - loadmap
 
 - Flags: SPAWN
   Commands:
@@ -122,6 +125,7 @@
   - gc
   - saveconfig
   - testlog
+  - loglevel # Sunrise-Edit
   - sudo
   - scsi
   - csi
@@ -133,6 +137,7 @@
   - replay_recording_start
   - replay_recording_stop
   - spin # Sunrise-Edit
+  - transfer_test
 
 - Flags: QUERY
   Commands:
@@ -142,4 +147,5 @@
 
 - Commands:
   - "|"
+  # - loglevel # Sunrise-Edit
   - oldhelp

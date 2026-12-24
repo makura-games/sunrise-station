@@ -203,8 +203,8 @@
       - Taser
       - SecBeltEquip
       - Radio
-      components:
       - Stunbaton
+      components:
       - FlashOnTrigger
       - Flash
       - Handcuff
@@ -216,7 +216,7 @@
           - FlashOnTrigger
       stunbaton:
         whitelist:
-          components:
+          tags:
           - Stunbaton
     sprite: Clothing/Belt/belt_overlay.rsi
   - type: Appearance
@@ -301,6 +301,39 @@
       # - 12,0,13,1 #Без второго 2на2
 
 - type: entity
+  parent: ClothingBeltMilitaryWebbing
+  id: ClothingBeltSyndicateUtility
+  name: utility belt
+  description: A reinforced utility belt with hidden tactical webbing under a common toolbelt shell.
+  components:
+  - type: Sprite
+    sprite: Clothing/Belt/utility.rsi
+  - type: Clothing
+    sprite: Clothing/Belt/utility.rsi
+  - type: Tag
+    tags:
+    - WhitelistChameleon
+
+- type: entity
+  parent: [ClothingBeltSyndicateUtility, BaseChameleon]
+  id: ClothingBeltSyndicateUtilityChameleon
+  name: chameleon syndicate utility belt
+  description: A reinforced utility belt with hidden tactical webbing and embedded chameleon projectors.
+  suffix: Chameleon
+  components:
+  - type: Tag
+    tags: []
+  - type: ChameleonClothing
+    slot: [belt]
+    default: ClothingBeltSyndicateUtility
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+      enum.ChameleonUiKey.Key:
+        type: ChameleonBoundUserInterface
+
+- type: entity
   parent: ClothingBeltStorageBase
   id: ClothingAbductorBelt
   name: abductor belt
@@ -333,6 +366,7 @@
         - JawsOfLife
         - GPS
         - WeldingMask
+        - Stunbaton
       components:
         - SprayPainter
         - NetworkConfigurator
@@ -342,7 +376,6 @@
         - TrayScanner
         - GasAnalyzer
         - HandLabeler
-        - Stunbaton
         - FlashOnTrigger
         - SmokeOnTrigger
         - Flash
@@ -429,3 +462,117 @@
         - id: CombatMedipen
         - id: CombatMedipen
         - id: CombatMedipen
+
+- type: entity
+  parent: [BaseSovietContraband, ClothingBeltStorageBase]
+  id: ClothingSovietBandolier
+  name: marine bandolier
+  description: Smells of oil, sweat, and questionable decisions.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Belt/soviet_bandolier.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Belt/soviet_bandolier.rsi
+  - type: Item
+    size: Normal
+  - type: Storage
+    whitelist:
+      tags:
+        - Radio
+        - Knife
+        - ShellShotgun
+        - Cartridge
+      components:
+        - BallisticAmmoProvider
+        - Ammo
+
+- type: entity
+  parent: [BaseSovietContraband, ClothingBeltMilitaryWebbingMedSunrise, ContentsExplosionResistanceBase]
+  id: ClothingBeltSovietMarineWebbing
+  name: SSF marine chest rig
+  description:  A set of tactical webbing worn by the iconic soviet elite marines.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Belt/soviet_webbing.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Belt/soviet_webbing.rsi
+  - type: ExplosionResistance
+    damageCoefficient: 0.1
+
+- type: entity
+  parent: ClothingBeltSovietMarineWebbing
+  id: ClothingBeltSovietMarineWebbingFilled
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: MedkitCombatFilled
+        - id: Tourniquet
+        - id: Tourniquet
+        - id: ExShrapnelGrenade
+        - id: MagazineBoxLightRifleBig
+        - id: MagazineLightRifleFMJ
+        - id: MagazineLightRifleFMJ
+        - id: MagazineLightRifleFMJ
+        - id: MagazineLightRifleFMJ
+
+- type: entity
+  parent: [BaseSovietContraband, ClothingBeltMilitaryWebbingMedSunrise, ContentsExplosionResistanceBase]
+  id: ClothingBeltLightSovietMarineWebbing
+  name: SSF light chest rig
+  description:  A set of light webbing worn by the soviet soldier.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Belt/lightsovietwebbing.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Belt/lightsovietwebbing.rsi
+
+- type: entity
+  parent: [BaseSalvageContraband, ClothingBeltStorageBase]
+  id: ClothingBeltSalvageMercWebbing
+  name: scrapper webbing
+  description: Ideal for storing everything from tools, ammo, and salvage.
+  components:
+    - type: Storage
+      grid:
+        - 0,0,1,0 #left
+        - 0,1,0,1 #left - cube
+        - 3,0,10,1
+    - type: Sprite
+      sprite: _Sunrise/Clothing/Belt/salvage.rsi
+    - type: Clothing
+      sprite: _Sunrise/Clothing/Belt/salvage.rsi
+
+- type: entity
+  parent: [ClothingBeltStorageBase, ContentsExplosionResistanceBase, BaseTSFContraband]
+  id: ClothingBeltTSFMarineWebbing
+  name: federation combat webbing
+  description: A tactical chest rig used by soldiers and marines of the Trans-Solar Federation. It's covered in pouches and attachment points.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Belt/tsf_webbing.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Belt/tsf_webbing.rsi
+  - type: ExplosionResistance
+    damageCoefficient: 0.1
+
+- type: entity
+  parent: [ClothingBeltStorageBase, ClothingBeltMilitaryWebbing]
+  id: ClothingBeltMilitaryBeltGrenade
+  name: grenade belt
+  description: A tactical belt rig used by Gorlex Marauder grenadier operatives. has additional pouches for carrying grenades and other explosives. Can be equipped on belt or suit storage slot.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Belt/grenadebelt.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Belt/grenadebelt.rsi
+    slots:
+    - BELT
+    - SUITSTORAGE
+  - type: Storage
+    whitelist:
+      tags:
+      - HandGrenadeAmmo
+      - MagazineGrenade
+      - Grenade

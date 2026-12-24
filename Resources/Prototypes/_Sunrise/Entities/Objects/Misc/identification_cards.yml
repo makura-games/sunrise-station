@@ -75,6 +75,22 @@
     job: Roboticist
 
 - type: entity
+  parent: RoboticistIDCard
+  id: RoboticistNuclearOperativeIDCard
+  name: roboticist operative ID card
+  description: A roboticist ID card with standard job access and additional Syndicate access.
+  components:
+  - type: Access
+    tags:
+    - Research
+    - Maintenance
+    - NuclearOperative
+    - SyndicateAgent
+  - type: PresetIdCard
+    job: Roboticist
+    setAccess: false
+
+- type: entity
   parent: IDCardStandard
   id: SecurityPilotIDCard
   name: security pilot ID card
@@ -104,7 +120,7 @@
     - state: silver
     - state: department-side
       color: *color-centcomm
-    - sprite: *icon-rsi
+    - sprite: *sunrise-icon-rsi
       offset: *icon-offset
       state: IAA
   - type: Item
@@ -123,7 +139,7 @@
     - state: blue
     - state: department-side
       color: *color-centcomm
-    - sprite: *icon-rsi
+    - sprite: *sunrise-icon-rsi
       offset: *icon-offset
       state: Magistrat
   - type: Item
@@ -219,7 +235,7 @@
     - state: silver
     - state: department-side
       color: "#1b67a5"
-    - sprite: *icon-rsi
+    - sprite: *sunrise-icon-rsi
       offset: *icon-offset
       state: Adjutant
   - type: Item
@@ -444,7 +460,7 @@
     - state: default
     - state: department-side
       color: *color-supply
-    - sprite: *icon-rsi
+    - sprite: *sunrise-icon-rsi
       offset: *icon-offset
       state: Miner
   - type: Item
@@ -516,25 +532,266 @@
     job: CentCommOperator
 
 - type: entity
-  parent: IDCardStandard
-  id: SeniorCourierIDCard
-  name: senior courier ID card
+  parent: [IDCardStandard, BaseTSFContraband]
+  id: TSFIdCard
+  name: TSF ID card
   components:
   - type: Sprite
     sprite: _Sunrise/Objects/Misc/id_cards.rsi
     layers:
-    - state: default
-    - state: department-side
-      color: *color-supply
-    - sprite: *icon-rsi
-      offset: *icon-offset
-      state: CargoTechnician
-  - type: Access
-    tags:
-    - Cargo
-    - CargoPurchaseAccess
-    - Maintenance
-    - External
+    - state: tsf
   - type: IdCard
-    jobTitle: job-name-senior-courier
-    jobIcon: JobIconCargoTechnician
+    jobIcon: JobIconTSF
+
+- type: entity
+  parent: TSFIdCard
+  id: TSFIdCardTrader
+  name: TSF Trader ID card
+  components:
+  - type: IdCard
+    jobTitle: job-title-tsf-trader
+
+- type: entity
+  parent: [IDCardStandard, BaseTSFContraband]
+  id: TSFIdCardMarine
+  name: dog tags
+  suffix: TSF
+  description: A marine dog tags.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Neck/Misc/dogtags.rsi
+    layers:
+    - state: icon
+  - type: Clothing
+    slots:
+    - idcard
+    sprite: _Sunrise/Clothing/Neck/Misc/dogtags.rsi
+  - type: IdCard
+    jobTitle: job-title-tsf-marine
+    jobIcon: JobIconTSF
+  - type: Access
+    groups:
+    - AllAccess
+
+- type: entity
+  parent: TSFIdCardMarine
+  id: TSFIdCardLeader
+  suffix: TSF
+  name: team leader dog tags
+  components:
+  - type: IdCard
+    jobTitle: job-title-tsf-marine-leader
+
+- type: entity
+  parent: TSFIdCardMarine
+  id: TSFIdCardElite
+  name: MARSOC dog tags
+  suffix: TSF
+  components:
+  - type: IdCard
+    jobTitle: job-title-tsf-MARSOC
+
+# region Damgd Expd ID
+- type: entity
+  parent: IDCardStandard
+  id: USSPDamagedIDCard
+  name: damaged USSP ID card
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Misc/id_cards.rsi
+    layers:
+    - state: ussp
+    - state: department-side
+      color: *color-ussp-side
+    - sprite: *sunrise-icon-rsi
+      offset: *icon-offset
+      state: CrewUSSP
+  - type: Item
+    heldPrefix: black
+  - type: Tag
+    tags:
+    - SovietDamagedIDCardExped
+  - type: StaticPrice
+    price: 500
+
+- type: entity
+  parent: [ BaseSovietContraband, USSPDamagedIDCard ]
+  id: USSPDogtagGreen
+  name: green USSP dog tag
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Neck/Misc/dogtags.rsi
+    layers:
+    - state: icon
+      color: "#b2b663"
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: inhand-left
+        color: "#b2b663"
+      right:
+      - state: inhand-right
+        color: "#b2b663"
+  - type: Clothing
+    slots:
+    - neck
+    sprite: _Sunrise/Clothing/Neck/Misc/dogtags.rsi
+    clothingVisuals:
+      neck:
+      - state: equipped-NECK
+        color: "#b2b663"
+      id:
+      - state: equipped-NECK
+        color: "#b2b663"
+  - type: IdCard
+    nameLocId: name-ussp-dogtag
+    fullNameLocId: name-format-ussp-dogtag
+  - type: EmitSoundOnPickup
+    sound:
+      path: /Audio/_Sunrise/Items/Handling/metalchain_pickup.ogg
+  - type: EmitSoundOnDrop
+    sound:
+      path: /Audio/_Sunrise/Items/Handling/metalchain_drop.ogg
+  - type: EmitSoundOnLand
+    sound:
+      path: /Audio/_Sunrise/Items/Handling/metalchain_drop.ogg
+  - type: StaticPrice
+    price: 300
+
+- type: entity
+  parent: USSPDogtagGreen
+  id: USSPDogtagRed
+  name: red USSP dog tag
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Neck/Misc/dogtags.rsi
+    layers:
+    - state: icon
+      color: "#9B3A3A"
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: inhand-left
+        color: "#9B3A3A"
+      right:
+      - state: inhand-right
+        color: "#9B3A3A"
+  - type: Clothing
+    slots:
+    - neck
+    sprite: _Sunrise/Clothing/Neck/Misc/dogtags.rsi
+    clothingVisuals:
+      neck:
+      - state: equipped-NECK
+        color: "#9B3A3A"
+      id:
+      - state: equipped-NECK
+        color: "#9B3A3A"
+  - type: Tag
+    tags:
+    - SovietDamagedIDCardExped
+    - SovietDamagedIDCardsOfficerExped
+  - type: StaticPrice
+    price: 1000
+
+- type: entity
+  parent: USSPDamagedIDCard
+  id: USSPSoldierDamagedIDCard
+  name: damaged USSP ID card
+  suffix: Damaged, Combat
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Misc/id_cards.rsi
+    layers:
+    - state: ussp
+      map: [ "base" ]
+    - state: department-side
+      color: *color-ussp-side
+    - sprite: *sunrise-icon-rsi
+      offset: *icon-offset
+      state: SoldierUSSP
+  - type: Tag
+    tags:
+    - SovietDamagedIDCardExped
+    - SovietDamagedIDCardsSoldierExped
+  - type: StaticPrice
+    price: 500
+  - type: RandomSprite
+    available:
+    - base:
+        ussp: ""
+        ussp-dmg-1: ""
+        ussp-dmg-2: ""
+        ussp-dmg-3: ""
+        ussp-dmg-4: ""
+
+- type: entity
+  parent: USSPDamagedIDCard
+  id: USSPSoldierOfficerDamagedIDCard
+  name: damaged USSP officer ID card
+  suffix: Damaged, Combat Officer
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Misc/id_cards.rsi
+    layers:
+    - state: ussp
+      map: [ "base" ]
+    - state: department-side
+      color: *color-ussp-side
+    - sprite: *sunrise-icon-rsi
+      offset: *icon-offset
+      state: OfficerAltUSSP
+  - type: Tag
+    tags:
+    - SovietDamagedIDCardExped
+    - SovietDamagedIDCardsOfficerExped
+  - type: StaticPrice
+    price: 2500
+  - type: RandomSprite
+    available:
+    - base:
+        ussp: ""
+        ussp-dmg-1: ""
+        ussp-dmg-2: ""
+        ussp-dmg-3: ""
+        ussp-dmg-4: ""
+
+- type: entity
+  parent: USSPDamagedIDCard
+  id: USSPCaptainDamagedIDCard
+  name: damaged USSP captain ID card
+  suffix: Damaged, Captain
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Misc/id_cards.rsi
+    layers:
+    - state: ussp
+      map: [ "base" ]
+    - state: department-side
+      color: *color-ussp-side
+    - state: department-side-extra-gold-ussp
+    - sprite: *sunrise-icon-rsi
+      offset: *icon-offset
+      state: CaptainUSSP
+  - type: Tag
+    tags:
+    - SovietDamagedIDCardExped
+    - SovietDamagedIDCardsCaptainExped
+  - type: StaticPrice
+    price: 7500
+  - type: RandomSprite
+    available:
+    - base:
+        ussp: ""
+        ussp-dmg-1: ""
+        ussp-dmg-2: ""
+        ussp-dmg-3: ""
+        ussp-dmg-4: ""
+
+# region End

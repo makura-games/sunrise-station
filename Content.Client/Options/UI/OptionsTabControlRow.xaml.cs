@@ -48,8 +48,8 @@ namespace Content.Client.Options.UI;
 [GenerateTypedNameReferences]
 public sealed partial class OptionsTabControlRow : Control
 {
-    [Dependency] private readonly ILocalizationManager _loc = default!;
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
+    [Dependency] private ILocalizationManager _loc = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
 
     private ValueList<BaseOption> _options;
 
@@ -208,6 +208,19 @@ public sealed partial class OptionsTabControlRow : Control
     {
         UpdateButtonState();
     }
+
+    // Sunrise added start - разрешаем обновления UI без признака пользовательского изменения
+    /// <summary>
+    /// <see cref="RefreshButtonState"/> updates the options buttons without implying user-driven edits.
+    /// </summary>
+    /// <remarks>
+    /// Unlike <see cref="ValueChanged"/>, <see cref="RefreshButtonState"/> only re-evaluates the current button state.
+    /// </remarks>
+    public void RefreshButtonState()
+    {
+        UpdateButtonState();
+    }
+    // Sunrise added end
 
     private void UpdateButtonState()
     {

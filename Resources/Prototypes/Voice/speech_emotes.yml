@@ -569,6 +569,12 @@
   whitelist:
     components:
     - MobState
+  # Sunrise-start
+  blacklist:
+    tags:
+    - MonkeyDeathgasp
+    - ScurretDeathgasp
+  # Sunrise-end
   chatMessages: ["chat-emote-msg-deathgasp"]
   chatTriggers:
   - deathgasp
@@ -581,12 +587,22 @@
   id: MonkeyDeathgasp
   name: chat-emote-name-deathgasp
   icon: Interface/Emotes/deathgasp.png
+  # Sunrise-start
+  whitelist:
+    tags:
+    - MonkeyDeathgasp
+  # Sunrise-end
   chatMessages: ["chat-emote-msg-deathgasp-monkey"]
 
 - type: emote
   id: ScurretDeathgasp
   name: chat-emote-name-deathgasp
   icon: Interface/Emotes/deathgasp.png
+  # Sunrise-start
+  whitelist:
+    tags:
+    - ScurretDeathgasp
+  # Sunrise-end
   chatMessages: ["chat-emote-msg-deathgasp-scurret"]
 
 - type: emote
@@ -653,6 +669,41 @@
     - чирикает!
     - чирикать
   # Sunrise-end
+
+- type: emote
+  id: Flap
+  name: chat-emote-name-flap
+  category: Hands # Not really "hands", but how far it to vocal? (moth mimes want to flap too!)
+  available: false
+  icon: Interface/Emotes/flap.png
+  whitelist:
+    components:
+    - Hands
+  blacklist:
+    tags:
+    - SiliconEmotes
+  chatMessages: ["chat-emote-msg-flap"]
+  chatTriggers:
+   - flap
+   - flaps
+   - flapped
+   - flapping
+   - flutter
+   - flutters
+   - fluttering
+   - fluttered
+   - flap wings
+   - flaps wings
+   - flutter wings
+   - flutters wings
+   - flaps his wings
+   - flaps her wings
+   - flaps their wings
+   - flaps its wings
+   - flutters his wings
+   - flutters her wings
+   - flutters their wings
+   - flutters its wings
 
 # Machine Emotes
 - type: emote

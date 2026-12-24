@@ -1,3 +1,5 @@
+ui-options-sunrise-round-end-music = Музыка конца раунда
+ui-options-function-open-messenger = Открыть мессенджер
 ui-options-lobby-opacity = Прозрачность лобби
 ui-options-lobby-background-type = Тип фона лобби
 ui-options-lobby-art = Арт лобби

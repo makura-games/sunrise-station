@@ -1,18 +1,18 @@
-﻿using Content.Shared._Sunrise.AnnouncementSpeaker.Events;
+using Content.Shared._Sunrise.AnnouncementSpeaker.Events;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared._Sunrise.TTS;
-using Content.Shared.CCVar;
-using Content.Shared.Ghost;
+using Content.Shared.Ghost.Components;
 using Robust.Client.Audio;
 using Robust.Client.Player;
 using Robust.Client.ResourceManagement;
-using Robust.Shared;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Components;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
 using Robust.Shared.ContentPack;
+using Robust.Shared.Map;
 using Robust.Shared.Network;
+using Robust.Shared.Player;
 using Robust.Shared.Utility;
 
 namespace Content.Client._Sunrise.TTS;
@@ -21,15 +21,16 @@ namespace Content.Client._Sunrise.TTS;
 /// Plays TTS audio in world
 /// </summary>
 // ReSharper disable once InconsistentNaming
-public sealed class TTSSystem : EntitySystem
+public sealed partial class TTSSystem : EntitySystem
 {
-    [Dependency] private readonly IConfigurationManager _cfg = default!;
-    [Dependency] private readonly IResourceManager _res = default!;
-    [Dependency] private readonly AudioSystem _audio = default!;
-    [Dependency] private readonly IResourceCache _resourceCache = default!;
-    [Dependency] private readonly IDependencyCollection _dependencyCollection = default!;
-    [Dependency] private readonly IPlayerManager _playerManager = default!;
-    [Dependency] private readonly INetManager _netManager = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IResourceManager _res = default!;
+    [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private IResourceCache _resourceCache = default!;
+    [Dependency] private IDependencyCollection _dependencyCollection = default!;
+    [Dependency] private IPlayerManager _playerManager = default!;
+    [Dependency] private IClientNetManager _netManager = default!;
+    [Dependency] private SharedTransformSystem _xformSystem = default!;
 
     private ISawmill _sawmill = default!;
     private static readonly MemoryContentRoot ContentRoot = new();
@@ -43,6 +44,7 @@ public sealed class TTSSystem : EntitySystem
     private bool _ttsClientEnable;
     private readonly Queue<QueuedTts> _ttsQueue = new();
     private (EntityUid Entity, AudioComponent Component)? _currentPlaying;
+    private readonly Dictionary<TTSPlaybackGroup, (EntityUid Entity, AudioComponent Component)> _groupedPlaying = new();
     private static readonly AudioResource EmptyAudioResource = new();
 
     public sealed class QueuedTts(byte[] data, TtsType ttsType)
@@ -67,7 +69,9 @@ public sealed class TTSSystem : EntitySystem
         _cfg.OnValueChanged(SunriseCCVars.TTSClientQueueEnabled, OnTTSQueueOptionChanged, true);
         _cfg.OnValueChanged(SunriseCCVars.TTSRadioGhostEnabled, OnTtsRadioGhostChanged, true);
         SubscribeNetworkEvent<PlayTTSEvent>(OnPlayTTS);
+        SubscribeNetworkEvent<StopTTSEvent>(OnStopTTS);
         SubscribeNetworkEvent<PlayMultiSpeakerTTSEvent>(OnPlayMultiSpeakerTTS);
+        _netManager.Connected += OnConnected;
     }
 
     public override void Shutdown()
@@ -81,9 +85,10 @@ public sealed class TTSSystem : EntitySystem
 
         ContentRoot.Clear();
         _currentPlaying = null;
+        _groupedPlaying.Clear();
         _ttsQueue.Clear();
+        _netManager.Connected -= OnConnected;
 
-        _netManager.Connected += OnConnected;
     }
 
     public void RequestPreviewTts(string voiceId)
@@ -118,7 +123,7 @@ public sealed class TTSSystem : EntitySystem
         _ghostRadioEnabled = option;
     }
 
-    private async void OnConnected(object? sender, NetChannelArgs e)
+    private void OnConnected(object? sender, NetChannelArgs args)
     {
         RaiseNetworkEvent(new ClientOptionTTSEvent(_ttsClientEnable));
     }
@@ -152,16 +157,19 @@ public sealed class TTSSystem : EntitySystem
     {
         var volume = ev.IsRadio ? _radioVolume : _volume;
 
+        if (ev.PlaybackGroup != TTSPlaybackGroup.None)
+            StopTtsPlaybackGroup(ev.PlaybackGroup);
+
         if (volume == 0)
             return;
 
         if (ev.IsRadio)
         {
             var localEntity = _playerManager.LocalEntity;
-            if(!_ghostRadioEnabled && localEntity.HasValue && HasComp<GhostComponent>(localEntity.Value))
+            if (!_ghostRadioEnabled && localEntity.HasValue && HasComp<GhostComponent>(localEntity.Value))
                 return;
 
-            if (_isQueueEnabled)
+            if (_isQueueEnabled && ev.PlaybackGroup == TTSPlaybackGroup.None)
             {
                 var entry = new QueuedTts(ev.Data, TtsType.Radio);
 
@@ -175,7 +183,34 @@ public sealed class TTSSystem : EntitySystem
         var audioParams = AudioParams.Default.WithVolume(volume);
 
         var entity = GetEntity(ev.SourceUid);
-        PlayTTSBytes(ev.Data, entity, audioParams);
+        var playing = PlayTTSBytes(ev.Data, entity, audioParams);
+        TrackTtsPlaybackGroup(ev.PlaybackGroup, playing);
+    }
+
+    private void OnStopTTS(StopTTSEvent ev)
+    {
+        StopTtsPlaybackGroup(ev.PlaybackGroup);
+    }
+
+    private void TrackTtsPlaybackGroup(
+        TTSPlaybackGroup playbackGroup,
+        (EntityUid Entity, AudioComponent Component)? playing)
+    {
+        if (playbackGroup == TTSPlaybackGroup.None || playing == null)
+            return;
+
+        _groupedPlaying[playbackGroup] = playing.Value;
+    }
+
+    private void StopTtsPlaybackGroup(TTSPlaybackGroup playbackGroup)
+    {
+        if (playbackGroup == TTSPlaybackGroup.None)
+            return;
+
+        if (!_groupedPlaying.Remove(playbackGroup, out var playing))
+            return;
+
+        _audio.Stop(playing.Entity, playing.Component);
     }
 
     private (AudioResource Resource, ResPath FilePath)? AddTtsAudioResource(byte[] data)
@@ -219,9 +254,19 @@ public sealed class TTSSystem : EntitySystem
                 playing = _audio.PlayGlobal(res.AudioStream, null, finalParams);
             }
         }
+        FinalizeTtsResource(filePath);
+        return playing;
+    }
+
+    private (EntityUid Entity, AudioComponent Component)? PlayTTSResourceAtCoordinates(AudioResource res, EntityCoordinates coordinates, AudioParams? audioParams = null)
+    {
+        return _audio.PlayStatic(res.AudioStream, coordinates, null, audioParams);
+    }
+
+    private void FinalizeTtsResource(ResPath filePath)
+    {
         RemoveFileCursed(filePath);
         _fileIdx++;
-        return playing;
     }
 
     private void OnPlayMultiSpeakerTTS(PlayMultiSpeakerTTSEvent ev)
@@ -229,17 +274,34 @@ public sealed class TTSSystem : EntitySystem
         if (_volume == 0)
             return;
 
-        var volume = SharedAudioSystem.GainToVolume(_volume);
-        var audioParams = AudioParams.Default.WithVolume(volume).WithMaxDistance(30f);
-
         var audioRes = AddTtsAudioResource(ev.SoundData);
+
         if (audioRes == null)
             return;
 
-        foreach (var uid in ev.Speakers)
+        foreach (var speaker in ev.Speakers)
         {
-            PlayTTSResource(audioRes.Value.Resource, audioRes.Value.FilePath, GetEntity(uid), audioParams);
+            var volumeModifier = speaker.VolumeModifier;
+
+            if (ev.VolumeModifier != null)
+                volumeModifier *= ev.VolumeModifier.Value;
+
+            if (volumeModifier <= 0f)
+                continue;
+
+            var coordinates = _xformSystem.ToCoordinates(speaker.Coordinates);
+
+            if (!coordinates.IsValid(EntityManager))
+                continue;
+
+            var audioParams = AudioParams.Default
+                .WithVolume(SharedAudioSystem.GainToVolume(_volume * volumeModifier))
+                .WithMaxDistance(ev.MaxDistance ?? speaker.MaxDistance);
+
+            PlayTTSResourceAtCoordinates(audioRes.Value.Resource, coordinates, audioParams);
         }
+
+        FinalizeTtsResource(audioRes.Value.FilePath);
     }
 
     private (EntityUid Entity, AudioComponent Component)? PlayTTSBytes(byte[] data, EntityUid? sourceUid = null, AudioParams? audioParams = null, bool globally = false)

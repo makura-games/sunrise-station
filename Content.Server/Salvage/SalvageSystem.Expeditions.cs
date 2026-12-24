@@ -3,11 +3,15 @@ using System.Threading;
 using Content.Server.Salvage.Expeditions;
 using Content.Shared.CCVar;
 using Content.Shared.Examine;
+using Content.Shared.Procedural; // Sunrise-Edit
+using Content.Shared.Random.Helpers; // Sunrise-Edit
 using Content.Shared.Salvage.Expeditions;
 using Content.Shared.Shuttles.Components;
+using Content.Server.GameTicking; // Sunrise-Edit
 using Robust.Shared.CPUJob.JobQueues;
 using Robust.Shared.CPUJob.JobQueues.Queues;
 using Robust.Shared.GameStates;
+using Robust.Shared.Random; // Sunrise-Edit
 
 namespace Content.Server.Salvage;
 
@@ -17,7 +21,17 @@ public sealed partial class SalvageSystem
      * Handles setup / teardown of salvage expeditions.
      */
 
-    private const int MissionLimit = 3;
+    private const int MissionLimit = 5; // Sunrise-Edit
+    // Sunrise added start - fixed expedition console difficulty slots
+    private static readonly string[] MissionDifficultySlots =
+    [
+        "Easy",
+        "Moderate",
+        "Challenging",
+        "Difficult",
+        "Impossible",
+    ];
+    // Sunrise added end
 
     private readonly JobQueue _salvageQueue = new();
     private readonly List<(SpawnSalvageMissionJob Job, CancellationTokenSource CancelToken)> _salvageJobs = new();
@@ -101,6 +115,11 @@ public sealed partial class SalvageSystem
 
     private void UpdateExpeditions()
     {
+        // Sunrise-Start
+        if (_gameTicker.RunLevel != GameRunLevel.InRound)
+            return;
+        // Sunrise-End
+
         var currentTime = _timing.CurTime;
         _salvageQueue.Process();
 
@@ -141,14 +160,32 @@ public sealed partial class SalvageSystem
     private void GenerateMissions(SalvageExpeditionDataComponent component)
     {
         component.Missions.Clear();
+        // Sunrise-Start
+        var roundDuration = _gameTicker.RunLevel == GameRunLevel.InRound
+            ? _gameTicker.RoundDuration()
+            : TimeSpan.Zero;
+        var availableDifficulties = ProtoMan // Sunrise-Edit
+            .EnumeratePrototypes<SalvageDifficultyPrototype>()
+            .Where(d => d.Delay <= roundDuration && d.Probability > 0f)
+            .ToDictionary(d => d.ID, d => d.Probability); // Sunrise-Edit
 
-        for (var i = 0; i < MissionLimit; i++)
+        if (availableDifficulties.Count == 0) // Sunrise-Edit
+            return;
+        // Sunrise-End
+        for (var i = 0; i < Math.Min(MissionLimit, MissionDifficultySlots.Length); i++) // Sunrise-Edit
         {
+            // Sunrise added start - fixed expedition console difficulty slots
+            var slotDifficulty = MissionDifficultySlots[i];
+            var difficulty = availableDifficulties.ContainsKey(slotDifficulty)
+                ? slotDifficulty
+                : _random.Pick(availableDifficulties);
+            // Sunrise added end
+
             var mission = new SalvageMissionParams
             {
                 Index = component.NextIndex,
                 Seed = _random.Next(),
-                Difficulty = "Moderate",
+                Difficulty = difficulty, // Sunrise-Edit
             };
 
             component.Missions[component.NextIndex++] = mission;
@@ -168,8 +205,8 @@ public sealed partial class SalvageSystem
             SalvageJobTime,
             EntityManager,
             _timing,
-            _logManager,
-            _prototypeManager,
+            LogManager,
+            ProtoMan,
             _anchorable,
             _biome,
             _dungeon,

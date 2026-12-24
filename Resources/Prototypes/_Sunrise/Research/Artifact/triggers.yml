@@ -1,5 +1,127 @@
-﻿- type: xenoArchTrigger
+- type: entity
+  parent: BaseXenoArtifactTrigger
   id: TriggerHealthAnalyzer
-  tip: artifact-trigger-hint-health-analyzer
+  name: health analyzer scan
   components:
   - type: ArtifactHealthAnalyzerInteractionTrigger
+
+- type: entity
+  parent: BaseXenoArtifactTrigger
+  id: TriggerElectrovae
+  name: electrovae
+  components:
+  - type: XATGas
+    targetGas: Electrovae
+  - type: XATReactive
+    reagents:
+    - Electrovae
+
+- type: entity
+  parent: BaseXenoArtifactTrigger
+  id: TriggerChargedElectrovae
+  name: charged electrovae
+  components:
+  - type: XATGas
+    targetGas: ChargedElectrovae
+  - type: XATReactive
+    reagents:
+    - ChargedElectrovae
+
+- type: entity
+  parent: BaseXenoArtifactTrigger
+  id: TriggerHalon
+  name: halon
+  components:
+  - type: XATGas
+    targetGas: Halon
+  - type: XATReactive
+    reagents:
+    - Halon
+
+- type: entity
+  parent: BaseXenoArtifactTrigger
+  id: TriggerPluoxium
+  name: pluoxium
+  components:
+  - type: XATGas
+    targetGas: Pluoxium
+  - type: XATReactive
+    reagents:
+    - Pluoxium
+
+- type: entity
+  parent: BaseXenoArtifactTrigger
+  id: TriggerBZ
+  name: BZ
+  components:
+  - type: XATGas
+    targetGas: BZ
+  - type: XATReactive
+    reagents:
+    - BZ
+
+- type: entity
+  parent: BaseXenoArtifactTrigger
+  id: TriggerHealium
+  name: healium
+  components:
+  - type: XATGas
+    targetGas: Healium
+  - type: XATReactive
+    reagents:
+    - Healium
+
+- type: entity
+  parent: BaseXenoArtifactTrigger
+  id: TriggerNitrium
+  name: nitrium
+  components:
+  - type: XATGas
+    targetGas: Nitrium
+  - type: XATReactive
+    reagents:
+    - Nitrium
+
+- type: entity
+  parent: BaseXenoArtifactTrigger
+  id: TriggerZauker
+  name: zauker
+  components:
+  - type: XATGas
+    targetGas: Zauker
+  - type: XATReactive
+    reagents:
+    - Zauker
+
+- type: entity
+  parent: BaseXenoArtifactTrigger
+  id: TriggerHydrogen
+  name: hydrogen
+  components:
+  - type: XATGas
+    targetGas: Hydrogen
+  - type: XATReactive
+    reagents:
+    - Hydrogen
+
+- type: entity
+  parent: BaseXenoArtifactTrigger
+  id: TriggerProtoNitrate
+  name: proto-nitrate
+  components:
+  - type: XATGas
+    targetGas: ProtoNitrate
+  - type: XATReactive
+    reagents:
+    - Proto-Nitrate
+
+- type: entity
+  parent: BaseXenoArtifactTrigger
+  id: TriggerHelium
+  name: helium
+  components:
+  - type: XATGas
+    targetGas: Helium
+  - type: XATReactive
+    reagents:
+    - Helium

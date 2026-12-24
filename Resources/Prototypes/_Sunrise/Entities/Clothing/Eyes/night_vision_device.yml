@@ -5,6 +5,7 @@
   parent: [BaseItem]
   components:
   - type: Item
+    size: Normal
   - type: Sprite
   - type: Clothing
     slots: [ Eyes ]
@@ -15,11 +16,10 @@
     action: NVDToggleAction
     mustEquip: true
     disableOnUnequip: true
-  - type: ComponentToggler
-    parent: true
-    components:
-      - type: NightVision
-        effect: EffectNightVisionGreen
+  - type: NightVision
+    enabled: false
+    relayOverlay: true
+    lightingColor: '#12AC2726'
 
 - type: entity
   name: NVD
@@ -39,6 +39,9 @@
     sprite: _Sunrise/Clothing/Eyes/Glasses/nvd.rsi
     quickEquip: true
     slots: [ Eyes ]
+    clothingVisuals:
+      eyes:
+      - state: off-equipped-EYES
   - type: PowerCellDraw
     drawRate: 3.5
     useCharge: 20
@@ -78,8 +81,6 @@
     sprite: _Sunrise/Clothing/Eyes/Glasses/nvd.rsi
     layers:
       - state: icon
-      - state: icon-unshaded
-        shader: unshaded
       - state: icon-flash
         visible: false
         shader: unshaded
@@ -97,8 +98,6 @@
     sprite: _Sunrise/Clothing/Eyes/Glasses/nvd.rsi
     layers:
       - state: icon
-      - state: icon-unshaded
-        shader: unshaded
       - state: icon-flash
         visible: false
         shader: unshaded
@@ -123,11 +122,10 @@
     drawRate: 2
     useCharge: 10
   - type: ShowSyndicateIcons
-  - type: ComponentToggler
-    parent: true
-    components:
-      - type: NightVision
-        effect: EffectNightVisionSyndie
+  - type: NightVision
+    enabled: false
+    relayOverlay: true
+    lightingColor: '#D61B1B26'
 
 - type: entity
   parent: ClothingEyesNVD
@@ -138,20 +136,53 @@
     sprite: _Sunrise/Clothing/Eyes/Glasses/handcrafted_nvd.rsi
     layers:
       - state: icon
-      - state: icon-unshaded
-        shader: unshaded
       - state: icon-flash
         visible: false
         shader: unshaded
         map: [ "light" ]
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Eyes/Glasses/handcrafted_nvd.rsi
+    quickEquip: true
+    slots: [ HEAD ]
+    clothingVisuals:
+      head:
+      - state: off-equipped-EYES
+  - type: ToggleableVisuals
+    spriteLayer: light
+    clothingVisuals:
+      head:
+      - state: on-equipped-EYES
+        shader: unshaded
   - type: PowerCellDraw
-    drawRate: 5
-    useCharge: 50
-  - type: ComponentToggler
-    parent: true
-    components:
-      - type: NightVision
-        effect: EffectNightVisionHandcraft
+    drawRate: 1.5
+    useCharge: 25
+  - type: VisionDarkener
+    strength: 0.2
+  - type: IdentityBlocker
+  - type: NightVision
+    enabled: false
+    relayOverlay: true
+    lightingColor: '#E9E50E26'
   - type: Tag
     tags:
     - NVDHandcrafted
+  - type: Construction
+    graph: handcraftnvd
+    node: nvdfinished
+
+- type: entity
+  name: improvised NVD
+  parent: [BaseItem, PowerCellSlotSmallItem]
+  id: NVDHandcraftedParts
+  description: An welding mask with atached strange parts and threaded with cabling. It looks incomplete.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Eyes/Glasses/handcrafted_nvd.rsi
+    layers:
+      - state: icon
+  - type: Item
+    size: Small
+    sprite: _Sunrise/Clothing/Eyes/Glasses/handcrafted_nvd.rsi
+  - type: Construction
+    graph: handcraftnvd
+    node: nvdassembling

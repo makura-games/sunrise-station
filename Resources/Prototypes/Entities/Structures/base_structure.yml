@@ -31,7 +31,7 @@
   - type: StaticPrice
     price: 0
   # Sunrise-Edit
-  - type: DamageOverlay
+  - type: SunriseDamagePopup
     damagePopupType: SmallFloating
     isStructure: true
   - type: TTS
@@ -66,6 +66,12 @@
         - MidImpassable
         - LowImpassable
   - type: Anchorable
+  # Sunrise-Start
+  - type: SunriseThrownItemDamage
+    damageTypes:
+      types:
+        Blunt: 10
+  # Sunrise-End
 
 # For use with yaml composition, so that all wheeled structures can easily be changed.
 - type: entity

@@ -1,0 +1,39 @@
+﻿- type: entity
+  categories: [ HideSpawnMenu ]
+  id: SunriseStandardEmptyStation
+  parent:
+  - BaseStation
+  - BaseStationJobsSpawning
+  - BaseStationAllEventsEligible
+  - BaseStationAlertLevels
+  - BaseStationNanotrasen
+  - BaseStationMainStation
+  components:
+  - type: Transform
+
+- type: entity
+  categories: [ HideSpawnMenu ]
+  id: SunriseStandardDevStation
+  parent:
+  - BaseStation
+  - BaseStationNews
+  - BaseStationCargo
+  - BaseStationJobsSpawning
+  - BaseStationRecords
+  - BaseStationAlertLevels
+  - BaseStationMagnet
+  - BaseStationExpeditions
+  - BaseStationSalvageJobs
+  - BaseStationSiliconLawCrewsimov
+  - BaseStationAllEventsEligible
+  - BaseStationNanotrasen
+  - BaseStationGoal
+  - BaseStationAntagsTargets
+  - BaseStationCryoTeleport
+  - BaseStationMeteorSwarmTarget
+  - BaseStationRandomXenoArtifact
+  - BaseStationCriminalRecords
+  - BaseStationCorporateLaw
+  - BaseStationMainStation
+  components:
+  - type: Transform

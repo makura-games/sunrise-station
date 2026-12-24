@@ -6,6 +6,11 @@
   components:
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Melee/syndicate_rapier.rsi
+    layers:
+    - state: icon
+    - state: spear1
+      map: ["enum.SolutionContainerLayers.Fill"]
+      visible: false
   - type: DisarmMalus
     malus: 0.6
   - type: MeleeWeapon
@@ -19,10 +24,10 @@
     resistanceBypass: true
     soundHit:
         path: /Audio/Weapons/bladeslice.ogg
-  - type: SolutionContainerManager
-    solutions:
-      melee:
-        maxVol: 10
+  - type: Solution
+    id: melee
+    solution:
+      maxVol: 10
   - type: MeleeChemicalInjector
     solution: melee
   - type: RefillableSolution
@@ -31,6 +36,13 @@
     solution: melee
   - type: SolutionTransfer
     maxTransferAmount: 1
+  - type: Appearance
+  - type: SolutionContainerVisuals
+    solutionName: melee
+    maxFillLevels: 1
+    fillBaseName: spear
+    inHandsFillBaseName: -fill-
+    inHandsMaxFillLevels: 1
   - type: Reflect
     reflects:
     - NonEnergy
@@ -119,9 +131,10 @@
       count: 1
     - type: LeechOnMarker
       leech:
-        groups:
-          Brute: -30
         types:
+          Blunt: -10
+          Slash: -10
+          Piercing: -10
           Bloodloss: -5
     - type: Item
       storedSprite:
@@ -143,3 +156,63 @@
         path: /Audio/_Sunrise/Medical/Surgery/scalpel1.ogg
       endSound:
         path: /Audio/_Sunrise/Medical/Surgery/scalpel2.ogg
+
+- type: entity
+  name: mimicry blade
+  parent: [BaseSword, BaseMajorContraband]
+  id: WeaponMeleeMimicry
+  description: A broad red blade with embedded eyes and an organic surface. It has the composure of an object and the etiquette of neither steel nor flesh.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Weapons/Melee/redmist_blade.rsi
+    scale: 0.7, 0.7
+  - type: MeleeWeapon
+    attackRate: 0.7
+    range: 1.8
+    damage:
+      types:
+        Slash: 30
+        Structural: 12
+    soundHit:
+      collection: MimicryBladeHit
+      params:
+        volume: -4
+  - type: Wieldable
+  - type: IncreaseDamageOnWield
+    damage:
+      types:
+        Slash: 6
+        Structural: 8
+  - type: InjectOnHit
+    limit: 10
+    reagents:
+    - ReagentId: Hemorrhinol
+      Quantity: 2
+  - type: MeleeThrowOnHit
+    distance: 0.35
+    speed: 4
+  - type: Reflect
+    reflectProb: 0.25
+    spread: 90
+  - type: Item
+    sprite: _Sunrise/Objects/Weapons/Melee/redmist_blade.rsi
+    storedSprite:
+      state: icon
+      sprite: _Sunrise/Objects/Weapons/Melee/redmist_blade.rsi
+    size: Large
+    shape:
+    - 0,0,1,3
+  - type: Clothing
+    sprite: _Sunrise/Objects/Weapons/Melee/redmist_blade.rsi
+    quickEquip: false
+    slots:
+    - back
+  - type: PointLight
+    enabled: true
+    radius: 1.6
+    energy: 1.2
+    color: "#b11f2a"
+  - type: DisarmMalus
+    malus: 0.2
+  - type: StaticPrice
+    price: 666

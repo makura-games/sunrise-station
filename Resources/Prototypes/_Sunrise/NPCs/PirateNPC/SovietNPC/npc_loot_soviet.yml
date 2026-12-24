@@ -1,0 +1,1337 @@
+# region Loot Spawners
+- type: entity
+  parent: ClothingOuterArmorSovietPlate
+  id: SovietSoldierPoolLootSpawner
+  name: soviet soldier loot spawner
+  components:
+  - type: EntityTableSpawner
+    table: !type:NestedSelector
+      tableId: SoldierTable01
+    offset: 0
+    deleteSpawnerAfterSpawn: true
+
+- type: entityTable
+  id: SoldierTable01
+  table: !type:AllSelector
+    children:
+    - id: ClothingHeadHelmetMerc
+      prob: 0.15
+    - id: ClothingMaskGasMerc
+      prob: 0.15
+    - id: ClothingUniformJumpsuitSoviet
+      prob: 0.15
+    - id: ClothingBackpackMerc
+      prob: 0.15
+    - id: ClothingBeltLightSovietMarineWebbing
+      prob: 0.1
+    - id: ClothingOuterArmorSovietPlateRandomSpawner
+      prob: 0.1
+    - id: ClothingHandsGlovesMercFingerless
+      prob: 0.1
+    - id: ClothingHandsMercGlovesCombat
+      prob: 0.05
+    - id: ClothingBackpackMessengerMercenary
+      prob: 0.05
+
+- type: entityTable
+  id: SovietSmokingTable
+  table: !type:AllSelector
+    children:
+    - id: CigaretteSoviet
+      prob: 0.1
+    - id: CigPackSoviet
+      prob: 0.05
+    - id: MysteryLighterBox
+      prob: 0.02
+    - id: UplinkLighterBox
+      prob: 0.02
+
+- type: entity
+  id: SovietSmokingSpawner
+  name: soviet smoking spawner
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTableSpawner
+    table: !type:NestedSelector
+      tableId: SovietSmokingTable
+    offset: 0
+    deleteSpawnerAfterSpawn: true
+
+- type: entityTable
+  id: SovietMedicalSupplyTable
+  table: !type:GroupSelector
+    children:
+    - id: HandheldHealthAnalyzer
+      weight: 3
+    - id: BodyBagFolded
+      weight: 5
+    - id: Brutepack
+      weight: 5
+    - id: Ointment
+      weight: 5
+    - id: RedPunctPack
+      weight: 3
+    - id: RedLacePack
+      weight: 3
+    - id: RedBruizPack
+      weight: 3
+    - id: RedBrutePack
+      weight: 2
+    - id: RedOintment
+      weight: 2
+    - id: RegenerativeMesh
+      weight: 2
+    - id: MedicatedSuture
+      weight: 2
+    - id: Bloodpack
+      weight: 5
+    - id: Tourniquet
+      weight: 5
+    - id: ChemistryBottleEpinephrine
+      weight: 3
+    - id: ChemistryBottleBicaridine
+    - id: ChemistryBottleBruizine
+    - id: ChemistryBottleDermaline
+    - id: ChemistryBottleDexalin
+    - id: ChemistryBottleDylovene
+    - id: Syringe
+      weight: 3
+    - id: PillCanisterTricordrazine
+      weight: 2
+    - id: PillCanisterIron
+    - id: PillCanisterCopper
+    - id: PillCanisterPotassiumIodide
+    - id: PillCanisterHyronalin
+    - id: PillCanisterCharcoal
+    - id: AutoMenderBruteFilled
+    - id: AutoMenderBurnFilled
+    - id: PillCanisterRandom
+    - id: StrangePill
+
+- type: entity
+  id: SovietMedicalSupplySpawner
+  name: soviet medical security supply spawner
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTableSpawner
+    table: !type:NestedSelector
+      tableId: SovietMedicalSupplyTable
+    offset: 0
+    deleteSpawnerAfterSpawn: true
+
+- type: entity
+  id: SovietMedicalSupplyRandomSpawner
+  name: soviet medical supply spawner
+  components:
+  - type: RandomSpawner
+    prototypes:
+    - SovietMedicalSupplySpawner
+    chance: 0.9
+    offset: 0
+    deleteSpawnerAfterSpawn: true
+
+- type: entityTable
+  id: SovietPinLootTableT1
+  table: !type:AllSelector
+    children:
+    - id: ClothingNeckUSSPPinNPC
+      prob: 0.2
+
+- type: entityTable
+  id: SovietPinLootTableT2
+  table: !type:AllSelector
+    children:
+    - id: ClothingNeckUSSPPinNPC
+      prob: 0.3
+
+- type: entityTable
+  id: SovietPinLootTableT3
+  table: !type:AllSelector
+    children:
+    - id: ClothingNeckUSSPPinNPC
+      prob: 0.5
+
+- type: entity
+  id: SovietPinSpawnerT1
+  name: soviet pin spawner t1
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTableSpawner
+    table: !type:NestedSelector
+      tableId: SovietPinLootTableT1
+    offset: 0
+    deleteSpawnerAfterSpawn: true
+
+- type: entity
+  id: SovietPinSpawnerT2
+  name: soviet pin spawner t2
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTableSpawner
+    table: !type:NestedSelector
+      tableId: SovietPinLootTableT2
+    offset: 0
+    deleteSpawnerAfterSpawn: true
+
+- type: entity
+  id: SovietPinSpawnerT3
+  name: soviet pin spawner t3
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: EntityTableSpawner
+    table: !type:NestedSelector
+      tableId: SovietPinLootTableT3
+    offset: 0
+    deleteSpawnerAfterSpawn: true
+
+- type: entity
+  parent: MercenaryWebbingBox
+  id: SovietMarineWebbingBox
+  name: ussp bundle
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Belt/soviet_webbing.rsi
+    state: icon
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Belt/soviet_webbing.rsi
+
+- type: entity
+  parent: MercenaryWebbingBox
+  id: SovietLightWebbingBox
+  name: ussp bundle
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Belt/lightsovietwebbing.rsi
+    state: icon
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Belt/lightsovietwebbing.rsi
+
+- type: entity
+  parent: MercenaryDuffelGiftBox
+  id: SovietMessengerGiftBox
+  name: soviet gear bundle
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Back/Messenger/color.rsi
+    layers:
+    - state: icon-base
+      color: "#6a6a36"
+    - state: icon-sling
+      color: "#6a6a36"
+    - state: icon-clasp
+      color: "#bbbb7a"
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Back/Messenger/color.rsi
+    clothingVisuals:
+      back:
+      - state: base-equipped-BACKPACK
+        color: "#6a6a36"
+      - state: sling-equipped-BACKPACK
+        color: "#6a6a36"
+      - state: clasp-equipped-BACKPACK
+        color: "#bbbb7a"
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: base-inhand-left
+        color: "#6a6a36"
+      - state: clasp-inhand-left
+        color: "#bbbb7a"
+      right:
+      - state: base-inhand-right
+        color: "#6a6a36"
+      - state: clasp-inhand-right
+        color: "#bbbb7a"
+
+#region TIER 1
+# SL
+- type: entity
+  parent: SovietLightWebbingBox
+  id: ClothingBeltWebbingSovietTier1SKM24SL
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: WeaponRifleSKM24Green
+      prob: 0.25
+    - id: MagazineLightRifleEmpty
+      prob: 0.8
+    - id: MagazineLightRifleEmpty
+      prob: 0.6
+    - id: MagazineLightRifleFMJ
+      prob: 0.4
+    - id: MagazineLightRifleFMJ
+      prob: 0.2
+    - id: MagazineLightRifleAP
+      prob: 0.01
+    - id: Tourniquet
+      prob: 0.3
+    - id: Tourniquet
+      prob: 0.1
+    - id: ExShrapnelGrenade
+      prob: 0.1
+    - id: ExShrapnelGrenade
+      prob: 0.05
+    - id: USSPSoldierOfficerDamagedIDCard
+      prob: 0.75
+    - id: SovietMedicalSupplyRandomSpawner
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+- type: entity
+  parent: SovietLightWebbingBox
+  id: ClothingBeltWebbingSovietTier1PPSHSL
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: WeaponSubMachineGunPPSH
+      prob: 0.25
+    - id: MagazinePistolSubMachineGunPPSH
+      prob: 0.3
+    - id: MagazinePistolSubMachineGunPPSH
+      prob: 0.25
+    - id: MagazinePistolSubMachineGunPPSH
+      prob: 0.1
+    - id: MagazinePistolSubMachineGunPPSHExtended
+      prob: 0.05
+    - id: SovietSoldierPoolLootSpawner
+    - id: Tourniquet
+      prob: 0.3
+    - id: Tourniquet
+      prob: 0.1
+    - id: ExShrapnelGrenade
+      prob: 0.2
+    - id: ExShrapnelGrenade
+      prob: 0.05
+    - id: USSPSoldierDamagedIDCard
+      prob: 0.75
+    - id: SovietMedicalSupplyRandomSpawner
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+- type: entity
+  parent: ClothingBeltWebbingSovietTier1PPSHSL
+  id: ClothingBeltWebbingSovietTier1PPSHSLSergeant
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: WeaponSubMachineGunPPSH
+      prob: 0.25
+    - id: MagazinePistolSubMachineGunPPSH
+      prob: 0.3
+    - id: MagazinePistolSubMachineGunPPSH
+      prob: 0.25
+    - id: MagazinePistolSubMachineGunPPSH
+      prob: 0.1
+    - id: MagazinePistolSubMachineGunPPSHExtended
+      prob: 0.05
+    - id: SovietSoldierPoolLootSpawner
+    - id: Tourniquet
+      prob: 0.3
+    - id: Tourniquet
+      prob: 0.1
+    - id: ExShrapnelGrenade
+      prob: 0.2
+    - id: ExShrapnelGrenade
+      prob: 0.05
+    - id: USSPSoldierOfficerDamagedIDCard
+      prob: 0.75
+    - id: SovietMedicalSupplyRandomSpawner
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+###
+
+- type: entity
+  parent: SovietLightWebbingBox
+  id: ClothingBeltWebbingSovietTier1SKM24
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: WeaponRifleSKM24Green
+      prob: 0.25
+    - id: MagazineLightRifleEmpty
+      prob: 0.8
+    - id: MagazineLightRifleEmpty
+      prob: 0.6
+    - id: MagazineLightRifleFMJ
+      prob: 0.4
+    - id: MagazineLightRifleFMJ
+      prob: 0.2
+    - id: MagazineLightRifleAP
+      prob: 0.01
+    - id: USSPSoldierDamagedIDCard
+      prob: 0.75
+    - id: SovietMedicalSupplyRandomSpawner
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+- type: entity
+  parent: MercenaryDuffelGiftBox
+  id: ClothingBackpackDuffelMercenaryTier1Medic
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: WeaponGrapplingGun
+    # Cash
+    - id: PirateCashSpawner06
+    - id: PirateCashSpawner07
+      prob: 0.5
+    # Weapons
+    - id: WeaponPistolM1984
+      prob: 0.25
+      orGroup: Weapon
+    - id: WeaponSubMachineGunPPSH
+      prob: 0.05
+      orGroup: Weapon
+    - id: MagazinePistolSubMachineGunPPSH
+      prob: 0.4
+      orGroup: Weapon
+    - id: MagazinePistolSubMachineGunPPSH
+      prob: 0.25
+    - id: SovietSoldierPoolLootSpawner
+    - id: Tourniquet
+      prob: 0.3
+    - id: Tourniquet
+      prob: 0.1
+    # Items
+    - id: ClothingBeltMedicalFilled
+      prob: 0.85
+    # Bonus Loot T1
+    - id: PirateAmpulaSpawnerT3
+    - id: PirateMedSpawner03
+      prob: 0.75
+    - id: PirateMedSpawner02
+      prob: 0.5
+    - id: NukeOpsMedkitSpawner
+      prob: 0.25
+    - id: NukeOpsMedkitBruteSpawner
+      prob: 0.25
+    - id: NukeOpsMedkitSpawner
+      prob: 0.25
+    - id: SovietPinSpawnerT1
+    - id: SovietMedicalSupplyRandomSpawner
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+- type: entity
+  parent: SovietLightWebbingBox
+  id: ClothingBeltMedSovietTier1Medic
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Belt/cmo.rsi
+    state: icon
+  - type: SpawnItemsOnUse
+    items:
+    # Bonus Loot T3
+    - id: PirateAmpulaSpawnerT3
+      prob: 0.3
+    - id: PirateMedSpawner03
+      prob: 0.3
+    - id: PirateMedSpawner03
+      prob: 0.15
+    - id: PirateMedSpawner02
+      prob: 0.15
+    - id: NukeOpsMedkitSpawner
+      prob: 0.1
+    - id: NukeOpsMedkitBruteSpawner
+      prob: 0.1
+    - id: NukeOpsMedkitSpawner
+      prob: 0.1
+    - id: USSPSoldierDamagedIDCard
+      prob: 0.75
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+- type: entity
+  parent: MercenaryDuffelGiftBox
+  id: ClothingBackpackDuffelMercenaryTier1Pistol
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    # Cash
+    - id: PirateCashSpawner08
+    # Weapons
+    - id: WeaponPistolMk58
+      prob: 0.9
+    # Armor
+    - id: ClothingOuterArmorSovietPlateRandomSpawner
+    - id: PirateMedSpawner01
+    # Bonus Loot T1
+    - id: PirateCashSpawner08
+      prob: 0.9
+    - id: PirateCashSpawner03
+      prob: 0.7
+    - id: SovietPinSpawnerT1
+    - id: SovietMedicalSupplyRandomSpawner
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+- type: entity
+  parent: SovietLightWebbingBox
+  id: ClothingBeltWebbingSovietTier1Pistol
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: MagazinePistol
+      prob: 0.9
+    - id: MagazinePistolEmpty
+      prob: 0.9
+    - id: MagazinePistolEmpty
+      prob: 0.8
+    - id: MagazinePistolEmpty
+      amount: 2
+      prob: 0.4
+    - id: MagazineBoxPistolFMJ
+      prob: 0.3
+    - id: USSPSoldierDamagedIDCard
+      prob: 0.75
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+- type: entity
+  parent: BandolierBox
+  id: ClothingBackpackDuffelMercenaryTier1MMG
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Specific/Syndicate/ammo_bag.rsi
+    state: icon
+  - type: SpawnItemsOnUse
+    items:
+    # Cash
+    - id: PirateCashSpawner08
+    # Weapons
+    - id: WeaponLightMachineGunDP28
+      prob: 0.05
+      orGroup: DP28Pool
+    - id: WeaponPistolViper
+      prob: 0.5
+      orGroup: DP28Pool
+    - id: CrateAmmunitionSmallLightRifle
+      prob: 0.25
+      orGroup: DP28Pool
+    # Armor
+    - id: SovietSoldierPoolLootSpawner
+    - id: PirateMedSpawner01
+    # Bonus Loot T1
+    - id: PirateCashSpawner08
+      prob: 0.9
+    - id: PirateCashSpawner03
+      prob: 0.7
+    - id: LootSpawnerIndustrial
+      prob: 0.7
+    - id: SovietPinSpawnerT1
+    - id: SovietMedicalSupplyRandomSpawner
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+- type: entity
+  parent: BandolierBox
+  id: ClothingBackpackDuffelMercenaryTier1MMG2
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Specific/Syndicate/ammo_bag.rsi
+    state: icon
+  - type: SpawnItemsOnUse
+    items:
+    # Cash
+    - id: PirateCashSpawner08
+    - id: PirateCashSpawner08
+    # Weapons
+    - id: WeaponLightMachineGunMG60
+      prob: 0.05
+      orGroup: DP28Pool
+    - id: WeaponLightMachineGunMG60Empty
+      prob: 0.25
+      orGroup: DP28Pool
+    - id: WeaponPistolViper
+      prob: 0.3
+      orGroup: DP28Pool
+    - id: CrateAmmunitionSmallLightRifle
+      prob: 0.15
+      orGroup: DP28Pool
+    - id: MagazineBoxRifleMachineFMJ
+      amount: 5
+      prob: 0.15
+      orGroup: DP28Pool
+    # Armor
+    - id: SovietSoldierPoolLootSpawner
+    - id: PirateMedSpawner01
+    # Bonus Loot T1
+    - id: PirateCashSpawner08
+      prob: 0.9
+    - id: PirateCashSpawner03
+      prob: 0.7
+    - id: LootSpawnerIndustrial
+      prob: 0.7
+    - id: SovietPinSpawnerT1
+    - id: SovietMedicalSupplyRandomSpawner
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+- type: entity
+  parent: BandolierBox
+  id: ClothingBeltBandolierT1SovietMMG2
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    # Items
+    - id: PirateMedSpawner03
+    - id: MagazinePistol
+      prob: 0.6
+    - id: MagazinePistolEmpty
+      prob: 0.3
+    - id: MagazineLightMachineGunMG60
+      prob: 0.1
+    - id: MagazineLightMachineGunMG60
+      prob: 0.1
+    - id: USSPSoldierDamagedIDCard
+      prob: 0.75
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+- type: entity
+  parent: MercenaryDuffelGiftBox
+  id: ClothingBackpackDuffelMercenaryTier1LMG
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    # Cash
+    - id: PirateCashSpawner08
+    # Weapons
+    - id: WeaponLightMachineGunRPD
+      prob: 0.05
+      orGroup: MgPool
+    - id: WeaponPistolViper
+      prob: 0.5
+      orGroup: MgPool
+    - id: MagazineLightRifleBeltBoxFMJ
+      prob: 0.3
+      orGroup: MgPool
+    - id: MagazineLightRifleBeltBoxAP
+      prob: 0.15
+      orGroup: MgPool
+    # Armor
+    - id: SovietSoldierPoolLootSpawner
+    - id: PirateMedSpawner01
+    # Bonus Loot T1
+    - id: PirateCashSpawner08
+      prob: 0.9
+    - id: PirateCashSpawner03
+      prob: 0.7
+    - id: LootSpawnerIndustrial
+      prob: 0.7
+    - id: SovietPinSpawnerT1
+    - id: SovietMedicalSupplyRandomSpawner
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+- type: entity
+  parent: BandolierBox
+  id: ClothingBeltBandolierT1MMGSoviet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    # Items
+    - id: PirateMedSpawner03
+    - id: MagazinePistol
+      prob: 0.3
+    - id: MagazinePistolEmpty
+      amount: 2
+      prob: 0.4
+    - id: MagazineLightRifleMaxim
+      prob: 0.1
+    - id: MagazineLightRifleMaxim
+      prob: 0.1
+    - id: USSPSoldierDamagedIDCard
+      prob: 0.75
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+- type: entity
+  parent: BandolierBox
+  id: ClothingBeltBandolierT1LMGSoviet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    # Items
+    - id: PirateMedSpawner03
+    - id: MagazinePistol
+      prob: 0.3
+    - id: MagazinePistolEmpty
+      amount: 2
+      prob: 0.4
+    - id: MagazineLightRifleBeltBoxEmpty
+      prob: 0.25
+    - id: MagazineLightRifleBeltBoxFMJ
+      prob: 0.15
+    - id: USSPSoldierDamagedIDCard
+      prob: 0.75
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+- type: entity
+  parent: SovietMessengerGiftBox
+  id: ClothingBackpackDuffelMercenaryTier1Mosin
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    # Cash
+    - id: PirateCashSpawner08
+    # Weapons
+    - id: WeaponSniperMosin
+      prob: 0.9
+    # Armor
+    - id: SovietSoldierPoolLootSpawner
+    - id: PirateMedSpawner01
+    # Bonus Loot T2
+    - id: PirateCashSpawner03
+      prob: 0.9
+    - id: LootSpawnerMaterials
+      prob: 0.7
+    - id: PirateCashSpawner03
+      prob: 0.7
+    - id: LootSpawnerIndustrial
+      amount: 2
+      prob: 0.7
+    - id: PirateCashSpawner08
+      prob: 0.7
+    - id: LootSpawnerIndustrial
+      prob: 0.3
+    - id: SovietPinSpawnerT1
+    - id: SovietMedicalSupplyRandomSpawner
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+- type: entity
+  parent: SovietMarineWebbingBox
+  id: ClothingBeltWebbingMercenaryTier1Mosin
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Clothing/Belt/bandolier.rsi
+    state: icon
+  - type: SpawnItemsOnUse
+    items:
+    - id: MagazineBoxRifleMachineFMJ
+      prob: 0.4
+    - id: SpeedLoaderHeavyRifleRFMJ
+      prob: 0.9
+    - id: SpeedLoaderHeavyRifleRFMJ
+      prob: 0.9
+    - id: SpeedLoaderHeavyRifleRFMJ
+      prob: 0.2
+    - id: MagazineBoxRifleMachineBig
+      prob: 0.1
+    - id: USSPSoldierDamagedIDCard
+      prob: 0.75
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+#region TIER 2
+- type: entity
+  parent: BandolierBox
+  id: ClothingBeltBandolierT2PPSH
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    # Cash
+    - id: PirateCashSpawner03
+    - id: PirateCashSpawner08
+    # Weapons
+    - id: CombatKnife
+      prob: 0.15
+    - id: WeaponSubMachineGunPPSH
+      prob: 0.25
+    - id: MagazinePistolSubMachineGunPPSH
+      prob: 0.3
+    - id: MagazinePistolSubMachineGunPPSH
+      prob: 0.25
+    - id: MagazinePistolSubMachineGunPPSH
+      prob: 0.1
+    - id: MagazinePistolSubMachineGunPPSHExtended
+      prob: 0.02
+    - id: MagazineBoxImprovisedPistol
+      prob: 0.5
+    - id: MagazineBoxImprovisedPistol
+      prob: 0.3
+    - id: MagazineBoxImprovisedPistol
+      prob: 0.2
+    # Armor
+    - id: ClothingMaskGasMerc
+      prob: 0.5
+      orGroup: SalvHardPool2
+    - id: ClothingBackpackMessengerMercenary
+      prob: 0.1
+      orGroup: SalvHardPool2
+    - id: ClothingHeadHelmetMerc
+      prob: 0.3
+      orGroup: SalvHardPool2
+    - id: ClothingHandsMercGlovesCombat
+      prob: 0.1
+      orGroup: SalvHardPool2
+    - id: ClothingHandsGlovesMercFingerless
+      prob: 0.3
+      orGroup: SalvHardPool2
+    # Bonus Loot T2
+    - id: PirateCashSpawner01
+    - id: LootSpawnerMedicalMinor
+      prob: 0.7
+    - id: ReviverImplant
+      prob: 0.3
+    - id: JugDexPlusSaline
+      prob: 0.15
+    - id: PirateMedSpawner01
+    - id: SovietPinSpawnerT2
+    - id: USSPSoldierDamagedIDCard
+      prob: 0.75
+    - id: SovietMedicalSupplyRandomSpawner
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+- type: entity
+  parent: MercenaryDuffelGiftBox
+  id: ClothingBackpackDuffelMercenaryTier2Revolver
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    # Cash
+    - id: PirateCashSpawner03
+    # Weapons
+    - id: WeaponRevolverPython
+      prob: 0.75
+    - id: WeaponRevolverPythonAP
+      prob: 0.25
+    # Armor
+    - id: ClothingOuterCoatDetective
+      prob: 0.4
+    - id: ClothingHeadHatUshanka
+      prob: 0.4
+
+    - id: PirateMedSpawner01
+    # Bonus Loot T2
+    - id: PirateCashSpawner03
+      prob: 0.9
+    - id: PirateCashSpawner03
+      prob: 0.7
+    - id: PirateCashSpawner03
+      prob: 0.7
+    - id: LootSpawnerIndustrial
+      amount: 2
+      prob: 0.7
+    - id: PirateCashSpawner08
+      prob: 0.7
+    - id: LootSpawnerIndustrial
+      prob: 0.3
+    - id: SovietPinSpawnerT2
+    - id: SovietMedicalSupplyRandomSpawner
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+- type: entity
+  parent: SovietMarineWebbingBox
+  id: ClothingBeltWebbingSovietTier2Revolver
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Clothing/Belt/bandolier.rsi
+    state: icon
+  - type: SpawnItemsOnUse
+    items:
+    - id: SpeedLoaderMagnumEmpty
+      prob: 0.9
+    - id: SpeedLoaderMagnumEmpty
+      prob: 0.6
+    - id: SpeedLoaderMagnumEmpty
+      prob: 0.1
+    - id: MagazineBoxPistolFMJ
+      prob: 0.9
+    - id: MagazineBoxPistolFMJ
+      prob: 0.2
+    - id: USSPSoldierDamagedIDCard
+      prob: 0.75
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+#region TIER 3
+- type: entity
+  parent: MercenaryDuffelGiftBox
+  id: ClothingBackpackDuffelMercenaryTier2Shotgun
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    # Cash
+    - id: PirateCashSpawner03
+    # Weapons
+    - id: WeaponShotgunGA12
+      prob: 0.25
+      orGroup: Weapons
+    - id: WeaponShotgunEnforcer
+      prob: 0.25
+      orGroup: Weapons
+    - id: WeaponShotgunBulldogBiocode
+      prob: 0.3
+      orGroup: Weapons
+    - id: WeaponShotgunBulldog
+      prob: 0.25
+      orGroup: Weapons
+    - id: MagazineShotgunXL
+      prob: 0.05
+      orGroup: Weapons
+    # Armor
+    - id: ClothingOuterHeavyHardsuitUSSP
+      prob: 0.25
+      orGroup: Weapons
+    - id: PirateMedSpawner01
+    # Bonus Loot T2
+    - id: PirateCashSpawner03
+      prob: 0.9
+    - id: PirateCashSpawner03
+      prob: 0.7
+    - id: PirateCashSpawner03
+      prob: 0.7
+    - id: LootSpawnerIndustrial
+      amount: 2
+      prob: 0.7
+    - id: PirateCashSpawner08
+      prob: 0.7
+    - id: PirateCashSpawner08
+      prob: 0.5
+    - id: LootSpawnerIndustrial
+      prob: 0.3
+    - id: SovietPinSpawnerT3
+    - id: SovietMedicalSupplyRandomSpawner
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+- type: entity
+  parent: SovietMarineWebbingBox
+  id: ClothingBeltWebbingMercenaryTier2Shotgun
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: BoxShotgunSlug
+      prob: 0.4
+    - id: BoxShotgunSlug
+      prob: 0.15
+    - id: MagazineShotgunEmpty
+      prob: 0.5
+    - id: MagazineShotgunEmpty
+      prob: 0.3
+    - id: MagazineShotgunSlug
+      prob: 0.15
+    - id: MagazineShotgunSlug
+      prob: 0.15
+    - id: MagazineShotgun
+      prob: 0.15
+    - id: MagazineShotgun
+      prob: 0.1
+    - id: MagazineShotgunIncendiary
+      prob: 0.1
+    - id: USSPSoldierDamagedIDCard
+      prob: 0.75
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+- type: entity
+  parent: MercenaryDuffelGiftBox
+  id: ClothingBackpackDuffelMercenaryTier3Medic
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: WeaponGrapplingGun
+    # Cash
+    - id: PirateCashSpawner06
+    - id: PirateCashSpawner07
+      prob: 0.5
+    # Weapons
+    - id: WeaponPistolM1984
+      prob: 0.5
+      orGroup: PistolT3Pool
+    - id: WeaponPistolViper
+      prob: 0.5
+      orGroup: PistolT3Pool
+    - id: MagazineBoxPistolSP
+      prob: 0.7
+    # Items
+    - id: ClothingOuterLightHardsuitUSSP
+      prob: 0.25
+    - id: ClothingBeltMedicalFilled
+      prob: 0.85
+    # Bonus Loot T3
+    - id: PirateAmpulaSpawnerT3
+    - id: PirateMedSpawner03
+    - id: PirateMedSpawner03
+      prob: 0.8
+    - id: PirateMedSpawner02
+      prob: 0.6
+    - id: NukeOpsMedkitSpawner
+      prob: 0.6
+    - id: NukeOpsMedkitBruteSpawner
+      prob: 0.5
+    - id: NukeOpsMedkitSpawner
+      prob: 0.5
+    - id: SovietPinSpawnerT3
+    - id: SovietMedicalSupplyRandomSpawner
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+- type: entity
+  parent: SovietLightWebbingBox
+  id: ClothingBeltMedSovietTier3Pistol
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Belt/cmo.rsi
+    state: icon
+  - type: SpawnItemsOnUse
+    items:
+    - id: MagazinePistol
+      prob: 0.9
+    - id: MagazinePistolEmpty
+      prob: 0.9
+    - id: MagazinePistolEmpty
+      prob: 0.8
+    - id: MagazinePistolEmpty
+      amount: 2
+      prob: 0.4
+    - id: MagazineBoxPistolFMJ
+      prob: 0.3
+    # Bonus Loot T3
+    - id: PirateAmpulaSpawnerT3
+      prob: 0.4
+    - id: PirateMedSpawner03
+      prob: 0.4
+    - id: PirateMedSpawner03
+      prob: 0.25
+    - id: PirateMedSpawner02
+      prob: 0.25
+    - id: NukeOpsMedkitSpawner
+      prob: 0.15
+    - id: NukeOpsMedkitBruteSpawner
+      prob: 0.15
+    - id: NukeOpsMedkitSpawner
+      prob: 0.15
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+- type: entity
+  parent: SovietMarineWebbingBox
+  id: ClothingBeltMercenaryTier3Medic
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Clothing/Belt/emt.rsi
+    state: icon
+  - type: SpawnItemsOnUse
+    items:
+    - id: Brutepack
+      prob: 0.6
+    - id: Ointment
+      prob: 0.6
+    - id: Bloodpack
+      prob: 0.7
+    - id: Gauze
+      amount: 1
+      prob: 0.9
+    - id: EmergencyMedipen
+      prob: 0.7
+    - id: EmergencyMedipen
+      prob: 0.4
+    - id: EmergencyMedipen
+      prob: 0.2
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+- type: entity
+  parent: MercenaryDuffelGiftBox
+  id: ClothingBackpackDuffelMercenaryTier3Assault
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    # Cash
+    - id: PirateCashSpawner07
+    # Weapons
+    - id: WeaponRifleSKM24Green
+      prob: 0.9
+    - id: MagazineLightRifleEmpty
+      prob: 0.9
+    - id: MagazineLightRifleEmpty
+      prob: 0.75
+    - id: MagazineLightRifleFMJ
+      prob: 0.4
+    - id: MagazineLightRifleFMJ
+      prob: 0.25
+    - id: MagazineLightRifleAP
+      prob: 0.05
+    # Armor
+    - id: ClothingOuterLightHardsuitUSSP
+      prob: 0.25
+    - id: ClothingMaskGasMerc
+      prob: 0.3
+    # Items
+    - id: LootSpawnerMedicalMinor
+      prob: 0.2
+    - id: PirateMedSpawner01
+    # Bonus Loot T3
+    - id: PirateCashSpawner07
+      prob: 0.9
+    - id: PirateCashSpawner07
+      prob: 0.9
+    - id: PirateCashSpawner07
+      prob: 0.7
+    - id: PirateCashSpawner03
+      prob: 0.7
+    - id: LootSpawnerIndustrial
+      amount: 2
+      prob: 0.7
+    - id: SalvageLootSpawner
+      prob: 0.5
+    - id: LootSpawnerIndustrial
+      prob: 0.4
+    - id: SovietPinSpawnerT3
+    - id: SovietMedicalSupplyRandomSpawner
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+- type: entity
+  parent: SovietMarineWebbingBox
+  id: ClothingBeltMercenaryTier3Assault
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: MagazineLightRifleFMJ
+      amount: 2
+      prob: 0.6
+    - id: MagazineLightRifleFMJ
+      amount: 2
+      prob: 0.5
+    - id: MagazineLightRifleAP
+      amount: 2
+      prob: 0.2
+    - id: MagazineBoxLightRifleFMJ
+      prob: 0.3
+    - id: MagazineBoxLightRifleFMJ
+      prob: 0.25
+    - id: MagazineBoxLightRifleFMJ
+      prob: 0.1
+    - id: Tourniquet
+      prob: 0.4
+    - id: ExShrapnelGrenade
+      prob: 0.35
+    - id: SmokeGrenade
+      prob: 0.35
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+#region TIER 4
+- type: entity
+  parent: MercenaryDuffelGiftBox
+  id: ClothingBackpackDuffelMercenaryTier4Captain
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    # Cash
+    - id: PirateCashSpawner06
+    # Weapons
+    - id: WeaponRifleType88AMRBiocode
+      prob: 0.5
+      orGroup: PistolT3Pool
+    - id: WeaponRifleType88AMR
+      prob: 0.5
+      orGroup: PistolT3Pool
+    # Armor
+    - id: SovietSoldierPoolLootSpawner
+    # Items
+    - id: MagazineBauer127
+      prob: 0.7
+    - id: MagazineBauer127Large
+      prob: 0.3
+    - id: PirateMedSpawner01
+    - id: MagazineBauer127Penetrator
+      prob: 0.1
+    - id: AmmoTechFabCircuitboard
+      prob: 0.1
+    # Bonus Loot T4
+    - id: PirateCashSpawner06
+      prob: 0.9
+    - id: SalvageLootSpawner
+      prob: 0.9
+    - id: PirateCashSpawner07
+      prob: 0.7
+    - id: PirateCashSpawner07
+      prob: 0.7
+    - id: LootSpawnerIndustrial
+      amount: 3
+      prob: 0.7
+    - id: LootSpawnerArmoryGunsOnly
+      prob: 0.3
+    - id: USSPCaptainDamagedIDCard
+    - id: SovietMedicalSupplyRandomSpawner
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Items/jumpsuit_equip.ogg
+
+- type: entity
+  parent: MercenaryDuffelGiftBox
+  id: ClothingBackOreCrateTier2Gygax
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - feet
+    sprite: /Textures/Structures/Storage/orebox.rsi
+  - type: Sprite
+    noRot: true
+    sprite: /Textures/Structures/Storage/orebox.rsi
+    layers:
+    - state: orebox
+    - state: orebox-top
+      map: [ top ]
+      visible: true
+  - type: MultiHandedItem
+  - type: SpeedModifiedOnWield
+    walkModifier: 0.5
+    sprintModifier: 0.5
+  - type: Item
+    size: Ginormous
+    inhandVisuals:
+      left:
+      - state: inhand-left
+      right:
+      - state: inhand-right
+  - type: SpawnItemsOnUse
+    items:
+    - id: WeaponGrapplingGun
+    # Salvage
+    - id: ScrapGlass
+      prob: 0.9
+    - id: ScrapCamera
+      prob: 0.7
+    - id: ScrapIntercom
+      prob: 0.6
+    - id: ScrapSteel
+      prob: 0.8
+    - id: ScrapSteel
+      prob: 0.7
+    - id: ScrapSteel
+      prob: 0.6
+    - id: ScrapSteel
+      prob: 0.5
+    - id: LootSpawnerMaterialsHighValueConstruction
+      prob: 0.5
+    - id: LootSpawnerMaterialsHighValueConstruction
+      prob: 0.4
+    - id: LootSpawnerCableCoil
+      prob: 0.4
+    - id: LootSpawnerScienceMajor
+      prob: 0.2
+    # Blyashanka
+    - id: SunriseBlyashankaArmorPlate
+      prob: 0.1
+    - id: SunriseBlyashankaLLeg2
+      prob: 0.35
+    - id: SunriseBlyashankaRLeg2
+      prob: 0.35
+    - id: SunriseBlyashankaLLeg
+      prob: 0.35
+    - id: SunriseBlyashankaRLeg
+      prob: 0.35
+    - id: SunriseBlyashankaHarness
+      prob: 0.35
+    - id: CratePirateSurplusBundle
+      prob: 0.3
+    # Weapon
+    - id: WeaponShotgunMinotaur
+      prob: 0.4
+      orGroup: WeaponPool
+    - id: WeaponShotgunMinotaurBiocode
+      prob: 0.4
+      orGroup: WeaponPool
+    - id: MagazineShotgunXL
+      prob: 0.2
+      orGroup: WeaponPool
+    - id: MagazineShotgunFlechetteXL
+      prob: 0.15
+      orGroup: WeaponPool
+    - id: MagazineShotgunSlugXL
+      prob: 0.05
+      orGroup: WeaponPool
+    # Present for looters
+    - id: BulletTearGasGrenade
+      prob: 0.3
+    - id: MetalFoamGrenade
+      prob: 0.2
+    - id: BulletGrenadeStinger
+      prob: 0.1
+    # Bonus Loot T3
+    - id: PirateAmpulaSpawnerT3
+    - id: ModsuitCore
+      prob: 0.05
+    - id: PirateMedSpawner02
+    - id: PirateCashSpawner07
+    - id: PirateCashSpawner08
+    - id: LootSpawnerMaterialsSurplus
+      prob: 0.7
+    - id: SpaceCash1000
+      prob: 0.7
+    - id: LootSpawnerMaterialsHighValueConstruction
+      prob: 0.5
+    - id: SovietMedicalSupplyRandomSpawner
+    - id: SovietSmokingSpawner
+    sound:
+      path: /Audio/Effects/closetopen.ogg

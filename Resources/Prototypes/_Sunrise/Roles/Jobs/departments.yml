@@ -12,8 +12,8 @@
 
 - type: department # Sunrise-Blueshield
   id: BlueShield
-  name: department-Blueshield
-  description: department-Blueshield-description
+  name: department-blueshield
+  description: department-blueshield-description
   color: "#0f4e81"
   roles:
     - BlueShieldEnsign
@@ -85,4 +85,13 @@
   - ERTSecurity
   - ERTEngineer
   - DeathSquad
+  editorHidden: true
+
+- type: department
+  id: TSF
+  name: department-TSF
+  description: department-TSF-description
+  color: "#22a7ff"
+  roles:
+  - TSFMarine
   editorHidden: true

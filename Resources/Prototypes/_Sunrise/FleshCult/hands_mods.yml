@@ -31,25 +31,25 @@
     - type: MultipleTool
       statusShowBehavior: true
       entries:
-        - behavior: Prying
+        - behavior: [ Prying ]
           sprite:
             sprite: _Sunrise/FleshCult/FleshHandMods/flesh_claw.rsi
             state: icon
           useSound: /Audio/Effects/gib2.ogg
           changeSound: /Audio/Effects/gib3.ogg
-        - behavior: Cutting
+        - behavior: [ Cutting ]
           sprite:
             sprite: _Sunrise/FleshCult/FleshHandMods/flesh_claw.rsi
             state: icon
           useSound: /Audio/Effects/gib2.ogg
           changeSound: /Audio/Effects/gib3.ogg
-        - behavior: Anchoring
+        - behavior: [ Anchoring ]
           sprite:
             sprite: _Sunrise/FleshCult/FleshHandMods/flesh_claw.rsi
             state: icon
           useSound: /Audio/Effects/gib2.ogg
           changeSound: /Audio/Effects/gib3.ogg
-        - behavior: Screwing
+        - behavior: [ Screwing ]
           sprite:
             sprite: _Sunrise/FleshCult/FleshHandMods/flesh_claw.rsi
             state: icon
@@ -74,7 +74,7 @@
       delay: 6
     - type: UseDelayOnMeleeHit
     - type: MeleeThrowOnHit
-      stunTime: 1.5
+      stunTime: 0
       activateOnThrown: true
       distance: 6
       speed: 7
@@ -82,8 +82,8 @@
       attackRate: 0.5
       damage:
         types:
-          Blunt: 22
-          Structural: 44
+          Blunt: 25
+          Structural: 35
       soundHit:
         collection: MetalThud
     - type: Item
@@ -100,7 +100,9 @@
     - type: FleshHandMod
     - type: Unremoveable
       deleteOnDrop: true
-    - type: Sharp
+    - type: Tool
+      qualities:
+      - Slicing
     - type: Sprite
       sprite: _Sunrise/FleshCult/FleshHandMods/flesh_blade.rsi
       state: icon
@@ -115,7 +117,8 @@
       attackRate: 1.2
       damage:
         types:
-          Piercing: 19
+          Piercing: 9
+          Slash: 10
       resistanceBypass: true
       soundHit:
           path: /Audio/Weapons/bladeslice.ogg

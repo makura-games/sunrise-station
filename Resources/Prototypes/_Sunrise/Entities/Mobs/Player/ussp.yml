@@ -255,7 +255,7 @@
       prototypes: [ SyndicateRaidGear ]
       roleLoadout: [ RoleSurvivalSyndicate ]
     - type: RandomMetadata
-      nameSegments: [NamesDeathCommando]
+      nameSegments: [NamesDeathCommandoFirst, NamesDeathCommandoLast]
 
 # Pirate
 - type: entity
@@ -298,7 +298,6 @@
   components:
     - type: NpcFactionMember
       factions:
-      - Syndicate
       - Pirate
     - type: PirateIcon
     - type: GhostRole
@@ -313,7 +312,7 @@
       prototypes: [ PirateScoonerEVAGear ]
       roleLoadout: [ RoleSurvivalScooner ]
     - type: RandomMetadata
-      nameSegments: [NamesDeathCommando]
+      nameSegments: [NamesDeathCommandoFirst, NamesDeathCommandoLast]
 
 - type: entity
   name: Scooner spawner
@@ -355,7 +354,6 @@
   components:
     - type: NpcFactionMember
       factions:
-      - Syndicate
       - Pirate
     - type: PirateIcon
     - type: GhostRole
@@ -370,7 +368,7 @@
       prototypes: [ PirateScoonerOldEVAGear ]
       roleLoadout: [ RoleSurvivalScooner ]
     - type: RandomMetadata
-      nameSegments: [NamesDeathCommando]
+      nameSegments: [NamesDeathCommandoFirst, NamesDeathCommandoLast]
 
 - type: entity
   abstract: true
@@ -384,10 +382,9 @@
   - type: RandomHumanoidAppearance
     randomizeName: false
   - type: RandomMetadata
-    nameSegments: [NamesDeathCommando]
+    nameSegments: [NamesDeathCommandoFirst, NamesDeathCommandoLast]
   - type: NpcFactionMember
     factions:
-    - Syndicate
     - Pirate
   - type: PirateIcon
 
@@ -402,7 +399,6 @@
     roleLoadout: [ RoleSurvivalScooner ]
   - type: NpcFactionMember
     factions:
-    - Syndicate
     - Pirate
 
 - type: entity
@@ -416,7 +412,6 @@
     roleLoadout: [ RoleSurvivalScooner ]
   - type: NpcFactionMember
     factions:
-    - Syndicate
     - Pirate
 
 - type: entity
@@ -430,7 +425,6 @@
     roleLoadout: [ RoleSurvivalScooner ]
   - type: NpcFactionMember
     factions:
-    - Syndicate
     - Pirate
 
 - type: entity
@@ -444,7 +438,6 @@
     roleLoadout: [ RoleSurvivalScooner ]
   - type: NpcFactionMember
     factions:
-    - Syndicate
     - Pirate
 
 - type: entity
@@ -458,7 +451,6 @@
     roleLoadout: [ RoleSurvivalScooner ]
   - type: NpcFactionMember
     factions:
-    - Syndicate
     - Pirate
 
 - type: entity
@@ -472,7 +464,6 @@
     roleLoadout: [ RoleSurvivalScooner ]
   - type: NpcFactionMember
     factions:
-    - Syndicate
     - Pirate
 
 - type: entity
@@ -486,7 +477,6 @@
     roleLoadout: [ RoleSurvivalScooner ]
   - type: NpcFactionMember
     factions:
-    - Syndicate
     - Pirate
 
 - type: entity
@@ -500,7 +490,6 @@
     roleLoadout: [ RoleSurvivalScooner ]
   - type: NpcFactionMember
     factions:
-    - Syndicate
     - Pirate
 
 - type: entity
@@ -514,7 +503,6 @@
     roleLoadout: [ RoleSurvivalScooner ]
   - type: NpcFactionMember
     factions:
-    - Syndicate
     - Pirate
 
 - type: entity
@@ -528,5 +516,4 @@
     roleLoadout: [ RoleSurvivalScooner ]
   - type: NpcFactionMember
     factions:
-    - Syndicate
     - Pirate

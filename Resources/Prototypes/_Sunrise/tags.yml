@@ -1,6 +1,9 @@
-# Behavior flags
+# region Behavior flags
 - type: Tag
   id: CantInteract
+
+- type: Tag
+  id: CannotBeFlatpacked
 
 - type: Tag
   id: Directional
@@ -15,12 +18,25 @@
   id: NoPaint
 
 - type: Tag
+  id: BigSmallArms
+
+- type: Tag
   id: NoSpinOnThrow
 
 - type: Tag
   id: ShowWires
 
-# Uplinks
+- type: Tag
+  id: ForceNoTileWalls
+
+# region Hardsuit injection
+- type: Tag
+  id: FitsHardsuit
+
+- type: Tag
+  id: FitsMurmilloHardsuit
+
+# region Uplinks
 - type: Tag
   id: BlueShield
 
@@ -46,10 +62,10 @@
   id: LoneOpsUplink
 
 - type: Tag
-  id: NTUplink
+  id: NoCommission
 
 - type: Tag
-  id: NoCommission
+  id: NTUplink
 
 - type: Tag
   id: PirateUplink
@@ -60,7 +76,11 @@
 - type: Tag
   id: SyndieAgentUplink
 
-# Species / roles / targets
+# region Ammunition
+- type: Tag
+  id: CartridgeMinigun
+
+# region Species / roles / targets
 - type: Tag
   id: Abductor
 
@@ -71,16 +91,22 @@
   id: CarpRiftHealTarget
 
 - type: Tag
-  id: PirateBoss
-
-- type: Tag
-  id: PirateVeteranLeader
+  id: RogueSiliconHealTarget
 
 - type: Tag
   id: Felinid
 
 - type: Tag
   id: HumanoidXeno
+
+- type: Tag
+  id: Milira
+
+- type: Tag
+  id: NpcBoss
+
+- type: Tag
+  id: NpcVeteranLeader
 
 - type: Tag
   id: Predator
@@ -91,7 +117,7 @@
 - type: Tag
   id: WingToggleAllowed
 
-# Docks
+# region Docks
 - type: Tag
   id: DockCentComm
 
@@ -107,14 +133,17 @@
 - type: Tag
   id: DockSecurity
 
-# Borg modules
+# region Borg modules
 - type: Tag
   id: BorgModuleERT
 
 - type: Tag
   id: BorgModuleSecurity
 
-# Tools / devices
+- type: Tag
+  id: BorgModulePirate
+
+# region Tools / devices
 - type: Tag
   id: CreepyLaugh
 
@@ -134,9 +163,18 @@
   id: PlantAnalyzer
 
 - type: Tag
+  id: RadarConsoleCircuitboard
+
+- type: Tag
+  id: SunriseBlueprintXenoborg
+
+- type: Tag
+  id: SunriseWallhornElectronics
+
+- type: Tag
   id: TrayScanner
 
-# Cores / power
+# region Cores / power
 - type: Tag
   id: AnomalyCore
 
@@ -146,7 +184,7 @@
 - type: Tag
   id: PowerCellHigh
 
-# Ammo / payloads
+# region Ammo / payloads
 - type: Tag
   id: ArtilleryShell
 
@@ -169,10 +207,10 @@
   id: HandGrenadeAmmo
 
 - type: Tag
-  id: ImprovisedGrenade
+  id: ImprovisedAmmoBox
 
 - type: Tag
-  id: ImprovisedAmmoBox
+  id: ImprovisedGrenade
 
 - type: Tag
   id: ImprovisedGrenadeEmpty
@@ -204,12 +242,15 @@
 - type: Tag
   id: SpeedLoaderShotgun
 
-# Magazines
+# region Magazines
 - type: Tag
-  id: MagazineACP14
+  id: HeavyAmmoBelt127
 
 - type: Tag
-  id: MagazinePistolHighCapacityRubber
+  id: LightAmmoBelt127
+
+- type: Tag
+  id: CartridgeRifleHeavy127mm
 
 - type: Tag
   id: MagazineAR18
@@ -224,37 +265,22 @@
   id: MagazineBoxL6Cap
 
 - type: Tag
-  id: MagazineBR64
-
-- type: Tag
   id: MagazineCannonBallMini
-
-- type: Tag
-  id: MagazineChainGun
 
 - type: Tag
   id: MagazineCaselessRifle
 
 - type: Tag
-  id: MagazineDeagle
-
-- type: Tag
-  id: MagazineDl6902
+  id: MagazineChainGun
 
 - type: Tag
   id: MagazineDragunov
 
 - type: Tag
-  id: MagazineGlock22
-
-- type: Tag
-  id: MagazineGlock22Metus
+  id: MagazineGarand
 
 - type: Tag
   id: MagazineHeavyRifle
-
-- type: Tag
-  id: MagazineHIBrowning
 
 - type: Tag
   id: MagazineLightMachineGunMG60
@@ -263,45 +289,41 @@
   id: MagazineLightRiflePan
 
 - type: Tag
+  id: MagazineLightRifleImprovised
+
+- type: Tag
+  id: MagazineM28
+
+- type: Tag
   id: MagazineMachineGunHeavyRifle
 
 - type: Tag
   id: MagazineMachineGunMG42
 
 - type: Tag
-  id: MagazineM28
-
-- type: Tag
-  id: MagazineMP5
-
-- type: Tag
   id: MagazineMP7
-
-- type: Tag
-  id: MagazineNewVector
 
 - type: Tag
   id: MagazineP90
 
 - type: Tag
-  id: MagazinePistolCaselessRifleTec9
+  id: MagazinePistolDPSubMachineGun
 
 - type: Tag
-  id: MagazinePistolDPSubMachineGun
+  id: MagazinePistolHighCapacityRubber
 
 - type: Tag
   id: MagazinePistolSubMachineGunCap
 
-- type: Tag
-  id: MagazineRPD
+# region Weapons
 
 - type: Tag
-  id: MagazineScorpion
+  id: SyndicateRapier
 
 - type: Tag
-  id: MagazineVP78
+  id: WrappedWeapon
 
-# Weapons / upgrades
+# region Upgrades
 - type: Tag
   id: ArmorBasic
 
@@ -310,6 +332,9 @@
 
 - type: Tag
   id: EnergySword
+
+- type: Tag
+  id: SunriseSyndicateRing
 
 - type: Tag
   id: GorillaUpgradeKit
@@ -321,13 +346,13 @@
   id: ModularReceiverAuto
 
 - type: Tag
+  id: ImprovisedModularReceiver
+
+- type: Tag
   id: RiotShield
 
 - type: Tag
   id: RiotShieldStrobe
-
-- type: Tag
-  id: SyndicateRapier
 
 - type: Tag
   id: UpgradeDrozd
@@ -365,13 +390,11 @@
 - type: Tag
   id: WeaponPistolG22
 
+# region shuttles
 - type: Tag
-  id: WeaponPistolTec9
+  id: 120mmRocket
 
-- type: Tag
-  id: WrappedWeapon
-
-# Clothing / gear
+# region Clothing / gear
 - type: Tag
   id: FullBodyOuter
 
@@ -393,9 +416,12 @@
 - type: Tag
   id: WhitelistChameleonSuit
 
-# Materials / construction
+# region Materials / construction
 - type: Tag
   id: Board
+
+- type: Tag
+  id: SunriseCargoTelepadBoard
 
 - type: Tag
   id: MicroManipulatorStockPart
@@ -415,7 +441,7 @@
 - type: Tag
   id: Tile
 
-# Mechs
+# region Mechs
 - type: Tag
   id: Clarke
 
@@ -439,10 +465,43 @@
 
 - type: Tag
   id: CombatMech
-# TODO: Make medical mech
+# region TODO: Make medical mech
 
 - type: Tag
-  id: DollHouse
+  id: SunriseBlyashankaArmor
+
+- type: Tag
+  id: SunriseBlyashankaLLeg
+
+- type: Tag
+  id: SunriseBlyashankaLLeg2
+
+- type: Tag
+  id: SunriseBlyashankaRLeg
+
+- type: Tag
+  id: SunriseBlyashankaRLeg2
+
+- type: Tag
+  id: SunriseBlyashankaRpd
+
+- type: Tag
+  id: Kolobok
+
+- type: Tag
+  id: KolobokArmor
+
+- type: Tag
+  id: KolobokLArm
+
+- type: Tag
+  id: KolobokLLeg
+
+- type: Tag
+  id: KolobokRArm
+
+- type: Tag
+  id: KolobokRLeg
 
 - type: Tag
   id: Durand
@@ -561,9 +620,12 @@
 - type: Tag
   id: SpecialMech
 
-# Misc / fun
 - type: Tag
-  id: BluespaceBox
+  id: SunriseRoverArmor
+
+# region Misc / fun
+- type: Tag
+  id: ClownKudzu
 
 - type: Tag
   id: Coin
@@ -572,13 +634,13 @@
   id: Geranium
 
 - type: Tag
+  id: PlushieKalium
+
+- type: Tag
   id: PokerCard
 
 - type: Tag
   id: PokerCardClassic
-
-- type: Tag
-  id: PlushieKalium
 
 - type: Tag
   id: SnapPop
@@ -592,14 +654,110 @@
 - type: Tag
   id: ToySword
 
-# Dungeon
+- type: Tag
+  id: WhiteLily
+
+# region Dungeon
 - type: Tag
   id: SalvageSyndicateBase
 
 - type: Tag
-  id: Milira
+  id: ShipWreck
 
-### INTERACTION TAGS ###
+- type: Tag
+  id: SovietDungeon
+
+- type: Tag
+  id: SovietDungeonWEH
+
+- type: Tag
+  id: SovietPinsExped
+
+- type: Tag
+  id: SovietDamagedIDCardExped
+
+- type: Tag
+  id: SovietDamagedIDCardsSoldierExped
+
+- type: Tag
+  id: SovietDamagedIDCardsOfficerExped
+
+- type: Tag
+  id: SovietDamagedIDCardsCaptainExped
+
+- type: Tag
+  id: SovietWarehouse
+
+- type: Tag
+  id: SunriseSovietDungeon11x5
+
+- type: Tag
+  id: SunriseSovietDungeon3x5
+
+- type: Tag
+  id: SunriseSovietDungeon5x5
+
+- type: Tag
+  id: SunriseSovietDungeon7x3
+
+- type: Tag
+  id: SunriseSovietDungeon7x7
+
+- type: Tag
+  id: SunriseSovietDungeonGeneral
+
+- type: Tag
+  id: SunriseSovietDungeonWEH11x5
+
+- type: Tag
+  id: SunriseSovietDungeonWEH3x5
+
+- type: Tag
+  id: SunriseSovietDungeonWEH5x5
+
+- type: Tag
+  id: SunriseSovietDungeonWEH7x3
+
+- type: Tag
+  id: SunriseSovietDungeonWEH7x7
+
+- type: Tag
+  id: SunriseSovietDungeonWEHGeneral
+
+- type: Tag
+  id: SunriseSyndicateBase11x5
+
+- type: Tag
+  id: SunriseSyndicateBase3x5
+
+- type: Tag
+  id: SunriseSyndicateBase5x5
+
+- type: Tag
+  id: SunriseSyndicateBase7x3
+
+- type: Tag
+  id: SunriseSyndicateBase7x7
+
+- type: Tag
+  id: SunriseSyndicateBaseGeneral
+
+- type: Tag
+  id: BoxMaint5x5
+
+- type: Tag
+  id: BoxMaint3x3
+
+- type: Tag
+  id: BoxMaint4x4
+
+- type: Tag
+  id: BoxMaint13x10
+
+- type: Tag
+  id: BoxMaints
+
+# region INTERACTIONS
 # Как одежда закрывает/не закрывает ту или иную область тела
 - type: Tag
   id: CommandSuit
@@ -639,6 +797,10 @@
 - type: Tag
   id: SmoothGloves
 
+# добавляет вещь в чёрный список ксеноморфов
+- type: Tag
+  id: NoXeno
+
 # head
 # Закрыто только сверху (шлюяпы, кепки)
 - type: Tag
@@ -648,3 +810,26 @@
 # обозначает вещь, как твёрдый шлем
 - type: Tag
   id: Helmet
+
+# emotes
+# Используется для whitelist у MonkeyDeathgasp и blacklist у DefaultDeathgasp.
+- type: Tag
+  id: MonkeyDeathgasp
+
+# emotes
+# Используется для whitelist у ScurretDeathgasp и blacklist у DefaultDeathgasp.
+- type: Tag
+  id: ScurretDeathgasp
+
+# region Medicine
+- type: Tag
+  id: AutoMender  # Используется для whitelist у ClothingBeltMedical =3
+
+- type: Tag
+  id: MedipenCase # Используется для whitelist у ClothingBeltMedical
+
+- type: Tag
+  id: SunriseDiseaseVaccine # Используется для whitelist у многоразового вакцинного инжектора
+
+- type: Tag
+  id: SunriseDiseaseSerum # Используется в заданиях карго на сыворотку

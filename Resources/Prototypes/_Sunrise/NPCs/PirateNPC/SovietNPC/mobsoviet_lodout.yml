@@ -1,0 +1,236 @@
+# Tier 1 # Partisan and Soldier
+- type: startingGear
+  id: MobSovietGearMeleeT1Alt
+  equipment:
+    id: USSPDogtagGreen
+    gloves: ClothingHandsFinkaSovietFlak
+    pocket1: SpaceCash500
+    pocket2: BrokenBottle
+    shoes: ClothingShoesBootsUSSPFilled
+
+- type: startingGear
+  id: MobSovietGearRangedT1Dp28
+  equipment:
+    id: USSPDogtagGreen
+    gloves: ClothingHandsSovietFlakDP28
+    back: ClothingBackpackDuffelMercenaryTier1MMG
+    belt: ClothingBeltBandolierT1MMGSoviet
+    shoes: ClothingShoesBootsUSSPFilled
+
+- type: startingGear
+  id: MobSovietGearRangedT1PKM
+  equipment:
+    id: USSPDogtagGreen
+    gloves: ClothingHandsSovietFlakPKM
+    back: ClothingBackpackDuffelMercenaryTier1MMG2
+    belt: ClothingBeltBandolierT1SovietMMG2
+    shoes: ClothingShoesBootsUSSPFilled
+
+- type: startingGear
+  id: MobSovietGearRangedT1RPD
+  equipment:
+    id: USSPDogtagGreen
+    gloves: ClothingHandsSovietFlakRPD
+    back: ClothingBackpackDuffelMercenaryTier1LMG
+    belt: ClothingBeltBandolierT1LMGSoviet
+    shoes: ClothingShoesBootsUSSPFilled
+
+- type: startingGear
+  id: MobSovietGearRangedT1
+  equipment:
+    id: USSPDogtagGreen
+    gloves: ClothingHandsBlackPistolSovietFlak
+    back: ClothingBackpackDuffelMercenaryTier1Pistol
+    belt: ClothingBeltWebbingSovietTier1Pistol
+    shoes: ClothingShoesBootsUSSPFilled
+
+- type: startingGear
+  id: MobSovietGearRangedAltT1
+  equipment:
+    id: USSPDogtagGreen
+    gloves: ClothingHandsMercMosinSovietNoOuter
+    back: ClothingBackpackDuffelMercenaryTier1Mosin
+    belt: ClothingBeltWebbingMercenaryTier1Mosin
+    shoes: ClothingShoesBootsUSSPFilled
+
+- type: startingGear
+  id: MobSovietGearRangedSMG
+  equipment:
+    id: USSPDogtagGreen
+    gloves: ClothingHandsPPSHSovietNoOuter
+    shoes: ClothingShoesBootsWork
+    pocket1: MagazinePistolSubMachineGunEmpty
+    belt: ClothingBeltWebbingSovietTier1PPSHSL
+
+- type: startingGear
+  id: MobSovietGearRangedRifleMosin
+  equipment:
+    id: USSPDogtagGreen
+    gloves: ClothingHandsMercMosinSovietNoOuter
+    shoes: ClothingShoesBootsWork
+    pocket1: SpeedLoaderHeavyRifleRFMJ
+
+- type: startingGear
+  id: MobSovietGearT1Medic
+  equipment:
+    id: USSPDogtagGreen
+    gloves: ClothingHandsPPSHSovietFlak
+    back: ClothingBackpackDuffelMercenaryTier1Medic
+    belt: ClothingBeltMedSovietTier1Medic
+    pocket1: HandheldHealthAnalyzer
+    pocket2: MedkitAdvancedFilled
+    shoes: ClothingShoesBootsUSSPFilled
+
+- type: startingGear
+  id: MobSovietGearSKM24
+  equipment:
+    id: USSPDogtagGreen
+    gloves: ClothingHandsSKM24BSovietFlak
+    pocket1: PouchAmmoFilledLightRifle
+    pocket2: MedkitFilled
+    belt: ClothingBeltWebbingSovietTier1SKM24
+    shoes: ClothingShoesBootsUSSPFilled
+
+- type: startingGear
+  id: MobSovietGearPPSH
+  equipment:
+    id: USSPDogtagGreen
+    gloves: ClothingHandsPPSHSovietFlak
+    belt: ClothingBeltWebbingSovietTier1PPSHSL
+    pocket1: ChemistryBottleSaline
+    pocket2: MedkitFilled
+    shoes: ClothingShoesBootsUSSPFilled
+
+# Squad Leader`s
+- type: startingGear
+  id: MobSovietGearSKM24SL
+  equipment:
+    id: USSPDogtagRed
+    gloves: ClothingHandsSKM24BMerc
+    pocket1: PouchAmmoFilledLightRifle
+    pocket2: MedkitCombatFilled
+    belt: ClothingBeltWebbingSovietTier1SKM24SL
+    shoes: ClothingShoesBootsUSSPFilled
+
+- type: startingGear
+  id: MobSovietGearPPSHSL
+  equipment:
+    id: USSPDogtagRed
+    gloves: ClothingHandsPPSHMerc
+    belt: ClothingBeltWebbingSovietTier1PPSHSLSergeant
+    pocket1: ChemistryBottleSaline
+    pocket2: MedkitCombatFilled
+    shoes: ClothingShoesBootsUSSPFilled
+
+# Tier 2 # Marine (Blue beret)
+- type: startingGear
+  id: MobSovietGearMeleeT2
+  equipment:
+    id: USSPDogtagGreen
+    gloves: ClothingHandsBottleSovietNoOuter
+    pocket1: SpaceCash1000
+    pocket2: DrinkVodkizineBottleFull
+    shoes: ClothingShoesBootsUSSPFilled
+
+- type: startingGear
+  id: MobSovietGearMeleeT2Alt
+  equipment:
+    id: USSPDogtagGreen
+    gloves: ClothingHandsFinkaSovietNoOuter
+    pocket1: FinkaAdmeme
+    pocket2: SpaceCash1000
+    shoes: ClothingShoesBootsUSSPFilled
+
+- type: startingGear
+  id: MobSovietGearRangedRifleSKM24Green
+  equipment:
+    id: USSPDogtagGreen
+    gloves: ClothingHandsSKM24GSovietNoOuter
+    shoes: ClothingShoesBootsUSSPFilled
+    pocket1: MagazineLightRifleEmpty
+    belt: TrashBagAmmo
+
+- type: startingGear
+  id: MobSovietGearRangedRifleSKM24W
+  equipment:
+    id: USSPDogtagGreen
+    gloves: ClothingHandsSKM24BSovietWinter
+    shoes: ClothingShoesBootsUSSPFilled
+    pocket1: PouchAmmoFilledLightRifle
+    pocket2: MedkitCombatFilled
+
+- type: startingGear
+  id: MobSovietGearRangedT2
+  equipment:
+    id: USSPDogtagGreen
+    gloves: ClothingHandsMercRevolversSovietHoSTrench
+    back: ClothingBackpackDuffelMercenaryTier2Revolver
+    belt: ClothingBeltWebbingSovietTier2Revolver
+    shoes: ClothingShoesBootsUSSPFilled
+
+- type: startingGear
+  id: MobSovietGearRangedAltT2
+  equipment:
+    id: USSPDogtagGreen
+    gloves: ClothingHandsBlackShotgunSovietUSSPHeavy
+    back: ClothingBackpackDuffelMercenaryTier2Shotgun
+    belt: ClothingBeltWebbingMercenaryTier2Shotgun
+    shoes: ClothingShoesBootsUSSPFilled
+
+# Tier 3 # Marine-Hardsuit
+- type: startingGear
+  id: MobSovietGearT3Medic
+  equipment:
+    id: USSPDogtagGreen
+    gloves: ClothingHandsPythonGSovietUSSPLight
+    back: ClothingBackpackDuffelMercenaryTier3Medic
+    belt: ClothingBeltMedSovietTier3Pistol
+    shoes: ClothingShoesBootsUSSPFilled
+    pocket1: HandheldHealthAnalyzer
+    pocket2: StimkitFilled
+
+- type: startingGear
+  id: MobSovietGearT2Raider
+  equipment:
+    id: USSPDogtagGreen
+    gloves: ClothingHandsPPSHSovietNoOuter
+    belt: ClothingBeltBandolierT2PPSH
+    shoes: ClothingShoesBootsUSSPFilled
+    pocket1: DoubleEmergencyOxygenTankFilled
+    pocket2: ChemistryBottleSaline
+
+- type: startingGear
+  id: MobSovietGearRangedT3Alt
+  equipment:
+    id: USSPDogtagGreen
+    gloves: ClothingHandsSKM24GSovietUSSPLight
+    back: ClothingBackpackDuffelMercenaryTier3Assault
+    belt: ClothingBeltMercenaryTier3Assault
+    shoes: ClothingShoesBootsUSSPFilled
+
+# Tier 4
+- type: startingGear
+  id: MobSovietGearTier4Captain
+  equipment:
+    id: USSPDogtagRed
+    gloves: ClothingHandsType88SovietUSSPHeavy
+    back: ClothingBackpackDuffelMercenaryTier4Captain
+    shoes: ClothingShoesBootsUSSPFilled
+
+- type: startingGear
+  id: MobSovietGearT2Mech
+  equipment:
+    gloves: ClothingHandsMechRPD
+    pocket1: GygaxTargetingElectronics
+    pocket2: GygaxPeripheralsElectronics
+    shoes: ClothingBackOreCrateTier2Gygax
+    back: GygaxCentralElectronics
+
+- type: startingGear
+  id: MobSovietGearT3Mech
+  equipment:
+    gloves: ClothingHandsMechMaxim
+    pocket1: DurandCentralElectronics
+    pocket2: DurandPeripheralsElectronics
+    shoes: ClothingBackOreCrateTier3Mech
+    back: DurandTargetingElectronics

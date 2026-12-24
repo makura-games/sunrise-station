@@ -1,3 +1,12 @@
-ent-SMESExtended = { ent-BaseSMES }
-    .suffix = Basic, Extended, 24MW
+ent-SMESExtended = { ent-SMESAdvanced }
+    .suffix = Hyper, 32MW
     .desc = { ent-BaseSMES.desc }
+ent-SMESSuperExtended = { ent-SMESAdvanced }
+    .suffix = Super-Hyper, 64MW
+    .desc = { ent-BaseSMES.desc }
+ent-SMESExtendedEmpty = { ent-SMESExtended }
+    .suffix = Empty
+    .desc = { ent-SMESExtended.desc }
+ent-SMESSuperExtendedEmpty = { ent-SMESSuperExtended }
+    .suffix = Empty
+    .desc = { ent-SMESSuperExtended.desc }

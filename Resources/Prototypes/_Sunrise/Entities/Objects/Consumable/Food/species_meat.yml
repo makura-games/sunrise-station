@@ -1,23 +1,21 @@
 - type: entity
   abstract: true
-  parent: FoodMeatRawBase
+  parent: [FoodMeatRawBase, BaseSlicingRefinableFood]
   id: FoodMeatSpeciesBase
   components:
   - type: Sprite
     sprite: _Sunrise/Objects/Consumable/Food/species_meat.rsi
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        reagents:
+  - type: Solution
+    solution:
+      reagents:
         - ReagentId: UncookedAnimalProteins
           Quantity: 9
         - ReagentId: Fat
           Quantity: 9
-  - type: SliceableFood
-    count: 3
-    slice: FoodMeatCutlet
-  - type: InternalTemperature
-    conductivity: 0.43
+  - type: ToolRefinable
+    refineResult:
+    - id: FoodMeatCutlet
+      amount: 3
   - type: Construction
     graph: MeatSteak
     node: start
@@ -39,11 +37,14 @@
     defaultTarget: demon steak
 
 - type: entity
-  parent: FoodMeatPlant
+  parent: [FoodMeatPlant, BaseSlicingRefinableFood]
   id: FoodMeatDionaRoots
   name: diona roots
   description: A bundle of roots. Technically edible. Technically.
   components:
+  - type: FlavorProfile
+    flavors:
+      - dionaroots
   - type: Sprite
     sprite: _Sunrise/Objects/Consumable/Food/species_meat.rsi
     state: diona_roots
@@ -51,9 +52,10 @@
     tags:
     - Raw
     - Meat
-  - type: SliceableFood
-    count: 3
-    slice: FoodMeatCutlet
+  - type: ToolRefinable
+    refineResult:
+    - id: FoodMeatCutlet
+      amount: 3
 
 - type: entity
   parent: FoodMeatSpeciesBase
@@ -120,11 +122,10 @@
     tags:
     - Raw
     - Meat
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        maxVol: 20
-        reagents:
+  - type: Solution
+    solution:
+      maxVol: 20
+      reagents:
         - ReagentId: Slime
           Quantity: 10
         - ReagentId: Nutriment
@@ -194,7 +195,7 @@
 
 - type: entity
   abstract: true
-  parent: FoodMeatBase
+  parent: [FoodMeatBase, BaseSlicingRefinableFood]
   id: FoodMeatSpeciesCookedBase
   components:
   - type: Tag
@@ -202,17 +203,17 @@
     - Cooked
     - Meat
     - Steak
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        reagents:
+  - type: Solution
+    solution:
+      reagents:
         - ReagentId: Nutriment
           Quantity: 10
         - ReagentId: Protein
           Quantity: 5
-  - type: SliceableFood
-    count: 3
-    slice: FoodMeatCutletCooked
+  - type: ToolRefinable
+    refineResult:
+    - id: FoodMeatCutletCooked
+      amount: 3
   - type: FoodSequenceElement
     entries:
       Burger: MeatSteak

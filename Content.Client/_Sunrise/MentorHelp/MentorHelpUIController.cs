@@ -1,3 +1,4 @@
+using Content.Client._Sunrise.Lobby.UI;
 using Content.Client.Administration.Managers;
 using Content.Client.Gameplay;
 using Content.Client.Lobby;
@@ -25,16 +26,16 @@ using Robust.Shared.Audio;
 namespace Content.Client._Sunrise.MentorHelp;
 
 /// <summary>
-/// UI controller for mentor help system
+/// Контроллер интерфейса системы менторской помощи.
 /// </summary>
 [UsedImplicitly]
-public sealed class MentorHelpUIController : UIController, IOnSystemChanged<MentorHelpSystem>, IOnStateChanged<GameplayState>, IOnStateChanged<LobbyState>
+public sealed partial class MentorHelpUIController : UIController, IOnSystemChanged<MentorHelpSystem>, IOnStateChanged<GameplayState>, IOnStateChanged<LobbyState>
 {
-    [Dependency] private readonly IClientAdminManager _adminManager = default!;
-    [Dependency] private readonly IConfigurationManager _config = default!;
-    [Dependency] private readonly ILocalizationManager _loc = default!;
-    [Dependency] private readonly IPlayerManager _playerManager = default!;
-    [Dependency] private readonly IClyde _clyde = default!;
+    [Dependency] private IClientAdminManager _adminManager = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private ILocalizationManager _loc = default!;
+    [Dependency] private IPlayerManager _playerManager = default!;
+    [Dependency] private IClyde _clyde = default!;
     [UISystemDependency] private readonly AudioSystem _audio = default!;
 
     private MentorHelpSystem? _mentorHelpSystem;
@@ -48,7 +49,7 @@ public sealed class MentorHelpUIController : UIController, IOnSystemChanged<Ment
     private static readonly SoundSpecifier? MentorHelpSound =
         new SoundPathSpecifier("/Audio/_Sunrise/Effects/adminticketopen.ogg", AudioParams.Default.WithVolume(-3f));
 
-    private Button? LobbyMHelpButton => (UIManager.ActiveScreen as LobbyGui)?.MHelpButton;
+    private Button? LobbyMHelpButton => (UIManager.ActiveScreen as SunriseLobbyGui)?.MHelpButton;
     private MenuButton? GameMHelpButton => UIManager.GetActiveUIWidgetOrNull<GameTopMenuBar>()?.MHelpButton;
 
     protected override string SawmillName => "c.s.go.es.mhelp";
@@ -72,7 +73,7 @@ public sealed class MentorHelpUIController : UIController, IOnSystemChanged<Ment
 
         CommandBinds.Builder
             .Bind(ContentKeyFunctions.OpenMentorHelp,
-                InputCmdHandler.FromDelegate(_ => Open()))
+                InputCmdHandler.FromDelegate(_ => ToggleWindow()))
             .Register<MentorHelpUIController>();
     }
 
@@ -159,7 +160,7 @@ public sealed class MentorHelpUIController : UIController, IOnSystemChanged<Ment
 
     private void MHelpButtonPressed(BaseButton.ButtonEventArgs obj)
     {
-        Open();
+        ToggleWindow();
     }
 
     private void OnAdminStatusUpdated()
@@ -198,9 +199,8 @@ public sealed class MentorHelpUIController : UIController, IOnSystemChanged<Ment
         UIHelper.TicketUpdated(message.Ticket);
 
         if (UIHelper.IsOpen && UIHelper.CurrentTicketId == message.Ticket.Id)
-        {
             _mentorHelpSystem?.RequestTicketMessages(message.Ticket.Id);
-        }
+
     }
 
     private void OnTicketsListReceived(object? sender, MentorHelpTicketsListMessage message)
@@ -209,6 +209,7 @@ public sealed class MentorHelpUIController : UIController, IOnSystemChanged<Ment
         foreach (var ticket in message.Tickets)
         {
             _ticketDataById[ticket.Id] = ticket;
+
             if (!IsRelevantTicket(ticket.Id))
                 _unreadTicketIds.Remove(ticket.Id);
         }
@@ -301,25 +302,28 @@ public sealed class MentorHelpUIController : UIController, IOnSystemChanged<Ment
             return;
 
         UIHelper?.Dispose();
-        var localUser = _playerManager.LocalUser;
-        if (localUser == null)
+        if (!TryGetLocalUserId(out var ownerUserId))
             return;
 
-        var ownerUserId = localUser.Value;
-
-        UIHelper = hasMentorPerms
-            ? new MentorMentorHelpUIHandler(ownerUserId, _mentorHelpSystem)
-            : new PlayerMentorHelpUIHandler(ownerUserId, _mentorHelpSystem);
+        UIHelper = CreateUiHandler(ownerUserId, hasMentorPerms);
 
         UIHelper.OnClose += () => { SetMentorHelpPressed(false); };
     }
 
+    private void ToggleWindow()
+    {
+        if (UIHelper is { IsOpen: true })
+            UIHelper.CloseWindow();
+        else
+            Open();
+    }
+
     /// <summary>
-    /// Open the mentor help window
+    /// Открыть окно менторской помощи.
     /// </summary>
     public void Open()
     {
-        if (_playerManager.LocalUser == null)
+        if (!TryGetLocalUserId(out _))
             return;
 
         EnsureUIHelper();
@@ -331,8 +335,27 @@ public sealed class MentorHelpUIController : UIController, IOnSystemChanged<Ment
         SetMentorHelpPressed(true);
     }
 
+    private IMentorHelpUIHandler CreateUiHandler(NetUserId ownerUserId, bool hasMentorPerms)
+    {
+        return hasMentorPerms
+            ? new MentorMentorHelpUIHandler(ownerUserId, _mentorHelpSystem)
+            : new PlayerMentorHelpUIHandler(ownerUserId, _mentorHelpSystem);
+    }
+
+    private bool TryGetLocalUserId(out NetUserId userId)
+    {
+        if (_playerManager.LocalUser is not { } localUser)
+        {
+            userId = default;
+            return false;
+        }
+
+        userId = localUser;
+        return true;
+    }
+
     /// <summary>
-    /// Close the mentor help window
+    /// Закрыть окно менторской помощи.
     /// </summary>
     public void Close()
     {
@@ -346,14 +369,10 @@ public sealed class MentorHelpUIController : UIController, IOnSystemChanged<Ment
         UnreadTicketsRead();
 
         if (GameMHelpButton != null)
-        {
             GameMHelpButton.Pressed = pressed;
-        }
 
         if (LobbyMHelpButton != null)
-        {
             LobbyMHelpButton.Pressed = pressed;
-        }
     }
 
     private void UnreadTicketsRead()
@@ -389,6 +408,7 @@ public sealed class MentorHelpUIController : UIController, IOnSystemChanged<Ment
 
         if (unread)
             _unreadTicketIds.Add(ticketId);
+
         else
             _unreadTicketIds.Remove(ticketId);
 
@@ -463,7 +483,7 @@ public sealed class MentorHelpUIController : UIController, IOnSystemChanged<Ment
 }
 
 /// <summary>
-/// Interface for mentor help UI handlers
+/// Интерфейс обработчиков окна менторской помощи.
 /// </summary>
 public interface IMentorHelpUIHandler : IDisposable
 {
@@ -511,6 +531,7 @@ public sealed class PlayerMentorHelpUIHandler : IMentorHelpUIHandler
         _window.MentorHelp.Initialize(_mentorHelpSystem, _ownerUserId, false);
         _window.OnClose += () =>
         {
+            _window?.MentorHelp.Cleanup();
             IsOpen = false;
             CurrentTicketId = null;
             OnClose?.Invoke();
@@ -526,11 +547,11 @@ public sealed class PlayerMentorHelpUIHandler : IMentorHelpUIHandler
     public void OpenTicket(int ticketId)
     {
         CurrentTicketId = ticketId;
-        // Ensure window is open
+        // Убеждаемся, что окно открыто.
         OpenWindow();
-        // Ask control to focus the ticket if possible
+        // Просим контрол сфокусировать тикет, если это возможно.
         _window?.MentorHelp.TryOpenTicket(ticketId);
-        // Also request messages from server in case they're not loaded yet
+        // Также запрашиваем сообщения с сервера на случай, если они еще не загружены.
         _mentorHelpSystem?.RequestTicketMessages(ticketId);
     }
 
@@ -574,7 +595,7 @@ public sealed class PlayerMentorHelpUIHandler : IMentorHelpUIHandler
 }
 
 /// <summary>
-/// UI handler for mentors/admins (can see and manage all tickets)
+/// Обработчик окна для менторов/админов, которые видят все тикеты и могут управлять ими.
 /// </summary>
 public sealed class MentorMentorHelpUIHandler : IMentorHelpUIHandler
 {
@@ -606,6 +627,7 @@ public sealed class MentorMentorHelpUIHandler : IMentorHelpUIHandler
         _window.MentorHelp.Initialize(_mentorHelpSystem, _ownerUserId, true);
         _window.OnClose += () =>
         {
+            _window?.MentorHelp.Cleanup();
             IsOpen = false;
             CurrentTicketId = null;
             OnClose?.Invoke();

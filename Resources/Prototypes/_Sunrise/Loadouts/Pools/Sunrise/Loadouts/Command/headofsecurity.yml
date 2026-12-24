@@ -1,0 +1,151 @@
+- type: loadout
+  id: HeadofSecurityScarf
+  equipment:
+    neck: ClothingNeckScarfHos
+
+- type: loadoutEffectGroup
+  id: MasterHoS50h
+  effects:
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:RoleTimeRequirement
+      role: JobHeadOfSecurity
+      time: 180000 #50 hrs
+
+- type: loadoutEffectGroup
+  id: MasterHoS100h
+  effects:
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:RoleTimeRequirement
+      role: JobHeadOfSecurity
+      time: 360000 #100 hrs
+
+- type: loadout
+  id: HeadofSecurityWeapon
+  equipment:
+    pocket1: WeaponSubMachineGunWt550r
+
+- type: loadout
+  id: HeadofSecurityWeapon50h
+  equipment:
+    pocket1: WeaponRevolverMatebaNew
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: MasterHoS50h
+
+- type: loadout
+  id: HeadofSecurityJumpsuitHoSOld
+  sponsorOnly: false
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitHoSOld
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: MasterHoS
+
+- type: loadout
+  id: HeadofSecurityJumpsuitUSSPBlack
+  sponsorOnly: false
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitUSSPBlack
+
+- type: loadout
+  id: HeadofSecurityHatCap
+  equipment:
+    head: ClothingHeadHatCapHoS
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: MasterHoS
+
+- type: loadout
+  id: HeadofSecurityCapUSSPBlack
+  sponsorOnly: false
+  equipment:
+    head: ClothingHeadHatCapUSSPBlack
+
+- type: loadout
+  id: HeadofSecurityCapLeather
+  sponsorOnly: false
+  equipment:
+    head: ClothingHeadHatCapLeatherHoS
+
+- type: loadout
+  id: HeadofSecurityCloakHOSCloak
+  sponsorOnly: false
+  equipment:
+    neck: ClothingNeckCloakHOSCloak
+
+- type: loadout
+  id: HeadofSecurityDarthHOSCloak
+  sponsorOnly: false
+  equipment:
+    neck: ClothingNeckCloakDarthHOSCloak
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: MasterHoS
+
+- type: loadout
+  id: HeadofSecurityGreatcoat
+  equipment:
+    outerClothing: ClothingOuterCoatHoSGreatcoat
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: MasterHoS
+
+- type: loadout
+  id: HeadofSecurityGreatcoatBlack
+  sponsorOnly: false
+  equipment:
+    outerClothing: ClothingOuterCoatHOSOvercoatBlack
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: MasterHoS
+
+- type: loadout
+  id: HeadofSecurityUSSPBlack
+  sponsorOnly: false
+  equipment:
+    outerClothing: ClothingOuterCoatUSSPOvercoatBlack
+
+- type: loadout
+  id: HeadofSecurityOvercoat
+  sponsorOnly: false
+  equipment:
+    outerClothing: ClothingOuterCoatHoSOvercoat
+
+- type: loadout
+  id: HeadofSecurityBra
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: WomanMoment
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:RoleTimeRequirement
+      role: JobHeadOfSecurity
+      time: 5h
+  equipment:
+    bra: ClothingBraHeadOfSecurity
+
+- type: loadout
+  id: HeadofSecurityThong
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: WomanMoment
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:RoleTimeRequirement
+      role: JobHeadOfSecurity
+      time: 5h
+  equipment:
+    pants: ClothingPantsWomanHeadOfSecurity
+
+- type: loadout
+  id: HeadofSecurityBoxers
+  effects:
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:RoleTimeRequirement
+      role: JobHeadOfSecurity
+      time: 5h
+  equipment:
+    pants: ClothingPantsManHeadOfSecurity

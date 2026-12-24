@@ -223,3 +223,5 @@ ent-FloorTileItemXenoMaint = технический пол ксеноморфо�
     .desc = { ent-FloorTileItemBase.desc }
 ent-FloorTileItemDarkSquiggly = тёмная стальная плитка с волнистым узором
     .desc = { ent-FloorTileItemDark.desc }
+ent-FloorTileItemXenoborg = ксеноборговая плитка
+    .desc = { ent-FloorTileItemBase.desc }

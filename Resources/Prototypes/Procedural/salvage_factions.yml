@@ -4,22 +4,28 @@
   entries:
     - proto: MobXeno
     - proto: MobXenoDrone
-      cost: 2
+      cost: 2 # Sunrise-Edit
     - proto: MobXenoPraetorian
-      cost: 5
+      cost: 3 # Sunrise-Edit
       prob: 0.1
     - proto: MobXenoQueen
-      cost: 10
+      cost: 5 # Sunrise-Edit
       prob: 0.02
     - proto: MobXenoRavager
-      cost: 5
+      cost: 4 # Sunrise-Edit
     - proto: MobXenoRouny
-      cost: 3
+      cost: 2 # Sunrise-Edit
       prob: 0.02
     - proto: MobXenoSpitter
-    - proto: MobXenoRunner # Sunrise-add
+      cost: 1 # Sunrise-Edit
+    - proto: MobXenoRunner # Sunrise-Edit
+      cost: 1 # Sunrise-Edit
     - proto: WeaponTurretXeno
       prob: 0.1
+  # Sunrise-Start
+  difficulties:
+    - Easy
+  # Sunrise-End
   configs:
     DefenseStructure: XenoWardingTower
     Megafauna: MobXenoQueen
@@ -30,20 +36,28 @@
   entries:
     - proto: MobCarpDungeon
     # These do too much damage for salvage, need nerfs
-    # Sunrise-start
+    # Sunrise-Start
     - proto: MobCarpHolo
-      cost: 2
+      cost: 5 # Sunrise-Edit
       prob: 0.1
     - proto: MobCarpMagic
-      cost: 2
+      cost: 5 # Sunrise-Edit
       prob: 0.1
-    # Sunrise-end
+    - proto: SalvageSpawnerMobShark
+      cost: 8
+      prob: 0.1
+    # Sunrise-End
     - proto: MobCarpRainbow # carp version of rouny...
       cost: 3
       prob: 0.05
     - proto: MobDragonDungeon
       cost: 10
       prob: 0.02
+  # Sunrise-Start
+  difficulties:
+    - Moderate
+    - Easy
+  # Sunrise-End
   configs:
     DefenseStructure: CarpStatue
     Megafauna: MobDragonDungeon

@@ -73,9 +73,13 @@ namespace Content.Server.GameTicking
                 }
             }, true);
             Subs.CVar(_cfg, CCVars.RoundEndSoundCollection, value => RoundEndSoundCollection = value, true);
+            // Sunrise added start - дополнительная конфигурация round-end music живет в Sunrise partial.
+            InitializeSunriseCVars();
+            // Sunrise added end
 #if EXCEPTION_TOLERANCE
             Subs.CVar(_cfg, CCVars.RoundStartFailShutdownCount, value => RoundStartFailShutdownCount = value, true);
 #endif
+            Subs.CVar(_cfg, CCVars.GameTickerIgnoredPresets, value => _ignoredRules = value.Split(","));
         }
     }
 }

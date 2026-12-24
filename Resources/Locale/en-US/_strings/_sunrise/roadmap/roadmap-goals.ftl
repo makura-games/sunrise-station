@@ -1,97 +1,107 @@
-##########
+# Groups
+roadmap-available-now = Already Available
+roadmap-in-progress = In Development
+roadmap-planned = Planned
 
-#  2024  #
+# ---- Already Available ----
 
-##########
-fugitive-name = Беглец
-fugitive-desc = Сбежавший заключенный, цель которого - выжить.
-planet-prison-name = Планетарная тюрьма
-planet-prison-desc = Тюрьма на планете работающая как отдельная станция.
-cyborg-update-name = Станционные борги
-cyborg-update-desc = Новые борги.
-collective-mind-name = Коллективный разум
-collective-mind-desc = Система позволяющая общяться некоторым созданиям между собой если он у них есть.
-syndicate-cyborgs-name = Новые борги синдиката
-syndicate-cyborgs-desc = Более продвинутые и полезные борги синдиката.
-new-guns-name = Расширение огнестрела
-new-guns-desc = Добавление разннобразного огнестрельного вооружения(а как-же огнемёт?).
-smart-viruse-name = Разумная болезнь
-smart-viruse-desc = Антагонист, цель которого заразить станцию болезнью.
-cargo-rework-name = Реворк карго
-cargo-rework-desc = Удаление торгового аванпоста и шаттла карго, реализация покупки и продажи на станции.
-new-maps-name = Глобальная переработка карт
-new-maps-desc = Значительные доработки карт (дельта, бокс).
-fully-translating-name = Полный перевод всего
-fully-translating-desc = перевод всех вещей, меню. С целью упростить геймплей.
-night-vision-name = Ночное виденье
-night-vision-desc = ПНВ, ночное виденье у некоторых животных/расс.
-ipc-name = КПБ
-ipc-desc = Расса разумных машин, в переработке.
-blob-name = Блоб
-blob-desc = Антагонист цель которого поглотить и тем самым уничтожить станцию.
-assault-ops-name = Диверсионый отряд
-assault-ops-desc = Отряд наемников, цель которого незаметно совершать диверсии на станции, нарушая ее работу.
-ert-call-name = Консоль вызова ОБР
-ert-call-desc = Консоль с помощью которой можно вызвать обр.
-ussp-name = Станция СССП
-ussp-desc = Отдельная станция СССП с своими задачами на смену.
-vent-crawling-name = Передвижение по вентиляции
-vent-crawling-desc = Возможность мелким существам и разным антагонистами передвигаться по вентиляционной системе.
-flesh-cult-name = Культ плоти
-flesh-cult-desc = Культ плоти цель которого уничтожить станцию.
-blood-cult-name = Культ крови (Нар'Си, Пир'кус, Жнец)
-blood-cult-desc = Культ который идёт за богом Нар`Си, цель культа призвать своего покровителя который позже уничтожит станцию.
-economy-name = Экономика
-economy-desc = Добавление денег, зарплаты, почта будет давать деньги а вендоматы будут брать деньги за еду.
-extend-med-name = Расширение мед. отдела
-extend-med-desc = Добавление новых механик, ролей.
-pathologist-name = Паталогоанатом
-pathologist-desc = Новая роль мед.отдела. Задача которой следить за моргом.
-arena-name = Арена для призраков
-arena-desc = Арена где призраки могут занять своё время что-бы не летать по станции в ожидании конца раунда.
-limbo-name = Лимбо
-limbo-desc = Отдельный мирок для призраков где нет правил.
-taipan-name = Тайпан
-taipan-desc = Отдельная станция синдиката с своими задачами на смену.
-##########
+roadmap-goal-fugitive-name = Fugitive
+roadmap-goal-fugitive-desc = An escaped prisoner whose goal is to survive.
 
-#  2025  #
+roadmap-goal-planet-prison-name = Planet Prison
+roadmap-goal-planet-prison-desc = A prison on a planet, functioning as a separate station.
 
-##########
-mail-name = Почта
-mail-desc = Отправка поссылок в разные части станции за которые станция будет получать деньги.
-mechs-name = Мехи
-mechs-desc = Упраляемые механоиды, созданые для работы в затрудненных местах а так-же в облегчении перевозки грузов и других задачах где человек сам не справиться.
-ai-name = ИИ
-ai-desc = Новая профессия искуственного интелекта нацеленная на помощь станции в уничтожении самих себя?
-borer-name = Мозговой червь
-borer-desc = Антагонист залазящий в мозги живых существ и захватывающий их разум.
-lavaland-name = Лаваленд
-lavaland-desc = Отдельное измерение где шахтёры будут добывать ресурсы для станции.
-angels-name = Раса ангелов
-angels-desc = Новая раса ангелов с своими способностями.
-impids-name = Раса импидов
-impids-desc = Новая раса импидов выросшая в суровых и жарких условиях.
-skills-name = Система навыков
-skills-desc = Система не позволяющая сделать то или инное действие если у вас нет определённого навыка.
-space-fight-name = Режим космической битвы
-space-fight-desc = Новый увлекатильный режим который погрузит вас в мир космических войн.
-spider-terror-name = Пауки ужаса
-spider-terror-desc = Результат экспериментов Синдиката по скрещиванию ДНК гигантского космического паука и Ксеноморфа.
-wizards-name = Режим магов
-wizards-desc = Игровой режим при которым спавнится маг и делает всякие пакости.
-morph-name = Морф
-morph-desc = Маса зеленой плоти, которая имеет способность принимать облик любого человека.
-diseases-name = Болезни
-diseases-desc = Оживление вирусологии, вы сможете реально получить спид, как соник.
-plasmamens-name = Раса плазмаменов
-plasmamens-desc = Раса крутых плазменных чувачков.
-centcomm-update-name = Обновление ЦК
-centcomm-update-desc = Обновление карты центрального коммандования и возможное обновление ролей.
-##########
+roadmap-goal-cyborg-update-name = Station Borgs
+roadmap-goal-cyborg-update-desc = New borgs.
 
-#  2026  #
+roadmap-goal-collective-mind-name = Collective Mind
+roadmap-goal-collective-mind-desc = A system allowing certain creatures to communicate with each other.
 
-##########
-ratvar-name = Культ Ратвара
-ratvar-desc = Культ поклоняющийся механическому богу.
+roadmap-goal-syndicate-cyborgs-name = Syndicate Borgs
+roadmap-goal-syndicate-cyborgs-desc = More advanced and useful syndicate borgs.
+
+roadmap-goal-new-guns-name = Expanded Firearms
+roadmap-goal-new-guns-desc = Adding a variety of firearms (what about a flamethrower?).
+
+
+roadmap-goal-cargo-rework-name = Cargo Rework
+roadmap-goal-cargo-rework-desc = Removal of the trade outpost and cargo shuttle, implementing buying and selling on the station.
+
+roadmap-goal-new-maps-name = Global Map Rework
+roadmap-goal-new-maps-desc = Significant improvements to maps (Delta, Box).
+
+roadmap-goal-fully-translating-name = Full Translation
+roadmap-goal-fully-translating-desc = Translation of all items and interfaces to simplify gameplay.
+
+roadmap-goal-mechs-name = Mechs
+roadmap-goal-mechs-desc = Piloted mechanoids for working in hard-to-reach places and transporting cargo.
+
+roadmap-goal-assault-ops-name = Assault Squad
+roadmap-goal-assault-ops-desc = A squad of mercenaries whose goal is to covertly sabotage the station.
+
+roadmap-goal-flesh-cult-name = Flesh Cult
+roadmap-goal-flesh-cult-desc = A flesh cult whose goal is to destroy the station.
+
+roadmap-goal-blood-cult-name = Blood Cult (Nar'Sie)
+roadmap-goal-blood-cult-desc = A cult of the god Nar'Sie, whose goal is to summon their patron and destroy the station.
+
+roadmap-goal-vent-crawling-name = Vent Crawling
+roadmap-goal-vent-crawling-desc = Ability for small creatures and antagonists to travel through the ventilation system.
+
+roadmap-goal-new-gases-name = New Gases
+roadmap-goal-new-gases-desc = New atmospheric gases with unique properties and effects.
+
+roadmap-goal-shooting-name = Shooting Rework
+roadmap-goal-shooting-desc = Improvements to shooting mechanics and weapon interaction.
+
+roadmap-goal-surgery-name = Surgery
+roadmap-goal-surgery-desc = Expanded surgery mechanics and medical procedures.
+
+roadmap-goal-angels-name = Angel Race
+roadmap-goal-angels-desc = A new race of angels with their own unique abilities.
+
+# ---- In Development ----
+
+roadmap-goal-virusology-name = Virology
+roadmap-goal-virusology-desc = Reviving virology — you will be able to create and research diseases.
+
+roadmap-goal-ingame-tutorial-name = In-Game Tutorial
+roadmap-goal-ingame-tutorial-desc = A tutorial mode for new players inside the game itself.
+
+roadmap-goal-vampires-name = Vampires
+roadmap-goal-vampires-desc = An antagonist who feeds on crew blood and can turn victims into servants.
+
+roadmap-goal-pirates-name = Pirates
+roadmap-goal-pirates-desc = A squad of space pirates raiding the station for loot.
+
+roadmap-goal-alt-jobs-name = Alternative Jobs
+roadmap-goal-alt-jobs-desc = New alternative jobs and roles to diversify gameplay.
+
+# ---- Planned ----
+
+roadmap-goal-economy-name = Economy
+roadmap-goal-economy-desc = Adding money and salaries. Mail will provide income, vending machines will charge for food.
+
+roadmap-goal-ipc-name = IPC
+roadmap-goal-ipc-desc = A race of sapient machines, currently in development.
+
+roadmap-goal-ert-call-name = ERT Call Console
+roadmap-goal-ert-call-desc = A console used to call the Emergency Response Team.
+
+roadmap-goal-blob-name = Blob
+roadmap-goal-blob-desc = An antagonist whose goal is to consume and destroy the station.
+
+roadmap-goal-station-goals-rework-name = Station Goals Rework
+roadmap-goal-station-goals-rework-desc = Implementation of a CentCom task console instead of a single-goal paper. Completing goals rewards the station with money.
+
+roadmap-goal-borer-name = Brain Worm
+roadmap-goal-borer-desc = An antagonist that crawls into the brains of living creatures and takes over their mind.
+
+roadmap-goal-perks-name = New Perks
+roadmap-goal-perks-desc = A variety of new character traits to diversify gameplay.
+
+roadmap-goal-arena-name = Ghost Arena
+roadmap-goal-arena-desc = An arena where ghosts can spend their time instead of floating around the station waiting for the round to end.
+
+roadmap-goal-limbo-name = Limbo
+roadmap-goal-limbo-desc = A separate world for ghosts where there are no rules.

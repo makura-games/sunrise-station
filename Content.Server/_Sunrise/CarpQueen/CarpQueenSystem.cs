@@ -23,16 +23,16 @@ using Content.Shared.Chat;
 
 namespace Content.Server._Sunrise.CarpQueen;
 
-public sealed class CarpQueenSystem : SharedCarpQueenSystem
+public sealed partial class CarpQueenSystem : SharedCarpQueenSystem
 {
-    [Dependency] private readonly NPCSystem _npc = default!;
-    [Dependency] private readonly HTNSystem _htn = default!;
-    [Dependency] private readonly CarpEggSystem _carpEggs = default!;
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly ChatSystem _chat = default!;
-    [Dependency] private readonly HungerSystem _hunger = default!;
-    [Dependency] private readonly DamageableSystem _damageable = default!;
-    [Dependency] private readonly NpcFactionSystem _npcFaction = default!;
+    [Dependency] private NPCSystem _npc = default!;
+    [Dependency] private HTNSystem _htn = default!;
+    [Dependency] private CarpEggSystem _carpEggs = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private SatiationSystem _satiation = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
+    [Dependency] private NpcFactionSystem _npcFaction = default!;
 
     public override void Initialize()
     {
@@ -47,8 +47,8 @@ public sealed class CarpQueenSystem : SharedCarpQueenSystem
     {
         base.OnStartup(uid, component, args);
 
-        if (TryComp<HungerComponent>(uid, out var hunger))
-            component.LastObservedHunger = _hunger.GetHunger(hunger);
+        if (TryComp<SatiationComponent>(uid, out var satiation))
+            component.LastObservedHunger = _satiation.GetValueOrNull((uid, satiation), SatiationSystem.Hunger) ?? 0f;
     }
 
     private void OnSummon(EntityUid uid, CarpQueenComponent component, CarpQueenSummonActionEvent args)
@@ -59,7 +59,7 @@ public sealed class CarpQueenSystem : SharedCarpQueenSystem
         if (component.ArmyMobSpawnOptions.Count == 0)
             return;
 
-        // Limit total eggs + servants to MaxArmySize. Prune invalid references first.
+        // Ограничиваем суммарное количество яиц и слуг значением MaxArmySize. Сначала убираем невалидные ссылки.
         var toRemoveServants = new List<EntityUid>();
         var aliveServants = 0;
         foreach (var s in component.Servants)
@@ -92,26 +92,27 @@ public sealed class CarpQueenSystem : SharedCarpQueenSystem
             return;
         }
 
-        // Hunger cost like Rat King
-        if (!TryComp<HungerComponent>(uid, out var hungerComp))
+        // Стоимость голода работает как у крысиного короля.
+        if (!TryComp<SatiationComponent>(uid, out var satiation))
             return;
 
-        if (_hunger.GetHunger(hungerComp) < component.HungerPerSummon)
+        if (_satiation.GetValueOrNull((uid, satiation), SatiationSystem.Hunger) is not { } hunger ||
+            hunger < component.HungerPerSummon)
         {
             _popup.PopupEntity(Loc.GetString("rat-king-too-hungry"), uid, uid);
             return;
         }
 
         args.Handled = true;
-        _hunger.ModifyHunger(uid, -component.HungerPerSummon, hungerComp);
-        // Spawn egg instead of immediate servant
+        _satiation.ModifyValue((uid, satiation), SatiationSystem.Hunger, -component.HungerPerSummon);
+        // Создаем яйцо вместо мгновенного слуги.
         var egg = Spawn("MobCarpEgg", Transform(uid).Coordinates);
         var eggComp = EnsureComp<CarpEggComponent>(egg);
         eggComp.Queen = uid;
         Dirty(egg, eggComp);
         component.Eggs.Add(egg);
 
-        // Trigger hatch check now that queen is assigned (covers tiles already containing liquid/FloorWater)
+        // Запускаем проверку вылупления после назначения королевы, включая тайлы с уже существующей жидкостью/FloorWater.
         _carpEggs.RequestHatchCheck(egg);
         _popup.PopupEntity(Loc.GetString("carp-queen-summon-popup"), uid, uid);
     }
@@ -133,7 +134,7 @@ public sealed class CarpQueenSystem : SharedCarpQueenSystem
         if (!Exists(target))
             return;
 
-        // Accept any living mob (players or AI). Ignore objects.
+        // Принимаем любого живого моба, включая игроков и AI. Объекты игнорируем.
         var valid = false;
         if (TryComp<MobStateComponent>(target, out var mobState))
             valid = mobState.CurrentState != MobState.Dead;
@@ -147,7 +148,7 @@ public sealed class CarpQueenSystem : SharedCarpQueenSystem
 
         foreach (var servant in component.Servants)
         {
-            // Skip if servant is being deleted or doesn't exist
+            // Пропускаем слугу, если он удаляется или уже не существует.
             if (TerminatingOrDeleted(servant))
                 continue;
 
@@ -173,11 +174,13 @@ public sealed class CarpQueenSystem : SharedCarpQueenSystem
     {
         base.Update(frameTime);
 
-        // Small self-heal when hunger increases (i.e., when eating).
-        var query = EntityQueryEnumerator<CarpQueenComponent, HungerComponent>();
-        while (query.MoveNext(out var uid, out var queen, out var hunger))
+        // Небольшое самолечение при росте голода, то есть при еде.
+        var query = EntityQueryEnumerator<CarpQueenComponent, SatiationComponent>();
+        while (query.MoveNext(out var uid, out var queen, out var satiation))
         {
-            var current = _hunger.GetHunger(hunger);
+            if (_satiation.GetValueOrNull((uid, satiation), SatiationSystem.Hunger) is not { } current)
+                continue;
+
             if (current > queen.LastObservedHunger)
             {
                 var delta = current - queen.LastObservedHunger;
@@ -187,7 +190,7 @@ public sealed class CarpQueenSystem : SharedCarpQueenSystem
                     var spec = new DamageSpecifier();
                     spec.DamageDict["Blunt"] = -heal / 2f;
                     spec.DamageDict["Slash"] = -heal / 2f;
-                    spec.DamageDict["Heat"] = 0f; // leave as 0; can be adjusted later
+                    spec.DamageDict["Heat"] = 0f; // Оставляем 0, при необходимости можно настроить позже.
                     _damageable.TryChangeDamage(uid, spec, true, false);
                 }
             }
@@ -200,7 +203,7 @@ public sealed class CarpQueenSystem : SharedCarpQueenSystem
     {
         base.UpdateServantNpc(uid, orderType);
 
-        // Only update if this is actually a servant (has CarpQueenServantComponent)
+        // Обновляем только настоящих слуг с CarpQueenServantComponent.
         if (!TryComp<CarpQueenServantComponent>(uid, out var servant) || servant.Queen == null || !Exists(servant.Queen.Value))
             return;
 
@@ -210,11 +213,11 @@ public sealed class CarpQueenSystem : SharedCarpQueenSystem
         if (htn.Plan != null)
             _htn.ShutdownPlan(htn);
 
-        // Servant always follows queen and executes her commands
+        // Слуга всегда следует за королевой и выполняет ее приказы.
         _npc.SetBlackboard(uid, NPCBlackboard.FollowTarget, new EntityCoordinates(servant.Queen.Value, Vector2.Zero));
 
-        // Configure order and follow distances as requested (close follow ~1 tile)
-        // Convert CarpQueenOrderType to RatKingOrderType for HTN compatibility
+        // Настраиваем приказ и дистанции следования: близкое следование примерно в 1 тайл.
+        // Конвертируем CarpQueenOrderType в RatKingOrderType для совместимости с HTN.
         var ratKingOrder = SharedCarpQueenSystem.ConvertToRatKingOrder(orderType);
         _npc.SetBlackboard(uid, NPCBlackboard.CurrentOrders, ratKingOrder);
         _npc.SetBlackboard(uid, "FollowCloseRange", 1.0f);
@@ -228,12 +231,11 @@ public sealed class CarpQueenSystem : SharedCarpQueenSystem
         base.DoCommandCallout(uid, component);
 
         if (!component.OrderCallouts.TryGetValue(component.CurrentOrder, out var datasetId) ||
-            !PrototypeManager.TryIndex<LocalizedDatasetPrototype>(datasetId, out var datasetPrototype))
+            !ProtoMan.TryIndex<LocalizedDatasetPrototype>(datasetId, out var datasetPrototype))
             return;
 
         var msg = Random.Pick(datasetPrototype);
         _chat.TrySendInGameICMessage(uid, msg, InGameICChatType.Speak, true);
     }
 }
-
 

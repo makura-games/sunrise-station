@@ -1,0 +1,10 @@
+ent-CrateSyndicateShuttleBundle = syndicate shuttle bundle crate
+    .desc = A bundle with everything needed to assemble a syndicate shuttle, including its console board. (Some assembly required).
+ent-CrateSyndicateFriendshipBundle = friendship bundle crate
+    .desc = A bundle crate with components needed to assemble the BAL-20 "Friendship" shuttle cannon.
+ent-CrateSyndicateBullfrogBundle = bullfrog bundle crate
+    .desc = A bundle crate with components needed to assemble the EXP-3600g "Bullfrog" shuttle cannon.
+ent-CrateSyndicateLongbowBundle = longbow bundle crate
+    .desc = A bundle crate with components needed to assemble the BAL-15 "Longbow" shuttle cannon.
+ent-CrateSyndicateQuadlingBundle = quadling bundle crate
+    .desc = A bundle crate with components needed to assemble the BAL-15-4 "Quadling" shuttle cannon.

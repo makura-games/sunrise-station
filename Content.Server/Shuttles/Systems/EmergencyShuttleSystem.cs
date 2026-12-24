@@ -15,7 +15,6 @@ using Content.Server.GameTicking.Events;
 using Content.Server.Parallax;
 using Content.Server.Pinpointer;
 using Content.Server.RoundEnd;
-using Content.Server.Screens.Components;
 using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Events;
 using Content.Server.Station.Events;
@@ -28,7 +27,6 @@ using Content.Shared.CCVar;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Database;
-using Content.Shared.DeviceNetwork;
 using Content.Shared.DeviceNetwork.Components;
 using Content.Shared.Doors.Components;
 using Content.Shared.Doors.Systems;
@@ -38,6 +36,7 @@ using Content.Shared.Light.Components;
 using Content.Shared.Localizations;
 using Content.Shared.Parallax;
 using Content.Shared.Salvage;
+using Content.Shared.RoundEnd;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Events;
 using Content.Shared.Shuttles.Systems;
@@ -56,8 +55,8 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
-using Content.Shared.DeviceNetwork.Components;
 using Content.Shared.Parallax.Biomes;
+using Content.Server.Screens.Components;
 
 namespace Content.Server.Shuttles.Systems;
 
@@ -67,33 +66,29 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
      * Handles the escape shuttle + CentCom.
      */
 
-    [Dependency] private readonly IAdminLogManager _logger = default!;
-    [Dependency] private readonly IMapManager _mapManager = default!;
-    [Dependency] private readonly IAdminManager _admin = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IRobustRandom _random = default!;
-    [Dependency] private readonly SharedMapSystem _mapSystem = default!;
-    [Dependency] private readonly AccessReaderSystem _reader = default!;
-    [Dependency] private readonly ChatSystem _chatSystem = default!;
-    [Dependency] private readonly CommunicationsConsoleSystem _commsConsole = default!;
-    [Dependency] private readonly DeviceNetworkSystem _deviceNetworkSystem = default!;
-    [Dependency] private readonly DockingSystem _dock = default!;
-    [Dependency] private readonly GameTicker _ticker = default!;
-    [Dependency] private readonly IdCardSystem _idSystem = default!;
-    [Dependency] private readonly NavMapSystem _navMap = default!;
-    [Dependency] private readonly MapLoaderSystem _loader = default!;
-    [Dependency] private readonly MetaDataSystem _metaData = default!;
-    [Dependency] private readonly RoundEndSystem _roundEnd = default!;
-    [Dependency] private readonly SharedAudioSystem _audio = default!;
-    [Dependency] private readonly ShuttleSystem _shuttle = default!;
-    [Dependency] private readonly StationSystem _station = default!;
-    [Dependency] private readonly TransformSystem _transformSystem = default!;
-    [Dependency] private readonly UserInterfaceSystem _uiSystem = default!;
-    [Dependency] private readonly AtmosphereSystem _atmos = default!;
-    [Dependency] private readonly EntityLookupSystem _lookup = default!;
-    [Dependency] private readonly IPrototypeManager _prototypeManager = default!;
-    [Dependency] private readonly SharedAirlockSystem _airlockSystem = default!;
-    [Dependency] private readonly BiomeSystem _biomes = default!;
+    [Dependency] private IAdminLogManager _logger = default!;
+    [Dependency] private IAdminManager _admin = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private SharedMapSystem _mapSystem = default!;
+    [Dependency] private AccessReaderSystem _reader = default!;
+    [Dependency] private ChatSystem _chatSystem = default!;
+    [Dependency] private CommunicationsConsoleSystem _commsConsole = default!;
+    [Dependency] private DeviceNetworkSystem _deviceNetworkSystem = default!;
+    [Dependency] private DockingSystem _dock = default!;
+    [Dependency] private GameTicker _ticker = default!;
+    [Dependency] private IdCardSystem _idSystem = default!;
+    [Dependency] private NavMapSystem _navMap = default!;
+    [Dependency] private MapLoaderSystem _loader = default!;
+    [Dependency] private MetaDataSystem _metaData = default!;
+    [Dependency] private RoundEndSystem _roundEnd = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private ShuttleSystem _shuttle = default!;
+    [Dependency] private StationSystem _station = default!;
+    [Dependency] private TransformSystem _transformSystem = default!;
+    [Dependency] private UserInterfaceSystem _uiSystem = default!;
+    [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private BiomeSystem _biomes = default!;
 
     private const float ShuttleSpawnBuffer = 1f;
 
@@ -145,18 +140,8 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
         _roundEndCancelToken = null;
     }
 
-    private void OnCentcommShutdown(EntityUid uid, StationTransitHubComponent component, ComponentShutdown args) // Sunrise-Edit
-    {
-        ClearTransitHub(component);
-    }
-
-    private void ClearTransitHub(StationTransitHubComponent component) // Sunrise-Edit
-    {
-        QueueDel(component.Entity);
-        QueueDel(component.MapEntity);
-        component.Entity = null;
-        component.MapEntity = null;
-    }
+    // Sunrise edit start - TransitHub shutdown handlers moved to partial class EmergencyShuttleSystem.TransitHub.cs
+    // Sunrise edit end
 
     /// <summary>
     ///     Attempts to get the EntityUid of the emergency shuttle
@@ -254,16 +239,16 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
 
         if (TryComp<DeviceNetworkComponent>(uid, out var netComp))
         {
-            var payload = new NetworkPayload
+            var payload = new ScreenShuttlePayload
             {
-                [ShuttleTimerMasks.ShuttleMap] = uid,
-                [ShuttleTimerMasks.SourceMap] = args.FromMapUid,
-                [ShuttleTimerMasks.DestMap] = _transformSystem.GetMap(args.TargetCoordinates),
-                [ShuttleTimerMasks.ShuttleTime] = ftlTime,
-                [ShuttleTimerMasks.SourceTime] = ftlTime,
-                [ShuttleTimerMasks.DestTime] = ftlTime
+                Shuttle = uid,
+                SourceMap = args.FromMapUid,
+                DestinationMap = _transformSystem.GetMap(args.TargetCoordinates),
+                ShuttleTime = ftlTime,
+                SourceTime = ftlTime,
+                DestinationTime = ftlTime,
             };
-            _deviceNetworkSystem.QueuePacket(uid, null, payload, netComp.TransmitFrequency);
+            _deviceNetworkSystem.SendPacket(uid, null, ref payload, netComp.TransmitFrequency);
         }
     }
 
@@ -276,27 +261,27 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
         var shuttle = args.Entity;
         if (TryComp<DeviceNetworkComponent>(shuttle, out var net))
         {
-            var payload = new NetworkPayload
+            var payload = new ScreenShuttlePayload
             {
-                [ShuttleTimerMasks.ShuttleMap] = shuttle,
-                [ShuttleTimerMasks.SourceMap] = _roundEnd.GetTransitHub(), // Sunrise-Edit
-                [ShuttleTimerMasks.DestMap] = _roundEnd.GetStation(),
-                [ShuttleTimerMasks.ShuttleTime] = countdownTime,
-                [ShuttleTimerMasks.SourceTime] = countdownTime,
-                [ShuttleTimerMasks.DestTime] = countdownTime,
+                Shuttle = shuttle,
+                SourceMap = _roundEnd.GetCentcomm(), // Sunrise-Edit - метод возвращает карту транзитного хаба.
+                DestinationMap = _roundEnd.GetStation(),
+                ShuttleTime = countdownTime,
+                SourceTime = countdownTime,
+                DestinationTime = countdownTime,
             };
 
             // by popular request
             // https://discord.com/channels/310555209753690112/770682801607278632/1189989482234126356
             if (_random.Next(1000) == 0)
             {
-                payload.Add(ScreenMasks.Text, ShuttleTimerMasks.Kill);
-                payload.Add(ScreenMasks.Color, Color.Red);
+                payload.OverrideText = ShuttleTimerMasks.Kill;
+                payload.OverrideColor = Color.Red;
             }
             else
-                payload.Add(ScreenMasks.Text, ShuttleTimerMasks.Bye);
+                payload.OverrideText = ShuttleTimerMasks.Bye;
 
-            _deviceNetworkSystem.QueuePacket(shuttle, null, payload, net.TransmitFrequency);
+            _deviceNetworkSystem.SendPacket(shuttle, null, ref payload, net.TransmitFrequency);
         }
     }
 
@@ -338,7 +323,7 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
         }
 
         ShuttleDockResultType resultType;
-        if (_shuttle.TryFTLDock(stationShuttle.EmergencyShuttle.Value, shuttle, targetGrid.Value, out var config, DockTag, true, true)) // Sunrise-Edit
+        if (_shuttle.TrySunriseFtlDock(stationShuttle.EmergencyShuttle.Value, shuttle, targetGrid.Value, out var config, DockTag, true, true)) // Sunrise-Edit - используем FTL-расширение из partial-класса.
         {
             _logger.Add(
                 LogType.EmergencyShuttle,
@@ -426,17 +411,17 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
         var time = TimeSpan.FromSeconds(_consoleAccumulator);
         if (TryComp<DeviceNetworkComponent>(shuttle, out var netComp))
         {
-            var payload = new NetworkPayload
+            var payload = new ScreenShuttlePayload
             {
-                [ShuttleTimerMasks.ShuttleMap] = shuttle,
-                [ShuttleTimerMasks.SourceMap] = targetXform.MapUid,
-                [ShuttleTimerMasks.DestMap] = _roundEnd.GetTransitHub(),
-                [ShuttleTimerMasks.ShuttleTime] = time,
-                [ShuttleTimerMasks.SourceTime] = time,
-                [ShuttleTimerMasks.DestTime] = time + TimeSpan.FromSeconds(TransitTime),
-                [ShuttleTimerMasks.Docked] = true,
+                Shuttle = shuttle,
+                SourceMap = targetXform.MapUid,
+                DestinationMap = _roundEnd.GetCentcomm(), // Sunrise-Edit - метод возвращает карту транзитного хаба.
+                ShuttleTime = time,
+                SourceTime = time,
+                DestinationTime = time + TimeSpan.FromSeconds(TransitTime),
+                Docked = true,
             };
-            _deviceNetworkSystem.QueuePacket(shuttle.Value, null, payload, netComp.TransmitFrequency);
+            _deviceNetworkSystem.SendPacket(shuttle.Value, null, ref payload, netComp.TransmitFrequency);
         }
 
         // Play announcement audio.
@@ -450,22 +435,8 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
         //_audio.PlayGlobal(audioFile, Filter.Broadcast(), true);
     }
 
-    private void OnTransitHubInit(EntityUid uid, StationTransitHubComponent component, MapInitEvent args) // Sunrise-Edit
-    {
-        // This is handled on map-init, so that centcomm has finished initializing by the time the StationPostInitEvent
-        // gets raised
-        if (!_emergencyShuttleEnabled)
-            return;
-
-        // Post mapinit? fancy
-        if (TryComp<TransformComponent>(component.Entity, out var xform)) // Sunrise-Edit
-        {
-            component.MapEntity = xform.MapUid;
-            return;
-        }
-
-        AddTransitHub(uid, component); // Sunrise-Edit
-    }
+    // Sunrise edit start - OnTransitHubInit moved to EmergencyShuttleSystem.TransitHub.cs
+    // Sunrise edit end
 
     private void OnStationStartup(Entity<StationEmergencyShuttleComponent> ent, ref StationPostInitEvent args)
     {
@@ -547,94 +518,8 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
         }
     }
 
-    private void AddTransitHub(EntityUid station, StationTransitHubComponent component) // Sunrise-Edit
-    {
-        DebugTools.Assert(LifeStage(station) >= EntityLifeStage.MapInitialized);
-        if (component.MapEntity != null || component.Entity != null)
-        {
-            Log.Warning("Attempted to re-add an existing centcomm map.");
-            return;
-        }
-
-        // Check for existing centcomms and just point to that
-        var query = AllEntityQuery<StationTransitHubComponent>(); // Sunrise-Edit
-        while (query.MoveNext(out var otherComp))
-        {
-            if (otherComp == component)
-                continue;
-
-            if (!Exists(otherComp.MapEntity) || !Exists(otherComp.Entity))
-            {
-                Log.Error($"Discovered invalid centcomm component?");
-                ClearTransitHub(otherComp);
-                continue;
-            }
-
-            component.MapEntity = otherComp.MapEntity;
-            component.Entity = otherComp.Entity;
-            return;
-        }
-
-        if (string.IsNullOrEmpty(component.Map.ToString()))
-        {
-            Log.Warning("No CentComm map found, skipping setup.");
-            return;
-        }
-
-        // Sunrise-start
-        var mapUid = _mapSystem.CreateMap(out var mapId, runMapInit: false);
-
-        if (!_loader.TryLoadGrid(mapId, component.Map, out var uid))
-        {
-            Log.Error($"Failed to set up transit hub map!");
-            QueueDel(mapUid);
-            return;
-        }
-
-        EnsureComp<LightCycleComponent>(mapUid);
-
-        Log.Info($"Created transit hub grid {ToPrettyString(uid)} on map {ToPrettyString(mapUid)} for station {ToPrettyString(station)}");
-
-        EnsureComp<ProtectedGridComponent>(uid.Value.Owner);
-        EnsureComp<ArrivalsSourceComponent>(uid.Value.Owner); // Sunrise-edit
-        EnsureComp<UnbuildableGridComponent>(uid.Value.Owner); // Sunrise-edit
-        EnsureComp<ImmortalGridComponent>(uid.Value.Owner); // Sunrise-edit
-
-       var template = _random.Pick(component.Biomes);
-       var biome = _prototypeManager.Index<BiomeTemplatePrototype>(template);
-       _biomes.EnsurePlanet(mapUid, biome);
-
-        component.MapEntity = mapUid;
-        component.Entity = uid;
-
-        // Sunrise-Start
-        var restricted = new RestrictedRangeComponent
-        {
-            Origin = new Vector2(0, 0),
-            Range = 160,
-        };
-        AddComp(mapUid, restricted);
-        // Sunrise-End
-
-        _mapManager.DoMapInitialize(mapId);
-        // Sunrise-end
-    }
-
-    // Sunrise-start
-    public HashSet<EntityUid> GetTransitHubMaps()
-    {
-        var query = AllEntityQuery<StationTransitHubComponent>();
-        var maps = new HashSet<EntityUid>(Count<StationTransitHubComponent>());
-
-        while (query.MoveNext(out var comp))
-        {
-            if (comp.MapEntity != null)
-                maps.Add(comp.MapEntity.Value);
-        }
-
-        return maps;
-    }
-    // Sunrise-end
+    // Sunrise edit start - AddTransitHub and GetTransitHubMaps moved to EmergencyShuttleSystem.TransitHub.cs
+    // Sunrise edit end
 
     private void AddEmergencyShuttle(Entity<StationEmergencyShuttleComponent?, StationTransitHubComponent?> ent) // Sunrise-edit
     {
@@ -666,7 +551,7 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
         var shuttlePath = ent.Comp1.EmergencyShuttlePath;
 
         // Sunrise-start
-        var mapId = _mapManager.CreateMap();
+        _mapSystem.CreateMap(out var mapId); // Sunrise-Edit - MapId получаем отдельно от UID карты.
 
         var mapOptions = new DeserializationOptions {};
         if (!_loader.TryLoadGrid(mapId, shuttlePath, out var shuttle, mapOptions))

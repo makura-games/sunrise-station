@@ -7,8 +7,8 @@
   suffix: Flesh Cult
   components:
   - type: ClothingSpeedModifier
-    walkModifier: 1.2
-    sprintModifier: 1.25
+    walkModifier: 1.15
+    sprintModifier: 1.2
   - type: Sprite
     sprite: _Sunrise/FleshCult/FleshBodyMods/flesh_spider.rsi
   - type: Clothing
@@ -20,13 +20,13 @@
     footstepSoundCollection:
       collection: FootstepSpiderLegs
       params:
-        volume: 10
+        volume: 15
   - type: HideLayerClothing
-    slots:
-      - RFoot
-      - LFoot
-      - RLeg
-      - LLeg
+    layers:
+      RFoot: FEET
+      LFoot: FEET
+      RLeg: FEET
+      LLeg: FEET
   - type: FleshBodyMod
 
 - type: entity
@@ -46,10 +46,11 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.5
-        Slash: 0.5
-        Piercing: 0.5
-        Heat: 0.7
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.6
+        Heat: 0.9
+        Caustic: 0.7
   - type: ExplosionResistance
     damageCoefficient: 0.9
   - type: GroupExamine
@@ -78,7 +79,7 @@
         Blunt: 0.3
         Slash: 0.3
         Piercing: 0.3
-        Heat: 0.5
+        Heat: 0.6 
   - type: ClothingSpeedModifier
     walkModifier: 0.85
     sprintModifier: 0.85
@@ -104,6 +105,9 @@
     sprite: _Sunrise/FleshCult/FleshBodyMods/heavy_flesh_helmet.rsi
   - type: Clothing
     sprite: _Sunrise/FleshCult/FleshBodyMods/heavy_flesh_helmet.rsi
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET
   - type: PressureProtection
     highPressureMultiplier: 0.3
     lowPressureMultiplier: 1000

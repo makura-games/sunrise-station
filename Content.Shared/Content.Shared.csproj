@@ -1,11 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <WarningsAsErrors>RA0032;nullable</WarningsAsErrors>
+    <WarningsAsErrors>RA0032;nullable;CS8785</WarningsAsErrors>
   </PropertyGroup>
   <Import Project="../MSBuild/Content.props" />
   <ItemGroup>
     <PackageReference Include="JetBrains.Annotations" PrivateAssets="All" />
+    <PackageReference Include="System.Numerics.Tensors" />
     <PackageReference Include="YamlDotNet" />
   </ItemGroup>
   <Import Project="..\RobustToolbox\Imports\Lidgren.props" />
@@ -16,10 +17,14 @@
   </ItemGroup>
   <ItemGroup Condition="Exists('..\SunrisePrivate\Content.Shared')">
     <Compile Include="..\SunrisePrivate\Content.Shared\**\*.cs" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Remove="_Starlight\Combat\Ranged\Pierce\PierceableComponent.cs" />
+    <Compile Remove="_Starlight\Weapon\Hitscan\Components\HitscanPierceComponent.cs" />
+    <Compile Remove="_Starlight\Weapon\Hitscan\Systems\HitscanRicochetSystem.cs" />
   </ItemGroup>
   <PropertyGroup Condition="Exists('..\SunrisePrivate\Content.Shared')">
     <DefineConstants>$(DefineConstants);SUNRISE_PRIVATE</DefineConstants>
   </PropertyGroup>
   <Import Project="..\RobustToolbox\MSBuild\Robust.Properties.targets" />
   <Import Project="..\RobustToolbox\MSBuild\Robust.CompNetworkGenerator.targets" />
+  <Import Project="..\RobustToolbox\MSBuild\Robust.EntitySystemSubscriptionsGenerator.targets" />
 </Project>

@@ -5,6 +5,7 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Client.Utility;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Localization;
 
 namespace Content.Client._Sunrise.Latejoin;
 
@@ -15,14 +16,16 @@ public sealed partial class SRLateJoinJobButton : Button
     private readonly ClientGameTicker _gameTicker;
     private readonly NetEntity _station;
     private readonly string _jobId;
+    private readonly string? _alternativeTitle;
 
-    public SRLateJoinJobButton(NetEntity station, string jobId, ClientGameTicker gameTicker, IPrototypeManager prototypeManager)
+    public SRLateJoinJobButton(NetEntity station, string jobId, ClientGameTicker gameTicker, IPrototypeManager prototypeManager, string? alternativeTitle = null)
     {
         RobustXamlLoader.Load(this);
         _prototypeManager = prototypeManager;
         _gameTicker = gameTicker;
         _station = station;
         _jobId = jobId;
+        _alternativeTitle = alternativeTitle;
 
         _gameTicker.LobbyJobsAvailableUpdated += UpdateButton;
         UpdateButton(_gameTicker.JobsAvailable);
@@ -47,7 +50,11 @@ public sealed partial class SRLateJoinJobButton : Button
         var jobIcon = _prototypeManager.Index(prototype.Icon);
         JobIcon.Texture = jobIcon.Icon.Frame0();
 
-        JobText.Text = $"{prototype.LocalizedName} ({obj[_station][_jobId]?.ToString() ?? "Unlimited"})";
+        var displayName = _alternativeTitle ?? prototype.LocalizedName;
+        var slots = obj[_station][_jobId];
+        JobText.Text = slots != null
+            ? Loc.GetString("late-join-gui-job-slot-capped", ("jobName", (object) displayName), ("amount", slots.Value))
+            : Loc.GetString("late-join-gui-job-slot-uncapped", ("jobName", (object) displayName));
 
         Disabled = obj[_station][_jobId] == 0;
     }

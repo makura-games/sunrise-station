@@ -491,7 +491,7 @@ binds:
   type: State
   key: F8
 - function: ToggleRoundEndSummaryWindow
-  type: Toggle
+  type: State
   key: F9
 - function: OpenSandboxWindow
   type: State
@@ -675,4 +675,7 @@ binds:
 - function: OpenHelpChoice
   type: State
   key: F1
+- function: OpenMessenger
+  type: State
+  key: M
 # Sunrise-End

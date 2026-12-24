@@ -24,6 +24,7 @@
       size: Large
     - type: Speech
       speechVerb: Robotic
+    - type: ItemToggleExaminableStatus
     - type: ItemToggle
       soundActivate:
         path: /Audio/Items/Defib/defib_safety_on.ogg
@@ -59,6 +60,11 @@
     slots:
       cell_slot:
         name: power-cell-slot-component-slot-name-default
+        # Sunrise-Start
+        whitelist:
+          tags:
+          - PowerCell
+        # Sunrise-End
 
 - type: entity
   id: DefibrillatorOneHandedUnpowered
@@ -114,12 +120,12 @@
         shader: unshaded
   # Sunrise-Start
   - type: Defibrillator
-    doAfterDuration: 1
+    doAfterDuration: 0.45
     allowUseOnAlive: true
     reagents:
-      Omnizine: 10
+      Omnizine: 5
       Epinephrine: 5
-      Necrosol: 5
+      Tazinide: 10
   - type: ItemSlots
     slots:
       cell_slot:
@@ -128,9 +134,9 @@
         disableEject: true
         locked: true
   - type: PowerCellDraw
-    useCharge: 40
+    useCharge: 25
   - type: PowerDrainOnMeleeHit
-    chargePerHit: 30
+    chargePerHit: 25
   # Sunrise-End
   - type: MeleeWeapon
     damage:

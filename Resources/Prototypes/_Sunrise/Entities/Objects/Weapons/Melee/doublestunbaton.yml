@@ -1,0 +1,27 @@
+- type: entity
+  name: double stun baton
+  parent: [Stunbaton, BaseSecurityContraband]
+  id: DoubleStunbaton
+  components:
+  - type: Sprite
+    sprite: _Starlight/Objects/Weapons/Melee/doublestunbaton.rsi
+    layers:
+    - state: stunbaton_off
+      map: ["enum.ToggleableVisuals.Layer"]
+  - type: MeleeWeapon
+    wideAnimationRotation: 90
+    angle: 180
+    attackRate: 1.6
+  - type: Reflect
+    reflectProb: 0.25
+  - type: Wieldable
+  - type: ItemToggleRequiresCharge
+    requiredCharge: 33
+  - type: StaminaDamageOnHitRequiresCharge
+    requiredCharge: 33
+  - type: StaminaDamageOnHit
+    damage: 40
+  - type: FlipOnAttack
+    probability: 0.5
+
+

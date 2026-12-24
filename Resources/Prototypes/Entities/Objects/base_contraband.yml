@@ -4,6 +4,7 @@
   id: BaseHighlyIllegalContraband
   abstract: true
   components:
+  - type: ScanDetectable # Starlight
   - type: Contraband
     severity: HighlyIllegal
 
@@ -12,6 +13,7 @@
   id: BaseXenoborgContraband
   abstract: true
   components:
+  - type: ScanDetectable # Starlight
   - type: Contraband
     severity: HighlyIllegal
 
@@ -20,6 +22,7 @@
   id: BaseMagicalContraband
   abstract: true
   components:
+  - type: ScanDetectable # Starlight
   - type: Contraband
     severity: Magical
 
@@ -28,8 +31,11 @@
   id: BaseSyndicateContraband
   abstract: true
   components:
+  - type: ScanDetectable # Starlight
   - type: Contraband
     severity: Syndicate
+    allowedDepartments: [  ]
+    allowedJobs: [  ]
 
 # minor contraband not departmentally restricted -- improvised weapons etc
 - type: entity
@@ -44,6 +50,7 @@
   id: BaseMajorContraband
   abstract: true
   components:
+  - type: ScanDetectable # Starlight
   - type: Contraband
     severity: Major
 
@@ -121,6 +128,14 @@
   components:
   - type: Contraband
     allowedDepartments: [ Cargo ]
+
+- type: entity
+  id: BaseServiceContraband
+  parent: BaseRestrictedContraband
+  abstract: true
+  components:
+  - type: Contraband
+    allowedDepartments: [ Service ]
 
 # multiple departments restricted contraband
 - type: entity

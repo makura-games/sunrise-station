@@ -1,23 +1,27 @@
-﻿using Content.Server.Fluids.EntitySystems;
+using Content.Server.Fluids.EntitySystems;
 using Content.Server.GameTicking.Rules.VariationPass.Components;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Random.Helpers;
-using Robust.Shared.Prototypes;
+using Content.Shared.Tag;
+using Robust.Shared.Prototypes; // Sunrise-Edit
 using Robust.Shared.Random;
 
 namespace Content.Server.GameTicking.Rules.VariationPass;
 
 /// <inheritdoc cref="PuddleMessVariationPassComponent"/>
-public sealed class PuddleMessVariationPassSystem : VariationPassSystem<PuddleMessVariationPassComponent>
+public sealed partial class PuddleMessVariationPassSystem : VariationPassSystem<PuddleMessVariationPassComponent>
 {
-    [Dependency] private readonly PuddleSystem _puddle = default!;
-    [Dependency] private readonly IPrototypeManager _proto = default!;
+    [Dependency] private PuddleSystem _puddle = default!;
+    [Dependency] private TagSystem _tag = default!;
+
+    // Sunrise-Edit
+    private static readonly ProtoId<TagPrototype> StorytellerIgnoreMessTag = "StorytellerIgnoreMess";
 
     protected override void ApplyVariation(Entity<PuddleMessVariationPassComponent> ent, ref StationVariationPassEvent args)
     {
         var totalTiles = Stations.GetTileCount(args.Station.AsNullable());
 
-        if (!_proto.Resolve(ent.Comp.RandomPuddleSolutionFill, out var proto))
+        if (!ProtoMan.Resolve(ent.Comp.RandomPuddleSolutionFill, out var proto))
             return;
 
         var puddleMod = Random.NextGaussian(ent.Comp.TilesPerSpillAverage, ent.Comp.TilesPerSpillStdDev);
@@ -29,7 +33,9 @@ public sealed class PuddleMessVariationPassSystem : VariationPassSystem<PuddleMe
                 continue;
 
             var sol = proto.Pick(Random);
-            _puddle.TrySpillAt(coords, new Solution(sol.reagent, sol.quantity), out _, sound: false);
+            // Sunrise-Edit: Mark variation-pass puddles so they are excluded from storyteller mess stress
+            if (_puddle.TrySpillAt(coords, new Solution(sol.reagent, sol.quantity), out var puddleEnt, sound: false))
+                _tag.AddTag(puddleEnt, StorytellerIgnoreMessTag);
         }
     }
 }

@@ -4,7 +4,6 @@
   entityMask:
     AsteroidRock: AsteroidRockTin
     WallRock: WallRockTin
-    WallRockBasalt: WallRockBasaltTin
     WallRockChromite: WallRockChromiteTin
     WallRockSand: WallRockSandTin
     WallRockSnow: WallRockSnowTin
@@ -34,7 +33,6 @@
   entityMask:
     AsteroidRock: AsteroidRockQuartz
     WallRock: WallRockQuartz
-    WallRockBasalt: WallRockBasaltQuartz
     WallRockChromite: WallRockChromiteQuartz
     WallRockSnow: WallRockSnowQuartz
   maxCount: 10 #Sunrise-Edit
@@ -62,7 +60,6 @@
   entityMask:
     AsteroidRock: AsteroidRockCoal
     WallRock: WallRockCoal
-    WallRockBasalt: WallRockBasaltCoal
     WallRockChromite: WallRockChromiteCoal
     WallRockSand: WallRockSandCoal
     WallRockSnow: WallRockSnowCoal
@@ -92,7 +89,6 @@
   entityMask:
     AsteroidRock: AsteroidRockSalt
     WallRock: WallRockSalt
-    WallRockBasalt: WallRockBasaltSalt
     WallRockChromite: WallRockChromiteSalt
     WallRockSand: WallRockSandSalt
     WallRockSnow: WallRockSnowSalt
@@ -124,11 +120,10 @@
   entityMask:
     AsteroidRock: AsteroidRockGold
     WallRock: WallRockGold
-    WallRockBasalt: WallRockBasaltGold
     WallRockChromite: WallRockChromiteGold
     WallRockSand: WallRockSandGold
     WallRockSnow: WallRockSnowGold
-  maxCount: 5 #Sunrise-Edit
+  maxCount: 7 #Sunrise-Edit
   minGroupSize: 2
   maxGroupSize: 5
   radius: 4
@@ -155,11 +150,10 @@
   entityMask:
     AsteroidRock: AsteroidRockSilver
     WallRock: WallRockSilver
-    WallRockBasalt: WallRockBasaltSilver
     WallRockChromite: WallRockChromiteSilver
     WallRockSand: WallRockSandSilver
     WallRockSnow: WallRockSnowSilver
-  maxCount: 5 #Sunrise-Edit
+  maxCount: 7 #Sunrise-Edit
   minGroupSize: 2
   maxGroupSize: 5
   radius: 4
@@ -187,11 +181,10 @@
   entityMask:
     AsteroidRock: AsteroidRockPlasma
     WallRock: WallRockPlasma
-    WallRockBasalt: WallRockBasaltPlasma
     WallRockChromite: WallRockChromitePlasma
     WallRockSand: WallRockSandPlasma
     WallRockSnow: WallRockSnowPlasma
-  maxCount: 3 #Sunrise-Edit
+  maxCount: 5 #Sunrise-Edit
   minGroupSize: 2
   maxGroupSize: 4
   radius: 4
@@ -207,8 +200,8 @@
     WallRockSand: WallRockSandPlasmaCrab
     WallRockSnow: WallRockSnowPlasmaCrab
   maxCount: 3
-  minGroupSize: 2
-  maxGroupSize: 4
+  minGroupSize: 1
+  maxGroupSize: 3
   radius: 4
 #Sunrise-End
 
@@ -218,11 +211,10 @@
   entityMask:
     AsteroidRock: AsteroidRockUranium
     WallRock: WallRockUranium
-    WallRockBasalt: WallRockBasaltUranium
     WallRockChromite: WallRockChromiteUranium
     WallRockSand: WallRockSandUranium
     WallRockSnow: WallRockSnowUranium
-  maxCount: 4 #Sunrise-Edit
+  maxCount: 6 #Sunrise-Edit
   minGroupSize: 2
   maxGroupSize: 4
   radius: 4
@@ -238,8 +230,8 @@
     WallRockSand: WallRockSandUraniumCrab
     WallRockSnow: WallRockSnowUraniumCrab
   maxCount: 3
-  minGroupSize: 2
-  maxGroupSize: 4
+  minGroupSize: 1
+  maxGroupSize: 3
   radius: 4
 #Sunrise-End
 
@@ -254,8 +246,8 @@
     WallRockSand: WallRockSandBananium
     WallRockSnow: WallRockSnowBananium
   maxCount: 3
-  minGroupSize: 2
-  maxGroupSize: 4
+  minGroupSize: 1
+  maxGroupSize: 3
   radius: 4
 
 - type: biomeMarkerLayer
@@ -268,8 +260,8 @@
     WallRockSand: WallRockSandBananiumCrab
     WallRockSnow: WallRockSnowBananiumCrab
   maxCount: 3
-  minGroupSize: 2
-  maxGroupSize: 4
+  minGroupSize: 1
+  maxGroupSize: 3
   radius: 4
 #Sunrise-End
 
@@ -278,7 +270,6 @@
   entityMask:
     AsteroidRock: AsteroidRockDiamond
     WallRock: WallRockDiamond
-    WallRockBasalt: WallRockBasaltDiamond
     WallRockChromite: WallRockChromiteDiamond
     WallRockSand: WallRockSandDiamond
     WallRockSnow: WallRockSnowDiamond
@@ -309,7 +300,6 @@
   entityMask:
     AsteroidRock: AsteroidRockArtifactFragment
     WallRock: WallRockArtifactFragment
-    WallRockBasalt: WallRockBasaltArtifactFragment
     WallRockChromite: WallRockChromiteArtifactFragment
     WallRockSand: WallRockSandArtifactFragment
     WallRockSnow: WallRockSnowArtifactFragment

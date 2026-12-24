@@ -12,7 +12,8 @@
   icon: "JobIconMiner"
   startingGear: MiningSpecialistGear
   supervisors: job-supervisors-qm
-  canBeAntag: false #Работать а не антажить!
+  alternativeTitles:
+  - job-alt-title-prospector
   access:
   - Cargo
   - Salvage

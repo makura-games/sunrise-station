@@ -4,7 +4,7 @@
     sprite: _Sunrise/Objects/Weapons/Guns/Battery/batterylaser_carbine.rsi
     state: icon
   product: CrateArmoryIK30
-  cost: 5000
+  cost: 3600
   category: cargoproduct-category-name-armory
   group: market
 
@@ -14,7 +14,7 @@
     sprite: _Starlight/Objects/Weapons/Guns/Ammunition/Magazine/Battery/lr30_mag.rsi
     state: base
   product: CrateArmoryIK30Magazines
-  cost: 500
+  cost: 1200
   category: cargoproduct-category-name-armory
   group: market
 
@@ -24,46 +24,18 @@
     sprite: _Sunrise/Objects/Weapons/Guns/Shotguns/trenchgun_l_4034/big.rsi
     state: icon
   product: CrateArmoryShotgunTrenchgun4034Sawn
-  cost: 6500
+  cost: 7000
   category: cargoproduct-category-name-armory
   group: market
 
 - type: cargoProduct
-  id: ArmoryShotgunAmmo
+  id: SunriseArmoryRandomWeaponSafe
+  name: cargoproduct-name-armory-random-weapon-safe
+  description: cargoproduct-description-armory-random-weapon-safe
   icon:
-    sprite: Objects/Weapons/Guns/Ammunition/Boxes/shotgun.rsi
-    state: lethal
-  product: CrateArmoryShotgunAmmo
-  cost: 1800
-  category: cargoproduct-category-name-armory
-  group: market
-
-- type: cargoProduct
-  id: SecurityMosin
-  icon:
-    sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_mosin.rsi
-    state: icon
-  product: CrateShelfMosin
-  cost: 3000
-  category: cargoproduct-category-name-armory
-  group: market
-
-- type: cargoProduct
-  id: SecurityAmmunitionSmallLightRifle
-  icon:
-    sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_small.rsi
-    state: icon
-  product: CrateAmmunitionSmallLightRifle
-  cost: 925
-  category: cargoproduct-category-name-armory
-  group: market
-
-- type: cargoProduct
-  id: ArmoryShotgunCombat
-  icon:
-    sprite: _Starlight/Objects/Weapons/Guns/Shotguns/cshotgun.rsi
-    state: icon
-  product: CrateArmoryCombatShotgun
-  cost: 9250
+    sprite: _Sunrise/Structures/Storage/Gunsafes/lethal.rsi
+    state: base
+  product: SpawnerSafeLethal
+  cost: 11984
   category: cargoproduct-category-name-armory
   group: market

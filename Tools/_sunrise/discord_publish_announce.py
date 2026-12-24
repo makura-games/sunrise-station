@@ -2,12 +2,14 @@
 
 import os
 import subprocess
-import requests
+import xml.etree.ElementTree as ET
+
+from discord_notifications.transport import send_message
 
 DISCORD_WEBHOOK_URL = os.environ.get("DISCORD_WEBHOOK_URL")
 DISCORD_ROLE_ID = os.environ.get("DISCORD_ROLE_ID")
 BUILD_PATH = os.environ.get("BUILD_PATH")
-VERSION = os.environ['GITHUB_SHA']
+VERSION = subprocess.check_output(["git", "rev-parse", "HEAD"], encoding="UTF-8").strip()
 
 def get_build_size(path):
     try:
@@ -21,10 +23,11 @@ def get_build_size(path):
         return "Не удалось определить"
 
 def get_engine_version() -> str:
-    proc = subprocess.run(["git", "describe","--tags", "--abbrev=0"], stdout=subprocess.PIPE, cwd="RobustToolbox", check=True, encoding="UTF-8")
-    tag = proc.stdout.strip()
-    assert tag.startswith("v")
-    return tag[1:] # Cut off v prefix.
+    # Sunrise edit: git describe не работает для форка движка и неполного клона, версия берётся из файла сборки.
+    root = ET.parse(os.path.join("RobustToolbox", "MSBuild", "Robust.Engine.Version.props")).getroot()
+    version = root.findtext("PropertyGroup/Version")
+    assert version, "Engine version is missing"
+    return version.strip()
 
 def main():
     if not DISCORD_WEBHOOK_URL or not DISCORD_ROLE_ID:
@@ -52,9 +55,8 @@ def main():
         "allowed_mentions": {"roles": [DISCORD_ROLE_ID]}
     }
 
-    response = requests.post(DISCORD_WEBHOOK_URL, json=payload)
-    if response.status_code not in (200, 204):
-        print(f"Ошибка отправки: {response.status_code} {response.text}")
+    send_message(DISCORD_WEBHOOK_URL, payload)
+    print(f"Отправлено объявление об обновлении сервера: версия {build_hash}.")
 
 if __name__ == "__main__":
     main()

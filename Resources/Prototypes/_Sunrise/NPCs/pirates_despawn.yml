@@ -1,128 +1,10 @@
-# For Expedition NPC
+﻿# For Expedition NPC
+# mixed all tiers spawner
 - type: entity
-  abstract: true
-  id: MobPirateTimedDespawn
-  components:
-  - type: TimedDespawn
-    lifetime: 1200 # 20 minutes
-  - type: GhostRole
-    name: ghost-role-information-expedition-pirate-name
-    description: ghost-role-information-expedition-pirate-description
-    rules: ghost-role-information-rules-expedition-pirate-antagonist
-    raffle:
-      settings: short
-
-
-# timed despawn spawners
-- type: entity
-  name: pirate T1 spawner (despawn)
-  id: MobPirateT1TimedSpawner
+  name: pirate T1-T3 spawner
+  id: MobPirateAllTiersExpeditionSpawner
   parent: MarkerBase
-  components:
-  - type: Sprite
-    layers:
-    - state: red
-    - state: one
-    - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
-      state: icon
-  - type: RandomSpawner
-    prototypes:
-      - MobPirateT1KnifeTimed
-      - MobPirateT1KnifeTearGasTimed
-      - MobPirateT1KnifeStingerTimed
-      - MobPirateT1KnifeFirebombTimed
-      - MobPirateT1KnifeBolaTimed
-      - MobPirateT1KnifeEMPTimed
-      - MobPirateT1MonkeyKnuckleDustersTimed
-      - MobPirateT1PickaxeTimed
-      - MobPirateT1PistolTimed
-      - MobPirateT1MedicTimed
-      - MobPirateT1MosinTimed
-      - MobPirateT1PKATimed
-      - MobPirateT1MonkeyFlareGunTimed
-      - MobPirateT1MonkeyFlareGunCoinTimed
-      - MobPirateT1MonkeyFlareGunIncendiaryTimed
-      - MobPirateT1MonkeyFlareGunUraniumTimed
-      - MobPirateT1ScrapSMGTimed
-      - MobPirateT1SMGTimed
-      - MobPirateT1FlintlockTimed
-    rarePrototypes:
-      - MobPirateT1LMGSquadTimedSpawner
-      - MobPirateT1BreachSquadTimedSpawner
-      - MobPirateT1AssaultSquadTimedSpawner
-      - MobPirateT1HeavySquadTimedSpawner
-      - MobPirateT1InfiltratorSquadTimedSpawner
-      - MobPirateT1MonkeySquadTimedSpawner
-      - MobPirateT1MonkeyFireBombTimed
-      - MobPirateT1MonkeyEDaggerTimed
-      - MobPirateT1HunterTimed
-      - MobPirateT1HunterSmashTimed
-      - MobPirateT1BombardierFireTimed
-      - MobPirateT1BombardierGlassTimed
-      - MobPirateT1BombardierPipeTimed
-      - MobPirateT1ECutlassTimed
-      - MobPirateT1EPickaxeTimed
-      - MobPirateT1PlasmaCutterTimed
-      - MobPirateT1ScrapRifleTimed
-      - MobPirateT1RifleTimed
-      - MobPirateT1LCGTimed
-      - MobPirateT1BorgAssaultTimed
-      - MobPirateT1BorgMiningTimed
-      - MobPirateT1BorgDerelictTimed
-    rareChance: 0.2
-
-- type: entity
-  name: pirate T2 spawner (despawn)
-  id: MobPirateT2TimedSpawner
-  parent: MarkerBase
-  components:
-  - type: Sprite
-    layers:
-    - state: red
-    - state: two
-    - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
-      state: icon
-  - type: RandomSpawner
-    prototypes:
-
-      - MobPirateT2CutlassTimed
-      - MobPirateT2ECutlassTimed
-      - MobPirateT2ECutlassTearGasTimed
-      - MobPirateT2ECutlassStingerTimed
-      - MobPirateT2ECutlassFirebombTimed
-      - MobPirateT2ECutlassBolaTimed
-      - MobPirateT2ECutlassFuzeCannonBallTimed
-      - MobPirateT2SledgehammerTimed
-      - MobPirateT2GauntletDrillTimed
-
-      - MobPirateT2ShotgunTimed
-      - MobPirateT2ShotgunMiniBallTimed
-      - MobPirateT2ShotgunGlassTimed
-      - MobPirateT2MusketTimed
-      - MobPirateT2MusketEMPTimed
-      - MobPirateT2MusketBlastTimed
-      - MobPirateT2MusketFragTimed
-      - MobPirateT2MusketPenetratorTimed
-      - MobPirateT2MachineCannonTimed
-      - MobPirateT2DoubleFlintlockTimed
-      - MobPirateT2DoubleRevolverTimed
-      - MobPirateT2MedicTimed
-    rarePrototypes:
-      - MobPirateT2RevolverCutlassTimed
-      - MobPirateT2GrapeshotTimed
-      - MobPirateT2CannoballTimed
-      - MobPirateT2MechTimed
-      - MobPirateT2JuggernautTimed
-      - MobPirateT2JuggernautMGTimed
-      - MobPirateT1BorgAssaultTimed
-      - MobPirateT2BorgAssaultTimed
-      - MobPirateT1BorgMiningTimed
-    rareChance: 0.15
-
-- type: entity
-  name: pirate T3 spawner (despawn)
-  id: MobPirateT3TimedSpawner
-  parent: MarkerBase
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     layers:
@@ -131,114 +13,78 @@
       state: icon
   - type: RandomSpawner
     prototypes:
-
-      - MobPirateT3BolaTimed
-      - MobPirateT3StunTimed
-
-      - MobPirateT3Shield1984Timed
-      - MobPirateT3ShieldSMGTimed
-      - MobPirateT3DMRTimed
-      - MobPirateT3Rifle2Timed
-      - MobPirateT3RifleTimed
-      - MobPirateT3LaserSMGTimed
-      - MobPirateT3LaserCannonTimed
-      - MobPirateT3RevolverTimed
-      - MobPirateT3SMGTimed
-      - MobPirateT3MedicTimed
-    rarePrototypes:
-      - MobPirateT3L6Timed
-      - MobPirateT3TachankaTimed
-      - MobPirateT3RPDTimed
-      - MobPirateT3GrenadierTimed
-      - MobPirateT3InfiltratorTimed
-      - MobPirateT3SniperTimed
-      - MobPirateT1BorgAssaultTimed
-      - MobPirateT3BorgAssaultTimed
-    rareChance: 0.15
-
-# mixed all tiers spawner (despawn)
-- type: entity
-  name: pirate T1-T3 spawner (despawn)
-  id: MobPirateAllTiersTimedSpawner
-  parent: MarkerBase
-  components:
-  - type: Sprite
-    layers:
-    - state: red
-    - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
-      state: icon
-  - type: RandomSpawner
-    prototypes:
-      - MobPirateT1TimedSpawner
-      - MobPirateT2TimedSpawner
-      - MobPirateT3TimedSpawner
+      - MobPirateT1Spawner
+      - MobPirateT2Spawner
+      - MobPirateT3Spawner
 
 # region T1 squad
 - type: entityTable
-  id: PirateT1LMGSquadTimedTable
+  id: PirateT1LMGSquadTable
   table: !type:AllSelector
     children:
     # Commander
     - !type:EntSelector
-      id: MobPirateT1RifleTimed
+      id: MobPirateT1Rifle
       prob: 1
     # Rifle line
     - !type:EntSelector
-      id: MobPirateT1ScrapRifleTimed
+      id: MobPirateT1ScrapRifle
       prob: 1
     - !type:EntSelector
-      id: MobPirateT1ScrapRifleTimed
+      id: MobPirateT1ScrapRifle
       prob: 1
     # Support
     - !type:EntSelector
-      id: MobPirateT1MedicTimed
+      id: MobPirateT1Medic
       prob: 1
     # LMG gunner
     - !type:EntSelector
-      id: MobPirateT1LCGTimed
+      id: MobPirateT1LCG
       prob: 1
 
 - type: entity
-  name: pirate T1 LMG squad spawner (despawn)
-  id: MobPirateT1LMGSquadTimedSpawner
+  name: pirate T1 LMG squad spawner
+  id: PirateSquadT1LMG
   parent: MarkerBase
   components:
   - type: Sprite
     layers:
     - state: red
     - state: one
-    - sprite: Objects/Materials/Sheets/metal.rsi
-      state: steel
+    - sprite: _Sunrise/Objects/Weapons/Guns/LMGs/light_chaingun/big.rsi
+      state: base
+    - sprite: _Sunrise/Objects/Weapons/Guns/LMGs/light_chaingun/big.rsi
+      state: mag-0
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT1LMGSquadTimedTable
+      tableId: PirateT1LMGSquadTable
     # Spread squad members so they don't stack in one tile.
-    offset: 2.0
     deleteSpawnerAfterSpawn: true
 
 - type: entityTable
-  id: PirateT1BreachSquadTimedTable
+  id: PirateT1BreachSquadTable
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT1ECutlassTimed
+      id: MobPirateT1ECutlass
       prob: 1
     - !type:EntSelector
-      id: MobPirateT1KnifeTimed
+      id: MobPirateT1Knife
       prob: 1
     - !type:EntSelector
-      id: MobPirateT1KnifeBolaTimed
+      id: MobPirateT1KnifeBola
       prob: 1
     - !type:EntSelector
-      id: MobPirateT1MedicTimed
+      id: MobPirateT1Medic
       prob: 1
     - !type:EntSelector
-      id: MobPirateT1BombardierPipeTimed
+      id: MobPirateT1BombardierPipe
       prob: 1
 
 - type: entity
-  name: pirate T1 breach squad spawner (despawn)
-  id: MobPirateT1BreachSquadTimedSpawner
+  name: pirate T1 breach squad spawner
+  id: PirateSquadT1Breach
   parent: MarkerBase
   components:
   - type: Sprite
@@ -248,34 +94,34 @@
     - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
       state: icon
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT1BreachSquadTimedTable
-    offset: 2.2
+      tableId: PirateT1BreachSquadTable
     deleteSpawnerAfterSpawn: true
 
 - type: entityTable
-  id: PirateT1AssaultSquadTimedTable
+  id: PirateT1AssaultSquadTable
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT1RifleAltTimed
+      id: MobPirateT1RifleAlt
       prob: 1
     - !type:EntSelector
-      id: MobPirateT1ScrapRifleTimed
+      id: MobPirateT1ScrapRifle
       prob: 1
     - !type:EntSelector
-      id: MobPirateT1SMGTimed
+      id: MobPirateT1Pistol
       prob: 1
     - !type:EntSelector
-      id: MobPirateT1ScrapSMGTimed
+      id: MobPirateT1ScrapSMG
       prob: 1
     - !type:EntSelector
-      id: MobPirateT1MedicTimed
+      id: MobPirateT1Medic
       prob: 1
 
 - type: entity
-  name: pirate T1 assault squad spawner (despawn)
-  id: MobPirateT1AssaultSquadTimedSpawner
+  name: pirate T1 assault squad spawner
+  id: PirateSquadT1Assault
   parent: MarkerBase
   components:
   - type: Sprite
@@ -285,37 +131,34 @@
     - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
       state: icon
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT1AssaultSquadTimedTable
-    offset: 2.2
+      tableId: PirateT1AssaultSquadTable
     deleteSpawnerAfterSpawn: true
 
 - type: entityTable
-  id: PirateT1HeavySquadTimedTable
+  id: PirateT1HeavySquadTable
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT1SMGTimed
+      id: MobPirateT1SMG
       prob: 1
     - !type:EntSelector
-      id: MobPirateT1MedicTimed
+      id: MobPirateT1Medic
       prob: 1
     - !type:EntSelector
-      id: MobPirateT1ScrapRifleTimed
+      id: MobPirateT1ScrapRifle
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3BorgAssaultTimed
-      prob: 0.25
-    - !type:EntSelector
-      id: MobPirateT2BorgAssaultTimed
+      id: MobPirateT2BorgAssault
       prob: 0.5
     - !type:EntSelector
-      id: MobPirateT1BorgAssaultTimed
+      id: MobPirateT1BorgAssault
       prob: 1
 
 - type: entity
-  name: pirate T1 heavy squad spawner (despawn)
-  id: MobPirateT1HeavySquadTimedSpawner
+  name: pirate T1 heavy squad spawner
+  id: PirateSquadT1Heavy
   parent: MarkerBase
   components:
   - type: Sprite
@@ -325,34 +168,34 @@
     - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
       state: icon
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT1HeavySquadTimedTable
-    offset: 2.4
+      tableId: PirateT1HeavySquadTable
     deleteSpawnerAfterSpawn: true
 
 - type: entityTable
-  id: PirateT1InfiltratorSquadTimedTable
+  id: PirateT1InfiltratorSquadTable
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT1RifleTimed
+      id: MobPirateT1Rifle
       prob: 1
     - !type:EntSelector
-      id: MobPirateT1MedicTimed
+      id: MobPirateT1Medic
       prob: 1
     - !type:EntSelector
-      id: MobPirateT1ScrapSMGTimed
+      id: MobPirateT1ScrapSMG
       prob: 1
     - !type:EntSelector
-      id: MobPirateT1ScrapSMGTimed
+      id: MobPirateT1ScrapSMG
       prob: 1
     - !type:EntSelector
-      id: MobPirateT1ScrapSMGTimed
+      id: MobPirateT1ScrapSMG
       prob: 1
 
 - type: entity
-  name: pirate T1 infiltrator squad spawner (despawn)
-  id: MobPirateT1InfiltratorSquadTimedSpawner
+  name: pirate T1 infiltrator squad spawner
+  id: PirateSquadT1Infiltrator
   parent: MarkerBase
   components:
   - type: Sprite
@@ -362,45 +205,44 @@
     - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
       state: icon
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT1InfiltratorSquadTimedTable
-    offset: 2.2
+      tableId: PirateT1InfiltratorSquadTable
     deleteSpawnerAfterSpawn: true
 
 - type: entity
-  name: pirate monkey any spawner (despawn)
-  id: MobPirateMonkeyAnyTimedSpawner
+  name: pirate monkey any spawner
+  id: MobPirateMonkeyAnyExpeditionSpawner
   parent: MarkerBase
   categories: [ HideSpawnMenu ]
   components:
   - type: RandomSpawner
     prototypes:
-    - MobPirateT1MonkeyKnuckleDustersTimed
-    - MobPirateT1MonkeyFlareGunTimed
-    - MobPirateT1MonkeyFlareGunCoinTimed
-    - MobPirateT1MonkeyFlareGunIncendiaryTimed
-    - MobPirateT1MonkeyFlareGunUraniumTimed
-    - MobPirateT1MonkeyFireBombTimed
-    - MobPirateT1MonkeyEDaggerTimed
+    - MobPirateT1MonkeyKnuckleDusters
+    - MobPirateT1MonkeyFlareGun
+    - MobPirateT1MonkeyFlareGunCoin
+    - MobPirateT1MonkeyFlareGunIncendiary
+    - MobPirateT1MonkeyFlareGunUranium
+    - MobPirateT1MonkeyFireBomb
+    - MobPirateT1MonkeyEDagger
     deleteSpawnerAfterSpawn: true
-    offset: 0.8
 
 - type: entityTable
-  id: PirateT1MonkeySquadTimedTable
+  id: PirateT1MonkeySquadTable
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT1EPickaxeTimed
+      id: MobPirateT1EPickaxe
       prob: 1
     - !type:EntSelector
-      id: MobPirateMonkeyAnyTimedSpawner
+      id: MobPirateMonkeyAnyExpeditionSpawner
       amount: !type:RangeNumberSelector
         range: 4, 5
       prob: 1
 
 - type: entity
-  name: pirate monkey squad spawner (despawn)
-  id: MobPirateT1MonkeySquadTimedSpawner
+  name: pirate monkey squad spawner
+  id: PirateSquadT1Monkey
   parent: MarkerBase
   components:
   - type: Sprite
@@ -410,60 +252,58 @@
     - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
       state: icon
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT1MonkeySquadTimedTable
-    offset: 2.6
+      tableId: PirateT1MonkeySquadTable
     deleteSpawnerAfterSpawn: true
 
 # region Random tier squads
 - type: entity
-  name: pirate T1 random unit spawner (despawn)
-  id: MobPirateT1RandomUnitTimedSpawner
+  name: pirate T1 random unit spawner
+  id: MobPirateT1RandomUnitExpeditionSpawner
   parent: MarkerBase
   categories: [ HideSpawnMenu ]
   components:
   - type: RandomSpawner
     prototypes:
-    - MobPirateT1KnifeTimed
-    - MobPirateT1KnifeTearGasTimed
-    - MobPirateT1KnifeStingerTimed
-    - MobPirateT1KnifeFirebombTimed
-    - MobPirateT1KnifeBolaTimed
-    - MobPirateT1KnifeEMPTimed
-    - MobPirateT1PickaxeTimed
-    - MobPirateT1PistolTimed
-    - MobPirateT1MedicTimed
-    - MobPirateT1MosinTimed
-    - MobPirateT1PKATimed
-    - MobPirateT1ScrapSMGTimed
-    - MobPirateT1ScrapRifleTimed
-    - MobPirateT1FlintlockTimed
+    - MobPirateT1Knife
+    - MobPirateT1KnifeTearGas
+    - MobPirateT1KnifeStinger
+    - MobPirateT1KnifeBola
+    - MobPirateT1KnifeEMP
+    - MobPirateT1Pickaxe
+    - MobPirateT1Pistol
+    - MobPirateT1Medic
+    - MobPirateT1Mosin
+    - MobPirateT1PKA
+    - MobPirateT1ScrapSMG
+    - MobPirateT1ScrapRifle
+    - MobPirateT1Flintlock
     deleteSpawnerAfterSpawn: true
-    offset: 0.8
 
 - type: entityTable
-  id: PirateT1RandomSquadTimedTable
+  id: PirateT1RandomSquadTable
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT1RandomUnitTimedSpawner
+      id: MobPirateT1RandomUnitExpeditionSpawner
       prob: 1
     - !type:EntSelector
-      id: MobPirateT1RandomUnitTimedSpawner
+      id: MobPirateT1RandomUnitExpeditionSpawner
       prob: 1
     - !type:EntSelector
-      id: MobPirateT1RandomUnitTimedSpawner
+      id: MobPirateT1RandomUnitExpeditionSpawner
       prob: 1
     - !type:EntSelector
-      id: MobPirateT1RandomUnitTimedSpawner
+      id: MobPirateT1RandomUnitExpeditionSpawner
       prob: 1
     - !type:EntSelector
-      id: MobPirateT1RandomUnitTimedSpawner
+      id: MobPirateT1RandomUnitExpeditionSpawner
       prob: 1
 
 - type: entity
-  name: pirate T1 random squad spawner (despawn)
-  id: MobPirateT1RandomSquadTimedSpawner
+  name: pirate T1 random squad spawner
+  id: PirateSquadT1Random
   parent: MarkerBase
   components:
   - type: Sprite
@@ -473,62 +313,59 @@
     - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
       state: icon
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT1RandomSquadTimedTable
-    offset: 2.4
+      tableId: PirateT1RandomSquadTable
     deleteSpawnerAfterSpawn: true
 
 - type: entity
-  name: pirate T2 random unit spawner (despawn)
-  id: MobPirateT2RandomUnitTimedSpawner
+  name: pirate T2 random unit spawner
+  id: MobPirateT2RandomUnitExpeditionSpawner
   parent: MarkerBase
   categories: [ HideSpawnMenu ]
   components:
   - type: RandomSpawner
     prototypes:
-    - MobPirateT2CutlassTimed
-    - MobPirateT2ECutlassBolaTimed
-    - MobPirateT2ECutlassStingerTimed
-    - MobPirateT2SledgehammerTimed
-    - MobPirateT2GauntletDrillTimed
-    - MobPirateT2ShotgunTimed
-    - MobPirateT2ShotgunMiniBallTimed
-    - MobPirateT2ShotgunGlassTimed
-    - MobPirateT2MusketTimed
-    - MobPirateT2MusketEMPTimed
-    - MobPirateT2MusketBlastTimed
-    - MobPirateT2MusketFragTimed
-    - MobPirateT2MusketPenetratorTimed
-    - MobPirateT2MachineCannonTimed
-    - MobPirateT2DoubleFlintlockTimed
-    - MobPirateT2DoubleRevolverTimed
-    - MobPirateT2MedicTimed
+    - MobPirateT2Cutlass
+    - MobPirateT2ECutlassStinger
+    - MobPirateT2Sledgehammer
+    - MobPirateT2GauntletDrill
+    - MobPirateT2Shotgun
+    - MobPirateT2ShotgunMiniBall
+    - MobPirateT2ShotgunGlass
+    - MobPirateT2Musket
+    - MobPirateT2MusketEMP
+    - MobPirateT2MusketFrag
+    - MobPirateT2MusketPenetrator
+    - MobPirateT2MachineCannon
+    - MobPirateT2DoubleFlintlock
+    - MobPirateT2DoubleRevolver
+    - MobPirateT2Medic
     deleteSpawnerAfterSpawn: true
-    offset: 0.8
 
 - type: entityTable
-  id: PirateT2RandomSquadTimedTable
+  id: PirateT2RandomSquadTable
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT2RandomUnitTimedSpawner
+      id: MobPirateT2RandomUnitExpeditionSpawner
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2RandomUnitTimedSpawner
+      id: MobPirateT2RandomUnitExpeditionSpawner
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2RandomUnitTimedSpawner
+      id: MobPirateT2RandomUnitExpeditionSpawner
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2RandomUnitTimedSpawner
+      id: MobPirateT2RandomUnitExpeditionSpawner
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2RandomUnitTimedSpawner
+      id: MobPirateT2RandomUnitExpeditionSpawner
       prob: 1
 
 - type: entity
-  name: pirate T2 random squad spawner (despawn)
-  id: MobPirateT2RandomSquadTimedSpawner
+  name: pirate T2 random squad spawner
+  id: PirateSquadT2Random
   parent: MarkerBase
   components:
   - type: Sprite
@@ -538,972 +375,621 @@
     - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
       state: icon
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT2RandomSquadTimedTable
-    offset: 2.5
+      tableId: PirateT2RandomSquadTable
     deleteSpawnerAfterSpawn: true
 
 - type: entity
-  name: pirate T3 random unit spawner (despawn)
-  id: MobPirateT3RandomUnitTimedSpawner
+  name: pirate T3 random unit spawner
+  id: MobPirateT3RandomUnitExpeditionSpawner
   parent: MarkerBase
   categories: [ HideSpawnMenu ]
   components:
   - type: RandomSpawner
     prototypes:
-    - MobPirateT3BolaTimed
-    - MobPirateT3StunTimed
-    - MobPirateT3Shield1984Timed
-    - MobPirateT3ShieldSMGTimed
-    - MobPirateT3DMRTimed
-    - MobPirateT3RifleTimed
-    - MobPirateT3LaserSMGTimed
-    - MobPirateT3LaserCannonTimed
-    - MobPirateT3RevolverTimed
-    - MobPirateT3SMGTimed
-    - MobPirateT3RPDTimed
-    - MobPirateT3GrenadierTimed
-    - MobPirateT3SniperTimed
-    - MobPirateT3MedicTimed
+    - MobPirateT3Bola
+    - MobPirateT3Stun
+    - MobPirateT3Shield1984
+    - MobPirateT3ShieldSMG
+    - MobPirateT3DMR
+    - MobPirateT3Rifle
+    - MobPirateT3LaserSMG
+    - MobPirateT3LaserCannon
+    - MobPirateT3Revolver
+    - MobPirateT3SMG
+    - MobPirateT3RPD
+    - MobPirateT3Grenadier
+    - MobPirateT3Sniper
+    - MobPirateT3Medic
     deleteSpawnerAfterSpawn: true
-    offset: 0.8
 
 - type: entityTable
-  id: PirateT3RandomSquadTimedTable
+  id: PirateT3RandomSquadTable
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT3RandomUnitTimedSpawner
+      id: MobPirateT3RandomUnitExpeditionSpawner
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3RandomUnitTimedSpawner
+      id: MobPirateT3RandomUnitExpeditionSpawner
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3RandomUnitTimedSpawner
+      id: MobPirateT3RandomUnitExpeditionSpawner
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3RandomUnitTimedSpawner
+      id: MobPirateT3RandomUnitExpeditionSpawner
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3RandomUnitTimedSpawner
+      id: MobPirateT3RandomUnitExpeditionSpawner
       prob: 1
 
 - type: entity
-  name: pirate T3 random squad spawner (despawn)
-  id: MobPirateT3RandomSquadTimedSpawner
+  name: pirate T3 random squad spawner
+  id: PirateSquadT3Random
   parent: MarkerBase
   components:
   - type: Sprite
     layers:
     - state: red
+    - state: three
     - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
       state: icon
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT3RandomSquadTimedTable
-    offset: 2.6
+      tableId: PirateT3RandomSquadTable
     deleteSpawnerAfterSpawn: true
 
 # region T2 squad
 - type: entityTable
-  id: PirateT2LMGSquadTimedTable
+  id: PirateT2LMGSquadTable
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT2MusketPenetratorTimed
+      id: MobPirateT2MusketPenetrator
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2MusketTimed
+      id: MobPirateT2Musket
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2DoubleRevolverTimed
+      id: MobPirateT2DoubleRevolver
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2MedicTimed
+      id: MobPirateT2Medic
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2JuggernautMGTimed
+      id: MobPirateT2JuggernautMG
       prob: 1
 
 - type: entity
-  name: pirate T2 LMG squad spawner (despawn)
-  id: MobPirateT2LMGSquadTimedSpawner
+  name: pirate T2 LMG squad spawner
+  id: PirateSquadT2LMG
   parent: MarkerBase
   components:
   - type: Sprite
     layers:
     - state: red
-    - state: one
-    - sprite: Objects/Materials/Sheets/metal.rsi
-      state: steel
+    - state: two
+    - sprite: _Sunrise/Objects/Weapons/Guns/LMGs/piratecannon.rsi
+      state: base
+    - sprite: _Sunrise/Objects/Weapons/Guns/LMGs/piratecannon.rsi
+      state: mag-3
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT2LMGSquadTimedTable
-    offset: 2.2
+      tableId: PirateT2LMGSquadTable
     deleteSpawnerAfterSpawn: true
 
 - type: entityTable
-  id: PirateT2BreachSquadTimedTable
+  id: PirateT2BreachSquadTable
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT2ECutlassTimed
+      id: MobPirateT2Cutlass
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2ECutlassBolaTimed
+      id: MobPirateT2Shotgun
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2ShotgunTimed
+      id: MobPirateT2ShotgunMiniBall
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2ShotgunMiniBallTimed
-      prob: 1
-    - !type:EntSelector
-      id: MobPirateT2MedicTimed
+      id: MobPirateT2Medic
       prob: 1
 
 - type: entity
-  name: pirate T2 breach squad spawner (despawn)
-  id: MobPirateT2BreachSquadTimedSpawner
+  name: pirate T2 breach squad spawner
+  id: PirateSquadT2Breach
   parent: MarkerBase
   components:
   - type: Sprite
     layers:
     - state: red
-    - state: one
+    - state: two
     - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
       state: icon
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT2BreachSquadTimedTable
-    offset: 2.2
+      tableId: PirateT2BreachSquadTable
     deleteSpawnerAfterSpawn: true
 
 - type: entityTable
-  id: PirateT2AssaultSquadTimedTable
+  id: PirateT2AssaultSquadTable
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT2MusketBlastTimed
+      id: MobPirateT2MusketFrag
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2MachineCannonTimed
+      id: MobPirateT2MachineCannon
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2DoubleFlintlockTimed
+      id: MobPirateT2ECutlass
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2ShotgunGlassTimed
+      id: MobPirateT2Musket
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2MedicTimed
+      id: MobPirateT2Medic
       prob: 1
 
 - type: entity
-  name: pirate T2 assault squad spawner (despawn)
-  id: MobPirateT2AssaultSquadTimedSpawner
+  name: pirate T2 assault squad spawner
+  id: PirateSquadT2Assault
   parent: MarkerBase
   components:
   - type: Sprite
     layers:
     - state: red
-    - state: one
+    - state: two
     - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
       state: icon
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT2AssaultSquadTimedTable
-    offset: 2.2
+      tableId: PirateT2AssaultSquadTable
     deleteSpawnerAfterSpawn: true
 
 - type: entityTable
-  id: PirateT2HeavySquadTimedTable
+  id: PirateT2HeavySquadTable
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT2JuggernautTimed
+      id: MobPirateT2Juggernaut
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2JuggernautMGTimed
+      id: MobPirateT2JuggernautMG
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2MachineCannonTimed
+      id: MobPirateT2MachineCannon
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2MechTimed
+      id: MobPirateT2Mech
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2ShotgunTimed
+      id: MobPirateT2Shotgun
       prob: 1
 
 - type: entity
-  name: pirate T2 heavy squad spawner (despawn)
-  id: MobPirateT2HeavySquadTimedSpawner
+  name: pirate T2 heavy squad spawner
+  id: PirateSquadT2Heavy
   parent: MarkerBase
   components:
   - type: Sprite
     layers:
     - state: red
-    - state: one
+    - state: two
     - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
       state: icon
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT2HeavySquadTimedTable
-    offset: 2.4
+      tableId: PirateT2HeavySquadTable
     deleteSpawnerAfterSpawn: true
 
 - type: entityTable
-  id: PirateT2InfiltratorSquadTimedTable
+  id: PirateT2InfiltratorSquadTable
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT2RevolverCutlassTimed
+      id: MobPirateT2RevolverCutlass
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2ECutlassStingerTimed
+      id: MobPirateT2Cutlass
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2DoubleRevolverTimed
+      id: MobPirateT2DoubleRevolver
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2MusketEMPTimed
+      id: MobPirateT2MusketEMP
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2MedicTimed
+      id: MobPirateT2Medic
       prob: 1
 
 - type: entity
-  name: pirate T2 infiltrator squad spawner (despawn)
-  id: MobPirateT2InfiltratorSquadTimedSpawner
+  name: pirate T2 infiltrator squad spawner
+  id: PirateSquadT2Infiltrator
   parent: MarkerBase
   components:
   - type: Sprite
     layers:
     - state: red
-    - state: one
+    - state: two
     - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
       state: icon
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT2InfiltratorSquadTimedTable
-    offset: 2.2
+      tableId: PirateT2InfiltratorSquadTable
     deleteSpawnerAfterSpawn: true
 
 - type: entityTable
-  id: PirateT2ControlSquadTimedTable
+  id: PirateT2ControlSquadTable
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT2JuggernautMGTimed
+      id: MobPirateT2JuggernautMG
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2MachineCannonTimed
+      id: MobPirateT2MachineCannon
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2ShotgunGlassTimed
+      id: MobPirateT2ShotgunGlass
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2RevolverCutlassTimed
+      id: MobPirateT2DoubleFlintlock
       prob: 1
-    - !type:EntSelector
-      id: MobPirateT2ECutlassBolaTimed
-      prob: 1
-
 - type: entity
-  name: pirate T2 control squad spawner (despawn)
-  id: MobPirateT2ControlSquadTimedSpawner
+  name: pirate T2 control squad spawner
+  id: PirateSquadT2Control
   parent: MarkerBase
   components:
   - type: Sprite
     layers:
     - state: red
-    - state: one
+    - state: two
     - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
       state: icon
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT2ControlSquadTimedTable
-    offset: 2.3
+      tableId: PirateT2ControlSquadTable
     deleteSpawnerAfterSpawn: true
 
 - type: entityTable
-  id: PirateT2AntiCrowdSquadTimedTable
+  id: PirateT2AntiCrowdSquadTable
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT2MusketFragTimed
+      id: MobPirateT2MusketFrag
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2GrapeshotTimed
+      id: MobPirateT2Grapeshot
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2ECutlassTearGasTimed
+      id: MobPirateT2ECutlassTearGas
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2DoubleFlintlockTimed
+      id: MobPirateT2DoubleFlintlock
       prob: 1
     - !type:EntSelector
-      id: MobPirateT2ShotgunMiniBallTimed
+      id: MobPirateT2ShotgunMiniBall
       prob: 1
 
 - type: entity
-  name: pirate T2 anti crowd squad spawner (despawn)
-  id: MobPirateT2AntiCrowdSquadTimedSpawner
+  name: pirate T2 anti crowd squad spawner
+  id: PirateSquadT2AntiCrowd
   parent: MarkerBase
   components:
   - type: Sprite
     layers:
     - state: red
-    - state: one
+    - state: two
     - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
       state: icon
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT2AntiCrowdSquadTimedTable
-    offset: 2.3
+      tableId: PirateT2AntiCrowdSquadTable
     deleteSpawnerAfterSpawn: true
 
 # region T3 squad
 - type: entityTable
-  id: PirateT3LMGSquadTimedTable
+  id: PirateT3LMGSquadTable
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT3RifleTimed
+      id: MobPirateT3Rifle
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3RPDTimed
+      id: MobPirateT3RPD
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3SMGTimed
+      id: MobPirateT3SMG
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3L6Timed
+      id: MobPirateT3L6
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3ShieldSMGTimed
+      id: MobPirateT3ShieldSMG
       prob: 1
 
 - type: entity
-  name: pirate T3 LMG squad spawner (despawn)
-  id: MobPirateT3LMGSquadTimedSpawner
+  name: pirate T3 LMG squad spawner
+  id: PirateSquadT3LMG
   parent: MarkerBase
   components:
   - type: Sprite
     layers:
     - state: red
-    - state: one
-    - sprite: Objects/Materials/Sheets/metal.rsi
-      state: steel
+    - state: three
+    - sprite: _Sunrise/Objects/Weapons/Guns/LMGs/l6.rsi
+      state: icon
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT3LMGSquadTimedTable
-    offset: 2.2
+      tableId: PirateT3LMGSquadTable
     deleteSpawnerAfterSpawn: true
 
 - type: entityTable
-  id: PirateT3BreachSquadTimedTable
+  id: PirateT3BreachSquadTable
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT3Shield1984Timed
+      id: MobPirateT3Shield1984
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3StunTimed
+      id: MobPirateT3Stun
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3BolaTimed
+      id: MobPirateT3Bola
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3GrenadierTimed
+      id: MobPirateT3Medic
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3LaserSMGTimed
+      id: MobPirateT3LaserSMG
       prob: 1
 
 - type: entity
-  name: pirate T3 breach squad spawner (despawn)
-  id: MobPirateT3BreachSquadTimedSpawner
+  name: pirate T3 breach squad spawner
+  id: PirateSquadT3Breach
   parent: MarkerBase
   components:
   - type: Sprite
     layers:
     - state: red
-    - state: one
+    - state: three
     - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
       state: icon
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT3BreachSquadTimedTable
-    offset: 2.2
+      tableId: PirateT3BreachSquadTable
     deleteSpawnerAfterSpawn: true
 
 - type: entityTable
-  id: PirateT3AssaultSquadTimedTable
+  id: PirateT3AssaultSquadTable
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT3RifleTimed
+      id: MobPirateT3Rifle
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3Rifle2Timed
+      id: MobPirateT3Rifle2
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3SMGTimed
+      id: MobPirateT3SMG
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3LaserSMGTimed
+      id: MobPirateT3LaserSMG
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3RevolverTimed
+      id: MobPirateT3Revolver
       prob: 1
 
 - type: entity
-  name: pirate T3 assault squad spawner (despawn)
-  id: MobPirateT3AssaultSquadTimedSpawner
+  name: pirate T3 assault squad spawner
+  id: PirateSquadT3Assault
   parent: MarkerBase
   components:
   - type: Sprite
     layers:
     - state: red
-    - state: one
+    - state: three
     - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
       state: icon
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT3AssaultSquadTimedTable
-    offset: 2.2
+      tableId: PirateT3AssaultSquadTable
     deleteSpawnerAfterSpawn: true
 
 - type: entityTable
-  id: PirateT3HeavySquadTimedTable
+  id: PirateT3HeavySquadTable
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT3L6Timed
+      id: MobPirateT3L6
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3RPDTimed
+      id: MobPirateT3RPD
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3TachankaTimed
+      id: MobPirateT3RPD
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3LaserCannonTimed
+      id: MobPirateT3Tachanka
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3GrenadierTimed
+      id: MobPirateT3Medic
       prob: 1
 
 - type: entity
-  name: pirate T3 heavy squad spawner (despawn)
-  id: MobPirateT3HeavySquadTimedSpawner
+  name: pirate T3 heavy squad spawner
+  id: PirateSquadT3Heavy
   parent: MarkerBase
   components:
   - type: Sprite
     layers:
     - state: red
-    - state: one
+    - state: three
     - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
       state: icon
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT3HeavySquadTimedTable
-    offset: 2.4
+      tableId: PirateT3HeavySquadTable
     deleteSpawnerAfterSpawn: true
 
 - type: entityTable
-  id: PirateT3InfiltratorSquadTimedTable
+  id: PirateT3InfiltratorSquadTable
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT3InfiltratorTimed
+      id: MobPirateT3Infiltrator
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3SniperTimed
+      id: MobPirateT3Sniper
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3RevolverTimed
+      id: MobPirateT3Revolver
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3BolaTimed
+      id: MobPirateT3Bola
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3StunTimed
+      id: MobPirateT3Stun
       prob: 1
 
 - type: entity
-  name: pirate T3 infiltrator squad spawner (despawn)
-  id: MobPirateT3InfiltratorSquadTimedSpawner
+  name: pirate T3 infiltrator squad spawner
+  id: PirateSquadT3Infiltrator
   parent: MarkerBase
   components:
   - type: Sprite
     layers:
     - state: red
-    - state: one
+    - state: three
     - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
       state: icon
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT3InfiltratorSquadTimedTable
-    offset: 2.2
+      tableId: PirateT3InfiltratorSquadTable
     deleteSpawnerAfterSpawn: true
 
 - type: entityTable
-  id: PirateT3ShieldPhalanxTimedTable
+  id: PirateT3ShieldPhalanxTable
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT3Shield1984Timed
+      id: MobPirateT3Shield1984
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3ShieldSMGTimed
+      id: MobPirateT3ShieldSMG
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3StunTimed
+      id: MobPirateT3Stun
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3BolaTimed
+      id: MobPirateT3Bola
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3DMRTimed
+      id: MobPirateT3DMR
       prob: 1
 
 - type: entity
-  name: pirate T3 shield phalanx squad spawner (despawn)
-  id: MobPirateT3ShieldPhalanxTimedSpawner
+  name: pirate T3 shield phalanx squad spawner
+  id: PirateSquadT3ShieldPhalanx
   parent: MarkerBase
   components:
   - type: Sprite
     layers:
     - state: red
-    - state: one
+    - state: three
     - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
       state: icon
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT3ShieldPhalanxTimedTable
-    offset: 2.3
+      tableId: PirateT3ShieldPhalanxTable
     deleteSpawnerAfterSpawn: true
 
 - type: entityTable
-  id: PirateT3SuppressorSquadTimedTable
+  id: PirateT3SuppressorSquadTable
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT3L6Timed
+      id: MobPirateT3L6
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3TachankaTimed
+      id: MobPirateT3Tachanka
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3RPDTimed
+      id: MobPirateT3RPD
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3GrenadierTimed
+      id: MobPirateT3Medic
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3ShieldSMGTimed
+      id: MobPirateT3ShieldSMG
       prob: 1
 
 - type: entity
-  name: pirate T3 suppressor squad spawner (despawn)
-  id: MobPirateT3SuppressorSquadTimedSpawner
+  name: pirate T3 suppressor squad spawner
+  id: PirateSquadT3Suppressor
   parent: MarkerBase
   components:
   - type: Sprite
     layers:
     - state: red
-    - state: one
+    - state: three
     - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
       state: icon
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT3SuppressorSquadTimedTable
-    offset: 2.3
+      tableId: PirateT3SuppressorSquadTable
     deleteSpawnerAfterSpawn: true
 
 - type: entityTable
-  id: PirateT3UniversalSquadTimedTable
+  id: PirateT3UniversalSquadTable
   table: !type:AllSelector
     children:
     - !type:EntSelector
-      id: MobPirateT3Rifle2Timed
+      id: MobPirateT3Rifle2
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3LaserSMGTimed
+      id: MobPirateT3LaserSMG
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3GrenadierTimed
+      id: MobPirateT3Medic
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3Shield1984Timed
+      id: MobPirateT3Shield1984
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3RevolverTimed
+      id: MobPirateT3Revolver
       prob: 1
 
 - type: entity
-  name: pirate T3 universal squad spawner (despawn)
-  id: MobPirateT3UniversalSquadTimedSpawner
+  name: pirate T3 universal squad spawner
+  id: PirateSquadT3Universal
   parent: MarkerBase
   components:
   - type: Sprite
     layers:
     - state: red
-    - state: one
+    - state: three
     - sprite: Objects/Misc/Handy_Flags/pirate_handy_flag.rsi
       state: icon
   - type: EntityTableSpawner
+    offset: 1
     table: !type:NestedSelector
-      tableId: PirateT3UniversalSquadTimedTable
-    offset: 2.3
+      tableId: PirateT3UniversalSquadTable
     deleteSpawnerAfterSpawn: true
 
-# region Timed-Start
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1Knife]
-  id: MobPirateT1KnifeTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1KnifeTearGas]
-  id: MobPirateT1KnifeTearGasTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1KnifeStinger]
-  id: MobPirateT1KnifeStingerTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1KnifeFirebomb]
-  id: MobPirateT1KnifeFirebombTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1KnifeBola]
-  id: MobPirateT1KnifeBolaTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1KnifeEMP]
-  id: MobPirateT1KnifeEMPTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1MonkeyKnuckleDusters]
-  id: MobPirateT1MonkeyKnuckleDustersTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1Pickaxe]
-  id: MobPirateT1PickaxeTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1Pistol]
-  id: MobPirateT1PistolTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1Medic]
-  id: MobPirateT1MedicTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2Medic]
-  id: MobPirateT2MedicTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT3Medic]
-  id: MobPirateT3MedicTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1Mosin]
-  id: MobPirateT1MosinTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1PKA]
-  id: MobPirateT1PKATimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1MonkeyFlareGun]
-  id: MobPirateT1MonkeyFlareGunTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1MonkeyFlareGunCoin]
-  id: MobPirateT1MonkeyFlareGunCoinTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1MonkeyFlareGunIncendiary]
-  id: MobPirateT1MonkeyFlareGunIncendiaryTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1MonkeyFlareGunUranium]
-  id: MobPirateT1MonkeyFlareGunUraniumTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1ScrapSMG]
-  id: MobPirateT1ScrapSMGTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1SMG]
-  id: MobPirateT1SMGTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1Flintlock]
-  id: MobPirateT1FlintlockTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1MonkeyFireBomb]
-  id: MobPirateT1MonkeyFireBombTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1MonkeyEDagger]
-  id: MobPirateT1MonkeyEDaggerTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1Hunter]
-  id: MobPirateT1HunterTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1HunterSmash]
-  id: MobPirateT1HunterSmashTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1BombardierFire]
-  id: MobPirateT1BombardierFireTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1BombardierGlass]
-  id: MobPirateT1BombardierGlassTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1BombardierPipe]
-  id: MobPirateT1BombardierPipeTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1ECutlass]
-  id: MobPirateT1ECutlassTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1EPickaxe]
-  id: MobPirateT1EPickaxeTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1PlasmaCutter]
-  id: MobPirateT1PlasmaCutterTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1ScrapRifle]
-  id: MobPirateT1ScrapRifleTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1Rifle]
-  id: MobPirateT1RifleTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1LCG]
-  id: MobPirateT1LCGTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1RifleAlt]
-  id: MobPirateT1RifleAltTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1BorgAssault]
-  id: MobPirateT1BorgAssaultTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2BorgAssault]
-  id: MobPirateT2BorgAssaultTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT3BorgAssault]
-  id: MobPirateT3BorgAssaultTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1BorgMining]
-  id: MobPirateT1BorgMiningTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1BorgDerelict]
-  id: MobPirateT1BorgDerelictTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2Cutlass]
-  id: MobPirateT2CutlassTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2ECutlass]
-  id: MobPirateT2ECutlassTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2ECutlassTearGas]
-  id: MobPirateT2ECutlassTearGasTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2ECutlassStinger]
-  id: MobPirateT2ECutlassStingerTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2ECutlassFirebomb]
-  id: MobPirateT2ECutlassFirebombTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2ECutlassBola]
-  id: MobPirateT2ECutlassBolaTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2ECutlassFuzeCannonBall]
-  id: MobPirateT2ECutlassFuzeCannonBallTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2Sledgehammer]
-  id: MobPirateT2SledgehammerTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2GauntletDrill]
-  id: MobPirateT2GauntletDrillTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2Shotgun]
-  id: MobPirateT2ShotgunTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2ShotgunMiniBall]
-  id: MobPirateT2ShotgunMiniBallTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2ShotgunGlass]
-  id: MobPirateT2ShotgunGlassTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2Musket]
-  id: MobPirateT2MusketTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2MusketEMP]
-  id: MobPirateT2MusketEMPTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2MusketBlast]
-  id: MobPirateT2MusketBlastTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2MusketFrag]
-  id: MobPirateT2MusketFragTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2MusketPenetrator]
-  id: MobPirateT2MusketPenetratorTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2MachineCannon]
-  id: MobPirateT2MachineCannonTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2DoubleFlintlock]
-  id: MobPirateT2DoubleFlintlockTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2DoubleRevolver]
-  id: MobPirateT2DoubleRevolverTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2RevolverCutlass]
-  id: MobPirateT2RevolverCutlassTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2Grapeshot]
-  id: MobPirateT2GrapeshotTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2Cannoball]
-  id: MobPirateT2CannoballTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2Mech]
-  id: MobPirateT2MechTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2Juggernaut]
-  id: MobPirateT2JuggernautTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2JuggernautMG]
-  id: MobPirateT2JuggernautMGTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT3Bola]
-  id: MobPirateT3BolaTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT3Stun]
-  id: MobPirateT3StunTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT3Shield1984]
-  id: MobPirateT3Shield1984Timed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT3ShieldSMG]
-  id: MobPirateT3ShieldSMGTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT3DMR]
-  id: MobPirateT3DMRTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT3Rifle2]
-  id: MobPirateT3Rifle2Timed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT3Rifle]
-  id: MobPirateT3RifleTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT3LaserSMG]
-  id: MobPirateT3LaserSMGTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT3LaserCannon]
-  id: MobPirateT3LaserCannonTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT3Revolver]
-  id: MobPirateT3RevolverTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT3SMG]
-  id: MobPirateT3SMGTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT3L6]
-  id: MobPirateT3L6Timed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT3Tachanka]
-  id: MobPirateT3TachankaTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT3RPD]
-  id: MobPirateT3RPDTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT3Grenadier]
-  id: MobPirateT3GrenadierTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT3Infiltrator]
-  id: MobPirateT3InfiltratorTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT3Sniper]
-  id: MobPirateT3SniperTimed
-
-# boss timed variants
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT1Boss]
-  id: MobPirateT1BossTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT2Boss]
-  id: MobPirateT2BossTimed
-
-- type: entity
-  parent: [MobPirateTimedDespawn, MobPirateT3Boss]
-  id: MobPirateT3BossTimed
-# region Timed END

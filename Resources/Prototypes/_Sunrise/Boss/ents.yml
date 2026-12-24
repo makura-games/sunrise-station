@@ -1,4 +1,4 @@
-﻿# spawn animation, spawns actual narsie when it ends
+# spawn animation, spawns actual narsie when it ends
 - type: entity
   id: MobHellspawnBossSpawn
   suffix: Spawn
@@ -49,9 +49,22 @@
   # categories: [ HideSpawnMenu ]
   suffix: Boss
   components:
+  - type: RadarBlip
+    color: "#FF2A2AFF"
+    scale: 2
+    shape: Circle
+    requireInSpace: false
+  - type: TriggerOnMobstateChange
+    mobState:
+    - Dead
+  - type: RemoveComponentsOnTrigger
+    triggerOnce: true
+    components:
+    - type: RadarBlip
   - type: Damageable
-    damageContainer: BiologicalMetaphysical
     damageModifierSet: HellSpawnBoss
+  - type: Injurable
+    damageContainer: BiologicalMetaphysical
   - type: ExplosionResistance
     damageCoefficient: 0.25
   - type: Fixtures
@@ -59,7 +72,7 @@
       fix1:
         shape:
           !type:PhysShapeCircle
-          radius: 0.9
+          radius: 0.8
         density: 300
         mask:
         - FlyingMobMask
@@ -80,9 +93,9 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      750: Dead
+      700: Dead
   - type: Stamina
-    baseCritThreshold: 450
+    baseCritThreshold: 500
     stunTime: 2
   - type: AmbientSound
     sound: /Audio/Ambience/ambiodd.ogg
@@ -123,25 +136,25 @@
       types:
         Blunt: 40
         Slash: 10
-        Structural: 50
+        Structural: 99
   - type: MeleeThrowOnHit
     distance: 2
     speed: 12
   # Abilities end
-  - type: Butcherable
-    spawned:
+  - type: ToolRefinable
+    refineResult:
     - id: ClothingUniformJumpsuitGalaxyBlue
-      prob: 0.5
+      prob: 0.75
     - id: ClothingUniformJumpsuitGalaxyRed
-      prob: 0.5
+      prob: 0.75
     - id: PKAUpgradeDamage
-      prob: 0.25
-    - id: PKAUpgradeFireRate
-      prob: 0.25
-    - id: PKAUpgradeRange
-      prob: 0.25
-    - id: PowerCellAntiqueProto
       prob: 0.2
+    - id: PKAUpgradeFireRate
+      prob: 0.2
+    - id: PKAUpgradeRange
+      prob: 0.2
+    - id: PowerCellAntiqueProto
+      prob: 1
     - id: ArtifactFragment
       amount: 3
     - id: ComplexXenoArtifactItem
@@ -196,33 +209,37 @@
       prob: 0.1
     # Weapons
     - id: WeaponLaserGun
-      prob: 0.05
+      prob: 0.1
     - id: WeaponSubMachineGunPPSH
-      prob: 0.05
+      prob: 0.1
     - id: WeaponSniperDragunov
-      prob: 0.05
+      prob: 0.1
     - id: WeaponLightMachineGunDP28
-      prob: 0.05
+      prob: 0.1
     - id: Musket
-      prob: 0.05
+      prob: 0.5
     - id: WeaponRevolverPirate
-      prob: 0.05
+      prob: 0.5
     - id: WeaponPistolFlintlock
-      prob: 0.05
+      prob: 0.5
     - id: WeaponShotgunGA12
-      prob: 0.05
+      prob: 0.5
     - id: WeaponPistolM1984
-      prob: 0.05
+      prob: 0.1
     - id: ClothingHandsPowerGlovesNoUplink
-      prob: 0.05
+      prob: 0.1
     - id: WeaponMeleeMoltenCollider
-      prob: 0.05
+      prob: 0.1
     - id: WeaponMeleeMoltenAmputator
-      prob: 0.05
+      prob: 0.1
+    - id: WeaponProtoKineticHeavy
+      prob: 0.5
+    - id: EnergyShield
+      prob: 0.9
     - id: WeaponShotgunCycler
       prob: 0.05
     - id: HyperEutacticBlade
-      prob: 0.05
+      prob: 0.1
     # Boss lunch
     - id: MaterialGoliathHide1
       prob: 0.25
@@ -257,7 +274,9 @@
       - !type:PlaySoundBehavior
         sound:
           collection: MeatLaserImpact
-  - type: PressureImmunity
+  - type: PermanentStatusEffects
+    statusEffects:
+    - StatusEffectPressureImmunity
   - type: Tag
     tags:
     - Hellspawn
@@ -281,6 +300,30 @@
   - type: HellSpawnConsole
   - type: Godmode
   - type: BlockedTool
+  - type: RadarBlip
+    color: "#780a0a81"
+    scale: 2.5
+    shape: Circle
+    requireInSpace: false
+  - type: PointLight
+    radius: 1
+    energy: 4.5
+    color: "#ff4242"
+    castShadows: true
+
+- type: entity
+  name: boss battle altar spawner
+  id: SpawnComputerBossTravel
+  parent: MarkerBase
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: Structures/Furniture/Altars/Cults/fangs.rsi
+      state: full
+  - type: ConditionalSpawner
+    prototypes:
+    - ComputerBossTravel
 
 - type: entity
   id: HellSpawnCultist
@@ -303,7 +346,6 @@
   - type: PassiveDamage
     allowedStates:
     - Alive
-    damageCap: 50
     damage:
       types:
         Blunt: 3.75

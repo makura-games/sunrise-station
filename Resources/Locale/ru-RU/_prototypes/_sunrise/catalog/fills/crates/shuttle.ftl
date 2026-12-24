@@ -1,0 +1,10 @@
+ent-CrateSyndicateShuttleBundle = ящик набора шаттла синдиката
+    .desc = Набор со всем необходимым для сборки шаттла синдиката, включая плату консоли. (Требуется сборка).
+ent-CrateSyndicateFriendshipBundle = ящик набора «Дружба»
+    .desc = Набор с комплектующими для сборки шаттл-пушки BAL-20 «Дружба».
+ent-CrateSyndicateBullfrogBundle = ящик «Жабык»
+    .desc = Набор с комплектующими для сборки шаттл-пушки EXP-3600g «Жабык».
+ent-CrateSyndicateLongbowBundle = ящик набора «Лонгбоу»
+    .desc = Набор с комплектующими для сборки шаттл-пушки BAL-15 «Лонгбоу».
+ent-CrateSyndicateQuadlingBundle = ящик набора «Квадлинг»
+    .desc = Набор с комплектующими для сборки шаттл-пушки BAL-15-4 «Квадлинг».

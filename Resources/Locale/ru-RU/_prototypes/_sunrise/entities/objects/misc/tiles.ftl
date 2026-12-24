@@ -1,5 +1,7 @@
 ent-FloorTileItemDarkSquigglyVertical = тёмная стальная вертикальная плитка с волнистым узором
     .desc = { ent-FloorTileItemDark.desc }
+ent-FloorTileItemLightFancyWood = красивый деревянный пол
+    .desc = { ent-FloorTileItemBase.desc }
 ent-FloorTileItemWoodParquet = паркет
     .desc = { ent-FloorTileItemBase.desc }
 ent-FloorTileItemWoodBlack = чёрный деревянный пол

@@ -1,5 +1,5 @@
-﻿using Content.Server.Disposal.Unit;
 using Content.Shared._Sunrise.VentCraw;
+using Content.Shared.Disposal.Unit;
 using Content.Shared.Eye.Blinding.Components;
 using Content.Shared.Eye.Blinding.Systems;
 using Content.Shared.Humanoid;
@@ -10,9 +10,9 @@ namespace Content.Server._Sunrise.Misc.BlindInDisposals;
 /// Простая система, делающая персонажа слепым, пока он находится в трубах.
 /// Из труб не должно быть видно реальный мир!!
 /// </summary>
-public sealed class BlindInDisposalsSystem : EntitySystem
+public sealed partial class BlindInDisposalsSystem : EntitySystem
 {
-    [Dependency] private readonly BlindableSystem _blindable = default!;
+    [Dependency] private BlindableSystem _blindable = default!;
 
     public override void Initialize()
     {
@@ -43,6 +43,9 @@ public sealed class BlindInDisposalsSystem : EntitySystem
 
     private void OnCanSee(Entity<BeingDisposedComponent> ent, ref CanSeeAttemptEvent args)
     {
+        if (ent.Comp.LifeStage > ComponentLifeStage.Running)
+            return;
+
         if (!HasComp<BlindableComponent>(ent))
             return;
 
@@ -57,7 +60,7 @@ public sealed class BlindInDisposalsSystem : EntitySystem
         if (!HasComp<VentCrawlerComponent>(uid))
             return false;
 
-        if (HasComp<HumanoidAppearanceComponent>(uid))
+        if (HasComp<HumanoidProfileComponent>(uid))
             return false;
 
         return true;

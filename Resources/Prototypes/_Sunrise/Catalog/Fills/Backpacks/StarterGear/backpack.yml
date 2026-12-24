@@ -8,24 +8,15 @@
     containers:
       storagebase: !type:AllSelector
         children:
+        - id: PouchBackpackPockets
         - id: WeaponAJ100Biocode
         - id: MagazinePistolSubMachineGun
         - id: MagazinePistol40SubMachineGunSP
         - id: MagazineRifleSP
         - id: MagazineLightRifleSP
-
-- type: entity
-  parent: ClothingBackpackSyndie
-  id: ClothingBackpackSyndieDL6902Filled
-  name: DL-6902 kit
-  description: Includes a DL6902 machine gun and one magazine of ammunition.
-  components:
-  - type: EntityTableContainerFill
-    containers:
-      storagebase: !type:AllSelector
-        children:
-        - id: WeaponDL6902Biocode
-        - id: MagazineDl6902
+        - id: MagazinePistol40SP
+        - id: MagazinePistolHighCapacitySP
+        - id: MagazinePistol
 
 - type: entity
   parent: ClothingBackpackSyndie
@@ -37,6 +28,7 @@
     containers:
       storagebase: !type:AllSelector
         children:
+        - id: PouchBackpackPockets
         - id: WeaponSIAR52Biocode
-        - id: MagazinePistolSubMachineGunCaselessExtended
-          amount: 2
+        - id: CaselessAmmoKit
+        - id: CaselessAmmoKit

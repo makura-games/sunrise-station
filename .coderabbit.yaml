@@ -1,42 +1,209 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 language: ru-RU
+tone_instructions: "Before reviewing, detect the PR author's language from the title, description, and comments. Write the review in that language; if unclear, use Russian."
+
+knowledge_base:
+  learnings:
+    scope: local
+  issues:
+    scope: local
+  pull_requests:
+    scope: local
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "**/AGENTS.md"
+      - "**/.agents/skills/*/SKILL.md"
 
 reviews:
+  profile: assertive
+  request_changes_workflow: false
+  fail_commit_status: true
+  auto_review:
+    drafts: true
+    auto_pause_after_reviewed_commits: 0
+  path_instructions:
+    - path: "**/*"
+      instructions: |
+         Treat the repository instruction stack as the source of truth for this codebase.
+         Always apply the root `AGENTS.md` first, because it defines the permanent repository rules and how skills must be selected for each task.
+         Use `AGENTS.md` and `.agents/skills/*/SKILL.md` as the Codex-facing review knowledge base.
+         Treat `.agents/skills/` as the canonical skill tree. Treat `.claude/skills/`, `.cursor/skills/`, and `.github/skills/` as compatibility bridge trees.
+         Prefer repository-specific rules and skills over generic framework advice or web-derived guidance when they conflict.
+         When inferring the active fork from a git remote slug or GitHub repository identifier, ignore the owner or organization segment and use only the repository name plus the actual project folder and local edit markers. For example, evaluate `makura-games/project-fire` by `project-fire`, not by `makura-games`.
+         Do not hard-code Sunrise from the `makura-games` organization name. If the exact repository slug is `project-fire` or the active project folder is `_Scp`, review as Fire: use the `Fire` prefix, `_Scp` project folder, and `Fire edit` / `Fire added` markers. If the exact repository slug is `sunrise-station` or the active project folder is `_Sunrise`, review as Sunrise.
+         For a single-line upstream edit, a single-line marker in the active fork's native style is sufficient. Do not require `edit start/end` or `added start/end` blocks unless the fork edit spans multiple lines.
+         Ignore a leading UTF-8 BOM (`U+FEFF`) at the start of a text file. Do not request BOM removal unless the PR is explicitly about file encoding.
+    - path: "**/*.cs"
+      instructions: |
+        For C# changes, activate the skills required by `AGENTS.md`:
+        - Always apply `ss14-naming-conventions`, `ss14-ecs-prototypes`, and `ss14-upstream-maintenance`.
+        - Also apply `ss14-ecs-components`, `ss14-ecs-entities`, `ss14-ecs-systems`, `ss14-events`, and `ss14-prediction`.
+        - Apply `ss14-documentation-writing` for large C# changes and `ss14-standard-optimizations` when hot paths, `Update()`, or frequently raised events are touched.
+        Enforce the interaction rule from `AGENTS.md` and `ss14-ecs-systems`: `OnEvent -> TryDo -> CanDo -> Do`.
+        Prefer minimal hooks in vanilla files and keep new logic in the active fork project folder (`_Scp` for Fire, `_Sunrise` for Sunrise, `_Fish` for Fish, `_Lust` for Lust) or partial classes when possible.
+    - path: "Content.*/**/*System*.cs"
+      instructions: |
+        For `*System*.cs`, apply `ss14-ecs-systems`, `ss14-events`, `ss14-prediction`, `ss14-standard-optimizations`, and `ss14-upstream-maintenance` as mandatory review context.
+        Keep the stable system member order from `ss14-ecs-systems`: dependencies, constants/static readonly, runtime cache/state, `Initialize()` / `Shutdown()`, event handlers, main API, overrides, helpers, private nested types.
+        `SubscribeLocalEvent` and `SubscribeNetworkEvent` belong in `Initialize()` only, not in lifecycle callbacks, startup code, or ad-hoc helper methods.
+        When `Update()` or frequently raised handlers do repeated component access, prefer cached `EntityQuery<T>` and allocation-light loops over repeated uncached `TryComp` / `HasComp`, LINQ, or per-tick collection allocation.
+        In vanilla system files outside the active fork project folder, only minimal hooks should stay inline. Prefer moving new fork logic into active-fork partials or adjacent fork-only systems.
+    - path: "**/*.{yml,yaml}"
+      instructions: |
+        For YAML changes, always apply `ss14-naming-conventions`, `ss14-ecs-prototypes`, and `ss14-upstream-maintenance`.
+        Treat prototype IDs, inheritance, English fallback strings, and localization key expectations as strict requirements, not suggestions.
+        Prefer parent-based replacement entities plus `Resources/migration.yml` over broad direct edits to vanilla prototypes when feasible.
+        If the change touches prototypes or FTL-linked content, verify that YAML linter coverage remains appropriate for the change.
+    - path: "**/*.ftl"
+      instructions: |
+        For localization changes, apply `ss14-naming-conventions` and `ss14-localization-strings`.
+        Keep entity keys in `ent-*`, regular strings in `kebab-case`, and keep YAML fallback strings aligned with the English localization intent.
+        FTL comments should match the culture of the file when practical. Russian comments are valid in `ru-RU` files, English comments are valid in `en-US` files, and localized comments must not be flagged only because they are not English.
+    - path: "Resources/Locale/**/*.ftl"
+      instructions: |
+        Apply `ss14-naming-conventions` and `ss14-localization-strings` as strict review criteria for locale files.
+        Require explicit `OOC:` markers for out-of-character hints, controls, or gameplay instructions.
+        Require Fluent escaping for a leading tag only when an FTL value starts on an indented multiline continuation line after an empty assignment, for example `key =` followed by `    [bold]...`. Do not flag inline values such as `key = [bold]...[/bold]`, including when they later continue onto additional indented lines.
+        Use `## Group Name` headers sparingly and only as real FTL comment headers that improve grouping; do not ask for decorative or excessive headers.
+        Flag duplicate keys in touched locale files because Fluent override order is easy to miss in review.
+        Keep comments in the locale of the file when practical, and do not complain about a leading UTF-8 BOM by itself.
+    - path: "Content.IntegrationTests/**"
+      instructions: |
+        Apply `ss14-tests-authoring` as mandatory review context for integration tests.
+        Mutations should normally live in `WaitPost(...)` and assertions in `WaitAssertion(...)`.
+        Pooled server/client pairs should explicitly return through `CleanReturnAsync()`.
+        Flag unexplained magic waits such as `RunTicks(123)` / `WaitRunTicks(123)` when the tick count has no synchronization reason or comment.
+        `Dirty = true` and `Pool = false` should stay minimal and justified, not default cargo-cult settings.
+        For server+client tests, verify that client and server assertions account for synchronization and tick propagation instead of assuming same-tick visibility.
+    - path: ".agents/**"
+      instructions: |
+        Treat `.agents/skills/` as the canonical source tree for repository skills.
+        Ensure every bridge in `.claude/skills/`, `.cursor/skills/`, and `.github/skills/` still points back to the correct `.agents/skills/` source and stays synchronized with canonical metadata.
+        Flag missing bridge updates and suggest running `pwsh ./.agents/skills/check-skill-bridges.ps1` when these files change.
+  pre_merge_checks:
+    override_requested_reviewers_only: true
+    custom_checks:
+      - mode: error
+        name: "SS14 bridge sync"
+        instructions: |
+          Check synchronization between canonical skills in `.agents/skills/<skill-name>/SKILL.md` and their required bridges:
+          - `.claude/skills/<skill-name>/SKILL.md`
+          - `.cursor/skills/<skill-name>/SKILL.md`
+          - `.github/skills/<skill-name>/SKILL.md`
+          Fail if:
+          - a canonical skill is added, renamed, or deleted without adding, renaming, or deleting every required bridge in the same PR;
+          - a canonical skill's `name` or `description` frontmatter changes without updating every required bridge so that `name` and `description` match;
+          - any bridge is missing, points to the wrong `../../../.agents/skills/<skill-name>/SKILL.md` path (`metadata.source_skill` or markdown link), or diverges in `name`/`description` from the canonical source.
+          Do NOT fail and do NOT require editing bridge files when only the markdown body or internal files of a canonical skill change, provided all required bridges already exist and their `name`, `description`, and canonical source path match.
+          Pass if all canonical skills and their required bridges remain synchronized.
+      - mode: error
+        name: "SS14 fork/project folder selection"
+        instructions: |
+          Run this check for every PR that adds or moves fork-owned code, prototypes, assets, or upstream edit markers.
+          Determine the active fork using `AGENTS.md` (`Sunrise`, `_Sunrise`, `Sunrise edit`, `Sunrise added`, `Sunrise edit/added start/end`).
+          Fail if exact Fire signals (`project-fire`, `_Scp`, or Fire markers) are reviewed as Sunrise or if new Fire-owned files are placed under `_Sunrise` instead of `_Scp`.
+          Fail if exact Sunrise signals (`sunrise-station`, `_Sunrise`, or Sunrise markers) are reviewed as Fire or if new Sunrise-owned files are placed under `_Scp` instead of `_Sunrise`.
+          Do not fail merely because the PR touches vanilla files. New fork logic still belongs in the active fork project folder, while vanilla files should contain only minimal hooks with the active fork's markers.
+          Pass only if the project folder and edit markers match the active fork.
+      - mode: error
+        name: "SS14 C# rules"
+        instructions: |
+          Run this check only when the PR changes `.cs` files.
+          Treat `AGENTS.md` and the following skills as mandatory review criteria for changed C# code:
+          - `ss14-naming-conventions`
+          - `ss14-ecs-prototypes`
+          - `ss14-upstream-maintenance`
+          - `ss14-ecs-components`
+          - `ss14-ecs-entities`
+          - `ss14-ecs-systems`
+          - `ss14-events`
+          - `ss14-prediction`
+          Fail if changed C# files violate these repo rules. Deterministic failing examples include:
+          - a `[RegisterComponent]` class name not ending with `Component`
+          - an `EntitySystem` subclass name not ending with `System`
+          - a private `[Dependency]` field in active fork code (`_Scp`, `_Sunrise`, `_Fish`, or `_Lust`) that does not start with `_`
+          - newly added interaction or action logic that breaks the required `OnEvent -> TryDo -> CanDo -> Do` flow
+          - substantial new fork logic added directly in vanilla files instead of the active fork folder or partial classes, unless it is only a minimal hook
+          - new vanilla-file fork edits missing the active fork's edit/add markers where markers are needed
+          Treat a one-line upstream fork edit marked with the active fork's single-line marker as valid; do not require block markers for one-line changes.
+          Pass only if none of these problems appear in the changed `.cs` files.
+      - mode: error
+        name: "SS14 YAML/FTL rules"
+        instructions: |
+          Run this check only when the PR changes `.yml`, `.yaml`, or `.ftl` files.
+          Treat `AGENTS.md` and the following skills as mandatory review criteria for changed content files:
+          - `ss14-naming-conventions`
+          - `ss14-ecs-prototypes`
+          - `ss14-upstream-maintenance`
+          - `ss14-localization-strings`
+          Fail if changed content files violate these repo rules. Deterministic failing examples include:
+          - any YAML component entry written as `- type: SomethingComponent`
+          - prototype IDs that are not `CamelCase`
+          - fork-only prototype IDs missing the active fork prefix when they are unique fork content or forked copies of vanilla entities
+          - non-English YAML fallback `name` / `description`, including Cyrillic fallback text
+          - FTL entity keys not starting with `ent-`
+          - non-entity FTL keys not using `kebab-case`
+          - multiline FTL values whose first content line is an indented continuation line starting with an unescaped tag, for example `key =` followed by `    [bold]...`; inline `key = [bold]...[/bold]`, even with later continuation lines, is valid for this rule
+          - broad direct rewrites of vanilla prototypes where a parent-based active-fork override plus `Resources/migration.yml` is the expected upstream-friendly pattern
+          Do not fail a PR only because an FTL comment is written in the locale of the file, do not require block edit markers when a single-line active-fork marker is sufficient for a one-line content change, and do not fail or comment solely because a text file starts with a UTF-8 BOM (`U+FEFF`).
+          Pass only if none of these problems appear in the changed `.yml`, `.yaml`, or `.ftl` files.
+      - mode: error
+        name: "SS14 Prototype ↔ FTL parity"
+        instructions: |
+          Run this check only when the PR changes `Resources/Prototypes/**`, `Resources/migration.yml`, or `Resources/Locale/**/*.ftl`.
+          Apply `ss14-naming-conventions`, `ss14-ecs-prototypes`, `ss14-localization-strings`, and `ss14-upstream-maintenance`.
+          Fail if the PR adds, renames, or meaningfully changes a player-facing entity prototype without keeping the matching FTL entries in sync.
+          Deterministic failing examples include:
+          - a new player-facing prototype ID without a matching `ent-<PrototypeId>` localization entry in the touched locale set
+          - a prototype rename where the old `ent-*` key is left in place but the new `ent-*` key is not added
+          - a changed player-facing prototype `name` / `description` / `suffix` intent without the corresponding `ent-*`, `.desc`, or `.suffix` updates
+          - an active-fork replacement or migration that changes the user-visible prototype ID but leaves localization parity behind
+          Do not require parity for obviously abstract, hidden, purely technical, or test-only prototypes that are not meant to surface to players.
+          Pass only if changed player-facing prototype IDs and touched FTL entries stay aligned.
+      - mode: error
+        name: "SS14 Prediction Safety"
+        instructions: |
+          Run this check only when the PR changes `Content.Shared/**`, predicted input handling, or shared gameplay paths that can run on both client and server.
+          Apply `ss14-prediction`, `ss14-ecs-systems`, `ss14-events`, `ss14-ecs-entities`, and `ss14-standard-optimizations` as mandatory review context.
+          Fail if changed predicted/shared code introduces deterministic prediction hazards.
+          Deterministic failing examples include:
+          - using `IRobustRandom` / `_random.Next...` in shared predicted logic instead of a deterministic predicted random source or an explicit deterministic seed
+          - adding predicted side effects such as `PlayPvs`, `PopupEntity`, or similar one-shot UX effects without `IsFirstTimePredicted`, `ApplyingState`, or a predicted helper such as `PlayPredicted` / `PopupPredicted`
+          - deleting or queue-deleting a networked server entity from predicted client/shared code instead of using predicted spawn patterns or state-as-component transitions
+          - moving predicted gameplay logic out of `Content.Shared` into a server-only path while the client still needs to simulate it
+          Pass only if the changed shared/predicted code remains deterministic and replay-safe.
+  tools:
+    ast-grep:
+      enabled: true
+      essential_rules: false
+      rule_dirs:
+        - ".coderabbit/ast-grep/rules"
   auto_apply_labels: true
-  allow_label_editing: true
   labeling_instructions:
     - label: "🗺️ Карты 🗺️"
       instructions: "Применить, когда PR содержит изменения в файлах карт (.yml файлы в папках Resources/Maps/ или Resources/Prototypes/Maps/)"
-      
+
     - label: "🔊 Аудио 🔊"
       instructions: "Применить, когда PR содержит изменения в аудио файлах (.ogg, .mp3, .wav и других звуковых форматах)"
-  
+
     - label: "🧊 Нет C# 🧊"
       instructions: "Применить, когда PR не содержит изменений в .cs файлах"
-    
+
     - label: "🛠️ Есть C# 🛠️"
       instructions: "Применить, когда PR содержит изменения в .cs файлах"
-    
+
     - label: "📚 Изменения: Локализация 📚"
       instructions: "Применить, когда PR содержит изменения в .ftl файлах локализации"
-    
+
     - label: "🖌️ Спрайты 🖌️"
       instructions: "Применить, когда PR содержит изменения в .png, .jpg, .jpeg, .gif или других графических файлах"
-    
+
     - label: "📦 YAML | Прототип 📦"
       instructions: "Применить, когда PR содержит изменения в .yml или .yaml файлах прототипов"
-    
-    - label: "🔎 На Рассмотрение 🔎"
-      instructions: "Применить к новым PR, которые требуют рассмотрения мейнтейнерами"
 
     - label: "🪟 Интерфейс 🪟"
       instructions: "Применить, когда PR содержит изменения в визуальных элементах интерфейса, которые видны пользователю: кнопки, окна, панели, меню и другие компоненты UI"
-      
-    - label: "⚖️ Ребаланс ⚖️"
-      instructions: "Применить, когда PR явно изменяет игровой баланс: характеристики предметов, урон, скорость, стоимость в прототипах, время действия эффектов. НЕ применять для багфиксов или рефакторинга."
-    
-    - label: "🤖 ИИ Заготовка 🤖"
-      instructions: "Применить ТОЛЬКО если PR был создан полностью ИИ (GitHub Copilot, ChatGPT, Claude и так далее), о чём прямо указано в описании PR, коммитах или очевидно из автогенерированного характера изменений."
-
 
 chat:
   auto_reply: true

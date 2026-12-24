@@ -9,9 +9,9 @@
   - GygaxCentralElectronics
   - GygaxPeripheralsElectronics
   - GygaxTargetingElectronics
-  - PhazonCentralElectronics
-  - PhazonPeripheralsElectronics
-  - PhazonTargetingElectronics
+  # - PhazonCentralElectronics
+  # - PhazonPeripheralsElectronics
+  # - PhazonTargetingElectronics
   - DurandCentralElectronics
   - DurandPeripheralsElectronics
   - DurandTargetingElectronics
@@ -20,6 +20,7 @@
   - InterrogatorMachineCircuitboard
   - ExosuitFabricatorHyperConvectionMachineCircuitboard
   - MedicalAssemblerMachineCircuitboard
+  - SlopDispenserMachineCircuitboard
 
 - type: latheRecipePack
   id: PowerCages
@@ -29,14 +30,6 @@
   - PowerCageMedium
 
 - type: latheRecipePack
-  id: CargoSuit
-  recipes:
-  - CargoSuit
-  - BluespaceBox
-
-- type: latheRecipePack
   id: NightVisionDevice
   recipes:
-  - HandCraftedNVD
   - BasicNVD
-  - BasicThermals

@@ -1,7 +1,7 @@
 - type: gameMap
   id: SunriseConvex
   mapName: 'Convex'
-  mapPath: /Maps/_Sunrise/Station/convex.yml
+  mapPath: /Maps/_Sunrise/Station/OutPool/convex.yml
   minPlayers: 0
   maxRandomOffset: 0
   randomRotation: false
@@ -15,7 +15,7 @@
             !type:NanotrasenNameGenerator
             prefixCreator: '14-SM'
         - type: StationEmergencyShuttle
-          emergencyShuttlePath: /Maps/_Sunrise/Shuttles/emergency.yml
+          emergencyShuttlePath: /Maps/_Sunrise/Shuttles/Evac/emergency.yml
         - type: StationJobs
           availableJobs:
             #command
@@ -62,15 +62,15 @@
             ResearchAssistant: [ 3, 5 ]
             # silicon
             StationAi: [ 1, 1 ]
-            Borg: [ 2, 2 ]
-            MedicalBorg: [ 4, 4 ]
-            EngineerBorg: [ 2, 2 ]
-            MiningBorg: [ 2, 2 ]
-            JanitorBorg: [ 2, 2 ]
-            ServiceBorg: [ 2, 2 ]
-            ClownBorg: [ 2, 2 ]
-            PeaceBorg: [ 2, 2 ]
-            SecurityBorg: [ 4, 4 ]
+            Borg: [ 3, 3 ]
+            EngineerBorg: [ 1, 1 ]
+            MiningBorg: [ 1, 1 ]
+            JanitorBorg: [ 1, 1 ]
+            ServiceBorg: [ 1, 1 ]
+            ClownBorg: [ 1, 1 ]
+            PeaceBorg: [ 1, 1 ]
+            MedicalBorg: [ 1, 1 ]
+            SecurityBorg: [ 1, 1 ]
             #security
             HeadOfSecurity: [ 1, 1 ]
             Warden: [ 2, 2 ]

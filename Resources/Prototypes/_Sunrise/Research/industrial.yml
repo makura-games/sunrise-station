@@ -1,30 +1,3 @@
-# Tier 1
-
-- type: technology # Sunrise-TODO: Сделать получение через крафт
-  id: HandcraftNVD
-  name: research-technology-handcraft-nvd
-  icon:
-    sprite: _Sunrise/Clothing/Eyes/Glasses/handcrafted_nvd.rsi
-    state: icon
-  discipline: Industrial
-  tier: 2
-  cost: 5500
-  recipeUnlocks:
-  - HandCraftedNVD
-
-- type: technology
-  id: CargoBluespaceEquipment
-  name: research-technology-cargo-bluespace-equipment
-  icon:
-    sprite: _Sunrise/Clothing/OuterClothing/Suits/cargo_suit.rsi
-    state: icon
-  discipline: Industrial
-  tier: 1
-  cost: 5000
-  recipeUnlocks:
-  - CargoSuit
-  - BluespaceBox
-
 # Tier 2
 
 - type: technology
@@ -39,10 +12,6 @@
   recipeUnlocks:
   - RipleyMKIIHarness
   - RipleyUpgradeKit
-  - PaintRipleyAluminizer
-  - PaintRipleyFirestarter
-  - PaintRipleyHauler
-  - PaintRipleyZairjah
   technologyPrerequisites:
   - RipleyAPLU
 
@@ -63,7 +32,6 @@
   - ClarkeTreads
   - ClarkeCentralElectronics
   - ClarkePeripheralsElectronics
-  - PaintClarkeOrangey
   - PowerCageMedium
   technologyPrerequisites:
   - Ripley2
@@ -76,23 +44,9 @@
     state: icon
   discipline: Industrial
   tier: 2
-  cost: 7000
+  cost: 7500
   recipeUnlocks:
   - BasicNVD
-  technologyPrerequisites:
-  - HandcraftNVD
-
-- type: technology
-  id: BasicThermals
-  name: research-technology-basic-thermals
-  icon:
-    sprite: Clothing/Eyes/Glasses/thermal.rsi
-    state: icon
-  discipline: Industrial
-  tier: 3
-  cost: 9000
-  recipeUnlocks:
-  - BasicThermals
 
 - type: technology
   id: Modsuits

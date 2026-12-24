@@ -1,4 +1,4 @@
-using Content.Shared._Sunrise.Nesting;
+using Content.Shared._Sunrise.Movement.Carrying;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -10,20 +10,23 @@ using Content.Shared.Movement.Pulling.Events;
 using Content.Shared.Popups;
 using Content.Shared.Throwing;
 using Content.Shared.Verbs;
-using Content.Shared._Sunrise.Carrying;
 using Robust.Shared.Containers;
 using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
 
 namespace Content.Shared._Sunrise.Nesting;
 
-public abstract class SharedNestingSystem : EntitySystem
+// TODO: Рефактор:
+// 1. Использовать Entity<T>
+// 2. Нормальное форматирование
+// 3. Нормальный и понятный нейминг + документация
+public abstract partial class SharedNestingSystem : EntitySystem
 {
-    [Dependency] private readonly SharedDoAfterSystem _doAfterSystem = default!;
-    [Dependency] private readonly SharedHandsSystem _hands = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
-    [Dependency] private readonly SharedContainerSystem _container = default!;
+    [Dependency] private SharedDoAfterSystem _doAfterSystem = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private SharedContainerSystem _container = default!;
     public const string BaseStorageId = "storagebase";
 
     public override void Initialize()
@@ -43,7 +46,7 @@ public abstract class SharedNestingSystem : EntitySystem
         SubscribeLocalEvent<NestingMobComponent, NestingPickupDoAfterEvent>(OnPickupDoAfter);
         SubscribeLocalEvent<NestingContainerComponent, GetVerbsEvent<AlternativeVerb>>(AddInsertAltVerb);
         SubscribeLocalEvent<NestingContainerComponent, NestingInsertDoAfter>(OnInsertingDoAfter);
-        SubscribeLocalEvent<CarriableComponent, CanCarryEvent>(OnCanCarry);
+        SubscribeLocalEvent<NestingMobComponent, StartBeingCarryAttemptEvent>(OnStartBeingCarryAttempt);
     }
 
     private void OnInteractAttempt(Entity<NestingMobComponent> ent, ref InteractionAttemptEvent args)
@@ -138,7 +141,7 @@ public abstract class SharedNestingSystem : EntitySystem
         if (_container.Insert(args.User, storageContainer))
             nestingComponent.InContainer = true;
         else
-            _popup.PopupClient(Loc.GetString("unsuccessfully-insert"), args.User, args.User);
+            _popup.PopupEntity(Loc.GetString("unsuccessfully-insert"), args.User, args.User);
 
         args.Handled = true;
     }
@@ -205,7 +208,7 @@ public abstract class SharedNestingSystem : EntitySystem
         if (TryComp<MultiHandedItemComponent>(args.Args.Target.Value, out var multiHanded)
             && _hands.CountFreeHands(args.Args.User) < multiHanded!.HandsNeeded)
         {
-            _popup.PopupPredictedCursor(Loc.GetString("multi-handed-item-pick-up-fail",
+            _popup.PopupCursor(Loc.GetString("multi-handed-item-pick-up-fail",
                 ("number", multiHanded.HandsNeeded - 1), ("item", ent.Owner)), args.Args.User);
             return;
         }
@@ -214,10 +217,10 @@ public abstract class SharedNestingSystem : EntitySystem
         args.Handled = true;
     }
 
-    private void OnCanCarry(EntityUid uid, CarriableComponent component, CanCarryEvent args)
+    private void OnStartBeingCarryAttempt(Entity<NestingMobComponent> ent, ref StartBeingCarryAttemptEvent args)
     {
         if (!HasComp<NestingMobComponent>(args.Carrier))
-            args.Cancel();
+            args.Cancelled = true;
     }
 }
 

@@ -1,7 +1,7 @@
 - type: gameMap
   id: SunrisePlasma
   mapName: 'Plasma'
-  mapPath: /Maps/_Sunrise/Station/plasma.yml
+  mapPath: /Maps/_Sunrise/Station/OutPool/plasma.yml
   minPlayers: 0
   maxRandomOffset: 0
   randomRotation: false
@@ -15,7 +15,7 @@
             !type:NanotrasenNameGenerator
             prefixCreator: '14'
         - type: StationEmergencyShuttle
-          emergencyShuttlePath: /Maps/_Sunrise/Shuttles/emergency.yml
+          emergencyShuttlePath: /Maps/_Sunrise/Shuttles/Evac/emergency_plasma.yml
         - type: StationJobs
           availableJobs:
             #command
@@ -62,27 +62,28 @@
             ResearchAssistant: [ 3, 3 ]
             # silicon
             StationAi: [ 1, 1 ]
-            Borg: [ 2, 2 ]
-            EngineerBorg: [ 2, 2 ]
-            MiningBorg: [ 2, 2 ]
-            JanitorBorg: [ 2, 2 ]
-            ServiceBorg: [ 2, 2 ]
-            ClownBorg: [ 2, 2 ]
-            PeaceBorg: [ 2, 2 ]
-            MedicalBorg: [ 4, 4 ]
-            SecurityBorg: [ 4, 4 ]
+            Borg: [ 3, 3 ]
+            EngineerBorg: [ 1, 1 ]
+            MiningBorg: [ 1, 1 ]
+            JanitorBorg: [ 1, 1 ]
+            ServiceBorg: [ 1, 1 ]
+            ClownBorg: [ 1, 1 ]
+            PeaceBorg: [ 1, 1 ]
+            MedicalBorg: [ 1, 1 ]
+            SecurityBorg: [ 1, 1 ]
             #security
             HeadOfSecurity: [ 1, 1 ]
             Warden: [ 1, 1 ]
             SeniorOfficer: [ 1, 1 ]
-            SecurityOfficer: [ 6, 8 ]
+            SecurityOfficer: [ 5, 7 ]
             Detective: [ 2, 2 ]
-            Brigmedic: [ 2, 2 ]
+            Brigmedic: [ 1, 2 ]
             SecurityPilot: [ 1, 1 ]
-            SecurityCadet: [ 4, 4 ]
+            SecurityCadet: [ 2, 4 ]
             #supply
             Quartermaster: [ 1, 1 ]
             SalvageSpecialist: [ 4, 4 ]
+            MiningSpecialist: [ 0, 1 ]
             CargoTechnician: [ 4, 6 ]
             MailCarrier: [ 1, 2 ]
             #civilian

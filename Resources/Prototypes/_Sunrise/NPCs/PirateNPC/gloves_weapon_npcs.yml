@@ -29,6 +29,7 @@
   - type: FireProtection
     reduction: 0.5
   - type: MeleeWeapon
+    wideAnimation: WeaponArcInvisibleNPC
     attackRate: 1.25
     damage:
       types:
@@ -37,7 +38,7 @@
     bluntStaminaDamageFactor: 1
     soundHit:
       collection: Punch
-    animation: WeaponArcFist
+    animation: WeaponArcInvisibleNPC
     mustBeEquippedToUse: true
 
 - type: entity
@@ -49,6 +50,8 @@
     distance: 0.8
     speed: 6
   - type: MeleeWeapon
+    wideAnimation: WeaponArcInvisibleNPC
+    animation: WeaponArcInvisibleNPC
     attackRate: 0.75
     wideAnimationRotation: -135
     damage:
@@ -65,11 +68,12 @@
   abstract: true
   components:
   - type: MeleeWeapon
+    wideAnimation: WeaponArcInvisibleNPC
     hidden: true
     attackRate: 1
     altDisarm: false
     angle: 0
-    animation: WeaponArcSlash
+    animation: WeaponArcInvisibleNPC
     soundHit:
       path: /Audio/Weapons/bladeslice.ogg
 
@@ -79,11 +83,12 @@
   abstract: true
   components:
   - type: MeleeWeapon
+    wideAnimation: WeaponArcInvisibleNPC
     hidden: true
     attackRate: 1.5
     altDisarm: false
     angle: 0
-    animation: WeaponArcPunch
+    animation: WeaponArcInvisibleNPC
     soundHit:
       path: /Audio/Weapons/bladeslice.ogg
 
@@ -105,11 +110,12 @@
     sound:
       path: /Audio/Weapons/ebladehum.ogg
   - type: MeleeWeapon
+    wideAnimation: WeaponArcInvisibleNPC
     hidden: true
     attackRate: 1.3
     altDisarm: false
     angle: 0
-    animation: WeaponArcPunch
+    animation: WeaponArcInvisibleNPC
     damage:
       types:
         Slash: 10
@@ -167,7 +173,7 @@
         state: inhand-left
 
 - type: entity
-  parent: [ClothingHandsBlackSMG, PirateArmorPirateHardsuit]
+  parent: BaseSunriseHandsBlackSMGPirateEva
   id: ClothingHandsBlackPirateCannon
   suffix: pirate cannon
   categories: [ HideSpawnMenu ]
@@ -182,7 +188,7 @@
         state: inhand-left
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorUSSPHeavy]
+  parent: BaseSunriseHandsNoGlovesPirateUSSPHeavy
   id: ClothingHandsBlackM79
   suffix: m79
   categories: [ HideSpawnMenu ]
@@ -194,7 +200,7 @@
         state: wielded-inhand-left
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorPirateEvaArmored]
+  parent: BaseSunriseHandsNoGlovesPirateEva
   id: ClothingHandsBombadaPirateT1
   suffix: bombada
   categories: [ HideSpawnMenu ]
@@ -206,7 +212,7 @@
         state: wielded-inhand-left
 
 - type: entity
-  parent: [ClothingHandsRiotMeleeBase, PirateArmorPrivateer]
+  parent: BaseSunriseHandsRiotMeleePiratePrivateer
   id: ClothingHandsD1984Riot
   suffix: d1984
   categories: [ HideSpawnMenu ]
@@ -225,7 +231,7 @@
     rechargeDuration: 30
 
 - type: entity
-  parent: [ClothingHandsRiotMeleeBase, PirateArmorPrivateer]
+  parent: BaseSunriseHandsRiotMeleePiratePrivateer
   id: ClothingHandsSkorpionRiotBullet
   suffix: Skorpion
   categories: [ HideSpawnMenu ]
@@ -239,7 +245,7 @@
         state: inhand-right
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorPirateEvaArmored]
+  parent: BaseSunriseHandsNoGlovesPirateEva
   id: ClothingHandsLCD
   suffix: Chain gun
   categories: [ HideSpawnMenu ]
@@ -251,7 +257,7 @@
         state: wielded-inhand-right
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorPrivateerArmored]
+  parent: ClothingHandsNoGloves
   id: ClothingHandsRPD
   suffix: RPD
   categories: [ HideSpawnMenu ]
@@ -263,7 +269,7 @@
         state: wielded-inhand-right
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorScaf]
+  parent: BaseSunriseHandsNoGlovesPirateScaf
   id: ClothingHandsL6
   suffix: RPD
   categories: [ HideSpawnMenu ]
@@ -275,7 +281,7 @@
         state: wielded-inhand-right
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorPrivateer]
+  parent: BaseSunriseHandsNoGlovesPiratePrivateer
   id: ClothingHandsSMGLaser
   suffix: SMG laser
   categories: [ HideSpawnMenu ]
@@ -287,7 +293,7 @@
         state: wielded-inhand-right
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorPrivateerArmored]
+  parent: BaseSunriseHandsNoGlovesPiratePrivateerArmored
   id: ClothingHandsSyndieLaserGun
   suffix: S-13
   categories: [ HideSpawnMenu ]
@@ -299,7 +305,7 @@
         state: wielded-inhand-right
 
 - type: entity
-  parent: [ClothingHandsBlackSMG, PirateArmorPirateEvaArmored]
+  parent: BaseSunriseHandsBlackSMGPirateEva
   id: ClothingHandsBlackPistol
   suffix: pistol
   categories: [ HideSpawnMenu ]
@@ -307,14 +313,11 @@
   - type: Clothing
     clothingVisuals:
       gloves:
-      - sprite: Clothing/Hands/Gloves/Color/color.rsi
-        state: equipped-HAND
-        color: "#535353"
       - sprite: Objects/Weapons/Guns/Pistols/viper.rsi
         state: inhand-left
 
 - type: entity
-  parent: [ClothingHandsBlackSMG, PirateArmorPirateEvaArmored]
+  parent: BaseSunriseHandsBlackSMGPirateEva
   id: ClothingHandsMercFlintlock
   suffix: flintlock
   categories: [ HideSpawnMenu ]
@@ -340,7 +343,7 @@
         state: inhand-left
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateEVAHardsuit]
+  parent: BaseSunriseHandsNoGlovesPirateEvaHardsuit
   id: ClothingRevolvers
   suffix: double pirate revolvers
   categories: [ HideSpawnMenu ]
@@ -354,7 +357,7 @@
         state: inhand-left
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateEVAHardsuit]
+  parent: BaseSunriseHandsNoGlovesPirateEvaHardsuit
   id: ClothingFlintlocks
   suffix: double flintlocks
   categories: [ HideSpawnMenu ]
@@ -368,7 +371,7 @@
         state: inhand-left
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateEVAHardsuit]
+  parent: BaseSunriseHandsNoGlovesPirateEvaHardsuit
   id: ClothingHandsMercShotgun
   suffix: shotgun
   categories: [ HideSpawnMenu ]
@@ -380,7 +383,7 @@
         state: wielded-inhand-right
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateEVAHardsuit]
+  parent: BaseSunriseHandsNoGlovesPirateEvaHardsuit
   id: ClothingLightMachineGunPirateCannon
   suffix: lmg pirate cannon
   categories: [ HideSpawnMenu ]
@@ -394,6 +397,8 @@
     distance: 0.7
     speed: 10
   - type: MeleeWeapon
+    wideAnimation: WeaponArcInvisibleNPC
+    animation: WeaponArcInvisibleNPC
     attackRate: 0.5
     soundHit:
       path: /Audio/Weapons/Guns/Gunshots/grenade_launcher.ogg
@@ -413,6 +418,8 @@
       - sprite: Objects/Weapons/Guns/Snipers/musket.rsi
         state: wielded-inhand-right
   - type: MeleeWeapon
+    wideAnimation: WeaponArcInvisibleNPC
+    animation: WeaponArcInvisibleNPC
     damage:
       types:
         Piercing: 15
@@ -420,7 +427,7 @@
         Structural: 20
 
 - type: entity
-  parent: [ClothingHandsBlackSMG, ClothingHandsSlashArcMeleeBase, PirateArmorPirateEvaArmored]
+  parent: [ClothingHandsBlackSMG, ClothingHandsSlashArcMeleeBase, PirateArmorEVAScrappers]
   id: ClothingHandsMercMosin
   suffix: mosin
   categories: [ HideSpawnMenu ]
@@ -428,9 +435,13 @@
   - type: Clothing
     clothingVisuals:
       gloves:
+      - sprite: Clothing/Hands/Gloves/mercfingerless.rsi
+        state: equipped-HAND
       - sprite: Objects/Weapons/Guns/Snipers/bolt_gun_wood.rsi
         state: wielded-inhand-right
   - type: MeleeWeapon
+    wideAnimation: WeaponArcInvisibleNPC
+    animation: WeaponArcInvisibleNPC
     damage:
       types:
         Piercing: 12
@@ -469,7 +480,7 @@
         state: inhand-left
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorPirateHardsuit]
+  parent: BaseSunriseHandsNoGlovesPirateEva
   id: ClothingCutlassRevolver
   suffix: cutlass, revolver
   categories: [ HideSpawnMenu ]
@@ -484,11 +495,12 @@
   - type: Reflect
     reflectProb: 0.15
   - type: MeleeWeapon
+    wideAnimation: WeaponArcInvisibleNPC
     hidden: true
     attackRate: 1.25
     altDisarm: false
     angle: 0
-    animation: WeaponArcPunch
+    animation: WeaponArcInvisibleNPC
     damage:
       types:
         Slash: 17
@@ -515,7 +527,7 @@
         shader: unshaded
 
 - type: entity
-  parent: [ClothingHandsEnergyMeleeBase, PirateArmorPirateEvaArmored]
+  parent: [ClothingHandsEnergyMeleeBase, PirateArmorEVAScrappers]
   id: ClothingHandsEPickaxe
   suffix: energy cutlass
   categories: [ HideSpawnMenu ]
@@ -533,7 +545,7 @@
     reflectProb: 0.25
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorPirateEvaArmored]
+  parent: BaseSunriseHandsNoGlovesPirateEva
   id: ClothingHandsSMGForged
   suffix: Forged SMG
   categories: [ HideSpawnMenu ]
@@ -545,19 +557,19 @@
         state: wielded-inhand-right
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorPrivateer]
-  id: ClothingHandsSMGC40
-  suffix: C40 SMG
+  parent: BaseSunriseHandsNoGlovesPiratePrivateer
+  id: ClothingHandsSMGVectorSuper
+  suffix: Vector Super
   categories: [ HideSpawnMenu ]
   components:
   - type: Clothing
     clothingVisuals:
       gloves:
-      - sprite: _Sunrise/Objects/Weapons/Guns/SMGs/c40r.rsi
+      - sprite: _Sunrise/Objects/Weapons/Guns/SMGs/vector_super.rsi
         state: wielded-inhand-right
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorUSSPHeavy]
+  parent: BaseSunriseHandsNoGlovesPirateUSSPHeavy
   id: ClothingHandsDragunov
   suffix: dragunov
   categories: [ HideSpawnMenu ]
@@ -569,7 +581,19 @@
         state: wielded-inhand-right
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorPirateEvaArmored]
+  parent: BaseSunriseHandsNoGlovesPirateUSSPHeavy
+  id: ClothingHandsType88
+  suffix: type88
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Clothing
+    clothingVisuals:
+      gloves:
+      - sprite: _Sunrise/Objects/Weapons/Guns/Snipers/type88/tiny.rsi
+        state: wielded-inhand-right
+
+- type: entity
+  parent: BaseSunriseHandsNoGlovesPirateEva
   id: ClothingHandsSKM24
   suffix: skm24
   categories: [ HideSpawnMenu ]
@@ -581,7 +605,7 @@
         state: wielded-inhand-right
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorScaf]
+  parent: BaseSunriseHandsNoGlovesPirateScaf
   id: ClothingHandsSKM24B
   suffix: skm24
   categories: [ HideSpawnMenu ]
@@ -593,7 +617,7 @@
         state: wielded-inhand-right
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorPrivateer]
+  parent: BaseSunriseHandsNoGlovesPiratePrivateer
   id: ClothingHandsSKM24S
   suffix: skm24
   categories: [ HideSpawnMenu ]
@@ -605,20 +629,32 @@
         state: wielded-inhand-right
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorPirateEvaArmored]
-  id: ClothingHandsMp38
-  suffix: mp38
+  parent: BaseSunriseHandsNoGlovesPiratePrivateer
+  id: ClothingHandsSKM24G
+  suffix: skm24
   categories: [ HideSpawnMenu ]
   components:
   - type: Clothing
     clothingVisuals:
       gloves:
-      - sprite: _Sunrise/Objects/Weapons/Guns/SMGs/mp38/tiny.rsi
+      - sprite: _Sunrise/Objects/Weapons/Guns/Rifles/skm24/Green/tiny.rsi
         state: wielded-inhand-right
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorPrivateer]
+  parent: BaseSunriseHandsNoGlovesPiratePrivateer
   id: ClothingHandsPPSH
+  suffix: ppsh
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Clothing
+    clothingVisuals:
+      gloves:
+      - sprite: _Sunrise/Objects/Weapons/Guns/SMGs/ppsh41/tiny.rsi
+        state: wielded-inhand-right
+
+- type: entity
+  parent: ClothingHandsNoGloves
+  id: ClothingHandsPPSHSoviet
   suffix: ppsh
   categories: [ HideSpawnMenu ]
   components:
@@ -653,9 +689,9 @@
         state: wielded-inhand-right
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorPrivateerArmored]
+  parent: ClothingHandsNoGloves
   id: ClothingHandsDp28
-  suffix: skm28
+  suffix: Dp28
   categories: [ HideSpawnMenu ]
   components:
   - type: Clothing
@@ -665,7 +701,19 @@
         state: wielded-inhand-right
 
 - type: entity
-  parent: [ClothingHandsSlashPunchMeleeBase, PirateArmorPirateEvaArmored]
+  parent: ClothingHandsNoGloves
+  id: ClothingHandsPKM
+  suffix: PKM
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Clothing
+    clothingVisuals:
+      gloves:
+      - sprite: _Sunrise/Objects/Weapons/Guns/LMGs/mg60/tiny.rsi
+        state: wielded-inhand-right
+
+- type: entity
+  parent: [ClothingHandsSlashPunchMeleeBase, PirateArmorEVAScrappers]
   id: ClothingHandsMercCombatKnife
   suffix: knife
   categories: [ HideSpawnMenu ]
@@ -678,9 +726,11 @@
       - sprite: Objects/Weapons/Melee/combat_knife.rsi
         state: inhand-left
   - type: MeleeWeapon
+    wideAnimation: WeaponArcInvisibleNPC
+    animation: WeaponArcInvisibleNPC
     damage:
       types:
-        Slash: 12
+        Slash: 7
 
 - type: entity
   parent: [ClothingHandsSlashPunchMeleeBase, PirateArmorPrivateer]
@@ -696,12 +746,14 @@
       - sprite: Objects/Weapons/Throwable/bola.rsi
         state: inhand-left
   - type: MeleeWeapon
+    wideAnimation: WeaponArcInvisibleNPC
+    animation: WeaponArcInvisibleNPC
     damage:
       types:
         Slash: 15
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorPrivateerArmored]
+  parent: BaseSunriseHandsNoGlovesPiratePrivateerArmored
   id: ClothingHandsEshield
   suffix: eshield
   categories: [ HideSpawnMenu ]
@@ -734,11 +786,12 @@
     sound:
       path: /Audio/Weapons/ebladehum.ogg
   - type: MeleeWeapon
+    wideAnimation: WeaponArcInvisibleNPC
     hidden: true
     attackRate: 1
     altDisarm: false
     angle: 0
-    animation: WeaponArcPunch
+    animation: WeaponArcInvisibleNPC
     damage:
       types:
         Slash: 10
@@ -750,7 +803,7 @@
         variation: 0.250
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorT1]
+  parent: BaseSunriseHandsNoGlovesPirateT1
   id: ClothingHandsGorilla
   suffix: Gorilla
   categories: [ HideSpawnMenu ]
@@ -774,10 +827,11 @@
     delay: 3
   - type: UseDelayOnMeleeHit
   - type: MeleeWeapon
+    wideAnimation: WeaponArcInvisibleNPC
     attackRate: 0.75
     angle: 0
     bluntStaminaDamageFactor: 1.5
-    animation: WeaponArcFist
+    animation: WeaponArcInvisibleNPC
     wideAnimationRotation: -135
     damage:
       types:
@@ -790,7 +844,7 @@
     stunTime: 0.25
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorPodWars]
+  parent: BaseSunriseHandsNoGlovesPiratePodWars
   id: ClothingHandsMercCutlass
   suffix: cutlass
   categories: [ HideSpawnMenu ]
@@ -803,6 +857,8 @@
       - sprite: Objects/Weapons/Melee/cutlass.rsi
         state: inhand-right
   - type: MeleeWeapon
+    wideAnimation: WeaponArcInvisibleNPC
+    animation: WeaponArcInvisibleNPC
     damage:
       types:
         Slash: 16
@@ -813,7 +869,7 @@
     spread: 90
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorPodWars]
+  parent: BaseSunriseHandsNoGlovesPiratePodWars
   id: ClothingSledgehammer
   suffix: sledgehammer
   categories: [ HideSpawnMenu ]
@@ -824,6 +880,8 @@
       - sprite: Objects/Weapons/Melee/sledgehammer.rsi
         state: wielded-inhand-right
   - type: MeleeWeapon
+    wideAnimation: WeaponArcInvisibleNPC
+    animation: WeaponArcInvisibleNPC
     attackRate: 1
     wideAnimationRotation: -135
     damage:
@@ -835,7 +893,7 @@
       collection: MetalThud
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorPirateHardsuit]
+  parent: BaseSunriseHandsNoGlovesPirateEva
   id: ClothingWeaponGauntletDrill
   suffix: drill
   categories: [ HideSpawnMenu ]
@@ -846,7 +904,8 @@
       - sprite: _Sunrise/Objects/Weapons/Melee/moledrill.rsi
         state: inhand-right
   - type: MeleeWeapon
-    animation: WeaponArcThrust
+    wideAnimation: WeaponArcInvisibleNPC
+    animation: WeaponArcInvisibleNPC
     autoAttack: true
     angle: 0
     wideAnimationRotation: -90
@@ -854,14 +913,15 @@
       path: "/Audio/Items/drill_use.ogg"
     attackRate: 5
     damage:
-      groups:
-        Brute: 9
       types:
+        Blunt: 3
+        Slash: 3
+        Piercing: 3
         Structural: 25
     bluntStaminaDamageFactor: 1.5
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorPodWars]
+  parent: BaseSunriseHandsNoGlovesPiratePodWars
   id: ClothingHandsPlasmaCutter
   suffix: plasma cutter
   categories: [ HideSpawnMenu ]
@@ -918,7 +978,7 @@
         state: inhand-left
 
 - type: entity
-  parent: [ClothingHandsBlackSMG, PirateArmorPirateEva]
+  parent: BaseSunriseHandsBlackSMGPirateEva
   id: ClothingHandsWeaponPka
   suffix: pka
   categories: [ HideSpawnMenu ]
@@ -930,7 +990,74 @@
         state: wielded-inhand-left
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorMechArmorMediumSyndi]
+  parent: BaseSunriseHandsNoGlovesPirateMechArmor
+  id: ClothingHandsMechMinotaur
+  suffix: Mech Minotaur
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Clothing
+    clothingVisuals:
+      gloves:
+      - sprite: _Sunrise/Objects/Specific/Mech/mecha_wield.rsi
+        state: mech-wield-2
+  - type: MeleeThrowOnHit
+    distance: 1
+    speed: 14
+  - type: MeleeWeapon
+    wideAnimation: WeaponArcInvisibleNPC
+    animation: WeaponArcInvisibleNPC
+    hidden: true
+    attackRate: 1
+    damage:
+      types:
+        Blunt: 35
+        Structural: 150
+    bluntStaminaDamageFactor: 1.5
+    soundHit:
+      collection: PunchHard
+  - type: FireProtection
+    reduction: 1
+
+- type: entity
+  parent: BaseSunriseHandsNoGlovesPirateMechArmor
+  id: ClothingHandsMechRPD
+  suffix: Mech RPD
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.65
+        Slash: 0.65
+        Piercing: 0.5
+        Shock: 4
+        Heat: 0.8
+        Structural: 0.1
+      flatReductions:
+        Blunt: 5
+        Heat: 5
+        Slash: 5
+        Piercing: 1
+  - type: MeleeThrowOnHit
+    distance: 1
+    speed: 14
+  - type: MeleeWeapon
+    wideAnimation: WeaponArcInvisibleNPC
+    animation: WeaponArcInvisibleNPC
+    hidden: true
+    attackRate: 1
+    damage:
+      types:
+        Blunt: 35
+        Structural: 150
+    bluntStaminaDamageFactor: 1.5
+    soundHit:
+      collection: PunchHard
+  - type: FireProtection
+    reduction: 1
+
+- type: entity
+  parent: BaseSunriseHandsNoGlovesPirateMechArmorHeavy
   id: ClothingHandsMechMaxim
   suffix: Mech Maxim
   categories: [ HideSpawnMenu ]
@@ -943,18 +1070,292 @@
   - type: MeleeThrowOnHit
     distance: 1
     speed: 14
+  - type: TriggerOnMeleeHit
+    targetIsUser: true
+    triggerEveryHit: true
+  - type: KnockdownOnTrigger
+    targetUser: true
+    knockdownAmount: 1
+    autoStand: true
+    drop: false
   - type: MeleeWeapon
+    wideAnimation: WeaponArcInvisibleNPC
+    animation: WeaponArcInvisibleNPC
     hidden: true
     attackRate: 1
     damage:
       types:
         Blunt: 35
-        Structural: 150
+        Structural: 250
     bluntStaminaDamageFactor: 1.5
     soundHit:
       collection: PunchHard
   - type: FireProtection
-    reduction: 0.99
+    reduction: 1
+
+- type: entity
+  parent: ClothingHandsNoGloves
+  id: ClothingHandsBottle
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Clothing
+    clothingVisuals:
+      gloves:
+      - sprite: Clothing/Hands/Gloves/mercfingerless.rsi
+        state: equipped-HAND
+      - sprite: _Sunrise/Objects/Misc/broken_bottle.rsi
+        state: inhand-left
+  - type: Reflect
+    reflectProb: 0.01
+  - type: MeleeWeapon
+    wideAnimation: WeaponArcInvisibleNPC
+    animation: WeaponArcInvisibleNPC
+    attackRate: 1.5
+    damage:
+      types:
+        Slash: 5
+        Structural: 15
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+
+- type: entity
+  parent: ClothingHandsNoGloves
+  id: ClothingHandsFinka
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Reflect
+    reflectProb: 0.01
+  - type: MeleeWeapon
+    wideAnimation: WeaponArcInvisibleNPC
+    animation: WeaponArcInvisibleNPC
+    wideAnimationRotation: -135
+    attackRate: 2
+    damage:
+      types:
+        Slash: 9
+        Structural: 15
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+  - type: Clothing
+    clothingVisuals:
+      gloves:
+      - sprite: _Sunrise/Objects/Weapons/Melee/finka.rsi
+        state: inhand-left
+
+- type: entity
+  parent: [ ClothingHandsBlackSMG, PirateArmorUSSPHeavy ]
+  id: ClothingHandsBlackShotgunSoviet
+  suffix: shotgun
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Clothing
+    clothingVisuals:
+      gloves:
+      - sprite: Objects/Weapons/Guns/Shotguns/bulldog.rsi
+        state: wielded-inhand-right
+
+# Soviet armor modifiers for NPC gloves
+- type: entity
+  abstract: true
+  id: SovietArmorNoArmor
+  components:
+  - type: Armor
+    modifiers:
+      coefficients:
+        Piercing: 0.8
+        Heat: 0.9
+
+- type: entity
+  abstract: true
+  id: SovietArmorFlak
+  components:
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.8
+        Piercing: 0.6
+        Heat: 0.6
+        Radiation: 0.9
+
+- type: entity
+  abstract: true
+  id: SovietArmorMerc
+  components:
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.7
+        Slash: 0.7
+        Piercing: 0.5
+        Heat: 0.5
+        Radiation: 0.8
+
+- type: entity
+  abstract: true
+  id: SovietArmorHoSTrench
+  components:
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.65
+        Slash: 0.65
+        Piercing: 0.6
+        Heat: 0.7
+        Caustic: 0.75
+
+- type: entity
+  abstract: true
+  id: SovietArmorUSSPLight
+  components:
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.6
+        Piercing: 0.5
+        Heat: 0.65
+        Caustic: 0.7
+
+- type: entity
+  abstract: true
+  id: SovietArmorUSSPHeavy
+  components:
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.4
+        Slash: 0.4
+        Piercing: 0.4
+        Heat: 0.4
+        Radiation: 0.4
+        Caustic: 0.4
+
+- type: entity
+  abstract: true
+  id: SovietMeleeNoArc
+  components:
+  - type: MeleeWeapon
+    wideAnimation: WeaponArcInvisibleNPC
+    hidden: true
+    animation: WeaponArcInvisibleNPC
+
+- type: entity
+  parent: [ClothingHandsDp28, PirateArmorPrivateerArmored]
+  id: ClothingHandsPirateDP28
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ClothingHandsRPD, PirateArmorPrivateerArmored]
+  id: ClothingHandsPirateRPD
+  categories: [ HideSpawnMenu ]
+
+# Soviet-specific glove variants to avoid changing pirate loadouts
+- type: entity
+  parent: [ClothingHandsFinka, SovietArmorFlak, SovietMeleeNoArc]
+  id: ClothingHandsFinkaSovietFlak
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ClothingHandsFinka, SovietArmorNoArmor, SovietMeleeNoArc]
+  id: ClothingHandsFinkaSovietNoOuter
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [SovietArmorFlak, ClothingHandsBlackPistol, SovietMeleeNoArc]
+  id: ClothingHandsBlackPistolSovietFlak
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ClothingHandsDp28, SovietArmorFlak, SovietMeleeNoArc]
+  id: ClothingHandsSovietFlakDP28
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ClothingHandsPKM, SovietArmorFlak, SovietMeleeNoArc]
+  id: ClothingHandsSovietFlakPKM
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ClothingHandsRPD, SovietArmorFlak, SovietMeleeNoArc]
+  id: ClothingHandsSovietFlakRPD
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [SovietArmorNoArmor, ClothingHandsMercMosin, SovietMeleeNoArc]
+  id: ClothingHandsMercMosinSovietNoOuter
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ClothingHandsBottle, SovietArmorNoArmor, SovietMeleeNoArc]
+  id: ClothingHandsBottleSovietNoOuter
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [SovietArmorNoArmor, ClothingHandsSKM24G, SovietMeleeNoArc]
+  id: ClothingHandsSKM24GSovietNoOuter
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [SovietArmorUSSPLight, ClothingHandsSKM24G, SovietMeleeNoArc]
+  id: ClothingHandsSKM24GSovietUSSPLight
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ClothingHandsBlackPython, SovietArmorUSSPLight, SovietMeleeNoArc]
+  id: ClothingHandsPythonGSovietUSSPLight
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [SovietArmorFlak, ClothingHandsSKM24B, SovietMeleeNoArc]
+  id: ClothingHandsSKM24BSovietFlak
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [SovietArmorMerc, ClothingHandsSKM24B, SovietMeleeNoArc]
+  id: ClothingHandsSKM24BMerc
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [SovietArmorNoArmor, ClothingHandsSKM24B, SovietMeleeNoArc]
+  id: ClothingHandsSKM24BSovietWinter
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [SovietArmorHoSTrench, ClothingHandsMercRevolvers, SovietMeleeNoArc]
+  id: ClothingHandsMercRevolversSovietHoSTrench
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [SovietArmorUSSPHeavy, ClothingHandsBlackShotgunSoviet, SovietMeleeNoArc]
+  id: ClothingHandsBlackShotgunSovietUSSPHeavy
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ClothingHandsPPSHSoviet, SovietArmorFlak, SovietMeleeNoArc]
+  id: ClothingHandsPPSHSovietFlak
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ClothingHandsPPSHSoviet, SovietArmorMerc, SovietMeleeNoArc]
+  id: ClothingHandsPPSHMerc
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [ClothingHandsPPSHSoviet, SovietArmorNoArmor, SovietMeleeNoArc]
+  id: ClothingHandsPPSHSovietNoOuter
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [SovietArmorUSSPHeavy, ClothingHandsDragunov, SovietMeleeNoArc]
+  id: ClothingHandsDragunovSovietUSSPHeavy
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: [SovietArmorUSSPHeavy, ClothingHandsType88, SovietMeleeNoArc]
+  id: ClothingHandsType88SovietUSSPHeavy
+  categories: [ HideSpawnMenu ]
+
 # This is some proper cursed stuff: due to layering of clothes sprites, gloves displayed under outer clothes
 # So in order to make wielded weapon visible, I'm using neck slot which is drawn on top of outer suit layer.
 
@@ -992,45 +1393,53 @@
 
 - type: entity
   abstract: true
-  id: PirateArmorPirateEvaArmored
-  components:
-  - type: Armor
-    modifiers:
-      coefficients:
-        Blunt: 0.5
-        Slash: 0.55
-        Piercing: 0.6
-        Heat: 0.4
-        Radiation: 0.4
-        Caustic: 0.4
-
-- type: entity
-  abstract: true
-  id: PirateArmorPirateEva
+  id: PirateArmorMechArmorHeavySyndi
   components:
   - type: Armor
     modifiers:
       coefficients:
         Blunt: 0.55
-        Slash: 0.65
-        Piercing: 0.7
-        Heat: 0.4
-        Radiation: 0.4
-        Caustic: 0.4
+        Slash: 0.55
+        Piercing: 0.2
+        Shock: 5
+        Heat: 0.75
+        Structural: 0.2
+      flatReductions:
+        Blunt: 10
+        Heat: 5
+        Slash: 10
+        Piercing: 5
 
 - type: entity
   abstract: true
-  id: PirateArmorPirateHardsuit
+  id: PirateArmorMurmilo
   components:
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.5
-        Slash: 0.55
-        Piercing: 0.6
-        Heat: 0.3
-        Radiation: 0.4
-        Caustic: 0.4
+        Blunt: 0.6
+        Slash: 0.7
+        Piercing: 0.8
+        Heat: 0.8
+      flatReductions:
+        Blunt: 3
+        Heat: 3
+        Slash: 3
+        Piercing: 6
+
+- type: entity
+  abstract: true
+  id: PirateArmorEVAScrappers
+  components:
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.6
+        Slash: 0.65
+        Piercing: 0.7
+        Heat: 0.5
+        Radiation: 0.5
+        Caustic: 0.5
 
 - type: entity
   abstract: true
@@ -1186,7 +1595,77 @@
         Caustic: 0.9
 
 - type: entity
+  abstract: true
+  id: BaseSunriseHandsNoGlovesPirateT1
   parent: [ClothingHandsNoGloves, PirateArmorT1]
+
+- type: entity
+  abstract: true
+  id: BaseSunriseHandsNoGlovesPirateEva
+  parent: [ClothingHandsNoGloves, PirateArmorEVAScrappers]
+
+- type: entity
+  abstract: true
+  id: BaseSunriseHandsBlackSMGPirateEva
+  parent: [ClothingHandsBlackSMG, PirateArmorEVAScrappers]
+
+- type: entity
+  abstract: true
+  id: BaseSunriseHandsNoGlovesPirateEvaHardsuit
+  parent: [ClothingHandsNoGloves, PirateEVAHardsuit]
+
+- type: entity
+  abstract: true
+  id: BaseSunriseHandsNoGlovesPirateMechArmor
+  parent: [ClothingHandsNoGloves, PirateArmorMechArmorMediumSyndi]
+
+- type: entity
+  abstract: true
+  id: BaseSunriseHandsNoGlovesPirateMechArmorHeavy
+  parent: [ClothingHandsNoGloves, PirateArmorMechArmorHeavySyndi]
+
+- type: entity
+  abstract: true
+  id: BaseSunriseHandsNoGlovesPirateMurmilo
+  parent: [ClothingHandsNoGloves, PirateArmorMurmilo]
+
+- type: entity
+  abstract: true
+  id: BaseSunriseHandsNoGlovesPiratePrivateer
+  parent: [ClothingHandsNoGloves, PirateArmorPrivateer]
+
+- type: entity
+  abstract: true
+  id: BaseSunriseHandsRiotMeleePiratePrivateer
+  parent: [ClothingHandsRiotMeleeBase, PirateArmorPrivateer]
+
+- type: entity
+  abstract: true
+  id: BaseSunriseHandsNoGlovesPiratePrivateerArmored
+  parent: [ClothingHandsNoGloves, PirateArmorPrivateerArmored]
+
+- type: entity
+  abstract: true
+  id: BaseSunriseHandsECutlassPirateEva
+  parent: [ClothingHandsECutlass, PirateArmorEVAScrappers]
+
+- type: entity
+  abstract: true
+  id: BaseSunriseHandsNoGlovesPirateUSSPHeavy
+  parent: [ClothingHandsNoGloves, PirateArmorUSSPHeavy]
+
+- type: entity
+  abstract: true
+  id: BaseSunriseHandsNoGlovesPirateScaf
+  parent: [ClothingHandsNoGloves, PirateArmorScaf]
+
+- type: entity
+  abstract: true
+  id: BaseSunriseHandsNoGlovesPiratePodWars
+  parent: [ClothingHandsNoGloves, PirateArmorPodWars]
+
+- type: entity
+  parent: BaseSunriseHandsNoGlovesPirateT1
   id: ClothingHandsPirateArmorT1Invisible
   suffix: pirate T1 armor
   categories: [ HideSpawnMenu ]
@@ -1204,13 +1683,13 @@
   categories: [ HideSpawnMenu ]
 
 - type: entity
-  parent: [ClothingHandsBaseNPC, PirateArmorPirateEva]
+  parent: [ClothingHandsBaseNPC, PirateArmorEVAScrappers]
   id: ClothingHandsPirateArmorT1PirateEva
   suffix: pirate T1 EVA armor
   categories: [ HideSpawnMenu ]
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorPirateEvaArmored]
+  parent: BaseSunriseHandsNoGlovesPirateEva
   id: ClothingHandsPirateArmorT1PirateEvaArmored
   suffix: pirate T1 EVA armored armor
   categories: [ HideSpawnMenu ]
@@ -1222,7 +1701,12 @@
   categories: [ HideSpawnMenu ]
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorMechArmorMediumSyndi]
+  parent: [ClothingHandsBaseNPC, PirateArmorMurmilo]
+  id: ClothingHandsPirateArmorMurmilo
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: BaseSunriseHandsNoGlovesPirateMurmilo
   id: ClothingLightMachineGunPirateCannonJugg
   suffix: lmg pirate cannon
   categories: [ HideSpawnMenu ]
@@ -1236,6 +1720,8 @@
     distance: 0.7
     speed: 10
   - type: MeleeWeapon
+    wideAnimation: WeaponArcInvisibleNPC
+    animation: WeaponArcInvisibleNPC
     attackRate: 0.5
     soundHit:
       path: /Audio/Weapons/Guns/Gunshots/grenade_launcher.ogg
@@ -1244,12 +1730,13 @@
         pitch: 0.5
 
 - type: entity
-  parent: [ClothingHandsNoGloves, PirateArmorPirateEvaArmored]
+  parent: BaseSunriseHandsNoGlovesPirateEva
   id: ClothingHandsMonkeyKnuckleDustersPirateT1
   suffix: monkey knuckle dusters
   categories: [ HideSpawnMenu ]
   components:
   - type: MeleeWeapon
+    wideAnimation: WeaponArcInvisibleNPC
     attackRate: 1.5
     damage:
       types:
@@ -1258,16 +1745,16 @@
     bluntStaminaDamageFactor: 1.75
     soundHit:
       collection: Punch
-    animation: WeaponArcFist
+    animation: WeaponArcInvisibleNPC
 
 - type: entity
-  parent: [ClothingHandsECutlass, PirateArmorPirateEvaArmored]
+  parent: BaseSunriseHandsECutlassPirateEva
   id: ClothingHandsECutlassPirateT1
   suffix: pirate T1
   categories: [ HideSpawnMenu ]
 
 - type: entity
-  parent: [ClothingHandsECutlass, PirateArmorPirateHardsuit]
+  parent: BaseSunriseHandsECutlassPirateEva
   id: ClothingHandsECutlassPirateT2
   suffix: pirate T2
   categories: [ HideSpawnMenu ]

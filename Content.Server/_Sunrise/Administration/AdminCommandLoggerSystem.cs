@@ -1,4 +1,4 @@
-﻿using Content.Server.Administration;
+using Content.Server.Administration;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Shared.Database;
@@ -12,12 +12,12 @@ namespace Content.Server._Sunrise.Administration;
 /// Заставляет админов чувствовать себя уязвимыми.
 /// </summary>
 // TODO: Сделать дискорд вебхук с этим
-public sealed class AdminCommandLoggerSystem : EntitySystem
+public sealed partial class AdminCommandLoggerSystem : EntitySystem
 {
-    [Dependency] private readonly IAdminLogManager _adminLog = default!;
-    [Dependency] private readonly IAdminManager _admin = default!;
-    [Dependency] private readonly IConsoleHost _console = default!;
-    [Dependency] private readonly ToolshedManager _toolshed = default!;
+    [Dependency] private IAdminLogManager _adminLog = default!;
+    [Dependency] private IAdminManager _admin = default!;
+    [Dependency] private IConsoleHost _console = default!;
+    [Dependency] private ToolshedManager _toolshed = default!;
 
     /// <summary>
     /// Черный список команд, которые не должны логгироваться.
@@ -28,9 +28,11 @@ public sealed class AdminCommandLoggerSystem : EntitySystem
     private static readonly HashSet<string> LogBlacklist = new(StringComparer.OrdinalIgnoreCase)
     {
         "asay",
+        "deadmin",
+        "readmin",
     };
 
-#region Life cycle
+    #region Life cycle
 
     public override void Initialize()
     {
@@ -56,7 +58,7 @@ public sealed class AdminCommandLoggerSystem : EntitySystem
 
         _adminLog.Add(
             LogType.AdminCommands,
-            LogImpact.High,
+            LogImpact.Extreme,
             $"Administrator {player:player} executed command [{argStr}]");
     }
 

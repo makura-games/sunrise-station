@@ -18,9 +18,9 @@ namespace Content.Client.Audio;
 // Part of ContentAudioSystem that is responsible for lobby music playing/stopping and round-end sound-effect.
 public sealed partial class ContentAudioSystem
 {
-    [Dependency] private readonly IBaseClient _client = default!;
-    [Dependency] private readonly ClientGameTicker _gameTicker = default!;
-    [Dependency] private readonly IResourceCache _resourceCache = default!;
+    [Dependency] private IBaseClient _client = default!;
+    [Dependency] private ClientGameTicker _gameTicker = default!;
+    [Dependency] private IResourceCache _resourceCache = default!;
 
     private readonly AudioParams _lobbySoundtrackParams = new(-5f, 1, 0, 0, 0, false, 0f);
     private readonly AudioParams _roundEndSoundEffectParams = new(-5f, 1, 0, 0, 0, false, 0f);
@@ -76,6 +76,10 @@ public sealed partial class ContentAudioSystem
 
         SubscribeNetworkEvent<LobbyMusicStopEvent>(OnLobbySongStopped);
         SubscribeNetworkEvent<LobbyPlaylistChangedEvent>(OnLobbySongChanged);
+
+        // Sunrise added start - регистрируем отдельный round-end music networking в Sunrise partial.
+        InitializeSunriseLobbyMusic();
+        // Sunrise added end
     }
 
     private void OnLobbySongStopped(LobbyMusicStopEvent ev)
@@ -88,10 +92,12 @@ public sealed partial class ContentAudioSystem
         switch (args.NewState)
         {
             case LobbyState:
+                StopRoundEndMusic(); // Sunrise added
                 StartLobbyMusic();
                 break;
             default:
                 EndLobbyMusic();
+                StopRoundEndMusic(); // Sunrise added
                 break;
         }
     }
@@ -99,6 +105,7 @@ public sealed partial class ContentAudioSystem
     private void OnLeave(object? sender, PlayerEventArgs args)
     {
         EndLobbyMusic();
+        StopRoundEndMusic(); // Sunrise added
     }
 
     private void LobbyMusicVolumeCVarChanged(float volume)
@@ -136,8 +143,11 @@ public sealed partial class ContentAudioSystem
             return;
         }
 
+        // Sunrise added start - кэшируем свежий плейлист, даже если мы еще не в лобби.
+        CacheSunriseLobbyPlaylist(playlist);
+        // Sunrise added end
         EndLobbyMusic();
-        StartLobbyMusic(playlistChangedEvent.Playlist);
+        StartLobbyMusic(playlist);
     }
 
     /// <summary>
@@ -159,8 +169,14 @@ public sealed partial class ContentAudioSystem
     /// <param name="playlist">Array of soundtrack filenames for lobby playlist.</param>
     private void StartLobbyMusic(string[] playlist)
     {
-        if (_lobbySoundtrackInfo != null || !_configManager.GetCVar(CCVars.LobbyMusicEnabled))
+        if (_lobbySoundtrackInfo != null
+            || !_configManager.GetCVar(CCVars.LobbyMusicEnabled)
+            // Sunrise edit start - откладываем воспроизведение лобби до активации настоящего lobby state.
+            || ShouldBlockSunriseLobbyMusicStart())
+            // Sunrise edit end
+        {
             return;
+        }
 
         _lobbyPlaylist = playlist;
         if (_lobbyPlaylist.Length == 0)
@@ -182,7 +198,7 @@ public sealed partial class ContentAudioSystem
             soundtrackFilename,
             Filter.Local(),
             false,
-            _lobbySoundtrackParams.WithVolume(_lobbySoundtrackParams.Volume + SharedAudioSystem.GainToVolume(_configManager.GetCVar(CCVars.LobbyMusicVolume)))
+            _lobbySoundtrackParams.AddVolume(_lobbySoundtrackParams.Volume + SharedAudioSystem.GainToVolume(_configManager.GetCVar(CCVars.LobbyMusicVolume)))
         );
         if (playResult == null)
         {
@@ -227,7 +243,10 @@ public sealed partial class ContentAudioSystem
             file,
             Filter.Local(),
             false,
-            _roundEndSoundEffectParams.WithVolume(-3f) // Sunrise-Edit
+            // Sunrise-Edit - сохраняем пониженную громкость звука конца раунда
+            _roundEndSoundEffectParams
+                .AddVolume(_roundEndSoundEffectParams.Volume + SharedAudioSystem.GainToVolume(_configManager.GetCVar(CCVars.LobbyMusicVolume)))
+                .AddVolume(-3f)
         )?.Entity;
     }
 

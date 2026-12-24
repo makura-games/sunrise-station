@@ -7,12 +7,17 @@
   components:
   - type: Sprite
     state: mecha_chainsword
+  # Sunrise-start
+  - type: Item
+    sprite: _Sunrise/Objects/Specific/Mech/mecha_inhand.rsi
+    heldPrefix: chainsword
+  # Sunrise-end
   - type: MeleeWeapon
     autoAttack: true
     angle: 0
     wideAnimationRotation: -90
     soundHit:
-      path: "/Audio/Weapons/chainsaw.ogg"
+      path: "/Audio/Weapons/chainsaw_rev.ogg"
     attackRate: 3.5
     damage:
       types:

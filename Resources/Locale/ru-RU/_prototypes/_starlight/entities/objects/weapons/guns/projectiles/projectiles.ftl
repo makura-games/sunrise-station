@@ -1,4 +1,4 @@
-ent-BaseBulletStarlight = Базовая пуля
+ent-BaseBulletStarlight = базовая пуля
     .desc = Если вы это видите, вы, вероятно, мертвы!
 ent-BulletAdvTaser = разряд тазера
     .desc = { ent-BaseBulletStarlight.desc }
@@ -8,3 +8,5 @@ ent-BulletEnergyCrossbow = { ent-BaseBullet }
     .desc = { ent-BaseBullet.desc }
 ent-BulletMiniEnergyCrossbow = { ent-BulletEnergyCrossbow }
     .desc = { ent-BulletEnergyCrossbow.desc }
+ent-BulletGrenadeCleanadeSyndicate = злой снаряд-клинада
+    .desc = Синдикатовский снаряд-клинада с агрессивной очищающей пеной.

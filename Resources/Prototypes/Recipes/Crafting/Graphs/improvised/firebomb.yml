@@ -37,7 +37,7 @@
         solution: drink
         reagent:
           ReagentId: WeldingFuel
-        quantity: 30
+        quantity: 40
       steps:
       - tool: Screwing
         doAfter: 1
@@ -57,7 +57,7 @@
         solution: drink
         reagent:
           ReagentId: WeldingFuel
-        quantity: 30
+        quantity: 40
       steps:
       - material: Cable
         amount: 5
@@ -73,3 +73,62 @@
       steps:
       - tool: Cutting
         doAfter: 2
+    # Sunrise-Start
+    - to: sunrisebundle1
+      steps:
+      - material: Cardboard
+        amount: 1
+        doAfter: 1
+      - material: Cable
+        amount: 10
+        doAfter: 2
+  - node: sunrisebundle1
+    entity: SunriseFireBombSatchel1
+    edges:
+    - to: firebomb
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialCardboard1
+      - !type:SpawnPrototype
+        prototype: CableApcStack1
+        amount: 10
+      steps:
+      - tool: Cutting
+        doAfter: 0.75
+    - to: sunrisebundle2
+      steps:
+      - tag: FireBomb
+        name: construction-graph-tag-firebomb
+        icon:
+          sprite: Objects/Weapons/Bombs/ied.rsi
+          state: base
+        doAfter: 1
+  - node: sunrisebundle2
+    entity: SunriseFireBombSatchel2
+    edges:
+    - to: sunrisebundle1
+      completed:
+      - !type:SpawnPrototype
+        prototype: FireBomb
+      steps:
+      - tool: Cutting
+        doAfter: 0.75
+    - to: sunrisebundle3
+      steps:
+      - tag: FireBomb
+        name: construction-graph-tag-firebomb
+        icon:
+          sprite: Objects/Weapons/Bombs/ied.rsi
+          state: base
+        doAfter: 0.75
+  - node: sunrisebundle3
+    entity: SunriseFireBombBundle
+    edges:
+    - to: sunrisebundle2
+      completed:
+      - !type:SpawnPrototype
+        prototype: FireBomb
+      steps:
+      - tool: Cutting
+        doAfter: 2
+    # Sunrise-End

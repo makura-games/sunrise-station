@@ -1,36 +1,197 @@
+# If you will add more custom gases here, consider adding CVars for
+# making it's price configurable -> _Sunrise\Atmos\EntitySystems\AtmosphereSystem.CCVars.cs
+
 - type: gas
   id: BZ
   name: gases-bz
-  specificHeat: 20
-  heatCapacityRatio: 1.4
-  molarMass: 10
-  color: 9370db
+  abbreviation: gas-bz-abbreviation
+  molarHeatCapacity: 20
+  heatCapacityRatio: 1.3
+  molarMass: 100
+  color: '#9370db'
   reagent: BZ
-  pricePerMole: 0.75
-  gasOverlaySprite: /Textures/_Sunrise/Effects/atmospherics.rsi
-  gasOverlayState: bz
+  pricePerMole: 3
+  gasOverlaySprite:
+    sprite: /Textures/_Sunrise/Effects/atmospherics.rsi
+    state: bz
 
 - type: gas
   id: Healium
   name: gases-healium
-  specificHeat: 20
-  heatCapacityRatio: 1.4
-  molarMass: 10
-  color: 8b0000
+  abbreviation: gas-healium-abbreviation
+  molarHeatCapacity: 10
+  heatCapacityRatio: 1.3
+  molarMass: 40
+  gasMolesVisible: 0.1
+  gasVisibilityFactor: 500
+  color: '#8b0000'
   reagent: Healium
-  pricePerMole: 1.75
-  gasOverlaySprite: /Textures/_Sunrise/Effects/atmospherics.rsi
-  gasOverlayState: healium
+  pricePerMole: 12
+  gasOverlaySprite:
+    sprite: /Textures/_Sunrise/Effects/atmospherics.rsi
+    state: healium
 
 - type: gas
   id: Nitrium
   name: gases-nitrium
-  specificHeat: 20
-  heatCapacityRatio: 1.4
-  molarMass: 30
-  color: 8B4513
+  abbreviation: gas-nitrium-abbreviation
+  molarHeatCapacity: 10
+  heatCapacityRatio: 1.3
+  molarMass: 60
+  gasMolesVisible: 0.1
+  gasVisibilityFactor: 500
+  color: '#8B4513'
   reagent: Nitrium
-  pricePerMole: 1.5
-  gasOverlaySprite: /Textures/_Sunrise/Effects/atmospherics.rsi
-  gasOverlayState: nitriumGas
+  pricePerMole: 12
+  gasOverlaySprite:
+    sprite: /Textures/_Sunrise/Effects/atmospherics.rsi
+    state: nitriumGas
 
+- type: gas
+  id: Pluoxium
+  name: gases-pluoxium
+  abbreviation: gas-pluoxium-abbreviation
+  molarHeatCapacity: 80
+  heatCapacityRatio: 1.3
+  molarMass: 40
+  color: '#0054AA'
+  reagent: Pluoxium
+  pricePerMole: 5
+  gasOverlaySprite:
+    sprite: /Textures/_Sunrise/Effects/atmospherics.rsi
+    state: pluoxium
+
+- type: gas
+  id: Hydrogen
+  name: gases-hydrogen
+  abbreviation: gas-hydrogen-abbreviation
+  molarHeatCapacity: 15
+  heatCapacityRatio: 1.4
+  molarMass: 2
+  color: '#FFFFFF'
+  reagent: Hydrogen
+  pricePerMole: 5
+  isFuel: true
+
+- type: gas
+  id: HyperNoblium
+  name: gases-hyper-noblium
+  abbreviation: gas-hyper-noblium-abbreviation
+  molarHeatCapacity: 2000
+  heatCapacityRatio: 1.3
+  molarMass: 150
+  gasMolesVisible: 0.1
+  gasVisibilityFactor: 1000
+  color: '#33cccc'
+  reagent: Hyper-Noblium
+  pricePerMole: 15
+  gasOverlaySprite:
+    sprite: /Textures/_Sunrise/Effects/atmospherics.rsi
+    state: hyper_noblium
+
+- type: gas
+  id: ProtoNitrate
+  name: gases-proto-nitrate
+  abbreviation: gas-proto-nitrate-abbreviation
+  molarHeatCapacity: 30
+  heatCapacityRatio: 1.3
+  molarMass: 120
+  gasMolesVisible: 0.1
+  gasVisibilityFactor: 1000
+  color: '#009933'
+  reagent: Proto-Nitrate
+  pricePerMole: 5
+  gasOverlaySprite:
+    sprite: /Textures/_Sunrise/Effects/atmospherics.rsi
+    state: proto_nitrate
+
+- type: gas
+  id: Zauker
+  name: gases-zauker
+  abbreviation: gas-zauker-abbreviation
+  molarHeatCapacity: 350
+  heatCapacityRatio: 1.3
+  molarMass: 110
+  gasMolesVisible: 0.1
+  gasVisibilityFactor: 250
+  color: '#1c1a1a'
+  reagent: Zauker
+  pricePerMole: 15
+  gasOverlaySprite:
+    sprite: /Textures/_Sunrise/Effects/atmospherics.rsi
+    state: zauker
+
+- type: gas
+  id: Halon
+  name: gases-halon
+  abbreviation: gas-halon-abbreviation
+  molarHeatCapacity: 1.4
+  heatCapacityRatio: 1.3
+  molarMass: 150
+  gasMolesVisible: 0.1
+  gasVisibilityFactor: 500
+  color: '#e3574d'
+  reagent: Halon
+  pricePerMole: 8
+  gasOverlaySprite:
+    sprite: /Textures/_Sunrise/Effects/atmospherics.rsi
+    state: halon
+
+- type: gas
+  id: Helium
+  name: gases-helium
+  abbreviation: gas-helium-abbreviation
+  molarHeatCapacity: 15
+  heatCapacityRatio: 20
+  molarMass: 4
+  color: '#005959'
+  reagent: Helium
+  pricePerMole: 7
+
+- type: gas
+  id: AntiNoblium
+  name: gases-anti-noblium
+  abbreviation: gas-anti-noblium-abbreviation
+  molarHeatCapacity: 1
+  heatCapacityRatio: 1
+  molarMass: 200
+  gasMolesVisible: 0.1
+  gasVisibilityFactor: 100
+  color: '#525151'
+  reagent: Anti-Noblium
+  pricePerMole: 20
+  gasOverlaySprite:
+    sprite: /Textures/_Sunrise/Effects/atmospherics.rsi
+    state: anti_noblium
+
+- type: gas
+  id: Electrovae
+  name: gases-electrovae
+  abbreviation: gas-electrovae-abbreviation
+  molarHeatCapacity: 250
+  heatCapacityRatio: 1.28
+  molarMass: 520
+  gasOverlaySprite:
+    sprite: /Textures/_Sunrise/Effects/atmospherics.rsi
+    state: electrovae
+  gasMolesVisible: 0.1
+  gasVisibilityFactor: 2.0
+  color: '#0022ff'
+  reagent: Electrovae
+  pricePerMole: 0.05
+
+- type: gas
+  id: ChargedElectrovae
+  name: gases-charged-electrovae
+  abbreviation: gas-charged-electrovae-abbreviation
+  molarHeatCapacity: 150
+  heatCapacityRatio: 1.30
+  molarMass: 520
+  gasOverlaySprite:
+    sprite: /Textures/_Sunrise/Effects/atmospherics.rsi
+    state: electrovae_charged
+  gasMolesVisible: 1.0
+  gasVisibilityFactor: 3.0
+  color: '#ddff00'
+  reagent: ChargedElectrovae
+  pricePerMole: 1.2

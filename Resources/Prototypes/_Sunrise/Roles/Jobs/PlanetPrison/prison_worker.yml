@@ -23,10 +23,9 @@
   icon: "JobIconPrisonWorker"
   overrideConsoleVisibility: false
   supervisors: job-supervisors-head-of-prison
-  weight: 4
   alwaysUseSpawner: true
-  canBeAntag: false
-  displayWeight: 80
+  alternativeTitles:
+  - job-alt-title-penal-laborer
   access:
    - Security
    - Brig

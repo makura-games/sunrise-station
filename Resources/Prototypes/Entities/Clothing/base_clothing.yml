@@ -19,6 +19,11 @@
   - type: FlavorProfile #yes not every peice of clothing is edible, but this way every edible piece of clothing should have the flavor without me having to track down what specific clothing can and cannot be eaten.
     flavors:
     - fiber
+  # Sunrise-Start
+  - type: SunriseThrownItemDamage
+    weightMultiplier: 0
+    knockdownWeightThreshold: 40
+  # Sunrise-End
 
 - type: entity
   abstract: true
@@ -49,6 +54,7 @@
   id: ClothingSlotBase
   components:
   - type: ItemSlots
+    allowSmartEquip: true
   - type: ContainerContainer
     containers:
       item: !type:ContainerSlot
@@ -74,3 +80,31 @@
   - type: ItemToggle
     onUse: false # can't really wear it like that
   - type: ToggleClothing
+
+- type: entity
+  abstract: true
+  id: TemperatureProtectionMinimal # Really light jackets and hoods.
+  components:
+  - type: TemperatureProtection
+    coefficient: 0.8
+
+- type: entity
+  abstract: true
+  id: TemperatureProtection # Winter coats and environmentally sealed helmets
+  components:
+  - type: TemperatureProtection
+    coefficient: 0.6
+
+- type: entity
+  abstract: true
+  id: TemperatureProtectionGood # EVA suits and basic hardsuits
+  components:
+  - type: TemperatureProtection
+    coefficient: 0.05
+
+- type: entity
+  abstract: true
+  id: TemperatureProtectionGreat # Fire-retardant suits
+  components:
+  - type: TemperatureProtection
+    coefficient: 0.01
