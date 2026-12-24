@@ -66,8 +66,8 @@ public sealed class StationResearchModifierTest : StationFixture
 
         await Server.WaitAssertion(() =>
         {
-            var passive = ordinary.Comp.Points;
-            var slowPassive = slow.Comp.Points;
+            var passive = ordinary.Comp!.Points;
+            var slowPassive = slow.Comp!.Points;
 
             Assert.That(passive, Is.Positive);
             Assert.That(slowPassive * 2, Is.EqualTo(passive));

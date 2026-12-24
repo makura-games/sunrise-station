@@ -327,7 +327,7 @@ public sealed class PlanetSetupTest : PlanetFixture
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(SEntMan.Deleted(station), Is.True);
-                Assert.That(planet.Comp.Station, Is.Null);
+                Assert.That(planet.Comp!.Station, Is.Null);
                 Assert.That(_planet.TryGetPlanet(planet, out _), Is.True);
                 Assert.That(_planet.TryGetStationPlanet(station, out _), Is.False);
             }

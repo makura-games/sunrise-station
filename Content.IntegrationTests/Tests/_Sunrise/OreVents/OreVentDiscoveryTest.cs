@@ -74,7 +74,7 @@ public sealed class OreVentDiscoveryTest : PlanetFixture
 
         await Server.WaitAssertion(() =>
         {
-            var vents = planet.Comp.Pois
+            var vents = planet.Comp!.Pois
                 .Select(poi => SEntity<OreVentComponent>(poi.Entities.Single()))
                 .OrderBy(vent => _planet.GetStationDistance(planet, _transform.GetWorldPosition(vent)))
                 .ToList();

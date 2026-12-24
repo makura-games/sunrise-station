@@ -332,7 +332,7 @@ public sealed class PlanetPoiTest : PlanetFixture
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(_map.IsPaused(planet.Owner), Is.True, "The planet is prepared before the round");
-                Assert.That(planet.Comp.Pois.Single().Entities, Has.Count.EqualTo(1));
+                Assert.That(planet.Comp!.Pois.Single().Entities, Has.Count.EqualTo(1));
                 Assert.That(_generated.Count(planet), Is.EqualTo(1));
                 Assert.That(SEntMan.HasComponent<ActivePlanetGenerationComponent>(planet), Is.False);
             }
@@ -348,7 +348,7 @@ public sealed class PlanetPoiTest : PlanetFixture
         await PoolManager.WaitUntil(Server, () => _generated.Count(planet) > 0, maxTicks: 30);
 
         // Когда загрузится местность вокруг, скалы должны встать только за краем площадки
-        foreach (var poi in planet.Comp.Pois)
+        foreach (var poi in planet.Comp!.Pois)
         {
             await LoadSite(planet, poi.Tile, SProtoMan.Index(poi.Prototype).Radius);
         }
