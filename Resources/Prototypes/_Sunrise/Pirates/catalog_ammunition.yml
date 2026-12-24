@@ -446,6 +446,16 @@
   group: pirateMarketFreelance
 
 - type: cargoProduct
+  id: SunrisePirateMarketMagazineDragunov
+  icon:
+    sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_small.rsi
+    state: icon
+  product: CratePirateMagazineDragunovFMJ
+  cost: 600
+  category: pirateproduct-category-name-ammo
+  group: pirateMarketFreelance
+
+- type: cargoProduct
   id: SunrisePirateMarketType88Magazine
   icon:
     sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_small.rsi
