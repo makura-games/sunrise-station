@@ -5543,3 +5543,10 @@
   media:
   - url: https://github.com/user-attachments/assets/85015447-56a2-41b5-84c2-8e74c3c83e74
     description: image
+- author: VigersRay
+  time: '2026-12-20T22:50:09.0000000+00:00'
+  changes:
+  - type: Tweak
+    message: Новогодняя аномалия больше не Рэнди Случай
+  id: 2093
+  url: https://github.com/makura-games/sunrise-station/pull/5004
