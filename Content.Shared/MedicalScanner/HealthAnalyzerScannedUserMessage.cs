@@ -32,10 +32,22 @@ public struct HealthAnalyzerUiState
     public float? HungerLevel;
     public float? ThirstLevel;
     // Sunrise-Edit end
+    // Fish-start - когнитивный показатель доступен только при медицинском сканировании
+    public float? NeuroLevel;
+    // Fish-end
 
     public HealthAnalyzerUiState() {}
 
-    public HealthAnalyzerUiState(NetEntity? targetEntity, float temperature, float bloodLevel, bool? scanMode, bool? bleeding, bool? unrevivable, float? hungerLevel = null, float? thirstLevel = null)
+    public HealthAnalyzerUiState(
+        NetEntity? targetEntity,
+        float temperature,
+        float bloodLevel,
+        bool? scanMode,
+        bool? bleeding,
+        bool? unrevivable,
+        float? hungerLevel = null,
+        float? thirstLevel = null,
+        float? neuroLevel = null) // Fish-edit: добавляем уровень нейронов в данные сканера
     {
         TargetEntity = targetEntity;
         Temperature = temperature;
@@ -47,5 +59,8 @@ public struct HealthAnalyzerUiState
         HungerLevel = hungerLevel;
         ThirstLevel = thirstLevel;
         // Sunrise-Edit end
+        // Fish-start - сохранение показателя нейронов в данных сканера
+        NeuroLevel = neuroLevel;
+        // Fish-end
     }
 }
