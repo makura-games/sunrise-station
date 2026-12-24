@@ -1,0 +1,40 @@
+# Следы попаданий на стенах
+- type: bulletholeMark
+  id: SunriseBulletMark
+  sprites:
+  - sprite: _Sunrise/Effects/bulletholes.rsi
+    state: bullethole
+  - sprite: _Sunrise/Effects/bulletholes.rsi
+    state: bullethole-1
+  - sprite: _Sunrise/Effects/bulletholes.rsi
+    state: bullethole-2
+
+- type: bulletholeMark
+  id: SunriseLaserMark
+  sprites:
+  - sprite: _Sunrise/Effects/bulletholes.rsi
+    state: laserhole
+  - sprite: _Sunrise/Effects/bulletholes.rsi
+    state: laserhole-1
+  - sprite: _Sunrise/Effects/bulletholes.rsi
+    state: laserhole-2
+
+- type: bulletholeMark
+  id: SunrisePlasmaMark
+  sprites:
+  - sprite: _Sunrise/Effects/bulletholes.rsi
+    state: plasmahole
+  - sprite: _Sunrise/Effects/bulletholes.rsi
+    state: plasmahole-1
+  - sprite: _Sunrise/Effects/bulletholes.rsi
+    state: plasmahole-2
+
+- type: bulletholeMark
+  id: SunriseElectricMark
+  sprites:
+  - sprite: _Sunrise/Effects/bulletholes.rsi
+    state: teslahole
+  - sprite: _Sunrise/Effects/bulletholes.rsi
+    state: teslahole-1
+  - sprite: _Sunrise/Effects/bulletholes.rsi
+    state: teslahole-2
