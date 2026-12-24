@@ -22,3 +22,6 @@ reagent-name-paloma = палома
 reagent-desc-paloma = Сверху ковбои. Снизу маракасы. Что же выбрать?
 reagent-name-boyarsky = боярский
 reagent-desc-boyarsky = Что делать, если ты устал от жизни? СМЕШИВАТЬ ВОДКУ!
+reagent-name-sunrise-cherry-blazer = вишнёвый блейзер
+reagent-desc-sunrise-cherry-blazer = Легендарный эликсир 3007 года: химозная вишня, веселье в пузырьках и лёгкая амнезия. После него неудержимо тянет на бетонный парапет за гаражами, а завтрашнее утро уже вызвало похмелье.
+sunrise-cherry-blazer-effect-nostalgia = Вы вспоминаете лето 3007 года.
