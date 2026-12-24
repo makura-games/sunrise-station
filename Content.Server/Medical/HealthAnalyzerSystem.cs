@@ -23,6 +23,7 @@ using Content.Shared.Body.Systems;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared._Sunrise.Research.Artifact;
+using Content.Shared.Chemistry.Reagent;
 
 namespace Content.Server.Medical;
 
@@ -212,7 +213,8 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
             || !HasComp<DamageableComponent>(target))
             return;
 
-        var uiState = GetHealthAnalyzerUiState(target);
+        var showReagents = CompOrNull<HealthAnalyzerComponent>(healthAnalyzer)?.ShowReagents ?? false; // Sunrise edit - проверка поддержки анализа реагентов
+        var uiState = GetHealthAnalyzerUiState(target, showReagents); // Sunrise edit - передача флага анализа реагентов
         uiState.ScanMode = scanMode;
 
         _uiSystem.ServerSendUiMessage(
@@ -227,7 +229,7 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
     /// </summary>
     /// <param name="target">The entity being scanned</param>
     /// <returns></returns>
-    public HealthAnalyzerUiState GetHealthAnalyzerUiState(EntityUid? target)
+    public HealthAnalyzerUiState GetHealthAnalyzerUiState(EntityUid? target, bool showReagents = false) // Sunrise edit - добавить параметр поддержки анализа реагентов
     {
         if (!target.HasValue || !HasComp<DamageableComponent>(target))
             return new HealthAnalyzerUiState();
@@ -241,6 +243,8 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
         var bloodAmount = float.NaN;
         var bleeding = false;
         var unrevivable = false;
+        var reagents = new List<ReagentQuantity>(); // Sunrise edit - реагенты, отличные от базового состава крови
+
 
         if (TryComp<BloodstreamComponent>(entity, out var bloodstream) &&
             _solutionContainerSystem.ResolveSolution(entity, bloodstream.BloodSolutionName,
@@ -248,6 +252,9 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
         {
             bloodAmount = _bloodstreamSystem.GetBloodLevel(entity);
             bleeding = bloodstream.BleedAmount > 0;
+
+            if (showReagents) // Sunrise edit - сбор реагентов только для продвинутых анализаторов
+                CollectForeignReagents(bloodSolution, bloodstream.BloodReferenceSolution, reagents);
         }
 
         if (TryComp<UnrevivableComponent>(entity, out var unrevivableComp) && unrevivableComp.Analyzable)
@@ -277,7 +284,7 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
         // Sunrise-Edit end
 
         // Sunrise-Edit start - return state with hunger and thirst
-        return new HealthAnalyzerUiState(
+        var uiState = new HealthAnalyzerUiState(
             GetNetEntity(entity),
             bodyTemperature,
             bloodAmount,
@@ -285,8 +292,11 @@ public sealed partial class HealthAnalyzerSystem : EntitySystem
             bleeding,
             unrevivable,
             hungerLevel,
-            thirstLevel
+            thirstLevel,
+            reagents
         );
+        uiState.ShowReagents = showReagents;
+        return uiState;
         // Sunrise-Edit end
     }
 }
