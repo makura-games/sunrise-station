@@ -1,0 +1,6 @@
+- type: !PartialOnly entity
+  id: BaseBorgChassisNT
+  components:
+  - type: WeatherProtection
+    coefficients:
+      SunriseWeatherAshStorm: 0

@@ -1,0 +1,23 @@
+- type: entity
+  parent: WeatherAshfallHeavy
+  id: SunriseWeatherAshStorm
+  name: ash storm
+  description: Wind full of hot ash. Burns everyone who is out in the open without protection.
+  components:
+  - type: WeatherHazard
+    interval: 2
+    effects:
+    # Человек без защиты теряет сознание примерно за 25 секунд полной силы: разброс урона в среднем снимает 15%.
+    # Слабее 10% буря не жжёт. Поэтому костюм и шлем пожарного по отдельности только ослабляют её, а вместе спасают целиком
+    - !type:HealthChange
+      minScale: 0.1
+      damage:
+        types:
+          Heat: 9.5
+    - !type:PopupMessage
+      minScale: 0.1
+      probability: 0.25
+      visualType: SmallCaution
+      messages:
+      - sunrise-weather-ash-storm-burn-1
+      - sunrise-weather-ash-storm-burn-2

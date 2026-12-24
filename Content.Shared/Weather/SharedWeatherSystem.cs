@@ -40,7 +40,7 @@ public abstract partial class SharedWeatherSystem : EntitySystem
 
         var tileDef = (ContentTileDefinition)_tileDefManager[tileRef.Tile.TypeId];
 
-        if (!tileDef.Weather)
+        if (IsSheltered(ent, tileDef)) // Sunrise edit - учитываем крышу корпуса и настил на земле планеты
             return false;
 
         var anchoredEntities = _mapSystem.GetAnchoredEntities(ent, ent.Comp1, tileRef.GridIndices);

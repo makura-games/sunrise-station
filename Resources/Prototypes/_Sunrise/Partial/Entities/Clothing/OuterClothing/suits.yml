@@ -1,0 +1,13 @@
+- type: !PartialOnly entity
+  id: ClothingOuterSuitFire
+  components:
+  - type: WeatherProtection
+    coefficients:
+      SunriseWeatherAshStorm: 0.15
+
+- type: !PartialOnly entity
+  id: ClothingOuterSuitAtmosFire
+  components:
+  - type: WeatherProtection
+    coefficients:
+      SunriseWeatherAshStorm: 0.15
