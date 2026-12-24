@@ -31,6 +31,7 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
     private NetEntity? _trackedEntity;
     private bool _tryToScrollToListFocus;
     private Texture? _blipTexture;
+    public event Action<EntityCoordinates>? MapClicked; // Sunrise-add перейти к месту клика для ИИ    
 
     public CrewMonitoringWindow()
     {
@@ -41,6 +42,7 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
         _spriteSystem = _entManager.System<SpriteSystem>();
 
         NavMap.TrackedEntitySelectedAction += SetTrackedEntityFromNavMap;
+        NavMap.MapClicked += OnNavMapClicked;  // Sunrise-add перейти к месту клика для ИИ
     }
 
     public void Set(string stationName, EntityUid? mapUid)
@@ -353,6 +355,24 @@ public sealed partial class CrewMonitoringWindow : FancyWindow
 
         UpdateSensorsTable(_trackedEntity, prevTrackedEntity);
     }
+
+    // Sunrise-start перейти к месту клика для ИИ
+    private void OnNavMapClicked(EntityCoordinates coordinates)
+    {
+        MapClicked?.Invoke(coordinates);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            NavMap.TrackedEntitySelectedAction -= SetTrackedEntityFromNavMap;
+            NavMap.MapClicked -= OnNavMapClicked;
+        }
+
+        base.Dispose(disposing);
+    }
+    // Sunrise-end
 
     private void UpdateSensorsTable(NetEntity? currTrackedEntity, NetEntity? prevTrackedEntity)
     {

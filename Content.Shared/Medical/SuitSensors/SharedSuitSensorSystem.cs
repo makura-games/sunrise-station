@@ -19,6 +19,7 @@ using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
+using Robust.Shared.GameObjects; // Sunrise-add перейти к месту клика для ИИ
 
 namespace Content.Shared.Medical.SuitSensors;
 
@@ -328,6 +329,8 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
         sensors.Comp.Mode = mode;
         Dirty(sensors);
 
+        RaiseLocalEvent(sensors.Owner, new SuitSensorModeChangedEvent(mode)); // Sunrise-add перейти к месту клика для ИИ
+
         if (userUid != null)
         {
             var msg = Loc.GetString("suit-sensor-mode-state", ("mode", GetModeName(mode)));
@@ -445,3 +448,14 @@ public abstract partial class SharedSuitSensorSystem : EntitySystem
         return status;
     }
 }
+// Sunrise-start перейти к месту клика для ИИ
+public sealed class SuitSensorModeChangedEvent : EntityEventArgs
+{
+    public SuitSensorMode Mode { get; }
+
+    public SuitSensorModeChangedEvent(SuitSensorMode mode)
+    {
+        Mode = mode;
+    }
+}
+// Sunrise-end
