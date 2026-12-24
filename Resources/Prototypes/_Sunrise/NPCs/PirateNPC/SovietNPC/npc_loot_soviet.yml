@@ -1222,6 +1222,12 @@
       prob: 0.35
     - id: SunriseBlyashankaHarness
       prob: 0.35
+    - id: SunriseMechReactorBurnout
+      prob: 0.6
+      orGroup: SovietMechReactor
+    - id: SunriseMechReactorLonghaul
+      prob: 0.4
+      orGroup: SovietMechReactor
     # Weapon
     - id: SunriseWeaponMechCombatRpd
       prob: 0.2

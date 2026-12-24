@@ -127,3 +127,47 @@
     color: "#b89f25"
   - type: AccessReader
     access: [["Pirate"]]
+
+- type: entity
+  id: SunriseComputerGunneryPirate
+  parent: [BaseRustGoldComputer, ComputerGunnery]
+  suffix: Pirate, 500m
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Structures/Machines/computers.rsi
+    layers:
+    - map: ["computerLayerBody"]
+      state: goldrustcomputer
+    - map: ["computerLayerKeyboard"]
+      state: null
+    - map: ["computerLayerScreen"]
+      state: eris_control
+    - map: ["computerLayerKeys"]
+      state: generic_keys
+    - map: ["enum.WiresVisualLayers.MaintenancePanel"]
+      state: generic_panel_open
+
+  - type: Wires
+    boardName: wires-board-name-computer
+    layoutId: ComputerAi
+
+- type: entity
+  id: SunriseComputerGunneryPirate1000
+  parent: SunriseComputerGunneryPirate
+  suffix: Pirate, 1000m
+  components:
+  - type: RadarConsole
+    maxRange: 1024
+  - type: GunneryConsole
+    maxRange: 1024
+
+- type: entity
+  id: SunriseComputerGunneryPirate2000
+  parent: SunriseComputerGunneryPirate
+  suffix: Pirate, 2000m
+  components:
+  - type: RadarConsole
+    maxRange: 2048
+  - type: GunneryConsole
+    maxRange: 2048
+  - type: BlockedTool

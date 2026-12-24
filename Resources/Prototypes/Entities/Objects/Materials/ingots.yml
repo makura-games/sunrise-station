@@ -35,7 +35,6 @@
     tags:
     - Ingot
     - ConstructionMaterial
-    - PirateBountyGoldIngot # Sunrise-Edit
   - type: Sprite
     state: gold_3
     layers:

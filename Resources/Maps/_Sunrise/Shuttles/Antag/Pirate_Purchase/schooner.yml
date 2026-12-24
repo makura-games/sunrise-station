@@ -2412,7 +2412,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 6.5,-4.5
-- proto: Gyroscope
+- proto: SunriseGyroscopePirate
   entities:
   - uid: 282
     components:

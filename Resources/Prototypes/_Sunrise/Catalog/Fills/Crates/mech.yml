@@ -25,7 +25,7 @@
         - id: DurandCentralElectronics
         - id: DurandPeripheralsElectronics
         - id: DurandTargetingElectronics
-        - id: PowerCageSmall
+        - id: SunriseMechReactorWorkhorse
         - id: MechAirTank
         - id: MechThruster
         - id: SheetPlasteel10
@@ -59,7 +59,7 @@
         - id: DurandTargetingElectronics
         - id: SheetRPGlass1
           amount: 4
-        - id: PowerCageSmall
+        - id: SunriseMechReactorBurnout
         - id: MechAirTank
         - id: MechThruster
         - id: PartRodMetal10
@@ -95,7 +95,7 @@
         - id: GygaxPeripheralsElectronics
         - id: GygaxTargetingElectronics
         - id: SheetRGlass1
-        - id: PowerCageSmall
+        - id: SunriseMechReactorBurnout
         - id: MechAirTank
         - id: SunriseBlyashankaArmorPlate
         - id: SunriseWeaponMechCombatRpd

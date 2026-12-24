@@ -63,6 +63,7 @@ public sealed partial class EncryptionKeySystem : EntitySystem
             return;
 
         component.Channels.Clear();
+        component.ReceiveOnlyChannels.Clear(); // Sunrise added - обновляем каналы только для приёма
         component.DefaultChannel = null;
 
         foreach (var ent in component.KeyContainer.ContainedEntities)
@@ -70,6 +71,7 @@ public sealed partial class EncryptionKeySystem : EntitySystem
             if (TryComp<EncryptionKeyComponent>(ent, out var key))
             {
                 component.Channels.UnionWith(key.Channels);
+                component.ReceiveOnlyChannels.UnionWith(key.ReceiveOnlyChannels); // Sunrise added - собираем каналы только для приёма
                 component.DefaultChannel ??= key.DefaultChannel;
             }
         }
@@ -184,6 +186,7 @@ public sealed partial class EncryptionKeySystem : EntitySystem
                     "examine-encryption-channel");
             }
         }
+        ExamineReceiveOnlyChannels(component.ReceiveOnlyChannels, args); // Sunrise added - показываем каналы только для приёма
     }
 
     private void OnKeyExamined(EntityUid uid, EncryptionKeyComponent component, ExaminedEvent args)
@@ -196,6 +199,7 @@ public sealed partial class EncryptionKeySystem : EntitySystem
             args.PushMarkup(Loc.GetString("examine-encryption-channels-prefix"));
             AddChannelsExamine(component.Channels, component.DefaultChannel, args, ProtoMan, "examine-encryption-channel");
         }
+        ExamineReceiveOnlyChannels(component.ReceiveOnlyChannels, args); // Sunrise added - показываем каналы только для приёма
     }
 
     /// <summary>

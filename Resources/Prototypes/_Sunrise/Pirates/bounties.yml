@@ -172,26 +172,24 @@
   group: PirateBountyPirate
   entries:
   - name: pirate-bounty-item-captain-gloves
-    amount: 2
+    amount: 1
     whitelist:
-      components:
-      - Clothing
-      - Insulated
-      requireAll: true
+      tags:
+      - PirateBountyCaptainGloves
 
 - type: cargoBounty
   id: PirateBountyGyro
-  reward: 7500
+  reward: 5000
   doubloons: 1
   description: bounty-description-pirate-generic
   idPrefix: PB
   group: PirateBountyScrapper
   entries:
   - name: pirate-bounty-item-gyro
-    amount: 2
+    amount: 1
     whitelist:
-      components:
-      - Thruster
+      tags:
+      - PirateBountyGyroscope
 
 - type: cargoBounty
   id: PirateBountyDefib
@@ -218,13 +216,13 @@
   - name: pirate-bounty-item-alcohol
     amount: 2
     whitelist:
-      components:
-      - ReagentDispenser
+      tags:
+      - PirateBountyBoozeDispenser
 
 - type: cargoBounty
   id: PirateBountyThruster
-  reward: 10000
-  doubloons: 5
+  reward: 6000
+  doubloons: 3
   description: bounty-description-pirate-generic
   idPrefix: PB
   group: PirateBountyScrapper
@@ -232,22 +230,22 @@
   - name: pirate-bounty-item-thruster
     amount: 3
     whitelist:
-      components:
-      - Thruster
+      tags:
+      - PirateBountyThruster
 
 - type: cargoBounty
   id: PirateBountyGravGen
-  reward: 12500
-  doubloons: 5
+  reward: 7500
+  doubloons: 4
   description: bounty-description-pirate-generic
   idPrefix: PB
   group: PirateBountyPirate
   entries:
   - name: pirate-bounty-item-grav-gen
-    amount: 2
+    amount: 1
     whitelist:
-      components:
-      - GravityGenerator
+      tags:
+      - PirateBountyGravityGeneratorBoard
 
 - type: cargoBounty
   id: PirateBountyHardsuits
@@ -272,10 +270,10 @@
   group: PirateBountyFreelancer
   entries:
   - name: pirate-bounty-item-rtg
-    amount: 2
+    amount: 1
     whitelist:
-      components:
-      - PowerSupplier
+      tags:
+      - PirateBountyRTG
 
 - type: cargoBounty
   id: PirateBountySalvGas
@@ -288,10 +286,8 @@
   - name: pirate-bounty-item-salv-gas
     amount: 3
     whitelist:
-      components:
-      - BreathMask
-      - Pierceable
-      requireAll: true
+      tags:
+      - PirateBountyExplorerMask
 
 - type: cargoBounty
   id: PirateBountyRDHardsuit
@@ -335,8 +331,8 @@
   - name: pirate-bounty-item-hotplate
     amount: 1
     whitelist:
-      components:
-      - SolutionHeater
+      tags:
+      - PirateBountyHotplate
 
 - type: cargoBounty
   id: PirateBountyMedicalFabBoard
@@ -377,10 +373,8 @@
   - name: pirate-bounty-item-ore-box
     amount: 2
     whitelist:
-      components:
-      - Climbable
-      - Storage
-      requireAll: true
+      tags:
+      - PirateBountyOreBox
 
 - type: cargoBounty
   id: PirateBountyAutolathe
@@ -393,8 +387,8 @@
   - name: pirate-bounty-item-autolathe
     amount: 2
     whitelist:
-      components:
-      - Lathe
+      tags:
+      - PirateBountyAutolathe
 
 - type: cargoBounty
   id: PirateBountyDiamond
@@ -425,20 +419,6 @@
       - PirateBountyGoldIngot
 
 - type: cargoBounty
-  id: PirateBountyPlasmaCanister
-  reward: 15000
-  doubloons: 1
-  description: bounty-description-pirate-generic
-  idPrefix: PB
-  group: PirateBountyPirate
-  entries:
-  - name: pirate-bounty-item-plasma-canister
-    amount: 4
-    whitelist:
-      components:
-      - GasCanister
-
-- type: cargoBounty
   id: PirateBountyHydroTray
   reward: 7500
   doubloons: 3
@@ -449,8 +429,8 @@
   - name: pirate-bounty-item-hydro-tray
     amount: 2
     whitelist:
-      components:
-      - PlantHolder
+      tags:
+      - PirateBountyHydroTray
 
 - type: cargoBounty
   id: PirateBountyEnforcer
@@ -463,7 +443,5 @@
   - name: pirate-bounty-item-enforcer
     amount: 1
     whitelist:
-      components:
-      - Gun
-      - BallisticAmmoProvider
-      requireAll: true
+      tags:
+      - PirateBountyEnforcer

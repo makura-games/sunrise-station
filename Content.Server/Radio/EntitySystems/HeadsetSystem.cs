@@ -45,10 +45,13 @@ public sealed partial class HeadsetSystem : SharedHeadsetSystem
         if (!Resolve(uid, ref keyHolder))
             return;
 
-        if (keyHolder.Channels.Count == 0)
+        if (keyHolder.Channels.Count == 0 && keyHolder.ReceiveOnlyChannels.Count == 0) // Sunrise edit - учитываем каналы только для приёма
             RemComp<ActiveRadioComponent>(uid);
         else
+        {
             EnsureComp<ActiveRadioComponent>(uid).Channels = new(keyHolder.Channels);
+            Comp<ActiveRadioComponent>(uid).Channels.UnionWith(keyHolder.ReceiveOnlyChannels); // Sunrise added - подключаем каналы только для приёма
+        }
     }
 
     private void OnSpeak(EntityUid uid, WearingHeadsetComponent component, EntitySpokeEvent args)

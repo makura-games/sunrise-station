@@ -1,0 +1,132 @@
+# Теги предметов для пиратских заказов.
+- type: !PartialOnly entity
+  id: ClothingHandsGlovesCaptain
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - WhitelistChameleon
+    - PirateBountyCaptainGloves
+
+- type: !PartialOnly entity
+  id: ClothingMaskGasExplorer
+  components:
+  - type: Tag
+    tags:
+    - HamsterWearable
+    - FaceCovered
+    - WhitelistChameleon
+    - PirateBountyExplorerMask
+
+- type: !PartialOnly entity
+  id: ClothingOuterHardsuitRd
+  components:
+  - type: Tag
+    tags:
+    - PirateBountyRDHardsuit
+
+- type: !PartialOnly entity
+  id: MedicalTechFabCircuitboard
+  components:
+  - type: Tag
+    tags:
+    - PirateBountyMedicalFabBoard
+
+- type: !PartialOnly entity
+  id: ArtifactAnalyzerMachineCircuitboard
+  components:
+  - type: Tag
+    tags:
+    - PirateBountyArtifactAnalyzer
+
+- type: !PartialOnly entity
+  id: GyroscopeMachineCircuitboard
+  components:
+  - type: Tag
+    tags:
+    - Board
+    - PirateBountyGyroscope
+
+- type: !PartialOnly entity
+  id: MiniGravityGeneratorCircuitboard
+  components:
+  - type: Tag
+    tags:
+    - Board
+    - PirateBountyGravityGeneratorBoard
+
+- type: !PartialOnly entity
+  id: IngotGold
+  components:
+  - type: Tag
+    tags:
+    - PirateBountyGoldIngot
+
+- type: !PartialOnly entity
+  id: WeaponShotgunEnforcer
+  components:
+  - type: Tag
+    tags:
+    - PirateBountyEnforcer
+
+- type: !PartialOnly entity
+  id: BoozeDispenserEmpty
+  components:
+  - type: Tag
+    tags:
+    - PirateBountyBoozeDispenser
+
+- type: !PartialOnly entity
+  id: hydroponicsTray
+  components:
+  - type: Tag
+    tags:
+    - PirateBountyHydroTray
+
+- type: !PartialOnly entity
+  id: Autolathe
+  components:
+  - type: Tag
+    tags:
+    - Structure
+    - PirateBountyAutolathe
+
+- type: !PartialOnly entity
+  id: ChemistryHotplate
+  components:
+  - type: Tag
+    tags:
+    - Structure
+    - PirateBountyHotplate
+
+- type: !PartialOnly entity
+  id: OreBox
+  components:
+  - type: Tag
+    tags:
+    - Structure
+    - PirateBountyOreBox
+
+- type: !PartialOnly entity
+  id: BaseRTG
+  components:
+  - type: Tag
+    tags:
+    - Structure
+    - PirateBountyRTG
+
+- type: !PartialOnly entity
+  id: Thruster
+  components:
+  - type: Tag
+    tags:
+    - Structure
+    - PirateBountyThruster
+
+- type: !PartialOnly entity
+  id: Gyroscope
+  components:
+  - type: Tag
+    tags:
+    - Structure
+    - PirateBountyGyroscope

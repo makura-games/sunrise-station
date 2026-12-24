@@ -42,6 +42,18 @@
 
 
 - type: cargoProduct
+  id: PirateMarketEncryptionKey
+  name: pirate-market-encryption-key-name
+  description: pirate-market-encryption-key-description
+  product: SunriseEncryptionKeyPirate
+  icon:
+    sprite: Objects/Devices/encryption_keys.rsi
+    state: crypt_rusted
+  cost: 500
+  category: pirateproduct-category-name-tools
+  group: pirateMarketPirate
+
+- type: cargoProduct
   id: PirateMarketCoalpenKit
   icon:
     sprite: Structures/Storage/Crates/piratechest.rsi
