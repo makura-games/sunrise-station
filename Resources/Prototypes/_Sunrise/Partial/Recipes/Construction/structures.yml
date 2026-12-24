@@ -1,0 +1,7 @@
+# Мостик кладётся и прямо на базальт: так можно перейти лаву.
+- type: !PartialOnly construction
+  id: Catwalk
+  conditions:
+  - !type:TileType
+    !CombineIndex:1 targets:
+    - FloorBasalt

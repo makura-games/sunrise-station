@@ -56,7 +56,7 @@ public sealed partial class CrewMonitoringConsoleSystem : EntitySystem
         // The grid must have a NavMapComponent to visualize the map in the UI
         var xform = Transform(uid);
 
-        if (xform.GridUid != null)
+        if (xform.GridUid != null && xform.GridUid != xform.MapUid) // Sunrise edit - навигационная карта всей земли планеты слишком дорога
             EnsureComp<NavMapComponent>(xform.GridUid.Value);
 
         // Update all sensors info

@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
+using Content.Shared._Sunrise.Planets; // Sunrise added - строительство у корпуса на планете
 using Content.Shared.Administration.Logs;
 using Content.Shared.Database;
 using Content.Shared.Interaction;
@@ -37,6 +38,7 @@ public sealed partial class FloorTileSystem : EntitySystem
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private PlanetGridSystem _planetGrid = default!; // Sunrise added - строительство у корпуса на планете
 
     [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
 
@@ -66,7 +68,7 @@ public sealed partial class FloorTileSystem : EntitySystem
             return;
 
         // this looks a bit sussy but it might be because it needs to be able to place off of grids and expand them
-        var location = args.ClickLocation.AlignWithClosestGridTile();
+        var location = _planetGrid.RetargetToAdjacentGrid(args.ClickLocation).AlignWithClosestGridTile(); // Sunrise edit - клетка у корпуса на планете продолжает корпус, а не землю
         var locationMap = _transform.ToMapCoordinates(location);
         if (locationMap.MapId == MapId.Nullspace)
             return;
@@ -87,7 +89,7 @@ public sealed partial class FloorTileSystem : EntitySystem
 
                 tuple.weh = false;
                 return false;
-            });
+            }, includeMap: false); // Sunrise edit - земля планеты под корпусом не считается соседней сеткой
 
         if (!state.inRange)
         {

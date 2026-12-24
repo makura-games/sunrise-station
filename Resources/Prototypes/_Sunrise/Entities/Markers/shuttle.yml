@@ -7,3 +7,14 @@
       blockRotate: true
     - type: Sprite
       state: pink
+
+- type: entity
+  id: SunriseFtlDockBeacon
+  parent: MarkerBase
+  name: station docks
+  components:
+    - type: FTLSmashImmune
+    - type: FTLBeacon
+    - type: FtlDockBeacon
+    - type: Sprite
+      state: pink

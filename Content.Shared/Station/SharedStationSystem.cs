@@ -263,6 +263,17 @@ public abstract partial class SharedStationSystem : EntitySystem
                 continue;
             }
 
+            // Sunrise added start - земля планеты принадлежит станции целиком, на каком бы расстоянии игрок ни был
+            if (gridUid != null &&
+                gridUid == xform.MapUid &&
+                _stationMemberQuery.TryComp(gridUid, out var member) &&
+                CompOrNull<StationDataComponent>(member.Station) == dataComponent)
+            {
+                filter.AddPlayer(session);
+                continue;
+            }
+            // Sunrise added end
+
             // If not directly on a grid, check against cached rotated bounds
             var position = _transform.GetWorldPosition(xform);
 

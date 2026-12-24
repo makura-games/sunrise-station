@@ -27,6 +27,11 @@ public sealed partial class SpaceGarbageSystem : EntitySystem
         if (ourXform.GridUid == otherXform.GridUid)
             return;
 
+        // Sunrise added start - на планете мусор лежит на земле у корпуса, а не летит к нему из космоса
+        if (ourXform.GridUid == ourXform.MapUid || otherXform.GridUid == otherXform.MapUid)
+            return;
+        // Sunrise added end
+
         QueueDel(uid);
     }
 }

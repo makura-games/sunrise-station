@@ -12,3 +12,8 @@
   id: PlatingSnow
   sprite: /Textures/_Sunrise/Tiles/snow_plating.png #Not in the snow planet RSI because it doesn't have any metadata. Should probably be moved to its own folder later.
   variants: 1
+
+- type: !PartialOnly tile
+  id: PlatingRCD
+  baseWhitelist:
+  - FloorBasalt

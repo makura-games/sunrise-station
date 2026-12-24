@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Planets; // Sunrise added - строительство у корпуса на планете
 using Content.Shared.Administration.Logs;
 using Content.Shared.Charges.Systems;
 using Content.Shared.Construction;
@@ -43,6 +44,7 @@ public sealed partial class RCDSystem : EntitySystem
     [Dependency] private SharedMapSystem _mapSystem = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TagSystem _tags = default!;
+    [Dependency] private PlanetGridSystem _planetGrid = default!; // Sunrise added - строительство у корпуса на планете
 
     private readonly int _instantConstructionDelay = 0;
     private readonly EntProtoId _instantConstructionFx = "EffectRCDConstruct0";
@@ -144,6 +146,11 @@ public sealed partial class RCDSystem : EntitySystem
         // Initial validity checks
         if (!location.IsValid(EntityManager))
             return;
+
+        // Sunrise added start - клетка у корпуса на планете продолжает корпус, а не землю
+        if (prototype.Mode == RcdMode.ConstructTile)
+            location = _planetGrid.RetargetToAdjacentGrid(location);
+        // Sunrise added end
 
         // Get grid corresponding to user's click location.
         // If that doesn't exist, try using the one they're standing on.

@@ -845,7 +845,7 @@ public sealed partial class ShuttleSystem
             // We don't include this in the actual targetAABB because then we would be double-expanding it.
             // Once in this loop, then again when placing the shuttle later.
             // Note that targetAABB already has expansionAmount factored in already.
-            Maps.FindGridsIntersecting(mapId, targetAABB.Enlarged(maxOffset), ref grids);
+            Maps.FindGridsIntersecting(mapId, targetAABB.Enlarged(maxOffset), ref grids, includeMap: false); // Sunrise edit - земля планеты не преграда, иначе шаттл садится за всей загруженной местностью
 
             foreach (var grid in grids)
             {
@@ -897,7 +897,7 @@ public sealed partial class ShuttleSystem
 
         // TODO: This should prefer the position's angle instead.
         // TODO: This is pretty crude for multiple landings.
-        if (nearbyGrids.Count > 1 || !_mapQuery.HasComp(targetXform.GridUid))
+        if (nearbyGrids.Count > 0 || !_mapQuery.HasComp(targetXform.GridUid)) // Sunrise edit - самой карты среди соседних сеток больше нет
         {
             // Pick a random angle
             var offsetAngle = _random.NextAngle();
@@ -906,13 +906,15 @@ public sealed partial class ShuttleSystem
             var minRadius = MathF.Max(targetAABB.Width / 2f, targetAABB.Height / 2f);
             spawnPos = targetAABB.Center + offsetAngle.RotateVec(new Vector2(_random.NextFloat(minRadius + minOffset, minRadius + maxOffset), 0f));
         }
-        else if (shuttleBody != null)
-        {
-            (spawnPos, angle) = _transform.GetWorldPositionRotation(targetXform);
-        }
+        // Sunrise edit start - ветка ставила шаттл в начало карты, а угол ниже всё равно задаётся заново
+        // else if (shuttleBody != null)
+        // {
+        //     (spawnPos, angle) = _transform.GetWorldPositionRotation(targetXform);
+        // }
+        // Sunrise edit end
         else
         {
-            spawnPos = _transform.GetWorldPosition(targetXform);
+            spawnPos = _transform.ToWorldPosition(targetCoordinates); // Sunrise edit - вместо цели бралось начало карты, а там может стоять станция
         }
 
         var offset = Vector2.Zero;

@@ -1,0 +1,90 @@
+- type: planetProfile
+  id: SunriseLavaland
+  name: sunrise-planets-lavaland-name
+  range: 200
+  preloadRange: 24
+  zones:
+  - id: Safe
+    maxDistance: 24
+    biome: SunriseLavalandSafe
+  - id: Near
+    maxDistance: 70
+    biome: SunriseLavalandNear
+  - id: Middle
+    maxDistance: 130
+    biome: SunriseLavalandMiddle
+  - id: Deep
+    biome: SunriseLavalandDeep
+  zoneNoise:
+    seed: 31
+    frequency: 0.04
+    noiseType: OpenSimplex2
+    # Без мелких октав граница местами идёт прямой линией
+    fractalType: FBm
+    octaves: 3
+  zoneDistortion: 10
+  # Около 30 кПа: дышать этим нельзя, но и давление ещё не ранит.
+  # Углекислый газ нужен, чтобы воздух считался ядовитым и внутренний баллон включался сам.
+  atmosphere:
+    volume: 2500
+    temperature: 300
+    moles:
+      Oxygen: 14
+      Nitrogen: 14
+      CarbonDioxide: 2.1
+  mapLight: "#A34931"
+  beaconsOnly: true
+  components:
+  - type: WeatherSchedule
+    firstDelay: { min: 600, max: 780 }
+    interval: { min: 360, max: 600 }
+    escalation: { start: 6000, end: 9000, intervalMultiplier: 0.5, durationMultiplier: 1.6 }
+    entries:
+    - weight: 9
+      warning: &AshStormWarning
+        weather: WeatherAshfallLight
+        duration: 30
+        message: sunrise-weather-ash-storm-warning
+        sound:
+          path: /Audio/Effects/Weather/wind_5_1.ogg
+      active:
+        weather: SunriseWeatherAshStorm
+        duration: { min: 60, max: 120 }
+        message: sunrise-weather-ash-storm-active
+      ending:
+        weather: WeatherAshfallLight
+        duration: 30
+        message: sunrise-weather-ash-storm-ending
+    # Безобидный пеплопад. Предупреждение то же, что у бури, иначе исход будет известен заранее
+    - weight: 1
+      warning: *AshStormWarning
+      active:
+        weather: WeatherAshfall
+        duration: { min: 60, max: 120 }
+        message: sunrise-weather-ash-storm-harmless
+  - type: PlanetPopulation
+    zones:
+      Near: { table: SunriseLavalandFaunaNear, target: 30, spacing: 14 }
+      Middle: { table: SunriseLavalandFaunaMiddle, target: 50, spacing: 12 }
+      Deep: { table: SunriseLavalandFaunaDeep, target: 40, spacing: 11 }
+  pois:
+  - poi: SunrisePoiHierophant
+    count: { min: 1, max: 1 }
+  - poi: SunrisePoiAshDrake
+    count: { min: 1, max: 1 }
+  - poi: SunrisePoiAshWalkerCamp
+    count: { min: 1, max: 1 }
+  - poi: SunrisePoiPulsingTumor
+    count: { min: 2, max: 2 }
+  - poi: SunrisePoiOreVentSmall
+    count: { min: 3, max: 3 }
+  - poi: SunrisePoiOreVentMedium
+    count: { min: 2, max: 2 }
+  - poi: SunrisePoiOreVentLarge
+    count: { min: 2, max: 2 }
+  - poi: SunrisePoiNecropolisNestWatcher
+    count: { min: 2, max: 3 }
+  - poi: SunrisePoiNecropolisNestGoliath
+    count: { min: 2, max: 3 }
+  - poi: SunrisePoiNecropolisNestLegion
+    count: { min: 2, max: 3 }

@@ -1,3 +1,4 @@
+using Content.Server._Sunrise.Storyteller.Components;
 using Content.Server.Actions;
 using Content.Server.DoAfter;
 using Content.Server.Station.Components;
@@ -18,7 +19,6 @@ using Robust.Server.GameObjects;
 using Content.Shared.Tag;
 using Robust.Server.Containers;
 using Robust.Shared.Toolshed.TypeParsers;
-using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.Antags.Abductor;
 
@@ -38,7 +38,7 @@ public sealed partial class AbductorSystem : SharedAbductorSystem
     [Dependency] private ContainerSystem _container = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedVirtualItemSystem _virtualItem = default!;
-    private readonly EntProtoId _nanoStation = "StandardNanotrasenStation";
+
     public override void Initialize()
     {
         SubscribeLocalEvent<AbductorHumanObservationConsoleComponent, BeforeActivatableUIOpenEvent>(OnBeforeActivatableUIOpen);
@@ -162,10 +162,7 @@ public sealed partial class AbductorSystem : SharedAbductorSystem
 
         foreach (var station in stations)
         {
-            if (!TryComp(station, out MetaDataComponent? meta) || meta.EntityPrototype == null)
-                continue;
-
-            if (meta.EntityPrototype.ID != _nanoStation)
+            if (!HasComp<MainStationComponent>(station))
                 continue;
 
             if (_stationSystem.GetLargestGrid(station) is not { } grid

@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Client.Gameplay;
 using Content.Client.Hands.Systems;
+using Content.Shared._Sunrise.Planets; // Sunrise added - строительство у корпуса на планете
 using Content.Shared.Hands.Components;
 using Content.Shared.Interaction;
 using Content.Shared.RCD.Components;
@@ -20,6 +21,7 @@ public sealed partial class AlignRCDConstruction : PlacementMode
     private readonly HandsSystem _handsSystem;
     private readonly RCDSystem _rcdSystem;
     private readonly SharedTransformSystem _transformSystem;
+    private readonly PlanetGridSystem _planetGrid; // Sunrise added - строительство у корпуса на планете
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private IStateManager _stateManager = default!;
 
@@ -38,6 +40,7 @@ public sealed partial class AlignRCDConstruction : PlacementMode
         _handsSystem = _entityManager.System<HandsSystem>();
         _rcdSystem = _entityManager.System<RCDSystem>();
         _transformSystem = _entityManager.System<SharedTransformSystem>();
+        _planetGrid = _entityManager.System<PlanetGridSystem>(); // Sunrise added - строительство у корпуса на планете
 
         ValidPlaceColor = ValidPlaceColor.WithAlpha(PlaceColorBaseAlpha);
     }
@@ -45,7 +48,12 @@ public sealed partial class AlignRCDConstruction : PlacementMode
     public override void AlignPlacementMode(ScreenCoordinates mouseScreen)
     {
         _unalignedMouseCoords = ScreenToCursorGrid(mouseScreen);
-        MouseCoords = _unalignedMouseCoords.AlignWithClosestGridTile(SearchBoxSize, _entityManager);
+        // Sunrise edit start - призрак тайла показывает ту же сетку, на которую его положит сервер
+        var alignCoords = pManager.CurrentPermission!.IsTile
+            ? _planetGrid.RetargetToAdjacentGrid(_unalignedMouseCoords)
+            : _unalignedMouseCoords;
+        MouseCoords = alignCoords.AlignWithClosestGridTile(SearchBoxSize, _entityManager);
+        // Sunrise edit end
 
         var gridId = _transformSystem.GetGrid(MouseCoords);
 

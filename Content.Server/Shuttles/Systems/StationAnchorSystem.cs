@@ -3,6 +3,7 @@ using Content.Server.Power.EntitySystems;
 using Content.Server.Shuttles.Components;
 using Content.Shared.Construction.Components;
 using Content.Shared.Popups;
+using Robust.Shared.Map.Components; // Sunrise added - проверка карты-планеты
 
 namespace Content.Server.Shuttles.Systems;
 
@@ -75,7 +76,7 @@ public sealed partial class StationAnchorSystem : EntitySystem
         {
             _shuttleSystem.Disable(grid.Value);
         }
-        else
+        else if (!HasComp<MapGridComponent>(transform.MapUid)) // Sunrise edit - на планете корпус держит земля, а не якорь
         {
             _shuttleSystem.Enable(grid.Value);
         }

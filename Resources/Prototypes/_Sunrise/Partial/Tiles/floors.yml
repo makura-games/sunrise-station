@@ -162,3 +162,8 @@
   id: FloorWoodLarge
   sprite: /Textures/_Sunrise/Tiles/wood_large.png
   variants: 4
+
+- type: !PartialOnly tile
+  id: BaseStationTile
+  baseWhitelist:
+  - FloorBasalt

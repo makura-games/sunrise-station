@@ -52,6 +52,11 @@ public sealed partial class ShuttleConsoleSystem
             return;
         }
 
+        // Sunrise added start - маяк доков стыкует шаттл со станцией, а не сажает его на себя
+        if (TryUseDockBeacon(ent, (beaconEnt, targetXform)))
+            return;
+        // Sunrise added end
+
         // Sunrise-Start
         if (!TryComp<FTLBeaconComponent>(beaconEnt, out var beaconComponent))
             return;

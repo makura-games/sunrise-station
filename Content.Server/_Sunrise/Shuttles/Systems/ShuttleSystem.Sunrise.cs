@@ -5,6 +5,7 @@ using Content.Server._Sunrise.Shuttles.Components;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared.Atmos.Components;
+using Content.Shared.Mind.Components;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Timing;
 using Robust.Shared.Collections;
@@ -24,6 +25,7 @@ public sealed partial class ShuttleSystem
      */
     private const float SunriseFtlThrowForce = 20f;
     private const float SunriseArrivalsFtlOffset = 10000f;
+    [Dependency] private SharedGridTraversalSystem _traversal = default!;
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
     [Dependency] private EntityQuery<FTLMapComponent> _ftlMapQuery = default!;
     [Dependency] private EntityQuery<ImmortalGridComponent> _immortalGridQuery = default!;
@@ -211,11 +213,70 @@ public sealed partial class ShuttleSystem
         if (config != null)
         {
             DockSunriseFtl((shuttleUid, shuttleXform), config, deleteObstacles);
+            SettleOnPlanet((shuttleUid, shuttleXform));
             return true;
         }
 
-        TryFTLProximity(shuttleUid, targetUid, shuttleXform, targetXform);
+        if (TryFTLProximity(shuttleUid, targetUid, shuttleXform, targetXform))
+            SettleOnPlanet((shuttleUid, shuttleXform));
+
         return false;
+    }
+
+    /// <summary>
+    /// Ставит прибывший без полёта шаттл на планету так же, как обычное завершение FTL:
+    /// корпус неподвижен, под ним расчищено. О такой посадке никто не предупреждён,
+    /// поэтому люди под корпусом не гибнут, а оказываются на борту.
+    /// </summary>
+    private void SettleOnPlanet(Entity<TransformComponent> shuttle)
+    {
+        if (shuttle.Comp.MapUid is not { } planet || !_mapGridQuery.HasComp(planet))
+            return;
+
+        Disable(shuttle);
+
+        var people = GetPeopleOnGround(planet);
+        foreach (var uid in people)
+        {
+            AddComp<FTLSmashImmuneComponent>(uid);
+        }
+
+        Smimsh(shuttle, xform: shuttle.Comp);
+
+        foreach (var uid in people)
+        {
+            RemComp<FTLSmashImmuneComponent>(uid);
+
+            // Кто лежит на каталке или сидит в мехе, переезжает вместе с ними.
+            var xform = Transform(uid);
+            if (!xform.Anchored && xform.ParentUid == planet)
+                _traversal.CheckTraversal(uid, xform, planet);
+        }
+    }
+
+    /// <summary>
+    /// Находит игроков на земле планеты и всё, в чём или на чём они там находятся: мех, шкаф, каталку,
+    /// товарища, который их несёт.
+    /// </summary>
+    private HashSet<EntityUid> GetPeopleOnGround(EntityUid planet)
+    {
+        var people = new HashSet<EntityUid>();
+        var query = EntityQueryEnumerator<MindContainerComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var mind, out var xform))
+        {
+            if (!mind.HasMind || xform.GridUid != planet)
+                continue;
+
+            while (uid != planet)
+            {
+                if (!_immuneQuery.HasComp(uid))
+                    people.Add(uid);
+
+                uid = Transform(uid).ParentUid;
+            }
+        }
+
+        return people;
     }
 
     /// <summary>
