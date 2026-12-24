@@ -21,7 +21,7 @@ uniform highp float feedback;
 uniform sampler2D STENCIL_TEXTURE;
 uniform highp vec3 starlight;
 uniform highp float pixelsPerTile;
-// Цвета поверхностей; альфа 0 там, где цвет неизвестен.
+// Цвета поверхностей, умноженные на альфу; она равна 0 там, где цвет неизвестен.
 uniform sampler2D ALBEDO_TEXTURE;
 // Насколько цвет стены окрашивает отброшенный ею свет, от 0 до 1.
 uniform highp float surfaceTint;
@@ -40,7 +40,7 @@ highp vec3 surfaceColour(highp vec2 uv)
 {
     highp vec4 albedo = texture2D(ALBEDO_TEXTURE, uv);
     highp float luma = dot(albedo.rgb, LUMA);
-    highp vec3 tint = luma > 0.01 ? min(albedo.rgb / luma, vec3(2.0)) : vec3(1.0);
+    highp vec3 tint = luma > 0.01 * albedo.a ? min(albedo.rgb / luma, vec3(2.0)) : vec3(1.0);
     return mix(vec3(1.0), tint, surfaceTint * albedo.a);
 }
 
@@ -167,7 +167,7 @@ void fragment()
                     {
                         highp vec3 weighted = light * floorColour.rgb;
                         highp vec3 shift = weighted - light * (dot(weighted, LUMA) / lightLuma);
-                        floorSum += shift * floorColour.a * halfLength;
+                        floorSum += shift * halfLength;
                     }
                 }
             }

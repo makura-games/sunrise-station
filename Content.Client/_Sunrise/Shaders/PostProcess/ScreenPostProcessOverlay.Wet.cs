@@ -23,6 +23,7 @@ public sealed partial class ScreenPostProcessOverlay
     private const float WetScale = 0.25f;
     private const float ReflectionSourceTiles = 2.75f;
     private const float ReflectionGlowTiles = 1.75f;
+    private const int GlossCellPixels = 16;
 
     [Dependency] private IClickMapManager _clickMaps = default!;
     private SpriteOpaqueBounds _reflectionBounds = default!;
@@ -37,7 +38,7 @@ public sealed partial class ScreenPostProcessOverlay
 
     private List<Entity<MapGridComponent>> _wetGrids = [];
     private readonly HashSet<Entity<PuddleComponent>> _puddles = new();
-    private readonly HashSet<Entity<SpriteComponent>> _coverCandidates = new();
+    private readonly CellMask _glossCells = new();
     private readonly List<(Matrix3x2 Transform, int Start, int Count)> _shinyGrids = new();
     private readonly List<(Box2 Box, float Shine)> _shinyTiles = new();
     private readonly List<(Entity<SpriteComponent> Sprite, Vector2 Position, Angle Rotation)> _wetSprites = new();
@@ -95,7 +96,8 @@ public sealed partial class ScreenPostProcessOverlay
         if (padding > 0 && Matrix3x2.Invert(matrix, out var inverse))
             captureBounds = inverse.TransformBox(Box2.FromDimensions(Vector2.Zero, size));
 
-        CollectCovers(args.MapId, captureBounds, matrix, eyeRotation, size);
+        MarkGloss(matrix, eyeRotation, size, padding, ReflectionSourceTiles * pixelsPerTile);
+        CollectCovers(args.MapId, captureBounds, matrix, eyeRotation);
         if (padding > 0)
             strip = DrawReflectionStrip(args, res, new Vector2i(size.X, padding), matrix);
 
@@ -261,31 +263,57 @@ public sealed partial class ScreenPostProcessOverlay
         return _shinyTiles.Count != 0 || _wetSprites.Count != 0;
     }
 
-    private void CollectCovers(MapId mapId, Box2 worldAABB, Matrix3x2 matrix, Angle eyeRotation, Vector2i size)
+    /// <summary>
+    /// Отмечает участки маски, где шейдер прочитает накрывающие спрайты: сам глянец
+    /// и <paramref name="reach"/> пикселей над ним, откуда берутся отражения.
+    /// </summary>
+    private void MarkGloss(Matrix3x2 matrix, Angle eyeRotation, Vector2i size, int padding, float reach)
     {
-        _coverSprites.Clear();
-        _coverCandidates.Clear();
-        var targetBounds = Box2.FromDimensions(Vector2.Zero, size);
-        _lookup.GetEntitiesIntersecting(mapId,
-            worldAABB.Enlarged(1f),
-            _coverCandidates,
-            LookupFlags.Dynamic | LookupFlags.Static | LookupFlags.Sundries | LookupFlags.Approximate);
-        foreach (var sprite in _coverCandidates)
+        _glossCells.Reset(size, FloorReflections ? GlossCellPixels : (int) (GlossCellPixels * WetScale));
+
+        // Из полосы над кадром берётся и свечение ламп, поэтому её спрайты нужны все.
+        if (padding > 0)
+            _glossCells.Mark(Box2.FromDimensions(Vector2.Zero, new Vector2(size.X, padding)));
+
+        foreach (var (transform, start, count) in _shinyGrids)
         {
-            if (!sprite.Comp.AddToTree || sprite.Comp.Color.A <= 0f || sprite.Comp.DrawDepth <= (int) DrawDepth.Puddles)
-                continue;
-
-            var (position, rotation) = _xform.GetWorldPositionRotation(sprite.Owner);
-            var screenBounds = FloorReflections
-                ? matrix.TransformBox(_sprite.CalculateBounds(sprite, position, rotation, eyeRotation))
-                : default;
-            if (FloorReflections && !targetBounds.Intersects(screenBounds))
-                continue;
-
-            _coverSprites.Add((sprite, position, rotation, screenBounds));
+            var toMask = Matrix3x2.Multiply(transform, matrix);
+            for (var i = start; i < start + count; i++)
+            {
+                Mark(toMask.TransformBox(_shinyTiles[i].Box));
+            }
         }
 
-        _coverCandidates.Clear();
+        foreach (var (sprite, position, rotation) in _wetSprites)
+        {
+            Mark(matrix.TransformBox(_sprite.CalculateBounds(sprite, position, rotation, eyeRotation)));
+        }
+
+        // В маске Y растёт вниз, поэтому место над глянцем лежит за нижней границей Box2.
+        void Mark(Box2 box)
+        {
+            box.Bottom -= reach;
+            _glossCells.Mark(box);
+        }
+    }
+
+    // Спрайты вдали от глянца в маске ничего не меняют, а их отрисовка стоила бы второго прохода по всему кадру.
+    private void CollectCovers(MapId mapId, Box2 worldAABB, Matrix3x2 matrix, Angle eyeRotation)
+    {
+        _coverSprites.Clear();
+        _spriteTree.QueryAabb(_nearbySprites, mapId, worldAABB.Enlarged(1f));
+        foreach (var (uid, sprite, xform) in _nearbySprites)
+        {
+            if (sprite.Color.A <= 0f || sprite.DrawDepth <= (int) DrawDepth.Puddles)
+                continue;
+
+            var (position, rotation) = _xform.GetWorldPositionRotation(xform);
+            var screenBounds = matrix.TransformBox(_sprite.CalculateBounds((uid, sprite), position, rotation, eyeRotation));
+            if (_glossCells.Intersects(screenBounds))
+                _coverSprites.Add(((uid, sprite), position, rotation, screenBounds));
+        }
+
+        _nearbySprites.Clear();
         if (!FloorReflections)
             return;
 

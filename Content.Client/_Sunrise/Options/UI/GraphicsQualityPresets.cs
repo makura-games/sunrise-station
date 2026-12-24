@@ -68,14 +68,18 @@ public static class GraphicsQualityPresets
         return CVarNames.Contains(cVarName);
     }
 
-    public static void Apply(IConfigurationManager cfg, GraphicsQualityLevel level)
+    /// <summary>
+    /// Записывает CVar выбранного уровня, кроме перечисленных в <paramref name="except"/>.
+    /// </summary>
+    public static void Apply(IConfigurationManager cfg, GraphicsQualityLevel level, IReadOnlySet<string>? except = null)
     {
         if (level == GraphicsQualityLevel.Custom)
             return;
 
         foreach (var entry in Entries)
         {
-            entry.Apply(cfg, level);
+            if (except?.Contains(entry.Definition.Name) != true)
+                entry.Apply(cfg, level);
         }
     }
 

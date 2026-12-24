@@ -285,6 +285,7 @@ public sealed partial class ScreenPostProcessOverlay : Overlay
         _bloomShader.Dispose();
         _sourceShader.Dispose();
         _reflectionSourceShader.Dispose();
+        _occludedReflectionShader.Dispose();
         LightSource.Dispose();
         DisposeEmission();
         base.DisposeBehavior();

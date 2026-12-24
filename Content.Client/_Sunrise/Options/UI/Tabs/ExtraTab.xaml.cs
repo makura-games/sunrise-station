@@ -34,7 +34,12 @@ public sealed partial class ExtraTab : Control
     private readonly GraphicsPresetOption _graphicsPreset;
 
     /// <summary>
-    /// Пресет меняет также параметры в окне основных настроек игры.
+    /// Вызывается перед применением пресета графики: он меняет и параметры в окне основных настроек игры.
+    /// </summary>
+    public event Action? GraphicsPresetApplying;
+
+    /// <summary>
+    /// Вызывается после применения пресета графики.
     /// </summary>
     public event Action? GraphicsPresetApplied;
 
@@ -186,6 +191,7 @@ public sealed partial class ExtraTab : Control
 
         // Пресет сохраняется последним, чтобы применить его поверх отдельных настроек.
         _graphicsPreset = Control.AddOption(new GraphicsPresetOption(Control, _cfg, GraphicsPresetDropDown, _loc));
+        _graphicsPreset.Applying += () => GraphicsPresetApplying?.Invoke();
         _graphicsPreset.Applied += OnGraphicsPresetApplied;
 
         Control.Initialize();
