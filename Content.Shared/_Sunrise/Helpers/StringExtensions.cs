@@ -25,7 +25,7 @@ public static class StringExtensions
     /// - Убирает одиночные суррогаты и U+FFFE
     /// - Нормализует Unicode
     /// - Убирает недопустимые символы
-    /// - Убирает лишние пробелы в конце
+    /// - Убирает лишние пробелы
     /// </summary>
     /// <remarks>
     /// Рекомендуется для UI, содержащих LineEdit или подобные возможности передать текст на сервер.
@@ -44,6 +44,6 @@ public static class StringExtensions
         input = input.Normalize(NormalizationForm.FormC);
         input = _allowedCharsRegex.Replace(input, string.Empty);
 
-        return input.TrimEnd();
+        return input.Trim();
     }
 }
