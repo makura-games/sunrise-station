@@ -80,7 +80,7 @@ public sealed partial class CombatImpactSystem : EntitySystem
     private void DoStopThrow(Entity<ThrownItemComponent> ent)
     {
         ent.Comp.SunriseCombatImpact = false;
-        ApplyGrabStamina(ent);
+        ApplyGrabDamage(ent);
         _stun.TryKnockdown(ent.Owner, TimeSpan.FromSeconds(2), drop: false, force: true);
     }
 
@@ -121,7 +121,7 @@ public sealed partial class CombatImpactSystem : EntitySystem
 
         var source = ent.Comp.Thrower;
         if (firstGrabImpact)
-            ApplyGrabStamina(ent);
+            ApplyGrabDamage(ent);
         else if (ent.Comp.SunriseGrabContacts == null)
             _stamina.TakeStaminaDamage(ent.Owner, Math.Clamp(MathF.Floor(energy / 200f), 1f, 50f), source: source);
 
@@ -151,11 +151,8 @@ public sealed partial class CombatImpactSystem : EntitySystem
         _damage.TryChangeDamage((obstacle, structure), damage, origin: source, ignoreVariance: true);
     }
 
-    private void ApplyGrabStamina(Entity<ThrownItemComponent> ent)
+    private void ApplyGrabDamage(Entity<ThrownItemComponent> ent)
     {
-        if (!TryComp<StaminaComponent>(ent, out var stamina) || stamina.Critical)
-            return;
-
         var ratio = 1f;
         if (TryComp<PhysicsComponent>(ent.Comp.Thrower, out var thrower)
             && TryComp<PhysicsComponent>(ent, out var victim)
@@ -164,12 +161,18 @@ public sealed partial class CombatImpactSystem : EntitySystem
 
         // Если более тяжёлый весит не более чем на четверть больше, оба попадают в одну категорию.
         // 34% вместо трети исключают недобор до порога при округлении.
-        var fraction = ratio switch
+        var (fraction, blunt) = ratio switch
         {
-            > 1.25f => 0.50f,
-            < 0.80f => 0.25f,
-            _ => 0.34f,
+            > 1.25f => (0.50f, 15),
+            < 0.80f => (0.25f, 5),
+            _ => (0.34f, 10),
         };
+
+        _damage.TryChangeDamage(ent.Owner, new DamageSpecifier { DamageDict = { ["Blunt"] = blunt } }, origin: ent.Comp.Thrower);
+
+        if (!TryComp<StaminaComponent>(ent, out var stamina) || stamina.Critical)
+            return;
+
         _stamina.TakeStaminaDamage(ent.Owner, stamina.CritThreshold * fraction, stamina, source: ent.Comp.Thrower);
     }
 }

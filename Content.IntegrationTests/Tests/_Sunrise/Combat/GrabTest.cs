@@ -176,6 +176,12 @@ public sealed class GrabTest : InteractionTest
         });
     }
 
+    private float GetBluntDamage(EntityUid target)
+    {
+        var damage = SEntMan.System<DamageableSystem>().GetPositiveDamage((target, SEntMan.GetComponent<DamageableComponent>(target)));
+        return damage.DamageDict.TryGetValue("Blunt", out var blunt) ? (float) blunt : 0f;
+    }
+
     [TestCase("Heavy", "Light", 2, 50)]
     [TestCase("Average", "Average", 3, 34)]
     [TestCase("Short", "Tall", 3, 34)]
@@ -194,6 +200,7 @@ public sealed class GrabTest : InteractionTest
         await RunTicks(5);
         for (var attempt = 1; attempt <= throws; attempt++)
         {
+            var previousBlunt = 0f;
             var sign = attempt % 2 == 1 ? 1f : -1f;
             var throwResult = false;
             await Server.WaitPost(() =>
@@ -209,6 +216,7 @@ public sealed class GrabTest : InteractionTest
                     SEntMan.EventBus.RaiseLocalEvent(user, ref input);
                 }
 
+                previousBlunt = GetBluntDamage(target);
                 throwResult = HandSys.ThrowHeldItem(user, start.Offset(new Vector2(sign * 6f, 0)));
             });
             await Server.WaitAssertion(() =>
@@ -224,6 +232,7 @@ public sealed class GrabTest : InteractionTest
                 var stamina = SEntMan.GetComponent<StaminaComponent>(target);
                 Assert.That(stamina.StaminaDamage, Is.EqualTo(expected).Within(0.01f));
                 Assert.That(stamina.Critical, Is.EqualTo(attempt == throws));
+                Assert.That(GetBluntDamage(target), Is.GreaterThan(previousBlunt));
                 Assert.That(SEntMan.GetComponent<StaminaComponent>(user).StaminaDamage, Is.Zero);
             });
             await Client.WaitAssertion(() =>
@@ -272,7 +281,18 @@ public sealed class GrabTest : InteractionTest
             Assert.That(velocity, Is.EqualTo(7f).Within(0.05f));
         });
 
-        await RunTicks((int)Math.Ceiling(0.65 / TickPeriod));
+        var firstImpactTicks = (int)Math.Ceiling(0.3 / TickPeriod);
+        await RunTicks(firstImpactTicks);
+        var firstImpactDamage = 0f;
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.HasComponent<KnockedDownComponent>(first));
+            Assert.That(SEntMan.HasComponent<KnockedDownComponent>(second), Is.False);
+            firstImpactDamage = GetBluntDamage(target);
+            Assert.That(firstImpactDamage, Is.Positive);
+        });
+
+        await RunTicks((int)Math.Ceiling(0.65 / TickPeriod) - firstImpactTicks);
         await Server.WaitAssertion(() =>
         {
             Assert.That(SEntMan.HasComponent<KnockedDownComponent>(first));
@@ -283,6 +303,7 @@ public sealed class GrabTest : InteractionTest
             Assert.That(travelled.X, Is.GreaterThan(3.7f));
             // Два контакта и приземление расходуют выносливость за один бросок.
             Assert.That(SEntMan.GetComponent<StaminaComponent>(target).StaminaDamage, Is.EqualTo(25f).Within(0.01f));
+            Assert.That(GetBluntDamage(target), Is.EqualTo(firstImpactDamage));
         });
     }
 
@@ -376,7 +397,10 @@ public sealed class GrabTest : InteractionTest
             if (shove)
                 Assert.That(staminaDamage, Is.GreaterThan(initialDamage));
             else
+            {
                 Assert.That(staminaDamage, Is.EqualTo(50f).Within(0.01f));
+                Assert.That(GetBluntDamage(target), Is.Positive);
+            }
             var damage = SEntMan.System<DamageableSystem>().GetPositiveDamage((wall, SEntMan.GetComponent<DamageableComponent>(wall)));
             Assert.That(damage.DamageDict.ContainsKey("Structural"), Is.True);
             Assert.That(SEntMan.HasComponent<KnockedDownComponent>(target), Is.True);
