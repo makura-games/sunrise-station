@@ -69,12 +69,16 @@
     interfaces:
       enum.StoreUiKey.Key:
         type: StoreBoundUserInterface
+      enum.BorgVoiceUiKey.Key: # Sunrise
+        type: BorgVoiceBoundUserInterface # Sunrise
   - type: Visibility
     layer: 2 #ghost vis layer
   - type: ActionGrant
     actions:
+    - ActionChangeBorgVoice # Sunrise
     - ActionRevenantShop
     - ActionRevenantDrain # Sunrise
+  - type: BorgVoice # Sunrise
   - type: Store
     categories:
     - RevenantAbilities
