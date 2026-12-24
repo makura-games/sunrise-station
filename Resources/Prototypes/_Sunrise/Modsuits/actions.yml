@@ -1,0 +1,98 @@
+- type: entity
+  abstract: true
+  parent: BaseAction
+  id: SunriseBaseActionModsuit
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    priority: -21
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/actions.rsi
+
+- type: entity
+  parent: SunriseBaseActionModsuit
+  id: SunriseActionModsuitDeploy
+  name: Deploy Modsuit
+  description: Unfold the parts of the suit onto your body, or fold them back into the control unit.
+  components:
+  - type: Action
+    useDelay: 1
+  - type: Sprite
+    layers:
+    - state: deploy
+  - type: InstantAction
+    event: !type:ModsuitToggleDeployEvent
+
+- type: entity
+  parent: SunriseBaseActionModsuit
+  id: SunriseActionModsuitActivate
+  name: Activate Modsuit
+  description: Seal the suit and power its modules, or shut everything down.
+  components:
+  - type: Action
+    useDelay: 1
+  - type: Sprite
+    layers:
+    - state: activate
+  - type: InstantAction
+    event: !type:ModsuitToggleActiveEvent
+
+- type: entity
+  parent: SunriseBaseActionModsuit
+  id: SunriseActionModsuitPanel
+  name: Modsuit Panel
+  description: Open the control panel with the suit's modules.
+  components:
+  - type: Sprite
+    layers:
+    - state: panel
+  - type: InstantAction
+    event: !type:OpenUiActionEvent
+      key: enum.ModsuitUiKey.Panel
+
+- type: entity
+  parent: SunriseBaseActionModsuit
+  id: SunriseActionModsuitQuickMenu
+  name: Modsuit Modules
+  description: Pick a module of the suit from a radial menu.
+  components:
+  - type: Sprite
+    layers:
+    - state: module
+  - type: InstantAction
+    event: !type:OpenUiActionEvent
+      key: enum.ModsuitUiKey.QuickMenu
+
+# Имя, описание и иконку этим действиям даёт сам модуль.
+- type: entity
+  parent: BaseAction
+  id: SunriseActionModsuitModule
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    itemIconStyle: BigItem
+    priority: -20
+  - type: InstantAction
+    event: !type:ModsuitModuleActionEvent
+
+- type: entity
+  parent: SunriseActionModsuitModule
+  id: SunriseActionModsuitModuleIncapacitated
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    checkCanInteract: false
+
+- type: entity
+  parent: BaseAction
+  id: SunriseActionModsuitModuleTarget
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    itemIconStyle: BigItem
+    priority: -20
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:ModsuitModuleTargetActionEvent

@@ -168,6 +168,10 @@
       - id: WristwatchGold
       - id: RubberStampGreytide
       - id: MysteryLighterBox
+      # Sunrise added start
+      - !type:NestedSelector
+        tableId: SunriseMaintModsuitModulesTable
+      # Sunrise added end
 
 - type: entity
   name: Maint Loot Spawner

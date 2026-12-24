@@ -1,0 +1,10 @@
+<ui:ModsuitCell xmlns="https://spacestation14.io"
+                xmlns:cooldown="clr-namespace:Content.Client.Cooldown"
+                xmlns:ui="clr-namespace:Content.Client._Sunrise.Modsuit.UI"
+                SetSize="68 68">
+    <PanelContainer Name="Fill" />
+    <TextureRect Name="Placeholder" Stretch="KeepAspectCentered" CanShrink="True" Margin="16" Visible="False" />
+    <SpriteView Name="View" Scale="2 2" OverrideDirection="South" />
+    <cooldown:CooldownGraphic Name="CooldownOverlay" Visible="False" />
+    <Label Name="CounterLabel" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0 0 4 0" />
+</ui:ModsuitCell>

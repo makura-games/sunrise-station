@@ -1,0 +1,120 @@
+# Имя, описание и иконку предложения берут из самого товара.
+- type: listing
+  id: SunriseUplinkModsuit
+  productEntity: SunriseModsuitSyndicate
+  cost:
+    Telecrystal: 8
+  categories:
+  - UplinkWearables
+  conditions:
+  - !type:StoreWhitelistCondition
+    blacklist:
+      tags:
+      - AssaultOpsUplink
+      - LoneOpsUplink
+
+- type: listing
+  id: SunriseUplinkModsuitElite
+  productEntity: SunriseModsuitElite
+  cost:
+    Telecrystal: 12
+  categories:
+  - UplinkWearables
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - NukeOpsUplink
+      - LoneOpsUplink
+
+- type: listing
+  id: SunriseUplinkModsuitModuleAntiSlip
+  productEntity: SunriseModsuitModuleAntiSlip
+  cost:
+    Telecrystal: 2
+  categories:
+  - UplinkWearables
+
+- type: listing
+  id: SunriseUplinkModsuitModulePlateCompression
+  productEntity: SunriseModsuitModulePlateCompression
+  cost:
+    Telecrystal: 1
+  categories:
+  - UplinkWearables
+
+- type: listing
+  id: SunriseUplinkModsuitModuleDnaLockReinforced
+  productEntity: SunriseModsuitModuleDnaLockReinforced
+  cost:
+    Telecrystal: 1
+  categories:
+  - UplinkWearables
+
+- type: listing
+  id: SunriseUplinkModsuitModuleEmpPulse
+  productEntity: SunriseModsuitModuleEmpPulse
+  cost:
+    Telecrystal: 4
+  categories:
+  - UplinkWearables
+
+- type: listing
+  id: SunriseUplinkModsuitModuleAdrenaline
+  productEntity: SunriseModsuitModuleAdrenaline
+  cost:
+    Telecrystal: 4
+  categories:
+  - UplinkWearables
+
+- type: listing
+  id: SunriseUplinkModsuitModuleStarDispenser
+  productEntity: SunriseModsuitModuleStarDispenser
+  cost:
+    Telecrystal: 4
+  categories:
+  - UplinkWearables
+
+- type: listing
+  id: SunriseUplinkModsuitModuleStealth
+  productEntity: SunriseModsuitModuleStealth
+  cost:
+    Telecrystal: 5
+  categories:
+  - UplinkWearables
+
+- type: listing
+  id: SunriseUplinkModsuitModuleVisorThermal
+  productEntity: SunriseModsuitModuleVisorThermal
+  cost:
+    Telecrystal: 4
+  categories:
+  - UplinkWearables
+
+- type: listing
+  id: SunriseUplinkModsuitModuleJumpJet
+  productEntity: SunriseModsuitModuleJumpJet
+  cost:
+    Telecrystal: 3
+  categories:
+  - UplinkWearables
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - NukeOpsUplink
+      - LoneOpsUplink
+
+- type: listing
+  id: SunriseUplinkModsuitModuleEnergyShield
+  productEntity: SunriseModsuitModuleEnergyShield
+  cost:
+    Telecrystal: 8
+  categories:
+  - UplinkWearables
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - NukeOpsUplink
+      - LoneOpsUplink

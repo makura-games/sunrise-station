@@ -1,13 +1,7 @@
 ent-ClothingShoesBootsMagPirate = магнитные ботинки пирата
     .desc = Боевые магнитки перекрашенные в пирацкие цвета.
-ent-SunriseClothingShoesBootsMagPirateMurmilloActive = MOD-ботинки мурмилло
-    .desc = Тяжёлые пиратские магнитные ботинки со скафандром «Мурмилло», готовым к развёртыванию без MOD-ядра.
 ent-SunriseClothingShoesBootsMagPirateMurmillo = MOD-ботинки мурмилло
-    .desc = Тяжёлые пиратские магнитные ботинки с системой развёртывания скафандра «Мурмилло», ожидающей установки MOD-ядра.
-ent-SunriseClothingShoesBootsMagPirateMurmilloDamaged = MOD-ботинки мурмилло
-    .desc = Тяжёлые пиратские магнитные ботинки с повреждённым скафандром «Мурмилло», ожидающие установки MOD-ядра.
-ent-SunriseClothingShoesBootsMagPirateMurmilloDamagedActive = MOD-ботинки мурмилло
-    .desc = Тяжёлые пиратские магнитные ботинки с повреждённым скафандром «Мурмилло», готовым к развёртыванию без MOD-ядра.
+    .desc = Тяжёлые пиратские магнитные ботинки с системой развёртывания скафандра «Мурмилло».
 ent-ClothingShoesBootsMagSec = магнитные ботинки СБ
     .desc = Стандартные магнитки перекрашенные в цвет СБ.
 ent-ClothingShoesBootsMagAtmos = магнитные ботинки атмоса

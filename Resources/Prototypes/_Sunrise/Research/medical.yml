@@ -499,3 +499,25 @@
   - MedicalScannerMachineCircuitboard
   radioChannels:
   - Medical
+
+- type: technology
+  id: SunriseModsuitsMedical
+  name: research-technology-modsuits-medical
+  icon:
+    sprite: _Sunrise/Modsuits/Suits/medical.rsi
+    state: icon
+  discipline: Biochemical
+  tier: 2
+  cost: 7500
+  recipeUnlocks:
+  - SunriseModsuitMedical
+  - SunriseModsuitModuleHealthAnalyzer
+  - SunriseModsuitModuleQuickCarry
+  - SunriseModsuitModuleInjector
+  - SunriseModsuitModuleDefibrillator
+  - SunriseModsuitModuleSurgicalProcessor
+  - SunriseModsuitModuleVisorMedical
+  technologyPrerequisites:
+  - Modsuits
+  radioChannels:
+  - Medical

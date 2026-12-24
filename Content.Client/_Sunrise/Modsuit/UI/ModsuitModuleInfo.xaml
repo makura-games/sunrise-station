@@ -1,0 +1,27 @@
+<ui:ModsuitModuleInfo xmlns="https://spacestation14.io"
+                      xmlns:ui="clr-namespace:Content.Client._Sunrise.Modsuit.UI"
+                      StyleClasses="BackgroundPanelDark">
+    <RichTextLabel Name="HintLabel"
+                   Text="{Loc 'modsuit-ui-module-hint'}"
+                   Margin="16"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center" />
+    <BoxContainer Name="ModuleContents" Orientation="Vertical" SeparationOverride="6" Margin="10 8" Visible="False">
+        <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+            <SpriteView Name="ModuleView" Scale="2 2" SetSize="48 48" OverrideDirection="South" />
+            <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalAlignment="Center">
+                <Label Name="NameLabel" StyleClasses="LabelKeyText" ClipText="True" />
+                <Label Name="StatusLabel" StyleClasses="LabelSubText" />
+            </BoxContainer>
+        </BoxContainer>
+        <ScrollContainer HScrollEnabled="False" VerticalExpand="True">
+            <RichTextLabel Name="DescriptionLabel" HorizontalExpand="True" VerticalAlignment="Top" />
+        </ScrollContainer>
+        <WrapContainer Name="StatsContainer" SeparationOverride="4" CrossSeparationOverride="4" />
+        <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+            <Button Name="UseButton" HorizontalExpand="True" />
+            <Button Name="PinButton" HorizontalExpand="True" ToggleMode="True" Text="{Loc 'modsuit-ui-module-pin'}" />
+            <Button Name="EjectButton" HorizontalExpand="True" Text="{Loc 'modsuit-ui-module-eject'}" />
+        </BoxContainer>
+    </BoxContainer>
+</ui:ModsuitModuleInfo>

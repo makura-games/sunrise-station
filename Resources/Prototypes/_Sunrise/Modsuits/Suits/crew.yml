@@ -1,0 +1,801 @@
+# region Standard
+- type: entity
+  parent: SunriseBaseFullModsuit
+  id: SunriseModsuitStandard
+  name: standard modsuit
+  description: A plain modsuit for anyone who works outside. It does everything, and nothing exceptionally well.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/standard.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/standard.rsi
+  - type: Modsuit
+    parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsStandard
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsStandard
+    - slot: outerClothing
+      prototype: SunriseModsuitChestplateStandard
+    - slot: head
+      prototype: SunriseModsuitHelmetStandard
+
+- type: entity
+  parent: SunriseBaseFullModsuitHelmet
+  id: SunriseModsuitHelmetStandard
+  name: standard modsuit helmet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/standard.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/standard.rsi
+
+- type: entity
+  parent: SunriseBaseFullModsuitChestplate
+  id: SunriseModsuitChestplateStandard
+  name: standard modsuit chestplate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/standard.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/standard.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.95
+        Slash: 0.95
+        Piercing: 0.95
+        Heat: 0.95
+        Radiation: 0.5
+        Caustic: 0.9
+
+- type: entity
+  parent: SunriseBaseFullModsuitGauntlets
+  id: SunriseModsuitGauntletsStandard
+  name: standard modsuit gauntlets
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/standard.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/standard.rsi
+
+- type: entity
+  parent: SunriseBaseFullModsuitBoots
+  id: SunriseModsuitBootsStandard
+  name: standard modsuit boots
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/standard.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/standard.rsi
+# endregion
+
+# region Civilian
+- type: entity
+  parent: SunriseBaseFullModsuit
+  id: SunriseModsuitCivilian
+  name: civilian modsuit
+  description: A light modsuit for a quiet life aboard. It is not airtight, but it hardly slows you down.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/civilian.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/civilian.rsi
+  - type: Modsuit
+    maxComplexity: 12
+    parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsCivilian
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsCivilian
+    - slot: outerClothing
+      prototype: SunriseModsuitChestplateCivilian
+    - slot: head
+      prototype: SunriseModsuitHelmetCivilian
+
+- type: entity
+  parent: SunriseBaseFullModsuitHelmet
+  id: SunriseModsuitHelmetCivilian
+  name: civilian modsuit helmet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/civilian.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/civilian.rsi
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 1
+      lowPressureMultiplier: 1
+    - type: TemperatureProtection
+      coefficient: 1
+
+- type: entity
+  parent: SunriseBaseFullModsuitChestplate
+  id: SunriseModsuitChestplateCivilian
+  name: civilian modsuit chestplate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/civilian.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/civilian.rsi
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 1
+      lowPressureMultiplier: 1
+    - type: TemperatureProtection
+      coefficient: 1
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.95
+        Slash: 0.95
+        Piercing: 0.95
+        Heat: 0.95
+        Caustic: 0.95
+  - type: ExplosionResistance
+    damageCoefficient: 0.95
+  - type: ClothingSpeedModifier
+    walkModifier: 1
+    sprintModifier: 1
+  - type: Pierceable
+    level: Wood
+
+- type: entity
+  parent: SunriseBaseFullModsuitGauntlets
+  id: SunriseModsuitGauntletsCivilian
+  name: civilian modsuit gauntlets
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/civilian.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/civilian.rsi
+
+- type: entity
+  parent: SunriseBaseFullModsuitBoots
+  id: SunriseModsuitBootsCivilian
+  name: civilian modsuit boots
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/civilian.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/civilian.rsi
+# endregion
+
+# region Engineering
+- type: entity
+  parent: [ SunriseBaseFullModsuit, BaseEngineeringContraband ]
+  id: SunriseModsuitEngineering
+  name: engineering modsuit
+  description: A modsuit for people who go where the sparks and the radiation come from. The gauntlets are fully insulated.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/engineering.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/engineering.rsi
+  - type: Modsuit
+    parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsEngineering
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsEngineering
+    - slot: outerClothing
+      prototype: SunriseModsuitChestplateEngineering
+    - slot: head
+      prototype: SunriseModsuitHelmetEngineering
+
+- type: entity
+  parent: SunriseBaseFullModsuitHelmet
+  id: SunriseModsuitHelmetEngineering
+  name: engineering modsuit helmet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/engineering.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/engineering.rsi
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.08
+      lowPressureMultiplier: 1000
+
+- type: entity
+  parent: [ SunriseBaseFullModsuitChestplate, GeigerCounterClothing ]
+  id: SunriseModsuitChestplateEngineering
+  name: engineering modsuit chestplate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/engineering.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/engineering.rsi
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.04
+      lowPressureMultiplier: 1000
+    - type: TemperatureProtection
+      coefficient: 0.01
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.95
+        Heat: 0.8
+        Shock: 0.5
+        Radiation: 0.25
+        Caustic: 0.6
+  - type: ExplosionResistance
+    damageCoefficient: 0.7
+  - type: ClothingSpeedModifier
+    walkModifier: 0.8
+    sprintModifier: 0.8
+
+- type: entity
+  parent: SunriseBaseFullModsuitGauntlets
+  id: SunriseModsuitGauntletsEngineering
+  name: engineering modsuit gauntlets
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/engineering.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/engineering.rsi
+  - type: Insulated
+    coefficient: 0
+
+- type: entity
+  parent: SunriseBaseFullModsuitBoots
+  id: SunriseModsuitBootsEngineering
+  name: engineering modsuit boots
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/engineering.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/engineering.rsi
+# endregion
+
+# region Atmospheric
+- type: entity
+  parent: [ SunriseBaseFullModsuit, BaseEngineeringContraband ]
+  id: SunriseModsuitAtmospheric
+  name: atmospheric modsuit
+  description: A modsuit that shrugs off burning plasma and crushing pressure. Popular with those who caused both.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/atmospheric.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/atmospheric.rsi
+  - type: Modsuit
+    parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsAtmospheric
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsAtmospheric
+    - slot: outerClothing
+      prototype: SunriseModsuitChestplateAtmospheric
+    - slot: head
+      prototype: SunriseModsuitHelmetAtmospheric
+
+- type: entity
+  parent: SunriseBaseFullModsuitHelmet
+  id: SunriseModsuitHelmetAtmospheric
+  name: atmospheric modsuit helmet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/atmospheric.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/atmospheric.rsi
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.08
+      lowPressureMultiplier: 1000
+  - type: FireProtection
+    reduction: 0.2
+
+- type: entity
+  parent: SunriseBaseFullModsuitChestplate
+  id: SunriseModsuitChestplateAtmospheric
+  name: atmospheric modsuit chestplate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/atmospheric.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/atmospheric.rsi
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.02
+      lowPressureMultiplier: 1000
+    - type: TemperatureProtection
+      coefficient: 0.01
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.95
+        Heat: 0.6
+        Radiation: 0.5
+        Caustic: 0.8
+  - type: ExplosionResistance
+    damageCoefficient: 0.7
+  - type: ClothingSpeedModifier
+    walkModifier: 0.8
+    sprintModifier: 0.8
+  - type: FireProtection
+    reduction: 0.8
+
+- type: entity
+  parent: SunriseBaseFullModsuitGauntlets
+  id: SunriseModsuitGauntletsAtmospheric
+  name: atmospheric modsuit gauntlets
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/atmospheric.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/atmospheric.rsi
+
+- type: entity
+  parent: SunriseBaseFullModsuitBoots
+  id: SunriseModsuitBootsAtmospheric
+  name: atmospheric modsuit boots
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/atmospheric.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/atmospheric.rsi
+# endregion
+
+# region Mining
+- type: entity
+  parent: [ SunriseBaseFullModsuit, BaseSalvageMiningContraband ]
+  id: SunriseModsuitMining
+  name: mining modsuit
+  description: Thick plates against rocks, claws and tunnel collapses. The servos are strong and always hungry for power.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/mining.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/mining.rsi
+  - type: Modsuit
+    maxComplexity: 13
+    baseDraw: 0.6
+    parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsMining
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsMining
+    - slot: outerClothing
+      prototype: SunriseModsuitChestplateMining
+    - slot: head
+      prototype: SunriseModsuitHelmetMining
+
+- type: entity
+  parent: SunriseBaseFullModsuitHelmet
+  id: SunriseModsuitHelmetMining
+  name: mining modsuit helmet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/mining.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/mining.rsi
+
+- type: entity
+  parent: SunriseBaseFullModsuitChestplate
+  id: SunriseModsuitChestplateMining
+  name: mining modsuit chestplate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/mining.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/mining.rsi
+  - type: ModsuitPart
+    sealedComponents:
+    - type: TemperatureProtection
+      coefficient: 0.01
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.75
+        Slash: 0.7
+        Piercing: 0.8
+        Heat: 0.85
+        Radiation: 0.4
+        Caustic: 0.8
+  - type: ExplosionResistance
+    damageCoefficient: 0.7
+
+- type: entity
+  parent: SunriseBaseFullModsuitGauntlets
+  id: SunriseModsuitGauntletsMining
+  name: mining modsuit gauntlets
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/mining.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/mining.rsi
+
+- type: entity
+  parent: SunriseBaseFullModsuitBoots
+  id: SunriseModsuitBootsMining
+  name: mining modsuit boots
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/mining.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/mining.rsi
+# endregion
+
+# region Medical
+- type: entity
+  parent: [ SunriseBaseFullModsuit, BaseMedicalContraband ]
+  id: SunriseModsuitMedical
+  name: medical modsuit
+  description: A quick modsuit for paramedics. It keeps out germs, acid and awkward questions from relatives.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/medical.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/medical.rsi
+  - type: Modsuit
+    baseDraw: 0.45
+    parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsMedical
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsMedical
+    - slot: outerClothing
+      prototype: SunriseModsuitChestplateMedical
+    - slot: head
+      prototype: SunriseModsuitHelmetMedical
+
+- type: entity
+  parent: SunriseBaseFullModsuitHelmet
+  id: SunriseModsuitHelmetMedical
+  name: medical modsuit helmet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/medical.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/medical.rsi
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.3
+      lowPressureMultiplier: 1000
+
+- type: entity
+  parent: SunriseBaseFullModsuitChestplate
+  id: SunriseModsuitChestplateMedical
+  name: medical modsuit chestplate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/medical.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/medical.rsi
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.3
+      lowPressureMultiplier: 1000
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.95
+        Slash: 0.95
+        Piercing: 0.95
+        Heat: 0.95
+        Radiation: 0.5
+        Caustic: 0.3
+  - type: ClothingSpeedModifier
+    walkModifier: 0.95
+    sprintModifier: 0.95
+
+- type: entity
+  parent: SunriseBaseFullModsuitGauntlets
+  id: SunriseModsuitGauntletsMedical
+  name: medical modsuit gauntlets
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/medical.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/medical.rsi
+
+- type: entity
+  parent: SunriseBaseFullModsuitBoots
+  id: SunriseModsuitBootsMedical
+  name: medical modsuit boots
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/medical.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/medical.rsi
+# endregion
+
+# region Research
+- type: entity
+  parent: [ SunriseBaseFullModsuit, BaseScienceContraband ]
+  id: SunriseModsuitResearch
+  name: research modsuit
+  description: A walking bunker for scientists who have already seen what happens to the ones without it. Has room for a lot of modules.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/research.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/research.rsi
+  - type: Modsuit
+    maxComplexity: 20
+    parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsResearch
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsResearch
+    - slot: outerClothing
+      prototype: SunriseModsuitChestplateResearch
+    - slot: head
+      prototype: SunriseModsuitHelmetResearch
+
+- type: entity
+  parent: SunriseBaseFullModsuitHelmet
+  id: SunriseModsuitHelmetResearch
+  name: research modsuit helmet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/research.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/research.rsi
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.3
+      lowPressureMultiplier: 1000
+
+- type: entity
+  parent: SunriseBaseFullModsuitChestplate
+  id: SunriseModsuitChestplateResearch
+  name: research modsuit chestplate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/research.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/research.rsi
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.3
+      lowPressureMultiplier: 1000
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.8
+        Slash: 0.85
+        Piercing: 0.9
+        Heat: 0.7
+        Radiation: 0.3
+        Caustic: 0.3
+  - type: ExplosionResistance
+    damageCoefficient: 0.3
+  - type: ClothingSpeedModifier
+    walkModifier: 0.75
+    sprintModifier: 0.75
+
+- type: entity
+  parent: SunriseBaseFullModsuitGauntlets
+  id: SunriseModsuitGauntletsResearch
+  name: research modsuit gauntlets
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/research.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/research.rsi
+
+- type: entity
+  parent: SunriseBaseFullModsuitBoots
+  id: SunriseModsuitBootsResearch
+  name: research modsuit boots
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/research.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/research.rsi
+# endregion
+
+# region Security
+- type: entity
+  parent: [ SunriseBaseFullModsuit, BaseSecurityContraband ]
+  id: SunriseModsuitSecurity
+  name: security modsuit
+  description: An armoured modsuit for officers. Lighter than a hardsuit, and it lets you run after the ones who run away.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/security.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/security.rsi
+  - type: Modsuit
+    maxComplexity: 13
+    parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsSecurity
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsSecurity
+    - slot: outerClothing
+      prototype: SunriseModsuitChestplateSecurity
+    - slot: head
+      prototype: SunriseModsuitHelmetSecurity
+
+- type: entity
+  parent: SunriseBaseFullModsuitHelmet
+  id: SunriseModsuitHelmetSecurity
+  name: security modsuit helmet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/security.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/security.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
+        Heat: 0.9
+
+- type: entity
+  parent: SunriseBaseFullModsuitChestplate
+  id: SunriseModsuitChestplateSecurity
+  name: security modsuit chestplate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/security.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/security.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.65
+        Slash: 0.65
+        Piercing: 0.65
+        Heat: 0.75
+        Radiation: 0.7
+        Caustic: 0.75
+  - type: ExplosionResistance
+    damageCoefficient: 0.6
+  - type: StaminaResistance
+    damageCoefficient: 0.8
+
+- type: entity
+  parent: SunriseBaseFullModsuitGauntlets
+  id: SunriseModsuitGauntletsSecurity
+  name: security modsuit gauntlets
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/security.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/security.rsi
+
+- type: entity
+  parent: SunriseBaseFullModsuitBoots
+  id: SunriseModsuitBootsSecurity
+  name: security modsuit boots
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/security.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/security.rsi
+# endregion
+
+# region Cosmohonk
+- type: entity
+  parent: SunriseBaseFullModsuit
+  id: SunriseModsuitCosmohonk
+  name: cosmohonk modsuit
+  description: The pinnacle of clown engineering. Barely uses any power, which only makes everyone more nervous.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/cosmohonk.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/cosmohonk.rsi
+  - type: Modsuit
+    baseDraw: 0.1
+    parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsCosmohonk
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsCosmohonk
+    - slot: outerClothing
+      prototype: SunriseModsuitChestplateCosmohonk
+    - slot: head
+      prototype: SunriseModsuitHelmetCosmohonk
+
+- type: entity
+  parent: SunriseBaseFullModsuitHelmet
+  id: SunriseModsuitHelmetCosmohonk
+  name: cosmohonk modsuit helmet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/cosmohonk.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/cosmohonk.rsi
+
+- type: entity
+  parent: SunriseBaseFullModsuitChestplate
+  id: SunriseModsuitChestplateCosmohonk
+  name: cosmohonk modsuit chestplate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/cosmohonk.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/cosmohonk.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.95
+        Slash: 0.95
+        Piercing: 0.8
+        Heat: 0.8
+        Radiation: 0.5
+        Caustic: 0.7
+  - type: ClothingSpeedModifier
+    walkModifier: 0.8
+    sprintModifier: 0.8
+  - type: Pierceable
+    level: Wood
+
+- type: entity
+  parent: SunriseBaseFullModsuitGauntlets
+  id: SunriseModsuitGauntletsCosmohonk
+  name: cosmohonk modsuit gauntlets
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/cosmohonk.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/cosmohonk.rsi
+
+- type: entity
+  parent: SunriseBaseFullModsuitBoots
+  id: SunriseModsuitBootsCosmohonk
+  name: cosmohonk modsuit boots
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/cosmohonk.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/cosmohonk.rsi
+# endregion

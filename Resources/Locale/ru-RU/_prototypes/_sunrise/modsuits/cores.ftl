@@ -1,0 +1,16 @@
+ent-ModsuitCore = ядро Р.И.Г-а
+    .desc = Сердце Р.И.Г-а. Питает костюм от батареи, которая стоит внутри.
+ent-SunriseModsuitCoreEmpty = { ent-ModsuitCore }
+    .desc = { ent-ModsuitCore.desc }
+    .suffix = Пустое
+ent-SunriseModsuitCoreHigh = { ent-ModsuitCore }
+    .desc = { ent-ModsuitCore.desc }
+    .suffix = Ёмкая батарея
+ent-SunriseModsuitCoreMicroreactor = { ent-ModsuitCore }
+    .desc = { ent-ModsuitCore.desc }
+    .suffix = Микрореактор
+ent-SunriseModsuitCorePlasma = плазменное ядро Р.И.Г-а
+    .desc = Сжигает плазму, чтобы питать Р.И.Г. Принимает и листы, и сырую руду.
+ent-SunriseModsuitCoreInfinite = бесконечное ядро Р.И.Г-а
+    .desc = Внутри заперта крошечная звезда. Такое ядро не иссякнет никогда.
+    .suffix = Админ

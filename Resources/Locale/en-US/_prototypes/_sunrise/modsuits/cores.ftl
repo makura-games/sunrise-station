@@ -1,0 +1,16 @@
+ent-ModsuitCore = modsuit core
+    .desc = The heart of a modsuit. It feeds the suit from the power cell inside.
+ent-SunriseModsuitCoreEmpty = { ent-ModsuitCore }
+    .desc = { ent-ModsuitCore.desc }
+    .suffix = Empty
+ent-SunriseModsuitCoreHigh = { ent-ModsuitCore }
+    .desc = { ent-ModsuitCore.desc }
+    .suffix = High
+ent-SunriseModsuitCoreMicroreactor = { ent-ModsuitCore }
+    .desc = { ent-ModsuitCore.desc }
+    .suffix = Microreactor
+ent-SunriseModsuitCorePlasma = plasma modsuit core
+    .desc = Burns plasma to power a modsuit. It takes sheets as well as raw ore.
+ent-SunriseModsuitCoreInfinite = infinite modsuit core
+    .desc = A tiny star is locked inside this core. It will never run dry.
+    .suffix = Admeme

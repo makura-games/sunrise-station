@@ -1,0 +1,84 @@
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleBikeHorn
+  name: bike horn module
+  description: A bike horn on a servo, mounted on the shoulder. Honking has never been this high-tech.
+  components:
+  - type: Sprite
+    state: bikehorn
+  - type: ModsuitModule
+    moduleType: Usable
+    useCost: 3.6
+    cooldown: 1
+  - type: TriggerOnModsuitModuleUse
+  - type: EmitSoundOnTrigger
+    targetUser: true
+    predicted: true
+    sound:
+      collection: BikeHorn
+      params:
+        variation: 0.125
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleSqueakyBoots
+  name: squeaky boots module
+  description: Rubber inserts for the soles. A stealth suit becomes a clown suit without a single change to the paperwork.
+  components:
+  - type: Sprite
+    state: waddle
+  - type: ModsuitModule
+    idleDraw: 0.06
+    requiredParts: [ shoes ]
+  - type: ComponentModsuitModule
+    wearerComponents:
+    - type: FootstepModifier
+      footstepSoundCollection:
+        collection: FootstepClown
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleJanitorialMister
+  name: janitorial mister module
+  description: A tank of space cleaner that refills itself, with a wide sprayer on a hose. Dirt has nowhere left to run.
+  components:
+  - type: Sprite
+    state: mister
+  - type: ModsuitModule
+    moduleType: Tool
+    complexity: 2
+    activeDraw: 0.3
+  - type: ItemModsuitModule
+    items: [ SunriseModsuitToolCleanerMister ]
+
+- type: entity
+  parent: SunriseBaseModsuitModule
+  id: SunriseModsuitModuleSelfCleaner
+  name: self-cleaner module
+  description: Hoses the suit down with lemon-scented foam. Takes care of pies, and of the floor around you.
+  components:
+  - type: Sprite
+    state: cleaner
+  - type: ModsuitModule
+    moduleType: Usable
+    useCost: 18
+    cooldown: 10
+  - type: TriggerOnModsuitModuleUse
+  - type: EntityEffectOnTrigger
+    targetUser: true
+    effects:
+    - !type:WashCreamPie
+  - type: SmokeOnTrigger
+    targetUser: true
+    duration: 4
+    spreadAmount: 5
+    smokePrototype: Smoke
+    solution:
+      reagents:
+      - ReagentId: SpaceCleaner
+        Quantity: 10
+  - type: EmitSoundOnTrigger
+    targetUser: true
+    predicted: true
+    sound:
+      path: /Audio/Effects/extinguish.ogg

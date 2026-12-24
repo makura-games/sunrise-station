@@ -1,0 +1,12 @@
+ent-SunriseModsuitModuleVisorMedical = medical visor module
+    .desc = Overlays the visor with the vital signs of everyone in view.
+ent-SunriseModsuitModuleVisorDiagnostic = diagnostic visor module
+    .desc = Overlays the visor with the condition of machines, borgs and mechs, and reads the access settings of doors.
+ent-SunriseModsuitModuleVisorSecurity = security visor module
+    .desc = Overlays the visor with jobs, implants and criminal records. Everyone is guilty until the database says otherwise.
+ent-SunriseModsuitModuleVisorMeson = meson visor module
+    .desc = Pings the rock around you and highlights the ore inside it.
+ent-SunriseModsuitModuleVisorThermal = thermal visor module
+    .desc = Shows body heat through walls. Privacy not included.
+ent-SunriseModsuitModuleVisorNight = night visor module
+    .desc = Amplifies whatever light is left. The dark is still there, it just stops being a problem.

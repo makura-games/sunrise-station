@@ -1,0 +1,50 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      xmlns:ui="clr-namespace:Content.Client._Sunrise.Modsuit.UI"
+                      Resizable="False"
+                      SetSize="768 560">
+    <BoxContainer Orientation="Horizontal" SeparationOverride="12" Margin="10">
+        <BoxContainer Orientation="Vertical" SeparationOverride="8" SetWidth="284">
+            <PanelContainer StyleClasses="BackgroundPanelDark" VerticalExpand="True">
+                <SpriteView Name="SuitView"
+                            Scale="5 5"
+                            Stretch="None"
+                            OverrideDirection="South"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+            </PanelContainer>
+            <controls:StripeBack>
+                <Label Name="StateLabel" HorizontalAlignment="Center" />
+            </controls:StripeBack>
+            <BoxContainer Name="PartCells" Orientation="Horizontal" SeparationOverride="4" HorizontalAlignment="Center" />
+            <BoxContainer Orientation="Horizontal">
+                <Button Name="DeployButton" HorizontalExpand="True" StyleClasses="OpenRight" />
+                <Button Name="ActivateButton" HorizontalExpand="True" StyleClasses="OpenLeft" />
+            </BoxContainer>
+            <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                <ui:ModsuitCell Name="CoreCell"
+                                PlaceholderClass="{x:Static ui:ModsuitCell.StyleClassPlaceholderCore}" />
+                <ui:ModsuitCell Name="BatteryCell"
+                                PlaceholderClass="{x:Static ui:ModsuitCell.StyleClassPlaceholderBattery}" />
+                <BoxContainer Orientation="Vertical" VerticalAlignment="Center" Margin="6 0 0 0">
+                    <Label Name="ChargeLabel" StyleClasses="LabelKeyText" />
+                    <Label Name="DrawLabel" StyleClasses="LabelSubText" />
+                    <Label Name="TimeLabel" StyleClasses="LabelSubText" />
+                </BoxContainer>
+            </BoxContainer>
+            <controls:SegmentedBarChart Name="ChargeBar" MinHeight="14" Capacity="1" ShowRuler="False" />
+        </BoxContainer>
+        <BoxContainer Orientation="Vertical" SeparationOverride="8" HorizontalExpand="True">
+            <BoxContainer Orientation="Horizontal">
+                <Label Text="{Loc 'modsuit-ui-modules'}" StyleClasses="LabelHeading" HorizontalExpand="True" />
+                <Label Name="ComplexityLabel" StyleClasses="LabelKeyText" />
+            </BoxContainer>
+            <controls:SegmentedBarChart Name="ComplexityBar" MinHeight="14" ShowRuler="False" Gap="2" />
+            <ScrollContainer HScrollEnabled="False" VerticalExpand="True">
+                <GridContainer Name="ModuleCells" Columns="6" HSeparationOverride="4" VSeparationOverride="4" />
+            </ScrollContainer>
+            <ui:ModsuitModuleInfo Name="ModuleInfo" Access="Public" SetHeight="204" />
+        </BoxContainer>
+    </BoxContainer>
+</controls:FancyWindow>

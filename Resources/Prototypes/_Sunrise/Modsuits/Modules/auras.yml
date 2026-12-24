@@ -1,0 +1,59 @@
+# Сущности, которые следуют за владельцем костюма, пока включён модуль.
+- type: entity
+  abstract: true
+  id: SunriseBaseModsuitAura
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Tag
+    tags:
+    - HideContextMenu
+    - IgnoreMelee
+
+- type: entity
+  parent: SunriseBaseModsuitAura
+  id: SunriseModsuitDampenerField
+  name: dampening field
+  description: A thick bubble of energy. Bullets wade through it as if through honey.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    noRot: true
+    sprite: _Sunrise/Effects/EnergyDome/energydome_medium.rsi
+    layers:
+    - state: medium
+      color: "#7fd0ff80"
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      dampener:
+        shape:
+          !type:PhysShapeCircle
+          radius: 1.8
+        density: 0
+        hard: false
+        layer:
+        - BulletImpassable
+  - type: ProjectileDampenerField
+
+- type: entity
+  parent: SunriseBaseModsuitAura
+  id: SunriseModsuitRaveAura
+  name: rave aura
+  description: Light and music spilling out of a very cheerful helmet.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite # Без него клиент не меняет цвет света.
+  - type: PointLight
+    radius: 5
+    energy: 3
+    netsync: false
+  - type: RgbLightController
+    cycleRate: 1
+  - type: AmbientSound
+    enabled: true
+    range: 6
+    volume: -6
+    sound:
+      path: /Audio/Jukebox/flip-flap.ogg
