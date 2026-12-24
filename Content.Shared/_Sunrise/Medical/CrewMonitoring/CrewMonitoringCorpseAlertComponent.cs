@@ -38,4 +38,12 @@ public sealed partial class CrewMonitoringCorpseAlertComponent : Component
     /// </summary>
     [DataField]
     public SoundSpecifier CorpseAlertSound = new SoundPathSpecifier("/Audio/Weapons/Guns/EmptyAlarm/smg_empty_alarm.ogg");
+
+    /// <summary>
+    ///     Игнорировать ли неизвестные датчики при формировании тревоги о погибших.
+    ///     Неизвестные датчики остаются видимыми в списке; отключается только вызовемая ими тревога.
+    ///     Известные датчики обрабатываются как обычно.
+    /// </summary>
+    [DataField]
+    public bool IgnoreUnknownSensors = false;
 }

@@ -42,5 +42,6 @@ public sealed class SunriseCrewMonitoringBoundUserInterface : BoundUserInterface
         EntMan.TryGetComponent<TransformComponent>(Owner, out var xform);
         _menu?.ShowSensors(st.Sensors, Owner, xform?.Coordinates);
         _menu?.UpdateCorpseAlertToggle(st.CorpseAlertEnabled);
+        _menu?.UpdateIgnoreUnknownSensorsToggle(st.IgnoreUnknownSensorsEnabled);
     }
 }

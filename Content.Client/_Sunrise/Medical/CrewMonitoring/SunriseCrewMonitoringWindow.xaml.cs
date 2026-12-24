@@ -1,4 +1,4 @@
-using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
 using Content.Client.Pinpointer.UI;
@@ -54,6 +54,11 @@ public sealed partial class SunriseCrewMonitoringWindow : FancyWindow
 
         CorpseAlertToggle.OnToggled += OnCorpseAlertTogglePressed;
         UpdateCorpseAlertToggle(false);
+
+        // Sunrise added start - переключатель игнорирования неизвестных датчиков в тревоге о погибших.
+        IgnoreUnknownSensorsToggle.OnToggled += OnIgnoreUnknownSensorsTogglePressed;
+        UpdateIgnoreUnknownSensorsToggle(false);
+        // Sunrise added end
     }
 
     public void Set(string stationName, EntityUid? mapUid)
@@ -475,6 +480,27 @@ public sealed partial class SunriseCrewMonitoringWindow : FancyWindow
         CorpseAlertToggle.Pressed = args.Pressed;
         CorpseAlertToggle.Disabled = true;
         _boundUserInterface?.SendMessage(new CrewMonitoringToggleCorpseAlertMessage());
+    }
+
+    private bool _suppressIgnoreUnknownSensorsToggle;
+
+    /// <summary>
+    ///     Применяет состояние переключателя, полученное от сервера, без отправки сообщения обратно.
+    /// </summary>
+    public void UpdateIgnoreUnknownSensorsToggle(bool enabled)
+    {
+        _suppressIgnoreUnknownSensorsToggle = true;
+        IgnoreUnknownSensorsToggle.Pressed = enabled;
+        _suppressIgnoreUnknownSensorsToggle = false;
+    }
+
+    private void OnIgnoreUnknownSensorsTogglePressed(BaseButton.ButtonToggledEventArgs args)
+    {
+        if (_suppressIgnoreUnknownSensorsToggle)
+            return;
+
+        // Отправляем явно выбранное состояние тумблера, а не инверсию.
+        _boundUserInterface?.SendMessage(new CrewMonitoringToggleIgnoreUnknownSensorsMessage(args.Pressed));
     }
 
     protected override void Dispose(bool disposing)
