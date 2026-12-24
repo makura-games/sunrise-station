@@ -4,6 +4,7 @@ import argparse
 import requests
 import os
 import subprocess
+import xml.etree.ElementTree as ET
 from validate_publish import validate_cdn_url
 from typing import Iterable
 
@@ -76,10 +77,11 @@ def get_files_to_publish() -> Iterable[str]:
 
 
 def get_engine_version() -> str:
-    proc = subprocess.run(["git", "describe","--tags", "--abbrev=0"], stdout=subprocess.PIPE, cwd="RobustToolbox", check=True, encoding="UTF-8")
-    tag = proc.stdout.strip()
-    assert tag.startswith("v")
-    return tag[1:] # Cut off v prefix.
+    # Sunrise edit: git describe не работает для форка движка и неполного клона, версия берётся из файла сборки.
+    root = ET.parse(os.path.join("RobustToolbox", "MSBuild", "Robust.Engine.Version.props")).getroot()
+    version = root.findtext("PropertyGroup/Version")
+    assert version, "Engine version is missing"
+    return version.strip()
 
 
 if __name__ == '__main__':
