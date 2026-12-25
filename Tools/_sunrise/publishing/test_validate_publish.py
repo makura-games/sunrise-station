@@ -2,11 +2,13 @@ import importlib.util
 import io
 import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from contextlib import redirect_stdout
 from unittest.mock import Mock, mock_open, patch
 
+import use_private_engine
 from validate_publish import main, validate_cdn_url
 
 
@@ -27,6 +29,7 @@ class PublishTests(unittest.TestCase):
         environment = {
             "ROBUST_CDN_URL": "https://cdn.example", "PUBLISH_FORK_ID": "test",
             "CURRENT_REF_NAME": "master", "CURRENT_REF_TYPE": "branch",
+            "PRIVATE_ENGINE_REPOSITORY": "org/engine",
         }
         with patch.dict(os.environ, environment, clear=True):
             main()
@@ -45,6 +48,8 @@ class PublishTests(unittest.TestCase):
             with patch.dict(os.environ, {
                 "USE_PRIVATE_CONTENT": "true",
                 "PRIVATE_REPOSITORY": "org/private",
+                "PRIVATE_ENGINE_REPOSITORY": "org/engine",
+                "PRIVATE_ENGINE_REF": "master",
                 "PRIVATE_APP_CLIENT_ID": "test-client-id",
                 "PRIVATE_APP_PRIVATE_KEY": "test-private-key",
             }):
@@ -56,6 +61,8 @@ class PublishTests(unittest.TestCase):
                 "PRIVATE_COMMIT_HASH": "   ",
                 "USE_PRIVATE_CONTENT": "  true  ",
                 "PRIVATE_REPOSITORY": "  org/private  ",
+                "PRIVATE_ENGINE_REPOSITORY": "  org/engine  ",
+                "PRIVATE_ENGINE_REF": "   ",
                 "PRIVATE_APP_CLIENT_ID": "  test-client-id  ",
                 "PRIVATE_APP_PRIVATE_KEY": "  test-private-key  ",
             }):
@@ -67,6 +74,12 @@ class PublishTests(unittest.TestCase):
                 {"CURRENT_REF_TYPE": "tag"}, {"CURRENT_REF_NAME": "feature"},
                 {"CURRENT_REF_NAME": "stable", "CURRENT_REF_TYPE": "tag"},
                 {"CURRENT_REF_NAME": "stable", "COMMIT_HASH": "invalid"},
+                {"PRIVATE_ENGINE_REF": "feature"},
+                {
+                    "USE_PRIVATE_CONTENT": "true", "PRIVATE_REPOSITORY": "org/private",
+                    "PRIVATE_APP_CLIENT_ID": "test-client-id", "PRIVATE_APP_PRIVATE_KEY": "test-private-key",
+                    "PRIVATE_ENGINE_REPOSITORY": "   ",
+                },
                 {"USE_PRIVATE_CONTENT": "true"},
                 {"USE_PRIVATE_CONTENT": "true", "PRIVATE_REPOSITORY": "org/private"},
                 {"USE_PRIVATE_CONTENT": "true", "PRIVATE_REPOSITORY": "   "},
@@ -81,6 +94,33 @@ class PublishTests(unittest.TestCase):
             ):
                 with self.subTest(invalid=invalid), patch.dict(os.environ, invalid), self.assertRaises(SystemExit):
                     main()
+
+    def test_private_engine_replaces_only_same_version(self):
+        def create(path, version):
+            (path / "MSBuild").mkdir(parents=True)
+            (path / "MSBuild" / "Robust.Engine.Version.props").write_text(
+                f"<Project><PropertyGroup><Version>{version}</Version></PropertyGroup></Project>", encoding="utf-8"
+            )
+
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            public, private = root / "source" / "RobustToolbox", root / "private-engine"
+            create(public, "1.2.3")
+            create(private, "1.2.4")
+            (private / "fork.txt").write_text("fork", encoding="utf-8")
+
+            with patch.object(use_private_engine, "ENGINE_DIR", public):
+                with self.assertRaises(ValueError):
+                    use_private_engine.use_private_engine(private)
+                self.assertEqual(use_private_engine.get_version(public), "1.2.3")
+
+                (private / "MSBuild" / "Robust.Engine.Version.props").unlink()
+                (private / "MSBuild").rmdir()
+                create(private, "1.2.3")
+                self.assertEqual(use_private_engine.use_private_engine(private), "1.2.3")
+
+            self.assertTrue((public / "fork.txt").is_file())
+            self.assertFalse(private.exists())
 
     def test_publish_uses_checked_out_sha_and_current_configuration(self):
         tools_path = Path(__file__).resolve().parent
