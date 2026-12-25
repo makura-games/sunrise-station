@@ -9,7 +9,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Medical.Cryogenics;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Temperature.Components;
-using Robust.Shared.Prototypes; 
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.Temperature;
 
@@ -22,6 +22,7 @@ public sealed partial class FastThermalNormalizationSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
     [Dependency] private TemperatureSystem _temperature = default!;
+    [Dependency] private EntityQuery<ActiveCryoPodComponent> _activeCryoPodQuery = default!;
 
     [Dependency] private EntityQuery<BloodstreamComponent> _bloodstreamQuery = default!;
     [Dependency] private EntityQuery<FlammableComponent> _flammableQuery = default!;
@@ -33,7 +34,7 @@ public sealed partial class FastThermalNormalizationSystem : EntitySystem
     private const float MinWarmingAmbientTemp = 290f;
     private const float FastWarmingThresholdTemp = 283.15f; // +10 °C в Кельвинах
     private const float CryoCoolingJoules = 1000000f; // Мощность быстрого охлаждения в криокапсуле (Дж/с). Не пугайтесь цифр, всё сделано так, чтобы быстро нагреваться и охлаждаться. Может баланс и не самый лучший, но это решает проблему и это намного лучше чем ничего.
-    private const float CryoTargetTemp = 200f;      // Целевая температура охлаждения в криокапсуле (К)
+    private const float CryoTargetTemp = 215f;      // Целевая температура охлаждения в криокапсуле (К)
 
     private static readonly ProtoId<ReagentPrototype> CryoxadoneReagent = "Cryoxadone";
     private static readonly ProtoId<ReagentPrototype> DoxarubixadoneReagent = "Doxarubixadone";
@@ -69,7 +70,7 @@ public sealed partial class FastThermalNormalizationSystem : EntitySystem
             // Быстрое начальное охлаждение внутри криокапсулы до рабочей температуры криореагентов
             if (_cryoPodQuery.HasComp(uid))
             {
-                if (temp.Temperature > CryoTargetTemp)
+                if (_activeCryoPodQuery.HasComp(xform.ParentUid) && temp.Temperature > CryoTargetTemp)
                 {
                     var cryoHeatToRemove = (temp.Temperature - CryoTargetTemp) * capacity;
                     var cryoCooling = MathF.Min(cryoHeatToRemove, CryoCoolingJoules * dt);
