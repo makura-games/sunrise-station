@@ -5493,3 +5493,60 @@
     description: image
   - url: https://github.com/user-attachments/assets/75db7d1d-4f1c-4e35-8e82-3b40e43283a5
     description: dotnet_6RX8TWF3wg
+- author: Coconut_Law
+  time: '2026-12-20T07:18:36.0000000+00:00'
+  changes:
+  - type: Fix
+    message: исправлено отсутствие локализации для кнопки в консоли новостей
+  id: 2088
+  url: https://github.com/makura-games/sunrise-station/pull/4912
+- author: Kaiten
+  time: '2026-12-20T07:54:25.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Испраление обучения по коммуникации с тем, что ключи не поялялись в гарнитуре. Также для неё добавлена локализация.
+  id: 2089
+  url: https://github.com/makura-games/sunrise-station/pull/4966
+  media:
+  - url: https://github.com/user-attachments/assets/315b1caf-7633-47bf-9d00-a42f90bc85d4
+    description: image
+- author: Hexe2014
+  time: '2026-12-20T07:52:44.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Теперь очки надеваются на глаза, а не кладутся в карман при нажатии Z у ксеноморфов.
+  id: 2090
+  url: https://github.com/makura-games/sunrise-station/pull/4972
+- author: Hexe2014
+  time: '2026-12-20T11:33:22.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Добавлен перевод непереведённых элементов в окне позднего присоединения («Фильтр», «Манифест экипажа», «Неограниченно») и название отдела «Синий щит».
+  id: 2091
+  url: https://github.com/makura-games/sunrise-station/pull/4980
+  media:
+  - url: https://github.com/user-attachments/assets/b203ad31-dbf0-48e2-9517-b2ba83927d00
+    description: 'БЫЛО:'
+  - url: https://github.com/user-attachments/assets/76f150c0-9dfa-42b8-b456-24b3b82c8e30
+    description: image
+  - url: https://github.com/user-attachments/assets/e7cfc393-ad58-4f57-b8aa-0c0f9d5c44af
+    description: image
+  - url: https://github.com/user-attachments/assets/df743d0b-b90a-48e7-a42f-e69036bfa0a2
+    description: 'СТАЛО:'
+- author: Hexe2014
+  time: '2026-12-20T12:11:35.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Исправлен ключ в названии отдела Синего Щита в меню позднего присоединения
+  id: 2092
+  url: https://github.com/makura-games/sunrise-station/pull/4998
+  media:
+  - url: https://github.com/user-attachments/assets/85015447-56a2-41b5-84c2-8e74c3c83e74
+    description: image
+- author: VigersRay
+  time: '2026-12-20T22:50:09.0000000+00:00'
+  changes:
+  - type: Tweak
+    message: Новогодняя аномалия больше не Рэнди Случай
+  id: 2093
+  url: https://github.com/makura-games/sunrise-station/pull/5004
