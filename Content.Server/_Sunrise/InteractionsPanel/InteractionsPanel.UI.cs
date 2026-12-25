@@ -62,7 +62,7 @@ public partial class InteractionsPanel
             return;
 
         var target = GetEntity(ev.Target);
-        if (!Exists(target) || !HasComp<InteractionsComponent>(target) ||
+        if (!Exists(target) ||
             _mobState.IsIncapacitated(user) || _mobState.IsIncapacitated(target) ||
             !_interaction.InRangeUnobstructed(user, target))
             return;
@@ -70,21 +70,18 @@ public partial class InteractionsPanel
         OpenUI((user, uiComp), target);
     }
 
-
     private void OpenUI(Entity<UserInterfaceComponent?> user, EntityUid target)
     {
-        var state = PrepareUIState(user, target);
-
-        if (_ui.TryOpenUi(user, InteractionWindowUiKey.Key, user))
-        {
-            _ui.SetUiState(user, InteractionWindowUiKey.Key, state);
-        }
-
         if (TryComp<InteractionsComponent>(user, out var interactions))
         {
             interactions.CurrentTarget = target;
             Dirty(user, interactions);
         }
+
+        var state = PrepareUIState(user, target);
+
+        if (_ui.TryOpenUi(user, InteractionWindowUiKey.Key, user))
+            _ui.SetUiState(user, InteractionWindowUiKey.Key, state);
 
         _log.Add(LogType.Interactions, LogImpact.Low,
             $"[InteractionsPanel] {ToPretty(user)} открыл панель взаимодействий с {ToPretty(target)}");
