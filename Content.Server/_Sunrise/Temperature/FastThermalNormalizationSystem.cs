@@ -28,9 +28,12 @@ public sealed partial class FastThermalNormalizationSystem : EntitySystem
     [Dependency] private EntityQuery<InsideCryoPodComponent> _cryoPodQuery = default!;
 
     private const float UpdateInterval = 1f;
-    private const float ExtraWarmingJoules = 5000000f;
-    private const float ExtraCoolingJoules = 70000f;
+    private const float ExtraWarmingJoules = 1100000f;
+    private const float ExtraCoolingJoules = 95000f;
     private const float MinWarmingAmbientTemp = 290f;
+    private const float FastWarmingThresholdTemp = 283.15f; // +10 °C в Кельвинах
+    private const float CryoCoolingJoules = 1000000f; // Мощность быстрого охлаждения в криокапсуле (Дж/с)
+    private const float CryoTargetTemp = 200f;      // Целевая температура охлаждения в криокапсуле (К)
 
     private static readonly ProtoId<ReagentPrototype> CryoxadoneReagent = "Cryoxadone";
     private static readonly ProtoId<ReagentPrototype> DoxarubixadoneReagent = "Doxarubixadone";
@@ -61,11 +64,25 @@ public sealed partial class FastThermalNormalizationSystem : EntitySystem
             if (_mobState.IsDead(uid))
                 continue;
 
+            var capacity = temp.HeatCapacity > 0f ? temp.HeatCapacity : temp.SpecificHeat;
+
+            // Быстрое начальное охлаждение внутри криокапсулы до рабочей температуры криореагентов
+            if (_cryoPodQuery.HasComp(uid))
+            {
+                if (temp.Temperature > CryoTargetTemp)
+                {
+                    var cryoHeatToRemove = (temp.Temperature - CryoTargetTemp) * capacity;
+                    var cryoCooling = MathF.Min(cryoHeatToRemove, CryoCoolingJoules * dt);
+                    _temperature.ChangeHeat((uid, temp), -cryoCooling, ignoreHeatResistance: true);
+                }
+
+                continue;
+            }
+
             var diff = temp.Temperature - regulator.NormalBodyTemperature;
             if (MathF.Abs(diff) <= regulator.ThermalRegulationTemperatureThreshold)
                 continue;
 
-            var capacity = temp.HeatCapacity > 0f ? temp.HeatCapacity : temp.SpecificHeat;
             var targetHeat = MathF.Abs(diff) * capacity;
 
             if (diff > 0f)
@@ -78,7 +95,7 @@ public sealed partial class FastThermalNormalizationSystem : EntitySystem
             }
             else
             {
-                if (_cryoPodQuery.HasComp(uid) || HasActiveCryoReagents(uid))
+                if (HasActiveCryoReagents(uid))
                     continue;
 
                 // Отогреваем только если персонаж находится в тёплой атмосфере (не на морозе и не в вакууме)
@@ -86,7 +103,12 @@ public sealed partial class FastThermalNormalizationSystem : EntitySystem
                 if (mixture == null || mixture.Temperature < MinWarmingAmbientTemp)
                     continue;
 
-                var warming = MathF.Min(targetHeat, ExtraWarmingJoules * dt);
+                // До +10 °C (283.15 K) греем на полной мощности, выше — в 4 раза медленнее
+                var warmingRate = temp.Temperature < FastWarmingThresholdTemp
+                    ? ExtraWarmingJoules
+                    : ExtraWarmingJoules * 0.25f;
+
+                var warming = MathF.Min(targetHeat, warmingRate * dt);
                 _temperature.ChangeHeat((uid, temp), warming, ignoreHeatResistance: true);
             }
         }
