@@ -73,6 +73,7 @@ public sealed partial class SharedGrabSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<PullerComponent, SunriseGrabInputEvent>(OnGrab);
         SubscribeLocalEvent<PullerComponent, CombatModeChangedEvent>(OnMode);
+        SubscribeLocalEvent<PullerComponent, ComponentShutdown>(OnPullerShutdown);
         SubscribeLocalEvent<PullerComponent, BeforeThrowEvent>(OnThrow);
         SubscribeLocalEvent<PullerComponent, StartCarryAttemptEvent>(OnCarry);
         SubscribeLocalEvent<SunriseGrabbedComponent, StartBeingCarryAttemptEvent>(OnCarried);
@@ -127,8 +128,20 @@ public sealed partial class SharedGrabSystem : EntitySystem
 
     private void OnMode(Entity<PullerComponent> ent, ref CombatModeChangedEvent args)
     {
-        if (_net.IsServer && !args.IsInCombatMode && ent.Comp.Pulling is { } target
-            && HasComp<SunriseGrabbedComponent>(target) && TryComp<PullableComponent>(target, out var pulled))
+        if (!args.IsInCombatMode)
+            TryReleaseGrab(ent);
+    }
+
+    private void OnPullerShutdown(Entity<PullerComponent> ent, ref ComponentShutdown args)
+    {
+        if (!TerminatingOrDeleted(ent.Owner))
+            TryReleaseGrab(ent);
+    }
+
+    private void TryReleaseGrab(Entity<PullerComponent> ent)
+    {
+        if (_net.IsServer && ent.Comp.Pulling is { } target && HasComp<SunriseGrabbedComponent>(target)
+            && TryComp<PullableComponent>(target, out var pulled) && pulled.Puller == ent.Owner)
             _pull.TryStopPull(target, pulled, ent.Owner);
     }
 

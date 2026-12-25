@@ -5,11 +5,14 @@ using System.Numerics;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
+using Content.Server.Zombies;
 using Content.Shared._Sunrise.Combat;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Alert;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Gravity;
 using Content.Shared.Stunnable;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Movement.Pulling.Components;
@@ -250,10 +253,21 @@ public sealed class GrabTest : InteractionTest
             await Server.WaitAssertion(() =>
             {
                 Assert.That(throwResult, Is.True);
-                Assert.That(SEntMan.HasComponent<ThrownItemComponent>(target));
+                var flight = SEntMan.GetComponent<ThrownItemComponent>(target);
+                Assert.That(flight.SunriseCombatImpact, Is.True);
+                Assert.That(flight.SunriseGrabContacts, Is.Empty);
+                Assert.That(SEntMan.System<SharedGravitySystem>().IsWeightless(target), Is.EqualTo(!gravity));
             });
 
-            await RunTicks((int)Math.Ceiling(1.1 / TickPeriod));
+            if (gravity)
+                await RunTicks((int)Math.Ceiling(1.1 / TickPeriod));
+            else
+            {
+                // Изолируем остановку броска от урона окружения за время полёта.
+                await Server.WaitPost(() => SEntMan.System<ThrownItemSystem>().StopThrow(target,
+                    SEntMan.GetComponent<ThrownItemComponent>(target)));
+            }
+
             var expected = Math.Min(100f, attempt * loss);
             await Server.WaitAssertion(() =>
             {
@@ -600,6 +614,44 @@ public sealed class GrabTest : InteractionTest
             Assert.That(grabHandled, Is.True);
             Assert.That(wasGrabbed, Is.EqualTo(canGrab));
             Assert.That(alertShown, Is.EqualTo(meleeDefenseAlert));
+        });
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task RemovingPullerReleasesGrab(bool zombify)
+    {
+        var target = ToServer(await SpawnTarget("SunriseCombatUristAverage"));
+        var holder = await SpawnEntity("SunriseCombatUristHeavy", ToServer(TargetCoords).Offset(new Vector2(0.5f, 0)));
+        await Server.WaitPost(() =>
+        {
+            SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(holder, true);
+            foreach (var _ in Enum.GetValues<SunriseGrabStage>())
+            {
+                SEntMan.GetComponent<MeleeWeaponComponent>(holder).NextAttack = TimeSpan.Zero;
+                var input = new SunriseGrabInputEvent(target);
+                SEntMan.EventBus.RaiseLocalEvent(holder, ref input);
+            }
+        });
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<SunriseGrabbedComponent>(target).Stage, Is.EqualTo(SunriseGrabStage.Suffocate));
+            Assert.That(SEntMan.System<ActionBlockerSystem>().CanMove(target), Is.False);
+        });
+
+        await Server.WaitPost(() =>
+        {
+            if (zombify)
+                SEntMan.System<ZombieSystem>().ZombifyEntity(holder);
+            else
+                SEntMan.RemoveComponent<PullerComponent>(holder);
+        });
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.HasComponent<PullerComponent>(holder), Is.False);
+            Assert.That(SEntMan.GetComponent<PullableComponent>(target).Puller, Is.Null);
+            Assert.That(SEntMan.HasComponent<SunriseGrabbedComponent>(target), Is.False);
+            Assert.That(SEntMan.System<ActionBlockerSystem>().CanMove(target), Is.True);
         });
     }
 
