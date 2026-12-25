@@ -166,17 +166,13 @@ sunrise-exp-feature-silicon-ai-borgs-desc =
 
 sunrise-exp-feature-lighting-name = Lighting & Post-Processing
 sunrise-exp-feature-lighting-desc =
-    Upgraded lighting and screen-space visual effects:
-    • [bold]Global illumination & tonemapping[/bold] — light softly bounces off walls and floors (GI), glowing objects and space emit ambient light, and new tonemapping and bloom prevent harsh blowouts
-    • [bold]Atmosphere & detail[/bold] — color grading responds to station alert level, FOV edges are smoothed, dust drifts through the station, and subtle vignette and noise are added
-    • [bold]Reflections & heat haze[/bold] — wet floors glisten with reflections and air shimmers above fires and heat sources
-    • [bold]Graphics presets[/bold] — choose a performance preset or toggle individual effects under Sunrise → Graphics
+    Light bounces softly off walls and floors, wet tiles glisten, and the air shimmers above fires. The station’s colors change with the alert level.
+    Compare presets in a scene from Bagel Station’s bar or fine-tune individual effects under [bold]Sunrise → Graphics[/bold].
 
 sunrise-exp-feature-particles-name = Particle System
 sunrise-exp-feature-particles-desc =
-    Added a unified visual particle system:
-    • [bold]Combat & environment[/bold] — sparks fly from welding, metal bullet impacts, energy swords, and EMPs; puddles splash underfoot; fire, anomalies, and hot solutions emit particles
-    • [bold]Quality controls[/bold] — adjust particle quality (Off / Low / Medium / High) under Sunrise → Graphics
+    Sparks fly as you weld or shoot metal, puddles splash underfoot, and steam rises from hot solutions.
+    Adjust particle quality or turn particles off under [bold]Sunrise → Graphics[/bold].
 
 sunrise-exp-feature-parallax-name = Procedural Space & Sky Events
 sunrise-exp-feature-parallax-desc =
@@ -186,27 +182,19 @@ sunrise-exp-feature-parallax-desc =
 
 sunrise-exp-feature-popups-rework-name = Notifications, emotes and damage numbers
 sunrise-exp-feature-popups-rework-desc =
-    Text and damage numbers now have separate appearance settings. You can make notification backgrounds transparent while keeping damage numbers easy to spot.
-    • [bold]Appearance[/bold] — choose a theme, scale, background opacity, duration and animation for each section.
-    • [bold]Emotes and actions[/bold] — bring back italics for emotes and /me while keeping new notification and damage plates.
-    • [bold]Damage and healing[/bold] — hide damage to yourself or structures, healing numbers or damage type icons. Passive poison and radiation damage no longer appears.
-    • [bold]Preview[/bold] — press Test to see how popups fit above nearby characters.
+    Notifications, emotes and /me actions now appear in high-contrast popups. When characters stand close together, their popups shift apart to keep messages readable.
+    Damage and healing numbers appear above the target, with icons showing the type of damage or healing.
+    In Sunrise settings, you can customize and preview [bold]Floating text[/bold] and [bold]Damage overlay[/bold] independently.
 
 sunrise-exp-feature-announcements-tts-name = Station Speakers & TTS
 sunrise-exp-feature-announcements-tts-desc =
-    Reworked station announcements and TTS playback:
-    • [bold]Clean audio without echo[/bold] — the client picks the clearest audible speaker accounting for walls and transitions smoothly as you move (speaker range increased to 25 tiles)
-    • [bold]Queue & ordering[/bold] — alert sirens no longer talk over speech; alert Code Epsilon received a dedicated voice
-    • [bold]Station speakers[/bold] — the PA filter has been updated. Adjust speech volume independently of sirens.
-    • [bold]Volume tests[/bold] — under Sunrise → Text-to-speech (TTS), press Test next to the character, headset or station speaker volume slider. Compare the sound before saving. Wait 3 seconds between tests.
-    • [bold]TTS fixes[/bold] — fixed whisper range and voice effects preservation (including silicons); voice previews ignore hearing modifiers
+    Station announcements no longer echo when several speakers are nearby. The alert tone plays first, followed by the announcement. Code Epsilon has its own voice.
+    Under [bold]Text-to-speech (TTS)[/bold], listen to samples of character speech, headset chatter and station announcements. Adjust each volume separately without changing how loud the sirens are.
 
 sunrise-exp-feature-options-menu-name = Unified settings and previews
 sunrise-exp-feature-options-menu-desc =
-    Open settings from the lobby gear or the Esc menu. Switch between Game and Sunrise on the left.
-    • [bold]Search[/bold] — search the selected tab. Sections without matches disappear and matching rows are highlighted. Press Enter to jump to the next match.
-    • [bold]Separate controls[/bold] — under Sunrise, open Floating text for notifications and emotes or Damage overlay for damage and healing numbers.
-    • [bold]Previews[/bold] — before saving, check popups, light bloom under Graphics, and job and item icons under Chat.
+    Game and Sunrise settings now share one window. [bold]Search[/bold] highlights matches in the selected tab. Press Enter to jump to the next match.
+    [bold]Previews[/bold] let you compare lighting, try out popup styles and see how job and item icons look in chat before saving.
 
 sunrise-exp-feature-lobby-rework-name = Lobby & Emoji Rework
 sunrise-exp-feature-lobby-rework-desc =
