@@ -2,6 +2,7 @@ using Content.Server.Administration.Logs;
 using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
 using Content.Shared._Sunrise.InteractionsPanel;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
 using Robust.Server.Player;
@@ -27,6 +28,7 @@ public partial class InteractionsPanel : SharedInteractionsPanelSystem
     [Dependency] private ChatSystem _chatSystem = default!;
     [Dependency] private IAdminLogManager _log = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
 
     public override void Initialize()
     {

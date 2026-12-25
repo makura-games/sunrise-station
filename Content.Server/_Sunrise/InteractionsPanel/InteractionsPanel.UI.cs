@@ -12,6 +12,8 @@ public partial class InteractionsPanel
     private void InitializeUI()
     {
         SubscribeLocalEvent<InteractionsComponent, BoundUIOpenedEvent>(OnBUIOpened);
+        SubscribeLocalEvent<InteractionsComponent, BoundUserInterfaceCheckRangeEvent>(OnCheckRange);
+        SubscribeLocalEvent<InteractionsComponent, BoundUIClosedEvent>(OnAfterUiClose);
         SubscribeNetworkEvent<OpenInteractionsPanelEvent>(OnOpenInteractionsPanel);
     }
     protected override void OnInteractVerb(Entity<UserInterfaceComponent> user, EntityUid target)
@@ -51,6 +53,9 @@ public partial class InteractionsPanel
 
     private void OnAfterUiClose(Entity<InteractionsComponent> ent, ref BoundUIClosedEvent args)
     {
+        if (!args.UiKey.Equals(InteractionWindowUiKey.Key))
+            return;
+
         ent.Comp.CurrentTarget = null;
         Dirty(ent);
     }
@@ -62,9 +67,9 @@ public partial class InteractionsPanel
             return;
 
         var target = GetEntity(ev.Target);
-        if (!Exists(target) ||
+        if (!Exists(target) || !HasComp<InteractionsComponent>(target) ||
             _mobState.IsIncapacitated(user) || _mobState.IsIncapacitated(target) ||
-            !_interaction.InRangeUnobstructed(user, target))
+            !_actionBlocker.CanInteract(user, target))
             return;
 
         OpenUI((user, uiComp), target);
