@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Shared._Sunrise.InteractionsPanel;
 using Content.Shared._Sunrise.InteractionsPanel.Data.Components;
 using Content.Shared._Sunrise.InteractionsPanel.Data.Prototypes;
 using Content.Shared._Sunrise.InteractionsPanel.Data.UI;
@@ -11,8 +12,7 @@ public partial class InteractionsPanel
     private void InitializeUI()
     {
         SubscribeLocalEvent<InteractionsComponent, BoundUIOpenedEvent>(OnBUIOpened);
-        SubscribeLocalEvent<InteractionsComponent, BoundUserInterfaceCheckRangeEvent>(OnCheckRange);
-        SubscribeLocalEvent<InteractionsComponent, BoundUIClosedEvent>(OnAfterUiClose);
+        SubscribeNetworkEvent<OpenInteractionsPanelEvent>(OnOpenInteractionsPanel);
     }
     protected override void OnInteractVerb(Entity<UserInterfaceComponent> user, EntityUid target)
     {
@@ -54,6 +54,22 @@ public partial class InteractionsPanel
         ent.Comp.CurrentTarget = null;
         Dirty(ent);
     }
+
+    private void OnOpenInteractionsPanel(OpenInteractionsPanelEvent ev, EntitySessionEventArgs args)
+    {
+        if (args.SenderSession.AttachedEntity is not { } user ||
+            !TryComp<UserInterfaceComponent>(user, out var uiComp))
+            return;
+
+        var target = GetEntity(ev.Target);
+        if (!Exists(target) || !HasComp<InteractionsComponent>(target) ||
+            _mobState.IsIncapacitated(user) || _mobState.IsIncapacitated(target) ||
+            !_interaction.InRangeUnobstructed(user, target))
+            return;
+
+        OpenUI((user, uiComp), target);
+    }
+
 
     private void OpenUI(Entity<UserInterfaceComponent?> user, EntityUid target)
     {
