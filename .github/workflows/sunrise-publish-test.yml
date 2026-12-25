@@ -18,6 +18,11 @@ on:
         required: false
         type: string
         default: ''
+      private_engine_ref:
+        description: 'Full commit SHA or master for the private engine (leave empty for master)'
+        required: false
+        type: string
+        default: ''
 
 jobs:
   publish:
@@ -29,8 +34,10 @@ jobs:
       concurrency_group: 'publish-test'
       use_private_content: ${{ inputs.use_private_content }}
       private_commit_hash: ${{ inputs.private_ref }}
+      private_engine_ref: ${{ inputs.private_engine_ref }}
     secrets:
       PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
       MAKURA_PRIVATE_REPO: ${{ secrets.MAKURA_PRIVATE_REPO }}
+      MAKURA_PRIVATE_ENGINE_REPO: ${{ secrets.MAKURA_PRIVATE_ENGINE_REPO }}
       MAKURA_PRIVATE_APP_CLIENT_ID: ${{ secrets.MAKURA_PRIVATE_APP_CLIENT_ID || vars.MAKURA_PRIVATE_APP_CLIENT_ID }}
       MAKURA_PRIVATE_APP_PRIVATE_KEY: ${{ secrets.MAKURA_PRIVATE_APP_PRIVATE_KEY }}
