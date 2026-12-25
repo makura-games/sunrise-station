@@ -74,8 +74,8 @@ roadmap-goal-vampires-desc = An antagonist who feeds on crew blood and can turn 
 roadmap-goal-pirates-name = Pirates (Rework)
 roadmap-goal-pirates-desc = Reworked pirate mode featuring a cove base, contracts, doubloons, ranks, black market, and a 9-shuttle shipyard.
 
-roadmap-goal-clockwork-cult-name = Ratvar's Clockwork Cult & Cult War
-roadmap-goal-clockwork-cult-desc = New team antagonist with covert base building, power economy, summoning the Clockwork Justiciar, and the Cult War mode.
+roadmap-goal-clockwork-cult-name = Ratvar's Clockwork Cult
+roadmap-goal-clockwork-cult-desc = New team antagonist with covert base building, power economy, summoning the Clockwork Justiciar.
 
 roadmap-goal-storyteller-rework-name = Storyteller Replacing Legacy Modes
 roadmap-goal-storyteller-rework-desc = Three self-contained modes (Calm, Classic with roundstart Secret, Chaotic) plus reworked stress and station strength evaluation.

@@ -32,6 +32,9 @@ public sealed partial class SunriseCCVars
     public static readonly CVarDef<bool> SurveysAutoOpen =
         CVarDef.Create("surveys.auto_open", true, SurveyServerFlags);
 
+    public static readonly CVarDef<bool> SurveysGhostReminder =
+        CVarDef.Create("surveys.ghost_reminder", true, SurveyServerFlags);
+
     public static readonly CVarDef<int> SurveysMaxParallelRequests =
         CVarDef.Create("surveys.max_parallel_requests", 4, SurveyServerFlags);
 }

@@ -3,6 +3,21 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._Sunrise.Surveys;
 
 [Serializable, NetSerializable]
+public enum SurveySource : byte
+{
+    Button,
+    PostRound,
+    Ghost,
+}
+
+[Serializable, NetSerializable]
+public sealed class SurveyInteractionEvent(SurveySource source, Guid? started = null) : EntityEventArgs
+{
+    public SurveySource Source { get; } = source;
+    public Guid? Started { get; } = started;
+}
+
+[Serializable, NetSerializable]
 public enum SurveyResult : byte
 {
     Success,
@@ -28,6 +43,13 @@ public sealed class AvailableSurveysEvent(SurveyDefinition[] surveys, bool autoO
     public PetitionPage? Petitions { get; init; }
     public SurveyDefinition[] Surveys { get; } = surveys;
     public bool AutoOpen { get; } = autoOpen;
+
+    /// <summary>Опросы из <see cref="Surveys"/>, подходящие к раунду игрока. В списке они идут первыми.</summary>
+    public Guid[] Relevant { get; init; } = [];
+
+    /// <summary>Каталог пришёл без запроса клиента: обновляет счётчик на кнопке, но не открывает окно.</summary>
+    public bool GhostReminder { get; init; }
+    public bool Passive { get; init; }
     public SurveyResult Result { get; } = result;
 }
 

@@ -51,7 +51,8 @@ public sealed partial class SurveySystem
             return;
         }
 
-        if (seconds < form.MinPlaytimeSeconds)
+        var times = RoleTimes(session, [form]);
+        if (!MeetsPlaytime(form, seconds, times))
         {
             Reply(SurveyResult.InsufficientPlaytime);
             return;
@@ -70,17 +71,19 @@ public sealed partial class SurveySystem
         {
             var account = new SurveyAccount(visit.Id, seconds, session.Name)
             {
-                AccountDays = visit.AccountDays,
-                Trackers = RoleTimes(session, [form]),
+                Trackers = times,
             };
             submission = new SurveySubmission(Guid.NewGuid(), form.Revision, account, _server,
                 _ticker.RoundId == 0 ? null : _ticker.RoundId, values);
             visit.Retries[form.Id] = submission;
         }
 
+        var source = visit.Starts.GetValueOrDefault(form.Id, SurveySource.Button);
         visit.Sending = true;
         Run(client, () => client.SubmitAsync(form.Id, submission), receipt =>
         {
+            if (receipt?.Result == SurveyResult.Success)
+                Count(source, "submitted");
             if (!Current(visit))
                 return;
 

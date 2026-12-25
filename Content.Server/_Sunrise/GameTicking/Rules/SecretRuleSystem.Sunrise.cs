@@ -1,3 +1,4 @@
+using Content.Server._Sunrise.GameTicking.Events;
 using Content.Server._Sunrise.Storyteller.Components;
 using Content.Server.GameTicking.Presets;
 using Content.Server.StationEvents.Components;
@@ -18,9 +19,15 @@ public sealed partial class SecretRuleSystem
             LabelNames = ["preset"]
         });
 
+    /// <summary>
+    /// Учитывает выбранный Secret-режим в метриках и сообщает о нём остальным системам.
+    /// </summary>
     private void TrackSunriseSecretPreset(GamePresetPrototype preset)
     {
         _sunriseSecretPresetSelectedCounter.WithLabels(preset.ID).Inc();
+
+        var ev = new SecretPresetSelectedEvent(preset.ID);
+        RaiseLocalEvent(ref ev);
     }
 
     /// <summary>

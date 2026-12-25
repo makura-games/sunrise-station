@@ -82,10 +82,15 @@ public sealed class SurveyDefinition
     public string? RoleTracker { get; init; }
     public long? MaxPlaytimeSeconds { get; init; }
     public long MinRoleSeconds { get; init; }
-    public int MinAccountDays { get; init; }
     public int Priority { get; init; }
     public long MinPlaytimeSeconds { get; init; }
     public int ResponsesCount { get; init; }
+
+    /// <summary>
+    /// Условия привязки к раунду в виде <c>тип:ID прототипа</c>, где тип — job, department, antag, preset или rule.
+    /// Достаточно совпадения одного условия. Пустой массив означает общий опрос.
+    /// </summary>
+    public string[] Contexts { get; init; } = [];
     public required SurveyQuestion[] Questions { get; init; }
 }
 

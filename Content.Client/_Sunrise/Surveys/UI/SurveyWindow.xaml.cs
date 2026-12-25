@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Numerics;
 using Content.Client.Stylesheets.Palette;
 using Robust.Client.Graphics;
 using Content.Shared._Sunrise.Surveys;
@@ -16,14 +17,14 @@ public sealed partial class SurveyWindow : DefaultWindow
     private readonly Dictionary<string, SurveyQuestionControl> _rows = new();
     private SurveyFormState[] _forms = [];
     private SurveyFormState? _current;
+    private const int MinimumVisibleResponses = 10;
+    private int _completed;
     private bool _sending;
     private bool _community;
     private bool _busy;
     private int _refreshTenths;
 
-    // Старые опросы сообщества с полями ввода остаются полноценными анкетами.
-    private static bool IsVote(SurveyFormState form) =>
-        form.Definition.Kind == "community" && !form.Definition.Questions.Any(q => q.Type == SurveyQuestionType.Text);
+    private static bool IsVote(SurveyFormState form) => form.Definition.Kind == "community";
 
     private enum Section { Tests, Community, Petitions, History }
     // Нейтральные поверхности Nano. Цвета состояний кнопок задаёт тема клиента.
@@ -68,7 +69,7 @@ public sealed partial class SurveyWindow : DefaultWindow
 
         // Экранируем внешний текст заголовка, чтобы он не интерпретировался как разметка.
         var color = Palettes.Gold.Text.ToHex();
-        var escaped = FormattedMessage.EscapeText(text);
+        var escaped = SurveyQuestionControl.HeadingMarkup(text);
         Heading.SetMessage(FormattedMessage.FromMarkupOrThrow($"[font size=20][bold][color={color}]{escaped}[/color][/bold][/font]"));
         Heading.ToolTip = text;
     }
@@ -176,6 +177,11 @@ public sealed partial class SurveyWindow : DefaultWindow
     private void SetBusy(bool busy)
     {
         _busy = busy;
+        foreach (var vote in _votes)
+        {
+            vote.SetBusy(busy);
+        }
+
         foreach (var tab in _tabs)
         {
             tab.Disabled = busy;
@@ -194,6 +200,7 @@ public sealed partial class SurveyWindow : DefaultWindow
         }
 
         _savedScroll = null;
+        _votes.Clear();
         Body.RemoveAllChildren();
         Status.Visible = false;
         Scroll.VScrollTarget = position;
@@ -218,6 +225,7 @@ public sealed partial class SurveyWindow : DefaultWindow
         return card;
     }
 
+    public event Action<Guid>? FormStarted;
     public event Action? RefreshRequested;
     public event Action<SubmitSurveyEvent>? Submitted;
 
@@ -254,18 +262,29 @@ public sealed partial class SurveyWindow : DefaultWindow
             title: _proposalTitle.Trim(), description: _proposalBody.Trim()));
         PreviousButton.OnPressed += _ => Navigate(-1);
         NextButton.OnPressed += _ => Navigate(1);
+        NextSurveyButton.OnPressed += _ =>
+        {
+            if (NextForm() is { } next)
+                ShowForm(next);
+        };
         BackButton.OnPressed += _ => _back?.Invoke();
         RetryButton.OnPressed += _ => RefreshRequested?.Invoke();
         SubmitButton.OnPressed += _ => Submit();
     }
 
-    private void ClearPage()
+    private void ClearPage(bool keepDetail = false)
     {
-        _back = null;
+        if (!keepDetail)
+        {
+            _back = null;
+            _detail?.Close();
+        }
+        SurveyProgress.Visible = NextSurveyButton.Visible = false;
         BackButton.Disabled = false;
         NewPetitionButton.Visible = false;
-        _detail?.Close();
         _savedScroll = null;
+        _votes.Clear();
+        _pendingVote = null;
         SetBusy(false);
         PetitionFilters.Visible = false;
         Sections.Visible = Spacer.Visible = true;
@@ -460,30 +479,97 @@ public sealed partial class SurveyWindow : DefaultWindow
             : Loc.GetString("sunrise-surveys-tests-heading"));
         RetryButton.Visible = true;
 
-        foreach (var form in _forms.Where(f => IsVote(f) == community))
+        foreach (var group in Groups())
         {
-            var definition = form.Definition;
-            var content = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 10 };
-            content.AddChild(SurveyQuestionControl.Strong(TitleOf(definition)));
-            var description = Translate(definition.Translations, definition.Description, true);
-            if (!string.IsNullOrWhiteSpace(description))
-                content.AddChild(SurveyQuestionControl.Plain(description, true));
-
-            var footer = new BoxContainer { SeparationOverride = 12 };
-            var count = Loc.GetString("sunrise-surveys-questions", ("count", definition.Questions.Length));
-            var responses = Loc.GetString("sunrise-surveys-responses-count", ("count", definition.ResponsesCount));
-            var meta = $"{count}  ·  {responses}";
-            footer.AddChild(SurveyQuestionControl.Plain(string.IsNullOrWhiteSpace(definition.Category)
-                ? meta : $"{definition.Category}  ·  {meta}", true));
-            var button = new Button { Text = community ? Loc.GetString("sunrise-surveys-vote") : Loc.GetString("sunrise-surveys-start"), MinHeight = 40, MinWidth = 160 };
-            button.OnPressed += _ => ShowForm(form);
-            footer.AddChild(button);
-            content.AddChild(footer);
-            Body.AddChild(Card(content));
+            Body.AddChild(GroupTitle(group.Key ?? Loc.GetString("sunrise-surveys-relevant"), group.Key == null));
+            foreach (var form in group)
+            {
+                AddCard(form);
+            }
         }
 
         if (Body.ChildCount == 0)
-            Body.AddChild(SurveyQuestionControl.Plain(Loc.GetString("sunrise-surveys-empty"), true));
+            Body.AddChild(SurveyQuestionControl.Plain(Loc.GetString(community ? "sunrise-surveys-no-votes" : "sunrise-surveys-empty"), true));
+    }
+
+    // Порядок тем задаёт первая анкета каждой темы в серверной выдаче.
+    private IEnumerable<IGrouping<string?, SurveyFormState>> Groups() =>
+        _forms.Where(f => IsVote(f) == _community)
+            .GroupBy(f => f.Relevant ? null : string.IsNullOrWhiteSpace(f.Definition.Category)
+                ? Loc.GetString("sunrise-surveys-other") : f.Definition.Category.Trim())
+            .OrderByDescending(group => group.Key == null);
+
+    private SurveyFormState? NextForm() => Groups().SelectMany(group => group).FirstOrDefault();
+
+    private void AddCard(SurveyFormState form)
+    {
+        BoxContainer content;
+        if (_community)
+        {
+            var vote = new VoteCard(this, form);
+            _votes.Add(vote);
+            content = vote;
+        }
+        else
+        {
+            content = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 8 };
+            AddSurveyHeader(content, form);
+            AddDescription(content, form.Definition);
+        }
+
+        var card = Card(content);
+        content.Margin = new Thickness(16, 10);
+        if (form.Relevant)
+            card.PanelOverride = Frame(Surface, Palettes.Gold.Text);
+        Body.AddChild(card);
+    }
+
+    private static void AddDescription(BoxContainer content, SurveyDefinition definition)
+    {
+        var description = Translate(definition.Translations, definition.Description, true);
+        if (!string.IsNullOrWhiteSpace(description))
+            content.AddChild(SurveyQuestionControl.Plain(description, true));
+    }
+
+    private void AddSurveyHeader(BoxContainer content, SurveyFormState form)
+    {
+        // Название, сведения и кнопка стоят в одной строке, поля карточки уменьшены:
+        // так при обычном размере окна видны три опроса сразу.
+        var definition = form.Definition;
+        var header = new CardHeader { SeparationOverride = CardHeader.Gap };
+        var caption = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            HorizontalExpand = true,
+            VerticalAlignment = VAlignment.Center,
+            SeparationOverride = 2,
+        };
+        caption.AddChild(SurveyQuestionControl.Strong(TitleOf(definition)));
+        var count = Loc.GetString("sunrise-surveys-questions", ("count", definition.Questions.Length));
+        if (definition.ResponsesCount >= MinimumVisibleResponses)
+            count += "  ·  " + Loc.GetString("sunrise-surveys-responses-count", ("count", definition.ResponsesCount));
+        if (form.Relevant && !string.IsNullOrWhiteSpace(definition.Category))
+            count = $"{definition.Category}  ·  {count}";
+        caption.AddChild(SurveyQuestionControl.Plain(count, true));
+        header.AddChild(caption);
+        var button = new Button
+        {
+            Text = Loc.GetString(form.HasAnswers ? "sunrise-surveys-resume" : "sunrise-surveys-start"),
+            MinHeight = 40,
+            MinWidth = 160,
+            VerticalAlignment = VAlignment.Center,
+        };
+        button.OnPressed += _ => ShowForm(form);
+        header.AddChild(button);
+        content.AddChild(header);
+    }
+
+    private static RichTextLabel GroupTitle(string text, bool accent)
+    {
+        var color = (accent ? Palettes.Gold.Text : Outline).ToHex();
+        var label = new RichTextLabel { HorizontalExpand = true };
+        label.SetMessage(FormattedMessage.FromMarkupOrThrow($"[bold][color={color}]{FormattedMessage.EscapeText(text)}[/color][/bold]"));
+        return label;
     }
 
     private void ShowForm(SurveyFormState form)
@@ -491,17 +577,37 @@ public sealed partial class SurveyWindow : DefaultWindow
         if (_savedScroll != null)
             return;
 
-        ClearPage();
+        ClearPage(keepDetail: true);
         _current = form;
-        Detail(TitleOf(form.Definition), () => ShowList(_community), 920,
-            Math.Clamp(300 + form.Definition.Questions.Length * 140, 470, 840));
+        _page = form.Page;
+        FormStarted?.Invoke(form.Definition.Id);
+        var height = Math.Clamp(300 + form.Definition.Questions.Length * 140, 470, 840);
+        if (_detail == null)
+            Detail(TitleOf(form.Definition), () => ShowList(_community), 920, height);
+        else
+        {
+            SetHeading(TitleOf(form.Definition));
+            BackButton.Visible = true;
+            _detail.MinSize = MinSize;
+            _detail.SetSize = new(920, height);
+            _detail.Measure(_detail.MaxSize);
+            _detail.RecenterWindow(new(0.5f, 0.5f));
+        }
         Spacer.Visible = false;
         Footer.Visible = true;
-        SubmitButton.Text = IsVote(form) ? Loc.GetString("sunrise-surveys-vote") : Loc.GetString("sunrise-surveys-submit");
         SubmitButton.Visible = Privacy.Visible = true;
-        var description = Translate(form.Definition.Translations, form.Definition.Description, true);
-        if (!string.IsNullOrWhiteSpace(description))
-            Body.AddChild(SurveyQuestionControl.Plain(description, true));
+        var intro = Translate(form.Definition.Translations, form.Definition.Description, true);
+        if (!string.IsNullOrWhiteSpace(intro))
+        {
+            var panel = Card(SurveyQuestionControl.Plain(intro));
+            panel.PanelOverride = new StyleBoxFlat
+            {
+                BackgroundColor = Surface,
+                BorderColor = Palettes.Gold.Text,
+                BorderThickness = new Thickness(4, 0, 0, 0),
+            };
+            Body.AddChild(panel);
+        }
 
         foreach (var question in form.Definition.Questions)
         {
@@ -547,6 +653,7 @@ public sealed partial class SurveyWindow : DefaultWindow
         _pages = pages.ToArray();
         if (!pages.Contains(_page))
             _page = pages.Min;
+        _current.Page = _page;
         foreach (var question in _current.Definition.Questions)
         {
             if (question.Page != _page)
@@ -575,17 +682,43 @@ public sealed partial class SurveyWindow : DefaultWindow
         Submitted?.Invoke(new SubmitSurveyEvent(_current.Definition.Id, _current.Definition.Revision, _current.Answers()));
     }
 
+    private static string ResultMessage(SurveyResult result, bool vote) => result switch
+    {
+        SurveyResult.Success => vote ? Loc.GetString("sunrise-surveys-voted") : Loc.GetString("sunrise-surveys-thanks"),
+        SurveyResult.AlreadySubmitted => Loc.GetString("sunrise-surveys-already"),
+        SurveyResult.Closed => Loc.GetString("sunrise-surveys-closed"),
+        SurveyResult.RevisionMismatch => Loc.GetString("sunrise-surveys-changed"),
+        SurveyResult.InsufficientPlaytime => Loc.GetString("sunrise-surveys-playtime"),
+        SurveyResult.RateLimited => Loc.GetString("sunrise-surveys-rate"),
+        SurveyResult.Invalid => Loc.GetString("sunrise-surveys-invalid"),
+        _ => Loc.GetString("sunrise-surveys-send-error"),
+    };
+
     public void ShowResult(SurveySubmissionResultEvent receipt, SurveyFormState[] remaining)
     {
+        var finished = receipt.Result is SurveyResult.Success or SurveyResult.AlreadySubmitted or SurveyResult.Closed
+            or SurveyResult.RevisionMismatch or SurveyResult.InsufficientPlaytime;
+        if (_pendingVote is { } vote && vote.Form.Definition.Id == receipt.SurveyId)
+        {
+            _pendingVote = null;
+            _forms = remaining;
+            if (finished)
+            {
+                _votes.Remove(vote);
+                UpdateCounts(_petitionTotal);
+            }
+            SetBusy(false);
+            vote.ShowResult(receipt, finished);
+            return;
+        }
+
         if (_current?.Definition.Id != receipt.SurveyId)
             return;
 
         var title = TitleOf(_current.Definition);
-        var vote = IsVote(_current);
         _forms = remaining;
         _sending = false;
-        if (receipt.Result is SurveyResult.Success or SurveyResult.AlreadySubmitted or SurveyResult.Closed
-            or SurveyResult.RevisionMismatch or SurveyResult.InsufficientPlaytime)
+        if (finished)
         {
             UpdateCounts(_petitionTotal);
             _current = null;
@@ -604,22 +737,22 @@ public sealed partial class SurveyWindow : DefaultWindow
             }
         }
 
-        var message = receipt.Result switch
-        {
-            SurveyResult.Success => vote ? Loc.GetString("sunrise-surveys-voted") : Loc.GetString("sunrise-surveys-thanks"),
-            SurveyResult.AlreadySubmitted => Loc.GetString("sunrise-surveys-already"),
-            SurveyResult.Closed => Loc.GetString("sunrise-surveys-closed"),
-            SurveyResult.RevisionMismatch => Loc.GetString("sunrise-surveys-changed"),
-            SurveyResult.InsufficientPlaytime => Loc.GetString("sunrise-surveys-playtime"),
-            SurveyResult.RateLimited => Loc.GetString("sunrise-surveys-rate"),
-            SurveyResult.Invalid => Loc.GetString("sunrise-surveys-invalid"),
-            _ => Loc.GetString("sunrise-surveys-send-error"),
-        };
+        var message = ResultMessage(receipt.Result, false);
         if (_current == null)
         {
             Scroll.VScroll = Scroll.VScrollTarget = 0;
             SetHeading(message);
             Body.AddChild(Card(SurveyQuestionControl.Strong(title)));
+            if (receipt.Result is SurveyResult.Success or SurveyResult.AlreadySubmitted)
+            {
+                _completed++;
+                SurveyProgress.Text = Loc.GetString("sunrise-surveys-progress",
+                    ("done", _completed), ("total", _completed + remaining.Count(f => !IsVote(f))));
+                Footer.Visible = SurveyProgress.Visible = true;
+                Privacy.Visible = Pages.Visible = false;
+                Spacer.Visible = true;
+                NextSurveyButton.Visible = NextForm() != null;
+            }
             if (_detail != null)
             {
                 _detail.MinSize = new(540, 230);
@@ -630,5 +763,36 @@ public sealed partial class SurveyWindow : DefaultWindow
         }
         else
             Message(message);
+    }
+
+    /// <summary>
+    /// Строка карточки опроса: подпись слева занимает остаток ширины и переносится, кнопка справа сохраняет размер.
+    /// </summary>
+    /// <remarks>
+    /// Обычный <see cref="BoxContainer"/> измеряет детей по порядку и отдаёт первому всю ширину.
+    /// Длинное название тогда не переносится и выталкивает кнопку за край карточки.
+    /// </remarks>
+    private sealed class CardHeader : BoxContainer
+    {
+        public const int Gap = 12;
+
+        protected override Vector2 MeasureOverride(Vector2 availableSize)
+        {
+            var visible = Children.Where(c => c.Visible).ToArray();
+            var gaps = Gap * Math.Max(0, visible.Length - 1);
+            var width = Math.Max(0, availableSize.X - gaps);
+            var desired = new Vector2(gaps, 0);
+
+            // Сначала дети с собственной шириной, затем растягиваемые: им достаётся остаток.
+            foreach (var child in visible.OrderBy(c => c.HorizontalExpand))
+            {
+                child.Measure(new Vector2(width, availableSize.Y));
+                desired.X += child.DesiredSize.X;
+                desired.Y = Math.Max(desired.Y, child.DesiredSize.Y);
+                width = Math.Max(0, width - child.DesiredSize.X);
+            }
+
+            return desired;
+        }
     }
 }

@@ -77,12 +77,6 @@ public sealed partial class GhostGui : UIWidget
         TargetWindow.Populate();
     }
 
-    // Sunrise added - видимость кнопки опросов для призраков
-    public void SetSurveysVisible(bool visible)
-    {
-        SurveysButton.Visible = visible;
-    }
-
     protected override void Dispose(bool disposing)
     {
         base.Dispose(disposing);

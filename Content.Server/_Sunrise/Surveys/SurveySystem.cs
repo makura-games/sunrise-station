@@ -8,6 +8,7 @@ using Content.Shared._Sunrise.Surveys;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
 using Content.Shared.Ghost.Components;
+using Content.Shared.Mobs;
 using Content.Shared.Players.PlayTimeTracking;
 using Robust.Server.Player;
 using Robust.Shared.Configuration;
@@ -21,7 +22,6 @@ public sealed partial class SurveySystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private Auth.AccountCreationManager _creation = default!;
     [Dependency] private GameTicker _ticker = default!;
     [Dependency] private PlayTimeTrackingManager _playtime = default!;
     [Dependency] private IPlayerManager _players = default!;
@@ -50,6 +50,10 @@ public sealed partial class SurveySystem : EntitySystem
     {
         base.Initialize();
         InitializeMessages();
+        InitializeRound();
+        SubscribeLocalEvent<PlayerAttachedEvent>(OnSurveyPlayerAttached);
+        SubscribeLocalEvent<MobStateChangedEvent>(OnMobStateChanged);
+        SubscribeNetworkEvent<SurveyInteractionEvent>(OnInteraction);
         SubscribeLocalEvent<PlayerJoinedLobbyEvent>(OnJoinedLobby);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
         SubscribeNetworkEvent<RequestSurveysEvent>(OnRequest);
@@ -72,6 +76,7 @@ public sealed partial class SurveySystem : EntitySystem
         _api = null;
         _visits.Clear();
         _catalog = null;
+        _unknownContexts = [];
         _authorNames.Clear();
         _pending = _failures = 0;
         _refreshing = false;
@@ -159,8 +164,10 @@ public sealed partial class SurveySystem : EntitySystem
             return "Surveys inactive (disabled or configuration incomplete).";
 
         var age = _catalog == null ? "n/a" : $"{(Now - _lastSuccess).TotalSeconds:F0}s";
+        var unknown = _unknownContexts.Length == 0 ? "none" : string.Join(", ", _unknownContexts);
         return $"Server: {_server}, cached: {_catalog?.Forms.Length ?? 0}, age: {age}, " +
-               $"fresh: {Fresh}, refresh failures: {_failures}, pending: {_pending}, HTTP: {HttpRequests}";
+               $"fresh: {Fresh}, refresh failures: {_failures}, pending: {_pending}, HTTP: {HttpRequests}, " +
+               $"unknown round contexts: {unknown}";
     }
 
     public override void Update(float frameTime)
@@ -180,7 +187,10 @@ public sealed partial class SurveySystem : EntitySystem
             foreach (var session in _players.Sessions)
             {
                 if (InLobby(session))
-                    _visits.TryAdd(session.UserId.UserId, new Visit(session, Now, false) { Waiting = false });
+                {
+                    _visits.TryAdd(session.UserId.UserId,
+                        new Visit(session, Now + TimeSpan.FromSeconds(15), false) { Passive = true });
+                }
             }
         }
 
@@ -205,6 +215,7 @@ public sealed partial class SurveySystem : EntitySystem
             return;
 
         _nextBatch = Now + TimeSpan.FromMilliseconds(150);
+        CheckReminders();
         CheckVisits(client);
     }
 
@@ -219,6 +230,8 @@ public sealed partial class SurveySystem : EntitySystem
             return;
         }
 
+        if (!ReferenceEquals(_catalog, next))
+            CheckContexts(next);
         _catalog = next;
         if (!_loadingAuthors && next.PetitionAuthors.Count > 0)
             _ = LoadAuthors(next);
