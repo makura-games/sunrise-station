@@ -51,7 +51,9 @@
   description: sunrise-experimental-build-desc
   closeDelay: 5
 
-# Примеры карточек нововведений для экспериментального билда.
+# =============================================================================
+# Антагонисты и режимы
+# =============================================================================
 
 - type: experimentalBuildFeature
   id: SunriseExpFeatureClockworkCult
@@ -63,184 +65,98 @@
   accentColor: "#d4af37"
 
 - type: experimentalBuildFeature
-  id: SunriseExpFeatureCameraRework
-  notice: SunriseExperimentalBuild
-  order: 20
-  name: sunrise-exp-feature-camera-rework-name
-  description: sunrise-exp-feature-camera-rework-desc
-  tag: sunrise-exp-feature-tag-rework
-  accentColor: "#3498db"
-
-- type: experimentalBuildFeature
-  id: SunriseExpFeatureBarricades
-  notice: SunriseExperimentalBuild
-  order: 30
-  name: sunrise-exp-feature-barricades-name
-  description: sunrise-exp-feature-barricades-desc
-  tag: sunrise-exp-feature-tag-new
-  accentColor: "#e67e22"
-
-- type: experimentalBuildFeature
-  id: SunriseExpFeatureAbductors
-  notice: SunriseExperimentalBuild
-  order: 40
-  name: sunrise-exp-feature-abductors-name
-  description: sunrise-exp-feature-abductors-desc
-  tag: sunrise-exp-feature-tag-rework
-  accentColor: "#9b59b6"
-
-- type: experimentalBuildFeature
-  id: SunriseExpFeatureResearchTheft
-  notice: SunriseExperimentalBuild
-  order: 50
-  name: sunrise-exp-feature-research-theft-name
-  description: sunrise-exp-feature-research-theft-desc
-  tag: sunrise-exp-feature-tag-new
-  accentColor: "#16a085"
-
-- type: experimentalBuildFeature
-  id: SunriseExpFeatureShuttlePurchase
-  notice: SunriseExperimentalBuild
-  order: 60
-  name: sunrise-exp-feature-shuttle-purchase-name
-  description: sunrise-exp-feature-shuttle-purchase-desc
-  tag: sunrise-exp-feature-tag-new
-  accentColor: "#2980b9"
-
-- type: experimentalBuildFeature
-  id: SunriseExpFeaturePirates
-  notice: SunriseExperimentalBuild
-  order: 70
-  name: sunrise-exp-feature-pirates-name
-  description: sunrise-exp-feature-pirates-desc
-  tag: sunrise-exp-feature-tag-rework
-  accentColor: "#c0392b"
-
-- type: experimentalBuildFeature
-  id: SunriseExpFeatureMechReactors
-  notice: SunriseExperimentalBuild
-  order: 80
-  name: sunrise-exp-feature-mech-reactors-name
-  description: sunrise-exp-feature-mech-reactors-desc
-  tag: sunrise-exp-feature-tag-new
-  accentColor: "#f1c40f"
-
-- type: experimentalBuildFeature
-  id: SunriseExpFeatureAtsReturn
-  notice: SunriseExperimentalBuild
-  order: 90
-  name: sunrise-exp-feature-ats-return-name
-  description: sunrise-exp-feature-ats-return-desc
-  tag: sunrise-exp-feature-tag-rework
-  accentColor: "#1abc9c"
-
-- type: experimentalBuildFeature
   id: SunriseExpFeatureStorytellerRework
   notice: SunriseExperimentalBuild
-  order: 30
+  order: 20
   name: sunrise-exp-feature-storyteller-rework-name
   description: sunrise-exp-feature-storyteller-rework-desc
   tag: sunrise-exp-feature-tag-rework
   accentColor: "#3498db"
 
 - type: experimentalBuildFeature
-  id: SunriseExpFeaturePopupsRework
+  id: SunriseExpFeatureAbductors
+  notice: SunriseExperimentalBuild
+  order: 30
+  name: sunrise-exp-feature-abductors-name
+  description: sunrise-exp-feature-abductors-desc
+  tag: sunrise-exp-feature-tag-rework
+  accentColor: "#9b59b6"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeaturePirates
   notice: SunriseExperimentalBuild
   order: 40
-  name: sunrise-exp-feature-popups-rework-name
-  description: sunrise-exp-feature-popups-rework-desc
+  name: sunrise-exp-feature-pirates-name
+  description: sunrise-exp-feature-pirates-desc
   tag: sunrise-exp-feature-tag-rework
-  accentColor: "#3498db"
+  accentColor: "#c0392b"
 
 - type: experimentalBuildFeature
-  id: SunriseExpFeatureOptionsMenu
+  id: SunriseExpFeatureSecondHandTraitor
   notice: SunriseExperimentalBuild
   order: 50
-  name: sunrise-exp-feature-options-menu-name
-  description: sunrise-exp-feature-options-menu-desc
-  tag: sunrise-exp-feature-tag-rework
-  accentColor: "#3498db"
+  name: sunrise-exp-feature-second-hand-traitor-name
+  description: sunrise-exp-feature-second-hand-traitor-desc
+  tag: sunrise-exp-feature-tag-new
+  accentColor: "#e74c3c"
 
 - type: experimentalBuildFeature
-  id: SunriseExpFeatureLobbyRework
+  id: SunriseExpFeatureResearchTheft
   notice: SunriseExperimentalBuild
   order: 60
-  name: sunrise-exp-feature-lobby-rework-name
-  description: sunrise-exp-feature-lobby-rework-desc
-  tag: sunrise-exp-feature-tag-rework
-  accentColor: "#3498db"
+  name: sunrise-exp-feature-research-theft-name
+  description: sunrise-exp-feature-research-theft-desc
+  tag: sunrise-exp-feature-tag-new
+  accentColor: "#16a085"
 
 - type: experimentalBuildFeature
-  id: SunriseExpFeatureSponsorPersonalization
+  id: SunriseExpFeatureClownAntag
   notice: SunriseExperimentalBuild
   order: 70
-  name: sunrise-exp-feature-sponsor-personalization-name
-  description: sunrise-exp-feature-sponsor-personalization-desc
-  tag: sunrise-exp-feature-tag-new
-  accentColor: "#d4af37"
-
-- type: experimentalBuildFeature
-  id: SunriseExpFeatureSurveys
-  notice: SunriseExperimentalBuild
-  order: 80
-  name: sunrise-exp-feature-surveys-name
-  description: sunrise-exp-feature-surveys-desc
-  tag: sunrise-exp-feature-tag-new
-  accentColor: "#d4af37"
-
-- type: experimentalBuildFeature
-  id: SunriseExpFeatureParticles
-  notice: SunriseExperimentalBuild
-  order: 100
-  name: sunrise-exp-feature-particles-name
-  description: sunrise-exp-feature-particles-desc
-  tag: sunrise-exp-feature-tag-new
-  accentColor: "#ff935c"
-
-- type: experimentalBuildFeature
-  id: SunriseExpFeatureParallax
-  notice: SunriseExperimentalBuild
-  order: 110
-  name: sunrise-exp-feature-parallax-name
-  description: sunrise-exp-feature-parallax-desc
-  tag: sunrise-exp-feature-tag-rework
-  accentColor: "#a58aff"
-
-- type: experimentalBuildFeature
-  id: SunriseExpFeatureLighting
-  notice: SunriseExperimentalBuild
-  order: 120
-  name: sunrise-exp-feature-lighting-name
-  description: sunrise-exp-feature-lighting-desc
-  tag: sunrise-exp-feature-tag-rework
-  accentColor: "#ffd36b"
-
-- type: experimentalBuildFeature
-  id: SunriseExpFeatureAnnouncementsTts
-  notice: SunriseExperimentalBuild
-  order: 90
-  name: sunrise-exp-feature-announcements-tts-name
-  description: sunrise-exp-feature-announcements-tts-desc
+  name: sunrise-exp-feature-clown-antag-name
+  description: sunrise-exp-feature-clown-antag-desc
   tag: sunrise-exp-feature-tag-rework
   accentColor: "#3498db"
 
-- type: experimentalBuildFeature
-  id: SunriseExpFeatureTemporalAnomaly
-  notice: SunriseExperimentalBuild
-  order: 100
-  name: sunrise-exp-feature-temporal-anomaly-name
-  description: sunrise-exp-feature-temporal-anomaly-desc
-  tag: sunrise-exp-feature-tag-new
-  accentColor: "#d4af37"
+# =============================================================================
+# Бой, оружие, укрытия и мехи
+# =============================================================================
 
 - type: experimentalBuildFeature
-  id: SunriseExpFeatureSiliconAiBorgs
+  id: SunriseExpFeatureFiringPins
+  notice: SunriseExperimentalBuild
+  order: 80
+  name: sunrise-exp-feature-firing-pins-name
+  description: sunrise-exp-feature-firing-pins-desc
+  tag: sunrise-exp-feature-tag-new
+  accentColor: "#e67e22"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureGunMechanics
+  notice: SunriseExperimentalBuild
+  order: 90
+  name: sunrise-exp-feature-gun-mechanics-name
+  description: sunrise-exp-feature-gun-mechanics-desc
+  tag: sunrise-exp-feature-tag-rework
+  accentColor: "#d35400"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureBarricades
+  notice: SunriseExperimentalBuild
+  order: 100
+  name: sunrise-exp-feature-barricades-name
+  description: sunrise-exp-feature-barricades-desc
+  tag: sunrise-exp-feature-tag-new
+  accentColor: "#e67e22"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureMechReactors
   notice: SunriseExperimentalBuild
   order: 110
-  name: sunrise-exp-feature-silicon-ai-borgs-name
-  description: sunrise-exp-feature-silicon-ai-borgs-desc
+  name: sunrise-exp-feature-mech-reactors-name
+  description: sunrise-exp-feature-mech-reactors-desc
   tag: sunrise-exp-feature-tag-new
-  accentColor: "#d4af37"
+  accentColor: "#f1c40f"
 
 - type: experimentalBuildFeature
   id: SunriseExpFeatureConfusion
@@ -251,11 +167,136 @@
   tag: sunrise-exp-feature-tag-new
   accentColor: "#d4af37"
 
+# =============================================================================
+# Станция, экономика, синтетики и события
+# =============================================================================
+
 - type: experimentalBuildFeature
-  id: SunriseExpFeatureClownAntag
+  id: SunriseExpFeatureShuttlePurchase
   notice: SunriseExperimentalBuild
   order: 130
-  name: sunrise-exp-feature-clown-antag-name
-  description: sunrise-exp-feature-clown-antag-desc
+  name: sunrise-exp-feature-shuttle-purchase-name
+  description: sunrise-exp-feature-shuttle-purchase-desc
+  tag: sunrise-exp-feature-tag-new
+  accentColor: "#2980b9"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureAtsReturn
+  notice: SunriseExperimentalBuild
+  order: 140
+  name: sunrise-exp-feature-ats-return-name
+  description: sunrise-exp-feature-ats-return-desc
+  tag: sunrise-exp-feature-tag-rework
+  accentColor: "#1abc9c"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureTemporalAnomaly
+  notice: SunriseExperimentalBuild
+  order: 150
+  name: sunrise-exp-feature-temporal-anomaly-name
+  description: sunrise-exp-feature-temporal-anomaly-desc
+  tag: sunrise-exp-feature-tag-new
+  accentColor: "#d4af37"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureCameraRework
+  notice: SunriseExperimentalBuild
+  order: 160
+  name: sunrise-exp-feature-camera-rework-name
+  description: sunrise-exp-feature-camera-rework-desc
   tag: sunrise-exp-feature-tag-rework
   accentColor: "#3498db"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureSiliconAiBorgs
+  notice: SunriseExperimentalBuild
+  order: 170
+  name: sunrise-exp-feature-silicon-ai-borgs-name
+  description: sunrise-exp-feature-silicon-ai-borgs-desc
+  tag: sunrise-exp-feature-tag-new
+  accentColor: "#d4af37"
+
+# =============================================================================
+# Графика, звук, интерфейс и сообщество
+# =============================================================================
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureLighting
+  notice: SunriseExperimentalBuild
+  order: 180
+  name: sunrise-exp-feature-lighting-name
+  description: sunrise-exp-feature-lighting-desc
+  tag: sunrise-exp-feature-tag-rework
+  accentColor: "#ffd36b"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureParticles
+  notice: SunriseExperimentalBuild
+  order: 190
+  name: sunrise-exp-feature-particles-name
+  description: sunrise-exp-feature-particles-desc
+  tag: sunrise-exp-feature-tag-new
+  accentColor: "#ff935c"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureParallax
+  notice: SunriseExperimentalBuild
+  order: 200
+  name: sunrise-exp-feature-parallax-name
+  description: sunrise-exp-feature-parallax-desc
+  tag: sunrise-exp-feature-tag-rework
+  accentColor: "#a58aff"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeaturePopupsRework
+  notice: SunriseExperimentalBuild
+  order: 210
+  name: sunrise-exp-feature-popups-rework-name
+  description: sunrise-exp-feature-popups-rework-desc
+  tag: sunrise-exp-feature-tag-rework
+  accentColor: "#3498db"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureAnnouncementsTts
+  notice: SunriseExperimentalBuild
+  order: 220
+  name: sunrise-exp-feature-announcements-tts-name
+  description: sunrise-exp-feature-announcements-tts-desc
+  tag: sunrise-exp-feature-tag-rework
+  accentColor: "#3498db"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureOptionsMenu
+  notice: SunriseExperimentalBuild
+  order: 230
+  name: sunrise-exp-feature-options-menu-name
+  description: sunrise-exp-feature-options-menu-desc
+  tag: sunrise-exp-feature-tag-rework
+  accentColor: "#3498db"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureLobbyRework
+  notice: SunriseExperimentalBuild
+  order: 240
+  name: sunrise-exp-feature-lobby-rework-name
+  description: sunrise-exp-feature-lobby-rework-desc
+  tag: sunrise-exp-feature-tag-rework
+  accentColor: "#3498db"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureSponsorPersonalization
+  notice: SunriseExperimentalBuild
+  order: 250
+  name: sunrise-exp-feature-sponsor-personalization-name
+  description: sunrise-exp-feature-sponsor-personalization-desc
+  tag: sunrise-exp-feature-tag-new
+  accentColor: "#d4af37"
+
+- type: experimentalBuildFeature
+  id: SunriseExpFeatureSurveys
+  notice: SunriseExperimentalBuild
+  order: 260
+  name: sunrise-exp-feature-surveys-name
+  description: sunrise-exp-feature-surveys-desc
+  tag: sunrise-exp-feature-tag-new
+  accentColor: "#d4af37"
