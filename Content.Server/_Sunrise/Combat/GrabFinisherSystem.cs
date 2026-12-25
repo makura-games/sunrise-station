@@ -59,11 +59,45 @@ public sealed partial class GrabFinisherSystem : EntitySystem
         base.Initialize();
         SubscribeLocalEvent<MeleeWeaponComponent, MeleeHitEvent>(OnMeleeHit);
         SubscribeLocalEvent<GrabFinisherThrownWeaponComponent, StopThrowEvent>(OnFinisherThrowStopped);
+        SubscribeLocalEvent<GrabFinisherThrownWeaponComponent, EmbedDetachEvent>(OnFinisherDetached);
+        SubscribeLocalEvent<FinisherThrowEndedEvent>(OnFinisherThrowEnded);
     }
 
     private void OnFinisherThrowStopped(Entity<GrabFinisherThrownWeaponComponent> ent, ref StopThrowEvent args)
     {
-        RemCompDeferred<GrabFinisherThrownWeaponComponent>(ent);
+        // Бросок может остановиться внутри обработки попадания до того, как нож воткнётся.
+        QueueLocalEvent(new FinisherThrowEndedEvent(ent));
+    }
+
+    private void OnFinisherThrowEnded(FinisherThrowEndedEvent args)
+    {
+        if (!args.Weapon.Comp.Deleted)
+            RestoreEmbedding(args.Weapon);
+    }
+
+    private void OnFinisherDetached(Entity<GrabFinisherThrownWeaponComponent> ent, ref EmbedDetachEvent args)
+    {
+        RestoreEmbedding(ent);
+    }
+
+    private void RestoreEmbedding(Entity<GrabFinisherThrownWeaponComponent> ent)
+    {
+        if (TryComp<EmbeddableProjectileComponent>(ent, out var projectile))
+        {
+            if (projectile.EmbeddedIntoUid != null)
+                return;
+
+            if (ent.Comp.OriginalEmbedding is { } original)
+            {
+                projectile.Sound = original.Sound;
+                projectile.Offset = original.Offset;
+                Dirty(ent.Owner, projectile);
+            }
+            else
+                RemCompDeferred<EmbeddableProjectileComponent>(ent);
+        }
+
+        RemComp<GrabFinisherThrownWeaponComponent>(ent);
     }
 
     private void OnMeleeHit(Entity<MeleeWeaponComponent> ent, ref MeleeHitEvent args)
@@ -160,11 +194,6 @@ public sealed partial class GrabFinisherSystem : EntitySystem
 
         if (!spear)
         {
-            var embeddable = EnsureComp<EmbeddableProjectileComponent>(weapon);
-            embeddable.Sound = new SoundPathSpecifier("/Audio/Weapons/star_hit.ogg");
-            embeddable.Offset = new Vector2(-0.15f, 0f);
-            Dirty(weapon, embeddable);
-
             var weaponDirection = Transform(target).WorldPosition - Transform(weapon).WorldPosition;
             if (weaponDirection.LengthSquared() < 0.001f)
                 weaponDirection = direction;
@@ -173,6 +202,12 @@ public sealed partial class GrabFinisherSystem : EntitySystem
             {
                 var finisherThrow = EnsureComp<GrabFinisherThrownWeaponComponent>(weapon);
                 finisherThrow.Target = target;
+                if (EnsureComp<EmbeddableProjectileComponent>(weapon, out var embeddable))
+                    finisherThrow.OriginalEmbedding = (embeddable.Sound, embeddable.Offset);
+
+                embeddable.Sound = new SoundPathSpecifier("/Audio/Weapons/star_hit.ogg");
+                embeddable.Offset = new Vector2(-0.15f, 0f);
+                Dirty(weapon, embeddable);
             }
         }
         _stun.TryKnockdown(target, TimeSpan.FromSeconds(2), force: true, drop: false);
@@ -342,6 +377,8 @@ public sealed partial class GrabFinisherSystem : EntitySystem
             return false;
         }
 
+        _adminLogger.Add(LogType.Action, LogImpact.Medium,
+            $"{ToPrettyString(user):actor} forced {ToPrettyString(target):subject} into {ToPrettyString(storageUid):storage} (grab finisher)");
         if (TryComp<LockComponent>(storageUid, out var lockComp))
             _locks.TryLock(storageUid, user, lockComp);
 
@@ -371,6 +408,8 @@ public sealed partial class GrabFinisherSystem : EntitySystem
     {
         _damage.TryChangeDamage(target, new DamageSpecifier { DamageDict = { ["Slash"] = 15 } }, true, origin: user);
         _stun.TryKnockdown(target, TimeSpan.FromSeconds(2), force: true, drop: false);
+        _adminLogger.Add(LogType.MeleeHit, LogImpact.Medium,
+            $"{ToPrettyString(user):actor} slammed {ToPrettyString(target):subject} into {ToPrettyString(window):window} (grab finisher)");
         BreakWindow(window, user);
         _popup.PopupEntity(Loc.GetString("sunrise-grab-window-user"), target, user, PopupType.LargeCaution);
         _popup.PopupEntity(Loc.GetString("sunrise-grab-window-target"), target, target, PopupType.LargeCaution);
@@ -401,5 +440,10 @@ public sealed partial class GrabFinisherSystem : EntitySystem
             return;
 
         _damage.TryChangeDamage((window, structure), new DamageSpecifier { DamageDict = { ["Structural"] = 100 } }, true, origin: source, ignoreVariance: true);
+    }
+
+    private sealed class FinisherThrowEndedEvent(Entity<GrabFinisherThrownWeaponComponent> weapon) : EntityEventArgs
+    {
+        public readonly Entity<GrabFinisherThrownWeaponComponent> Weapon = weapon;
     }
 }

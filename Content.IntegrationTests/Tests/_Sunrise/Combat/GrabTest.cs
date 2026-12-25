@@ -14,6 +14,7 @@ using Content.Shared.Stunnable;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
+using Content.Shared.Projectiles;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.StatusEffectNew.Components;
 using Content.Shared.Throwing;
@@ -26,16 +27,17 @@ namespace Content.IntegrationTests.Tests._Sunrise.Combat;
 
 public sealed class GrabTest : InteractionTest
 {
-    [TestCase(false)]
-    [TestCase(true)]
-    public async Task GrabFinisherReleasesVictim(bool knifeStrike)
+    [TestCase(false, "SurvivalKnife")]
+    [TestCase(true, "SurvivalKnife")]
+    [TestCase(true, "KitchenKnife")]
+    public async Task GrabFinisherReleasesVictim(bool knifeStrike, string prototype)
     {
         await AddGravity();
         var target = ToServer(await SpawnTarget("SunriseCombatUristAverage"));
         var coords = ToServer(TargetCoords);
         var holder = await SpawnEntity("SunriseCombatUristHeavy", coords.Offset(new Vector2(0.5f, 0)));
         var table = await SpawnEntity("Table", coords.Offset(new Vector2(0, 0.6f)));
-        var knife = await SpawnEntity("SurvivalKnife", coords);
+        var knife = await SpawnEntity(prototype, coords);
         var hit = default(Content.Shared.Weapons.Melee.Events.MeleeHitEvent);
         var pickupResult = true;
         var initialDistanceToTable = 0f;
@@ -44,6 +46,12 @@ public sealed class GrabTest : InteractionTest
         {
             if (knifeStrike)
             {
+                if (SEntMan.TryGetComponent<EmbeddableProjectileComponent>(knife, out var projectile))
+                {
+                    projectile.Sound = null;
+                    projectile.Offset = Vector2.Zero;
+                }
+
                 var statusEffects = SEntMan.System<StatusEffectsSystem>();
                 statusEffects.TrySetStatusEffectDuration(target, "StatusEffectMuted", TimeSpan.FromSeconds(60));
                 if (statusEffects.TryGetStatusEffect(target, "StatusEffectMuted", out var mutedStatus))
@@ -82,7 +90,7 @@ public sealed class GrabTest : InteractionTest
             if (knifeStrike)
             {
                 Assert.That(hit.Handled, Is.True);
-                Assert.That(SEntMan.GetComponent<Content.Shared.Projectiles.EmbeddableProjectileComponent>(knife).EmbeddedIntoUid, Is.EqualTo(target));
+                Assert.That(SEntMan.GetComponent<EmbeddableProjectileComponent>(knife).EmbeddedIntoUid, Is.EqualTo(target));
                 Assert.That(SEntMan.HasComponent<ThrownItemComponent>(target), Is.True);
                 Assert.That(SEntMan.System<Content.Shared.StatusEffectNew.StatusEffectsSystem>().TryGetStatusEffect(target, "StatusEffectMuted", out _), Is.True);
                 Assert.That(SEntMan.System<StatusEffectsSystem>().TryGetStatusEffect(target, "StatusEffectMuted", out var mutedStatus), Is.True);
@@ -90,7 +98,25 @@ public sealed class GrabTest : InteractionTest
             }
         });
 
-        if (!knifeStrike)
+        if (knifeStrike)
+        {
+            await Server.WaitPost(() => SEntMan.System<SharedProjectileSystem>().EmbedDetach(knife, null));
+            await RunTicks(1);
+            await Server.WaitAssertion(() =>
+            {
+                if (prototype == "KitchenKnife")
+                {
+                    Assert.That(SEntMan.HasComponent<EmbeddableProjectileComponent>(knife), Is.False);
+                    return;
+                }
+
+                var projectile = SEntMan.GetComponent<EmbeddableProjectileComponent>(knife);
+                Assert.That(projectile.EmbeddedIntoUid, Is.Null);
+                Assert.That(projectile.Sound, Is.Null);
+                Assert.That(projectile.Offset, Is.EqualTo(Vector2.Zero));
+            });
+        }
+        else
         {
             await RunTicks(1);
             await Server.WaitAssertion(() =>
@@ -182,13 +208,15 @@ public sealed class GrabTest : InteractionTest
         return damage.DamageDict.TryGetValue("Blunt", out var blunt) ? (float) blunt : 0f;
     }
 
-    [TestCase("Heavy", "Light", 2, 50)]
-    [TestCase("Average", "Average", 3, 34)]
-    [TestCase("Short", "Tall", 3, 34)]
-    [TestCase("Light", "Heavy", 4, 25)]
-    public async Task GrabLandingStamina(string attacker, string victim, int throws, int loss)
+    [TestCase("Heavy", "Light", 2, 50, true)]
+    [TestCase("Average", "Average", 3, 34, true)]
+    [TestCase("Short", "Tall", 3, 34, true)]
+    [TestCase("Light", "Heavy", 4, 25, true)]
+    [TestCase("Heavy", "Light", 1, 0, false)]
+    public async Task GrabLandingStamina(string attacker, string victim, int throws, int loss, bool gravity)
     {
-        await AddGravity();
+        if (gravity)
+            await AddGravity();
         await AddAtmosphere();
         var start = ToServer(TargetCoords);
         for (var i = 1; i <= 6; i++)
@@ -231,8 +259,15 @@ public sealed class GrabTest : InteractionTest
             {
                 var stamina = SEntMan.GetComponent<StaminaComponent>(target);
                 Assert.That(stamina.StaminaDamage, Is.EqualTo(expected).Within(0.01f));
-                Assert.That(stamina.Critical, Is.EqualTo(attempt == throws));
-                Assert.That(GetBluntDamage(target), Is.GreaterThan(previousBlunt));
+                Assert.That(stamina.Critical, Is.EqualTo(gravity && attempt == throws));
+                if (!gravity)
+                {
+                    Assert.That(SEntMan.HasComponent<ThrownItemComponent>(target), Is.False);
+                    Assert.That(SEntMan.HasComponent<KnockedDownComponent>(target), Is.False);
+                    Assert.That(GetBluntDamage(target), Is.EqualTo(previousBlunt));
+                }
+                else
+                    Assert.That(GetBluntDamage(target), Is.GreaterThan(previousBlunt));
                 Assert.That(SEntMan.GetComponent<StaminaComponent>(user).StaminaDamage, Is.Zero);
             });
             await Client.WaitAssertion(() =>

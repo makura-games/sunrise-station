@@ -2,6 +2,7 @@ using Content.Shared._Sunrise.Combat;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Gravity;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Popups;
 using Content.Shared.Stunnable;
@@ -16,6 +17,7 @@ namespace Content.Server._Sunrise.Combat;
 public sealed partial class CombatImpactSystem : EntitySystem
 {
     [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedGravitySystem _gravity = default!;
     [Dependency] private SharedStaminaSystem _stamina = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private DamageableSystem _damage = default!;
@@ -74,7 +76,7 @@ public sealed partial class CombatImpactSystem : EntitySystem
     private bool CanStopThrow(Entity<ThrownItemComponent> ent)
     {
         return !TerminatingOrDeleted(ent.Owner) && ent.Comp.SunriseCombatImpact
-               && ent.Comp.SunriseGrabContacts is { Count: 0 };
+               && ent.Comp.SunriseGrabContacts is { Count: 0 } && !_gravity.IsWeightless(ent.Owner);
     }
 
     private void DoStopThrow(Entity<ThrownItemComponent> ent)

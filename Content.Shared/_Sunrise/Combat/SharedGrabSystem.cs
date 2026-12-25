@@ -1,11 +1,13 @@
 using System.Numerics;
 using Content.Shared._Sunrise.Movement.Carrying;
 using Content.Shared.ActionBlocker;
+using Content.Shared.Administration.Logs;
 using Content.Shared.Alert;
 using Content.Shared.CombatMode;
 using Content.Shared.Cuffs;
 using Content.Shared.Cuffs.Components;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Database;
 using Content.Shared.Effects;
 using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
@@ -41,6 +43,7 @@ namespace Content.Shared._Sunrise.Combat;
 public sealed partial class SharedGrabSystem : EntitySystem
 {
     [Dependency] private PullingSystem _pull = default!;
+    [Dependency] private ISharedAdminLogManager _adminLogger = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedVirtualItemSystem _virtual = default!;
     [Dependency] private SharedCombatModeSystem _combat = default!;
@@ -475,6 +478,9 @@ public sealed partial class SharedGrabSystem : EntitySystem
 
         grab.Stage++;
         Dirty(target, grab);
+        _adminLogger.Add(LogType.Action,
+            grab.Stage == SunriseGrabStage.Suffocate ? LogImpact.Medium : LogImpact.Low,
+            $"{ToPrettyString(ent.Owner):actor} changed grab on {ToPrettyString(target):subject} to {grab.Stage}");
         _alerts.ClearAlert(ent.Owner, ent.Comp.PullingAlert);
         _alerts.ClearAlert(target, pulled.PulledAlert);
         _alerts.ShowAlert(ent.Owner, Holding, (short)grab.Stage);
