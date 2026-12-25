@@ -194,7 +194,7 @@ sunrise-exp-feature-announcements-tts-desc =
 sunrise-exp-feature-options-menu-name = Unified settings and previews
 sunrise-exp-feature-options-menu-desc =
     Game and Sunrise settings now share one window. [bold]Search[/bold] highlights matches in the selected tab. Press Enter to jump to the next match.
-    [bold]Previews[/bold] let you compare lighting, try out popup styles and see how job and item icons look in chat before saving.
+    Use [bold]previews[/bold] to compare lighting, try out popup styles and see how job and item icons look in chat before saving.
 
 sunrise-exp-feature-lobby-rework-name = Lobby & Emoji Rework
 sunrise-exp-feature-lobby-rework-desc =
