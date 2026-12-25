@@ -15,7 +15,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._Sunrise.InteractionsPanel;
 
 [Virtual]
-public partial class InteractionsPanel : SharedInteractionsPanelSystem
+public partial class InteractionsPanel : EntitySystem
 {
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private IRobustRandom _random = default!;

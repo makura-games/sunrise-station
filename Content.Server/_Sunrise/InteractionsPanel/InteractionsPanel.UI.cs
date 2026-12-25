@@ -14,11 +14,7 @@ public partial class InteractionsPanel
         SubscribeLocalEvent<InteractionsComponent, BoundUIOpenedEvent>(OnBUIOpened);
         SubscribeLocalEvent<InteractionsComponent, BoundUserInterfaceCheckRangeEvent>(OnCheckRange);
         SubscribeLocalEvent<InteractionsComponent, BoundUIClosedEvent>(OnAfterUiClose);
-        SubscribeNetworkEvent<OpenInteractionsPanelEvent>(OnOpenInteractionsPanel);
-    }
-    protected override void OnInteractVerb(Entity<UserInterfaceComponent> user, EntityUid target)
-    {
-        OpenUI((user.Owner, user.Comp), target);
+        SubscribeLocalEvent<OpenInteractionsPanelServerEvent>(OnOpenInteractionsPanelServer);
     }
 
     private void OnBUIOpened(Entity<InteractionsComponent> ent, ref BoundUIOpenedEvent args)
@@ -90,6 +86,18 @@ public partial class InteractionsPanel
 
         _log.Add(LogType.Interactions, LogImpact.Low,
             $"[InteractionsPanel] {ToPretty(user)} открыл панель взаимодействий с {ToPretty(target)}");
+    }
+    private void OnOpenInteractionsPanelServer(OpenInteractionsPanelServerEvent ev)
+    {
+        if (!TryComp<UserInterfaceComponent>(ev.User, out var uiComp))
+            return;
+
+        if (!Exists(ev.Target) || !HasComp<InteractionsComponent>(ev.Target) ||
+            _mobState.IsIncapacitated(ev.User) || _mobState.IsIncapacitated(ev.Target) ||
+            !_actionBlocker.CanInteract(ev.User, ev.Target))
+            return;
+
+        OpenUI((ev.User, uiComp), ev.Target);
     }
 
     private InteractionWindowBoundUserInterfaceState PrepareUIState(EntityUid user, EntityUid target)
