@@ -1,7 +1,7 @@
 <DefaultWindow xmlns="https://spacestation14.io"
                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                xmlns:custom="clr-namespace:Content.Client.Administration.UI.CustomControls"
-               Title="{Loc 'sunrise-surveys-title'}" SetSize="800 600" MinSize="540 370">
+               Title="{Loc 'sunrise-surveys-title'}" SetSize="820 800" MinSize="540 370">
     <BoxContainer Orientation="Vertical" Margin="6" SeparationOverride="10">
         <BoxContainer Name="Sections" SeparationOverride="6" MinHeight="48" />
         <TabContainer Name="Navigation" TabsVisible="False" HorizontalExpand="True" VerticalExpand="True">
@@ -30,8 +30,13 @@
                             <Button MinHeight="40" Name="NextButton" Text="{Loc 'sunrise-surveys-next'}" />
                         </BoxContainer>
                         <BoxContainer Orientation="Horizontal" SeparationOverride="12">
-                            <RichTextLabel Name="Privacy" Visible="False" HorizontalExpand="True" VerticalAlignment="Center" Modulate="#CBCBD2" Text="{Loc 'sunrise-surveys-privacy'}" />
+                            <BoxContainer Name="Privacy" Visible="False" HorizontalExpand="True" Orientation="Vertical" VerticalAlignment="Center" SeparationOverride="3" Modulate="#CBCBD2">
+                                <RichTextLabel Name="DraftHint" Text="{Loc 'sunrise-surveys-draft'}" />
+                                <RichTextLabel Text="{Loc 'sunrise-surveys-privacy'}" />
+                            </BoxContainer>
                             <Control Name="Spacer" HorizontalExpand="True" />
+                            <Label Name="SurveyProgress" Visible="False" VerticalAlignment="Center" />
+                            <Button MinHeight="40" Name="NextSurveyButton" Visible="False" Text="{Loc 'sunrise-surveys-next-form'}" />
                             <Button MinHeight="40" Name="SubmitButton" MinWidth="160" Visible="False" Text="{Loc 'sunrise-surveys-submit'}" />
                             <Button MinHeight="40" Name="ProposalButton" Visible="False" Text="{Loc 'sunrise-petitions-send'}" />
                         </BoxContainer>

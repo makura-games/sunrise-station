@@ -47,7 +47,12 @@ public sealed class SurveyComposeTest
             var surveys = client.System<SurveySystem>();
             surveys.PetitionsReceived += data => petitions = data;
             surveys.LibraryReceived += data => library = data;
-            surveys.CatalogReceived += data => catalog = data;
+            // Тихий каталог для счётчика приходит без запроса клиента и ответом на открытие окна не считается.
+            surveys.CatalogReceived += data =>
+            {
+                if (!data.Passive)
+                    catalog = data;
+            };
             surveys.ResultReceived += data => receipt = data;
         });
 

@@ -221,4 +221,110 @@ public sealed class SurveyTests
         Assert.That(state.Refresh((_, _, _) => { }), Is.True);
         Assert.That(state.Answers().Single().Question, Is.EqualTo("used"));
     }
+
+    [TestCase(0, 360000, 1800, true)]
+    [TestCase(7200, 7200, 1800, true)]
+    [TestCase(7200, 7201, 1800, false)]
+    [TestCase(7200, 3600, 1799, false)]
+    [TestCase(7200, 3599, 1800, false)]
+    [TestCase(7200, 3600, 1800, true)]
+    public void PlaytimeLimitsIgnoreLegacyAccountAge(int maximum, int seconds, int role, bool expected)
+    {
+        using var doc = JsonDocument.Parse($$"""
+            {
+              "schema_version": 1, "id": "{{Guid.NewGuid()}}", "revision": 1,
+              "kind": "community", "title": "Карты", "min_account_days": 5,
+              "min_playtime_seconds": 3600, "max_playtime_seconds": {{maximum}},
+              "role_tracker": "JobDoctor", "min_role_seconds": 1800,
+              "questions": [{"type": "bool", "key": "ok", "label": "Обновить?"}]
+            }
+            """);
+        var form = SurveyMapper.Read(doc.RootElement);
+        var times = new System.Collections.Generic.Dictionary<string, long> { ["JobDoctor"] = role };
+        Assert.That(Content.Server._Sunrise.Surveys.SurveySystem.MeetsPlaytime(form, seconds, times), Is.EqualTo(expected));
+    }
+
+    [TestCase("[]")]
+    [TestCase("""[{"key":"a","label":"A","type":"bool"},{"key":"b","label":"B","type":"bool"}]""")]
+    [TestCase("""[{"key":"a","label":"A","type":"text","max_length":100}]""")]
+    public void InvalidPollIsRejected(string questions)
+    {
+        using var doc = JsonDocument.Parse($$"""
+            {
+              "schema_version": 1, "id": "{{Guid.NewGuid()}}", "revision": 1,
+              "kind": "community", "title": "Карты", "questions": {{questions}}
+            }
+            """);
+        Assert.Throws<JsonException>(() => SurveyMapper.Read(doc.RootElement));
+    }
+
+    private static SurveyDefinition ReadWithContexts(string contexts)
+    {
+        var json = Example.Replace("\"revision\": 1,", $"\"revision\": 1, \"contexts\": {contexts},");
+        Assert.That(json, Is.Not.EqualTo(Example));
+        using var doc = JsonDocument.Parse(json);
+        return SurveyMapper.Read(doc.RootElement);
+    }
+
+    [Test]
+    public void RoundContextsKeepKnownTypesOnly()
+    {
+        using var plain = JsonDocument.Parse(Example);
+        Assert.That(SurveyMapper.Read(plain.RootElement).Contexts, Is.Empty);
+
+        var form = ReadWithContexts(
+            """["job:SalvageSpecialist","rule:Nukeops","future:Thing","job:","Security","preset:Zombie","job:SalvageSpecialist"]""");
+        Assert.That(form.Contexts, Is.EqualTo(new[] { "job:SalvageSpecialist", "rule:Nukeops", "preset:Zombie" }));
+    }
+
+    [Test]
+    public void RoundContextMatchesRolesAndCountsRulesForParticipantsOnly()
+    {
+        var clown = Guid.NewGuid();
+        var observer = Guid.NewGuid();
+        var absent = Guid.NewGuid();
+        var round = new SurveyRoundContext();
+        Assert.That(round.Empty, Is.True);
+        round.Add(clown, SurveyRoundContext.Job, "Clown");
+        round.Add(clown, SurveyRoundContext.Department, "Service");
+        round.Add(clown, SurveyRoundContext.Antag, "Traitor");
+        round.AddPlayer(observer);
+        round.AddRule("Nukeops");
+        round.AddPreset("Secret");
+        round.AddPreset("SunriseCultWar");
+        Assert.That(round.Empty, Is.False);
+
+        var general = ReadWithContexts("[]");
+        var job = ReadWithContexts("""["job:Mime","job:Clown"]""");
+        var department = ReadWithContexts("""["department:Service"]""");
+        var antag = ReadWithContexts("""["antag:Traitor"]""");
+        var rule = ReadWithContexts("""["department:Security","rule:Nukeops"]""");
+        var other = ReadWithContexts("""["job:Captain","rule:Zombie"]""");
+        var preset = ReadWithContexts("""["preset:SunriseCultWar"]""");
+        var otherPreset = ReadWithContexts("""["preset:Nukeops","preset:Zombie"]""");
+        Assert.Multiple(() =>
+        {
+            Assert.That(round.Matches(clown, general), Is.False);
+            Assert.That(round.Matches(clown, job), Is.True);
+            Assert.That(round.Matches(clown, department), Is.True);
+            Assert.That(round.Matches(clown, antag), Is.True);
+            Assert.That(round.Matches(clown, rule), Is.True);
+            Assert.That(round.Matches(clown, other), Is.False);
+
+            // Режим раунда и режим, выбранный правилом Secret, засчитываются оба.
+            Assert.That(round.Matches(clown, preset), Is.True);
+            Assert.That(round.Matches(clown, ReadWithContexts("""["preset:Secret"]""")), Is.True);
+            // Одноимённое правило режимом не считается.
+            Assert.That(round.Matches(clown, otherPreset), Is.False);
+
+            // Наблюдатель застал режим раунда, но чужие должности ему не засчитываются.
+            Assert.That(round.Matches(observer, rule), Is.True);
+            Assert.That(round.Matches(observer, preset), Is.True);
+            Assert.That(round.Matches(observer, job), Is.False);
+
+            // Игрок, которого в раунде не было, режим не застал.
+            Assert.That(round.Matches(absent, rule), Is.False);
+            Assert.That(round.Matches(absent, preset), Is.False);
+        });
+    }
 }

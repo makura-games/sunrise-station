@@ -1,4 +1,6 @@
 using System.Linq;
+using System.Text.RegularExpressions;
+using Content.Client.Stylesheets;
 using Content.Shared._Sunrise.Surveys;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Utility;
@@ -8,6 +10,7 @@ namespace Content.Client._Sunrise.Surveys.UI;
 public sealed class SurveyQuestionControl : BoxContainer
 {
     private readonly SurveyQuestion _question;
+    private readonly RichTextLabel? _selectionCount;
     private readonly SurveyFormState _state;
     private readonly Action _changed;
     private readonly Dictionary<string, BaseButton> _options = new();
@@ -15,14 +18,16 @@ public sealed class SurveyQuestionControl : BoxContainer
     private readonly TextEdit? _input;
     private readonly Label? _counter;
 
-    public SurveyQuestionControl(SurveyQuestion question, SurveyFormState state, Action changed)
+    public SurveyQuestionControl(SurveyQuestion question, SurveyFormState state, Action changed, bool inlineVote = false)
     {
         _question = question;
         _state = state;
         _changed = changed;
         Orientation = LayoutOrientation.Vertical;
-        SeparationOverride = 12;
-        AddChild(Strong(SurveyWindow.Translate(question.Translations, question.Label) + (question.Required ? " *" : "")));
+        SeparationOverride = inlineVote ? 10 : 12;
+        var label = SurveyWindow.Translate(question.Translations, question.Label);
+        if (!inlineVote || label != SurveyWindow.Translate(state.Definition.Translations, state.Definition.Title))
+            AddChild(Strong(label + (question.Required && !inlineVote ? " *" : "")));
         var hint = SurveyWindow.Translate(question.Translations, question.Hint, true);
         if (!string.IsNullOrWhiteSpace(hint))
             AddChild(Plain(hint, true));
@@ -38,7 +43,12 @@ public sealed class SurveyQuestionControl : BoxContainer
         }
         else
         {
-            BuildChoices();
+            if (inlineVote && question.Type == SurveyQuestionType.MultiChoice)
+            {
+                _selectionCount = Plain("", true);
+                AddChild(_selectionCount);
+            }
+            BuildChoices(inlineVote);
         }
 
         _error.Text = Loc.GetString("sunrise-surveys-invalid-field");
@@ -55,32 +65,44 @@ public sealed class SurveyQuestionControl : BoxContainer
         return label;
     }
 
+    // В жирном начертании нет пиктограмм. Для них используем игровой шрифт Emoji
+    // без селектора цветного варианта, который иначе рисуется отдельным символом.
+    private static readonly Regex EmojiPattern = new(@"([\uD83C-\uD83E][\uDC00-\uDFFF])\uFE0F?");
+
+    internal static string HeadingMarkup(string text) =>
+        EmojiPattern.Replace(FormattedMessage.EscapeText(text), "[font=\"Emoji\"]$1[/font]");
+
     internal static RichTextLabel Strong(string text)
     {
         var label = new RichTextLabel { HorizontalExpand = true };
-        label.SetMessage(FormattedMessage.FromMarkupOrThrow($"[color=white][bold]{FormattedMessage.EscapeText(text)}[/bold][/color]"));
+        label.SetMessage(FormattedMessage.FromMarkupOrThrow($"[color=white][bold]{HeadingMarkup(text)}[/bold][/color]"));
         return label;
     }
 
-    private void BuildChoices()
+    private void BuildChoices(bool inlineVote)
     {
         var multi = _question.Type == SurveyQuestionType.MultiChoice;
         var horizontal = _question.Type is SurveyQuestionType.Scale or SurveyQuestionType.Bool;
         var group = multi ? null : new ButtonGroup();
         // Шкала учитывает полную ширину подписей и переносит кнопки, которые не помещаются в строку.
-        Container choices = _question.Type == SurveyQuestionType.Scale
-            ? new WrapContainer
+        Container choices;
+        if (_question.Type == SurveyQuestionType.Scale)
+            choices = new WrapContainer
             {
                 SeparationOverride = 7,
                 CrossSeparationOverride = 7,
                 HorizontalExpand = true,
-            }
-            : new BoxContainer
+            };
+        else if (inlineVote && !horizontal && _question.Options.Length >= 4 &&
+                 _question.Options.All(o => SurveyWindow.Translate(o.Translations, o.Label).Length <= 20))
+            choices = new GridContainer { Columns = 2, HSeparationOverride = 10, VSeparationOverride = 8 };
+        else
+            choices = new BoxContainer
             {
                 Orientation = horizontal ? LayoutOrientation.Horizontal : LayoutOrientation.Vertical,
                 SeparationOverride = 7,
             };
-        if (multi)
+        if (multi && !inlineVote)
         {
             AddChild(Plain(Loc.GetString("sunrise-surveys-range",
                 ("min", _question.Required ? _question.MinSelections : 0),
@@ -103,9 +125,9 @@ public sealed class SurveyQuestionControl : BoxContainer
         void AddOption(string key, string label)
         {
             BaseButton button;
-            if (horizontal)
+            if (horizontal || inlineVote)
             {
-                button = new Button { Text = label, ToolTip = label, MinHeight = 48 };
+                button = new Button { Text = label, ToolTip = label, MinHeight = 48, ClipText = inlineVote && !horizontal };
             }
             else
             {
@@ -168,9 +190,20 @@ public sealed class SurveyQuestionControl : BoxContainer
         Visible = visible;
         Modulate = enabled ? Color.White : Color.FromHex("#959595");
         var selected = _state.Values(_question.Key);
+        if (_selectionCount != null)
+            _selectionCount.SetMessage(Loc.GetString("sunrise-surveys-vote-count",
+                ("count", selected.Length), ("min", _question.MinSelections), ("max", _question.MaxSelections)));
+
         foreach (var (key, button) in _options)
         {
             button.Pressed = selected.Contains(key);
+            if (_state.Definition.Kind == "community")
+            {
+                if (button.Pressed)
+                    button.AddStyleClass(StyleClass.Positive);
+                else
+                    button.RemoveStyleClass(StyleClass.Positive);
+            }
             button.Disabled = sending || !enabled ||
                 (_question.Type == SurveyQuestionType.MultiChoice && !button.Pressed && selected.Length >= _question.MaxSelections);
         }
