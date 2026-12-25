@@ -36,15 +36,16 @@ public sealed class StationMetricsFormulasTest
         var metrics = new StationMetricsSnapshot
         {
             TotalPlayers = 10,
-            AtmosphereUnsafeRatio = 1f,
-            PowerGridDeficitRatio = 1f,
+            AtmosphereUnsafeRatio = 0.4f,
+            PowerGridDeficitRatio = 0.5f,
             TeslaActive = true,
+            LoudAntagonistStressScore = 20f,
             Decision = new StationDecisionInputs
             {
                 RosterCommandCount = 2,
-                DeadCommandCount = 2,
+                DeadCommandCount = 1,
                 RosterCrewCount = 8,
-                DeadCrewCount = 8,
+                DeadCrewCount = 4,
                 AverageCrewDamage = 100f,
             },
         };
@@ -54,18 +55,49 @@ public sealed class StationMetricsFormulasTest
         Assert.Multiple(() =>
         {
             Assert.That(metrics.StressDead, Is.EqualTo(45f).Within(Tolerance));
-            Assert.That(metrics.StressAtmosphere, Is.EqualTo(30f).Within(Tolerance));
-            Assert.That(metrics.StressPower, Is.EqualTo(15f).Within(Tolerance));
-            Assert.That(metrics.StressContainment, Is.EqualTo(15f).Within(Tolerance));
+            Assert.That(metrics.StressAtmosphere, Is.EqualTo(25f).Within(Tolerance));
+            Assert.That(metrics.StressPower, Is.EqualTo(10f).Within(Tolerance));
+            Assert.That(metrics.StressContainment, Is.EqualTo(40f).Within(Tolerance));
             Assert.That(metrics.StressDamage, Is.EqualTo(10f).Within(Tolerance));
+            Assert.That(metrics.StressLoudAntagonist, Is.EqualTo(15f).Within(Tolerance));
             Assert.That(metrics.CrewStress, Is.EqualTo(100f));
         });
     }
 
+    [Test]
+    public void OnlyLoudAntagonistsContributeToCrewStress()
+    {
+        var silentOnly = new StationMetricsSnapshot
+        {
+            TotalPlayers = 20,
+            AntagonistStressScore = 20f,
+            SilentAntagonistStressScore = 20f,
+        };
+        StationMetricsFormulas.ApplyCrewStress(ref silentOnly);
+
+        var loud = new StationMetricsSnapshot
+        {
+            TotalPlayers = 20,
+            AntagonistStressScore = 20f,
+            LoudAntagonistStressScore = 10f,
+            SilentAntagonistStressScore = 10f,
+        };
+        StationMetricsFormulas.ApplyCrewStress(ref loud);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(silentOnly.StressLoudAntagonist, Is.Zero);
+            Assert.That(silentOnly.CrewStress, Is.Zero);
+            Assert.That(loud.StressLoudAntagonist, Is.EqualTo(10f).Within(Tolerance));
+            Assert.That(loud.CrewStress, Is.EqualTo(10f).Within(Tolerance));
+        });
+    }
+
     [TestCase(1, 1, 4, 0, 18f)]
-    [TestCase(1, 0, 4, 2, 13.5f)]
-    [TestCase(0, 0, 4, 4, 45f)]
-    [TestCase(2, 2, 0, 0, 45f)]
+    [TestCase(1, 0, 4, 1, 13.5f)]
+    [TestCase(1, 0, 4, 2, 27f)]
+    [TestCase(0, 0, 4, 2, 45f)]
+    [TestCase(2, 1, 0, 0, 45f)]
     [TestCase(0, 0, 0, 0, 0f)]
     public void DeadStressUsesRosterShares(int command, int deadCommand, int crew, int deadCrew, float expected)
     {
@@ -86,13 +118,20 @@ public sealed class StationMetricsFormulasTest
     }
 
     [Test]
-    public void CargoBalanceAffectsOnlyLegacyStrength()
+    public void CargoAndMaterialsAffectOnlyLegacyStrength()
     {
-        var metrics = new StationMetricsSnapshot { CargoBalance = 1_000_000, MaxResearchStorytellerScore = 100f };
+        var metrics = new StationMetricsSnapshot
+        {
+            CargoBalance = 1_000_000,
+            MaterialStrengthScore = 50_000f,
+            MaxResearchStorytellerScore = 100f,
+            Decision = new StationDecisionInputs { MaterialScore = 50_000f },
+        };
         StationMetricsFormulas.ApplyStationStrength(ref metrics, StationStrengthScales.Default);
 
         Assert.That(metrics.StationStrength, Is.Zero);
-        Assert.That(metrics.LegacyStationStrength, Is.EqualTo(15f).Within(Tolerance));
+        Assert.That(metrics.StrengthMaterials, Is.EqualTo(15f).Within(Tolerance));
+        Assert.That(metrics.LegacyStationStrength, Is.EqualTo(30f).Within(Tolerance));
     }
 
     [Test]
@@ -107,13 +146,13 @@ public sealed class StationMetricsFormulasTest
                 ArmedCrewScore = 10f,
                 MechScore = 50f,
                 TechnologyScore = 100f,
-                MaterialScore = 50_000f,
             },
         };
 
         StationMetricsFormulas.ApplyStationStrength(ref metrics, StationStrengthScales.Default);
 
-        Assert.That(metrics.StrengthMechs, Is.EqualTo(15f));
+        Assert.That(metrics.StrengthMechs, Is.EqualTo(20f));
+        Assert.That(metrics.StrengthTechnology, Is.EqualTo(10f).Within(Tolerance));
         Assert.That(metrics.StationStrength, Is.EqualTo(100f).Within(Tolerance));
     }
 

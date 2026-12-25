@@ -44,5 +44,5 @@ sunrise-exp-feature-storyteller-rework-desc =
 
     Compared to the previous Storyteller, station evaluation and threat pacing were also reworked:
     • [bold]Accurate crew stress[/bold] — tracks real crises only (casualties, atmosphere loss, power deficit, breached containment, and average damage), without noise from passive antagonists, artifacts, mess, or alert levels
-    • [bold]Station strength[/bold] — accounts for living security, armed crew, operational armed mechs (excluding hostile-piloted ones), and smoothed R&D tech and materials to avoid sudden drops
+    • [bold]Station strength[/bold] — accounts for living security, armed crew, operational armed mechs (excluding hostile-piloted ones), and smoothed R&D tech to avoid sudden drops
     • [bold]Pacing & variety[/bold] — space dust and meteors are back on a dedicated scheduler, while major threats are paced more evenly and repeat less often within a shift

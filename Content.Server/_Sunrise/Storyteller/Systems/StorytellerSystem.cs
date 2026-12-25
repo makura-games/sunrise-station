@@ -31,7 +31,7 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
     /// <summary>
     /// Стресс, при котором Рассказчик принудительно даёт станции передышку.
     /// </summary>
-    private const float ForcedRecoveryStress = 50f;
+    private const float ForcedRecoveryStress = 55f;
 
     private const float SlowdownBudgetModifier = 0.5f;
 
@@ -311,7 +311,7 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
                 break;
             case StorytellerPacingState.Recovery:
                 // Recovery is meant for quiet breathing room unless crew is severely stressed, in which case we trigger Helpful events
-                rollChance = entity.Comp.CrewStress > 40f ? 0.40f : 0.05f;
+                rollChance = entity.Comp.CrewStress >= ForcedRecoveryStress ? 0.40f : 0.05f;
                 break;
         }
 
@@ -338,6 +338,9 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
         if (onlyAllowedEvents && !HasAllowedMajorAntag(typeProto!))
             return false;
 
+        if (Timing.CurTime - entity.Comp.LastAnyEventTime < TimeSpan.FromMinutes(entity.Comp.GlobalEventCooldownMinutes))
+            return false;
+
         if (Timing.CurTime - entity.Comp.LastMajorEventTime < TimeSpan.FromMinutes(entity.Comp.MajorEventCooldownMinutes))
             return false;
 
@@ -351,7 +354,7 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
                 rollChance = 0f;
                 break;
             case StorytellerPacingState.Peak:
-                rollChance = 0.33f;
+                rollChance = typeProto?.MajorEventPeakChance ?? 0.33f;
                 break;
             case StorytellerPacingState.Recovery:
                 rollChance = 0f;
@@ -495,15 +498,12 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
             return StorytellerEventRejection.CategoryCooldown;
         }
 
-        if (threat is StorytellerThreatType.MajorAntag or StorytellerThreatType.MajorCalm)
-        {
-            if (metrics.StationStrength < metadata.MinStationStrength)
-                return StorytellerEventRejection.StationTooWeak;
-        }
-        else if (comp.CrewStress > metadata.MaxStress)
-        {
+        if (threat is StorytellerThreatType.MajorAntag or StorytellerThreatType.MajorCalm &&
+            metrics.StationStrength < metadata.MinStationStrength)
+            return StorytellerEventRejection.StationTooWeak;
+
+        if (comp.CrewStress > metadata.MaxStress)
             return StorytellerEventRejection.CrewTooStressed;
-        }
 
         if (!IsAllowedInPhase(comp.PacingState, threat))
             return StorytellerEventRejection.PacingState;

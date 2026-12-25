@@ -74,6 +74,12 @@ public sealed partial class StorytellerTypePrototype : IPrototype
     public float MajorEventCooldownMinutes = 3f;
 
     /// <summary>
+    /// Шанс запуска крупного события в каждом тике фазы Peak.
+    /// </summary>
+    [DataField]
+    public float MajorEventPeakChance = 0.33f;
+
+    /// <summary>
     /// Максимальный остаток MajorThreatBudget после запуска MajorAntag-события.
     /// </summary>
     [DataField]

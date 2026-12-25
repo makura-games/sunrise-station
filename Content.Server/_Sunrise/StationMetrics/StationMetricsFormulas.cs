@@ -51,15 +51,17 @@ public static class StationMetricsFormulas
         ref var input = ref metrics.Decision;
 
         metrics.StressDead = CalculateDeadStress(input);
-        metrics.StressAtmosphere = Ratio(metrics.AtmosphereUnsafeRatio, 1f) * StationMetricsConfig.StressAtmosphereMax;
+        metrics.StressAtmosphere = Ratio(metrics.AtmosphereUnsafeRatio, StationMetricsConfig.StressAtmosphereFullRatio) *
+                                   StationMetricsConfig.StressAtmosphereMax;
         metrics.StressPower = Ratio(
             metrics.PowerGridDeficitRatio - StationMetricsConfig.StressPowerDeadZone,
-            1f - StationMetricsConfig.StressPowerDeadZone) * StationMetricsConfig.StressPowerMax;
+            StationMetricsConfig.StressPowerFullRatio - StationMetricsConfig.StressPowerDeadZone) * StationMetricsConfig.StressPowerMax;
         metrics.StressContainment = metrics.ActiveContainmentBreach ? StationMetricsConfig.StressContainmentMax : 0f;
         metrics.StressDamage = Math.Clamp(
             input.AverageCrewDamage * StationMetricsConfig.StressDamageCoefficient,
             0f,
             StationMetricsConfig.StressDamageMax);
+        metrics.StressLoudAntagonist = Math.Clamp(metrics.LoudAntagonistStressScore, 0f, StationMetricsConfig.StressLoudAntagonistMax);
 
         ApplyDiagnosticStress(ref metrics);
 
@@ -71,7 +73,8 @@ public static class StationMetricsFormulas
         }
 
         metrics.CrewStress = Math.Clamp(
-            metrics.StressDead + metrics.StressAtmosphere + metrics.StressPower + metrics.StressContainment + metrics.StressDamage,
+            metrics.StressDead + metrics.StressAtmosphere + metrics.StressPower + metrics.StressContainment +
+            metrics.StressDamage + metrics.StressLoudAntagonist,
             0f,
             StationMetricsConfig.StressMax);
         metrics.LegacyCrewStress = CalculateLegacyCrewStress(metrics);
@@ -93,9 +96,9 @@ public static class StationMetricsFormulas
         metrics.StrengthArmedCrew = armed * StationMetricsConfig.StrengthArmedCrewMax;
         metrics.StrengthMechs = Math.Clamp(input.MechScore, 0f, StationMetricsConfig.StrengthMechsMax);
         metrics.StrengthTechnology = Ratio(input.TechnologyScore, technologyScale) * StationMetricsConfig.StrengthTechnologyMax;
-        metrics.StrengthMaterials = Ratio(input.MaterialScore, scales.Materials) * StationMetricsConfig.StrengthMaterialsMax;
+        metrics.StrengthMaterials = Ratio(input.MaterialScore, scales.Materials) * StationMetricsConfig.LegacyStrengthMaterialsMax;
         metrics.StationStrength = Math.Clamp(
-            metrics.StrengthSecurity + metrics.StrengthArmedCrew + metrics.StrengthMechs + metrics.StrengthTechnology + metrics.StrengthMaterials,
+            metrics.StrengthSecurity + metrics.StrengthArmedCrew + metrics.StrengthMechs + metrics.StrengthTechnology,
             0f,
             StationMetricsConfig.StrengthMax);
 
@@ -108,8 +111,8 @@ public static class StationMetricsFormulas
             legacyArmed * StationMetricsConfig.LegacyStrengthArmedCrewMax
             + legacySecurity * StationMetricsConfig.LegacyStrengthSecurityMax
             + metrics.StrengthCargo
-            + Ratio(metrics.ResearchStorytellerScore, technologyScale) * StationMetricsConfig.StrengthTechnologyMax
-            + Ratio(metrics.MaterialStrengthScore, scales.Materials) * StationMetricsConfig.StrengthMaterialsMax,
+            + Ratio(metrics.ResearchStorytellerScore, technologyScale) * StationMetricsConfig.LegacyStrengthTechnologyMax
+            + Ratio(metrics.MaterialStrengthScore, scales.Materials) * StationMetricsConfig.LegacyStrengthMaterialsMax,
             0f,
             StationMetricsConfig.StrengthMax);
     }
@@ -124,8 +127,8 @@ public static class StationMetricsFormulas
         else if (input.RosterCrewCount == 0)
             commandShare = 1f;
 
-        var command = Ratio(input.DeadCommandCount, input.RosterCommandCount);
-        var crew = Ratio(input.DeadCrewCount, input.RosterCrewCount);
+        var command = Ratio(input.DeadCommandCount, input.RosterCommandCount * StationMetricsConfig.StressDeadFullShare);
+        var crew = Ratio(input.DeadCrewCount, input.RosterCrewCount * StationMetricsConfig.StressDeadFullShare);
         return (command * commandShare + crew * (1f - commandShare)) * StationMetricsConfig.StressDeadMax;
     }
 

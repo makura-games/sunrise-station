@@ -67,7 +67,7 @@ def steps(*pairs):
     return {"mode": "absolute", "steps": [{"color": color, "value": value} for value, color in pairs]}
 
 
-STRESS_STEPS = steps((None, GOOD), (30, WARNING), (50, CRITICAL))
+STRESS_STEPS = steps((None, GOOD), (30, WARNING), (55, CRITICAL))
 
 
 def value_mappings(values):
@@ -241,7 +241,7 @@ def storyteller_rows():
         ]),
         row("На что опирается Рассказчик", [
             lines("Стресс экипажа", [(storyteller("crew_stress"), "Стресс")], maximum=100, thresholds=STRESS_STEPS,
-                  description="До 30 бюджет копится полностью, от 30 вдвое медленнее, от 50 начинается восстановление. "
+                  description="До 30 бюджет копится полностью, от 30 вдвое медленнее, от 55 начинается восстановление. "
                               "Из чего складывается стресс, видно на дашборде метрик станции."),
             lines("Сила станции", [(storyteller("station_strength"), "Сила")], maximum=100,
                   description="Считается с масштабами текущего типа Рассказчика, поэтому в «Спокойном» и «Безумном» "
@@ -278,10 +278,11 @@ def station_rows():
         row("Стресс экипажа", [
             lines("Из чего складывается стресс", [
                 (station("stress_dead"), "Потери"), (station("stress_atmosphere"), "Атмосфера"), (station("stress_power"), "Питание"),
-                (station("stress_containment"), "Прорыв удержания"), (station("stress_damage"), "Ранения"),
+                (station("stress_loud_antagonist"), "Громкие антаги"), (station("stress_containment"), "Прорыв удержания"),
+                (station("stress_damage"), "Ранения"),
             ], stacked=True, description="Только факторы, которые входят в стресс."),
             lines("Новая и старая формула", [(station("crew_stress"), "Новая"), (station("legacy_crew_stress"), "Старая", MUTED)],
-                  maximum=100, thresholds=STRESS_STEPS, description="Пунктир: пороги Рассказчика 30 и 50."),
+                  maximum=100, thresholds=STRESS_STEPS, description="Пунктир: пороги Рассказчика 30 и 55."),
             lines("Факторы вне стресса", [
                 (station("stress_antagonist"), "Антагонисты"), (station("stress_alert_level"), "Код тревоги"),
                 (station("stress_anomaly"), "Аномалии и артефакты"), (station("stress_mess"), "Грязь"),
@@ -291,7 +292,7 @@ def station_rows():
         row("Сила станции", [
             lines("Из чего складывается сила", [
                 (station("strength_security"), "Служба безопасности"), (station("strength_armed_crew"), "Вооружённый экипаж"),
-                (station("strength_mechs"), "Мехи"), (station("strength_technology"), "Технологии"), (station("strength_materials"), "Материалы"),
+                (station("strength_mechs"), "Мехи"), (station("strength_technology"), "Технологии"),
             ], stacked=True),
             lines("Новая и старая формула", [(station("strength"), "Новая"), (station("legacy_strength"), "Старая", MUTED)], maximum=100),
         ]),
@@ -316,7 +317,9 @@ def station_rows():
         row("Боевые силы", [
             lines("СБ, оружие и антагонисты", [
                 (station("security_count"), "Служба безопасности"), (station("crew_weapon_count"), "Экипаж с оружием"),
-                (station("active_antagonist_count"), "Антагонисты"),
+                (station("active_antagonist_count"), "Антагонисты (всего)"),
+                (station("loud_antagonist_count"), "Громкие антаги"),
+                (station("silent_antagonist_count"), "Скрытые антаги"),
             ]),
             lines("Спецотряды", [
                 (station("active_ert_count"), "Всего"), (station("active_ert_helpful_count"), "ОБР"),
@@ -327,7 +330,9 @@ def station_rows():
             ]),
             lines("Сырые боевые оценки", [
                 (station("armed_crew_score"), "Вооружённый экипаж"), (station("mech_combat_score"), "Мехи"),
-                (station("antagonist_stress_score"), "Антагонисты"),
+                (station("antagonist_stress_score"), "Антагонисты (всего)"),
+                (station("loud_antagonist_stress_score"), "Громкие антаги"),
+                (station("silent_antagonist_stress_score"), "Скрытые антаги"),
             ], description="До сглаживания и приведения к баллам силы и стресса."),
         ]),
         row("Экономика и наука", [
@@ -337,8 +342,9 @@ def station_rows():
                 (share("research_score", "max_research_score"), "С учётом веса"), (share("unlocked_technology_count", "total_technology_count"), "По числу технологий"),
             ], unit="percentunit", maximum=1),
             lines("Оценка материалов", [(station("material_strength_score"), "Оценка")]),
-            lines("Вклад карго в старую силу", [(station("strength_cargo"), "Баллы")], 24, 6,
-                  "В новую силу станции баланс карго не входит."),
+            lines("Вклад карго и материалов в старую силу", [
+                (station("strength_cargo"), "Карго"), (station("strength_materials"), "Материалы"),
+            ], 24, 6, "В новую силу станции баланс карго и запасы материалов не входят."),
         ]),
         row("Состояние станции", [
             lines("Атмосфера и питание", [

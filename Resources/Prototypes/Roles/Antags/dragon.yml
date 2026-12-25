@@ -5,6 +5,7 @@
   playTimeTracker: AntagDragon # Sunrise-Edit
   objective: roles-antag-dragon-objective
   storytellerStress: 5.0 # Sunrise-Edit
+  storytellerPresence: Loud # Sunrise-Edit
   tags:
   - OffStation
   - Midround

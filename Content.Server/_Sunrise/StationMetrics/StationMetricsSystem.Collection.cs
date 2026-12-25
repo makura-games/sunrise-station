@@ -228,7 +228,9 @@ public sealed partial class StationMetricsSystem
                 continue;
 
             var isAntag = false;
+            var isLoud = false;
             var maxStress = 0f;
+            var maxLoudStress = 0f;
             foreach (var role in mind.MindRoleContainer.ContainedEntities)
             {
                 if (!TryComp<MindRoleComponent>(role, out var roleComp) || !roleComp.Antag)
@@ -236,16 +238,40 @@ public sealed partial class StationMetricsSystem
 
                 isAntag = true;
                 var stress = DefaultAntagStress;
+                var roleLoud = false;
                 if (roleComp.AntagPrototype != null && _proto.TryIndex(roleComp.AntagPrototype, out var antagProto))
+                {
                     stress = antagProto.StorytellerStress;
+                    roleLoud = antagProto.StorytellerPresence switch
+                    {
+                        AntagPresenceType.Loud => true,
+                        AntagPresenceType.Dynamic => IsDynamicAntagLoud(entity, mindId, roleComp.AntagPrototype.Value),
+                        _ => false,
+                    };
+                }
 
                 maxStress = MathF.Max(maxStress, stress);
+                if (roleLoud)
+                {
+                    isLoud = true;
+                    maxLoudStress = MathF.Max(maxLoudStress, stress);
+                }
             }
 
             if (isAntag)
             {
                 metrics.ActiveAntagonistCount++;
                 metrics.AntagonistStressScore += maxStress;
+                if (isLoud)
+                {
+                    metrics.LoudAntagonistCount++;
+                    metrics.LoudAntagonistStressScore += maxLoudStress;
+                }
+                else
+                {
+                    metrics.SilentAntagonistCount++;
+                    metrics.SilentAntagonistStressScore += maxStress;
+                }
             }
 
             if (!_jobSystem.MindTryGetJob(mindId, out var job) || !IsInDepartment(job, SpecialOperationsDepartmentId))
@@ -259,6 +285,13 @@ public sealed partial class StationMetricsSystem
             else if (job.ID == CburnJobId)
                 metrics.ActiveCburnCount++;
         }
+    }
+
+    private bool IsDynamicAntagLoud(EntityUid entity, EntityUid mindId, ProtoId<AntagPrototype> antagProto)
+    {
+        var ev = new CheckAntagLoudEvent(entity, mindId, antagProto);
+        RaiseLocalEvent(ref ev);
+        return ev.IsLoud;
     }
 
     private void CalculateCrewDamage(ref StationMetricsSnapshot metrics)

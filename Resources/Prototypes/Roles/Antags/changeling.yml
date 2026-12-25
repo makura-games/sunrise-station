@@ -13,6 +13,7 @@
   requirements:
   - !type:OverallPlaytimeRequirement
     time: 5h
+  storytellerPresence: Silent # Sunrise-Edit
 
 - type: antagSpecifier
   parent: RestrictedAntag

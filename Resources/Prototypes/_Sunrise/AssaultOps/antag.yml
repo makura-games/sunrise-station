@@ -15,6 +15,7 @@
     sprite: /Textures/_Sunrise/Interface/Misc/antag_preview.rsi
     state: test
   storytellerStress: 1
+  storytellerPresence: Silent
 
 - type: antag
   id: AssaultCommander
@@ -33,3 +34,4 @@
     sprite: /Textures/_Sunrise/Interface/Misc/antag_preview.rsi
     state: test
   storytellerStress: 1
+  storytellerPresence: Silent

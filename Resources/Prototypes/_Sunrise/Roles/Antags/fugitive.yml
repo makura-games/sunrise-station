@@ -6,6 +6,7 @@
   playTimeTracker: AntagFugitive
   objective: roles-antag-fugitive-objective
   storytellerStress: 0.5
+  storytellerPresence: Silent
 
 - type: startingGear
   id: FugitiveStartingGear

@@ -62,6 +62,7 @@ public sealed partial class RevolutionaryRuleSystem : GameRuleSystem<Revolutiona
     public override void Initialize()
     {
         base.Initialize();
+        InitializeSunriseLoudCheck(); // Sunrise-Edit — подписка на проверку громкости революции для метрик станции.
         SubscribeLocalEvent<CommandStaffComponent, MobStateChangedEvent>(OnCommandMobStateChanged);
 
         SubscribeLocalEvent<HeadRevolutionaryComponent, AfterFlashedEvent>(OnPostFlash);

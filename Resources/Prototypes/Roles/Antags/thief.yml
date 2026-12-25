@@ -17,6 +17,7 @@
     sprite: /Textures/_Sunrise/Interface/Misc/antag_preview.rsi
     state: thief
   storytellerStress: 0.5 # Sunrise-Edit
+  storytellerPresence: Silent # Sunrise-Edit
 
 - type: antagSpecifier
   parent: RestrictedAntag

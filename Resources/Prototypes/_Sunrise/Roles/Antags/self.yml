@@ -19,6 +19,7 @@
     time: 5h
   playTimeTracker: AntagSELFAgent
   storytellerStress: 0.5
+  storytellerPresence: Silent
 
 - type: startingGear
   id: SELFAgentGear

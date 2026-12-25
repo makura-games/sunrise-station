@@ -14,6 +14,7 @@
     sprite: /Textures/_Sunrise/Interface/Misc/antag_preview.rsi
     state: nuke_operative
   storytellerStress: 3.0 # Sunrise-Edit
+  storytellerPresence: Loud # Sunrise-Edit
   tags:
   - OffStation
   - Roundstart
@@ -37,6 +38,7 @@
     sprite: /Textures/_Sunrise/Interface/Misc/antag_preview.rsi
     state: nuke_medic
   storytellerStress: 3.0 # Sunrise-Edit
+  storytellerPresence: Loud # Sunrise-Edit
   tags:
   - OffStation
   - Roundstart
@@ -61,6 +63,7 @@
     sprite: /Textures/_Sunrise/Interface/Misc/antag_preview.rsi
     state: nuke_commander
   storytellerStress: 5.0 # Sunrise-Edit
+  storytellerPresence: Loud # Sunrise-Edit
   tags:
   - OffStation
   - Roundstart
