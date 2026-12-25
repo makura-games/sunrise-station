@@ -17,7 +17,6 @@ public sealed partial class ThermalRegulatorSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
-
         SubscribeLocalEvent<ThermalRegulatorComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<ThermalRegulatorComponent, EntityUnpausedEvent>(OnUnpaused);
     }
@@ -75,6 +74,7 @@ public sealed partial class ThermalRegulatorSystem : EntitySystem
         }
 
         _tempSys.ChangeHeat((ent, ent.Comp2), totalMetabolismTempChange, ignoreHeatResistance: true);
+        ProcessSunriseThermalNormalization((ent, ent.Comp1, ent.Comp2)); // Sunrise edit - ускоренная нормализация температуры и охлаждение в крио
 
         // recalc difference and target heat
         tempDiff = Math.Abs(ent.Comp2.Temperature - ent.Comp1.NormalBodyTemperature);
