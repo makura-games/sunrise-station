@@ -9,7 +9,6 @@ using Robust.Client.Animations;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
-using static Robust.Shared.Localization.Loc; //Sunrise edit - подключение переводов
 
 namespace Content.Client.Weapons.Ranged.Systems;
 
@@ -215,8 +214,7 @@ public sealed partial class GunSystem
                             }),
                             (_noMagazineLabel = new Label
                             {
-                                // Sunrise edit - локализация статуса отсутствия магазина
-                                Text = GetString("weapon-status-no-magazine"),
+                                Text = "No Magazine!",
                                 StyleClasses = {StyleClass.ItemStatus}
                             })
                         }
