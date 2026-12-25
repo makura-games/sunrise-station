@@ -20,5 +20,8 @@ public sealed class SurveySystem : EntitySystem
 
     public void Request(bool refresh = false) => RaiseNetworkEvent(new RequestSurveysEvent(refresh));
 
+    public void Track(SurveySource source, Guid? started = null) =>
+        RaiseNetworkEvent(new SurveyInteractionEvent(source, started));
+
     public void Submit(SubmitSurveyEvent message) => RaiseNetworkEvent(message);
 }

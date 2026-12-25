@@ -21,11 +21,15 @@ public sealed partial class SurveySystem
         public TimeSpan Started;
         public TimeSpan NextSubmit;
         public bool Auto = auto;
+        // Каталог нужен только для счётчика на кнопке: клиент его не запрашивал и окно не открывает.
+        public bool Passive;
+        public bool GhostReminder;
+        public readonly HashSet<SurveySource> Sources = [];
+        public readonly HashSet<SurveySource> Opened = [];
+        public readonly Dictionary<Guid, SurveySource> Starts = [];
         public bool Waiting = true;
         public bool Checking;
         public bool Sending;
-        public bool AgeChecked;
-        public int? AccountDays;
         public bool PetitionPending;
         public TimeSpan NextPetition;
         public SurveyPlayerState? State;
@@ -44,11 +48,11 @@ public sealed partial class SurveySystem
         if (_api == null)
             return;
 
-        // При входе на сервер окно автоматически не открываем — только готовим состояние игрока.
+        // При входе на сервер окно автоматически не открываем — только показываем счётчик на кнопке.
         var session = ev.PlayerSession;
         var visit = new Visit(session, Now + TimeSpan.FromSeconds(15), false)
         {
-            Waiting = false,
+            Passive = true,
             Started = Now,
             HttpBefore = HttpRequests,
         };
@@ -58,6 +62,10 @@ public sealed partial class SurveySystem
 
     private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
     {
+        FinishRound();
+        _deaths.Clear();
+        _ghostChecks.Clear();
+        _reminded.Clear();
         if (_api == null || !_cfg.GetCVar(Vars.SurveysAutoOpen))
             return;
 
@@ -112,7 +120,7 @@ public sealed partial class SurveySystem
                 Invalidate(visit);
         }
 
-        visit.Auto = false;
+        visit.Auto = visit.Passive = visit.GhostReminder = false;
         visit.Waiting = true;
         visit.Deadline = Now + TimeSpan.FromSeconds(15);
         Log.Debug("Surveys open: refresh={Refresh}, cached={Cached}", msg.Refresh, visit.State != null);
@@ -178,20 +186,33 @@ public sealed partial class SurveySystem
         if (!Fresh || _catalog == null || state == null || !TrySeconds(visit.Session, out var seconds))
             return;
 
-        if (!visit.AgeChecked && _catalog.Forms.Any(f => f.MinAccountDays > 0))
-            return;
-
         var times = RoleTimes(visit.Session, _catalog.Forms);
+        var round = RoundFor(visit.Session);
+        var relevant = new HashSet<Guid>();
+        if (round != null)
+        {
+            foreach (var form in _catalog.Forms)
+            {
+                if (round.Matches(visit.Id, form))
+                    relevant.Add(form.Id);
+            }
+        }
+
+        // Опросы по раунду игрока идут первыми: клиент показывает их отдельной группой в начале списка.
         var forms = _catalog.Forms.Where(f => !state.Completed.Contains(f.Id) && !visit.Completed.Contains(f.Id) &&
-            seconds >= f.MinPlaytimeSeconds && (f.MaxPlaytimeSeconds == null || seconds <= f.MaxPlaytimeSeconds) &&
-            (f.MinAccountDays == 0 || visit.AccountDays >= f.MinAccountDays) &&
-            (f.RoleTracker == null || times.GetValueOrDefault(f.RoleTracker) >= f.MinRoleSeconds))
-            .OrderByDescending(f => f.Priority)
+            MeetsPlaytime(f, seconds, times))
+            .OrderByDescending(f => relevant.Contains(f.Id))
+            .ThenByDescending(f => f.Priority)
             .ThenBy(f => f.ResponsesCount)
             .ThenBy(_ => Random.Shared.Next())
             .ToArray();
-        Deliver(visit, forms, SurveyResult.Success);
+        Deliver(visit, forms, SurveyResult.Success, relevant);
     }
+
+    internal static bool MeetsPlaytime(SurveyDefinition form, long seconds, IReadOnlyDictionary<string, long> times) =>
+        seconds >= form.MinPlaytimeSeconds &&
+        (form.MaxPlaytimeSeconds is null or 0 || seconds <= form.MaxPlaytimeSeconds) &&
+        (form.RoleTracker == null || times.GetValueOrDefault(form.RoleTracker) >= form.MinRoleSeconds);
 
     private Dictionary<string, long> RoleTimes(ICommonSession session, IEnumerable<SurveyDefinition> forms)
     {
@@ -242,22 +263,15 @@ public sealed partial class SurveySystem
                     Serve(visit);
                 });
             }
-            else if (!visit.AgeChecked && _catalog != null && _catalog.Forms.Any(f => f.MinAccountDays > 0))
-            {
-                visit.AccountDays = _creation.TryGetAccountAge(visit.Session, out var age)
-                    ? age.Days
-                    : null;
-                visit.AgeChecked = true;
-                Serve(visit);
-            }
         }
     }
 
-    private void Deliver(Visit visit, SurveyDefinition[] forms, SurveyResult result)
+    private void Deliver(Visit visit, SurveyDefinition[] forms, SurveyResult result, HashSet<Guid>? relevant = null)
     {
-        Log.Debug("Survey catalog delivered: auto={Auto}, elapsed={Elapsed} ms, server HTTP delta={Requests}",
-            visit.Auto, (Now - visit.Started).TotalMilliseconds, HttpRequests - visit.HttpBefore);
-        visit.Waiting = false;
+        Log.Debug("Survey catalog delivered: auto={Auto}, passive={Passive}, elapsed={Elapsed} ms, server HTTP delta={Requests}",
+            visit.Auto, visit.Passive, (Now - visit.Started).TotalMilliseconds, HttpRequests - visit.HttpBefore);
+        var passive = visit.Passive;
+        visit.Waiting = visit.Passive = false;
         if (result == SurveyResult.Success)
         {
             visit.Offered.Clear();
@@ -273,10 +287,40 @@ public sealed partial class SurveySystem
             }
         }
 
+        var ids = forms.Where(f => relevant?.Contains(f.Id) == true).Select(f => f.Id).ToArray();
+        var reminder = visit.GhostReminder && IsGhost(visit.Session) && _deaths.Contains(visit.Id) &&
+            _cfg.GetCVar(Vars.SurveysGhostReminder);
+        visit.GhostReminder = false;
+        if (forms.Length > 0)
+        {
+            Offer(visit, SurveySource.Button);
+            if (reminder)
+            {
+                _reminded.Add(visit.Id);
+                Offer(visit, SurveySource.Ghost);
+            }
+            if (visit.Auto && _cfg.GetCVar(Vars.SurveysAutoOpen))
+                Offer(visit, SurveySource.PostRound);
+        }
+        if (passive)
+        {
+            if (result != SurveyResult.Success && IsGhost(visit.Session))
+            {
+                var retry = Now + TimeSpan.FromMinutes(1);
+                _ghostChecks.TryAdd(visit.Id, (retry, retry));
+            }
+
+            // Счётчику нужен только успешный каталог. Петиции клиент получит, когда откроет окно.
+            if (result == SurveyResult.Success)
+                Send(new AvailableSurveysEvent(forms, false, result) { Relevant = ids, Passive = true, GhostReminder = reminder }, visit.Session);
+            return;
+        }
+
         if (!visit.Auto || forms.Length > 0 && _cfg.GetCVar(Vars.SurveysAutoOpen))
         {
             Send(new AvailableSurveysEvent(forms, visit.Auto, result)
             {
+                Relevant = ids,
                 Petitions = result == SurveyResult.Success ? BuildPetitionPage(visit, 0) : null,
             }, visit.Session);
         }

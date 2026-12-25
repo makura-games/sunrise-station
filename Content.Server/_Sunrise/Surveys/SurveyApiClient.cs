@@ -14,13 +14,11 @@ namespace Content.Server._Sunrise.Surveys;
 
 public sealed record SurveyPlayer(Guid UserId, long PlaytimeSeconds)
 {
-    public int? AccountDays { get; init; }
     public Dictionary<string, long> Trackers { get; init; } = new();
 }
 
 public sealed record SurveyAccount(Guid UserId, long PlaytimeSeconds, string Ckey)
 {
-    public int? AccountDays { get; init; }
     public Dictionary<string, long> Trackers { get; init; } = new();
 }
 

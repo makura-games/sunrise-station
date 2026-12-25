@@ -104,7 +104,7 @@ public sealed partial class GhostUIController : UIController, IOnSystemChanged<G
         // Sunrise-End
 
         Gui.Update(_system?.AvailableGhostRoleCount, _system?.Player?.CanReturnToBody, canRespawn);
-        Gui.SetSurveysVisible(_cfg.GetCVar(SunriseCCVars.SurveysEnabled)); // Sunrise added - кнопка опросов для призраков
+        UIManager.GetUIController<SurveyUIController>().UpdateButton(Gui.SurveysButton); // Sunrise added - счётчик опросов у призрака
     }
 
     private void OnPlayerRemoved(GhostComponent component)

@@ -3,10 +3,15 @@ using Content.Shared._Sunrise.Surveys;
 
 namespace Content.Client._Sunrise.Surveys;
 
-/// <summary>Ответы сохраняются до выхода из лобби или смены ревизии.</summary>
+/// <summary>Ответы и открытая страница одной версии анкеты.</summary>
 public sealed class SurveyFormState(SurveyDefinition definition)
 {
     public SurveyDefinition Definition { get; } = definition;
+    public int Page { get; set; }
+    public bool HasAnswers => _answers.Count > 0;
+
+    /// <summary>Опрос подходит к раунду игрока и показывается в начале списка отдельной группой.</summary>
+    public bool Relevant { get; set; }
     private readonly Dictionary<string, string[]> _answers = new();
     private readonly Dictionary<string, string[]> _active = new();
 

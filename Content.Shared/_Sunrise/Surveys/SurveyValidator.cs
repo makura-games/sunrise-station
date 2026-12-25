@@ -31,6 +31,9 @@ public static class SurveyValidator
     public static bool Validate(SurveyDefinition form, SurveyAnswer[] answers, out string[] errors)
     {
         errors = [];
+        if (form.Kind == "community" && form.Questions is not [{ Type: not SurveyQuestionType.Text }])
+            return false;
+
         if (answers is not { Length: >= 1 and <= 30 })
             return false;
 

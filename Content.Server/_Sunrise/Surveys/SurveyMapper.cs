@@ -16,8 +16,8 @@ public static class SurveyMapper
 
     private sealed record Form(int SchemaVersion, Guid Id, int Revision, string Kind,
         string Title, string? Description, int Priority, long MinPlaytimeSeconds, Question[] Questions,
-        string? Category, string? RoleTracker, int MinAccountDays, long? MaxPlaytimeSeconds, long MinRoleSeconds,
-        Dictionary<string, SurveyTranslation>? Translations, int ResponsesCount = 0);
+        string? Category, string? RoleTracker, long? MaxPlaytimeSeconds, long MinRoleSeconds,
+        Dictionary<string, SurveyTranslation>? Translations, int ResponsesCount = 0, string[]? Contexts = null);
 
     private sealed record Question(string Key, SurveyQuestionType? Type, string Label, string? Hint,
         bool Required, SurveyOption[]? Options, int MaxLength, int? MinSelections, int? MaxSelections,
@@ -31,6 +31,9 @@ public static class SurveyMapper
             form.Title is not { Length: > 0 and <= 240 } || form.MinPlaytimeSeconds < 0 ||
             form.Questions is not { Length: >= 1 and <= 30 })
             throw new JsonException("Invalid survey header");
+
+        if (form.Kind == "community" && form.Questions is not [{ Type: not (null or SurveyQuestionType.Text) }])
+            throw new JsonException("A poll requires exactly one non-text question");
 
         var previous = new Dictionary<string, SurveyQuestion>();
         var questions = new List<SurveyQuestion>();
@@ -83,14 +86,16 @@ public static class SurveyMapper
             Kind = form.Kind,
             Category = form.Category ?? "",
             RoleTracker = form.RoleTracker,
-            MaxPlaytimeSeconds = form.MaxPlaytimeSeconds,
+            MaxPlaytimeSeconds = form.MaxPlaytimeSeconds == 0 ? null : form.MaxPlaytimeSeconds,
             MinRoleSeconds = form.MinRoleSeconds,
-            MinAccountDays = form.MinAccountDays,
             Translations = form.Translations ?? new(),
             Description = form.Description ?? "",
             Priority = form.Priority,
             MinPlaytimeSeconds = form.MinPlaytimeSeconds,
             ResponsesCount = Math.Max(0, form.ResponsesCount),
+            // Незнакомые типы условий пропускаем: сайт может узнать о новых раньше этой сборки.
+            Contexts = (form.Contexts ?? []).Where(c => SurveyRoundContext.TryParse(c, out _, out _))
+                .Distinct().Take(32).ToArray(),
             Questions = questions.ToArray(),
         };
     }
