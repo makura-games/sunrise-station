@@ -32,7 +32,7 @@ public sealed partial class FastThermalNormalizationSystem : EntitySystem
     private const float ExtraCoolingJoules = 95000f;
     private const float MinWarmingAmbientTemp = 290f;
     private const float FastWarmingThresholdTemp = 283.15f; // +10 °C в Кельвинах
-    private const float CryoCoolingJoules = 1000000f; // Мощность быстрого охлаждения в криокапсуле (Дж/с)
+    private const float CryoCoolingJoules = 1000000f; // Мощность быстрого охлаждения в криокапсуле (Дж/с). Не пугайтесь цифр, всё сделано так, чтобы быстро нагреваться и охлаждаться. Может баланс и не самый лучший, но это решает проблему и это намного лучше чем ничего.
     private const float CryoTargetTemp = 200f;      // Целевая температура охлаждения в криокапсуле (К)
 
     private static readonly ProtoId<ReagentPrototype> CryoxadoneReagent = "Cryoxadone";
