@@ -15,6 +15,7 @@ using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Screens;
 using Content.Client.UserInterface.Systems.Chat.Widgets;
 using Content.Client.UserInterface.Systems.Gameplay;
+using Content.Client._Sunrise.Chat; // Sunrise edit - импорт события модификации чата
 using Content.Shared._Sunrise.CollectiveMind;
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
@@ -913,6 +914,11 @@ public sealed partial class ChatUIController : UIController
 
     public void ProcessChatMessage(ChatMessage msg, bool speechBubble = true)
     {
+        // Sunrise start - событие модификации входящего сообщения чата
+        var modifyEv = new SunriseChatModifyEvent(msg);
+        _ent.EventBus.RaiseEvent(EventSource.Local, modifyEv);
+        msg = modifyEv.Message;
+        // Sunrise end
         // color the name unless it's something like "the old man"
         if ((msg.Channel == ChatChannel.Local || msg.Channel == ChatChannel.Whisper) && _chatNameColorsEnabled)
         {

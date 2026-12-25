@@ -1,0 +1,22 @@
+<DefaultWindow xmlns="https://spacestation14.io"
+               Title="{Loc 'schizophrenia-ui-title'}"
+               MinSize="360 480">
+    <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="8">
+        <Label Text="{Loc 'schizophrenia-ui-custom-text-label'}" />
+        <LineEdit Name="CustomTextEdit" PlaceHolder="{Loc 'schizophrenia-ui-custom-text-placeholder'}" />
+        <Button Name="BtnToggleSchizo" Text="{Loc 'schizophrenia-ui-btn-toggle'}" />
+        <Button Name="BtnVoiceInHead" Text="{Loc 'schizophrenia-ui-btn-voice'}" />
+        <Button Name="BtnFakeSpeech" Text="{Loc 'schizophrenia-ui-btn-fake-speech'}" />
+        <Button Name="BtnSpaceTeleport" Text="{Loc 'schizophrenia-ui-btn-space'}" />
+        <Button Name="BtnEnemyAppear" Text="{Loc 'schizophrenia-ui-btn-enemy'}" />
+        <Button Name="BtnCritterAttack" Text="{Loc 'schizophrenia-ui-btn-critter'}" />
+        <Button Name="BtnFakeSuicide" Text="{Loc 'schizophrenia-ui-btn-suicide'}" />
+        <Button Name="BtnEyeInterface" Text="{Loc 'schizophrenia-ui-btn-eye'}" />
+        <Button Name="BtnRusherPhantom" Text="{Loc 'schizophrenia-ui-btn-rusher'}" />
+        <Button Name="BtnTeslaApproach" Text="{Loc 'schizophrenia-ui-btn-tesla'}" />
+        <Button Name="BtnPhantomAirlockSteps" Text="{Loc 'schizophrenia-ui-btn-airlock-steps'}" />
+        <Button Name="BtnSpeechReplace" Text="{Loc 'schizophrenia-ui-btn-speech-replace'}" />
+        <Button Name="BtnBloodyCorpses" Text="{Loc 'schizophrenia-ui-btn-bloody-corpses'}" />
+        <Button Name="BtnBrainTickle" Text="{Loc 'schizophrenia-ui-btn-brain-tickle'}" />
+    </BoxContainer>
+</DefaultWindow>

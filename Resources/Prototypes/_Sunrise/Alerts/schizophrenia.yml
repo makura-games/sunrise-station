@@ -1,0 +1,17 @@
+- type: alert
+  id: SchizophreniaSeverity
+  icons:
+  - sprite: /Textures/_Sunrise/Interface/Alerts/schizophrenia.rsi
+    state: stage0
+  - sprite: /Textures/_Sunrise/Interface/Alerts/schizophrenia.rsi
+    state: stage1
+  - sprite: /Textures/_Sunrise/Interface/Alerts/schizophrenia.rsi
+    state: stage2
+  - sprite: /Textures/_Sunrise/Interface/Alerts/schizophrenia.rsi
+    state: stage3
+  - sprite: /Textures/_Sunrise/Interface/Alerts/schizophrenia.rsi
+    state: stage4
+  minSeverity: 0
+  maxSeverity: 4
+  name: alerts-schizophrenia-name
+  description: alerts-schizophrenia-desc

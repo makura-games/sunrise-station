@@ -1,0 +1,4 @@
+- type: shader
+  id: BrainTickleAcid
+  kind: source
+  path: /Textures/_Sunrise/Shaders/braintickle.swsl
