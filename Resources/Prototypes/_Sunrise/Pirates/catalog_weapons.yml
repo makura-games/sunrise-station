@@ -3,6 +3,16 @@
 # region Доступно сразу — pirateMarket
 
 - type: cargoProduct
+  id: SunrisePirateMarketMusket
+  icon:
+    sprite: _Sunrise/Objects/Weapons/Guns/Snipers/musket.rsi
+    state: base
+  product: Musket
+  cost: 2500
+  category: pirateproduct-category-name-weapons
+  group: pirateMarket
+
+- type: cargoProduct
   id: PirateMarketDisposableLauncherTraining
   icon:
     sprite: _Sunrise/Objects/Weapons/Guns/Launchers/disposal_rocket_launcher.rsi
@@ -29,7 +39,7 @@
     state: crate_icon
   product: WeaponMachineGunLCG
   cost: 2500
-  category: pirateproduct-category-name-ammo
+  category: pirateproduct-category-name-weapons
   group: pirateMarket
 
 - type: cargoProduct
@@ -147,6 +157,16 @@
 # region Открывается на 3-м ранге — pirateMarketPirate
 
 - type: cargoProduct
+  id: SunrisePirateMarketBeltCannon
+  icon:
+    sprite: _Sunrise/Objects/Weapons/Guns/LMGs/piratecannon.rsi
+    state: base
+  product: WeaponLightMachineGunPirateCannon
+  cost: 8000
+  category: pirateproduct-category-name-weapons
+  group: pirateMarketPirate
+
+- type: cargoProduct
   id: PirateMarketCutlass
   icon:
     sprite: Objects/Weapons/Melee/cutlass.rsi
@@ -261,16 +281,6 @@
     state: crate_icon
   product: CratePirateBlunderbuss
   cost: 2000
-  category: pirateproduct-category-name-weapons
-  group: pirateMarketPirate
-
-- type: cargoProduct
-  id: PirateMarketHandcannon
-  icon:
-    sprite: Structures/Storage/Crates/piratechest.rsi
-    state: crate_icon
-  product: CratePirateHandcannon
-  cost: 7000
   category: pirateproduct-category-name-weapons
   group: pirateMarketPirate
 
@@ -548,16 +558,6 @@
     state: icon
   product: WeaponLightMachineGunL6Worn
   cost: 10750
-  category: pirateproduct-category-name-weapons
-  group: pirateMarketBaron
-
-- type: cargoProduct
-  id: PirateMarketSyndicateSKM24Worn
-  icon:
-    sprite: _Sunrise/Objects/Weapons/Guns/Rifles/skm24/Syndicate/big.rsi
-    state: base
-  product: WeaponRifleSKM24SyndiWorn
-  cost: 4000
   category: pirateproduct-category-name-weapons
   group: pirateMarketBaron
 

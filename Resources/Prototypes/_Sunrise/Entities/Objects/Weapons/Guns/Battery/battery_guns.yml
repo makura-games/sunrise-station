@@ -632,13 +632,13 @@
     fireCost: 20
   - type: BatteryWeaponFireModes
     fireModes:
-    - proto: RedLaser
+    - proto: RedLightLaser
       fireCost: 20
       name: lasgun-fire-mode-low
-    - proto: RedMediumLaser
+    - proto: RedLaser
       fireCost: 50
       name: lasgun-fire-mode-standard
-    - proto: RedLaserBeam
+    - proto: XenoborgFireLaser
       fireCost: 100
       name: lasgun-fire-mode-overcharge
   - type: Appearance

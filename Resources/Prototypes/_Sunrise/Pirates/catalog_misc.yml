@@ -161,7 +161,7 @@
     sprite: Structures/Storage/Crates/piratechest.rsi
     state: crate_icon
   product: CratePirateKidnap
-  cost: 1500
+  cost: 600
   category: pirateproduct-category-name-tools
   group: pirateMarket
 

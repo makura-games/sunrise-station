@@ -1,4 +1,4 @@
-﻿# For Expedition NPC
+# For Expedition NPC
 # mixed all tiers spawner
 - type: entity
   name: pirate T1-T3 spawner
@@ -379,7 +379,6 @@
     - MobPirateT3DMR
     - MobPirateT3Rifle
     - MobPirateT3Revolver
-    - MobPirateT3SMG
     - MobPirateT3RPD
     - MobPirateT3Grenadier
     - MobPirateT3Sniper
@@ -690,9 +689,6 @@
       id: MobPirateT3RPD
       prob: 1
     - !type:EntSelector
-      id: MobPirateT3SMG
-      prob: 1
-    - !type:EntSelector
       id: MobPirateT3L6
       prob: 1
     - !type:EntSelector
@@ -759,9 +755,6 @@
       prob: 1
     - !type:EntSelector
       id: MobPirateT3Rifle2
-      prob: 1
-    - !type:EntSelector
-      id: MobPirateT3SMG
       prob: 1
     - !type:EntSelector
       id: MobPirateT3Revolver

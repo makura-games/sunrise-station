@@ -105,7 +105,6 @@
   <GuideEntityEmbed Entity="MobPirateT3Rifle" Caption=""/>
   <GuideEntityEmbed Entity="MobPirateT3Rifle2" Caption=""/>
   <GuideEntityEmbed Entity="MobPirateT3Revolver" Caption=""/>
-  <GuideEntityEmbed Entity="MobPirateT3SMG" Caption=""/>
   <GuideEntityEmbed Entity="MobPirateT3Medic" Caption=""/>
   </Box>
 

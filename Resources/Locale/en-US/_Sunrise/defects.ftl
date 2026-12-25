@@ -14,3 +14,5 @@ defect-label-missing-handle = missing handle
 defect-label-broken-safety = broken safety
 defect-label-bent-switch = bent switch
 defect-label-cracked-chamber = cracked chamber
+defect-label-damaged-bolt = damaged bolt
+defect-label-weak-recoil-spring = weak recoil spring

@@ -32,7 +32,7 @@
   suffix: Pirate
   components:
   - type: SpawnOnDespawn
-    prototype: Doubloon29
+    prototype: SpaceCash5000
   - type: GhostRole
     name: ghost-role-information-pirate-name
     description: ghost-role-information-pirate-description
@@ -64,7 +64,7 @@
   suffix: Pirate, EVA
   components:
   - type: SpawnOnDespawn
-    prototype: Doubloon20
+    prototype: SpaceCash5000
   - type: GhostRoleMobSpawner
     prototype: MobHumanPirateScoonerOldReinforcement
     selectablePrototypes: ["PirateScoonerHumanOld", "PirateScoonerReptilianOld", "PirateScoonerDwarfOld", "PirateScoonerVoxOld", "PirateScoonerVulpkaninOld"]
@@ -84,6 +84,8 @@
   description: Call in a pirate boarding cyborg to assist you.
   suffix: Pirate, Cyborg
   components:
+  - type: SpawnOnDespawn
+    prototype: SpaceCash10000
   - type: GhostRole
     name: roles-antag-pirate-assault-cyborg-name
     description: ghost-role-information-pirate-description

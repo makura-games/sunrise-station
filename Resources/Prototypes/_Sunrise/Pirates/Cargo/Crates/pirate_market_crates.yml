@@ -326,22 +326,6 @@
 
 - type: entity
   parent: CratePirate
-  id: CratePirateHandcannon
-  name: handcannon crate
-  description: Contains a pirate handcannon and two standard cannonballs.
-  components:
-  - type: StorageFill
-    contents:
-      - id: WeaponLauncherPirateCannon
-      - id: CannonBall
-      - id: CannonBallAntiMateriel
-      - id: CannonBallEMPshot
-      - id: CannonBallFuze
-      - id: CannonBallGlassshot
-      - id: CannonBallGrapeshot
-
-- type: entity
-  parent: CratePirate
   id: CratePirateCutlass
   name: cutlass crate
   description: Contains pirate cutlasses for old-fashioned scallywags.

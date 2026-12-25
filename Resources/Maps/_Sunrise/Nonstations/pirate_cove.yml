@@ -11746,7 +11746,7 @@ entities:
     - type: Transform
       parent: 1
       pos: -5.2526817,6.6294975
-- proto: ExtinguisherCabinetFilled
+- proto: ExtinguisherCabinetOpen
   entities:
   - uid: 1461
     components:
@@ -20157,6 +20157,8 @@ entities:
     - type: AccessReader
       accessListsOriginal:
       - - Pirate
+    - type: Anchorable
+      flags: Anchorable
 - proto: VendingMachineBoozeSyndicatePirate
   entities:
   - uid: 3338
@@ -20164,6 +20166,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 18.5,-15.5
+    - type: Anchorable
+      flags: Anchorable
 - proto: VendingMachineChefvend
   entities:
   - uid: 2286
@@ -20171,6 +20175,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 20.5,-12.5
+    - type: Anchorable
+      flags: Anchorable
 - proto: VendingMachineCigsPirate
   entities:
   - uid: 2321
@@ -20178,6 +20184,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 12.5,-3.5
+    - type: Anchorable
+      flags: Anchorable
 - proto: VendingMachineCondiments
   entities:
   - uid: 643
@@ -20186,6 +20194,8 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 24.5,-16.5
+    - type: Anchorable
+      flags: Anchorable
 - proto: VendingMachineDinnerware
   entities:
   - uid: 1259
@@ -20193,6 +20203,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 24.5,-10.5
+    - type: Anchorable
+      flags: Anchorable
 - proto: VendingMachineTankDispenserEVAPirate
   entities:
   - uid: 2322
@@ -20200,6 +20212,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 1.5,1.5
+    - type: Anchorable
+      flags: Anchorable
 - proto: VendingMachineVendomat
   entities:
   - uid: 2834
@@ -20216,6 +20230,8 @@ entities:
     - type: Transform
       parent: 1
       pos: 28.5,-4.5
+    - type: Anchorable
+      flags: Anchorable
 - proto: WallMining
   entities:
   - uid: 73
@@ -22806,7 +22822,7 @@ entities:
       accessListsOriginal: []
       access:
       - - Pirate
-- proto: WindowDirectional
+- proto: SunriseReplicaDirectionalWindow
   entities:
   - uid: 186
     components:

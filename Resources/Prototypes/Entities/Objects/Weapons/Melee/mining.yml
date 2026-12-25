@@ -297,19 +297,6 @@
   - type: Tag
     tags:
       - Pickaxe
-  - type: MeleeWeapon
-    attackRate: 1
-    wideAnimationRotation: -135
-    damage:
-      types:
-        Blunt: 5
-        Slash: 6
-  - type: IncreaseDamageOnWield
-    damage:
-      types:
-        Blunt: 5
-        Slash: 6
-        Structural: 30
 
 - type: entity
   name: M.O.L.E gauntlet

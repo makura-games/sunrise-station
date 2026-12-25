@@ -112,7 +112,6 @@
     whitelist:
       tags:
       - Grenade
-      - HandGrenadeAmmo #Sunrise-edit
     proto: GrenadeCleanade
     capacity: 6
     chambers: [ True, True, True, True, True, True ]

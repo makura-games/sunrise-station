@@ -231,6 +231,11 @@
     - Structure
   - type: Thruster
     thrust: 3000000
+    canToggle: false
+  - type: Anchorable
+    flags:
+    - Anchorable
+  - type: BlockedTool
   - type: Sprite
     sprite: _Sunrise/Structures/Shuttles/pirate_gyroscope.rsi
   - type: Destructible

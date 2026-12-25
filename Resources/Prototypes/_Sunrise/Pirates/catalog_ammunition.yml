@@ -145,6 +145,16 @@
 # region Открывается на 3-м ранге — pirateMarketPirate
 
 - type: cargoProduct
+  id: SunrisePirateMarketCannonballSuitcase
+  icon:
+    sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Magazines/cannonball_belt.rsi
+    state: base
+  product: MagazineCannonBallMini
+  cost: 350
+  category: pirateproduct-category-name-ammo
+  group: pirateMarketPirate
+
+- type: cargoProduct
   id: SunrisePirateMarketLightRifleMagazine
   icon:
     sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_small.rsi
@@ -442,16 +452,6 @@
     state: icon
   product: SunriseCratePiratePpshMagazines
   cost: 900
-  category: pirateproduct-category-name-ammo
-  group: pirateMarketFreelance
-
-- type: cargoProduct
-  id: SunrisePirateMarketPpshMagazine
-  icon:
-    sprite: _Sunrise/Structures/Storage/Crates/woodcrate_ussp_small.rsi
-    state: icon
-  product: SunriseCratePiratePpshAmmo
-  cost: 1800
   category: pirateproduct-category-name-ammo
   group: pirateMarketFreelance
 

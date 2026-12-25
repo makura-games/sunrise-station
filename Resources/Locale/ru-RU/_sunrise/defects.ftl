@@ -34,3 +34,5 @@ defect-label-missing-handle = нет рукоятки
 defect-label-broken-safety = сломанный предохранитель
 defect-label-bent-switch = погнутый переключатель
 defect-label-cracked-chamber = треснувший патронник
+defect-label-damaged-bolt = повреждённый затвор
+defect-label-weak-recoil-spring = ослабленная возвратная пружина

@@ -233,6 +233,26 @@
 # endregion
 
 # region Открывается на 6-м ранге — pirateMarketFreelance
+
+- type: cargoProduct
+  id: SunrisePirateMarketUSSPGrom
+  icon:
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/ussp_light.rsi
+    state: icon
+  product: ClothingOuterLightHardsuitUSSP
+  cost: 10000
+  category: pirateproduct-category-name-armor
+  group: pirateMarketFreelance
+
+- type: cargoProduct
+  id: SunrisePirateMarketUSSPBulat
+  icon:
+    sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/ussp_heavy.rsi
+    state: icon
+  product: ClothingOuterHeavyHardsuitUSSP
+  cost: 15000
+  category: pirateproduct-category-name-armor
+  group: pirateMarketFreelance
 - type: cargoProduct
   id: PirateMarketJetpackBlack
   icon:
@@ -242,16 +262,6 @@
   cost: 1000
   category: pirateproduct-category-name-armor
   group: pirateMarket
-
-- type: cargoProduct
-  id: PirateMarketChestRigFilled
-  icon:
-    sprite: Structures/Storage/Crates/piratechest.rsi
-    state: crate_icon
-  product: ClothingBeltMilitaryWebbingMedRaidFilled
-  cost: 5000
-  category: pirateproduct-category-name-armor
-  group: pirateMarketFreelance
 
 - type: cargoProduct
   id: PirateMarketWebvestCrate
@@ -305,6 +315,16 @@
 # endregion
 
 # region Открывается на максимальном ранге — pirateMarketBaron
+
+- type: cargoProduct
+  id: PirateMarketChestRigFilled
+  icon:
+    sprite: Structures/Storage/Crates/piratechest.rsi
+    state: crate_icon
+  product: ClothingBeltMilitaryWebbingMedRaidFilled
+  cost: 5000
+  category: pirateproduct-category-name-armor
+  group: pirateMarketBaron
 
 - type: cargoProduct
   id: PirateMarketBootsMagSyndie

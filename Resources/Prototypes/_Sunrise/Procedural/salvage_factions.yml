@@ -335,9 +335,6 @@
     - proto: MobPirateT3Revolver
       cost: 11
       prob: 0.05
-    - proto: MobPirateT3SMG
-      cost: 15
-      prob: 0.1
     - proto: MobPirateT3Medic
       cost: 8
       prob: 0.08

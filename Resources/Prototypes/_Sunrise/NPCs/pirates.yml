@@ -654,7 +654,6 @@
       - MobPirateT3Rifle2
       - MobPirateT3Rifle
       - MobPirateT3Revolver
-      - MobPirateT3SMG
       - MobPirateT3Medic
     rarePrototypes:
       - MobPirateT3L6
@@ -3741,43 +3740,6 @@
     - actionId: ActionGravityJump
       minRange: 0
       maxRange: 3
-
-- type: entity
-  name: Privateer raider
-  parent: MobPirateT3Rifle
-  id: MobPirateT3SMG
-  description: A pirate who has found sponsors, well-armed and suitably dangerous.
-  components:
-  - type: Loadout
-    prototypes:
-    - MobPirateT3SMGGear
-  - type: Sprite
-    drawdepth: Mobs
-    layers:
-    - sprite: _Sunrise/Clothing/OuterClothing/Hardsuits/Pirates/privateer.rsi
-      state: equipped-OUTERCLOTHING
-    - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
-      state: equipped-HELMET
-    - sprite: _Sunrise/Clothing/Head/Hardsuits/privateer.rsi
-      state: on-equipped-HELMET
-      shader: unshaded
-    - sprite: Objects/Tanks/oxygen.rsi
-      state: equipped-SUITSTORAGE
-  - type: BatteryAmmoProvider
-    proto: CartridgePistol40SP
-  - type: BatterySelfRecharger
-    autoRechargePauseTime: 0.5
-  - type: Battery
-    maxCharge: 10
-    startingCharge: 10
-  - type: Gun
-    fireRate: 8
-    minAngle: 25
-    maxAngle: 20
-    angleIncrease: 3
-    angleDecay: 15
-    soundGunshot:
-      collection: aug
 
 - type: entity
   name: Privateer sniper

@@ -384,7 +384,6 @@
         whitelist:
           tags:
           - Grenade
-          - HandGrenadeAmmo
           - CartridgeAntiMateriel
           - ShellShotgun
           - ShellShotgunImprovised

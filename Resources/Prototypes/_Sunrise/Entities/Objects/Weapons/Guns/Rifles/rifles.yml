@@ -487,16 +487,23 @@
   - type: ChamberMagazineAmmoProvider
     availablePrefixes: []
   - type: RandomDefects
-    updateEntityMetadata: false
+    defectChanceMultiplier: 1.15
+    defectSeverityMultiplier: 1.15
   - type: GunJamDefect
+    prob: 1.0
+    defectLabel: defect-label-damaged-bolt
     jamChance: 0.025
   - type: WeakRecoilSpringDefect
+    defectLabel: defect-label-weak-recoil-spring
   - type: GunSpreadDefect
     prob: 0.35
     minAngleMin: 22
     minAngleMax: 30
     maxAngleMin: 40
     maxAngleMax: 50
+  - type: BackfireDefect
+    prob: 0.15
+    backfireChance: 0.01
 
 - type: entity
   parent: WeaponRifleSKM24Scrap
