@@ -210,7 +210,7 @@ public abstract partial class SharedPuddleSystem : EntitySystem
     private void UpdateAppearance(Entity<PuddleComponent?, AppearanceComponent?> ent)
     {
         var (uid, puddle, appearance) = ent;
-        if (!Resolve(ent, ref puddle, ref appearance))
+        if (!Resolve(ent, ref puddle, ref appearance, false)) // Sunrise edit - следы рисуются своими слоями и живут без AppearanceComponent
             return;
 
         var volume = FixedPoint2.Zero;

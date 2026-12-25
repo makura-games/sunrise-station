@@ -9,11 +9,22 @@ using Robust.Shared.Utility;
 namespace Content.Shared._Sunrise.Footprints;
 
 /// <summary>
-/// Компонент, представляющий отдельный след в мире.
+/// Все следы одного тайла. Отпечатки рисуются слоями одного спрайта, а реагенты и ДНК лежат в общем растворе.
 /// </summary>
-[RegisterComponent, NetworkedComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class FootprintComponent : Component
 {
+    /// <summary>
+    /// Предел отпечатков на тайле. При превышении пропадает самый старый рисунок, реагенты остаются.
+    /// </summary>
+    public const int MaxMarks = 12;
+
+    /// <summary>
+    /// Отпечатки от самого старого к самому новому.
+    /// </summary>
+    [ViewVariables, AutoNetworkedField]
+    public List<FootprintMark> Marks = new();
+
     [ViewVariables(VVAccess.ReadOnly), DataField]
     public ResPath SpritePath = new("/Textures/_Sunrise/Effects/footprints.rsi");
 
@@ -32,6 +43,16 @@ public sealed partial class FootprintComponent : Component
     [DataField]
     public PrintType PrintType;
 }
+
+/// <summary>
+/// Внешний вид одного отпечатка.
+/// </summary>
+/// <param name="Offset">Смещение от центра тайла в координатах грида.</param>
+/// <param name="Rotation">Поворот относительно грида.</param>
+/// <param name="State">Состояние спрайта.</param>
+/// <param name="Color">Цвет вместе с прозрачностью.</param>
+[Serializable, NetSerializable]
+public readonly record struct FootprintMark(Vector2 Offset, Angle Rotation, string State, Color Color);
 
 public enum PrintType
 {
@@ -179,23 +200,4 @@ public enum FootprintVisualType : byte
     ShoeFootprint,
     SuitFootprint,
     DragMark
-}
-
-/// <summary>
-/// Параметры визуального состояния следов.
-/// </summary>
-[Serializable, NetSerializable]
-public enum FootprintVisualParameter : byte
-{
-    VisualState,
-    TrackColor
-}
-
-/// <summary>
-/// Слои спрайта для визуала следов.
-/// </summary>
-[Serializable, NetSerializable]
-public enum FootprintSpriteLayer : byte
-{
-    MainLayer
 }

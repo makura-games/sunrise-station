@@ -128,7 +128,8 @@ public abstract partial class SharedAbsorbentSystem : EntitySystem
                 return;
             }
 
-            var transferMax = absorber.PickupAmount;
+            // В одной сущности лежат все следы тайла, поэтому лимит сбора считается на каждый отпечаток.
+            var transferMax = absorber.PickupAmount * Math.Max(1, comp.Marks.Count);
             var transferAmount = FixedPoint2.Min(transferMax, available);
 
             var puddleSplit = targetStepSolution.SplitSolutionWithout(transferAmount, Puddle.GetAbsorbentReagents(targetStepSolution));

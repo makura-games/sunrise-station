@@ -14,7 +14,7 @@ using Robust.Server.GameObjects;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
 using Content.Server.Fluids.EntitySystems;
-using System.Collections.Generic;
+using System.Numerics;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.Footprints;
@@ -28,7 +28,6 @@ public sealed partial class FootprintSystem : EntitySystem
 
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedSolutionContainerSystem _solution = default!;
-    [Dependency] private AppearanceSystem _appearance = default!;
     [Dependency] private TransformSystem _transform = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private MapSystem _mapSystem = default!;
@@ -41,8 +40,6 @@ public sealed partial class FootprintSystem : EntitySystem
 
     #region Entity Queries
 
-    [Dependency] private EntityQuery<TransformComponent> _transformQuery = default!;
-    [Dependency] private EntityQuery<AppearanceComponent> _appearanceQuery = default!;
     [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
     [Dependency] private EntityQuery<SolutionManagerComponent> _solutionQuery = default!;
     [Dependency] private EntityQuery<StandingStateComponent> _standingQuery = default!;
@@ -55,6 +52,9 @@ public sealed partial class FootprintSystem : EntitySystem
     public static readonly float FootsVolume = 15f;
     public static readonly float BodySurfaceVolume = 30f;
 
+    private readonly HashSet<Entity<FootprintComponent>> _footprintBuffer = new();
+    private readonly HashSet<Entity<FootprintEmitterComponent>> _emitterBuffer = new();
+
     #region Initialization
     /// <summary>
     /// Initializes the footprint system and sets up required queries and subscriptions.
@@ -66,7 +66,6 @@ public sealed partial class FootprintSystem : EntitySystem
         SubscribeLocalEvent<FootprintEmitterComponent, ComponentStartup>(OnEmitterStartup);
         SubscribeLocalEvent<FootprintEmitterComponent, MoveEvent>(OnEntityMove);
         SubscribeLocalEvent<FootprintEmitterComponent, MapInitEvent>(OnFootprintEmitterMapInit);
-        SubscribeLocalEvent<FootprintComponent, ComponentStartup>(OnFootprintStartup);
     }
 
     private void OnFootprintEmitterMapInit(Entity<FootprintEmitterComponent> entity, ref MapInitEvent args)
@@ -90,14 +89,6 @@ public sealed partial class FootprintSystem : EntitySystem
     #endregion
 
     #region Event Handlers
-
-    /// <summary>
-    /// Handles footprint component startup and triggers the tile merge check.
-    /// </summary>
-    private void OnFootprintStartup(Entity<FootprintComponent> ent, ref ComponentStartup args)
-    {
-        MergeTileFootprints(ent);
-    }
 
     /// <summary>
     /// Handles entity movement and creates footprints when appropriate.
@@ -127,50 +118,60 @@ public sealed partial class FootprintSystem : EntitySystem
     }
 
     /// <summary>
-    /// Scans the tile under the footprint and merges footprints if their total volume reaches or exceeds the threshold.
+    /// Находит сущность со следами на тайле.
     /// </summary>
-    public void MergeTileFootprints(Entity<FootprintComponent> ent)
+    public bool TryGetTileFootprint(EntityUid gridUid, Vector2i tile, out Entity<FootprintComponent> footprint)
     {
-        var transform = Transform(ent);
-        var mapCoords = _transform.GetMapCoordinates((ent, transform));
-        if (!_mapSystem.TryFindGridAt(mapCoords, out var gridUid, out var grid))
-            return;
+        _footprintBuffer.Clear();
+        _lookup.GetLocalEntitiesIntersecting(gridUid, tile, _footprintBuffer, flags: LookupFlags.Sundries);
 
-        var tileRef = _mapSystem.GetTileRef((gridUid, grid), transform.Coordinates);
-        var footprintsOnTile = new HashSet<Entity<FootprintComponent>>();
-        _lookup.GetLocalEntitiesIntersecting(gridUid, tileRef.GridIndices, footprintsOnTile);
-
-        var totalFootprintsVolume = 0f;
-        foreach (var footprint in footprintsOnTile)
+        foreach (var ent in _footprintBuffer)
         {
-            if (_solution.TryGetSolution(footprint.Owner, footprint.Comp.ContainerName, out var stepSol))
-            {
-                var footprintSolution = stepSol.Value.Comp.Solution;
-                totalFootprintsVolume += footprintSolution.Volume.Float();
-            }
+            if (TerminatingOrDeleted(ent) || EntityManager.IsQueuedForDeletion(ent))
+                continue;
+
+            footprint = ent;
+            return true;
         }
 
-        if (totalFootprintsVolume >= PuddleMergeThreshold)
+        footprint = default;
+        return false;
+    }
+
+    /// <summary>
+    /// Удаляет все следы на тайле вместе с реагентами.
+    /// </summary>
+    public void DeleteTileFootprints(TileRef tile)
+    {
+        _footprintBuffer.Clear();
+        _lookup.GetLocalEntitiesIntersecting(tile.GridUid, tile.GridIndices, _footprintBuffer, flags: LookupFlags.Sundries);
+
+        foreach (var ent in _footprintBuffer)
         {
-            var emitters = new HashSet<Entity<FootprintEmitterComponent>>();
-            _lookup.GetLocalEntitiesIntersecting(gridUid, tileRef.GridIndices, emitters);
-            foreach (var emitter in emitters)
-            {
-                emitter.Comp.PuddleAbsorptionCooldownUntil = _gameTiming.CurTime + TimeSpan.FromSeconds(1.5f);
-            }
-
-            var mergedSolution = new Solution();
-            foreach (var footprint in footprintsOnTile)
-            {
-                if (_solution.TryGetSolution(footprint.Owner, footprint.Comp.ContainerName, out var stepSol))
-                {
-                    mergedSolution.AddSolution(stepSol.Value.Comp.Solution, ProtoMan);
-                }
-                QueueDel(footprint.Owner);
-            }
-
-            _puddleSystem.TrySpillAt(tileRef, mergedSolution, out _, sound: false);
+            QueueDel(ent);
         }
+    }
+
+    /// <summary>
+    /// Превращает следы тайла в лужу, если в них набралось достаточно жидкости.
+    /// </summary>
+    private bool TryMergeIntoPuddle(Entity<FootprintComponent> footprint, Solution solution, TileRef tileRef)
+    {
+        if (solution.Volume < PuddleMergeThreshold)
+            return false;
+
+        // Иначе тот, кто только что наследил, сразу впитает новую лужу обратно.
+        _emitterBuffer.Clear();
+        _lookup.GetLocalEntitiesIntersecting(tileRef.GridUid, tileRef.GridIndices, _emitterBuffer);
+        foreach (var emitter in _emitterBuffer)
+        {
+            emitter.Comp.PuddleAbsorptionCooldownUntil = _gameTiming.CurTime + TimeSpan.FromSeconds(1.5f);
+        }
+
+        var merged = new Solution(solution);
+        QueueDel(footprint);
+        _puddleSystem.TrySpillAt(tileRef, merged, out _, sound: false);
+        return true;
     }
 
     #endregion
@@ -224,24 +225,29 @@ public sealed partial class FootprintSystem : EntitySystem
         if (solution.Volume <= 0)
             return false;
 
+        // Самая дешёвая проверка идёт первой: MoveEvent приходит каждый тик движения.
+        transform = Transform(ent);
+        var distanceMoved = (transform.LocalPosition - ent.Comp.LastStepPosition).Length();
+        var requiredDistance = stand ? ent.Comp.WalkStepInterval : ent.Comp.DragMarkInterval;
+
+        if (!(distanceMoved > requiredDistance))
+            return false;
+
         if (!_physicsQuery.TryComp(ent, out var body))
             return false;
 
         if (body.BodyStatus == BodyStatus.InAir || _gravity.IsWeightless(ent.Owner))
             return false;
 
-        transform = Transform(ent);
         var mapCoords = _transform.GetMapCoordinates((ent, transform));
         if (!_mapSystem.TryFindGridAt(mapCoords, out gridUid, out var mapGrid))
             return false;
 
-        grid = mapGrid;
-
-        var distanceMoved = (transform.LocalPosition - ent.Comp.LastStepPosition).Length();
-        var requiredDistance = stand ? ent.Comp.WalkStepInterval : ent.Comp.DragMarkInterval;
-
-        if (!(distanceMoved > requiredDistance))
+        // Позиция отпечатка считается от локальной позиции, поэтому родителем должен быть сам грид.
+        if (transform.ParentUid != gridUid)
             return false;
+
+        grid = mapGrid;
 
         tileRef = _mapSystem.GetTileRef((gridUid, grid), transform.Coordinates);
 
@@ -266,9 +272,21 @@ public sealed partial class FootprintSystem : EntitySystem
     {
         ent.Comp.IsRightStep = !ent.Comp.IsRightStep;
 
-        var footprintEntity = SpawnFootprint(gridUid, ent.Comp, solution, ent, transform, stand);
+        // Цвет зависит от количества жидкости до переноса.
+        var mark = CreateMark(ent, solution, grid, tileRef, transform, stand);
 
-        UpdateFootprint(footprintEntity, (ent, ent.Comp), solComp, transform, stand);
+        if (!TryGetTileFootprint(gridUid, tileRef.GridIndices, out var footprint))
+        {
+            var prototype = stand ? ent.Comp.FootprintPrototype : ent.Comp.DragMarkPrototype;
+            var uid = Spawn(prototype, _mapSystem.GridTileToLocal(gridUid, grid, tileRef.GridIndices));
+            footprint = (uid, _footprintQuery.Comp(uid));
+        }
+
+        if (TransferReagents(footprint, ent, solComp, stand) is not { } footprintSolution
+            || !TryMergeIntoPuddle(footprint, footprintSolution, tileRef))
+        {
+            AddMark(footprint, mark);
+        }
 
         UpdateEmitterState(ent.Comp, transform);
     }
@@ -278,49 +296,44 @@ public sealed partial class FootprintSystem : EntitySystem
     #region Footprint Creation and Management
 
     /// <summary>
-    /// Creates a new footprint entity at the calculated position.
+    /// Собирает внешний вид отпечатка по состоянию того, кто его оставил.
     /// </summary>
-    private EntityUid SpawnFootprint(
-        EntityUid gridUid,
-        FootprintEmitterComponent emitter,
+    private FootprintMark CreateMark(
+        Entity<FootprintEmitterComponent> emitter,
         Solution emitterSolution,
-        EntityUid emitterOwner,
+        MapGridComponent grid,
+        TileRef tileRef,
         TransformComponent transform,
         bool stand)
     {
-        var coords = CalculateFootprintPosition(gridUid, emitter, transform, stand);
-        var entity = Spawn(stand ? emitter.FootprintPrototype : emitter.DragMarkPrototype, coords);
+        var tileCenter = _mapSystem.GridTileToLocal(tileRef.GridUid, grid, tileRef.GridIndices).Position;
+        var offset = CalculateFootprintPosition(emitter.Comp, transform, stand) - tileCenter;
+        var rotation = stand
+            ? transform.LocalRotation + Angle.FromDegrees(180f)
+            : (transform.LocalPosition - emitter.Comp.LastStepPosition).ToAngle() + Angle.FromDegrees(-90f);
 
-        var appearance = UpdateAppearance(entity, emitterSolution);
-
-        if (appearance == null)
-            return entity;
-
-        var visualType = DetermineVisualState(emitterOwner, stand);
-        _appearance.SetData(entity,
-            FootprintVisualParameter.VisualState,
-            GetStateId(visualType, emitter),
-            appearance);
-
-        return entity;
+        var state = GetStateId(DetermineVisualState(emitter, stand), emitter.Comp);
+        return new FootprintMark(offset, rotation, state, GetMarkColor(emitterSolution));
     }
 
-    private AppearanceComponent? UpdateAppearance(EntityUid entity, Solution emitterSolution)
+    private void AddMark(Entity<FootprintComponent> footprint, FootprintMark mark)
     {
-        if (!_appearanceQuery.TryComp(entity, out var appearance))
-            return null;
+        var marks = footprint.Comp.Marks;
+        if (marks.Count >= FootprintComponent.MaxMarks)
+            marks.RemoveAt(0);
 
+        marks.Add(mark);
+        Dirty(footprint);
+    }
+
+    private Color GetMarkColor(Solution emitterSolution)
+    {
         var t = emitterSolution.Volume.Float() / emitterSolution.MaxVolume.Float();
         t = Easings.OutQuad(t);
         t = MathF.Pow(t, 0.7f);
         var alpha = Math.Clamp(0.05f + t * 0.7f, 0f, 1f);
 
-        _appearance.SetData(entity,
-            FootprintVisualParameter.TrackColor,
-            emitterSolution.GetColor(ProtoMan).WithAlpha(alpha),
-            appearance);
-
-        return appearance;
+        return emitterSolution.GetColor(ProtoMan).WithAlpha(alpha);
     }
 
     private string GetStateId(FootprintVisualType visualType, FootprintEmitterComponent emitter)
@@ -339,25 +352,6 @@ public sealed partial class FootprintSystem : EntitySystem
         };
     }
 
-    /// <summary>
-    /// Updates footprint rotation and reagent transfer.
-    /// </summary>
-    private void UpdateFootprint(
-        EntityUid footprintEntity,
-        Entity<FootprintEmitterComponent> emitter,
-        Entity<SolutionComponent> emitterEntSolution,
-        TransformComponent transform,
-        bool stand)
-    {
-        if (!_transformQuery.TryComp(footprintEntity, out var footprintTransform))
-            return;
-
-        footprintTransform.LocalRotation = stand
-            ? transform.LocalRotation + Angle.FromDegrees(180f)
-            : (transform.LocalPosition - emitter.Comp.LastStepPosition).ToAngle() + Angle.FromDegrees(-90f);
-
-        TransferReagents(footprintEntity, emitter, emitterEntSolution, stand);
-    }
     #endregion
 
     #region State Management
@@ -371,20 +365,25 @@ public sealed partial class FootprintSystem : EntitySystem
     }
 
     /// <summary>
-    /// Transfers reagents from emitter to footprint if applicable.
+    /// Переносит реагенты вместе с ДНК в общий раствор следов тайла.
     /// </summary>
-    private void TransferReagents(EntityUid footprintEntity, Entity<FootprintEmitterComponent> emitter, Entity<SolutionComponent> emitterSolution, bool stand)
+    private Solution? TransferReagents(
+        Entity<FootprintComponent> footprint,
+        Entity<FootprintEmitterComponent> emitter,
+        Entity<SolutionComponent> emitterSolution,
+        bool stand)
     {
-        if (!_footprintQuery.TryComp(footprintEntity, out var footprint)
-            || !_solution.ResolveSolution(footprintEntity,
-                footprint.ContainerName,
-                ref footprint.SolutionContainer,
-                out _))
-            return;
+        if (!_solution.ResolveSolution(footprint.Owner,
+                footprint.Comp.ContainerName,
+                ref footprint.Comp.SolutionContainer,
+                out var solution))
+            return null;
 
-        var splitSolution = _solution.SplitSolution(emitterSolution, stand ? emitter.Comp.TransferVolumeFoot : emitter.Comp.TransferVolumeDragMark);
+        var split = _solution.SplitSolution(emitterSolution,
+            stand ? emitter.Comp.TransferVolumeFoot : emitter.Comp.TransferVolumeDragMark);
 
-        _solution.AddSolution(footprint.SolutionContainer.Value, splitSolution);
+        _solution.AddSolution(footprint.Comp.SolutionContainer.Value, split);
+        return solution;
     }
     #endregion
 
@@ -393,22 +392,20 @@ public sealed partial class FootprintSystem : EntitySystem
     /// <summary>
     /// Calculates the position where a footprint should be placed.
     /// </summary>
-    private EntityCoordinates CalculateFootprintPosition(
-        EntityUid uid,
+    private static Vector2 CalculateFootprintPosition(
         FootprintEmitterComponent emitter,
         TransformComponent transform,
         bool stand)
     {
         if (!stand)
-            return new EntityCoordinates(uid, transform.LocalPosition);
+            return transform.LocalPosition;
 
         var offset = emitter.IsRightStep
             ? new Angle(Angle.FromDegrees(180f) + transform.LocalRotation)
                 .RotateVec(emitter.PlacementOffset)
             : new Angle(transform.LocalRotation).RotateVec(emitter.PlacementOffset);
 
-        return new EntityCoordinates(uid, transform.LocalPosition + offset);
-
+        return transform.LocalPosition + offset;
     }
 
     /// <summary>
