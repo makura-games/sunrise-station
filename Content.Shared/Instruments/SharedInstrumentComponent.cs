@@ -156,12 +156,16 @@ public sealed class InstrumentStartMidiEvent : EntityEventArgs
 public sealed class InstrumentMidiEventEvent : EntityEventArgs
 {
     public NetEntity Uid { get; }
-    public RobustMidiEvent[] MidiEvent { get; }
+    // Sunrise edit start - ограничиваем размер пакета до выделения массива
+    private readonly MidiEventBatch _batch;
+    public int EventCount => _batch.Count;
+    public RobustMidiEvent[] MidiEvent => _batch.Unpack();
+    // Sunrise edit end
 
     public InstrumentMidiEventEvent(NetEntity uid, RobustMidiEvent[] midiEvent)
     {
         Uid = uid;
-        MidiEvent = midiEvent;
+        _batch = new MidiEventBatch(midiEvent); // Sunrise edit - ограниченный сетевой формат
     }
 }
 

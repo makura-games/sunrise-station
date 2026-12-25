@@ -1,8 +1,11 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Server.Administration.Managers;
 using Content.Server.Interaction;
 using Content.Shared.ActionBlocker;
+using Content.Shared.Database;
 using Content.Shared.GameTicking;
 using Content.Shared.Instruments;
+using Content.Shared.Popups;
 using Robust.Shared.Containers;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
@@ -12,12 +15,13 @@ namespace Content.Server.Instruments;
 
 public sealed partial class InstrumentSystem
 {
+    // Проверка доступа исполнителя и сетевых ограничений до рассылки MIDI.
+    [Dependency] private IBanManager _banManager = default!;
     [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private InteractionSystem _interaction = default!;
     [Dependency] private SharedContainerSystem _container = default!;
 
-    // Надеюсь у нас не будет раундов по 100000000 часов
-    private readonly Dictionary<NetUserId, SessionMidiRateLimitData> _sessionMidiRateLimits = [];
+    private readonly Dictionary<NetUserId, MidiAccountState> _sessionMidiRateLimits = [];
 
     private void InitializeAbuse()
     {
@@ -102,27 +106,70 @@ public sealed partial class InstrumentSystem
             entity => entity == masterPlayer || entity == user);
     }
 
-    private bool TryConsumeSessionMidiBudget(NetUserId userId, int eventCount)
+    internal MidiAccountState GetMidiAccount(NetUserId userId)
     {
-        var now = _timing.RealTime;
-
-        if (!_sessionMidiRateLimits.TryGetValue(userId, out var state)
-            || now >= state.WindowEnd)
+        if (!_sessionMidiRateLimits.TryGetValue(userId, out var account))
         {
-            state = new SessionMidiRateLimitData
-            {
-                WindowEnd = now.Add(TimeSpan.FromSeconds(1)),
-                EventCount = 0,
-                BatchCount = 0,
-            };
+            account = new MidiAccountState();
+            _sessionMidiRateLimits.Add(userId, account);
         }
 
-        state.EventCount += eventCount;
-        state.BatchCount++;
-        _sessionMidiRateLimits[userId] = state;
+        return account;
+    }
 
-        return state.EventCount <= MaxMidiEventsPerSecond
-               && state.BatchCount <= MaxMidiBatchesPerSecond;
+    private void TryRelayMidi(InstrumentMidiEventEvent msg, EntitySessionEventArgs args)
+    {
+        var session = args.SenderSession;
+        var account = GetMidiAccount(session.UserId);
+        if (account.Banned)
+            return;
+
+        var now = _timing.RealTime;
+        var flags = account.RecordBatch(msg, now, MaxMidiEventsPerBatch, MaxMidiEventsPerSecond,
+            MaxMidiBatchesPerSecond, out var events);
+
+        // Учитываем весь входящий трафик, но опоздавшие пакеты после остановки не дают варнов.
+        if (!TryValidateInstrumentRequest(msg.Uid, args, out var uid, out var user, out var instrument,
+                requireActiveInstrument: true, requirePlaying: true) ||
+            instrument.Master != null || instrument.MidiPlayback is not { } playback)
+            return;
+
+        if ((flags & MidiViolation.InvalidData) == 0)
+            flags |= playback.Apply(events, now);
+
+        if ((flags & ~MidiViolation.SameTick) == MidiViolation.None && !playback.ChordOverflow)
+        {
+            RaiseInstrumentMidiEvent(uid, msg, user);
+            return;
+        }
+
+        // Отброшенный пакет мог содержать NoteOff. Останавливаем всю партию у слушателей.
+        var dropped = instrument.BatchesDropped;
+        Clean(uid, instrument);
+        if (flags is MidiViolation.PacketRate or MidiViolation.SameTick)
+        {
+            instrument.BatchesDropped = dropped + 1;
+            return;
+        }
+
+        if (!account.TryWarn(flags, now))
+            return;
+
+        _bui.CloseUi(uid, InstrumentUiKey.Key);
+        _adminLogSystem.Add(LogType.Instrument, LogImpact.High,
+            $"MIDI SoB: {ToPrettyString(user)} ({session.UserId}) on {ToPrettyString(uid)} triggered {flags}, batch={msg.EventCount}, voices={playback.Voices}, flags={account.FlagCount}, warns={account.Warnings}/{MidiAccountState.BanThreshold}");
+
+        if (!account.Banned)
+        {
+            _popup.PopupEntity(Loc.GetString("sunrise-midi-anticheat-warning",
+                ("count", account.Warnings), ("limit", MidiAccountState.BanThreshold)), uid, user, PopupType.LargeCaution);
+            return;
+        }
+
+        var ban = new CreateServerBanInfo(account.BanReason);
+        ban.AddUser(session.UserId, session.Name);
+        ban.WithSeverity(NoteSeverity.High);
+        _banManager.CreateServerBan(ban);
     }
 
     private void RaiseInstrumentMidiEvent(EntityUid uid, InstrumentMidiEventEvent msg, EntityUid? excludedUser = null)
@@ -143,12 +190,5 @@ public sealed partial class InstrumentSystem
             filter.RemoveWhereAttachedEntity(entity => entity == excludedUser.Value);
 
         RaiseNetworkEvent(msg, filter);
-    }
-
-    private struct SessionMidiRateLimitData
-    {
-        public TimeSpan WindowEnd;
-        public long EventCount;
-        public int BatchCount;
     }
 }
