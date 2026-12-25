@@ -1,0 +1,16 @@
+ent-SunriseManualPTSR = учебник ПТСР
+    .desc = Учебник боевого искусства.
+ent-SunriseManualJudo = учебник дзюдо
+    .desc = Учебник боевого искусства.
+ent-SunriseManualKravMaga = учебник крав-мага
+    .desc = Учебник боевого искусства.
+ent-SunriseManualCarpScroll = свиток карпов
+    .desc = Свиток с описанием боевого искусства карпов.
+ent-SunriseManualCqc = учебник CQC
+    .desc = Учебник боевого искусства.
+ent-SunriseManualCapoeira = учебник капоэйры
+    .desc = Учебник боевого искусства.
+ent-SunriseManualDragon = учебник стиля дракона
+    .desc = Учебник боевого искусства.
+ent-SunriseManualNinjutsu = учебник ниндзюцу
+    .desc = Учебник боевого искусства.

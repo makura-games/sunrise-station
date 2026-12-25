@@ -1,0 +1,127 @@
+- type: entity
+  parent: BaseItem
+  id: SunriseManualPTSR
+  name: ptsr manual
+  description: A manual about a martial art.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Books/martial_arts_books.rsi
+    state: ptsr
+  - type: Tag
+    tags:
+    - Book
+  - type: SpawnItemsOnUse
+    items:
+    - id: Ash
+
+- type: entity
+  parent: BaseItem
+  id: SunriseManualJudo
+  name: judo manual
+  description: A manual about a martial art.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Books/martial_arts_books.rsi
+    state: judo
+  - type: Tag
+    tags:
+    - Book
+  - type: SpawnItemsOnUse
+    items:
+    - id: Ash
+
+- type: entity
+  parent: BaseItem
+  id: SunriseManualKravMaga
+  name: krav maga manual
+  description: A manual about a martial art.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Books/martial_arts_books.rsi
+    state: kvm
+  - type: Tag
+    tags:
+    - Book
+  - type: SpawnItemsOnUse
+    items:
+    - id: Ash
+
+- type: entity
+  parent: BaseItem
+  id: SunriseManualCarpScroll
+  name: carp scroll
+  description: A scroll about a martial art.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Books/carpscroll.rsi
+    state: scroll
+  - type: Tag
+    tags:
+    - Book
+  - type: SpawnItemsOnUse
+    items:
+    - id: Ash
+
+- type: entity
+  parent: BaseItem
+  id: SunriseManualCqc
+  name: cqc manual
+  description: A manual about a martial art.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Books/cqcmanual.rsi
+    state: icon
+  - type: Tag
+    tags:
+    - Book
+  - type: SpawnItemsOnUse
+    items:
+    - id: Ash
+
+- type: entity
+  parent: BaseItem
+  id: SunriseManualCapoeira
+  name: capoeira manual
+  description: A manual about a martial art.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Books/capoeira.rsi
+    state: capoeira
+  - type: Tag
+    tags:
+    - Book
+  - type: SpawnItemsOnUse
+    items:
+    - id: Ash
+
+- type: entity
+  parent: BaseItem
+  id: SunriseManualDragon
+  name: dragon style manual
+  description: A manual about a martial art.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Books/capoeira.rsi
+    state: dragon
+  - type: Tag
+    tags:
+    - Book
+  - type: SpawnItemsOnUse
+    items:
+    - id: Ash
+
+- type: entity
+  parent: BaseItem
+  id: SunriseManualNinjutsu
+  name: ninjutsu manual
+  description: A manual about a martial art.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Books/capoeira.rsi
+    state: ninjutsu
+  - type: Tag
+    tags:
+    - Book
+  - type: SpawnItemsOnUse
+    items:
+    - id: Ash

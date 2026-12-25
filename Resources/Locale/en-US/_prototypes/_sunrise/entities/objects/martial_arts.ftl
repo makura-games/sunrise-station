@@ -1,0 +1,16 @@
+ent-SunriseManualPTSR = ptsr manual
+    .desc = A manual about a martial art.
+ent-SunriseManualJudo = judo manual
+    .desc = A manual about a martial art.
+ent-SunriseManualKravMaga = krav maga manual
+    .desc = A manual about a martial art.
+ent-SunriseManualCarpScroll = carp scroll
+    .desc = A scroll about a martial art.
+ent-SunriseManualCqc = cqc manual
+    .desc = A manual about a martial art.
+ent-SunriseManualCapoeira = capoeira manual
+    .desc = A manual about a martial art.
+ent-SunriseManualDragon = dragon style manual
+    .desc = A manual about a martial art.
+ent-SunriseManualNinjutsu = ninjutsu manual
+    .desc = A manual about a martial art.
