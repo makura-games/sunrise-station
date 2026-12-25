@@ -1,5 +1,4 @@
 using System.Numerics;
-using System.Text;
 using Content.Client.DoAfter;
 using Content.Client.Outline;
 using Content.Client.Popups;
@@ -36,15 +35,9 @@ public sealed partial class SunriseFloatingPopupOverlay : Overlay
     private readonly EntityQuery<SpriteComponent> _spriteQuery;
     private readonly EntityQuery<TransformComponent> _xformQuery;
     private readonly SharedInteractionSystem.Ignored _ignoreOccluder;
-    private readonly Font _font;
-    private readonly Font _minimalFont;
-    private Font NumberFont => Settings.Theme == SunrisePopupTheme.Minimal ? _minimalFont : _font;
     internal SunrisePopupSettings Settings => _system.Settings;
     internal IReadOnlyList<PopupSystem.WorldPopupLabel> Actions => _system.Actions;
     internal SunrisePopupPresenter Presenter { get; }
-
-    internal const float AnchorGap = 10;
-    private static readonly Color Separator = Color.FromHex("#36353B");
 
     private readonly InteractionOutlineSystem _outline;
     private readonly record struct NumberAnchor(Vector2 Top, float Bottom, int Priority);
@@ -71,14 +64,11 @@ public sealed partial class SunriseFloatingPopupOverlay : Overlay
         _player = player;
         _outline = entities.System<InteractionOutlineSystem>();
         _sprite = entities.System<SpriteSystem>();
-        _frame = _sprite.Frame0(new SpriteSpecifier.Rsi(new("/Textures/Interface/Misc/progress_bar.rsi"), "icon"));
         _transform = entities.System<SharedTransformSystem>();
         _examine = entities.System<ExamineSystemShared>();
         _spriteQuery = entities.GetEntityQuery<SpriteComponent>();
         _xformQuery = entities.GetEntityQuery<TransformComponent>();
         _ignoreOccluder = IgnoreOccluder;
-        _font = new VectorFont(resources.GetResource<FontResource>("/Fonts/Boxfont-round/Boxfont Round.ttf"), 14);
-        _minimalFont = new VectorFont(resources.GetResource<FontResource>("/Fonts/NotoSans/NotoSans-Bold.ttf"), 13);
         Presenter = new SunrisePopupPresenter(this, entities.System<PopupSystem>(), resources);
         ZIndex = 100;
     }
@@ -93,11 +83,6 @@ public sealed partial class SunriseFloatingPopupOverlay : Overlay
             var scale = _config.GetCVar(CVars.DisplayUIScale);
             return scale > 0 ? scale : _ui.DefaultUIScale;
         }
-    }
-
-    internal void Measure(SunriseFloatingPopupSystem.PopupGroup group, float uiScale)
-    {
-        group.Layout.Measure(group.Rows, NumberFont, uiScale, Settings);
     }
 
     protected override bool BeforeDraw(in OverlayDrawArgs args)
@@ -134,6 +119,7 @@ public sealed partial class SunriseFloatingPopupOverlay : Overlay
             Presenter.DrawWorld(args, matrix, TextScale);
             if (Settings.EnhancedDamage)
             {
+                Presenter.Placement.AvoidOverlap = Settings.DamageAvoidOverlap;
                 for (var groupIndex = 0; groupIndex < _system.Groups.Count; groupIndex++)
                 {
                     var group = _system.Groups[groupIndex];
@@ -170,7 +156,7 @@ public sealed partial class SunriseFloatingPopupOverlay : Overlay
             });
             foreach (var item in _numbers)
             {
-                DrawGroup(handle, item.Group, item.Anchor.Top, numberScale, args.ViewportBounds, item.Anchor.Bottom);
+                Presenter.DrawGroup(handle, item.Group, item.Anchor.Top, numberScale, args.ViewportBounds, item.Anchor.Bottom);
             }
         }
         finally
@@ -299,88 +285,5 @@ public sealed partial class SunriseFloatingPopupOverlay : Overlay
     private bool IgnoreOccluder(EntityUid entity)
     {
         return entity == _occlusionSource || entity == _player.LocalEntity;
-    }
-
-    internal void DrawGroup(DrawingHandleScreen handle,
-        SunriseFloatingPopupSystem.PopupGroup group,
-        Vector2 anchor,
-        float uiScale,
-        UIBox2 screen,
-        float below = 0)
-    {
-        if (!group.IsVisible)
-            return;
-
-        var scale = uiScale * group.Scale;
-        var alpha = group.Alpha;
-        var zeroMetrics = NumberFont.GetCharMetrics(new Rune('0'), uiScale);
-        var ascent = NumberFont.GetAscent(uiScale);
-        var visualCenterOffset = zeroMetrics is { } metrics
-            ? (ascent - metrics.BearingY * 0.5f) * group.Scale
-            : NumberFont.GetHeight(uiScale) * group.Scale * 0.5f;
-
-        var layout = group.Layout;
-        var width = MathF.Round(layout.Width * scale);
-        var height = MathF.Round(layout.Height * scale);
-        if (!Presenter.Placement.TryPlace(anchor, screen, new Vector2(width, height),
-                (AnchorGap + group.Offset) * uiScale, uiScale, out var bounds, below, numeric: true))
-            return;
-        DrawFrame(handle, bounds, uiScale, alpha);
-
-        var lineHeight = height / layout.Lines.Count;
-        var margin = MathF.Max(1, MathF.Round(3 * uiScale));
-        for (var i = 0; i < layout.Lines.Count; i++)
-        {
-            var line = layout.Lines[i];
-            var top = bounds.Top + i * lineHeight;
-            if (i > 0)
-            {
-                var y = MathF.Round(top);
-                handle.DrawRect(new UIBox2(bounds.Left + margin, y, bounds.Right - margin, y + 1),
-                    Separator.WithAlpha(alpha * Settings.Opacity));
-            }
-
-            var x = bounds.Left + (width - line.Width * scale) / 2;
-            var centerY = top + lineHeight / 2;
-            for (var j = line.Start; j < line.Start + line.Count; j++)
-            {
-                var row = group.Rows[j];
-                var textX = x;
-                if (Settings.Icons && row.Icon is { } icon)
-                {
-                    var size = MathF.Round(SunrisePopupLayout.IconSize * scale);
-                    var position = new Vector2(MathF.Round(x), MathF.Round(centerY - size / 2));
-                    handle.DrawTextureRect(icon,
-                        UIBox2.FromDimensions(position, new Vector2(size)),
-                        Color.White.WithAlpha(alpha));
-
-                    textX += (SunrisePopupLayout.IconSize + SunrisePopupLayout.IconGap) * scale;
-                }
-
-                var textPosition = new Vector2(MathF.Round(textX), MathF.Round(centerY - visualCenterOffset));
-                var color = Settings.Icons && Settings.Theme != SunrisePopupTheme.Minimal ? Color.White : row.Style.AccentColor;
-                DrawValue(handle, row.Text, textPosition, uiScale, group.Scale, color.WithAlpha(alpha));
-                x += (row.ContentWidth + SunrisePopupLayout.ItemGap) * scale;
-            }
-        }
-    }
-
-    private void DrawValue(DrawingHandleScreen handle, string text, Vector2 position, float uiScale, float scale, Color color)
-    {
-        // Масштаб шрифта — ключ атласа глифов. Анимацию выполняем матрицей, не создавая атлас на каждый кадр.
-        handle.SetTransform(Matrix3x2.CreateScale(scale, position));
-        try
-        {
-            handle.DrawString(NumberFont,
-                position,
-                text,
-                uiScale,
-                color,
-                TextOutline.Default with { Color = Color.Black.WithAlpha(color.A) });
-        }
-        finally
-        {
-            handle.SetTransform(Matrix3x2.Identity);
-        }
     }
 }

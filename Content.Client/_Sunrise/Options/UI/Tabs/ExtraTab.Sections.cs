@@ -10,28 +10,41 @@ public sealed partial class ExtraTab
         SunriseControls.AddChild(new SunriseKeyRebindTab { VerticalExpand = true });
         Sidebar.Bind(SectionTabs,
             "ui-options-sunrise-general-lobby",
-            "ui-options-sunrise-general-combat",
             "sunrise-popup-settings-title",
+            "sunrise-popup-settings-numbers",
             "ui-options-sunrise-general-audio",
             "sunrise-settings-tts",
             "ui-options-sunrise-general-graphics",
+            "sunrise-settings-chat",
             "ui-options-tab-controls");
+
+        InitializePreviews();
 
         _dependencies.Add(() => TtsClientCheckBox.Pressed,
             TtsClientCheckBoxQueue,
             TtsRadioGhostCheckBox,
+            TtsLobbyOthersCheckBox,
+            TtsAdminChatCheckBox,
             SliderTts,
             SliderTtsRadio,
             SliderTtsAnnounce);
-        _dependencies.Add(() => EnhancedPopups.Pressed || EnhancedDamagePopups.Pressed || EnhancedEmotePopups.Pressed,
+        _dependencies.Add(() => EnhancedPopups.Pressed || EnhancedEmotePopups.Pressed,
+            PopupScale,
             PopupTheme,
             PopupOpacity,
             PopupDuration,
             PopupAnimations,
             PopupAvoidOverlap);
-        _dependencies.Add(() => EnhancedPopups.Pressed || EnhancedEmotePopups.Pressed, PopupScale);
-        _dependencies.Add(() => EnhancedDamagePopups.Pressed, PopupNumberScale, PopupIcons);
+        _dependencies.Add(() => DamageOverlayEnableCheckBox.Pressed && EnhancedDamagePopups.Pressed,
+            DamageTheme,
+            PopupNumberScale,
+            DamageOpacity,
+            DamageDuration,
+            DamageAnimations,
+            DamageAvoidOverlap,
+            PopupIcons);
         _dependencies.Add(() => DamageOverlayEnableCheckBox.Pressed,
+            EnhancedDamagePopups,
             DamageOverlaySelfCheckBox,
             DamageOverlayStructuresCheckBox,
             PopupHealing,
@@ -56,6 +69,7 @@ public sealed partial class ExtraTab
         foreach (var (toggle, strength) in _postProcessToggles)
             strength.Visible = toggle.Pressed;
 
+        _refreshPreview?.Invoke();
         _layout.UpdateToolTips();
         var type = (string?) DropDownLobbyBackgroundType.Button.SelectedMetadata ?? LobbyBackgroundRandom;
         if (_visibleBackgroundType == type)

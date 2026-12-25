@@ -8,21 +8,24 @@ public static class StationMetricsConfig
     // Стресс экипажа
     public const float StressMax = 100f;
     public const float StressDeadMax = 45f;
+    public const float StressDeadFullShare = 0.50f;
     public const float StressDeadCommandShare = 0.4f;
-    public const float StressAtmosphereMax = 30f;
-    public const float StressPowerMax = 15f;
+    public const float StressAtmosphereMax = 25f;
+    public const float StressAtmosphereFullRatio = 0.40f;
+    public const float StressLoudAntagonistMax = 15f;
+    public const float StressPowerMax = 10f;
     public const float StressPowerDeadZone = 0.10f;
-    public const float StressContainmentMax = 15f;
+    public const float StressPowerFullRatio = 0.50f;
+    public const float StressContainmentMax = 40f;
     public const float StressDamageMax = 10f;
     public const float StressDamageCoefficient = 0.4f;
 
     // Сила станции
     public const float StrengthMax = 100f;
-    public const float StrengthSecurityMax = 30f;
-    public const float StrengthArmedCrewMax = 20f;
-    public const float StrengthMechsMax = 15f;
-    public const float StrengthTechnologyMax = 20f;
-    public const float StrengthMaterialsMax = 15f;
+    public const float StrengthSecurityMax = 40f;
+    public const float StrengthArmedCrewMax = 30f;
+    public const float StrengthMechsMax = 20f;
+    public const float StrengthTechnologyMax = 10f;
 
     /// <summary>
     /// Доля живых игроков, которую должна составлять СБ для максимальной оценки на высоком онлайне.
@@ -47,6 +50,8 @@ public static class StationMetricsConfig
     public const float LegacyStrengthArmedCrewMax = 25f;
     public const float LegacyStrengthSecurityMax = 25f;
     public const float LegacyStrengthCargoMax = 15f;
+    public const float LegacyStrengthTechnologyMax = 20f;
+    public const float LegacyStrengthMaterialsMax = 15f;
 }
 
 /// <summary>

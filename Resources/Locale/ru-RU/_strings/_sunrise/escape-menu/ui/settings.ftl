@@ -1,6 +1,16 @@
 sunrise-settings-title = Настройки Sunrise
-sunrise-settings-choose-title = Выберите настройки
 sunrise-settings-reset-bindings = Сбросить привязки Sunrise
 sunrise-settings-game = Настройки игры
 sunrise-settings-tts = Синтез речи (TTS)
 sunrise-settings-dependency-hint = Сначала включите основную настройку этого раздела.
+sunrise-settings-search = Поиск
+sunrise-settings-empty = Ничего не найдено
+sunrise-settings-tts-speaking = Озвучиваем ({ $seconds } с)
+sunrise-settings-tts-unavailable = Не удалось воспроизвести пример. Проверьте доступность TTS на сервере.
+sunrise-settings-preview = Проверить
+sunrise-settings-chat = Чат
+sunrise-settings-sample = Предпросмотр
+sunrise-settings-clear = Очистить поиск
+sunrise-settings-radio = Аптечка здесь.
+sunrise-settings-game-short = Игра
+sunrise-settings-sender = Алекс Рид

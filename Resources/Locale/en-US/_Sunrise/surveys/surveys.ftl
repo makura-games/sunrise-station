@@ -82,5 +82,5 @@ sunrise-surveys-vote-sending = Submitting vote…
 sunrise-surveys-relevant = For your round
 sunrise-surveys-next-form = Next survey
 sunrise-surveys-progress = Completed { $done } of { $total }
-sunrise-surveys-ghost-tip = Got a minute? Click me to take surveys about the round!
+sunrise-surveys-ghost-tip = Got a minute? Click me to take a survey!
 sunrise-surveys-other = Other

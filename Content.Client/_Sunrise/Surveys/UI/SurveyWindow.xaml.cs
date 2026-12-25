@@ -27,7 +27,6 @@ public sealed partial class SurveyWindow : DefaultWindow
     private static bool IsVote(SurveyFormState form) => form.Definition.Kind == "community";
 
     private enum Section { Tests, Community, Petitions, History }
-    // Нейтральные поверхности Nano. Цвета состояний кнопок задаёт тема клиента.
     private static readonly Color Background = Color.FromHex("#1E1E22");
     private static readonly Color Surface = Color.FromHex("#2F2F38");
     private static readonly Color Divider = Color.FromHex("#50505B");
@@ -41,6 +40,7 @@ public sealed partial class SurveyWindow : DefaultWindow
     private bool _initialized;
     private Action? _back;
     private bool _library;
+    private bool _startPending;
     private int _page;
     private int[] _pages = [];
 
@@ -422,7 +422,8 @@ public sealed partial class SurveyWindow : DefaultWindow
             Message(Loc.GetString("sunrise-surveys-none"));
     }
 
-    public void ShowCatalog(SurveyFormState[] forms, SurveyResult result, bool refresh = false, PetitionPage? petitions = null)
+    public void ShowCatalog(SurveyFormState[] forms, SurveyResult result, bool refresh = false, PetitionPage? petitions = null,
+        bool openFirst = false)
     {
         _forms = forms;
         if (result == SurveyResult.Success)
@@ -467,6 +468,10 @@ public sealed partial class SurveyWindow : DefaultWindow
         if (!_initialized || !_forms.Any(f => IsVote(f) == _community))
             _community = first != null && IsVote(first);
         ShowList(_community);
+
+        // На голосование отвечают прямо в списке, отдельной страницы у него нет.
+        if (openFirst && !_community && NextForm() is { } next)
+            ShowForm(next, true);
     }
 
     private void ShowList(bool community)
@@ -572,7 +577,7 @@ public sealed partial class SurveyWindow : DefaultWindow
         return label;
     }
 
-    private void ShowForm(SurveyFormState form)
+    private void ShowForm(SurveyFormState form, bool auto = false)
     {
         if (_savedScroll != null)
             return;
@@ -580,7 +585,9 @@ public sealed partial class SurveyWindow : DefaultWindow
         ClearPage(keepDetail: true);
         _current = form;
         _page = form.Page;
-        FormStarted?.Invoke(form.Definition.Id);
+        _startPending = auto;
+        if (!auto)
+            FormStarted?.Invoke(form.Definition.Id);
         var height = Math.Clamp(300 + form.Definition.Questions.Length * 140, 470, 840);
         if (_detail == null)
             Detail(TitleOf(form.Definition), () => ShowList(_community), 920, height);
@@ -634,6 +641,13 @@ public sealed partial class SurveyWindow : DefaultWindow
     {
         if (_current == null)
             return;
+
+        // Анкету без обязательных вопросов можно отправить пустой: отправка тоже считается началом.
+        if (_startPending && (_sending || _current.HasAnswers))
+        {
+            _startPending = false;
+            FormStarted?.Invoke(_current.Definition.Id);
+        }
 
         Status.Visible = false;
         var pages = new SortedSet<int>();

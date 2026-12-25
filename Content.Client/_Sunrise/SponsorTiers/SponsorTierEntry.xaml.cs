@@ -180,7 +180,7 @@ public sealed partial class SponsorTierEntry : Control
             if (!_prototypeManager.TryIndex(allowedVoice, out TTSVoicePrototype? voicePrototype))
                 continue;
 
-            var button = new Button()
+            var button = new TtsSampleButton
             {
                 HorizontalAlignment = HAlignment.Center,
                 Text = Loc.GetString(voicePrototype.Name),

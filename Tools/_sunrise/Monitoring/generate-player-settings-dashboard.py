@@ -21,24 +21,30 @@ tts.volume|Речь сущностей|100
 tts.radio_volume|Гарнитура|100
 tts.announce_volume|Станционные динамики|100
 """,
-    "Бой и всплывающий текст": """
-opt.traces_enabled|Траектории пуль
-damage_popups.enable|Оверлей урона
-damage_popups.self|Урон по себе
-damage_popups.structures|Урон по структурам
+    "Всплывающий текст": """
 popups.enhanced|Новые плашки уведомлений
-popups.enhanced_damage|Новые плашки урона и лечения
 popups.enhanced_emotes|Новые плашки эмоций и действий
-popups.healing|Показывать лечение
-popups.fractions|Дробные значения урона
-popups.icons|Иконки рядом с числами
 popups.animations|Анимация уведомлений
 popups.avoid_overlap|Раздвигать уведомления
 popups.theme|Оформление уведомлений
 popups.scale|Масштаб текста|100
-popups.number_scale|Масштаб чисел|100
 popups.duration|Длительность уведомлений|100
-damage_popups.background_opacity|Непрозрачность плашек|100
+popups.background_opacity|Непрозрачность фона уведомлений|100
+""",
+    "Оверлей урона": """
+damage_popups.enable|Оверлей урона
+damage_popups.self|Урон по себе
+damage_popups.structures|Урон по структурам
+popups.healing|Показывать лечение
+popups.fractions|Дробные значения урона
+popups.enhanced_damage|Новые плашки урона и лечения
+popups.icons|Иконки рядом с числами
+damage_popups.animations|Анимация чисел
+damage_popups.avoid_overlap|Раздвигать числа
+damage_popups.theme|Оформление чисел
+popups.number_scale|Масштаб чисел|100
+damage_popups.duration|Длительность показа чисел|100
+damage_popups.background_opacity|Непрозрачность фона чисел|100
 """,
     "Интерфейс и чат": """
 chat.enable_fancy_bubbles|Пузыри речи

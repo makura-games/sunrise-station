@@ -16,6 +16,24 @@ public sealed partial class SunriseCCVars
     public static readonly CVarDef<bool> EnhancedEmotePopups =
         CVarDef.Create("popups.enhanced_emotes", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
+    public static readonly CVarDef<string> DamageTheme =
+        CVarDef.Create("damage_popups.theme", "pixel", CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<float> DamageDuration =
+        CVarDef.Create("damage_popups.duration", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<bool> DamageAnimations =
+        CVarDef.Create("damage_popups.animations", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<bool> DamageAvoidOverlap =
+        CVarDef.Create("damage_popups.avoid_overlap", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<float> PopupTextOpacity =
+        CVarDef.Create("popups.background_opacity", 0.85f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<bool> PopupStylesSeparated =
+        CVarDef.Create("popups.styles_separated", false, CVar.CLIENTONLY | CVar.ARCHIVE);
+
     /// <summary>Стиль фона и рамки.</summary>
     public static readonly CVarDef<string> PopupTheme =
         CVarDef.Create("popups.theme", "pixel", CVar.CLIENTONLY | CVar.ARCHIVE);

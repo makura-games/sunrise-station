@@ -1,4 +1,5 @@
 #nullable enable
+using System.Collections.Generic;
 using System;
 using System.Linq;
 using System.Numerics;
@@ -65,8 +66,9 @@ public sealed class SurveyWindowTest
             Assert.That(((SunriseLobbyGui) ui.ActiveScreen!).SurveysButton.HasStyleClass(StyleClass.Negative), Is.True);
             var active = ctx.FindWindow();
             Assert.That(active, Is.Not.Null);
-            Assert.That(active!.Visible, Is.True);
-            Assert.That(active.FindControl<Button>("SubmitButton").Visible, Is.False);
+            Assert.That(active!.IsOpen, Is.True);
+            Assert.That(HeadingText(active), Is.EqualTo(form.Title));
+            Assert.That(GetQuestionRows(active), Is.Not.Empty);
         });
 
         await ctx.Pair.Client.WaitPost(() => ctx.FindWindow()!.Close());
@@ -103,6 +105,7 @@ public sealed class SurveyWindowTest
         // Открытое окно тихий каталог не перестраивает: игрок может заполнять опрос.
         await ctx.SendCatalog(new AvailableSurveysEvent([ctx.Form], true, SurveyResult.Success));
         await ctx.Pair.Client.WaitAssertion(() => Assert.That(ctx.FindWindow(), Is.Not.Null));
+        await ctx.BackToList();
         await ctx.SendCatalog(new AvailableSurveysEvent([], false, SurveyResult.Success) { Passive = true });
         await ctx.Pair.Client.WaitAssertion(() =>
         {
@@ -147,6 +150,9 @@ public sealed class SurveyWindowTest
             Questions = [new SurveyQuestion { Key = "used", Type = SurveyQuestionType.Bool, Label = "Пробовали?" }],
         }).ToArray();
         await ctx.SendCatalog(new AvailableSurveysEvent(forms, true, SurveyResult.Success) { Relevant = [forms[0].Id] });
+        await ctx.Pair.Client.WaitAssertion(() => Assert.That(HeadingText(ctx.FindWindow()!), Is.EqualTo(forms[0].Title)));
+        await ctx.BackToList();
+        await ctx.Pair.RunTicksSync(3);
 
         await ctx.Pair.Client.WaitAssertion(() =>
         {
@@ -191,6 +197,29 @@ public sealed class SurveyWindowTest
             Assert.That(body.OfType<RichTextLabel>().Select(label => label.GetFormattedMessage()!.ToString()),
                 Is.EqualTo(new[] { "Станция и роли", "Интерфейс" }));
         });
+    }
+
+    [Test]
+    public async Task AutoOpenedSurveyStartsWithFirstAnswer()
+    {
+        await using var ctx = await CreateSurveyLobbyContext(enableAndOpen: false);
+        await ctx.Pair.Server.WaitPost(() => ctx.Pair.Server.CfgMan.SetCVar(SunriseCCVars.SurveysEnabled, true));
+        await ctx.Pair.RunTicksSync(10);
+        await ctx.SendCatalog(new AvailableSurveysEvent([ctx.Form], true, SurveyResult.Success));
+
+        var started = new List<Guid>();
+        await ctx.Pair.Client.WaitPost(() => ctx.FindWindow()!.FormStarted += started.Add);
+        Button Choice(int index) => GetQuestionRows(ctx.FindWindow()!)[0]
+            .Children.OfType<BoxContainer>().Single().Children.OfType<Button>().ElementAt(index);
+        await ctx.ClickControl(() => Choice(0));
+        Assert.That(started, Is.EqualTo(new[] { ctx.Form.Id }));
+        await ctx.ClickControl(() => Choice(1));
+        Assert.That(started, Has.Count.EqualTo(1));
+
+        // Из списка анкету выбирает сам игрок, поэтому она начата сразу.
+        await ctx.BackToList();
+        await ctx.OpenSingleCatalogEntry();
+        Assert.That(started, Has.Count.EqualTo(2));
     }
 
     [Test]
@@ -298,8 +327,8 @@ public sealed class SurveyWindowTest
         await server.WaitPost(() => ticker.RestartRound());
         await ctx.Pair.RunTicksSync(30);
         await ClearJoinWindows(ctx.Pair);
+        // Начатая анкета открывается вместе с черновиком.
         await ctx.SendCatalog(new AvailableSurveysEvent([ctx.Form], true, SurveyResult.Success));
-        await ctx.OpenSingleCatalogEntry();
         await client.WaitAssertion(() => Assert.That(NoButton().Pressed, Is.True));
     }
 
@@ -336,7 +365,6 @@ public sealed class SurveyWindowTest
             .Children.OfType<BoxContainer>().Single().Children.OfType<Button>().First();
 
         await ctx.SendCatalog(new AvailableSurveysEvent([Form(1)], true, SurveyResult.Success));
-        await ctx.OpenSingleCatalogEntry();
         await ctx.ClickControl(() => Yes(0));
         await ctx.ClickControl(() => ctx.FindWindow()!.FindControl<Button>("NextButton"));
         await ctx.ClickControl(() => Yes(1));
@@ -423,7 +451,7 @@ public sealed class SurveyWindowTest
             Assert.That(states.CurrentState, Is.TypeOf<LobbyState>());
             var window = ctx.FindWindow();
             Assert.That(window, Is.Not.Null);
-            Assert.That(window!.FindControl<BoxContainer>("Body").Children.OfType<PanelContainer>().Count(), Is.EqualTo(1));
+            Assert.That(HeadingText(window!), Is.EqualTo(ctx.Form.Title));
         });
     }
 
@@ -794,6 +822,8 @@ public sealed class SurveyWindowTest
                 .SetCVar(SunriseCCVars.SurveysEnabled, true));
             await ctx.Pair.RunTicksSync(10);
             await ctx.SendCatalog(new AvailableSurveysEvent([form], true, SurveyResult.Success));
+            await ctx.BackToList();
+            await ctx.Pair.RunTicksSync(3);
         }
 
         return ctx;
@@ -825,7 +855,11 @@ public sealed class SurveyWindowTest
                     closed = true;
                 }
 
-                foreach (var window in ui.WindowRoot.Children.OfType<BaseWindow>().Where(w => w is not SurveyWindow).ToArray())
+                // Открытая анкета живёт в отдельном окне с тем же заголовком: её закрытие вернуло бы список.
+                var surveys = ui.WindowRoot.Children.OfType<SurveyWindow>().SingleOrDefault()?.Title;
+                foreach (var window in ui.WindowRoot.Children.OfType<BaseWindow>()
+                             .Where(w => w is not SurveyWindow && (surveys == null || (w as DefaultWindow)?.Title != surveys))
+                             .ToArray())
                 {
                     window.Close();
                     closed = true;
@@ -897,6 +931,32 @@ public sealed class SurveyWindowTest
         ],
     };
 
+    internal static async Task ClickControl(TestPair pair, Func<Control> getButton)
+    {
+        Control button = null!;
+        ScreenCoordinates point = default;
+        Vector2 relativePos = default;
+        Vector2 relativePixelPos = default;
+        await pair.Client.WaitPost(() =>
+        {
+            button = getButton();
+            point = new ScreenCoordinates(button.GlobalPixelPosition + button.PixelSize / 2, button.Window?.Id ?? default);
+            relativePos = point.Position / button.UIScale - button.GlobalPosition;
+            relativePixelPos = point.Position - button.GlobalPixelPosition;
+        });
+        foreach (var direction in new[] { BoundKeyState.Down, BoundKeyState.Up })
+        {
+            await pair.Client.DoGuiEvent(button, new GUIBoundKeyEventArgs(
+                EngineKeyFunctions.UIClick,
+                direction,
+                point,
+                false,
+                relativePos,
+                relativePixelPos));
+            await pair.RunTicksSync(1);
+        }
+    }
+
     private sealed class SurveyLobbyContext : IAsyncDisposable
     {
         public readonly TestPair Pair;
@@ -931,31 +991,10 @@ public sealed class SurveyWindowTest
                 .Children.OfType<Button>().Single());
         }
 
-        public async Task ClickControl(Func<Control> getButton)
-        {
-            Control button = null!;
-            ScreenCoordinates point = default;
-            Vector2 relativePos = default;
-            Vector2 relativePixelPos = default;
-            await Pair.Client.WaitPost(() =>
-            {
-                button = getButton();
-                point = new ScreenCoordinates(button.GlobalPixelPosition + button.PixelSize / 2, button.Window?.Id ?? default);
-                relativePos = point.Position / button.UIScale - button.GlobalPosition;
-                relativePixelPos = point.Position - button.GlobalPixelPosition;
-            });
-            foreach (var direction in new[] { BoundKeyState.Down, BoundKeyState.Up })
-            {
-                await Pair.Client.DoGuiEvent(button, new GUIBoundKeyEventArgs(
-                    EngineKeyFunctions.UIClick,
-                    direction,
-                    point,
-                    false,
-                    relativePos,
-                    relativePixelPos));
-                await Pair.RunTicksSync(1);
-            }
-        }
+        // Предложение после раунда открывает первую анкету. Список доступен по кнопке «К списку».
+        public Task BackToList() => ClickControl(() => FindWindow()!.FindControl<Button>("BackButton"));
+
+        public Task ClickControl(Func<Control> getButton) => SurveyWindowTest.ClickControl(Pair, getButton);
 
         public async ValueTask DisposeAsync()
         {

@@ -1,7 +1,6 @@
 using System.Linq;
 using Content.Server.GameTicking;
 using Content.Shared._Sunrise.Surveys;
-using Content.Shared.Mobs;
 using Content.Shared.Ghost.Components;
 using Robust.Shared.Player;
 using Prometheus;
@@ -16,10 +15,17 @@ public sealed partial class SurveySystem
         "Survey offers and opens per visit, starts per form and accepted submissions.",
         new CounterConfiguration { LabelNames = ["source", "step"] });
 
-    private readonly HashSet<Guid> _deaths = [];
+    private const int MaxGhostReminders = 2;
     private static readonly TimeSpan GhostReminderDelay = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// Пауза перед повторным приглашением призраку, который после первого не прошёл ни одного опроса.
+    /// </summary>
+    internal TimeSpan GhostReminderRepeat = TimeSpan.FromMinutes(10);
+
     private readonly Dictionary<Guid, (TimeSpan CheckAt, TimeSpan ReminderAt)> _ghostChecks = [];
-    private readonly HashSet<Guid> _reminded = [];
+    // Сколько приглашений призрак получил за раунд и когда можно показать следующее.
+    private readonly Dictionary<Guid, (int Count, TimeSpan NextAt)> _reminders = [];
     private TimeSpan _nextReminderCheck;
 
     private void OnSurveyPlayerAttached(PlayerAttachedEvent args)
@@ -39,18 +45,6 @@ public sealed partial class SurveySystem
         }
         else
             _ghostChecks.Remove(id);
-    }
-
-    private void OnMobStateChanged(MobStateChangedEvent args)
-    {
-        if (_api == null || args.NewMobState != MobState.Dead && args.OldMobState != MobState.Dead ||
-            !_minds.TryGetMind(args.Target, out _, out var mind) || mind.UserId is not { } user)
-            return;
-
-        if (args.NewMobState == MobState.Dead)
-            _deaths.Add(user.UserId);
-        else
-            _deaths.Remove(user.UserId);
     }
 
     private void CheckReminders()
@@ -76,9 +70,11 @@ public sealed partial class SurveySystem
             else if (visit.Waiting || visit.Sending || visit.Checking)
                 continue;
 
-            var eligible = _deaths.Contains(id) && !_reminded.Contains(id) && _cfg.GetCVar(Vars.SurveysGhostReminder);
-            if (eligible && Now < due.ReminderAt)
-                _ghostChecks[id] = (due.ReminderAt, due.ReminderAt);
+            var (count, nextAt) = _reminders.GetValueOrDefault(id);
+            var remindAt = due.ReminderAt > nextAt ? due.ReminderAt : nextAt;
+            var eligible = count < MaxGhostReminders && _cfg.GetCVar(Vars.SurveysGhostReminder);
+            if (eligible && Now < remindAt)
+                _ghostChecks[id] = (remindAt, remindAt);
             else
                 _ghostChecks.Remove(id);
 
@@ -89,8 +85,24 @@ public sealed partial class SurveySystem
             visit.NeedState = visit.State == null || visit.Failed;
             visit.Failed = false;
             visit.Waiting = visit.Passive = true;
-            visit.GhostReminder = eligible && visit.Started >= due.ReminderAt;
+            visit.GhostReminder = eligible && visit.Started >= remindAt;
         }
+    }
+
+    private void GhostReminded(Guid id)
+    {
+        var count = _reminders.GetValueOrDefault(id).Count + 1;
+        var nextAt = Now + GhostReminderRepeat;
+        _reminders[id] = (count, nextAt);
+        if (count < MaxGhostReminders)
+            _ghostChecks[id] = (nextAt, nextAt);
+    }
+
+    // Игрок уже откликнулся на приглашение: повторять его в этом раунде незачем.
+    private void StopGhostReminders(Guid id)
+    {
+        if (_reminders.ContainsKey(id))
+            _reminders[id] = (MaxGhostReminders, TimeSpan.Zero);
     }
 
     private static void Count(SurveySource source, string step)

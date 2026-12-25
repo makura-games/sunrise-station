@@ -2,7 +2,7 @@
 
 - type: storytellerType
   id: Calm
-  budgetModifier: 0.5
+  budgetModifier: 0.35
   maxBudgetModifier: 0.5
   blockedThreatTypes:
   - MajorAntag
@@ -22,14 +22,16 @@
   relaxationMaxMinutes: 40
   buildUpMinMinutes: 5
   buildUpMaxMinutes: 10
-  peakMinMinutes: 10
-  peakMaxMinutes: 20
+  peakMinMinutes: 5
+  peakMaxMinutes: 10
   recoveryMinMinutes: 15
   recoveryMaxMinutes: 30
   strengthArmedCrewCoefficient: 8
   strengthSecurityCoefficient: 12
-  globalEventCooldownMinutes: 3
-  majorEventCooldownMinutes: 5
+  globalEventCooldownMinutes: 6
+  majorEventCooldownMinutes: 45
+  majorEventPeakChance: 0.08
+  maxMajorBudgetCarryover: 0
 
 - type: storytellerType
   id: Classic
@@ -46,7 +48,7 @@
   recoveryMaxMinutes: 20
   strengthArmedCrewCoefficient: 10
   strengthSecurityCoefficient: 15
-  globalEventCooldownMinutes: 1
+  globalEventCooldownMinutes: 2
   majorEventCooldownMinutes: 10
   maxMajorBudgetCarryover: 80
 

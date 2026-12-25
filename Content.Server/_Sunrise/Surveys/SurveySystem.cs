@@ -8,7 +8,6 @@ using Content.Shared._Sunrise.Surveys;
 using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
 using Content.Shared.Ghost.Components;
-using Content.Shared.Mobs;
 using Content.Shared.Players.PlayTimeTracking;
 using Robust.Server.Player;
 using Robust.Shared.Configuration;
@@ -52,7 +51,6 @@ public sealed partial class SurveySystem : EntitySystem
         InitializeMessages();
         InitializeRound();
         SubscribeLocalEvent<PlayerAttachedEvent>(OnSurveyPlayerAttached);
-        SubscribeLocalEvent<MobStateChangedEvent>(OnMobStateChanged);
         SubscribeNetworkEvent<SurveyInteractionEvent>(OnInteraction);
         SubscribeLocalEvent<PlayerJoinedLobbyEvent>(OnJoinedLobby);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);

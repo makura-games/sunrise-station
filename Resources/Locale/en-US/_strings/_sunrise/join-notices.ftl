@@ -170,13 +170,13 @@ sunrise-exp-feature-lighting-desc =
     • [bold]Global illumination & tonemapping[/bold] — light softly bounces off walls and floors (GI), glowing objects and space emit ambient light, and new tonemapping and bloom prevent harsh blowouts
     • [bold]Atmosphere & detail[/bold] — color grading responds to station alert level, FOV edges are smoothed, dust drifts through the station, and subtle vignette and noise are added
     • [bold]Reflections & heat haze[/bold] — wet floors glisten with reflections and air shimmers above fires and heat sources
-    • [bold]Graphics presets[/bold] — choose a performance preset or toggle individual effects under Graphics in Sunrise Settings
+    • [bold]Graphics presets[/bold] — choose a performance preset or toggle individual effects under Sunrise → Graphics
 
 sunrise-exp-feature-particles-name = Particle System
 sunrise-exp-feature-particles-desc =
     Added a unified visual particle system:
     • [bold]Combat & environment[/bold] — sparks fly from welding, metal bullet impacts, energy swords, and EMPs; puddles splash underfoot; fire, anomalies, and hot solutions emit particles
-    • [bold]Quality controls[/bold] — adjust particle quality (Off / Low / Medium / High) under Graphics in Sunrise Settings
+    • [bold]Quality controls[/bold] — adjust particle quality (Off / Low / Medium / High) under Sunrise → Graphics
 
 sunrise-exp-feature-parallax-name = Procedural Space & Sky Events
 sunrise-exp-feature-parallax-desc =
@@ -184,29 +184,29 @@ sunrise-exp-feature-parallax-desc =
     • [bold]Procedural backdrops[/bold] — new starfields, volumetric nebulae, spiral galaxies, star clusters, and black holes
     • [bold]Dynamic sky events[/bold] — space reacts to shift events with ion-storm auroras, meteors, comets, solar flares, and more
 
-sunrise-exp-feature-popups-rework-name = Popups, Emotes & Damage Numbers
+sunrise-exp-feature-popups-rework-name = Notifications, emotes and damage numbers
 sunrise-exp-feature-popups-rework-desc =
-    Overhauled floating messages and combat indicators:
-    • [bold]New plates[/bold] — unified style for text and numbers (DoAfter and Minimal themes) with overlap avoidance for DoAfter bars and speech bubbles
-    • [bold]Overhead emotes[/bold] — /me actions render as compact plates while speech, whisper, and LOOC remain in bubbles
-    • [bold]Damage & healing[/bold] — per-type damage breakdown with icons (also added to health analyzers), rapid-hit stacking, and visibility for both attacker and target
-
-    Style, scale, duration, or reverting to classic popups can be configured in Sunrise Settings.
+    Text and damage numbers now have separate appearance settings. You can make notification backgrounds transparent while keeping damage numbers easy to spot.
+    • [bold]Appearance[/bold] — choose a theme, scale, background opacity, duration and animation for each section.
+    • [bold]Emotes and actions[/bold] — bring back italics for emotes and /me while keeping new notification and damage plates.
+    • [bold]Damage and healing[/bold] — hide damage to yourself or structures, healing numbers or damage type icons. Passive poison and radiation damage no longer appears.
+    • [bold]Preview[/bold] — press Test to see how popups fit above nearby characters.
 
 sunrise-exp-feature-announcements-tts-name = Station Speakers & TTS
 sunrise-exp-feature-announcements-tts-desc =
     Reworked station announcements and TTS playback:
     • [bold]Clean audio without echo[/bold] — the client picks the clearest audible speaker accounting for walls and transitions smoothly as you move (speaker range increased to 25 tiles)
     • [bold]Queue & ordering[/bold] — alert sirens no longer talk over speech; alert Code Epsilon received a dedicated voice
-    • [bold]Effects & volume[/bold] — updated PA speaker filter and a dedicated announcement TTS volume slider in Sunrise Settings
+    • [bold]Station speakers[/bold] — the PA filter has been updated. Adjust speech volume independently of sirens.
+    • [bold]Volume tests[/bold] — under Sunrise → Text-to-speech (TTS), press Test next to the character, headset or station speaker volume slider. Compare the sound before saving. Wait 3 seconds between tests.
     • [bold]TTS fixes[/bold] — fixed whisper range and voice effects preservation (including silicons); voice previews ignore hearing modifiers
 
-sunrise-exp-feature-options-menu-name = Sunrise Settings Menu
+sunrise-exp-feature-options-menu-name = Unified settings and previews
 sunrise-exp-feature-options-menu-desc =
-    Fork settings have been moved out of the vanilla menu into a dedicated Sunrise Settings window:
-    • [bold]Sidebar navigation[/bold] — 7 sections: Lobby, Combat, Popups, Audio, TTS, Graphics, and Controls
-    • [bold]Easy access[/bold] — dedicated button in the main menu and Escape menu, plus a selector from the lobby gear icon
-    • [bold]Keybinds & dependencies[/bold] — fork keybinds have their own section, and dependent sub-options lock automatically when their parent option is off
+    Open settings from the lobby gear or the Esc menu. Switch between Game and Sunrise on the left.
+    • [bold]Search[/bold] — search the selected tab. Sections without matches disappear and matching rows are highlighted. Press Enter to jump to the next match.
+    • [bold]Separate controls[/bold] — under Sunrise, open Floating text for notifications and emotes or Damage overlay for damage and healing numbers.
+    • [bold]Previews[/bold] — before saving, check popups, light bloom under Graphics, and job and item icons under Chat.
 
 sunrise-exp-feature-lobby-rework-name = Lobby & Emoji Rework
 sunrise-exp-feature-lobby-rework-desc =
@@ -221,7 +221,7 @@ sunrise-exp-feature-sponsor-personalization-desc =
     • [bold]OOC styling[/bold] — choose unlocked titles, colors, 12 nickname gradients, and sponsor emojis before your name (also shown in AHelp and MHelp)
     • [bold]Lobby TTS[/bold] — eligible sponsors can enable TTS for their lobby chat messages using their selected character's voice
 
-    Any player can disable other players' lobby TTS under TTS in Sunrise Settings.
+    Any player can disable other players' lobby TTS under Sunrise → Text-to-speech (TTS).
 
 sunrise-exp-feature-surveys-name = In-Game Surveys & Petitions
 sunrise-exp-feature-surveys-desc =

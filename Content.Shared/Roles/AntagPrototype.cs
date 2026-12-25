@@ -74,6 +74,13 @@ public sealed partial class AntagPrototype : IPrototype
     [DataField]
     public float StorytellerStress = 1f;
 
+    // Sunrise-Edit: Тип заметности антагониста для метрик станции и стресса Рассказчика.
+    /// <summary>
+    /// Тип присутствия антагониста: скрытный, громкий или динамически раскрывающийся.
+    /// </summary>
+    [DataField]
+    public AntagPresenceType StorytellerPresence = AntagPresenceType.Silent;
+
     /// <summary>
     /// The tags of this antagonist.
     /// Can be used to specify the type of gameplay loop they follow.
@@ -94,4 +101,26 @@ public sealed partial class AntagTagPrototype : IPrototype
     public string ID { get; private set; } = default!;
 
     // Can potentially be expanded in the future to show up in things like guidebooks etc.
+}
+
+// Sunrise-Edit: Тип заметности антагониста (скрытный, громкий, динамический).
+/// <summary>
+/// Определяет, как антагонист влияет на стресс экипажа в метриках станции.
+/// </summary>
+public enum AntagPresenceType : byte
+{
+    /// <summary>
+    /// Скрытый антагонист: не повышает стресс самим фактом существования.
+    /// </summary>
+    Silent = 0,
+
+    /// <summary>
+    /// Открытый боевой антагонист: сразу даёт вклад в стресс экипажа.
+    /// </summary>
+    Loud = 1,
+
+    /// <summary>
+    /// Антагонист, который стартует скрытно, но становится громким при раскрытии режима.
+    /// </summary>
+    Dynamic = 2,
 }

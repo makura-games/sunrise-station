@@ -18,6 +18,7 @@
     sprite: /Textures/_Sunrise/Interface/Misc/antag_preview.rsi
     state: initial_infected
   storytellerStress: 1
+  storytellerPresence: Silent # Sunrise-Edit
 
 - type: antagSpecifier
   parent: BaseAntagSpecifier # Sunrise-Edit — сохраняем разрешение для допустимых глав.
@@ -64,6 +65,7 @@
   objective: roles-antag-zombie-objective
   guides: [ Zombies ]
   storytellerStress: 0.2 # Sunrise-Edit
+  storytellerPresence: Loud # Sunrise-Edit
   tags:
   - OnStation
   - Converted

@@ -63,9 +63,8 @@ public sealed partial class SurveySystem
     private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
     {
         FinishRound();
-        _deaths.Clear();
         _ghostChecks.Clear();
-        _reminded.Clear();
+        _reminders.Clear();
         if (_api == null || !_cfg.GetCVar(Vars.SurveysAutoOpen))
             return;
 
@@ -288,7 +287,7 @@ public sealed partial class SurveySystem
         }
 
         var ids = forms.Where(f => relevant?.Contains(f.Id) == true).Select(f => f.Id).ToArray();
-        var reminder = visit.GhostReminder && IsGhost(visit.Session) && _deaths.Contains(visit.Id) &&
+        var reminder = visit.GhostReminder && IsGhost(visit.Session) &&
             _cfg.GetCVar(Vars.SurveysGhostReminder);
         visit.GhostReminder = false;
         if (forms.Length > 0)
@@ -296,7 +295,7 @@ public sealed partial class SurveySystem
             Offer(visit, SurveySource.Button);
             if (reminder)
             {
-                _reminded.Add(visit.Id);
+                GhostReminded(visit.Id);
                 Offer(visit, SurveySource.Ghost);
             }
             if (visit.Auto && _cfg.GetCVar(Vars.SurveysAutoOpen))

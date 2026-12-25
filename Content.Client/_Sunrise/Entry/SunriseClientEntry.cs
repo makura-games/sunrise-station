@@ -1,4 +1,5 @@
 using Content.Client._Sunrise.Options;
+using Content.Client._Sunrise.Popups;
 using Content.Shared._Sunrise.Localization;
 using Robust.Client.Input;
 using Robust.Shared.Configuration;
@@ -44,7 +45,7 @@ public sealed class SunriseClientEntry
         var cfg = IoCManager.Resolve<IConfigurationManager>();
         if (GraphicsSettingsMigration.TryApply(cfg))
             cfg.SaveToFile();
-
+        SunrisePopupSettings.SeparateStyles(cfg);
 #if SUNRISE_PRIVATE
         IoCManager.Resolve<ISharedAccountBindingsManager>().Initialize();
         IoCManager.Resolve<ISharedSponsorsManager>().Initialize();

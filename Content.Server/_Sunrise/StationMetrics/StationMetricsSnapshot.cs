@@ -36,7 +36,11 @@ public struct StationMetricsSnapshot
 
     // Угрозы и беспорядок
     public int ActiveAntagonistCount;
+    public int LoudAntagonistCount;
+    public int SilentAntagonistCount;
     public float AntagonistStressScore;
+    public float LoudAntagonistStressScore;
+    public float SilentAntagonistStressScore;
     public int AnomaliesCount;
     public int ActiveArtifactsCount;
     public int PuddlesCount;
@@ -81,6 +85,7 @@ public struct StationMetricsSnapshot
     public float StressPower;
     public float StressContainment;
     public float StressDamage;
+    public float StressLoudAntagonist;
 
     public float StationStrength;
     public float StrengthSecurity;

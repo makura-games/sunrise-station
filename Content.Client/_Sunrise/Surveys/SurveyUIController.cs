@@ -365,7 +365,7 @@ public sealed partial class SurveyUIController : UIController, IOnSystemChanged<
 
         Open(SurveySource.PostRound);
         _system?.Track(_source);
-        _window!.ShowCatalog(_forms, SurveyResult.Success, petitions: _petitions);
+        _window!.ShowCatalog(_forms, SurveyResult.Success, petitions: _petitions, openFirst: true);
         return _window;
     }
 

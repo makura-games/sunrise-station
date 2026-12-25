@@ -22,6 +22,7 @@ namespace Content.Client.Options.UI
             Tabs.SetTabTitle(4, Loc.GetString("ui-options-tab-accessibility"));
             Tabs.SetTabTitle(5, Loc.GetString("ui-options-tab-admin"));
 
+            InitializeNavigation(); // Sunrise added - общая навигация настроек
             UpdateTabs();
         }
 
@@ -29,6 +30,7 @@ namespace Content.Client.Options.UI
         {
             var isAdmin = _adminManager.IsAdmin(true);
             Tabs.SetTabVisible(5, isAdmin);
+            RefreshNavigation(isAdmin); // Sunrise added - доступные разделы и настройки форка
 
             GraphicsTab.Control.ReloadValues();
             MiscTab.Control.ReloadValues();

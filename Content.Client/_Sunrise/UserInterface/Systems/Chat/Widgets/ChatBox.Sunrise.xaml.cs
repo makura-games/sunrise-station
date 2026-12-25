@@ -53,7 +53,7 @@ public partial class ChatBox
         ChatInput.ToggleEmojiButton(visible);
     }
 
-    private void ClearChatContents()
+    protected void ClearChatContents()
     {
         Contents.Clear();
 

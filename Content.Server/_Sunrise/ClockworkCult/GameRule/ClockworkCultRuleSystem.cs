@@ -2,6 +2,7 @@ using Content.Server._Sunrise.Maps;
 using System.Linq;
 using Content.Server._Sunrise.ClockworkCult.Structures;
 using Content.Server._Sunrise.ClockworkCult.Objectives;
+using Content.Server._Sunrise.StationMetrics;
 using Content.Server.Antag;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Chat.Managers;
@@ -69,6 +70,7 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
         SubscribeLocalEvent<RefundFactionWorkshopPowerEvent>(OnRefundWorkshopPower);
         SubscribeLocalEvent<IsRatvarRisenEvent>(OnIsRatvarRisen);
         SubscribeLocalEvent<ClockworkCultistComponent, ClockworkStudyVeilActionEvent>(OnStudyVeilAction);
+        SubscribeLocalEvent<CheckAntagLoudEvent>(OnCheckAntagLoud);
     }
 
     protected override void Started(EntityUid uid, ClockworkCultRuleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
@@ -553,6 +555,16 @@ public sealed partial class ClockworkCultRuleSystem : GameRuleSystem<ClockworkCu
         var rule = GetRule();
         if (rule?.HasRisen == true)
             args.HasRisen = true;
+    }
+
+    private void OnCheckAntagLoud(ref CheckAntagLoudEvent args)
+    {
+        if (args.IsLoud || !_cultistQuery.HasComp(args.Entity))
+            return;
+
+        var rule = GetRule();
+        if (rule is { IsRevealed: true } or { HasRisen: true })
+            args.IsLoud = true;
     }
 
     private void UpdateAllWorkshopsPower(ClockworkCultRuleComponent rule)

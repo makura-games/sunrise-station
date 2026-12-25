@@ -1,4 +1,5 @@
 <BoxContainer xmlns="https://spacestation14.io"
+         xmlns:tts="clr-namespace:Content.Client._Sunrise.TTS"
          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
          xmlns:humanoid="clr-namespace:Content.Client.Humanoid"
          xmlns:cc="clr-namespace:Content.Client.Administration.UI.CustomControls"
@@ -124,7 +125,7 @@
                                     <Label Text="{Loc 'humanoid-profile-editor-tts-voice-label'}" />
                                     <Control HorizontalExpand="True"/>
                                     <OptionButton Name="TtsVoiceButton" HorizontalAlignment="Right" />
-									<Button Name="VoicePlayButton" Text="{Loc 'humanoid-profile-editor-voice-play'}" MaxWidth="80" />
+									<tts:TtsSampleButton Name="VoicePlayButton" Text="{Loc 'humanoid-profile-editor-voice-play'}" />
                                 </BoxContainer>
                                 <!-- Sunrise-TTS-End -->
                             </BoxContainer>

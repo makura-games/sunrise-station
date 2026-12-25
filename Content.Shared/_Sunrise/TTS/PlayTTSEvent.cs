@@ -10,7 +10,6 @@ public sealed class PlayTTSEvent : EntityEventArgs
     public NetEntity? SourceUid { get; }
     public bool IsRadio { get; }
     public bool IsAnnouncement { get; }
-    public bool IsPreview { get; }
     public float VolumeModifier { get; set; }
     public TTSPlaybackGroup PlaybackGroup { get; }
 
@@ -20,14 +19,12 @@ public sealed class PlayTTSEvent : EntityEventArgs
         bool isRadio = false,
         float volumeModifier = 1f,
         TTSPlaybackGroup playbackGroup = TTSPlaybackGroup.None,
-        bool isAnnouncement = false,
-        bool isPreview = false)
+        bool isAnnouncement = false)
     {
         Data = data;
         SourceUid = sourceUid;
         IsRadio = isRadio;
         IsAnnouncement = isAnnouncement;
-        IsPreview = isPreview;
         VolumeModifier = volumeModifier;
         PlaybackGroup = playbackGroup;
     }

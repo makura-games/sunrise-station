@@ -116,29 +116,10 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
             fallback = _transform.GetMapCoordinates(sourceUid, xform);
         }
 
-        var rows = new List<PopupRow>(message.Entries.Length);
-        foreach (var entry in message.Entries)
-        {
-            if (entry.Amount == 0 ||
-                !Settings.Healing && entry.Style.Id == "SunriseFloatingPopupHealing")
-                continue;
-
-            var style = _styles.ResolveStyle(entry.Style);
-            var icon = ResolveIcon(style);
-            var label = icon == null ? GetFallbackLabel(entry) : null;
-            var amount = FormatAmount(entry.Amount, style.ShowPlusSign);
-            rows.Add(new PopupRow(entry, style, label == null ? amount : label + " " + amount)
-            {
-                Label = label,
-                Icon = icon,
-                Sequence = rows.Count,
-            });
-        }
-
+        var rows = BuildRows(message.Entries, Settings);
         if (rows.Count == 0)
             return;
 
-        rows.Sort(CompareRows);
         UpdateLayoutScale(_overlay.NumberScale);
         PopupGroup? group = null;
         if (message.DamageStartTick is { } start)
@@ -157,7 +138,7 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
         {
             group = new PopupGroup(sourceUid, rows.ToArray(), fallback)
             {
-                Animate = Settings.Animations,
+                Animate = Settings.DamageAnimations,
                 DamageWindow = message.DamageStartTick is { } tick ? (message.Source, tick) : null,
             };
             _groups.Add(group);
@@ -171,7 +152,7 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
                 group.Source = sourceUid;
         }
 
-        _overlay.Measure(group, _layoutScale);
+        _overlay.Presenter.Measure(group, _layoutScale);
         if (sourceUid.IsValid())
             TrimSource(sourceUid);
         while (_groups.Count > GroupLimit)
@@ -263,7 +244,7 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
         for (var i = _groups.Count - 1; i >= 0; i--)
         {
             var group = _groups[i];
-            group.Age += frameTime / Settings.Duration;
+            group.Age += frameTime / Settings.DamageDuration;
             var hasAliveSource = group.Source.IsValid() && !TerminatingOrDeleted(group.Source);
             if (hasAliveSource &&
                 _xformQuery.TryGetComponent(group.Source, out var xform) &&
@@ -325,7 +306,7 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
 
         _layoutScale = scale;
         foreach (var group in _groups)
-            _overlay.Measure(group, scale);
+            _overlay.Presenter.Measure(group, scale);
         Reflow();
     }
 
@@ -372,6 +353,34 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
         }
     }
 
+    internal List<PopupRow> BuildRows(SunriseFloatingPopupEntry[] entries, SunrisePopupSettings settings)
+    {
+        var rows = new List<PopupRow>(entries.Length);
+        foreach (var entry in entries)
+        {
+            if (entry.Amount == 0 ||
+                !settings.Healing && entry.Style.Id == "SunriseFloatingPopupHealing")
+                continue;
+
+            var style = _styles.ResolveStyle(entry.Style);
+            var icon = ResolveIcon(style);
+            var label = icon == null ? GetFallbackLabel(entry) : null;
+            var amount = FormatAmount(entry.Amount, style.ShowPlusSign, settings.Fractions);
+            rows.Add(new PopupRow(entry, style, label == null ? amount : label + " " + amount)
+            {
+                Label = label,
+                Icon = icon,
+                Sequence = rows.Count,
+            });
+        }
+
+        rows.Sort(CompareRows);
+        return rows;
+    }
+
+    internal System.Numerics.Vector2 GetSpriteAnchor(EntityUid subject, System.Numerics.Vector2 position,
+        System.Numerics.Matrix3x2 matrix) => _overlay.GetAnchor(subject, position, matrix, Angle.Zero);
+
     private Texture? ResolveIcon(SunriseFloatingPopupStylePrototype style)
     {
         if (style.Icon == null)
@@ -395,11 +404,11 @@ public sealed partial class SunriseFloatingPopupSystem : EntitySystem
     /// <summary>
     /// Округляет число до 1 знака после запятой, сохраняя ненулевой минимум 0.1 и управляя знаком «+».
     /// </summary>
-    private string FormatAmount(FixedPoint2 amount, bool showPlusSign)
+    private static string FormatAmount(FixedPoint2 amount, bool showPlusSign, bool fractions)
     {
         var value = amount.Float();
         var abs = MathF.Abs(value);
-        var digits = Settings.Fractions || abs < 1 ? 1 : 0;
+        var digits = fractions || abs < 1 ? 1 : 0;
         var rounded = abs < 0.05f ? 0.1f : MathF.Round(abs, digits, MidpointRounding.AwayFromZero);
         var formatted = rounded.ToString("0.#", CultureInfo.InvariantCulture);
 

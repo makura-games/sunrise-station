@@ -83,7 +83,10 @@ public sealed partial class SurveySystem
         Run(client, () => client.SubmitAsync(form.Id, submission), receipt =>
         {
             if (receipt?.Result == SurveyResult.Success)
+            {
                 Count(source, "submitted");
+                StopGhostReminders(visit.Id);
+            }
             if (!Current(visit))
                 return;
 

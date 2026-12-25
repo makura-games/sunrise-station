@@ -1,5 +1,4 @@
 using Content.Server.Destructible;
-using Content.Server.Popups;
 using Content.Shared._Sunrise.Helpers;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Robust.Shared.Configuration;
@@ -29,7 +28,6 @@ public sealed partial class SunriseDamagePopupSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private INetConfigurationManager _config = default!;
     [Dependency] private IRobustRandom _random = default!;
-    [Dependency] private PopupSystem _vanilla = default!;
     [Dependency] private SunriseFloatingPopupSystem _popups = default!;
     [Dependency] private SunriseFloatingPopupStyleSystem _styles = default!;
     [Dependency] private ISharedPlayerManager _player = default!;
@@ -81,11 +79,34 @@ public sealed partial class SunriseDamagePopupSystem : EntitySystem
         if (targetSession == null && originSession == null)
             return;
 
+        // Фоновое облучение и отравление не должны выдавать причину урона даже в старом режиме.
+        if (args.Origin == null || args.Origin == ent.Owner)
+        {
+            damageDelta = FilterIndirectDamage(damageDelta);
+            if (damageDelta.DamageDict.Count == 0)
+                return;
+        }
+
         if (targetSession != null)
             AddRecipient(targetSession, ent, damageDelta, true);
 
         if (originSession != null && originSession != targetSession)
             AddRecipient(originSession, ent, damageDelta, targetSession == null);
+    }
+
+    internal static DamageSpecifier FilterIndirectDamage(DamageSpecifier delta)
+    {
+        DamageSpecifier? filtered = null;
+        foreach (var (type, amount) in delta.DamageDict)
+        {
+            if (amount <= 0 || type.Id is not ("Poison" or "Radiation"))
+                continue;
+
+            filtered ??= new DamageSpecifier(delta);
+            filtered.DamageDict.Remove(type);
+        }
+
+        return filtered ?? delta;
     }
 
     private void AddRecipient(ICommonSession session, Entity<SunriseDamagePopupComponent> ent,
@@ -112,10 +133,8 @@ public sealed partial class SunriseDamagePopupSystem : EntitySystem
             total = FixedPoint2.New(MathF.Round(total.Float(), MidpointRounding.AwayFromZero));
 
         var coords = Transform(ent).Coordinates.GetRandomInRadius(ent.Comp.Radius, _random);
-        if (total > 0)
-            _vanilla.PopupCoordinates($"-{total}", coords, session, ent.Comp.DamagePopupType);
-        else
-            _vanilla.PopupCoordinates($"+{FixedPoint2.Abs(total)}", coords, session, ent.Comp.HealPopupType);
+        var type = total > 0 ? ent.Comp.DamagePopupType : ent.Comp.HealPopupType;
+        RaiseNetworkEvent(new SunriseLegacyDamagePopupEvent(GetNetCoordinates(coords), -total, type), session);
     }
 
     private void QueueDamage(ICommonSession session, Entity<SunriseDamagePopupComponent> ent, DamageSpecifier delta)
