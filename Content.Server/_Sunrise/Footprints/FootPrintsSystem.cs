@@ -15,7 +15,6 @@ using Robust.Shared.Physics.Components;
 using Robust.Shared.Prototypes;
 using Content.Server.Fluids.EntitySystems;
 using System.Numerics;
-using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.Footprints;
 
@@ -34,7 +33,6 @@ public sealed partial class FootprintSystem : EntitySystem
     [Dependency] private GravitySystem _gravity = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private PuddleSystem _puddleSystem = default!;
-    [Dependency] private IGameTiming _gameTiming = default!;
 
     #endregion
 
@@ -48,12 +46,10 @@ public sealed partial class FootprintSystem : EntitySystem
 
     #endregion
 
-    public const float PuddleMergeThreshold = 15f;
-    public static readonly float FootsVolume = 15f;
-    public static readonly float BodySurfaceVolume = 30f;
+    public static readonly float FootsVolume = 5f;
+    public static readonly float BodySurfaceVolume = 15f;
 
     private readonly HashSet<Entity<FootprintComponent>> _footprintBuffer = new();
-    private readonly HashSet<Entity<FootprintEmitterComponent>> _emitterBuffer = new();
 
     #region Initialization
     /// <summary>
@@ -150,28 +146,6 @@ public sealed partial class FootprintSystem : EntitySystem
         {
             QueueDel(ent);
         }
-    }
-
-    /// <summary>
-    /// Превращает следы тайла в лужу, если в них набралось достаточно жидкости.
-    /// </summary>
-    private bool TryMergeIntoPuddle(Entity<FootprintComponent> footprint, Solution solution, TileRef tileRef)
-    {
-        if (solution.Volume < PuddleMergeThreshold)
-            return false;
-
-        // Иначе тот, кто только что наследил, сразу впитает новую лужу обратно.
-        _emitterBuffer.Clear();
-        _lookup.GetLocalEntitiesIntersecting(tileRef.GridUid, tileRef.GridIndices, _emitterBuffer);
-        foreach (var emitter in _emitterBuffer)
-        {
-            emitter.Comp.PuddleAbsorptionCooldownUntil = _gameTiming.CurTime + TimeSpan.FromSeconds(1.5f);
-        }
-
-        var merged = new Solution(solution);
-        QueueDel(footprint);
-        _puddleSystem.TrySpillAt(tileRef, merged, out _, sound: false);
-        return true;
     }
 
     #endregion
@@ -282,12 +256,8 @@ public sealed partial class FootprintSystem : EntitySystem
             footprint = (uid, _footprintQuery.Comp(uid));
         }
 
-        if (TransferReagents(footprint, ent, solComp, stand) is not { } footprintSolution
-            || !TryMergeIntoPuddle(footprint, footprintSolution, tileRef))
-        {
-            AddMark(footprint, mark);
-        }
-
+        TransferReagents(footprint, ent, solComp, stand);
+        AddMark(footprint, mark);
         UpdateEmitterState(ent.Comp, transform);
     }
 
@@ -365,9 +335,9 @@ public sealed partial class FootprintSystem : EntitySystem
     }
 
     /// <summary>
-    /// Переносит реагенты вместе с ДНК в общий раствор следов тайла.
+    /// Переносит реагенты вместе с ДНК в общий раствор следов тайла. Всё, что не поместилось, остаётся на ногах или теле.
     /// </summary>
-    private Solution? TransferReagents(
+    private void TransferReagents(
         Entity<FootprintComponent> footprint,
         Entity<FootprintEmitterComponent> emitter,
         Entity<SolutionComponent> emitterSolution,
@@ -377,13 +347,16 @@ public sealed partial class FootprintSystem : EntitySystem
                 footprint.Comp.ContainerName,
                 ref footprint.Comp.SolutionContainer,
                 out var solution))
-            return null;
+            return;
 
-        var split = _solution.SplitSolution(emitterSolution,
-            stand ? emitter.Comp.TransferVolumeFoot : emitter.Comp.TransferVolumeDragMark);
+        var volume = FixedPoint2.New(stand ? emitter.Comp.TransferVolumeFoot : emitter.Comp.TransferVolumeDragMark);
+        volume = FixedPoint2.Min(volume, solution.AvailableVolume);
+        if (volume <= FixedPoint2.Zero)
+            return;
+
+        var split = _solution.SplitSolution(emitterSolution, volume);
 
         _solution.AddSolution(footprint.Comp.SolutionContainer.Value, split);
-        return solution;
     }
     #endregion
 

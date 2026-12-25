@@ -17,7 +17,7 @@ public sealed partial class FootprintComponent : Component
     /// <summary>
     /// Предел отпечатков на тайле. При превышении пропадает самый старый рисунок, реагенты остаются.
     /// </summary>
-    public const int MaxMarks = 12;
+    public const int MaxMarks = 6;
 
     /// <summary>
     /// Отпечатки от самого старого к самому новому.
@@ -39,9 +39,6 @@ public sealed partial class FootprintComponent : Component
     /// </summary>
     [ViewVariables]
     public Entity<SolutionComponent>? SolutionContainer;
-
-    [DataField]
-    public PrintType PrintType;
 }
 
 /// <summary>
@@ -53,12 +50,6 @@ public sealed partial class FootprintComponent : Component
 /// <param name="Color">Цвет вместе с прозрачностью.</param>
 [Serializable, NetSerializable]
 public readonly record struct FootprintMark(Vector2 Offset, Angle Rotation, string State, Color Color);
-
-public enum PrintType
-{
-    DragMark,
-    Foot
-}
 
 /// <summary>
 /// Компонент, отвечающий за создание следов, когда сущности наступают в лужи.
@@ -162,10 +153,10 @@ public sealed partial class FootprintEmitterComponent : Component
     public Entity<SolutionComponent>? BodySurfaceSolution;
 
     [ViewVariables(VVAccess.ReadWrite)]
-    public float TransferVolumeFoot = 2.5f;
+    public float TransferVolumeFoot = 0.5f;
 
     [ViewVariables(VVAccess.ReadWrite)]
-    public float TransferVolumeDragMark = 5.0f;
+    public float TransferVolumeDragMark = 1f;
 
     /// <summary>
     /// Смещение от центра сущности для размещения следа.
@@ -182,12 +173,6 @@ public sealed partial class FootprintEmitterComponent : Component
     /// Позиция последнего следа.
     /// </summary>
     public Vector2 LastStepPosition = Vector2.Zero;
-
-    /// <summary>
-    /// Timestamp (game time) until which the emitter cannot absorb fluid from puddles.
-    /// </summary>
-    [ViewVariables(VVAccess.ReadWrite)]
-    public TimeSpan PuddleAbsorptionCooldownUntil = TimeSpan.Zero;
 }
 
 /// <summary>

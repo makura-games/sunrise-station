@@ -56,7 +56,7 @@ public abstract partial class SharedPuddleSystem
                 continue;
 
             // Can't use .Average because FixedPoint2
-            var evaporationSpeed = evaporationSpeeds.Values.Sum() / evaporationSpeeds.Count * GetEvaporationMultiplier(uid); // Sunrise edit - каждый отпечаток сохнет сам по себе
+            var evaporationSpeed = evaporationSpeeds.Values.Sum() / evaporationSpeeds.Count;
             var reagentProportions = evaporationSpeeds.ToDictionary(kv => kv.Key,
                 kv => puddleSolution.GetTotalPrototypeQuantity(kv.Key) / puddleSolution.Volume);
 

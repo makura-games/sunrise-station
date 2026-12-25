@@ -9,12 +9,11 @@
     noRot: false
   - type: Sprite
     drawdepth: FloorObjects
-  # Общий раствор всех следов тайла: порог слияния в лужу (15) плюс запас на последний отпечаток.
+  # Общий раствор всех следов тайла. Когда он полон, новые отпечатки только рисуются.
   - type: Solution
     id: step
     solution: { maxVol: 20 }
   - type: Footprint
-    printType: Foot
   - type: Puddle
     solution: step
     canSlow: false
@@ -25,6 +24,3 @@
   name: drag mark
   parent: Footstep
   id: DragMark
-  components:
-  - type: Footprint
-    printType: DragMark

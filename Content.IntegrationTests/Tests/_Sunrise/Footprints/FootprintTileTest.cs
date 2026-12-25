@@ -12,6 +12,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Fluids;
 using Content.Shared.Fluids.Components;
 using Content.Shared.Forensics.Components;
+using Content.Shared.Interaction;
 using Robust.Client.GameObjects;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -105,10 +106,10 @@ public sealed class FootprintTileTest : GameTest
 
         await Server.WaitAssertion(() =>
         {
-            Soak("DNA-A", 5);
+            Soak("DNA-A", 1);
             StepTo(0.3f);
             StepTo(0.55f);
-            Soak("DNA-B", 5);
+            Soak("DNA-B", 4);
             StepTo(0.8f);
 
             var footprint = Footprints().Single();
@@ -121,7 +122,7 @@ public sealed class FootprintTileTest : GameTest
             Assert.Multiple(() =>
             {
                 Assert.That(footprint.Comp.Marks, Has.Count.EqualTo(3));
-                Assert.That(solution.Volume, Is.EqualTo(FixedPoint2.New(7.5f)));
+                Assert.That(solution.Volume, Is.EqualTo(FixedPoint2.New(1.5f)));
                 Assert.That(dna, Is.EquivalentTo(new[] { "DNA-A", "DNA-B" }));
                 Assert.That(SEntMan.GetComponent<ForensicsComponent>(footprint).DNAs, Is.SupersetOf(new[] { "DNA-A", "DNA-B" }));
                 Assert.That(SEntMan.HasComponent<PhysicsComponent>(footprint), Is.False);
@@ -159,30 +160,48 @@ public sealed class FootprintTileTest : GameTest
     }
 
     [Test]
-    public async Task EnoughBloodTurnsIntoPuddleWithDna()
+    public async Task FullTileKeepsBloodOnFeet()
     {
         await Setup();
 
         await Server.WaitAssertion(() =>
         {
-            Soak("DNA-A", 15);
+            var solutions = Server.System<SharedSolutionContainerSystem>();
+            var emitter = SEntMan.GetComponent<FootprintEmitterComponent>(_emitter);
             var x = 0.05f;
-            for (var i = 0; i < 6; i++)
+
+            void Walk(int steps)
             {
-                x = x > 0.5f ? 0.2f : 0.8f;
-                StepTo(x);
+                for (var i = 0; i < steps; i++)
+                {
+                    x = x > 0.5f ? 0.2f : 0.8f;
+                    StepTo(x);
+                }
             }
 
-            Assert.That(Server.System<PuddleSystem>().TryGetPuddle(TestMap!.Tile, out var puddle), Is.True);
-            var puddleComp = SEntMan.GetComponent<PuddleComponent>(puddle);
-            Assert.That(Server.System<SharedSolutionContainerSystem>()
-                .TryGetSolution(puddle, puddleComp.SolutionName, out _, out var solution), Is.True);
-            Assert.That(solution!.Volume, Is.EqualTo(FixedPoint2.New(15)));
-            Assert.That(solution.Contents.Single().Reagent.EnsureReagentData().OfType<DnaData>().Single().DNA, Is.EqualTo("DNA-A"));
-        });
+            // 20 единиц тайла набираются за 40 шагов, запаса на ногах хватает на 10.
+            for (var i = 0; i < 4; i++)
+            {
+                Soak("DNA-A", 5);
+                Walk(10);
+            }
 
-        await Pair.RunTicksSync(2);
-        await Server.WaitAssertion(() => Assert.That(Footprints(), Is.Empty));
+            Soak("DNA-B", 5);
+            Walk(10);
+
+            Assert.That(solutions.TryGetSolution(_emitter, emitter.FootsSolutionName, out _, out var feet), Is.True);
+            var footprint = Footprints().Single();
+            var solution = GetSolution(footprint);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(Server.System<PuddleSystem>().TryGetPuddle(TestMap!.Tile, out _), Is.False);
+                Assert.That(footprint.Comp.Marks, Has.Count.EqualTo(FootprintComponent.MaxMarks));
+                Assert.That(solution.Volume, Is.EqualTo(FixedPoint2.New(20)));
+                Assert.That(solution.Contents.Single().Reagent.EnsureReagentData().OfType<DnaData>().Single().DNA, Is.EqualTo("DNA-A"));
+                Assert.That(feet!.Volume, Is.EqualTo(FixedPoint2.New(5)));
+            });
+        });
     }
 
     [Test]
@@ -192,28 +211,32 @@ public sealed class FootprintTileTest : GameTest
 
         await Server.WaitAssertion(() =>
         {
-            Soak("DNA-A", 10);
+            Soak("DNA-A", 5);
             StepTo(0.3f);
             StepTo(0.55f);
             StepTo(0.8f);
 
             var mop = SEntMan.SpawnEntity(Mop, TestMap!.GridCoords);
-            var absorbent = SEntMan.GetComponent<AbsorbentComponent>(mop);
-            Assert.That(Server.System<SharedSolutionContainerSystem>()
-                .TryGetSolution(mop, absorbent.SolutionName, out var absorbed), Is.True);
-
-            // Один проход собирает все следы тайла, хотя их объём больше лимита сбора для одного следа.
             var footprint = Footprints().Single();
-            Server.System<SharedAbsorbentSystem>()
-                .CleanFootprints(_emitter, mop, absorbent, absorbed!.Value, [footprint], TestMap.GridCoords);
+
+            // Один клик шваброй по следу собирает все следы тайла.
+            Server.System<SharedInteractionSystem>()
+                .InteractDoAfter(_emitter, mop, footprint, TestMap.GridCoords.Offset(new Vector2(0.3f, 0.5f)), true, needHand: false);
 
             Assert.That(GetSolution(footprint).GetTotalPrototypeQuantity("Blood"), Is.EqualTo(FixedPoint2.Zero));
-            Assert.That(absorbed.Value.Comp.Solution.GetTotalPrototypeQuantity("Blood"), Is.EqualTo(FixedPoint2.New(7.5f)));
+            Assert.That(GetAbsorbed(mop, "Blood"), Is.EqualTo(FixedPoint2.New(1.5f)));
         });
 
-        // 2.5 единицы воды на след при скорости 0.3 в секунду сохнут 9 секунд.
-        await Pair.RunSeconds(11);
+        // 1.5 единицы воды при скорости 0.3 в секунду сохнут 5 секунд.
+        await Pair.RunSeconds(7);
         await Server.WaitAssertion(() => Assert.That(Footprints(), Is.Empty));
+    }
+
+    private FixedPoint2 GetAbsorbed(EntityUid mop, string reagent)
+    {
+        var name = SEntMan.GetComponent<AbsorbentComponent>(mop).SolutionName;
+        Assert.That(Server.System<SharedSolutionContainerSystem>().TryGetSolution(mop, name, out _, out var solution), Is.True);
+        return solution!.GetTotalPrototypeQuantity(reagent);
     }
 
     [Test]

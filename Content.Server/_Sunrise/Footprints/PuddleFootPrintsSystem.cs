@@ -6,7 +6,6 @@ using Content.Shared.Fluids.Components;
 using Content.Shared.Standing;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.Footprints;
 
@@ -19,7 +18,6 @@ public sealed partial class PuddleFootprintSystem : EntitySystem
 
     [Dependency] private SharedSolutionContainerSystem _solutionSystem = default!;
     [Dependency] private StandingStateSystem _standingStateSystem = default!;
-    [Dependency] private IGameTiming _gameTiming = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -40,9 +38,6 @@ public sealed partial class PuddleFootprintSystem : EntitySystem
         if (!TryComp<PuddleComponent>(ent, out var puddle)
             || !TryComp<FootprintEmitterComponent>(args.OtherEntity, out var emitter)
             || !_solutionSystem.ResolveSolution(ent.Owner, puddle.SolutionName, ref puddle.Solution, out var puddleSolutions))
-            return;
-
-        if (_gameTiming.CurTime < emitter.PuddleAbsorptionCooldownUntil)
             return;
 
         var stand = !_standingStateSystem.IsDown(args.OtherEntity);
