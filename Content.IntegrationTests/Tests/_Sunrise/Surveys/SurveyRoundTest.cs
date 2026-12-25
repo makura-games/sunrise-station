@@ -245,7 +245,14 @@ public sealed class SurveyRoundTest : GameTest
             Assert.That(button.HasStyleClass(StyleClass.Negative), Is.True);
         });
 
-        await server.WaitPost(() => server.System<SharedMindSystem>().UnVisit(server.PlayerMan.SessionsDict[user]));
+        // Приглашение получает любой призрак, поэтому дальше персонаж жив.
+        await server.WaitPost(() =>
+        {
+            var session = server.PlayerMan.SessionsDict[user];
+            server.System<SharedMindSystem>().UnVisit(session);
+            server.System<MobStateSystem>().ChangeMobState(session.AttachedEntity!.Value, MobState.Alive);
+            surveys.GhostReminderRepeat = TimeSpan.FromSeconds(5);
+        });
         await pair.RunTicksSync(10);
         received.Clear();
         var elapsed = System.Diagnostics.Stopwatch.StartNew();
@@ -264,6 +271,18 @@ public sealed class SurveyRoundTest : GameTest
         }
         await Wait(() => received.Any(m => m.GhostReminder));
         Assert.That(received.Count(m => m.GhostReminder), Is.EqualTo(1));
+
+        // Игрок ничего не прошёл: приглашение повторяется после паузы, но только один раз.
+        elapsed.Restart();
+        await Wait(() => received.Count(m => m.GhostReminder) == 2);
+        Assert.That(elapsed.Elapsed, Is.GreaterThan(TimeSpan.FromSeconds(3)));
+        elapsed.Restart();
+        while (elapsed.Elapsed < TimeSpan.FromSeconds(7))
+        {
+            await Task.Delay(250);
+            await pair.RunTicksSync(1);
+        }
+        Assert.That(received.Count(m => m.GhostReminder), Is.EqualTo(2));
         await server.WaitPost(() => server.CfgMan.SetCVar(Vars.SurveysAutoOpen, true));
 
         var opened = ServerSurveys.Conversion.WithLabels("post_round", "opened");
@@ -299,9 +318,17 @@ public sealed class SurveyRoundTest : GameTest
             Assert.That(surveys.IsRelevant(session, Bound("preset:Nukeops")), Is.False);
         });
         await pair.RunTicksSync(10);
+
+        // Сразу открыта первая анкета по раунду, но начатой она до ответа не считается.
+        SurveyWindow Window() => ui.WindowRoot.Children.OfType<SurveyWindow>().Single();
+        await client.WaitAssertion(() => Assert.That(
+            Window().FindControl<RichTextLabel>("Heading").GetFormattedMessage()?.ToString(), Is.EqualTo("Опрос 5")));
+        Assert.That(started.Value, Is.EqualTo(beforeStart));
+        await SurveyWindowTest.ClickControl(pair, () => Window().FindControl<Button>("BackButton"));
+        await pair.RunTicksSync(3);
         await client.WaitAssertion(() =>
         {
-            var window = ui.WindowRoot.Children.OfType<SurveyWindow>().Single();
+            var window = Window();
             var body = window.FindControl<BoxContainer>("Body").Children.ToArray();
             Assert.That(body.OfType<PanelContainer>().Count(), Is.EqualTo(6));
             // Группа опросов по раунду и остальные разделены заголовками.

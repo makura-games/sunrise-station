@@ -82,5 +82,5 @@ sunrise-surveys-vote-sending = Отправляем голос…
 sunrise-surveys-relevant = По вашему раунду
 sunrise-surveys-next-form = Следующая анкета
 sunrise-surveys-progress = Пройдено { $done } из { $total }
-sunrise-surveys-ghost-tip = Есть минутка? Нажмите на меня, чтобы пройти опросы о раунде!
+sunrise-surveys-ghost-tip = Есть минутка? Нажмите на меня, чтобы пройти опрос!
 sunrise-surveys-other = Остальные
