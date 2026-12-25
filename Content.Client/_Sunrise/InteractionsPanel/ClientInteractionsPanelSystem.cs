@@ -9,7 +9,7 @@ namespace Content.Client._Sunrise.InteractionsPanel;
 /// <summary>
 /// Клиентская система панели взаимодействий для мгновенного отображения пункта в меню без зависимости от локали.
 /// </summary>
-public sealed class ClientInteractionsPanelSystem : EntitySystem
+public sealed partial class ClientInteractionsPanelSystem : EntitySystem
 {
     [Dependency] private MobStateSystem _mobState = default!;
 

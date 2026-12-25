@@ -8,7 +8,7 @@ namespace Content.Shared._Sunrise.InteractionsPanel;
 /// <summary>
 /// Общая система панели взаимодействий для мгновенного отображения кнопки в контекстном меню.
 /// </summary>
-public abstract class SharedInteractionsPanelSystem : EntitySystem
+public abstract partial class SharedInteractionsPanelSystem : EntitySystem
 {
     [Dependency] private MobStateSystem _mobState = default!;
 
