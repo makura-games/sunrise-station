@@ -41,7 +41,7 @@ public sealed partial class PhotoReplaySystem : EntitySystem
 
     // У Clyde общий список для всех видов. Рисуем только сохранённый мир, без слоёв
     // наблюдателя. Декали, фон и освещение движок тоже проводит через Overlay.
-    internal void RenderFrame(Action render)
+    internal void RenderFrame(Action render, Overlay? sceneOverlay = null)
     {
         const OverlaySpace screen = OverlaySpace.ScreenSpace | OverlaySpace.ScreenSpaceBelowWorld;
         var hidden = _overlays.AllOverlays.Where(overlay =>
@@ -52,10 +52,14 @@ public sealed partial class PhotoReplaySystem : EntitySystem
         {
             foreach (var overlay in hidden)
                 _overlays.RemoveOverlay(overlay);
+            if (sceneOverlay != null)
+                _overlays.AddOverlay(sceneOverlay);
             render();
         }
         finally
         {
+            if (sceneOverlay != null)
+                _overlays.RemoveOverlay(sceneOverlay);
             foreach (var overlay in hidden)
                 _overlays.AddOverlay(overlay);
         }

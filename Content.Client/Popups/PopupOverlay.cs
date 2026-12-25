@@ -55,10 +55,7 @@ public sealed class PopupOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        // Sunrise edit start - исключаем повторную отрисовку текста
-        // if (args.ViewportControl == null)
-        if (args.ViewportControl == null || _popup.Presenter != null)
-        // Sunrise edit end
+        if (args.ViewportControl == null)
             return;
 
         args.DrawingHandle.SetTransform(Matrix3x2.Identity);
@@ -90,6 +87,11 @@ public sealed class PopupOverlay : Overlay
 
         foreach (var popup in _popup.WorldLabels)
         {
+            // Sunrise added start - старые числа рисуем независимо от оформления обычных уведомлений
+            if (_popup.Presenter != null && !popup.LegacyDamage)
+                continue;
+            // Sunrise added end
+
             var mapPos = _transform.ToMapCoordinates(popup.InitialPos);
 
             if (mapPos.MapId != args.MapId)

@@ -286,6 +286,12 @@ public sealed partial class ChatUIController : UIController
         if (panel is null)
             return;
 
+        ApplyChatWindowOpacity(panel, opacity);
+    }
+
+    // Sunrise added: общая прозрачность игрового чата и его предпросмотра.
+    internal static void ApplyChatWindowOpacity(PanelContainer panel, float opacity)
+    {
         Color color;
         if (panel.PanelOverride is StyleBoxFlat styleBoxFlat)
             color = styleBoxFlat.BackgroundColor;

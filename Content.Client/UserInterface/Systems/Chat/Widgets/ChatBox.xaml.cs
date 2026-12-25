@@ -51,6 +51,10 @@ public partial class ChatBox : UIWidget
         ChatInput.FilterButton.Popup.OnChannelFilter += OnChannelFilter;
         ChatInput.FilterButton.Popup.OnNewHighlights += OnNewHighlights;
         _controller = UserInterfaceManager.GetUIController<ChatUIController>();
+        // Sunrise added start - пример в настройках не участвует в обмене сообщениями раунда
+        if (this is _Sunrise.Options.UI.ChatPreview)
+            return;
+        // Sunrise added end
         _controller.MessageAdded += OnMessageAdded;
         _controller.HighlightsUpdated += OnHighlightsUpdated;
         _controller.RegisterChat(this);

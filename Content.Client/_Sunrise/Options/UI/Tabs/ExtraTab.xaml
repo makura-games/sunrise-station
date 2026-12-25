@@ -4,8 +4,8 @@
                 xmlns:settings="clr-namespace:Content.Client._Sunrise.Options.UI">
     <BoxContainer Orientation="Vertical">
         <BoxContainer Orientation="Horizontal" SeparationOverride="0" VerticalExpand="True">
-            <settings:SettingsSidebar Name="Sidebar" />
-            <TabContainer Name="SectionTabs" TabsVisible="False" HorizontalExpand="True" VerticalExpand="True">
+            <settings:SettingsSidebar Name="Sidebar" Access="Public" />
+            <TabContainer Name="SectionTabs" Access="Public" TabsVisible="False" HorizontalExpand="True" VerticalExpand="True">
                 <ScrollContainer HScrollEnabled="False">
                     <BoxContainer Orientation="Vertical" Margin="8 8 8 8">
 
@@ -22,33 +22,12 @@
 
                     </BoxContainer>
                 </ScrollContainer>
-                <ScrollContainer HScrollEnabled="False">
-                    <BoxContainer Orientation="Vertical" Margin="8">
-                        <!-- Бой -->
-                        <Label Text="{Loc 'ui-options-sunrise-general-combat'}"
-                               StyleClasses="LabelKeyText" />
-                        <CheckBox Name="TracesCheckBox"
-                                  Text="{Loc 'ui-options-trace'}"
-                                  ToolTip="{Loc 'ui-options-trace-tooltip'}" />
-
-                        <Label Text="{Loc 'sunrise-popup-settings-numbers'}" StyleClasses="LabelKeyText" />
-                        <CheckBox Name="DamageOverlayEnableCheckBox" Text="{Loc 'ui-options-damage-overlay-enable'}" />
-                        <CheckBox Name="DamageOverlaySelfCheckBox" Text="{Loc 'ui-options-damage-overlay-self'}" />
-                        <CheckBox Name="DamageOverlayStructuresCheckBox"
-                                  Text="{Loc 'ui-options-damage-overlay-structures'}" />
-                        <CheckBox Name="PopupHealing" Text="{Loc 'sunrise-popup-settings-healing'}" />
-                        <CheckBox Name="PopupFractions" Text="{Loc 'sunrise-popup-settings-fractions'}"
-                                  ToolTip="{Loc 'sunrise-popup-settings-fractions-hint'}" />
-
-                    </BoxContainer>
-                </ScrollContainer>
-                <ScrollContainer HScrollEnabled="False">
+                <ScrollContainer Name="PopupPage" HScrollEnabled="False">
                     <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="4">
+                        <BoxContainer Name="PopupSlot" Orientation="Vertical" Margin="0 0 0 12" SeparationOverride="6" Visible="False" />
                         <Label Text="{Loc 'sunrise-popup-settings-heading'}" StyleClasses="LabelKeyText" />
                         <CheckBox Name="EnhancedPopups" Text="{Loc 'sunrise-popup-settings-enhanced'}"
                                   ToolTip="{Loc 'sunrise-popup-settings-enhanced-hint'}" />
-                        <CheckBox Name="EnhancedDamagePopups" Text="{Loc 'sunrise-popup-settings-enhanced-damage'}"
-                                  ToolTip="{Loc 'sunrise-popup-settings-enhanced-damage-hint'}" />
                         <CheckBox Name="EnhancedEmotePopups" Text="{Loc 'sunrise-popup-settings-enhanced-emotes'}"
                                   ToolTip="{Loc 'sunrise-popup-settings-enhanced-emotes-hint'}" />
                         <Label Text="{Loc 'sunrise-popup-settings-appearance'}"
@@ -57,16 +36,35 @@
                         <BoxContainer Name="PopupAppearance" Orientation="Vertical">
                             <ui:OptionDropDown Name="PopupTheme" Title="{Loc 'sunrise-popup-settings-theme'}" />
                             <ui:OptionSlider Name="PopupScale" Title="{Loc 'sunrise-popup-settings-scale'}" />
-                            <ui:OptionSlider Name="PopupNumberScale" Title="{Loc 'sunrise-popup-settings-number-scale'}" />
                             <ui:OptionSlider Name="PopupOpacity" Title="{Loc 'sunrise-popup-settings-opacity'}" />
                             <ui:OptionSlider Name="PopupDuration" Title="{Loc 'sunrise-popup-settings-duration'}" />
                             <CheckBox Name="PopupAnimations" Text="{Loc 'sunrise-popup-settings-animations'}" />
                             <CheckBox Name="PopupAvoidOverlap" Text="{Loc 'sunrise-popup-settings-avoid-overlap'}" />
                         </BoxContainer>
-
+                    </BoxContainer>
+                </ScrollContainer>
+                <ScrollContainer Name="DamagePage" HScrollEnabled="False">
+                    <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="4">
+                        <BoxContainer Name="DamageSlot" Orientation="Vertical" Margin="0 0 0 12" SeparationOverride="6" Visible="False" />
+                        <Label Text="{Loc 'sunrise-popup-settings-numbers'}" StyleClasses="LabelKeyText" />
+                        <CheckBox Name="DamageOverlayEnableCheckBox" Text="{Loc 'ui-options-damage-overlay-enable'}" />
+                        <CheckBox Name="DamageOverlaySelfCheckBox" Text="{Loc 'ui-options-damage-overlay-self'}" />
+                        <CheckBox Name="DamageOverlayStructuresCheckBox"
+                                  Text="{Loc 'ui-options-damage-overlay-structures'}" />
+                        <CheckBox Name="PopupHealing" Text="{Loc 'sunrise-popup-settings-healing'}" />
+                        <CheckBox Name="PopupFractions" Text="{Loc 'sunrise-popup-settings-fractions'}"
+                                  ToolTip="{Loc 'sunrise-popup-settings-fractions-hint'}" />
+                        <Label Text="{Loc 'sunrise-popup-settings-appearance'}" StyleClasses="LabelKeyText" Margin="0 8 0 0" />
+                        <CheckBox Name="EnhancedDamagePopups" Text="{Loc 'sunrise-popup-settings-enhanced-damage'}"
+                                  ToolTip="{Loc 'sunrise-popup-settings-enhanced-damage-hint'}" />
+                        <ui:OptionDropDown Name="DamageTheme" Title="{Loc 'sunrise-popup-settings-theme'}" />
+                        <ui:OptionSlider Name="PopupNumberScale" Title="{Loc 'sunrise-popup-settings-number-scale'}" />
+                        <ui:OptionSlider Name="DamageOpacity" Title="{Loc 'sunrise-popup-settings-opacity'}" />
+                        <ui:OptionSlider Name="DamageDuration" Title="{Loc 'sunrise-popup-settings-duration'}" />
+                        <CheckBox Name="DamageAnimations" Text="{Loc 'sunrise-popup-settings-animations'}" />
+                        <CheckBox Name="DamageAvoidOverlap" Text="{Loc 'sunrise-popup-settings-avoid-overlap'}" />
                         <CheckBox Name="PopupIcons" Text="{Loc 'sunrise-popup-settings-icons'}"
                                   ToolTip="{Loc 'sunrise-popup-settings-icons-hint'}" />
-
                     </BoxContainer>
                 </ScrollContainer>
                 <ScrollContainer HScrollEnabled="False">
@@ -83,7 +81,7 @@
 
                     </BoxContainer>
                 </ScrollContainer>
-                <ScrollContainer HScrollEnabled="False">
+                <ScrollContainer Name="TtsPage" HScrollEnabled="False">
                     <BoxContainer Orientation="Vertical" Margin="12" SeparationOverride="6">
                         <Label Text="{Loc 'ui-options-tts-playback'}" StyleClasses="LabelKeyText" />
                         <CheckBox Name="TtsClientCheckBox" Text="{Loc 'ui-options-tts-enabled'}"
@@ -101,22 +99,29 @@
                                          ToolTip="{Loc 'ui-options-tts-radio-volume-tooltip'}" />
                         <ui:OptionSlider Name="SliderTtsAnnounce" Title="{Loc 'ui-options-tts-announce-volume'}"
                                          ToolTip="{Loc 'ui-options-tts-announce-volume-tooltip'}" />
+                        <Label Name="TtsSampleStatus" Visible="False" />
                     </BoxContainer>
                 </ScrollContainer>
-                <ScrollContainer HScrollEnabled="False">
+                <ScrollContainer Name="GraphicsPage" HScrollEnabled="False">
                     <BoxContainer Orientation="Vertical" Margin="8">
+                        <BoxContainer Name="GraphicsSlot" Orientation="Vertical" Margin="0 0 0 12" SeparationOverride="6" Visible="False" />
                         <!-- Графика -->
                         <Label Text="{Loc 'ui-options-sunrise-general-graphics'}" StyleClasses="LabelKeyText" />
-                        <CheckBox Name="ChatIconsEnableCheckBox" Text="{Loc 'ui-options-chat-icons-enable'}" />
-                        <CheckBox Name="ChatPointingVisualsEnableCheckBox"
-                                  Text="{Loc 'ui-options-chat-pointing-visuals-enable'}" />
                         <CheckBox Name="LightBloomEnabledCheckBox"
                                   Text="{Loc 'ui-options-light-bloom-enable'}"
                                   ToolTip="{Loc 'ui-options-light-bloom-enable-tooltip'}" />
                         <ui:OptionSlider Name="LightBloomStrengthSlider"
                                          Title="{Loc 'ui-options-light-bloom-strength'}"
                                          ToolTip="{Loc 'ui-options-light-bloom-strength-tooltip'}" />
-
+                    </BoxContainer>
+                </ScrollContainer>
+                <ScrollContainer Name="ChatPage" HScrollEnabled="False">
+                    <BoxContainer Orientation="Vertical" Margin="8">
+                        <BoxContainer Name="ChatSlot" Orientation="Vertical" Margin="0 0 0 12" SeparationOverride="6" Visible="False" />
+                        <Label Text="{Loc 'sunrise-settings-chat'}" StyleClasses="LabelKeyText" />
+                        <CheckBox Name="ChatIconsEnableCheckBox" Text="{Loc 'ui-options-chat-icons-enable'}" />
+                        <CheckBox Name="ChatPointingVisualsEnableCheckBox"
+                                  Text="{Loc 'ui-options-chat-pointing-visuals-enable'}" />
                     </BoxContainer>
                 </ScrollContainer>
                 <BoxContainer Name="SunriseControls" Orientation="Vertical">

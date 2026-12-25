@@ -12,7 +12,6 @@ ui-options-damage-overlay-self = Показывать урон по себе
 ui-options-sunrise-general-audio = Аудио
 ui-options-sunrise-general-graphics = Графика
 ui-options-sunrise-general-lobby = Лобби
-ui-options-sunrise-general-combat = Бой
 ui-options-tab-extra = Экстра
 ui-options-tape-player-enabled = Школьники с колонками (Нужен рестарт раунда)
 ui-options-jump-sound-disable = Отключить звук прыжка
@@ -30,10 +29,6 @@ ui-options-function-hold-look-up = Удерживать клавишу для п
 ui-options-chat-icons-enable = Использовать иконки профессий в чате
 ui-options-chat-pointing-visuals-enable = Отображать указывания с иконками в чате
 ui-options-play-heartbeat-sound = Проигрывать звук сердцебиения
-ui-options-trace = Отображать траекторию пули
-ui-options-trace-tooltip =
-    Если у вас задержки при стрельбе, снимите эту галочку,
-    и хитскан не будет отображать текстуру дыма за летящей пулей.
 ui-options-tts-enabled = Включить синтез речи (TTS)
 ui-options-tts-queue = Воспроизводить сообщения гарнитуры по очереди
 ui-options-tts-radio-ghost-enabled = Слышать гарнитуру в режиме призрака

@@ -260,7 +260,7 @@ public sealed partial class SunriseFloatingPopupTest
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var cfg = pair.Client.ResolveDependency<IConfigurationManager>();
         var network = (IEntityNetworkManager) pair.Client.EntMan;
-        var received = new List<PopupCoordinatesEvent>();
+        var received = new List<SunriseLegacyDamagePopupEvent>();
         var groups = 0;
         EntityUid target = default;
         var oldEnhanced = cfg.GetCVar(SunriseCCVars.EnhancedDamagePopups);
@@ -269,7 +269,7 @@ public sealed partial class SunriseFloatingPopupTest
 
         void OnMessage(object? sender, object message)
         {
-            if (message is PopupCoordinatesEvent popup)
+            if (message is SunriseLegacyDamagePopupEvent popup)
                 received.Add(popup);
             if (message is SunriseFloatingPopupEvent)
                 groups++;
@@ -301,11 +301,11 @@ public sealed partial class SunriseFloatingPopupTest
             {
                 Assert.That(groups, Is.Zero);
                 Assert.That(received, Has.Count.EqualTo(3));
-                Assert.That(received[0].Message, Is.EqualTo("-8"));
+                Assert.That(SunriseLegacyDamagePopupEvent.Format(received[0].Amount), Is.EqualTo("-8"));
                 Assert.That(received[0].Type, Is.EqualTo(PopupType.MediumCautionFloating));
-                Assert.That(received[1].Message, Is.EqualTo("-8"));
+                Assert.That(SunriseLegacyDamagePopupEvent.Format(received[1].Amount), Is.EqualTo("-8"));
                 Assert.That(received[1].Coordinates, Is.Not.EqualTo(received[0].Coordinates));
-                Assert.That(received[2].Message, Is.EqualTo("+2"));
+                Assert.That(SunriseLegacyDamagePopupEvent.Format(received[2].Amount), Is.EqualTo("+2"));
                 Assert.That(received[2].Type, Is.EqualTo(PopupType.LargeGreen));
             });
 
@@ -325,7 +325,7 @@ public sealed partial class SunriseFloatingPopupTest
             await pair.Client.WaitAssertion(() =>
             {
                 Assert.That(received, Has.Count.EqualTo(1));
-                Assert.That(received[0].Message, Is.EqualTo("-4"));
+                Assert.That(SunriseLegacyDamagePopupEvent.Format(received[0].Amount), Is.EqualTo("-4"));
             });
         }
         finally

@@ -14,7 +14,7 @@ namespace Content.Shared._Sunrise.Options;
 /// </summary>
 public static class SettingsMetricsCatalog
 {
-    public const int Version = 6;
+    public const int Version = 9;
 
     private static readonly CVarDef[] CVarsToCollect =
     [
@@ -133,8 +133,12 @@ public static class SettingsMetricsCatalog
         SunriseSettingsCVars.TTSRadioVolume,
         SunriseSettingsCVars.TTSVolume,
         SunriseSettingsCVars.TapePlayerClientEnabled,
-        SunriseSettingsCVars.TracesEnabled,
         SunriseSettingsCVars.VoteMusicDisable,
+        SunriseSettingsCVars.DamageTheme,
+        SunriseSettingsCVars.DamageDuration,
+        SunriseSettingsCVars.DamageAnimations,
+        SunriseSettingsCVars.DamageAvoidOverlap,
+        SunriseSettingsCVars.PopupTextOpacity,
     ];
 
     private static readonly BoundKeyFunction[] KeysToCollect =

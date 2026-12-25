@@ -62,7 +62,13 @@ public sealed partial class LightingOverlaySystem : EntitySystem
         if (_overlay.HasOverlay<PointLightingOverlay>())
             return;
 
-        _bloomOverlay ??= new PointLightingOverlay(
+        _bloomOverlay ??= CreateOverlay(_bloomStrength);
+        _overlay.AddOverlay(_bloomOverlay);
+    }
+
+    internal PointLightingOverlay CreateOverlay(float strength)
+    {
+        return new PointLightingOverlay(
             _bloomTree,
             ProtoMan,
             _sprite,
@@ -71,9 +77,7 @@ public sealed partial class LightingOverlaySystem : EntitySystem
             (int) DrawDepth.Effects,
             0.8f,
             0.05f,
-            _bloomStrength);
-
-        _overlay.AddOverlay(_bloomOverlay);
+            strength);
     }
 
     private void OnBloomStrengthChanged(float strength)

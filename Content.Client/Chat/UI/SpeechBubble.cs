@@ -130,7 +130,7 @@ namespace Content.Client.Chat.UI
                 _verticalOffsetAchieved = MathHelper.Lerp(_verticalOffsetAchieved, VerticalOffset, 10 * args.DeltaSeconds);
             }
 
-            if (!_entityManager.TryGetComponent<TransformComponent>(_senderEntity, out var xform) || xform.MapID != _eyeManager.CurrentEye.Position.MapId)
+            if (!_entityManager.TryGetComponent<TransformComponent>(_senderEntity, out var xform) || (PreviewProjection == null && xform.MapID != _eyeManager.CurrentEye.Position.MapId)) // Sunrise edit
             {
                 Modulate = Color.White.WithAlpha(0);
                 return;
@@ -152,10 +152,13 @@ namespace Content.Client.Chat.UI
             if (_entityManager.TryGetComponent<SpeechComponent>(_senderEntity, out var speech))
                 baseOffset = speech.SpeechBubbleOffset;
 
-            var offset = (-_eyeManager.CurrentEye.Rotation).ToWorldVec() * -(EntityVerticalOffset + baseOffset);
+            // Sunrise edit start - камера предпросмотра смотрит на отдельную карту.
+            var rotation = PreviewProjection == null ? _eyeManager.CurrentEye.Rotation : Angle.Zero;
+            var offset = (-rotation).ToWorldVec() * -(EntityVerticalOffset + baseOffset);
             var worldPos = _transformSystem.GetWorldPosition(xform) + offset;
 
-            var lowerCenter = _eyeManager.WorldToScreen(worldPos) / UIScale;
+            var lowerCenter = (PreviewProjection?.Invoke(worldPos) ?? _eyeManager.WorldToScreen(worldPos)) / UIScale;
+            // Sunrise edit end
             var screenPos = lowerCenter - new Vector2(ContentSize.X / 2, ContentSize.Y + _verticalOffsetAchieved);
             // Round to nearest 0.5
             screenPos = (screenPos * 2).Rounded() / 2;

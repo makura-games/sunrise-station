@@ -91,7 +91,8 @@ public sealed partial class PopupSystem : SharedPopupSystem
         EntityCoordinates coordinates,
         EntityUid? entity,
         bool recordReplay,
-        EntityUid? origin = null)
+        EntityUid? origin = null,
+        bool legacyDamage = false) // Sunrise added - выбор старого оформления урона
     {
         if (message == null)
             return;
@@ -109,7 +110,7 @@ public sealed partial class PopupSystem : SharedPopupSystem
                 _replayRecording.RecordClientMessage(new PopupCoordinatesEvent(message, type, Timing.CurTick, GetNetCoordinates(coordinates), 0));
         }
 
-        var popupData = new WorldPopupData(message, type, coordinates, entity);
+        var popupData = new WorldPopupData(message, type, coordinates, entity, legacyDamage); // Sunrise edit - не объединяем урон с текстом
         if (_aliveWorldLabels.TryGetValue(popupData, out var existingLabel))
         {
             WrapAndRepeatPopup(existingLabel, popupData.Message);
@@ -118,6 +119,7 @@ public sealed partial class PopupSystem : SharedPopupSystem
 
         var label = new WorldPopupLabel(coordinates)
         {
+            LegacyDamage = legacyDamage, // Sunrise added - отдельное оформление урона
             Source = entity, // Sunrise added - сохраняем цель для размещения над спрайтом
             Text = message,
             Type = type,
@@ -327,6 +329,7 @@ public sealed partial class PopupSystem : SharedPopupSystem
         if (_aliveWorldLabels.Count == 0 && _aliveCursorLabels.Count == 0)
             return;
 
+        var originalFrameTime = frameTime; // Sunrise added - длительность старого урона не зависит от плашек
         frameTime /= Presenter?.Duration ?? 1f; // Sunrise added - длительность мировых и курсорных сообщений
 
         if (_aliveWorldLabels.Count > 0)
@@ -334,7 +337,10 @@ public sealed partial class PopupSystem : SharedPopupSystem
             var aliveWorldToRemove = new ValueList<WorldPopupData>();
             foreach (var (data, label) in _aliveWorldLabels)
             {
-                label.TotalTime += frameTime;
+                // Sunrise edit start - сохраняем исходную длительность старых чисел
+                label.TotalTime += label.LegacyDamage
+                    ? originalFrameTime : frameTime;
+                // Sunrise edit end
                 if (label.TotalTime > GetPopupLifetime(label) || Deleted(label.InitialPos.EntityId))
                 {
                     aliveWorldToRemove.Add(data);
@@ -374,6 +380,7 @@ public sealed partial class PopupSystem : SharedPopupSystem
 
     public sealed class WorldPopupLabel(EntityCoordinates coordinates) : PopupLabel
     {
+        internal bool LegacyDamage { get; init; } // Sunrise added - ванильные числа
         public EntityUid? Source { get; init; } // Sunrise added - у сообщений по координатам цель отсутствует
 
         /// <summary>
@@ -392,7 +399,8 @@ public sealed partial class PopupSystem : SharedPopupSystem
         string Message,
         PopupType Type,
         EntityCoordinates Coordinates,
-        EntityUid? Entity);
+        EntityUid? Entity,
+        bool LegacyDamage); // Sunrise added - разделяем ключи урона и уведомлений
 
     [UsedImplicitly]
     private record struct CursorPopupData(

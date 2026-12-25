@@ -12,7 +12,9 @@ public sealed class SettingsSidebar : BoxContainer
     private readonly List<ContainerButton> _headers = new();
     private readonly List<Label> _labels = new();
     private readonly StyleBox _emptyTab = new StyleBoxFlat(Color.Transparent);
+    private readonly HashSet<int> _hidden = new();
     private TabContainer? _tabs;
+    private bool _searching;
 
     public SettingsSidebar()
     {
@@ -29,12 +31,14 @@ public sealed class SettingsSidebar : BoxContainer
         _tabs = tabs;
         RemoveAllChildren();
         _headers.Clear();
+        _hidden.Clear();
         _labels.Clear();
         tabs.TabsVisible = false;
-        for (var i = 0; i < titles.Length; i++)
+        var count = titles.Length == 0 ? tabs.ChildCount : titles.Length;
+        for (var i = 0; i < count; i++)
         {
             var index = i;
-            var title = Loc.GetString(titles[i]);
+            var title = titles.Length == 0 ? TabContainer.GetTabTitle(tabs.GetChild(i)) ?? string.Empty : Loc.GetString(titles[i]);
             var button = new ContainerButton { ToggleMode = true, MinHeight = 30, StyleBoxOverride = _emptyTab };
             var label = new Label { Text = title, Margin = new Thickness(6, 4), MouseFilter = MouseFilterMode.Ignore };
             button.AddChild(label);
@@ -53,6 +57,23 @@ public sealed class SettingsSidebar : BoxContainer
 
         tabs.OnTabChanged += OnTabChanged;
         OnTabChanged(tabs.CurrentTab);
+    }
+
+    public void SetSectionVisible(int index, bool visible)
+    {
+        if (visible)
+            _hidden.Remove(index);
+        else
+            _hidden.Add(index);
+        _headers[index].Visible = visible;
+    }
+
+    public void ShowMatches(HashSet<int>? matches)
+    {
+        _searching = matches != null;
+        for (var i = 0; i < _headers.Count; i++)
+            _headers[i].Visible = !_hidden.Contains(i) && (matches == null || matches.Contains(i));
+        ApplyTabAppearance();
     }
 
     private void OnTabChanged(int index)
@@ -89,7 +110,7 @@ public sealed class SettingsSidebar : BoxContainer
                 _headers[i].StyleBoxOverride = box;
                 _headers[i].InvalidateMeasure();
             }
-            _labels[i].FontColorOverride = active ? activeColor : inactiveColor;
+            _labels[i].FontColorOverride = active || _searching ? activeColor : inactiveColor;
         }
     }
 }
