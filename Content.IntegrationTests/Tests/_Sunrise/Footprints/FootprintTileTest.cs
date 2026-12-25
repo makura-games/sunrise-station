@@ -30,6 +30,7 @@ public sealed class FootprintTileTest : GameTest
 {
     private const string Emitter = "SunriseFootprintTestEmitter";
     private const string Mop = "SunriseFootprintTestMop";
+    private const string Cleaner = "SunriseFootprintTestCleaner";
 
     [TestPrototypes]
     private const string Prototypes = $@"
@@ -56,6 +57,16 @@ public sealed class FootprintTileTest : GameTest
       reagents:
       - ReagentId: Water
         Quantity: 50
+
+- type: entity
+  id: {Cleaner}
+  parent: {Mop}
+  components:
+  - type: Sprite
+  - type: Physics
+    bodyType: KinematicController
+  - type: MovementIgnoreGravity
+  - type: FootprintAreaCleaner
 ";
 
     private EntityUid _emitter;
@@ -230,6 +241,37 @@ public sealed class FootprintTileTest : GameTest
         // 1.5 единицы воды при скорости 0.3 в секунду сохнут 5 секунд.
         await Pair.RunSeconds(7);
         await Server.WaitAssertion(() => Assert.That(Footprints(), Is.Empty));
+    }
+
+    /// <summary>
+    /// Высыхающая лужа или след не должны мешать убрать остальную грязь на тайле.
+    /// </summary>
+    [TestCase("Water", "Blood")]
+    [TestCase("Blood", "Water")]
+    [TestCase(null, "Blood")]
+    public async Task AreaCleanerCleansTileInOnePass(string? puddleReagent, string footprintReagent)
+    {
+        await Setup();
+
+        await Server.WaitAssertion(() =>
+        {
+            Soak("DNA-A", 5, footprintReagent);
+            StepTo(0.3f);
+            StepTo(0.55f);
+            StepTo(0.8f);
+
+            if (puddleReagent != null)
+            {
+                Assert.That(Server.System<PuddleSystem>()
+                    .TrySpillAt(TestMap!.Tile, new Solution(puddleReagent, FixedPoint2.New(4)), out _, sound: false), Is.True);
+            }
+
+            var cleaner = SEntMan.SpawnEntity(Cleaner, TestMap!.GridCoords.Offset(new Vector2(1.5f, 0.5f)));
+            Server.System<SharedTransformSystem>()
+                .SetCoordinates(cleaner, TestMap.GridCoords.Offset(new Vector2(0.5f, 0.5f)));
+
+            Assert.That(GetAbsorbed(cleaner, "Blood"), Is.EqualTo(FixedPoint2.New(puddleReagent == "Blood" ? 4 : 1.5f)));
+        });
     }
 
     private FixedPoint2 GetAbsorbed(EntityUid mop, string reagent)
