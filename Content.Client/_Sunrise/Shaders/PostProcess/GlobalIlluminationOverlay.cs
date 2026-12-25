@@ -71,6 +71,7 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
     // Ставится, если нельзя создать float-цель.
     private bool _unsupported;
 
+    internal bool Preview { get; init; }
     public bool Enabled;
     public float Resolution = 0.5f;
     public bool Temporal;
@@ -115,7 +116,7 @@ public sealed partial class GlobalIlluminationOverlay : Overlay
         if (!Enabled
             || _unsupported
             || eye == null
-            || eye != _eyeManager.CurrentEye
+            || (!Preview && eye != _eyeManager.CurrentEye)
             || !eye.DrawLight
             || !_lightManager.Enabled
             || !_lightManager.DrawLighting

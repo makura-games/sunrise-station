@@ -9,6 +9,7 @@ sunrise-settings-tts-speaking = Speaking ({ $seconds } s)
 sunrise-settings-tts-unavailable = Could not play the sample. Check whether TTS is available on the server.
 sunrise-settings-preview = Test
 sunrise-settings-chat = Chat
+sunrise-settings-preview-impact = Test impact effect
 sunrise-settings-sample = Preview
 sunrise-settings-clear = Clear search
 sunrise-settings-radio = Medkit here.

@@ -1,7 +1,7 @@
 using Content.Client.Viewport;
 using System.Numerics;
 using Content.Client._Sunrise.Photography;
-using Content.Client._Sunrise.Shaders.PostProcess;
+using Robust.Shared.Timing;
 using Content.Shared.Preferences;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
@@ -19,8 +19,10 @@ internal sealed class SettingsWorldPreview : Control
     private readonly IEntityManager _entities;
     private readonly EntityUid _map;
     private readonly MapId _mapId;
-    private readonly ScreenPostProcessOverlay? _bloom;
+    internal GraphicsPreview? Graphics { get; }
     private IClydeViewport? _viewport;
+    private const float PreviewInterval = 1f / 30f;
+    private float _elapsed;
     private bool _dirty = true;
     internal EntityUid Subject { get; }
 
@@ -37,18 +39,23 @@ internal sealed class SettingsWorldPreview : Control
         Structure = structure;
         Subject = subject;
         if (profile == null)
-            _bloom = new ScreenPostProcessOverlay();
+            Graphics = new GraphicsPreview(entities, _mapId);
     }
 
-    public void SetBloom(float value, float threshold, float radius)
+    protected override void FrameUpdate(FrameEventArgs args)
     {
-        var strength = Math.Clamp(value, 0f, ScreenPostProcessOverlay.MaxBloom);
-        if (_bloom == null || (_bloom.Bloom == strength && _bloom.BloomThreshold == threshold && _bloom.BloomRadius == radius))
+        base.FrameUpdate(args);
+        if (Graphics == null)
             return;
 
-        _bloom.Bloom = strength;
-        _bloom.BloomThreshold = threshold;
-        _bloom.BloomRadius = radius;
+        _entities.System<SettingsPreviewSystem>().UpdateSceneSprites(Subject);
+        _elapsed += args.DeltaSeconds;
+        if (_elapsed < PreviewInterval)
+            return;
+
+        var remainder = _elapsed % PreviewInterval;
+        Graphics.Update(_elapsed - remainder);
+        _elapsed = remainder;
         _dirty = true;
     }
 
@@ -57,8 +64,8 @@ internal sealed class SettingsWorldPreview : Control
         if (!_entities.EntityExists(_map))
             return;
 
-        var scale = _bloom == null ? 4f : 2f;
-        if (_bloom == null && IoCManager.Resolve<IEyeManager>().MainViewport is ScalingViewport { VisibleInTree: true } main)
+        var scale = Graphics == null ? 4f : Math.Max(Width / 20f, DisplayHeight / 7f) / EyeManager.PixelsPerMeter;
+        if (Graphics == null && IoCManager.Resolve<IEyeManager>().MainViewport is ScalingViewport { VisibleInTree: true } main)
         {
             var axis = Vector2.TransformNormal(Vector2.UnitX, main.GetWorldToScreenMatrix());
             scale = Math.Clamp(axis.Length() / (EyeManager.PixelsPerMeter * UIScale), 2f, 5f);
@@ -75,17 +82,19 @@ internal sealed class SettingsWorldPreview : Control
             _viewport.ClearColor = Color.Black;
             _viewport.Eye = new Robust.Shared.Graphics.Eye
             {
-                Position = new MapCoordinates(0.5f, _bloom == null ? 0.5f + (size.Y / 2f - 18) / EyeManager.PixelsPerMeter : 0.75f, _mapId),
+                Position = Graphics == null
+                    ? new MapCoordinates(0.5f, 0.5f + (size.Y / 2f - 18) / EyeManager.PixelsPerMeter, _mapId)
+                    : new MapCoordinates(SettingsPreviewSystem.BarCenter, _mapId),
                 Zoom = Vector2.One,
-                DrawFov = false,
+                DrawFov = Graphics != null,
                 DrawLight = true,
             };
         }
 
-        // Камера неподвижна. Повторный проход нужен только после изменения освещения.
+        // Динамическая сцена обновляет частицы, отблески и накопление непрямого света.
         if (_dirty)
         {
-            _entities.System<PhotoReplaySystem>().RenderFrame(_viewport.Render, _bloom, _bloom?.LightSource);
+            _entities.System<PhotoReplaySystem>().RenderFrame(_viewport.Render, Graphics?.Overlays ?? []);
             _dirty = false;
         }
 
@@ -98,7 +107,7 @@ internal sealed class SettingsWorldPreview : Control
     protected override void ExitedTree()
     {
         _viewport?.Dispose();
-        _bloom?.Dispose();
+        Graphics?.Dispose();
         if (_entities.EntityExists(_map))
             _entities.DeleteEntity(_map);
         base.ExitedTree();

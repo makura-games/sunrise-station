@@ -204,7 +204,8 @@ public sealed partial class ParticleSystem
 
         var particle = _particlePool.TryPop(out var pooled) ? pooled : new ParticleData();
         particle.Reset();
-        _liveParticleCount++;
+        if (emitter.PreviewQuality == null)
+            _liveParticleCount++;
 
         var lifetime = (float) (overrides?.Lifetime ?? proto.Lifetime).TotalSeconds;
         var lifetimeVariance = (float) (overrides?.LifetimeVariance ?? proto.LifetimeVariance).TotalSeconds;

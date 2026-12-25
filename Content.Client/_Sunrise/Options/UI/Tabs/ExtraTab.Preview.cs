@@ -28,7 +28,7 @@ public sealed partial class ExtraTab
     {
         _previews.Add(DamagePage, (DamageSlot, slot => AddPopupPreview(slot, true)));
         _previews.Add(PopupPage, (PopupSlot, slot => AddPopupPreview(slot, false)));
-        _previews.Add(GraphicsPage, (GraphicsSlot, AddLightPreview));
+        _previews.Add(GraphicsPage, (GraphicsSlot, AddGraphicsPreview));
         _previews.Add(ChatPage, (ChatSlot, AddChatPreview));
         AddSampleButton(SliderTts, TtsSampleSource.Voice);
         AddSampleButton(SliderTtsRadio, TtsSampleSource.Radio);
@@ -72,16 +72,6 @@ public sealed partial class ExtraTab
 
         page.Build(_activeSlot);
         _refreshPreview?.Invoke();
-    }
-
-    private void AddLightPreview(BoxContainer slot)
-    {
-        var scene = new SettingsWorldPreview(_entities, null);
-        slot.AddChild(scene);
-        _refreshPreview = () => scene.SetBloom(
-            LightBloomEnabledCheckBox.Pressed ? LightBloomStrengthSlider.Slider.Value : 0f,
-            LightBloomThresholdSlider.Slider.Value,
-            LightBloomRadiusSlider.Slider.Value);
     }
 
     private void AddChatPreview(BoxContainer slot)

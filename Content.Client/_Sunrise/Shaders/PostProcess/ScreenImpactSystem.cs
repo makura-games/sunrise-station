@@ -28,7 +28,7 @@ public sealed partial class ScreenImpactSystem : EntitySystem
     /// <summary>
     /// Секунды, за которые расслоение цветов гаснет примерно до трети.
     /// </summary>
-    private const float AberrationFade = 0.35f;
+    internal const float AberrationFade = 0.35f;
 
     /// <summary>
     /// Секунды, за которые вспышка гаснет примерно до трети.

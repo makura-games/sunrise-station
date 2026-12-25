@@ -52,6 +52,9 @@ public sealed partial class ParticleSystem
 
     private float GetQualityMultiplier(ActiveEmitter emitter)
     {
+        if (emitter.PreviewQuality is { } quality)
+            return QualityMultipliers[(int) quality];
+
         if (emitter.Proto.Priority == ParticleEffectPriority.Critical)
             return 1f;
 
@@ -62,7 +65,7 @@ public sealed partial class ParticleSystem
 
     private bool TryEmitParticle(ActiveEmitter emitter, float eyeAngle, int globalBudget)
     {
-        if (_liveParticleCount >= globalBudget && !TryEvictLowerPriorityParticle(emitter.Proto.Priority))
+        if (emitter.PreviewQuality == null && _liveParticleCount >= globalBudget && !TryEvictLowerPriorityParticle(emitter.Proto.Priority))
             return false;
 
         EmitParticle(emitter, eyeAngle);
@@ -143,7 +146,8 @@ public sealed partial class ParticleSystem
         emitter.Particles.RemoveAt(lastIndex);
 
         ReturnToPool(particle);
-        _liveParticleCount--;
+        if (emitter.PreviewQuality == null)
+            _liveParticleCount--;
     }
 
     private void ReleaseEmitterParticles(ActiveEmitter emitter)

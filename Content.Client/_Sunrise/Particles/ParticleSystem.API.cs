@@ -10,6 +10,23 @@ public sealed partial class ParticleSystem
 {
     internal IReadOnlyList<ActiveEmitter> Emitters => _emitters;
 
+    private static readonly ProtoId<ParticleEffectPrototype> SteamPreviewEffect = "HotSolutionSteam";
+
+    internal ActiveEmitter CreateSteamPreview(MapCoordinates position)
+    {
+        var emitter = CreateEmitter(_protoManager.Index(SteamPreviewEffect), position, null);
+        // Над горячим грилем пар поднимается непрерывно.
+        emitter.Overrides = new ParticleRuntimeOverrides { MaxCount = 8, EmissionRate = 7f };
+        emitter.PreviewQuality = ParticleQualityLevel.Off;
+        return emitter;
+    }
+
+    internal void UpdateSteamPreview(ActiveEmitter emitter, float dt)
+    {
+        if (emitter.Frames.Length > 0)
+            TickEmitter(emitter, dt, 0f);
+    }
+
     /// <summary>
     /// Включён ли на текущем качестве слой или эффект с таким LOD-порогом.
     /// </summary>

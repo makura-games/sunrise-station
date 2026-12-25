@@ -12,7 +12,7 @@ public sealed partial class ParticleOverlay : Overlay
 {
     [Dependency] private IPrototypeManager _proto = default!;
 
-    private readonly ParticleSystem _system;
+    private readonly IReadOnlyList<ActiveEmitter> _emitters;
 
     private readonly Dictionary<string, ShaderInstance?> _shaderCache = new();
 
@@ -21,10 +21,14 @@ public sealed partial class ParticleOverlay : Overlay
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
 
-    public ParticleOverlay(ParticleSystem system)
+    public ParticleOverlay(ParticleSystem system) : this(system.Emitters)
+    {
+    }
+
+    internal ParticleOverlay(IReadOnlyList<ActiveEmitter> emitters)
     {
         IoCManager.InjectDependencies(this);
-        _system = system;
+        _emitters = emitters;
     }
 
     protected override void Draw(in OverlayDrawArgs args)
@@ -38,7 +42,7 @@ public sealed partial class ParticleOverlay : Overlay
         var particleBounds = args.WorldBounds.Enlarged(ParticleSystem.EmitterCullMargin);
 
         _sortBuffer.Clear();
-        foreach (var emitter in _system.Emitters)
+        foreach (var emitter in _emitters)
         {
             if (emitter.Suppressed ||
                 emitter.Particles.Count == 0 ||

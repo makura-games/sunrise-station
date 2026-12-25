@@ -57,6 +57,11 @@ public sealed partial class ScreenPostProcessOverlay : Overlay
     private readonly GridStencilSystem.TileStencilPredicate _isSolidFloor;
 
     // Итоговые силы эффектов; 0 — эффект выключен.
+    internal bool Preview { get; init; }
+    internal ColorGradingSystem.Grade PreviewGrade = ColorGradingSystem.Grade.Identity;
+    internal float PreviewImpact;
+    internal Vector2 PreviewHeatSource;
+
     public float Bloom;
     public float Scotopic;
     public float Vignette;
@@ -107,16 +112,21 @@ public sealed partial class ScreenPostProcessOverlay : Overlay
         if (args.Viewport.Eye == null || args.MapId == MapId.Nullspace)
             return false;
 
+        if (Preview)
+            return AnyEffectEnabled || EmissionWanted || MainEyeEffectsWanted;
+
         _impact.UpdateWaves(args.MapId);
         return AnyEffectEnabled || _impact.HasWaves || IsMainEye(args) && (EmissionWanted || MainEyeEffectsWanted);
     }
 
-    private bool MainEyeEffectsWanted => _impact.Aberration > 0f || _impact.Flash > 0f || !_grading.Current.IsIdentity;
+    private bool MainEyeEffectsWanted => Preview
+        ? PreviewImpact > 0f || !PreviewGrade.IsIdentity
+        : _impact.Aberration > 0f || _impact.Flash > 0f || !_grading.Current.IsIdentity;
 
     // Расслоение, вспышка и цветокоррекция относятся к игроку, а не к камерам на мониторах.
     private bool IsMainEye(in OverlayDrawArgs args)
     {
-        return args.Viewport.Eye == _eyeManager.CurrentEye;
+        return Preview || args.Viewport.Eye == _eyeManager.CurrentEye;
     }
 
     private bool IsLit(in OverlayDrawArgs args)
@@ -181,19 +191,19 @@ public sealed partial class ScreenPostProcessOverlay : Overlay
         _shader.SetParameter("grain", Grain);
         _shader.SetParameter("dust", lit ? Dust : 0f);
 
-        _shader.SetParameter("aberration", mainEye ? _impact.Aberration : 0f);
-        _shader.SetParameter("flash", mainEye ? _impact.Flash : 0f);
+        _shader.SetParameter("aberration", Preview ? PreviewImpact : mainEye ? _impact.Aberration : 0f);
+        _shader.SetParameter("flash", !Preview && mainEye ? _impact.Flash : 0f);
         _shader.SetParameter("flashColor", _impact.FlashColor);
 
-        var grade = mainEye ? _grading.Current : ColorGradingSystem.Grade.Identity;
+        var grade = Preview ? PreviewGrade : mainEye ? _grading.Current : ColorGradingSystem.Grade.Identity;
         _shader.SetParameter("gradeTint", grade.Tint);
         _shader.SetParameter("gradeShadows", grade.Shadows);
         _shader.SetParameter("gradeSaturation", grade.Saturation);
         _shader.SetParameter("gradeContrast", grade.Contrast);
-        _shader.SetParameter("wave0", _impact.Waves[0]);
-        _shader.SetParameter("wave1", _impact.Waves[1]);
-        _shader.SetParameter("wave2", _impact.Waves[2]);
-        _shader.SetParameter("wave3", _impact.Waves[3]);
+        _shader.SetParameter("wave0", Preview ? Vector4.Zero : _impact.Waves[0]);
+        _shader.SetParameter("wave1", Preview ? Vector4.Zero : _impact.Waves[1]);
+        _shader.SetParameter("wave2", Preview ? Vector4.Zero : _impact.Waves[2]);
+        _shader.SetParameter("wave3", Preview ? Vector4.Zero : _impact.Waves[3]);
 
         args.WorldBounds.GetCorners(out var bottomLeft, out var bottomRight, out _, out var topLeft);
         _shader.SetParameter("worldOrigin", bottomLeft);

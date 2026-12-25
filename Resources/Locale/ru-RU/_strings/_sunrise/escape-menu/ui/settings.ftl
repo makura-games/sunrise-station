@@ -9,6 +9,7 @@ sunrise-settings-tts-speaking = Озвучиваем ({ $seconds } с)
 sunrise-settings-tts-unavailable = Не удалось воспроизвести пример. Проверьте доступность TTS на сервере.
 sunrise-settings-preview = Проверить
 sunrise-settings-chat = Чат
+sunrise-settings-preview-impact = Проверить эффект удара
 sunrise-settings-sample = Предпросмотр
 sunrise-settings-clear = Очистить поиск
 sunrise-settings-radio = Аптечка здесь.

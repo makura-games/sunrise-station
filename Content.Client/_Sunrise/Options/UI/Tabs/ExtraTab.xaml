@@ -104,91 +104,93 @@
                         <Label Name="TtsSampleStatus" Visible="False" />
                     </BoxContainer>
                 </ScrollContainer>
-                <ScrollContainer Name="GraphicsPage" HScrollEnabled="False">
-                    <BoxContainer Orientation="Vertical" Margin="8">
-                        <BoxContainer Name="GraphicsSlot" Orientation="Vertical" Margin="0 0 0 12" SeparationOverride="6" Visible="False" />
-                        <!-- Графика -->
-                        <Label Text="{Loc 'ui-options-sunrise-general-graphics'}" StyleClasses="LabelKeyText" />
-                        <ui:OptionDropDown Name="DropDownParticleQuality" Title="{Loc 'ui-options-particles-label'}" />
-                        <ui:OptionDropDown Name="GraphicsPresetDropDown" Title="{Loc 'ui-options-graphics-preset'}" />
-                        <CheckBox Name="LightBloomEnabledCheckBox"
-                                  Text="{Loc 'ui-options-light-bloom-enable'}"
-                                  ToolTip="{Loc 'ui-options-light-bloom-enable-tooltip'}" />
-                        <BoxContainer Name="LightBloomOptions" Orientation="Vertical" Margin="16 0 0 0">
-                            <ui:OptionSlider Name="LightBloomStrengthSlider"
-                                             Title="{Loc 'ui-options-light-bloom-strength'}"
-                                             ToolTip="{Loc 'ui-options-light-bloom-strength-tooltip'}" />
-                            <ui:OptionSlider Name="LightBloomThresholdSlider"
-                                             Title="{Loc 'ui-options-light-bloom-threshold'}"
-                                             ToolTip="{Loc 'ui-options-light-bloom-threshold-tooltip'}" />
-                            <ui:OptionSlider Name="LightBloomRadiusSlider"
-                                             Title="{Loc 'ui-options-light-bloom-radius'}"
-                                             ToolTip="{Loc 'ui-options-light-bloom-radius-tooltip'}" />
+                <BoxContainer Name="GraphicsPage" Orientation="Vertical">
+                    <BoxContainer Name="GraphicsSlot" Orientation="Vertical" Margin="8 8 8 0" SeparationOverride="6" Visible="False" />
+                    <ScrollContainer HScrollEnabled="False" VerticalExpand="True">
+                        <BoxContainer Orientation="Vertical" Margin="8">
+                            <!-- Графика -->
+                            <Label Text="{Loc 'ui-options-sunrise-general-graphics'}" StyleClasses="LabelKeyText" />
+                            <ui:OptionDropDown Name="DropDownParticleQuality" Title="{Loc 'ui-options-particles-label'}" />
+                            <ui:OptionDropDown Name="GraphicsPresetDropDown" Title="{Loc 'ui-options-graphics-preset'}" />
+                            <CheckBox Name="LightBloomEnabledCheckBox"
+                                      Text="{Loc 'ui-options-light-bloom-enable'}"
+                                      ToolTip="{Loc 'ui-options-light-bloom-enable-tooltip'}" />
+                            <BoxContainer Name="LightBloomOptions" Orientation="Vertical" Margin="16 0 0 0">
+                                <ui:OptionSlider Name="LightBloomStrengthSlider"
+                                                 Title="{Loc 'ui-options-light-bloom-strength'}"
+                                                 ToolTip="{Loc 'ui-options-light-bloom-strength-tooltip'}" />
+                                <ui:OptionSlider Name="LightBloomThresholdSlider"
+                                                 Title="{Loc 'ui-options-light-bloom-threshold'}"
+                                                 ToolTip="{Loc 'ui-options-light-bloom-threshold-tooltip'}" />
+                                <ui:OptionSlider Name="LightBloomRadiusSlider"
+                                                 Title="{Loc 'ui-options-light-bloom-radius'}"
+                                                 ToolTip="{Loc 'ui-options-light-bloom-radius-tooltip'}" />
+                            </BoxContainer>
+                            <CheckBox Name="LightTonemapCheckBox"
+                                      Text="{Loc 'ui-options-light-tonemap'}"
+                                      ToolTip="{Loc 'ui-options-light-tonemap-tooltip'}" />
+                            <ui:OptionSlider Name="LightBoostSlider"
+                                             Title="{Loc 'ui-options-light-boost'}"
+                                             ToolTip="{Loc 'ui-options-light-boost-tooltip'}" />
+                            <ui:OptionSlider Name="ScreenBrightnessSlider"
+                                             Title="{Loc 'ui-options-screen-brightness'}"
+                                             ToolTip="{Loc 'ui-options-screen-brightness-tooltip'}" />
+                            <CheckBox Name="GlobalIlluminationCheckBox"
+                                      Text="{Loc 'ui-options-global-illumination'}"
+                                      ToolTip="{Loc 'ui-options-global-illumination-tooltip'}" />
+                            <BoxContainer Name="GlobalIlluminationOptions" Orientation="Vertical" Margin="16 0 0 0">
+                                <ui:OptionSlider Name="GiRaysSlider"
+                                                 Title="{Loc 'ui-options-gi-rays'}"
+                                                 ToolTip="{Loc 'ui-options-gi-rays-tooltip'}" />
+                                <CheckBox Name="GiEmissionCheckBox"
+                                          Text="{Loc 'ui-options-gi-emission'}"
+                                          ToolTip="{Loc 'ui-options-gi-emission-tooltip'}" />
+                                <CheckBox Name="GiStarlightCheckBox"
+                                          Text="{Loc 'ui-options-gi-starlight'}"
+                                          ToolTip="{Loc 'ui-options-gi-starlight-tooltip'}" />
+                                <CheckBox Name="GiSurfaceColorCheckBox"
+                                          Text="{Loc 'ui-options-gi-surface-color'}"
+                                          ToolTip="{Loc 'ui-options-gi-surface-color-tooltip'}" />
+                            </BoxContainer>
+                            <CheckBox Name="ScotopicVisionCheckBox"
+                                      Text="{Loc 'ui-options-scotopic-vision'}"
+                                      ToolTip="{Loc 'ui-options-scotopic-vision-tooltip'}" />
+                            <ui:OptionSlider Name="ScotopicVisionStrengthSlider" Title="{Loc 'ui-options-post-process-strength'}" />
+                            <CheckBox Name="VignetteCheckBox"
+                                      Text="{Loc 'ui-options-vignette'}"
+                                      ToolTip="{Loc 'ui-options-vignette-tooltip'}" />
+                            <ui:OptionSlider Name="VignetteStrengthSlider" Title="{Loc 'ui-options-post-process-strength'}" />
+                            <CheckBox Name="FilmGrainCheckBox"
+                                      Text="{Loc 'ui-options-film-grain'}"
+                                      ToolTip="{Loc 'ui-options-film-grain-tooltip'}" />
+                            <ui:OptionSlider Name="FilmGrainStrengthSlider" Title="{Loc 'ui-options-post-process-strength'}" />
+                            <CheckBox Name="DustMotesCheckBox"
+                                      Text="{Loc 'ui-options-dust-motes'}"
+                                      ToolTip="{Loc 'ui-options-dust-motes-tooltip'}" />
+                            <ui:OptionSlider Name="DustMotesStrengthSlider" Title="{Loc 'ui-options-post-process-strength'}" />
+                            <CheckBox Name="HeatHazeCheckBox"
+                                      Text="{Loc 'ui-options-heat-haze'}"
+                                      ToolTip="{Loc 'ui-options-heat-haze-tooltip'}" />
+                            <ui:OptionSlider Name="HeatHazeStrengthSlider" Title="{Loc 'ui-options-post-process-strength'}" />
+                            <CheckBox Name="FloorGlossCheckBox"
+                                      Text="{Loc 'ui-options-floor-gloss'}"
+                                      ToolTip="{Loc 'ui-options-floor-gloss-tooltip'}" />
+                            <ui:OptionSlider Name="FloorGlossStrengthSlider" Title="{Loc 'ui-options-post-process-strength'}" />
+                            <CheckBox Name="SoftFovCheckBox"
+                                      Text="{Loc 'ui-options-soft-fov'}"
+                                      ToolTip="{Loc 'ui-options-soft-fov-tooltip'}" />
+                            <ui:OptionSlider Name="SoftFovStrengthSlider" Title="{Loc 'ui-options-post-process-strength'}" />
+                            <CheckBox Name="ImpactEffectsCheckBox"
+                                      Text="{Loc 'ui-options-impact-effects'}"
+                                      ToolTip="{Loc 'ui-options-impact-effects-tooltip'}" />
+                            <ui:OptionSlider Name="ImpactEffectsStrengthSlider" Title="{Loc 'ui-options-post-process-strength'}" />
+                            <CheckBox Name="ColorGradingCheckBox"
+                                      Text="{Loc 'ui-options-color-grading'}"
+                                      ToolTip="{Loc 'ui-options-color-grading-tooltip'}" />
+                            <ui:OptionSlider Name="ColorGradingStrengthSlider" Title="{Loc 'ui-options-post-process-strength'}" />
                         </BoxContainer>
-                        <CheckBox Name="LightTonemapCheckBox"
-                                  Text="{Loc 'ui-options-light-tonemap'}"
-                                  ToolTip="{Loc 'ui-options-light-tonemap-tooltip'}" />
-                        <ui:OptionSlider Name="LightBoostSlider"
-                                         Title="{Loc 'ui-options-light-boost'}"
-                                         ToolTip="{Loc 'ui-options-light-boost-tooltip'}" />
-                        <ui:OptionSlider Name="ScreenBrightnessSlider"
-                                         Title="{Loc 'ui-options-screen-brightness'}"
-                                         ToolTip="{Loc 'ui-options-screen-brightness-tooltip'}" />
-                        <CheckBox Name="GlobalIlluminationCheckBox"
-                                  Text="{Loc 'ui-options-global-illumination'}"
-                                  ToolTip="{Loc 'ui-options-global-illumination-tooltip'}" />
-                        <BoxContainer Name="GlobalIlluminationOptions" Orientation="Vertical" Margin="16 0 0 0">
-                            <ui:OptionSlider Name="GiRaysSlider"
-                                             Title="{Loc 'ui-options-gi-rays'}"
-                                             ToolTip="{Loc 'ui-options-gi-rays-tooltip'}" />
-                            <CheckBox Name="GiEmissionCheckBox"
-                                      Text="{Loc 'ui-options-gi-emission'}"
-                                      ToolTip="{Loc 'ui-options-gi-emission-tooltip'}" />
-                            <CheckBox Name="GiStarlightCheckBox"
-                                      Text="{Loc 'ui-options-gi-starlight'}"
-                                      ToolTip="{Loc 'ui-options-gi-starlight-tooltip'}" />
-                            <CheckBox Name="GiSurfaceColorCheckBox"
-                                      Text="{Loc 'ui-options-gi-surface-color'}"
-                                      ToolTip="{Loc 'ui-options-gi-surface-color-tooltip'}" />
-                        </BoxContainer>
-                        <CheckBox Name="ScotopicVisionCheckBox"
-                                  Text="{Loc 'ui-options-scotopic-vision'}"
-                                  ToolTip="{Loc 'ui-options-scotopic-vision-tooltip'}" />
-                        <ui:OptionSlider Name="ScotopicVisionStrengthSlider" Title="{Loc 'ui-options-post-process-strength'}" />
-                        <CheckBox Name="VignetteCheckBox"
-                                  Text="{Loc 'ui-options-vignette'}"
-                                  ToolTip="{Loc 'ui-options-vignette-tooltip'}" />
-                        <ui:OptionSlider Name="VignetteStrengthSlider" Title="{Loc 'ui-options-post-process-strength'}" />
-                        <CheckBox Name="FilmGrainCheckBox"
-                                  Text="{Loc 'ui-options-film-grain'}"
-                                  ToolTip="{Loc 'ui-options-film-grain-tooltip'}" />
-                        <ui:OptionSlider Name="FilmGrainStrengthSlider" Title="{Loc 'ui-options-post-process-strength'}" />
-                        <CheckBox Name="DustMotesCheckBox"
-                                  Text="{Loc 'ui-options-dust-motes'}"
-                                  ToolTip="{Loc 'ui-options-dust-motes-tooltip'}" />
-                        <ui:OptionSlider Name="DustMotesStrengthSlider" Title="{Loc 'ui-options-post-process-strength'}" />
-                        <CheckBox Name="HeatHazeCheckBox"
-                                  Text="{Loc 'ui-options-heat-haze'}"
-                                  ToolTip="{Loc 'ui-options-heat-haze-tooltip'}" />
-                        <ui:OptionSlider Name="HeatHazeStrengthSlider" Title="{Loc 'ui-options-post-process-strength'}" />
-                        <CheckBox Name="FloorGlossCheckBox"
-                                  Text="{Loc 'ui-options-floor-gloss'}"
-                                  ToolTip="{Loc 'ui-options-floor-gloss-tooltip'}" />
-                        <ui:OptionSlider Name="FloorGlossStrengthSlider" Title="{Loc 'ui-options-post-process-strength'}" />
-                        <CheckBox Name="SoftFovCheckBox"
-                                  Text="{Loc 'ui-options-soft-fov'}"
-                                  ToolTip="{Loc 'ui-options-soft-fov-tooltip'}" />
-                        <ui:OptionSlider Name="SoftFovStrengthSlider" Title="{Loc 'ui-options-post-process-strength'}" />
-                        <CheckBox Name="ImpactEffectsCheckBox"
-                                  Text="{Loc 'ui-options-impact-effects'}"
-                                  ToolTip="{Loc 'ui-options-impact-effects-tooltip'}" />
-                        <ui:OptionSlider Name="ImpactEffectsStrengthSlider" Title="{Loc 'ui-options-post-process-strength'}" />
-                        <CheckBox Name="ColorGradingCheckBox"
-                                  Text="{Loc 'ui-options-color-grading'}"
-                                  ToolTip="{Loc 'ui-options-color-grading-tooltip'}" />
-                        <ui:OptionSlider Name="ColorGradingStrengthSlider" Title="{Loc 'ui-options-post-process-strength'}" />
-                    </BoxContainer>
-                </ScrollContainer>
+                    </ScrollContainer>
+                </BoxContainer>
                 <ScrollContainer Name="ChatPage" HScrollEnabled="False">
                     <BoxContainer Orientation="Vertical" Margin="8">
                         <BoxContainer Name="ChatSlot" Orientation="Vertical" Margin="0 0 0 12" SeparationOverride="6" Visible="False" />

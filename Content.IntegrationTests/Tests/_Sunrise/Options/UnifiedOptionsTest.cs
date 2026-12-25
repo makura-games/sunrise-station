@@ -1,6 +1,7 @@
 using System.IO;
 using Content.Client._Sunrise.TTS;
 using Content.Shared._Sunrise.Audio;
+using Content.Shared._Sunrise.Particles;
 using Content.Shared._Sunrise.TTS;
 using Robust.Shared.ContentPack;
 using Robust.Shared.Audio.Components;
@@ -20,6 +21,7 @@ using Content.Shared._Sunrise.Popups;
 using Content.Shared.Popups;
 using Robust.Shared.GameObjects;
 using Content.IntegrationTests.Tests._Sunrise.Surveys;
+using Robust.Client.GameObjects;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Localization;
@@ -301,8 +303,46 @@ public sealed class UnifiedOptionsTest
             var extra = Descendants(window).OfType<ExtraTab>().Single();
             extra.SectionTabs.CurrentTab = 5;
             Assert.That(client.EntMan.EntityExists(uid), Is.False);
-            Assert.That(Descendants(extra).OfType<SettingsWorldPreview>().Single().VisibleInTree, Is.True);
+            var barScene = Descendants(extra).OfType<SettingsWorldPreview>().Single();
+            Assert.That(barScene.VisibleInTree, Is.True);
+            var graphics = barScene.Graphics!;
+            var entities = client.EntMan;
+            entities.System<AppearanceSystem>().FrameUpdate(0f);
+            var sprites = entities.System<SpriteSystem>();
+            var previewSystem = entities.System<SettingsPreviewSystem>();
+            var sign = entities.GetComponent<SpriteComponent>(barScene.Subject);
+            var initialTime = sign[0].AnimationTime;
+            // При 150 кадрах клиента в секунду на кадр сцены приходится пять обновлений.
+            for (var frame = 0; frame < 5; frame++)
+            {
+                previewSystem.UpdateSceneSprites(barScene.Subject);
+                sprites.FrameUpdate(1f / 150f);
+            }
+            Assert.That(sign[0].AnimationTime - initialTime, Is.EqualTo(1f / 30f).Within(0.0001f));
+            var saved = config.GetCVar(SunriseCCVars.ScreenBrightness);
+            var brightness = Descendants(extra).OfType<OptionSlider>().Single(c => c.Name == "ScreenBrightnessSlider").Slider;
+            brightness.Value = saved == brightness.MinValue ? brightness.MaxValue : brightness.MinValue;
+            Assert.That(graphics.Post.Brightness, Is.EqualTo(brightness.Value));
+            Assert.That(config.GetCVar(SunriseCCVars.ScreenBrightness), Is.EqualTo(saved));
+            var radius = Descendants(extra).OfType<OptionSlider>().Single(c => c.Name == "LightBloomRadiusSlider").Slider;
+            radius.Value = 23f;
+            Assert.That(graphics.Post.BloomRadius, Is.EqualTo(23f));
+            var rays = Descendants(extra).OfType<OptionSlider>().Single(c => c.Name == "GiRaysSlider").Slider;
+            rays.Value = 18f;
+            Assert.That(graphics.Gi.Rays, Is.EqualTo(18));
+            Assert.That(graphics.Post.Preview, Is.True);
+            Assert.That(graphics.Gi.Preview, Is.True);
+            Assert.That(graphics.Steam.Frames, Is.Not.Empty);
+            graphics.Steam.PreviewQuality = ParticleQualityLevel.High;
+            graphics.Update(0.1f);
+            graphics.Update(0.1f);
+            Assert.That(graphics.Steam.Particles, Is.Not.Empty);
+            graphics.Steam.PreviewQuality = ParticleQualityLevel.Off;
+            for (var i = 0; i < 25; i++)
+                graphics.Update(0.1f);
+            Assert.That(graphics.Steam.Particles, Is.Empty);
             extra.SectionTabs.CurrentTab = 6;
+            Assert.That(client.EntMan.EntityExists(barScene.Subject), Is.False);
             var chat = Descendants(extra).OfType<ChatPreview>().Single();
             Assert.That(chat.VisibleInTree, Is.True);
             Assert.That(client.ResolveDependency<IUserInterfaceManager>().GetUIController<ChatUIController>().Chats, Does.Not.Contain(chat));

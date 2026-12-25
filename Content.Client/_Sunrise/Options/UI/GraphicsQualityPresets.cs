@@ -117,6 +117,20 @@ public static class GraphicsQualityPresets
         return new Entry<T>(cVar, low, medium, high, ultra);
     }
 
+    internal static T PreviewValue<T>(CVarDef<T> cvar, GraphicsQualityLevel level, T fallback) where T : notnull
+    {
+        if (level != GraphicsQualityLevel.Custom)
+        {
+            foreach (var entry in Entries)
+            {
+                if (entry is Entry<T> typed && typed.Definition == cvar)
+                    return typed.Get(level);
+            }
+        }
+
+        return fallback;
+    }
+
     private interface IEntry
     {
         CVarDef Definition { get; }
@@ -145,7 +159,7 @@ public static class GraphicsQualityPresets
             return AreEqual(cVar.DefaultValue, Get(level));
         }
 
-        private T Get(GraphicsQualityLevel level)
+        public T Get(GraphicsQualityLevel level)
         {
             return level switch
             {

@@ -50,6 +50,8 @@ public sealed class ActiveEmitter
     public bool Suppressed;
 
     /// <summary>Порог качества эмиттера: наибольший из порогов эффекта и слоя оркестра.</summary>
+    // У образца в настройках своя детализация и отдельный лимит частиц.
+    internal ParticleQualityLevel? PreviewQuality;
     public ParticleQualityLevel MinimumQuality;
 
     /// <summary>Оттенок, умножаемый на цвет каждой частицы.</summary>

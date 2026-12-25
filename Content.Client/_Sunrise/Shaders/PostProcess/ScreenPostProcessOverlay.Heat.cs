@@ -106,6 +106,12 @@ public sealed partial class ScreenPostProcessOverlay
             spots.Clear();
         }
 
+        if (Preview)
+        {
+            _heatSpots[FireStateHeat.Length].Add(PreviewHeatSource);
+            return true;
+        }
+
         _heatGrids.Clear();
         _map.FindGridsIntersecting(mapId, area, ref _heatGrids);
         foreach (var grid in _heatGrids)
