@@ -414,6 +414,7 @@ public sealed partial class ThrusterSystem : EntitySystem
             return;
 
         component.IsOn = false;
+        component.Firing = false; // Sunrise added - отключённый двигатель не сохраняет состояние струи
 
         // Logger.DebugS("thruster", $"Disabled thruster {uid}");
 
@@ -500,15 +501,17 @@ public sealed partial class ThrusterSystem : EntitySystem
         var query = EntityQueryEnumerator<ThrusterComponent>();
         var curTime = _timing.CurTime;
 
-        while (query.MoveNext(out var comp))
+        while (query.MoveNext(out var thrusterUid, out var comp)) // Sunrise edit - конструкции в выхлопе
         {
             if (comp.NextFire > curTime)
                 continue;
 
             comp.NextFire += comp.FireCooldown;
 
-            if (!comp.Firing || comp.Colliding.Count == 0 || comp.Damage == null)
+            if (!comp.IsOn || comp.Type != ThrusterType.Linear || !comp.Firing || comp.Damage == null) // Sunrise edit - урон только от работающего линейного двигателя
                 continue;
+
+            DamageStructuresInExhaust(thrusterUid, comp); // Sunrise added - урон конструкциям
 
             foreach (var uid in comp.Colliding.ToArray())
             {
