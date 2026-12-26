@@ -10,3 +10,4 @@ flavor-complex-caviar = like caviar
 flavor-complex-festively = festively
 flavor-complex-jam = like jam
 flavor-complex-pinecone = like pinecone
+flavor-complex-chamomile-tincture = like chamomile tincture

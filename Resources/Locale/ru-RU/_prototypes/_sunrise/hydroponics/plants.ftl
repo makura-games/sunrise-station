@@ -1,0 +1,15 @@
+ent-ExplosiveBananaPlants = взрывной банан
+ent-CoffeeArabicaPlants = кофе арабика
+ent-CoffeeRobustPlants = кофе робуста
+ent-GeraniumPlants = герань
+ent-PlaststeelcapPlants = пласталешляпник
+ent-GlasscapPlants = стеклошляпник
+ent-CannabisVitaPlants = целебная конопля
+ent-BarrelmelonPlants = бочкоарбуз
+ent-LanternfruitPlants = фонарефрукт
+ent-RedrosePlants = красная роза
+ent-SunriseJuicyTomatoKillerPlants = сочный томат-убийца
+ent-SnapcornPlants = попкорн-растение
+ent-WhiterosePlants = белая роза
+ent-SunflowerPlants = подсолнух
+ent-WhiteLilyPlants = белая лилия

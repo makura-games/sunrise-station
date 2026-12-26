@@ -12,8 +12,7 @@ ingestion-try-use-wrong-utensil = Вы не можете { $verb } { $food } с 
 ingestion-remove-mask = Сначала вам нужно снять { $entity }.
 
 ## Failed Ingestion
-
-ingestion-you-cannot-ingest-any-more = Вы не можете { $verb } больше!
+ingestion-you-cannot-ingest-any-more = Вы не можете больше { $verb }!
 ingestion-other-cannot-ingest-any-more = { CAPITALIZE(SUBJECT($target)) } не может { $verb } больше!
 ingestion-cant-digest = Вы не можете переварить { $entity }!
 ingestion-cant-digest-other = { CAPITALIZE(SUBJECT($target)) } не может переварить { $entity }!
@@ -30,11 +29,11 @@ ingestion-verb-drink = Пить
         [true] { " " }Вам больше не хочется { $verb }.
        *[false] { "" }
     }
-edible-nom = Ням. { $flavors }{ -edible-satiated(satiated: $satiated, verb: "eat") }
+edible-nom = Ням. { $flavors }{ -edible-satiated(satiated: $satiated, verb: "есть") }
 edible-nom-other = Ням.
-edible-slurp = Слёрп. { $flavors }{ -edible-satiated(satiated: $satiated, verb: "drink") }
+edible-slurp = Слёрп. { $flavors }{ -edible-satiated(satiated: $satiated, verb: "пить") }
 edible-slurp-other = Слёрп.
-edible-swallow = Вы глотаете { $food }.{ -edible-satiated(satiated: $satiated, verb: "swallow") }
+edible-swallow = Вы глотаете { $food }.{ -edible-satiated(satiated: $satiated, verb: "глотать") }
 edible-gulp = Глоток. { $flavors }
 edible-gulp-other = Глоток.
 edible-has-used-storage = Вы не можете { $verb } { $food } с предметом внутри.
