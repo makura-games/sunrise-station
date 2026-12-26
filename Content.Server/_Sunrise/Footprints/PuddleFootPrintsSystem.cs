@@ -1,11 +1,11 @@
-using System.Linq;
 using Content.Shared._Sunrise.Footprints;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
+using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Fluids.Components;
 using Content.Shared.Standing;
 using Robust.Shared.Physics.Events;
-using Robust.Shared.Timing;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.Footprints;
 
@@ -14,9 +14,10 @@ namespace Content.Server._Sunrise.Footprints;
 /// </summary>
 public sealed partial class PuddleFootprintSystem : EntitySystem
 {
+    private static readonly ProtoId<ReagentPrototype> Water = "Water";
+
     [Dependency] private SharedSolutionContainerSystem _solutionSystem = default!;
     [Dependency] private StandingStateSystem _standingStateSystem = default!;
-    [Dependency] private IGameTiming _gameTiming = default!;
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -37,9 +38,6 @@ public sealed partial class PuddleFootprintSystem : EntitySystem
         if (!TryComp<PuddleComponent>(ent, out var puddle)
             || !TryComp<FootprintEmitterComponent>(args.OtherEntity, out var emitter)
             || !_solutionSystem.ResolveSolution(ent.Owner, puddle.SolutionName, ref puddle.Solution, out var puddleSolutions))
-            return;
-
-        if (_gameTiming.CurTime < emitter.PuddleAbsorptionCooldownUntil)
             return;
 
         var stand = !_standingStateSystem.IsDown(args.OtherEntity);
@@ -63,10 +61,11 @@ public sealed partial class PuddleFootprintSystem : EntitySystem
             solComp = emitter.BodySurfaceSolution.Value;
         }
 
-        var totalSolutionQuantity = puddleSolutions.Contents.Sum(sol => (float)sol.Quantity);
-        var waterQuantity = (from sol in puddleSolutions.Contents where sol.Reagent.Prototype == "Water" select (float)sol.Quantity).FirstOrDefault();
+        if (puddleSolutions.Volume <= 0)
+            return;
 
-        if (waterQuantity / (totalSolutionQuantity / 100f) > ent.Comp.WaterThresholdPercent || puddleSolutions.Contents.Count <= 0)
+        var waterPercent = puddleSolutions.GetTotalPrototypeQuantity(Water).Float() / puddleSolutions.Volume.Float() * 100f;
+        if (waterPercent > ent.Comp.WaterThresholdPercent)
             return;
 
         var availableSpace = solution.MaxVolume.Float() - solution.Volume.Float();

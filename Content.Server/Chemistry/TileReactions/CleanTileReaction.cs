@@ -7,7 +7,7 @@ using Content.Shared.Fluids.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using System.Linq;
-using Content.Shared._Sunrise.Footprints;
+using Content.Server._Sunrise.Footprints;
 
 namespace Content.Server.Chemistry.TileReactions;
 
@@ -62,13 +62,8 @@ public sealed partial class CleanTileReaction : ITileReaction
                 break;
         }
 
-        var lookupSystem = entityManager.System<EntityLookupSystem>();
         // Sunrise-start
-        var footprints = lookupSystem.GetEntitiesInRange<FootprintComponent>(new EntityCoordinates(tile.GridUid, tile.X, tile.Y), 0.5f);
-        foreach (var footprint in footprints)
-        {
-            entityManager.QueueDeleteEntity(footprint);
-        }
+        entityManager.System<FootprintSystem>().DeleteTileFootprints(tile);
         // Sunrise-end
 
         return (reactVolume / CleanAmountMultiplier - purgeAmount) * CleanAmountMultiplier;

@@ -1,28 +1,29 @@
-﻿using System.Linq;
+﻿using Content.Server._Sunrise.Footprints;
 using Content.Server.Fluids.EntitySystems;
-using Content.Shared._Sunrise.Footprints;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Fluids;
 using Content.Shared.Fluids.Components;
 using Content.Shared.Gravity;
-using Robust.Shared.Map;
 using Robust.Shared.Physics.Components;
 
 namespace Content.Server._Sunrise.Cleaning;
 
+/// <summary>
+/// Моет лужи и следы под сущностью, пока она едет.
+/// </summary>
 public sealed partial class FoorprintAreaCleaningSystem : EntitySystem
 {
-    #region Entity Queries
-    [Dependency] private EntityQuery<TransformComponent> _transformQuery = default!;
-    [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
-    #endregion
-
     [Dependency] private SharedGravitySystem _gravity = default!;
-    [Dependency] private SharedTransformSystem _transformSystem = default!;
-    [Dependency] private SharedMapSystem _mapSystem = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
-    [Dependency] private AbsorbentSystem _absorbentSystem = default!;
-    [Dependency] private SharedSolutionContainerSystem _solutionContainerSystem = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private AbsorbentSystem _absorbent = default!;
+    [Dependency] private FootprintSystem _footprint = default!;
+    [Dependency] private PuddleSystem _puddle = default!;
+    [Dependency] private SharedSolutionContainerSystem _solution = default!;
+
+    [Dependency] private EntityQuery<AbsorbentComponent> _absorbentQuery = default!;
+    [Dependency] private EntityQuery<PuddleComponent> _puddleQuery = default!;
+    [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
 
     public override void Initialize()
     {
@@ -30,45 +31,60 @@ public sealed partial class FoorprintAreaCleaningSystem : EntitySystem
         SubscribeLocalEvent<FootprintAreaCleanerComponent, MoveEvent>(OnEntityMove);
     }
 
-    private void OnEntityMove(EntityUid uid, FootprintAreaCleanerComponent cleaner, ref MoveEvent args)
+    private void OnEntityMove(Entity<FootprintAreaCleanerComponent> ent, ref MoveEvent args)
     {
-        if (!TryComp<AbsorbentComponent>(uid, out var absorbent)
-            || !_transformQuery.TryComp(uid, out var transform)
-            || !_physicsQuery.TryGetComponent(uid, out var body)
-            || body.BodyStatus == BodyStatus.InAir
-            || _gravity.IsWeightless(uid)
-            || !_mapSystem.TryFindGridAt(_transformSystem.GetMapCoordinates((uid, transform)), out var gridUid, out var grid))
+        if (!ent.Comp.Enabled)
             return;
 
-        var distanceMoved = (transform.LocalPosition - cleaner.LastStepPosition).Length();
-        var requiredDistance = cleaner.Interval;
-
-        if (!(distanceMoved > requiredDistance))
+        // MoveEvent приходит каждый тик движения, поэтому тайл проверяется только раз в заданный интервал пути.
+        var position = args.Component.LocalPosition;
+        if ((position - ent.Comp.LastStepPosition).Length() <= ent.Comp.Interval)
             return;
 
-        var tileRef = _mapSystem.GetTileRef((gridUid, grid), transform.Coordinates);
+        ent.Comp.LastStepPosition = position;
+        TryCleanTile(ent, args.Component);
+    }
 
-        var puddles = new HashSet<Entity<PuddleComponent>>();
-        _lookup.GetLocalEntitiesIntersecting(gridUid, tileRef.GridIndices, puddles, 0);
+    private void TryCleanTile(EntityUid uid, TransformComponent xform)
+    {
+        if (!_absorbentQuery.TryComp(uid, out var absorbent))
+            return;
 
-        if (puddles.Count > 0)
+        if (!_physicsQuery.TryComp(uid, out var body) || body.BodyStatus == BodyStatus.InAir)
+            return;
+
+        if (_gravity.IsWeightless(uid))
+            return;
+
+        if (!_map.TryFindGridAt(_transform.GetMapCoordinates(uid, xform), out var gridUid, out var grid))
+            return;
+
+        var tile = _map.GetTileRef((gridUid, grid), xform.Coordinates);
+
+        // Уже вымытое просто сохнет и не должно мешать убрать остальное на этом тайле.
+        if (_puddle.TryGetPuddle(tile, out var puddle) && NeedsCleaning(puddle))
         {
-            _absorbentSystem.Mop(uid, puddles.First(), uid, absorbent);
-            cleaner.LastStepPosition = transform.LocalPosition;
+            _absorbent.Mop((uid, absorbent), uid, puddle);
             return;
         }
 
-        var footPrints = new HashSet<Entity<FootprintComponent>>();
-        _lookup.GetLocalEntitiesIntersecting(gridUid, tileRef.GridIndices, footPrints);
+        if (!_footprint.TryGetTileFootprint(gridUid, tile.GridIndices, out var footprint)
+            || !NeedsCleaning(footprint)
+            || !_solution.TryGetSolution(uid, absorbent.SolutionName, out var absorberSolution))
+            return;
 
-        if (footPrints.Count > 0)
-        {
-            if (!_solutionContainerSystem.TryGetSolution(uid, absorbent.SolutionName, out var absorberSoln))
-                return;
+        var tileCenter = _map.GridTileToLocal(gridUid, grid, tile.GridIndices);
+        _absorbent.CleanFootprints(uid, uid, absorbent, absorberSolution.Value, [footprint], tileCenter);
+    }
 
-            var tileCenterPos = _mapSystem.GridTileToLocal(gridUid, grid, tileRef.GridIndices);
-            _absorbentSystem.CleanFootprints(uid, uid, absorbent, absorberSoln.Value, footPrints, tileCenterPos);
-            cleaner.LastStepPosition = transform.LocalPosition;
-        }
+    /// <summary>
+    /// Следы хранят раствор так же, как лужи, поэтому проверка у них общая.
+    /// </summary>
+    private bool NeedsCleaning(EntityUid uid)
+    {
+        return _puddleQuery.TryComp(uid, out var puddle)
+            && _solution.TryGetSolution(uid, puddle.SolutionName, out _, out var solution)
+            && solution.Volume > 0
+            && !_puddle.CanFullyEvaporate(solution);
     }
 }
