@@ -422,10 +422,10 @@ public sealed partial class StationMetricsSystem
 
         var count = 0;
         var query = EntityQueryEnumerator<FootprintComponent, TransformComponent>();
-        while (query.MoveNext(out _, out _, out var xform))
+        while (query.MoveNext(out _, out var footprint, out var xform))
         {
             if (stationMaps.Contains(xform.MapID) || IsOnMainStation(xform))
-                count++;
+                count += footprint.Marks.Count;
         }
 
         return count;

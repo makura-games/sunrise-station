@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Footprints;
 using Content.Shared.Silicons.Borgs.Components;
 using System.Linq;
 using Robust.Shared.ComponentTrees;
@@ -578,6 +579,10 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
             if (state is BorgSwitchableTypeComponent.BorgSwitchableTypeComponent_AutoState chassis)
                 chassis.SelectTypeAction = null;
 
+            // Следы дополняются с каждым шагом, а снимок должен остаться прежним.
+            if (state is FootprintComponent.FootprintComponent_AutoState footprint)
+                footprint.Marks = new List<FootprintMark>(footprint.Marks);
+
             // В произвольном Appearance могут быть ссылки на другие сущности, имена и содержимое интерфейсов.
             if (state is AppearanceComponentState appearance)
                 state = CaptureAppearance(appearance);
@@ -605,6 +610,7 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
             // чтобы обработчики реплея никогда не разрешали ссылки в сетевом мире раунда.
             Capture<AppearanceComponent>();
             Capture<DamageableComponent>();
+            Capture<FootprintComponent>();
             Capture<BorgSwitchableTypeComponent>();
             Capture<WallMountComponent>();
             Capture<HumanoidProfileComponent>();

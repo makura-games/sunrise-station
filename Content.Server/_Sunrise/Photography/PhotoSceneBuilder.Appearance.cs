@@ -1,5 +1,4 @@
 using Content.Shared._Sunrise.Disguise;
-using Content.Shared._Sunrise.Footprints;
 using Content.Shared._Sunrise.ItemEnchant;
 using Content.Shared.AlertLevel;
 using Content.Shared.Atmos;
@@ -52,7 +51,7 @@ public sealed partial class PhotoSceneBuilder
             {
                 bool or Enum or Color or int or byte or float or Vector2 or Angle => value,
                 string when key is HolidayVisuals.Holiday or RandomIconSmoothState.State
-                    or FootprintVisualParameter.VisualState or PaintableVisuals.Prototype
+                    or PaintableVisuals.Prototype
                     or BarSignVisuals.BarSignPrototype or FireVisuals.FireDisplacement
                     or DamageVisualizerKeys.Displacement or FlatpackVisuals.Machine
                     or AtmosPipeLayerVisuals.Sprite or ExpendableLightVisuals.Behavior

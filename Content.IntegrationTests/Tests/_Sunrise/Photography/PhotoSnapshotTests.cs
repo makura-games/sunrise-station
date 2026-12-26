@@ -37,6 +37,7 @@ using Robust.Shared.Serialization;
 using System.Numerics;
 using Content.Server._Sunrise.Photography;
 using Content.Shared._Sunrise.Photography;
+using Content.Shared._Sunrise.Footprints;
 using Content.Shared.Stealth.Components;
 using Content.Shared.MassMedia.Components;
 using Content.Shared.MassMedia.Systems;
@@ -901,6 +902,51 @@ public sealed class PhotoSnapshotTests
                         HolidayVisuals.Holiday, out var holiday) && holiday == "festive";
             }
             Assert.That(festive, Is.True);
+            client.QueueDeleteEntity(uid.Value);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>
+    /// На фото видны все отпечатки тайла, а новые шаги после съёмки его не меняют.
+    /// </summary>
+    [Test]
+    public async Task ReplayKeepsFootprints()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        var marks = new[]
+        {
+            new FootprintMark(new Vector2(0.1f, 0.2f), Angle.Zero, "footprint-left-bare-human", Color.Red, false),
+            new FootprintMark(new Vector2(-0.2f, 0.1f), Angle.FromDegrees(90), "footprint-right-bare-human", Color.Blue, true),
+        };
+        PhotoSnapshot snapshot = null!;
+        await pair.Server.WaitAssertion(() =>
+        {
+            em.GetComponent<MapComponent>(map.MapUid).LightingEnabled = false;
+            var at = map.GridCoords.Offset(new Vector2(0.5f));
+            var user = em.SpawnEntity("MobHuman", at);
+            var footprint = em.GetComponent<FootprintComponent>(em.SpawnEntity("Footstep", at));
+            footprint.Marks.AddRange(marks);
+
+            var center = em.System<SharedTransformSystem>().ToMapCoordinates(at).Position;
+            Assert.That(em.System<PhotoSceneBuilder>().TryBuild(user, center, Angle.Zero, out var scene), Is.True);
+            snapshot = scene!;
+            footprint.Marks.Clear();
+        });
+        await pair.Client.WaitAssertion(() =>
+        {
+            var uid = pair.Client.System<PhotoReplaySystem>().Restore(snapshot, out var sceneMap, out _);
+            Assert.That(uid, Is.Not.Null);
+            var client = pair.Client.EntMan;
+            var (footprint, sprite, _) = client.EntityQuery<FootprintComponent, Robust.Client.GameObjects.SpriteComponent, TransformComponent>()
+                .Single(e => e.Item3.MapID == sceneMap);
+            var layers = sprite.AllLayers.Cast<Robust.Client.GameObjects.SpriteComponent.Layer>().ToArray();
+
+            Assert.That(footprint.Marks, Is.EqualTo(marks));
+            Assert.That(layers.Select(l => l.State.Name), Is.EqualTo(marks.Select(m => m.State)));
+            Assert.That(layers.Select(l => l.Color), Is.EqualTo(marks.Select(m => m.Color)));
             client.QueueDeleteEntity(uid.Value);
         });
         await pair.CleanReturnAsync();

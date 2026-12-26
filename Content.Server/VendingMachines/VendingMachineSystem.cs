@@ -97,6 +97,11 @@ public sealed partial class VendingMachineSystem : SharedVendingMachineSystem
 
         foreach (var entry in entity.Comp.Inventory.Values)
         {
+            // Sunrise added start - запись без прототипа роняла расчёт цены
+            if (string.IsNullOrEmpty(entry.ID))
+                continue;
+            // Sunrise added end
+
             if (!ProtoMan.TryIndex<EntityPrototype>(entry.ID, out var proto))
             {
                 Log.Error($"Unable to find entity prototype {entry.ID} on {ToPrettyString(entity)} vending.");
