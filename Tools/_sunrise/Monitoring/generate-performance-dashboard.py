@@ -32,6 +32,7 @@ SOURCES = [
     "Content.Server/NPC/Systems/NPCSteeringSystem.cs",
     "Content.Server/NPC/Systems/NPCSystem.cs",
     "Content.Server/Physics/Controllers/MoverController.cs",
+    "Content.Server/_Sunrise/PrometheusMetrics/ServerLoadMetricsSystem.cs",
     "Content.Server/_Sunrise/TTS/TTSManager.cs",
 ]
 RUNTIME = {
@@ -178,6 +179,11 @@ def system_rows():
                 "Входят во время PhysicsSystem. Среднее время на тик.", unit="s"),
         lines("Что нагружает системы", [(selector("robust_entities_count") + " / 1000", "Сущности, тысяч"), (selector("npc_active_count"), "Активные NPC"),
               (selector("npc_steering_active_count"), "Идущие NPC"), (selector("physics_active_mover_count"), "Активные передвижения")]),
+        lines("Нагрузка физики", [(selector("physics_awake_body_count"), "Неспящие тела"),
+              (selector("physics_awake_body_contact_count"), "Контакты неспящих тел")],
+              description="Замер раз в 5 секунд. Контакт двух неспящих тел учитывается дважды."),
+        lines("Нагрузка атмосферы", [(selector("atmos_active_tile_count"), "Активные тайлы"), (selector("atmos_hotspot_tile_count"), "Горящие тайлы"),
+              (selector("atmos_excited_group_count"), "Группы тайлов")], description="Замер раз в 5 секунд, сумма по всем гридам."),
     ])
 
 
