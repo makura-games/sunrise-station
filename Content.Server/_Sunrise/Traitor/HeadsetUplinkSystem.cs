@@ -28,6 +28,7 @@ public sealed partial class HeadsetUplinkSystem : EntitySystem
         SubscribeLocalEvent<HeadsetUplinkComponent, BoundUserInterfaceMessageAttempt>(OnBoundUiMessageAttempt);
         SubscribeLocalEvent<HeadsetUplinkComponent, CurrencyInsertAttemptEvent>(OnCurrencyInsertAttempt);
         SubscribeLocalEvent<WearingHeadsetUplinkComponent, TrySendChatMessageEvent>(OnTrySendChatMessage);
+        SubscribeLocalEvent<HeadsetUplinkComponent, CurrencyInsertAttemptEvent>(OnCurrencyInsertAttempt);
     }
 
     private void OnCurrencyInsertAttempt(Entity<HeadsetUplinkComponent> ent, ref CurrencyInsertAttemptEvent args)
