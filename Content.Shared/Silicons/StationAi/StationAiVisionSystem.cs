@@ -120,7 +120,7 @@ public sealed partial class StationAiVisionSystem : EntitySystem
         _singleTiles.Clear();
         _job.Grid = (grid.Owner, grid.Comp2);
         _job.VisibleTiles = _singleTiles;
-        _parallel.ProcessNow(_job, _job.Data.Count);
+        _parallel.ProcessSerialNow(_job, _job.Data.Count); // Sunrise edit - под блокировкой нельзя ждать пул: его потоки могут стоять на этой же блокировке
 
         return _job.VisibleTiles.Contains(tile);
     }
