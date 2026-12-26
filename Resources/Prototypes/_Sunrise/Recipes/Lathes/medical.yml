@@ -9,6 +9,14 @@
     Silver: 100
 
 - type: latheRecipe
+  id: VehicleWheelchair
+  result: VehicleWheelchair
+  completetime: 4
+  materials:
+    Steel: 500
+    Plastic: 200
+
+- type: latheRecipe
   id: VialBluespace
   result: VialBluespace
   completetime: 2
