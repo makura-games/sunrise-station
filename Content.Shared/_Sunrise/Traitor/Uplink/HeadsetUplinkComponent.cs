@@ -11,7 +11,7 @@ public sealed partial class HeadsetUplinkComponent : Component
     /// <summary>
     /// Кодовая фраза, при произнесении которой в надетой гарнитуре переключается блокировка и интерфейс аплинка.
     /// </summary>
-    [AutoNetworkedField]
+    [DataField]
     public string Codephrase = string.Empty;
 
     /// <summary>

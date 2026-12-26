@@ -65,12 +65,6 @@ public sealed partial class TraitorRuleSystem
     private (Note[]?, string?, string) RequestSunriseUplink(EntityUid traitor, EntityUid mindId, FixedPoint2 startingBalance, string briefing)
     {
         var carrier = GetSelectedUplinkCarrier(traitor, mindId);
-        if (carrier == UplinkSystem.TraitorUplinkCarrier.Implant)
-        {
-            startingBalance = startingBalance < ImplantUplinkPenalty
-                ? 0
-                : startingBalance - ImplantUplinkPenalty;
-        }
 
         var (uplinked, headsetCodephrase) = _uplink.AddSunriseTraitorUplink(
             traitor,

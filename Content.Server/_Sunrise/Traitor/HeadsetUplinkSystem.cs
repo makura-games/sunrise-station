@@ -26,7 +26,14 @@ public sealed partial class HeadsetUplinkSystem : EntitySystem
         SubscribeLocalEvent<HeadsetUplinkComponent, GotUnequippedEvent>(OnGotUnequipped);
         SubscribeLocalEvent<HeadsetUplinkComponent, BoundUIClosedEvent>(OnBoundUiClosed);
         SubscribeLocalEvent<HeadsetUplinkComponent, BoundUserInterfaceMessageAttempt>(OnBoundUiMessageAttempt);
+        SubscribeLocalEvent<HeadsetUplinkComponent, CurrencyInsertAttemptEvent>(OnCurrencyInsertAttempt);
         SubscribeLocalEvent<WearingHeadsetUplinkComponent, TrySendChatMessageEvent>(OnTrySendChatMessage);
+    }
+
+    private void OnCurrencyInsertAttempt(Entity<HeadsetUplinkComponent> ent, ref CurrencyInsertAttemptEvent args)
+    {
+        if (!ent.Comp.IsUnlocked)
+            args.Cancel();
     }
 
     private void OnGotEquipped(Entity<HeadsetUplinkComponent> ent, ref GotEquippedEvent args)
