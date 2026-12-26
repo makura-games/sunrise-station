@@ -61,7 +61,10 @@ public sealed partial class PresetIdCardSystem : EntitySystem
     {
         if (id.IdName == null)
             return;
-        _cardSystem.TryChangeFullName(uid, id.IdName);
+        // Sunrise-Start
+        var name = Loc.GetString(id.IdName);
+        _cardSystem.TryChangeFullName(uid, name);
+        // Sunrise-End
     }
 
     private void SetupIdAccess(EntityUid uid, PresetIdCardComponent id, bool extended)
