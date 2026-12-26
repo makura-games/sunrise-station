@@ -227,7 +227,12 @@ public abstract partial class SharedStationAiSystem : EntitySystem
 
         var targetTile = Maps.LocalToTile(targetXform.GridUid.Value, grid, targetXform.Coordinates);
 
-        args.InRange = _vision.IsAccessible((targetXform.GridUid.Value, broadphase, grid), targetTile);
+        // Sunrise edit start - проверка дальности интерфейсов идёт в нескольких потоках, а буферы у зрения ИИ общие
+        lock (_vision)
+        {
+            args.InRange = _vision.IsAccessible((targetXform.GridUid.Value, broadphase, grid), targetTile);
+        }
+        // Sunrise edit end
     }
 
 
