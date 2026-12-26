@@ -97,6 +97,11 @@ public abstract partial class SharedVendingMachineSystem
         if (!Resolve(uid, ref component))
             return null;
 
+        // Sunrise added start - запись без прототипа роняла обновление всех автоматов
+        if (string.IsNullOrEmpty(entryId))
+            return null;
+        // Sunrise added end
+
         if (type == InventoryType.Emagged && HasComp<EmaggedComponent>(uid))
             return component.EmaggedInventory.GetValueOrDefault(entryId);
 
