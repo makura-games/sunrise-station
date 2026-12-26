@@ -30,11 +30,18 @@ public sealed partial class ClockworkApocalypseOverlay : Overlay
     private const float ImpulseSmoothingRate = 8f;
     private const float FadeOutRate = 1.4f;
 
+    // Экран читается без сглаживания: слабее этого сдвиг меньше половины пикселя и картинку не меняет.
+    private const float MinVisibleMirage = 0.05f;
+    private const float BlurFloorThreshold = 0.55f;
+    private const float SmearStepPixels = 2.2f;
+    private const float EchoOffsetPixels = 6.5f;
+
     private static readonly ProtoId<ShaderPrototype> ApocalypseShader = "SunriseClockworkApocalypse";
 
     [Dependency] private IStateManager _stateManager = default!;
     [Dependency] private IEyeManager _eyeManager = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
     public override bool RequestScreenTexture => true;
@@ -365,11 +372,13 @@ public sealed partial class ClockworkApocalypseOverlay : Overlay
         try
         {
             _shader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
-            _shader.SetParameter("mirageStrength", effectiveMirage);
-            _shader.SetParameter("blurStrength", effectiveBlur);
-            _shader.SetParameter("engravingStrength", effectiveEngraving);
+            SetMirageParameters(
+                _shader,
+                (Vector2) args.Viewport.Size,
+                effectiveReducedMotion ? 0f : effectiveMirage,
+                effectiveReducedMotion ? 0f : effectiveBlur,
+                effectiveEngraving);
             _shader.SetParameter("vignetteStrength", effectiveVignette);
-            _shader.SetParameter("reducedMotion", effectiveReducedMotion ? 1.0f : 0.0f);
 
             handle.SetTransform(Matrix3x2.Identity);
             handle.UseShader(_shader);
@@ -380,5 +389,32 @@ public sealed partial class ClockworkApocalypseOverlay : Overlay
             handle.UseShader(null);
             handle.SetTransform(Matrix3x2.Identity);
         }
+    }
+
+    /// <summary>
+    /// Считает волну миража один раз за кадр вместо каждого пикселя экрана.
+    /// Большую часть цикла фокус чёткий, и тогда шейдер не тратит чтения экрана на размытие и эхо.
+    /// </summary>
+    private void SetMirageParameters(ShaderInstance shader, Vector2 screenSize, float mirage, float blur, float engraving)
+    {
+        var time = (float) _timing.RealTime.TotalSeconds;
+        var pulse1 = MathF.Pow(0.5f + 0.5f * MathF.Sin(time * 1.15f), 4f);
+        var pulse2 = MathF.Pow(0.5f + 0.5f * MathF.Sin(time * 0.72f + 1.9f), 5f);
+        var wave = Math.Clamp(pulse1 * 0.85f + pulse2 * 0.55f, 0f, 1f);
+        var floor = Math.Max(0f, blur - BlurFloorThreshold) * 0.35f;
+
+        var smear = Math.Clamp(blur * MathHelper.Lerp(floor, 1f, wave), 0f, 1f);
+        var echo = Math.Clamp(mirage * MathHelper.Lerp(floor * 0.5f, 1f, wave), 0f, 1f);
+
+        var (sin, cos) = MathF.SinCos(time * 0.42f);
+        var direction = new Vector2(cos, sin);
+        var echoDirection = direction * 0.85f + new Vector2(-sin, cos) * 0.52f;
+
+        shader.SetParameter("smearStep", smear > MinVisibleMirage
+            ? direction * (smear * SmearStepPixels) / screenSize
+            : Vector2.Zero);
+        shader.SetParameter("echoOffset", echoDirection * (echo * EchoOffsetPixels) / screenSize);
+        shader.SetParameter("echoMix", echo > MinVisibleMirage ? echo * 0.32f : 0f);
+        shader.SetParameter("engravingStrength", engraving * MathHelper.Lerp(0.85f, 0.60f, smear));
     }
 }
