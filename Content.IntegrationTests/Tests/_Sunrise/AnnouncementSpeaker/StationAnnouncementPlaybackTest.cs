@@ -17,6 +17,7 @@ using Robust.Shared.ContentPack;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Graphics;
 using Robust.Shared.Map;
+using Serilog.Events;
 
 namespace Content.IntegrationTests.Tests._Sunrise.AnnouncementSpeaker;
 
@@ -246,7 +247,19 @@ public sealed class StationAnnouncementPlaybackTest
         await pair.CleanReturnAsync();
     }
 
-    private async Task<AnnouncementContext> CreateAnnouncementContext()
+    [Test]
+    public async Task MalformedSpeechDoesNotSuppressSignal()
+    {
+        await using var context = await CreateAnnouncementContext(malformedSpeech: true);
+        await context.Pair.Client.WaitAssertion(() =>
+        {
+            var streams = context.AudibleStreams();
+            Assert.That(streams, Has.Count.EqualTo(1));
+            Assert.That(context.EntMan.GetComponent<AudioComponent>(streams[0]).Params.Pitch, Is.EqualTo(0.75f));
+        });
+    }
+
+    private async Task<AnnouncementContext> CreateAnnouncementContext(bool malformedSpeech = false)
     {
         var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
         var oldServerTts = pair.Server.CfgMan.GetCVar(SunriseCCVars.TTSEnabled);
@@ -254,7 +267,34 @@ public sealed class StationAnnouncementPlaybackTest
         await pair.RunTicksSync(3);
 
         var ctx = new AnnouncementContext(pair, oldServerTts);
-        await ctx.Initialize();
+        var decodeWarnings = 0;
+        bool ExpectedDecodeWarning(string sawmill, LogEvent message)
+        {
+            if (sawmill != "system.station_announcement" || message.Level != LogEventLevel.Warning ||
+                !message.RenderMessage().StartsWith("Failed to load station announcement speech:", StringComparison.Ordinal))
+                return false;
+
+            decodeWarnings++;
+            return true;
+        }
+
+        if (malformedSpeech)
+            pair.ClientLogHandler.JudgeLog += ExpectedDecodeWarning;
+
+        try
+        {
+            await ctx.Initialize(malformedSpeech);
+            Assert.That(decodeWarnings, Is.EqualTo(malformedSpeech ? 1 : 0));
+        }
+        catch
+        {
+            await ctx.DisposeAsync();
+            throw;
+        }
+        finally
+        {
+            pair.ClientLogHandler.JudgeLog -= ExpectedDecodeWarning;
+        }
         return ctx;
     }
 
@@ -311,7 +351,7 @@ public sealed class StationAnnouncementPlaybackTest
             _oldClientTts = _config.GetCVar(SunriseCCVars.TTSClientEnabled);
         }
 
-        public async Task Initialize()
+        public async Task Initialize(bool malformedSpeech)
         {
             await Pair.Client.WaitPost(() =>
             {
@@ -328,7 +368,10 @@ public sealed class StationAnnouncementPlaybackTest
                     1f,
                     30f);
                 EntMan.EventBus.RaiseEvent(EventSource.Network,
-                    new PlayStationAnnouncementEvent(1, [Source], Silence(), null, AudioParams.Default));
+                    new PlayStationAnnouncementEvent(1, [Source],
+                        malformedSpeech ? new byte[] { 1, 2, 3 } : Silence(),
+                        malformedSpeech ? new ResolvedPathSpecifier("/Audio/_Sunrise/Announcements/announce_dig.ogg") : null,
+                        malformedSpeech ? AudioParams.Default.WithPitchScale(0.75f) : AudioParams.Default));
                 Player.FrameUpdate(0.01f);
             });
         }

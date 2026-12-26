@@ -275,35 +275,39 @@ public sealed partial class StationAnnouncementSystem : EntitySystem
             OwnedBuffer? speechBuffer = null;
             var speechDuration = TimeSpan.Zero;
 
-            try
+            if (pending.Data.Signal != null)
             {
-                if (pending.Data.Signal != null)
+                try
                 {
                     (signalStream, signalPositional) = ResolveSignalStream(pending.Data.Signal);
                     signalDuration = StationAnnouncementAudio.GetPlaybackDuration(signalStream.Length, pending.Data.SignalParams);
                 }
+                catch (Exception e)
+                {
+                    Log.Warning($"Failed to load station announcement signal: {e.Message}");
+                }
+            }
 
-                if (_enabled && _serverEnabled && pending.Speech is { Length: > 0 } speech)
+            if (_enabled && _serverEnabled && pending.Speech is { Length: > 0 } speech)
+            {
+                try
                 {
                     speechBuffer = LoadMono(speech);
                     speechDuration = speechBuffer.Stream.Length;
                 }
-            }
-            catch (Exception e)
-            {
-                Log.Warning($"Failed to load station announcement audio: {e.Message}");
-                if (speechBuffer != null)
-                    _retiredBuffers.Add(speechBuffer);
-                playback.Current = null;
-                continue;
+                catch (Exception e)
+                {
+                    Log.Warning($"Failed to load station announcement speech: {e.Message}");
+                }
             }
 
             pending.Speech = null;
 
+            if (speechBuffer != null && speechDuration <= TimeSpan.Zero)
+                _retiredBuffers.Add(speechBuffer);
+
             if (signalDuration <= TimeSpan.Zero && speechDuration <= TimeSpan.Zero)
             {
-                if (speechBuffer != null)
-                    _retiredBuffers.Add(speechBuffer);
                 playback.Current = null;
                 continue;
             }
