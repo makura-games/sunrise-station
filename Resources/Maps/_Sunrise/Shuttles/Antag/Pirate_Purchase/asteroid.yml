@@ -122,7 +122,6 @@ entities:
             0: 34952
         chunkSize: 4
     - type: GasTileOverlay
-    - type: GridWeldingOrigin
     - type: ExplosionAirtightGrid
     - type: RadiationGridResistance
 - proto: AirlockExternalGlassMiningShuttle
