@@ -1,4 +1,94 @@
 - type: shader
-  id: SunriseLightingOverlay
+  id: SunriseScreenPostProcess
   kind: source
-  path: "/Textures/_Sunrise/Shaders/light.swsl"
+  path: "/Textures/_Sunrise/Shaders/screen_postprocess.swsl"
+
+- type: shader
+  id: SunriseWorldLightSource
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/world_light_source.swsl"
+
+- type: shader
+  id: SunriseBloomExtract
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/bloom_extract.swsl"
+
+- type: shader
+  id: SunriseHeatBlob
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/heat_blob.swsl"
+
+- type: shader
+  id: SunriseWetMask
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/wet_mask.swsl"
+
+- type: shader
+  id: SunriseWetCover
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/wet_cover.swsl"
+
+- type: shader
+  id: SunriseReflectionSource
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/reflection_source.swsl"
+
+- type: shader
+  id: SunriseLightTonemap
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/light_tonemap.swsl"
+
+- type: shader
+  id: SunriseLightTonemapCopy
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/light_tonemap_copy.swsl"
+
+- type: shader
+  id: SunriseGiSeed
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/gi_seed.swsl"
+
+- type: shader
+  id: SunriseGiJumpFlood
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/gi_jump_flood.swsl"
+
+- type: shader
+  id: SunriseGiTrace
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/gi_trace.swsl"
+
+- type: shader
+  id: SunriseGiComposite
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/gi_composite.swsl"
+
+- type: shader
+  id: SunriseGiDebug
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/gi_debug.swsl"
+
+- type: shader
+  id: SunriseGiCopy
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/gi_copy.swsl"
+
+- type: shader
+  id: SunriseGiSpriteLight
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/gi_sprite_light.swsl"
+
+- type: shader
+  id: SunriseGiEmissionExtract
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/gi_emission_extract.swsl"
+
+- type: shader
+  id: SunriseGiAlbedoExtract
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/gi_albedo_extract.swsl"
+
+- type: shader
+  id: SunriseGiClear
+  kind: source
+  path: "/Textures/_Sunrise/Shaders/gi_clear.swsl"

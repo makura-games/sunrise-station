@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._Sunrise.Graphics;
 using Content.Client._Sunrise.Sandbox.Access.Systems;
 using Content.Client.Graphics;
 using Content.Shared.Access.Components;
@@ -32,7 +33,7 @@ public sealed class MappingAccessOutlineOverlay : Overlay
     private readonly OverlayResourceCache<CachedResources> _resources = new();
     private readonly MappingAccessReaderResolver _readerResolver;
     private readonly SpriteSystem _spriteSystem;
-    private readonly MappingAccessTightBounds _tightBounds;
+    private readonly SpriteOpaqueBounds _tightBounds;
     private readonly SharedTransformSystem _transform;
     private readonly ShaderInstance _outlineShader;
     private readonly ShaderInstance _unshadedShader;
@@ -48,7 +49,7 @@ public sealed class MappingAccessOutlineOverlay : Overlay
         IPrototypeManager prototypeManager,
         IClyde clyde,
         MappingAccessReaderResolver readerResolver,
-        MappingAccessTightBounds tightBounds,
+        SpriteOpaqueBounds tightBounds,
         EntityQuery<PhysicsComponent> physicsQuery)
     {
         _clyde = clyde;

@@ -1,16 +1,19 @@
 # Стеклянные полы
 - type: !PartialOnly tile
   id: FloorGlass
+  showsSpace: true
   sprite: /Textures/_Sunrise/Tiles/Glass/glass.png
   variants: 4
 
 - type: !PartialOnly tile
   id: FloorRGlass
+  showsSpace: true
   sprite: /Textures/_Sunrise/Tiles/Glass/rglass.png
   variants: 4
 
 - type: !PartialOnly tile
   id: FloorGlassPlasma
+  showsSpace: true
   name: tiles-glass-floor-plasma
   sprite: /Textures/_Sunrise/Tiles/Glass/glass_plasma.png
   variants: 4
@@ -29,6 +32,7 @@
 
 - type: !PartialOnly tile
   id: FloorGlassUranium
+  showsSpace: true
   name: tiles-glass-floor-uranium
   sprite: /Textures/_Sunrise/Tiles/Glass/glass_uranium.png
   variants: 4

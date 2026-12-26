@@ -1,0 +1,30 @@
+preset raw;
+light_mode unshaded;
+blend_mode none;
+
+uniform sampler2D STENCIL_TEXTURE;
+uniform highp vec3 starlight;
+uniform highp vec4 sourceUv;
+uniform sampler2D SCREEN_TEXTURE;
+
+// Округление вершин до пикселя на каждом кадре накапливает сдвиг истории относительно мира.
+void vertex()
+{
+    VERTEX = apply_mvp(VERTEX);
+}
+
+// Копия по текстурным координатам: переносит отражённый свет прошлого кадра в обзор этого.
+void fragment()
+{
+    COLOR = zTextureSpec(TEXTURE, UV);
+    // Карта источников шире кадра. В отладке показываем только видимые светящиеся пиксели.
+    if (sourceUv.x > 0.0)
+    {
+        highp vec3 source = texture2D(TEXTURE, UV * sourceUv.xy + sourceUv.zw).rgb;
+        highp vec3 screen = zTextureSpec(SCREEN_TEXTURE, UV).rgb;
+        COLOR = vec4(min(source, screen), 1.0);
+    }
+    // Маска тайлов относится к текущей камере, поэтому читаем её в координатах цели.
+    if (starlight.b > 0.0 && texture2D(STENCIL_TEXTURE, FRAGCOORD.xy * SCREEN_PIXEL_SIZE).a < 0.5)
+        COLOR = vec4(starlight, 1.0);
+}

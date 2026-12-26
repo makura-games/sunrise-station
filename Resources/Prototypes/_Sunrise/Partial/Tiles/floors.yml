@@ -20,6 +20,7 @@
 
 - type: !PartialOnly tile
   id: FloorSteelMono
+  shine: 0.3
   sprite: /Textures/_Sunrise/Tiles/steel_mono.png
   variants: 4
 
@@ -105,11 +106,13 @@
 
 - type: !PartialOnly tile
   id: FloorFreezer
+  shine: 0.35
   sprite: /Textures/_Sunrise/Tiles/freezer.png
   variants: 1
 
 - type: !PartialOnly tile
   id: FloorShowroom
+  shine: 0.5
   sprite: /Textures/_Sunrise/Tiles/showroom.png
   variants: 1
 
@@ -120,6 +123,7 @@
 
 - type: !PartialOnly tile
   id: FloorBar
+  shine: 0.3
   sprite: /Textures/_Sunrise/Tiles/bar.png
   variants: 4
 
@@ -135,6 +139,7 @@
 
 - type: !PartialOnly tile
   id: FloorKitchen
+  shine: 0.3
   sprite: /Textures/_Sunrise/Tiles/kitchen.png
   variants: 1
 

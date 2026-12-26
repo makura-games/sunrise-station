@@ -25,8 +25,6 @@
     node: floorLight
   - type: PlacementReplacement
     key: floor_lights
-  - type: BloomOverlayVisuals
-    enabled: false
 
 - type: entity
   name: floor light
@@ -50,8 +48,6 @@
         - None
         layer:
         - TabletopMachineLayer
-  - type: BloomOverlayVisuals
-    enabled: false
 
 - type: entity
   id: PoweredFloorlight
@@ -72,8 +68,6 @@
         - None
         layer:
         - TabletopMachineLayer
-  - type: BloomOverlayVisuals
-    enabled: false
 
 - type: entity
   id: PoweredFloorlightAlwaysPowered

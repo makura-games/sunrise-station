@@ -1,0 +1,9 @@
+light_mode unshaded;
+blend_mode add;
+
+// Мягкое пятно жара для маски марева; цвет отрисовки задаёт его силу.
+void fragment()
+{
+    highp float edge = 1.0 - smoothstep(0.0, 1.0, length(UV * 2.0 - 1.0));
+    COLOR = vec4(vec3(edge * edge), 1.0);
+}

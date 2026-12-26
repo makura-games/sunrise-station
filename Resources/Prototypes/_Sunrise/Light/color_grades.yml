@@ -1,0 +1,35 @@
+# Цветокоррекция обзора для уровней тревоги.
+
+- type: colorGrade
+  id: SunriseColorGradeAlertYellow
+  tint: "#fff8e0"
+  shadows: "#060400"
+
+- type: colorGrade
+  id: SunriseColorGradeAlertViolet
+  tint: "#f8f0ff"
+  shadows: "#050008"
+
+- type: colorGrade
+  id: SunriseColorGradeAlertRed
+  tint: "#fff4f4"
+  shadows: "#100000"
+  saturation: 0.9
+
+- type: colorGrade
+  id: SunriseColorGradeAlertGamma
+  tint: "#fff2f6"
+  shadows: "#100004"
+  saturation: 0.85
+
+- type: colorGrade
+  id: SunriseColorGradeAlertDelta
+  tint: "#fff0f0"
+  shadows: "#140000"
+  saturation: 0.8
+
+- type: colorGrade
+  id: SunriseColorGradeAlertEpsilon
+  tint: "#faf2ff"
+  shadows: "#0a0010"
+  saturation: 0.65

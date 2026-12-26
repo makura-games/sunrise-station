@@ -1,0 +1,25 @@
+light_mode unshaded;
+blend_mode none;
+
+uniform sampler2D SCREEN_TEXTURE;
+uniform sampler2D FOV_TEXTURE;
+uniform highp float fovEnabled;
+uniform highp vec2 origin;
+uniform highp vec2 axisX;
+uniform highp vec2 axisY;
+
+// До наложения FOV и индикаторов сохраняем весь цвет для зеркального отражения.
+// Альфа 1 разрешает ореол и цвет поверхностей, 0,5 оставляет только отражение, 0 — нет источника.
+void fragment()
+{
+    highp vec2 uv = FRAGCOORD.xy * SCREEN_PIXEL_SIZE;
+    COLOR = vec4(zTextureSpec(SCREEN_TEXTURE, uv).rgb, 1.0);
+    if (fovEnabled > 0.5)
+    {
+        highp vec2 diff = origin + axisX * uv.x + axisY * uv.y;
+        highp float angle = atan(diff.y, -diff.x) / 3.141592653589793;
+        highp vec2 moments = zClydeShadowDepthUnpack(texture2D(FOV_TEXTURE, vec2((angle + 1.0) * 0.5, 0.75)));
+        if (moments.x - 0.75 / 32.0 < length(diff))
+            COLOR.a = 0.5;
+    }
+}

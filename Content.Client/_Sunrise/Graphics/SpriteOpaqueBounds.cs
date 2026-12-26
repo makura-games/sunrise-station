@@ -7,13 +7,17 @@ using Robust.Client.Utility;
 using Robust.Shared.Graphics.RSI;
 using static Robust.Client.GameObjects.SpriteComponent;
 
-namespace Content.Client._Sunrise.Sandbox.Access.Overlays;
+namespace Content.Client._Sunrise.Graphics;
 
-internal sealed class MappingAccessTightBounds(IClickMapManager clickMapManager)
+/// <summary>
+/// Границы видимых слоёв с кэшем по кадрам. Для выбора мышью учитываем радиус клика,
+/// для отражений используем только пиксели самого спрайта.
+/// </summary>
+internal sealed class SpriteOpaqueBounds(IClickMapManager clickMapManager, bool exact = false)
 {
     private const int MaxCacheSize = 2048;
 
-    private const int TrimCacheSize = MaxCacheSize - (MaxCacheSize / 4);
+    private const int TrimCacheSize = MaxCacheSize - MaxCacheSize / 4;
 
     private readonly BoundedCache<Texture> _textureBounds = new(MaxCacheSize);
     private readonly BoundedCache<RsiFrameCacheKey> _rsiBounds = new(MaxCacheSize);
@@ -45,7 +49,7 @@ internal sealed class MappingAccessTightBounds(IClickMapManager clickMapManager)
         var angle = (worldRotation + eyeRotation).Reduced().FlipPositive();
         var overrideDirection = sprite.Comp.EnableDirectionOverride
             ? sprite.Comp.DirectionOverride
-            : (Direction?) null;
+            : (Direction?)null;
         var cardinal = sprite.Comp is { NoRotation: false, SnapCardinals: true }
             ? angle.RoundToCardinalAngle()
             : Angle.Zero;
@@ -128,15 +132,6 @@ internal sealed class MappingAccessTightBounds(IClickMapManager clickMapManager)
         return foundBounds;
     }
 
-    internal static bool TryGetOpaqueLocalBounds(
-        Vector2i textureSize,
-        Func<Vector2i, bool> isOpaque,
-        out Box2 localBounds)
-    {
-        var source = new DelegateOpaquePixelSource(textureSize, isOpaque);
-        return TryGetOpaqueLocalBounds(source, out localBounds);
-    }
-
     private bool TryGetLayerWorldAabb(
         Layer layer,
         ref Matrix3x2 spriteMatrix,
@@ -199,8 +194,7 @@ internal sealed class MappingAccessTightBounds(IClickMapManager clickMapManager)
             return cachedBounds.HasBounds;
         }
 
-        var source = new TextureOpaquePixelSource(clickMapManager, texture);
-        var hasBounds = TryGetOpaqueLocalBounds(source, out localBounds);
+        var hasBounds = TryGetOpaqueLocalBounds(clickMapManager.GetFrame(texture), exact, out localBounds);
         EnsureCapacity(_textureBounds);
         _textureBounds.Set(texture, new CachedLocalBounds(hasBounds, localBounds), TrimCacheSize);
         return hasBounds;
@@ -220,8 +214,8 @@ internal sealed class MappingAccessTightBounds(IClickMapManager clickMapManager)
             return cachedBounds.HasBounds;
         }
 
-        var source = new RsiOpaquePixelSource(clickMapManager, rsi, stateId, direction, animationFrame);
-        var hasBounds = TryGetOpaqueLocalBounds(source, out localBounds);
+        var frame = clickMapManager.GetFrame(rsi, stateId, direction, animationFrame);
+        var hasBounds = TryGetOpaqueLocalBounds(frame, exact, out localBounds);
         EnsureCapacity(_rsiBounds);
         _rsiBounds.Set(key, new CachedLocalBounds(hasBounds, localBounds), TrimCacheSize);
         return hasBounds;
@@ -233,48 +227,42 @@ internal sealed class MappingAccessTightBounds(IClickMapManager clickMapManager)
         cache.EnsureCapacity(TrimCacheSize);
     }
 
-    private static bool TryGetOpaqueLocalBounds<TSource>(TSource source, out Box2 localBounds)
-        where TSource : struct, IOpaquePixelSource
+    internal static bool TryGetOpaqueLocalBounds(ClickMapFrame? frame, bool exact, out Box2 localBounds)
     {
         localBounds = default;
-
-        var textureSize = source.Size;
-        if (textureSize.X <= 0 || textureSize.Y <= 0)
+        if (frame is not { } source)
             return false;
 
-        var foundOpaque = false;
-        var minX = textureSize.X;
-        var minY = textureSize.Y;
+        var (width, height) = source.Size;
+        var minX = width;
+        var minY = height;
         var maxX = -1;
         var maxY = -1;
 
-        for (var y = 0; y < textureSize.Y; y++)
+        for (var y = 0; y < height; y++)
         {
-            for (var x = 0; x < textureSize.X; x++)
+            for (var x = 0; x < width; x++)
             {
-                if (!source.IsOpaque(new Vector2i(x, y)))
+                if (!source.Map.IsOccluded(x + source.Offset.X, y + source.Offset.Y))
                     continue;
 
-                foundOpaque = true;
-
-                if (x < minX)
-                    minX = x;
-
-                if (y < minY)
-                    minY = y;
-
-                if (x > maxX)
-                    maxX = x;
-
-                if (y > maxY)
-                    maxY = y;
+                minX = Math.Min(minX, x);
+                minY = Math.Min(minY, y);
+                maxX = Math.Max(maxX, x);
+                maxY = y;
             }
         }
 
-        if (!foundOpaque)
+        if (maxX < 0)
             return false;
 
-        localBounds = PixelBoundsToLocalBounds(textureSize, minX, minY, maxX, maxY);
+        // Квадратный радиус клика расширяет итоговую рамку ровно на столько же пикселей.
+        var pad = exact ? 0 : ClickMapManager.ClickRadius;
+        localBounds = PixelBoundsToLocalBounds(source.Size,
+            Math.Max(0, minX - pad),
+            Math.Max(0, minY - pad),
+            Math.Min(width - 1, maxX + pad),
+            Math.Min(height - 1, maxY + pad));
         return true;
     }
 
@@ -297,48 +285,6 @@ internal sealed class MappingAccessTightBounds(IClickMapManager clickMapManager)
         return Box2.FromDimensions(
             new Vector2(left, bottom),
             new Vector2(right - left, top - bottom));
-    }
-
-    private interface IOpaquePixelSource
-    {
-        Vector2i Size { get; }
-
-        bool IsOpaque(Vector2i pixel);
-    }
-
-    private readonly struct DelegateOpaquePixelSource(Vector2i size, Func<Vector2i, bool> isOpaque) : IOpaquePixelSource
-    {
-        public Vector2i Size { get; } = size;
-
-        public bool IsOpaque(Vector2i pixel)
-        {
-            return isOpaque(pixel);
-        }
-    }
-
-    private readonly struct TextureOpaquePixelSource(IClickMapManager clickMapManager, Texture texture): IOpaquePixelSource
-    {
-        public Vector2i Size => texture.Size;
-
-        public bool IsOpaque(Vector2i pixel)
-        {
-            return clickMapManager.IsOccluding(texture, pixel);
-        }
-    }
-
-    private readonly struct RsiOpaquePixelSource(
-        IClickMapManager clickMapManager,
-        RSI rsi,
-        RSI.StateId stateId,
-        RsiDirection direction,
-        int animationFrame) : IOpaquePixelSource
-    {
-        public Vector2i Size => rsi.Size;
-
-        public bool IsOpaque(Vector2i pixel)
-        {
-            return clickMapManager.IsOccluding(rsi, stateId, direction, animationFrame, pixel);
-        }
     }
 
     private readonly record struct RsiFrameCacheKey(

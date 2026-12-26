@@ -45,6 +45,7 @@
 
 - type: !PartialOnly tile
   id: FloorWhiteMono
+  shine: 0.3
   sprite: /Textures/_Sunrise/Tiles/white_mono.png
   variants: 4
 
@@ -80,6 +81,7 @@
 
 - type: !PartialOnly tile
   id: FloorDarkMono
+  shine: 0.3
   sprite: /Textures/_Sunrise/Tiles/dark_mono.png
   variants: 4
 
