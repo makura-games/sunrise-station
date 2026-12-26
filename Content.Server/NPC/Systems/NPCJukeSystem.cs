@@ -140,7 +140,13 @@ public sealed partial class NPCJukeSystem : EntitySystem
                     return;
 
                 var cdRemaining = weapon.NextAttack - _timing.CurTime;
-                var attackCooldown = TimeSpan.FromSeconds(1f / _melee.GetAttackRate(weaponUid, uid, weapon));
+                // Sunrise added start - деление на нулевую скорость атаки прерывало расчёт движения остальных NPC
+                var attackRate = _melee.GetAttackRate(weaponUid, uid, weapon);
+                if (attackRate <= 0f)
+                    return;
+                // Sunrise added end
+
+                var attackCooldown = TimeSpan.FromSeconds(1f / attackRate); // Sunrise edit - скорость уже посчитана и проверена
 
                 // Might as well get in range.
                 if (cdRemaining < attackCooldown * 0.45f)
