@@ -5,12 +5,6 @@ namespace Content.Shared._Sunrise.SunriseCCVars;
 public sealed partial class SunriseCCVars
 {
     /// <summary>
-    /// Whether the dynamic storyteller system is enabled.
-    /// </summary>
-    public static readonly CVarDef<bool> StorytellerEnabled =
-        CVarDef.Create("storyteller.enabled", true, CVar.SERVER | CVar.ARCHIVE);
-
-    /// <summary>
     /// How often the storyteller system evaluates the station state (in seconds).
     /// </summary>
     public static readonly CVarDef<float> StorytellerCheckInterval =

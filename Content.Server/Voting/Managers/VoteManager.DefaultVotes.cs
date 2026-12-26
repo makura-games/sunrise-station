@@ -276,16 +276,15 @@ namespace Content.Server.Voting.Managers
                 {
                     picked = (string) _random.Pick(args.Winners);
                     _chatManager.DispatchServerAnnouncement(
-                        Loc.GetString("ui-vote-gamemode-tie")); // Sunrise-Edit
+                        Loc.GetString("ui-vote-gamemode-tie", ("picked", Loc.GetString(presets[picked])))); // Sunrise edit - называем выбранный режим
                 }
                 else
                 {
                     picked = (string) args.Winner;
                     _chatManager.DispatchServerAnnouncement(
-                        Loc.GetString("ui-vote-gamemode-win")); // Sunrise-Edit
+                        Loc.GetString("ui-vote-gamemode-win", ("winner", Loc.GetString(presets[picked])))); // Sunrise edit - называем победителя
                 }
                 _adminLogger.Add(LogType.Vote, LogImpact.Medium, $"Preset vote finished: {picked}");
-                var ticker = _entityManager.EntitySysManager.GetEntitySystem<GameTicker>();
                 ticker.SetGamePreset(picked);
             };
         }
