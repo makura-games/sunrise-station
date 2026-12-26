@@ -14,3 +14,5 @@ ent-SunriseManualDragon = учебник стиля дракона
     .desc = Учебник боевого искусства.
 ent-SunriseManualNinjutsu = учебник ниндзюцу
     .desc = Учебник боевого искусства.
+ent-SunriseManualMimjutsu = учебник мимдзюцу
+    .desc = Учебник боевого искусства.

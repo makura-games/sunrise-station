@@ -125,3 +125,19 @@
   - type: SpawnItemsOnUse
     items:
     - id: Ash
+
+- type: entity
+  parent: BaseItem
+  id: SunriseManualMimjutsu
+  name: mimjutsu manual
+  description: A manual about a martial art.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Books/mimjutsu.rsi
+    state: icon
+  - type: Tag
+    tags:
+    - Book
+  - type: SpawnItemsOnUse
+    items:
+    - id: Ash

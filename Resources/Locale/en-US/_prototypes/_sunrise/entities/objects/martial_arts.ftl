@@ -14,3 +14,5 @@ ent-SunriseManualDragon = dragon style manual
     .desc = A manual about a martial art.
 ent-SunriseManualNinjutsu = ninjutsu manual
     .desc = A manual about a martial art.
+ent-SunriseManualMimjutsu = mimjutsu manual
+    .desc = A manual about a martial art.
