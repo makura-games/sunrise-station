@@ -65,6 +65,8 @@ public sealed partial class TemperatureSystem : SharedTemperatureSystem
         if (transform.MapUid == null)
             return;
 
+        ResetInvalidTemperature(entity); // Sunrise added - NaN у одной сущности портил воздух на тайле и останавливал обмен у остальных
+
         // TODO ATMOS: Atmos heat containers!!!
         var atmosContainer = new HeatContainer(_atmosphere.GetHeatCapacity(args.GasMixture, false), args.GasMixture.Temperature);
         ConductHeat(entity.AsNullable(), ref atmosContainer, args.DeltaTime, args.ConductivityMod);
