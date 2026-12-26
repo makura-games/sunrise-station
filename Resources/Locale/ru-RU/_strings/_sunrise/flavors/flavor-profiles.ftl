@@ -9,3 +9,4 @@ flavor-complex-caviar = как икра
 flavor-complex-festively = празднично
 flavor-complex-jam = варенье
 flavor-complex-pinecone = как сосновая шишка
+flavor-complex-chamomile-tincture = как ромашковая настойка
