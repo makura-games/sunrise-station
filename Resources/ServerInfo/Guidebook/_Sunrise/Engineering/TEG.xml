@@ -1,0 +1,233 @@
+<Document>
+  # Термоэлектрический генератор (ТЭГ)
+
+  ТЭГ вырабатывает энергию за счёт теплообмена между горячим и холодным газами.
+  На станции горячий газ обычно получают сжиганием плазмы, а массив [textlink="теплообменных труб" link="Radiators"] в космосе отводит тепло в пространство, охлаждая циркулирующий газ.
+
+  Работа ТЭГ тесно связана с [textlink="атмосферными" link="Atmospherics"] [textlink="трубопроводами." link="Pipes"]
+  По-настоящему уникальными компонентами здесь являются только ядро генератора и циркуляторы; всё остальное — стандартное атмосферное оборудование.
+  Учтите, что хотя конкретная планировка на разных станциях может заметно отличаться, основные узлы и принцип сборки остаются прежними.
+
+  ## Генератор
+
+  Сам генератор представляет собой установку из 3 основных частей: центрального блока и двух «циркуляторов», расположенных следующим образом:
+
+  <Box>
+    <GuideEntityEmbed Entity="TegCirculator" Rotation="180" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="TegCenter" Rotation="90" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="TegCirculator" Caption="" Margin="0"/>
+  </Box>
+
+  Циркуляторы принимают горячий или холодный газ и пропускают его через установку для теплообмена.
+  Затем газ выходит с противоположного конца циркулятора. Центральный генератор вырабатывает электроэнергию и отдаёт её в [color=orange]высоковольтный кабель (ВВ)[/color].
+
+  Обратите внимание, что циркуляторы [color=#a4885c]направленные[/color]: они пропускают газ только в одну сторону.
+  Увидеть направление потока в игре можно, осмотрев сам циркулятор.
+  Для работы требуется перепад давления между входом и выходом, поэтому перед циркуляторами обычно ставят насосы, которые необходимо включить.
+
+  Не имеет значения, какая из сторон будет горячей, а какая холодной — важна лишь разница температур между ними.
+  Газы в двух контурах никогда не смешиваются, [color=#a4885c]между ними передаётся только тепловая энергия[/color].
+  Горячий контур при этом остывает, а холодный — нагревается.
+
+  ## Трубопроводы
+
+  Здесь нужно настроить 2 основных [textlink="трубопроводных контура" link="PipeNetworks"]: [color=red]Горячий контур[/color] (где газ сжигается для получения тепла) и [color=cyan]Холодный контур[/color] (где отработанный нагретый газ либо сбрасывается в космос, либо снова охлаждается).
+  Обязательно следите, чтобы [color=#a4885c][bold]оба [textlink="контура" link="PipeNetworks"] НЕ смешивались[/bold][/color] — через ТЭГ между ними должно передаваться только тепло.
+
+  # Горячий контур
+
+  Как наверняка сказал однажды один мудрец: лучший способ что-то нагреть — это поджечь его.
+  В зависимости от ситуации это может быть не самой разумной затеей, но, к счастью, у инженерного отдела есть всё необходимое, чтобы сделать это с умом.
+
+  Как уже упоминалось, существует множество схем нагрева (и охлаждения) газов; в этой части руководства мы разберём популярный способ организации горячего контура с использованием [color=red]камеры сгорания[/color].
+
+  Примечание: плазма горит относительно прохладно по сравнению, например, с тритием.
+  Для выработки по-настоящему колоссальной мощности имеет смысл получать тритий на специальной установке и сжигать его с кислородом для достижения адских температур.
+
+  ## Камера сгорания
+
+  Камера сгорания — наиболее предпочтительный способ нагрева газов, который также широко применяется и для других задач (см. производство трития).
+
+  На большинстве (если не на всех) станций камера сгорания отделена от основного атмосферного отсека пустым пространством шириной в 1 тайл, чтобы раскалённый газ не хлынул в атмосферику при разгерметизации. Камера состоит из 3 важных элементов:
+  - [textlink="воздушного инжектора" link="AirInjector"] / [textlink="пассивной вентиляции" link="PassiveVent"]
+  - шлюза сброса в космос
+  - массива [textlink="скрубберов" link="AirScrubber"]
+
+  Вот один из слоёв типовой компоновки камеры:
+  <Box>
+    <GuideEntityEmbed Entity="WallReinforced" Rotation="0" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="WallReinforced" Rotation="0" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="BlastDoorOpen" Rotation="0" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="WallReinforced" Rotation="0" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="WallReinforced" Rotation="0" Caption="" Margin="0"/>
+  </Box>
+  <Box>
+    <GuideEntityEmbed Entity="ReinforcedPlasmaWindow" Rotation="0" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="GasVentScrubber" Rotation="90" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="GasPipeTJunction" Rotation="0" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="GasVentScrubber" Rotation="-90" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="ReinforcedPlasmaWindow" Rotation="0" Caption="" Margin="0"/>
+  </Box>
+  <Box>
+    <GuideEntityEmbed Entity="ReinforcedPlasmaWindow" Rotation="0" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="GasPassiveVent" Rotation="0" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="GasPipeTJunction" Rotation="90" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="GasVentScrubber" Rotation="-90" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="ReinforcedPlasmaWindow" Rotation="0" Caption="" Margin="0"/>
+  </Box>
+  <Box>
+    <GuideEntityEmbed Entity="WallReinforced" Rotation="0" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="ReinforcedPlasmaWindow" Rotation="0" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="ReinforcedPlasmaWindow" Rotation="0" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="ReinforcedPlasmaWindow" Rotation="0" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="WallReinforced" Rotation="0" Caption="" Margin="0"/>
+  </Box>
+
+  [textlink="Воздушный инжектор" link="AirInjector"] (или [textlink="пассивная вентиляция" link="PassiveVent"]) подаёт топливную смесь в камеру сгорания.
+  Перед любым из них следует установить насос для поддержания высокого давления.
+
+  Между [textlink="пассивной вентиляцией" link="PassiveVent"] и [textlink="воздушным инжектором" link="AirInjector"] есть важное отличие: [textlink="воздушный инжектор" link="AirInjector"] способен нагнетать газ только до давления [color=#a4885c]9 МПа[/color], которое при хорошем горении достигается очень быстро.
+  В идеале стоит заменить [textlink="воздушный инжектор" link="AirInjector"] на [textlink="пассивную вентиляцию" link="PassiveVent"], подключённую к объёмному насосу.
+
+  Шлюз сброса в космос (гермозатвор в открытый космос с одной из сторон камеры) позволяет стравливать отработанные газы.
+  Периодически открывайте его, чтобы контролировать давление или сбрасывать излишки подаваемого газа.
+  Для периодического сброса газа также удобно использовать пневматический клапан.
+
+  Массив [textlink="скрубберов" link="AirScrubber"] выкачивает раскалённые продукты сгорания и направляет их в ТЭГ.
+  Обратите внимание: оставлять [textlink="скрубберы" link="AirScrubber"] на настройках по умолчанию — плохая идея, так как они начнут выкачивать и несгоревшую плазму.
+
+  Вместо этого свяжите все [textlink="скрубберы" link="AirScrubber"] конфигуратором сетей с ближайшей воздушной сигнализацией, настройте их на откачку всех газов, кроме кислорода и плазмы, и включите режим сифона.
+  Это позволит собрать максимум доступного тепла и направить его в ТЭГ.
+
+  Помните, что это лишь один из множества способов организации горячего контура; [color=#a4885c]не бойтесь комбинировать разные схемы![/color]
+  [textlink="Объёмные насосы" link="Pumps"] вместо [textlink="насосов давления" link="Pumps"], контуры из [textlink="радиаторов" link="Radiators"] для сбора тепла или даже пирокластическая аномалия в качестве источника нагрева — границ для экспериментов нет!
+
+  # Холодный контур
+
+  Как и горячий контур, для работы ТЭГ необходимо настроить холодный контур.
+  Однако холодный контур обычно устроен гораздо проще: по сути, ему достаточно быть лишь «относительно» холоднее — в конце концов, комнатная температура технически холоднее поверхности солнца, верно?
+
+  Существует 3 основных способа организации холодного контура: [color=#a4885c]водяное охлаждение[/color], [color=cyan]массив радиаторов[/color] и [color=#a4885c]контур с охладителями[/color].
+
+  ## Водяное охлаждение
+
+  Столь же прямолинейный метод, как и сжигание в трубах: вы просто берёте бесполезный газ (в данном случае водяной пар), прогоняете его через холодную сторону ТЭГ и сбрасываете в космос. Дёшево и сердито, но ценой низкой эффективности и безвозвратной потери газа.
+
+  Собрать такую схему проще простого. Подайте поток газа (например, водяного пара) в холодный циркулятор ТЭГ, а выход выведите через пассивную вентиляцию в открытый космос.
+
+  <Box>
+    <GuideEntityEmbed Entity="GasPressurePump" Rotation="90" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPipeStraight" Rotation="90" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="TegCirculator" Rotation="90" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPipeStraight" Rotation="90" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="WallReinforced" Rotation="0" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="GasPassiveVent" Rotation="270" Caption="" Margin="-1"/>
+  </Box>
+
+  ## Массив радиаторов
+
+  Это стандартный вариант холодного контура, который встречается на большинстве станций.
+  Благодаря умеренной сложности и отсутствию потерь газа именно этот способ [color=#a4885c]должен[/color] быть основным для охлаждения ТЭГ.
+  Однако на многих станциях радиаторы по умолчанию подключены неправильно (или разметка труб ведёт неверно), что сильно снижает эффективность.
+
+  Чтобы теплообменники работали правильно, их нужно соединять [color=#a4885c]параллельно[/color], а не последовательно (как это часто сделано на готовых картах).
+  После теплообменников следует поставить насос давления на максимум, а перед ними — объёмный насос.
+  Скорость потока объёмного насоса рассчитывается по формуле:
+  <Box>
+    [color=cyan]( 200 / количество теплообменников )[/color] л/с.
+  </Box>
+
+  Проще говоря, массив радиаторов состоит из 3 основных частей: коннекторного порта для заправки, пары насосов и массива теплообменников в космосе.
+  Собрать его можно по следующей схеме:
+
+  <Box>
+    <GuideEntityEmbed Entity="GasPipeBend" Rotation="90" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPipeTJunction" Rotation="0" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPipeTJunction" Rotation="0" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPipeTJunction" Rotation="0" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPipeTJunction" Rotation="0" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPipeBend" Rotation="0" Caption="" Margin="-1"/>
+  </Box>
+  <Box>
+    <GuideEntityEmbed Entity="HeatExchanger" Rotation="0" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="HeatExchanger" Rotation="0" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="HeatExchanger" Rotation="0" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="HeatExchanger" Rotation="0" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="HeatExchanger" Rotation="0" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPipeStraight" Rotation="0" Caption="" Margin="-1"/>
+  </Box>
+  <Box>
+    <GuideEntityEmbed Entity="GasPipeTJunction" Rotation="90" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPipeTJunction" Rotation="180" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPipeTJunction" Rotation="180" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPipeTJunction" Rotation="180" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPipeBend" Rotation="270" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPipeStraight" Rotation="0" Caption="" Margin="-1"/>
+  </Box>
+  <Box>
+    <GuideEntityEmbed Entity="WallReinforced" Rotation="0" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="ReinforcedWindow" Rotation="0" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="ReinforcedWindow" Rotation="0" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="ReinforcedWindow" Rotation="0" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="ReinforcedWindow" Rotation="0" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="WallReinforced" Rotation="0" Caption="" Margin="0"/>
+  </Box>
+  <Box>
+    <GuideEntityEmbed Entity="GasPipeBend" Rotation="180" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPressurePump" Rotation="90" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="TegCirculator" Rotation="90" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPipeTJunction" Rotation="0" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasVolumePump" Rotation="90" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPipeBend" Rotation="270" Caption="" Margin="-1"/>
+  </Box>
+  <Box>
+    <GuideEntityEmbed Entity="TegCenter" Rotation="0" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPort" Rotation="180" Caption="" Margin="-1"/>
+  </Box>
+
+  - Коннекторный порт: используется для закачки в контур газа с высокой теплоёмкостью; чаще всего берут плазму или фрезон, так как у обоих очень высокая удельная теплоёмкость (хотя подойдёт почти любой газ). (Да, плазма не обязана быть горячей — её можно охладить, и она станет превосходным теплоносителем.)
+  - Входной и выходной насосы: поддерживают постоянную циркуляцию газа через циркулятор и массив радиаторов. По мере нагрева и охлаждения газа (а также при прохождении через теплообменники) для поддержания потока необходимо нагнетать давление.
+  - Радиаторы: массив теплообменных труб в открытом космосе, охлаждающий проходящий внутри газ. Обязательно убедитесь, что радиаторы [color=#a4885c]установлены на решётку, а не на плиты обшивки[/color]! Иначе эффективность теплообмена резко упадёт, так как под трубами не будет открытого космоса.
+
+  ## Контур с охладителями
+
+  Чаще всего этот метод применяется в самых эффективных сборках ТЭГ.
+  По сути, это тот же замкнутый контур, но вместо космических радиаторов используется термомашина-охладитель.
+  Хотя охладитель потребляет электроэнергию, это лишь малая доля от того, что вырабатывает сам ТЭГ, а эффективность получается выше, чем у стандартного массива радиаторов.
+
+  Соберите схему по аналогии с радиаторным контуром, заменив теплообменники на охладитель:
+  <Box>
+    <GuideEntityEmbed Entity="GasPort" Rotation="90" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPipeBend" Rotation="0" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasThermoMachineFreezerEnabled" Caption="" Rotation="0" Margin="0"/>
+  </Box>
+  <Box>
+    <GuideEntityEmbed Entity="GasPipeBend" Rotation="90" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasVolumePump" Rotation="270" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPipeTJunction" Rotation="180" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPipeTJunction" Rotation="180" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPipeBend" Rotation="0" Caption="" Margin="-1"/>
+  </Box>
+  <Box>
+    <GuideEntityEmbed Entity="GasPipeBend" Rotation="180" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPipeStraight" Rotation="90" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="TegCirculator" Rotation="90" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPipeStraight" Rotation="90" Caption="" Margin="-1"/>
+    <GuideEntityEmbed Entity="GasPipeBend" Rotation="270" Caption="" Margin="-1"/>
+  </Box>
+
+  Как и прежде, для максимальной эффективности заправьте контур плазмой или фрезоном (хотя подойдёт почти любой газ).
+
+  ## В погоне за максимальной эффективностью
+  Помните: атмосферика — это наука, и она постоянно развивается.
+  Приведённые выше схемы — лишь верхушка айсберга; существует множество способов собрать ТЭГ и улучшить его конструкцию.
+  [color=#a4885c]Экспериментируйте![/color]
+
+  Всегда старайтесь совершенствовать как чужие схемы, так и свои собственные наработки.
+  ТЭГ — мощный инструмент, а с большой мощностью приходит и большая ответственность.
+  Используйте его с умом и на полную катушку.
+
+  Атмосферика в Space Station 14 — сложная система, и ТЭГ лишь одна из её частей.
+  [bold]Это как гигантская головоломка — так разгадайте её![/bold]
+
+</Document>

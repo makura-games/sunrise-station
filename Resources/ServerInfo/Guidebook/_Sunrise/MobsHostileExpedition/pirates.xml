@@ -11,7 +11,7 @@
   [bold][color=#a4885c]Общие характеристики:[/color][/bold]
   - [bold][color=#a4885c]Здоровье:[/color][/bold] 100; у обезьян 80
   - [bold][color=#a4885c]Скорость:[/color][/bold] 3.8 м/с (ближний бой), 3.0 м/с (дальний бой)
-  - [bold][color=#a4885c]Сопротивления:[/color][/bold] [color=red]Blunt[/color] 40% [color=red]Slash[/color] 35% [color=yellow]Piercing[/color] 30% [color=orange]Heat[/color] 50% [color=orange]Caustic[/color] 50%
+  - [bold][color=#a4885c]Сопротивления:[/color][/bold] [color=red]Ушибы[/color] 40% [color=red]Порезы[/color] 35% [color=yellow]Уколы[/color] 30% [color=orange]Ожоги[/color] 50% [color=orange]Кислотный[/color] 50%
   - [bold][color=#a4885c]Особенности:[/color][/bold] ночное зрение, пассивная регенерация, EVA-экипировка
 
   ## Ближний бой
@@ -52,7 +52,7 @@
   [bold][color=#a4885c]Общие характеристики:[/color][/bold]
   - [bold][color=#a4885c]Здоровье:[/color][/bold] 100
   - [bold][color=#a4885c]Скорость:[/color][/bold] 3.8 м/с (ближний бой), 3.0 м/с (дальний бой)
-  - [bold][color=#a4885c]Сопротивления:[/color][/bold] [color=red]Blunt[/color] 50% [color=red]Slash[/color] 40% [color=yellow]Piercing[/color] 60% [color=orange]Heat[/color] 40% [color=orange]Caustic[/color] 50% Bloodloss 30% Mangleness 30%
+  - [bold][color=#a4885c]Сопротивления:[/color][/bold] [color=red]Ушибы[/color] 50% [color=red]Порезы[/color] 40% [color=yellow]Уколы[/color] 60% [color=orange]Ожоги[/color] 40% [color=orange]Кислотный[/color] 50% Bloodloss 30% Mangleness 30%
   - [bold][color=#a4885c]Особенности:[/color][/bold] ночное зрение, пассивная регенерация, улучшенное бронирование
 
   ## Ближний бой
@@ -90,7 +90,7 @@
   [bold][color=#a4885c]Общие характеристики:[/color][/bold]
   - [bold][color=#a4885c]Здоровье:[/color][/bold] 100
   - [bold][color=#a4885c]Скорость:[/color][/bold] 3.8 м/с (ближний бой), 3.0 м/с (дальний бой)
-  - [bold][color=#a4885c]Сопротивления:[/color][/bold] [color=red]Blunt[/color] 60% [color=red]Slash[/color] 50% [color=yellow]Piercing[/color] 70% [color=orange]Heat[/color] 50% [color=orange]Caustic[/color] 50% Bloodloss 50% Mangleness 50%
+  - [bold][color=#a4885c]Сопротивления:[/color][/bold] [color=red]Ушибы[/color] 60% [color=red]Порезы[/color] 50% [color=yellow]Уколы[/color] 70% [color=orange]Ожоги[/color] 50% [color=orange]Кислотный[/color] 50% Bloodloss 50% Mangleness 50%
   - [bold][color=#a4885c]Особенности:[/color][/bold] лучшее снаряжение, щиты и продвинутые боевые роли
 
   ## Ближний бой

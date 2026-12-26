@@ -1,6 +1,6 @@
 ﻿<Document>
   # Клапаны
-  Клапаны - быстрый способ остановить или разрешить поток газа через [textlink="пайпнет" link="PipeNetworks"].
+  Клапаны - быстрый способ остановить или разрешить поток газа через [textlink="сеть труб" link="PipeNetworks"].
   <Box>
     <GuideEntityEmbed Entity="GasValve"/>
     <GuideEntityEmbed Entity="SignalControlledValve"/>

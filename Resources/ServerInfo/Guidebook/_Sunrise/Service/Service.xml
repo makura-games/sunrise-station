@@ -1,0 +1,34 @@
+<Document>
+# Сервис
+[color=#9fed58]Сервисный отдел[/color] поддерживает на станции чистоту, порядок и здравый рассудок, чтобы остальные отделы могли эффективнее выполнять свою работу, а экипаж оставался доволен. Кроме того, на плечи сервиса ложится большая часть бумажной волокиты на станции.
+
+## Персонал
+Штат [color=#9fed58]сервисного отдела[/color] состоит из сервисных работников, поваров, ботаников, барменов, уборщиков, священников, клоунов, мимов, музыкантов, адвокатов, библиотекарей и пассажиров. Руководит сервисом глава персонала.
+
+  <Box>
+    <GuideEntityEmbed Entity="ToyFigurineChef" Caption="Повар"/>
+    <GuideEntityEmbed Entity="ToyFigurineBotanist" Caption="Ботаник"/>
+    <GuideEntityEmbed Entity="ToyFigurineBartender" Caption="Бармен"/>
+    <GuideEntityEmbed Entity="ToyFigurineJanitor" Caption="Уборщик"/>
+  </Box>
+  <Box>
+    <GuideEntityEmbed Entity="ToyFigurineChaplain" Caption="Священник"/>
+    <GuideEntityEmbed Entity="ToyFigurineClown" Caption="Клоун"/>
+    <GuideEntityEmbed Entity="ToyFigurineMime" Caption="Мим"/>
+    <GuideEntityEmbed Entity="ToyFigurineMusician" Caption="Музыкант"/>
+  </Box>
+  <Box>
+    <GuideEntityEmbed Entity="ToyFigurineLawyer" Caption="Адвокат"/>
+    <GuideEntityEmbed Entity="ToyFigurineLibrarian" Caption="Библиотекарь"/>
+    <GuideEntityEmbed Entity="ToyFigurinePassenger" Caption="Пассажир"/>
+    <GuideEntityEmbed Entity="ToyFigurineHeadOfPersonnel" Caption="ГП"/>
+  </Box>
+
+## Слаженная работа
+Несмотря на разношёрстность профессий, [color=#9fed58]сервис[/color] — самый [color=#a4885c]взаимосвязанный[/color] отдел на станции.
+Большинство должностей [color=#9fed58]сервиса[/color] требуют тесной [color=#a4885c]кооперации[/color] между сотрудниками.
+Поварам постоянно нужны продукты, которые эффективно вырастить могут только ботаники. Бармену могут понадобиться бананы, которые в изобилии водятся только у клоунов.
+Адвокат может позвать мима сыграть в шарады, чтобы убедить судью в невиновности своего подзащитного.
+
+Без плотного [color=#a4885c]взаимодействия[/color] как внутри [color=#9fed58]сервиса[/color], так и с другими отделами не обойтись. Помощь [color=#9fed58]сервисного отдела[/color] часто требуется всей станции, так что всегда будьте начеку.
+</Document>
