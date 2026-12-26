@@ -125,8 +125,10 @@ namespace Content.Shared.Localizations
             {
                 <= 0 => string.Empty,
                 1 => list[0],
-                2 => $"{list[0]} and {list[1]}",
-                _ => $"{string.Join(", ", list.GetRange(0, list.Count - 1))}, and {list[^1]}"
+                // Sunrise added start - локализация союза при перечислении списков
+                2 => Loc.GetString("generic-list-two", ("first", list[0]), ("second", list[1])),
+                _ => Loc.GetString("generic-list-many", ("items", string.Join(", ", list.GetRange(0, list.Count - 1))), ("last", list[^1]))
+                // Sunrise added end
             };
         }
 
@@ -139,8 +141,10 @@ namespace Content.Shared.Localizations
             {
                 <= 0 => string.Empty,
                 1 => list[0],
-                2 => $"{list[0]} or {list[1]}",
-                _ => $"{string.Join(", ", list.GetRange(0, list.Count - 1))}, or {list[^1]}"
+                // Sunrise added start - локализация союза при перечислении списков с «или»
+                2 => Loc.GetString("generic-list-or-two", ("first", list[0]), ("second", list[1])),
+                _ => Loc.GetString("generic-list-or-many", ("items", string.Join(", ", list.GetRange(0, list.Count - 1))), ("last", list[^1]))
+                // Sunrise added end
             };
         }
 
