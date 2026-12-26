@@ -161,7 +161,10 @@ namespace Content.Server.Hands.Systems
                 return true;
 
             var length = direction.Length();
-            var distance = Math.Clamp(length, minDistance, hands.ThrowRange);
+            // Sunrise edit start - вес влияет на дальность броска предметов
+            // var distance = Math.Clamp(length, minDistance, hands.ThrowRange);
+            var distance = Math.Clamp(length, minDistance, MathF.Max(minDistance, GetSunriseThrowRange(player, throwEnt.Value, hands.ThrowRange)));
+            // Sunrise edit end
             direction *= distance / length;
 
             var throwSpeed = hands.BaseThrowspeed;

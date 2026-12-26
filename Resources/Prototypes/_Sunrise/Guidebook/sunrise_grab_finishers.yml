@@ -1,0 +1,4 @@
+- type: guideEntry
+  id: SunriseGrabFinishers
+  name: guide-entry-sunrise-grab-finishers
+  text: "/ServerInfo/Guidebook/_Sunrise/Combat/GrabFinishers.xml"

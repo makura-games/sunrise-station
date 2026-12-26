@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Server.Administration.Logs;
+using Content.Server._Sunrise.Combat;
 using Content.Shared._Sunrise.Throwing.Components;
 using Content.Shared.Camera;
 using Content.Shared.Damage;
@@ -193,6 +194,10 @@ public sealed partial class SunriseThrownItemDamageSystem : EntitySystem
             return;
 
         if (isStructure && weight < component.StructureDamageWeightThreshold)
+            return;
+
+        if (TryComp<GrabFinisherThrownWeaponComponent>(uid, out var finisherThrow)
+            && finisherThrow.Target == args.Target)
             return;
 
         var damageDistribution = GetDamageDistribution(uid, component);

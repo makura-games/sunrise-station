@@ -1,0 +1,29 @@
+- type: alert
+  id: SunriseHolding
+  icons:
+  - sprite: /Textures/_Sunrise/Interface/Combat/pull.rsi
+    state: grab-soft
+  - sprite: /Textures/_Sunrise/Interface/Combat/pull.rsi
+    state: grab-hard
+  - sprite: /Textures/_Sunrise/Interface/Combat/pull.rsi
+    state: grab-choke
+  minSeverity: 1
+  maxSeverity: 3
+  clickEvent: !type:StopPullingAlertEvent
+  name: sunrise-grab-holding-name
+  description: sunrise-grab-holding-desc
+
+- type: alert
+  id: SunriseHeld
+  icons:
+  - sprite: /Textures/_Sunrise/Interface/Combat/pull.rsi
+    state: grabbed-soft
+  - sprite: /Textures/_Sunrise/Interface/Combat/pull.rsi
+    state: grabbed-hard
+  - sprite: /Textures/_Sunrise/Interface/Combat/pull.rsi
+    state: grabbed-choke
+  minSeverity: 1
+  maxSeverity: 3
+  clickEvent: !type:StopBeingPulledAlertEvent
+  name: sunrise-grab-held-name
+  description: sunrise-grab-held-desc

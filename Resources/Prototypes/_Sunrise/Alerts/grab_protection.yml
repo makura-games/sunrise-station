@@ -1,0 +1,7 @@
+- type: alert
+  id: SunriseMeleeHandsFull
+  icons:
+  - sprite: /Textures/_Sunrise/Interface/Alerts/MeleeHands.rsi
+    state: melee-hands
+  name: sunrise-melee-hands-alert-name
+  description: sunrise-melee-hands-alert-desc

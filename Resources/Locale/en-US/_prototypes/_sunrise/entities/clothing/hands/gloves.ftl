@@ -41,3 +41,5 @@ ent-ClothingHandsPirateHook = pirate hook
 ent-ClothingHandsShoddyPirateHook = shoddy pirate hook
     .desc = Sharp and pointy, just a bit less than the real thing.
     .suffix = Pirate
+ent-SunriseClothingHandsGlovesGuerilla = guerilla combat gloves
+    .desc = These gloves are made for hand-to-hand combat.
