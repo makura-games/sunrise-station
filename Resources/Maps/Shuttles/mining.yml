@@ -1050,7 +1050,7 @@ entities:
     - type: Transform
       parent: 181
       pos: -1.5,-5.5
-- proto: GeneratorBasic15kW
+- proto: GeneratorBasic
   entities:
   - uid: 67
     components:

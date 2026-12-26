@@ -1,4 +1,6 @@
+ent-AmpulaAbductorCryo = abductor cryoxadone ampoule
 ent-AmpulaAbductorCryoDoxarubixadone = abductor doxarubixadone ampoule
+ent-AmpulaAbductorCryoOpporozidone = abductor opporozidone ampoule
 ent-AmpulaAbductorCryoArcryox = abductor arcryox ampoule
 ent-AmpulaAbductorCryoAloxadone = abductor aloxadone ampoule
 ent-AmpulaAbductorCryoH32 = abductor H-32 ampoule

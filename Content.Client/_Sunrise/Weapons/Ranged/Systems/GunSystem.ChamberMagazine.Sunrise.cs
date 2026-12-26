@@ -21,7 +21,8 @@ public sealed partial class GunSystem
         if (!_sprite.LayerMapTryGet((ent.Owner, sprite), GunVisualLayers.Base, out var boltLayer, false))
             return;
 
-        if (!Appearance.TryGetData(ent.Owner, AmmoVisuals.BoltClosed, out bool boltClosed))
+        if (!TryComp<AppearanceComponent>(ent.Owner, out var appearance) ||
+            !Appearance.TryGetData(ent.Owner, AmmoVisuals.BoltClosed, out bool boltClosed, appearance))
             return;
 
         var prefix = string.IsNullOrEmpty(ent.Comp.SelectedPrefix) ? "" : $"_{ent.Comp.SelectedPrefix}";

@@ -1,13 +1,17 @@
+using System.Numerics;
 using Content.IntegrationTests.Fixtures;
 using Content.Server._Sunrise.Objectives.Components;
 using Content.Server._Sunrise.Research.Components;
 using Content.Server._Sunrise.Research.Systems;
+using Content.Server._Sunrise.Storyteller.Components;
+using Content.Server.Objectives.Components;
 using Content.Server.Power.Components;
 using Content.Shared._Sunrise.Research.Events;
 using Content.Shared.DoAfter;
 using Content.Shared.Maps;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
+using Content.Shared.Research.Components;
 using Content.Shared.Station.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -39,6 +43,7 @@ public sealed class ResearchDataSiphonTest : GameTest
         {
             FillFloor(map.Grid);
             var station = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            SEntMan.AddComponent<MainStationComponent>(station);
             var stationData = SEntMan.AddComponent<StationDataComponent>(station);
             stationData.Grids.Add(map.Grid.Owner);
             var stationMember = SEntMan.AddComponent<StationMemberComponent>(map.Grid.Owner);
@@ -57,6 +62,9 @@ public sealed class ResearchDataSiphonTest : GameTest
             SEntMan.GetComponent<ApcPowerReceiverComponent>(beacon).Powered = true;
 
             Assert.That(siphon.CanActivate(beacon, firstUser), Is.True);
+            SEntMan.RemoveComponent<MainStationComponent>(station);
+            Assert.That(siphon.CanActivate(beacon, firstUser), Is.False);
+            SEntMan.AddComponent<MainStationComponent>(station);
             Assert.That(siphon.TryActivate(beacon, firstUser), Is.True);
             var component = SEntMan.GetComponent<ResearchDataSiphonComponent>(beacon);
             Assert.Multiple(() =>
@@ -127,6 +135,7 @@ public sealed class ResearchDataSiphonTest : GameTest
         {
             FillFloor(map.Grid);
             var station = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            SEntMan.AddComponent<MainStationComponent>(station);
             var stationData = SEntMan.AddComponent<StationDataComponent>(station);
             stationData.Grids.Add(map.Grid.Owner);
             SEntMan.AddComponent<StationMemberComponent>(map.Grid.Owner).Station = station;
@@ -175,6 +184,119 @@ public sealed class ResearchDataSiphonTest : GameTest
                 Assert.That(cooldown.EndsAt - timing.CurTime,
                     Is.InRange(TimeSpan.FromSeconds(19), TimeSpan.FromSeconds(20)));
             });
+        });
+    }
+
+    [Test]
+    public async Task DownloadsUniqueTechnologiesOnlyWhilePoweredAndCompletesObjective()
+    {
+        var map = await Pair.CreateTestMap();
+        var siphon = Server.System<ResearchDataSiphonSystem>();
+        EntityUid beacon = default;
+        EntityUid objective = default;
+
+        await Server.WaitPost(() =>
+        {
+            FillFloor(map.Grid);
+            var station = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            SEntMan.AddComponent<MainStationComponent>(station);
+            SEntMan.AddComponent<StationDataComponent>(station).Grids.Add(map.Grid.Owner);
+            SEntMan.AddComponent<StationMemberComponent>(map.Grid.Owner).Station = station;
+
+            var user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            AttachMind(user, out var mind);
+            objective = SEntMan.SpawnEntity("SunriseStealResearchDataObjective", MapCoordinates.Nullspace);
+            SEntMan.GetComponent<NumberObjectiveComponent>(objective).Target = 2;
+            mind.Objectives.Add(objective);
+
+            var server = SEntMan.SpawnEntity(null, map.GridCoords);
+            SEntMan.AddComponent<ResearchServerComponent>(server);
+            var database = SEntMan.AddComponent<TechnologyDatabaseComponent>(server);
+            database.UnlockedTechnologies.AddRange(["IndustrialEngineering", "Shuttlecraft", "SunriseResearchGrant"]);
+
+            var otherGrid = Server.System<SharedMapSystem>().CreateGridEntity(map.MapId);
+            var otherStation = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            SEntMan.AddComponent<StationDataComponent>(otherStation).Grids.Add(otherGrid);
+            SEntMan.AddComponent<StationMemberComponent>(otherGrid).Station = otherStation;
+            var otherServer = SEntMan.SpawnEntity(null, new EntityCoordinates(otherGrid, Vector2.Zero));
+            SEntMan.AddComponent<ResearchServerComponent>(otherServer);
+            var otherDatabase = SEntMan.AddComponent<TechnologyDatabaseComponent>(otherServer);
+            otherDatabase.UnlockedTechnologies.AddRange(["IndustrialEngineering", "Shuttlecraft", "BluespaceStorage"]);
+
+            beacon = SEntMan.SpawnEntity("SunriseResearchDataSiphon", map.GridCoords);
+            Server.System<SharedTransformSystem>().AnchorEntity(beacon);
+            var power = SEntMan.GetComponent<ApcPowerReceiverComponent>(beacon);
+            power.Powered = true;
+            Assert.That(siphon.TryActivate(beacon, user), Is.True);
+            var condition = SEntMan.GetComponent<StealResearchDataConditionComponent>(objective);
+
+            siphon.Update(29f);
+            Assert.That(condition.DownloadedTechnologies, Is.Empty);
+            siphon.Update(1f);
+            Assert.Multiple(() =>
+            {
+                Assert.That(condition.DownloadedTechnologies, Has.Count.EqualTo(1));
+                Assert.That(database.StolenTechnologies, Has.Count.EqualTo(1));
+                Assert.That(database.StolenTechnologies, Does.Not.Contain("SunriseResearchGrant"));
+            });
+
+            power.Powered = false;
+            siphon.Update(120f);
+            Assert.That(condition.DownloadedTechnologies, Has.Count.EqualTo(1));
+            power.Powered = true;
+            siphon.Update(30f);
+            Assert.Multiple(() =>
+            {
+                Assert.That(condition.DownloadedTechnologies, Has.Count.EqualTo(2));
+                Assert.That(database.StolenTechnologies, Has.Count.EqualTo(2));
+                Assert.That(otherDatabase.StolenTechnologies, Is.Empty);
+                Assert.That(SEntMan.HasComponent<SpentResearchDataSiphonComponent>(beacon), Is.True);
+            });
+        });
+
+        await Server.WaitRunTicks(1);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.HasComponent<ActiveResearchDataSiphonComponent>(beacon), Is.False);
+            Assert.That(SEntMan.GetComponent<StealResearchDataConditionComponent>(objective).DownloadedTechnologies,
+                Has.Count.EqualTo(2));
+        });
+    }
+
+    [Test]
+    public async Task RetriesWhenResearchBecomesAvailable()
+    {
+        var map = await Pair.CreateTestMap();
+        var siphon = Server.System<ResearchDataSiphonSystem>();
+
+        await Server.WaitPost(() =>
+        {
+            FillFloor(map.Grid);
+            var station = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            SEntMan.AddComponent<MainStationComponent>(station);
+            SEntMan.AddComponent<StationDataComponent>(station).Grids.Add(map.Grid.Owner);
+            SEntMan.AddComponent<StationMemberComponent>(map.Grid.Owner).Station = station;
+            var user = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            AttachMind(user, out var mind);
+            var objective = SEntMan.SpawnEntity("SunriseStealResearchDataObjective", MapCoordinates.Nullspace);
+            SEntMan.GetComponent<NumberObjectiveComponent>(objective).Target = 2;
+            mind.Objectives.Add(objective);
+            var server = SEntMan.SpawnEntity(null, map.GridCoords);
+            SEntMan.AddComponent<ResearchServerComponent>(server);
+            var database = SEntMan.AddComponent<TechnologyDatabaseComponent>(server);
+            var beacon = SEntMan.SpawnEntity("SunriseResearchDataSiphon", map.GridCoords);
+            Server.System<SharedTransformSystem>().AnchorEntity(beacon);
+            SEntMan.GetComponent<ApcPowerReceiverComponent>(beacon).Powered = true;
+            Assert.That(siphon.TryActivate(beacon, user), Is.True);
+
+            siphon.Update(30f);
+            var condition = SEntMan.GetComponent<StealResearchDataConditionComponent>(objective);
+            Assert.That(condition.DownloadedTechnologies, Is.Empty);
+            database.UnlockedTechnologies.Add("IndustrialEngineering");
+            siphon.Update(29f);
+            Assert.That(condition.DownloadedTechnologies, Is.Empty);
+            siphon.Update(1f);
+            Assert.That(condition.DownloadedTechnologies, Has.Count.EqualTo(1));
         });
     }
 

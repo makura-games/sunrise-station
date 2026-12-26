@@ -8,3 +8,6 @@ uplink-research-data-siphon-desc = Бесплатный ретранслятор
 
 research-data-siphon-verb-activate-message = Закрепите ретранслятор на основной станции, подключите питание и активируйте его персонажем с целью кражи исследовательских данных. Вокруг устройства не должно быть открытого космоса.
 research-data-siphon-verb-deactivate-message = Обезвредить ретранслятор исследовательских данных.
+research-data-siphon-no-technologies = Ретранслятор не обнаружил доступных технологий. Он повторит попытку позже.
+research-data-siphon-downloaded = Ретранслятор похитил технологию «{ $technology }». Прогресс: { $count } из { $target }.
+research-data-siphon-complete = Передача завершена. Ретранслятор исчерпал свой ресурс.

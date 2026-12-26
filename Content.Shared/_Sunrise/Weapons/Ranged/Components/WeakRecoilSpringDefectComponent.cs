@@ -12,7 +12,7 @@ public sealed partial class WeakRecoilSpringDefectComponent : DefectComponent
     public WeakRecoilSpringDefectComponent()
     {
         Prob = 0.25f;
-        DefectLabel = "weak recoil spring";
+        DefectLabel = "defect-label-weak-recoil-spring";
     }
 
     /// <summary>

@@ -56,7 +56,7 @@ public sealed partial class PirateResearchDataSiphonSystem
             bankReward + technologyReward,
             siphon.Comp1.RewardStack,
             Transform(siphon).Coordinates);
-        AnnounceExactPositionIfNeeded((siphon, siphon.Comp1), bankReward, technologyName);
+        AnnounceTheft(bankReward, technologyName);
         CreateCyclePing((siphon, siphon.Comp1));
         return true;
     }

@@ -3,6 +3,12 @@
   id: GunGrenadeExplosiveShrapnel
   categories: [ HideSpawnMenu ]
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: BulletGrenadeExplosiveShrapnel
+      weight: 3
+    - proto: BulletGrenadeExplosiveShrapnelDefective
+      weight: 1
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 180
     rechargeSound:

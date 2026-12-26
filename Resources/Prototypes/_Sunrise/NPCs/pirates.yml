@@ -543,10 +543,10 @@
     prototypes:
 
       - MobPirateT1Knife
-      - MobPirateT1KnifeTearGas
-      - MobPirateT1KnifeStinger
-      - MobPirateT1KnifeBola
-      - MobPirateT1KnifeEMP
+      - MobPirateT1Knife
+      - MobPirateT1Knife
+      - MobPirateT1Knife
+      - MobPirateT1Knife
       - MobPirateT1MonkeyKnuckleDusters
       - MobPirateT1Pickaxe
 
@@ -555,9 +555,9 @@
       - MobPirateT1Mosin
       - MobPirateT1PKA
       - MobPirateT1MonkeyFlareGun
-      - MobPirateT1MonkeyFlareGunCoin
-      - MobPirateT1MonkeyFlareGunIncendiary
-      - MobPirateT1MonkeyFlareGunUranium
+      - MobPirateT1MonkeyFlareGun
+      - MobPirateT1MonkeyFlareGun
+      - MobPirateT1MonkeyFlareGun
       - MobPirateT1ScrapSMG
       - MobPirateT1SMG
       - MobPirateT1Flintlock
@@ -572,9 +572,9 @@
       - MobPirateT1MonkeyEDagger
       - MobPirateT1Hunter
       - MobPirateT1HunterSmash
-      - MobPirateT1BombardierFire
-      - MobPirateT1BombardierGlass
-      - MobPirateT1BombardierPipe
+      - MobPirateT1Bombardier
+      - MobPirateT1Bombardier
+      - MobPirateT1Bombardier
       - MobPirateT1ECutlass
       - MobPirateT1EPickaxe
       - MobPirateT1PlasmaCutter
@@ -602,9 +602,9 @@
 
       - MobPirateT2Cutlass
       - MobPirateT2ECutlass
-      - MobPirateT2ECutlassTearGas
-      - MobPirateT2ECutlassStinger
-      - MobPirateT2ECutlassFirebomb
+      - MobPirateT2ECutlass
+      - MobPirateT2ECutlass
+      - MobPirateT2ECutlass
       - MobPirateT2Sledgehammer
       - MobPirateT2GauntletDrill
 
@@ -612,9 +612,9 @@
       - MobPirateT2ShotgunMiniBall
       - MobPirateT2ShotgunGlass
       - MobPirateT2Musket
-      - MobPirateT2MusketEMP
-      - MobPirateT2MusketFrag
-      - MobPirateT2MusketPenetrator
+      - MobPirateT2Musket
+      - MobPirateT2Musket
+      - MobPirateT2Musket
       - MobPirateT2MachineCannon
       - MobPirateT2DoubleFlintlock
       - MobPirateT2DoubleRevolver
@@ -712,6 +712,16 @@
   parent: [MobMovementSpeedModifierEVARanged, MobPirateMonkey]
   id: MobPirateT1MonkeyFlareGun
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: ShellShotgunImprovised
+      weight: 4
+    - proto: ShellShotgunCoin
+      weight: 2
+    - proto: ShellShotgunImprovisedIncendiary
+      weight: 1
+    - proto: ShellShotgunImprovisedUranium
+      weight: 1
   - type: Loadout
     prototypes:
     - MobPirateT1MonkeyFlareGunGear
@@ -739,64 +749,6 @@
     availableModes:
     - SemiAuto
     soundGunshot: /Audio/Weapons/Guns/Gunshots/flaregun.ogg
-
-- type: entity
-  parent: MobPirateT1MonkeyFlareGun
-  id: MobPirateT1MonkeyFlareGunIncendiary
-  components:
-  - type: BasicEntityAmmoProvider
-    proto: ShellShotgunImprovisedIncendiary
-  - type: Sprite
-    drawdepth: Mobs
-    layers:
-    - sprite: Mobs/Animals/monkey.rsi
-      state: monkey
-    - sprite: _Sunrise/Clothing/OuterClothing/Suits/pirateeva.rsi
-      state: equipped-OUTERCLOTHING-monkey
-    - sprite: _Sunrise/Clothing/Head/Helmets/pirate_eva_old.rsi
-      state: equipped-HELMET
-    - sprite: Objects/Weapons/Guns/Shotguns/flaregun.rsi
-      state: inhand-left
-
-- type: entity
-  parent: MobPirateT1MonkeyFlareGun
-  id: MobPirateT1MonkeyFlareGunCoin
-  components:
-  - type: BasicEntityAmmoProvider
-    proto: ShellShotgunCoin
-  - type: Sprite
-    drawdepth: Mobs
-    layers:
-    - sprite: Mobs/Animals/monkey.rsi
-      state: monkey
-    - sprite: _Sunrise/Clothing/OuterClothing/Suits/pirateeva.rsi
-      state: equipped-OUTERCLOTHING-monkey
-    - sprite: _Sunrise/Clothing/Head/Helmets/pirate_eva_old.rsi
-      state: equipped-HELMET
-    - sprite: Clothing/Head/Bandanas/skull.rsi
-      state: equipped-HELMET
-    - sprite: Objects/Weapons/Guns/Shotguns/flaregun.rsi
-      state: inhand-left
-
-- type: entity
-  parent: MobPirateT1MonkeyFlareGun
-  id: MobPirateT1MonkeyFlareGunUranium
-  components:
-  - type: BasicEntityAmmoProvider
-    proto: ShellShotgunImprovisedUranium
-  - type: Sprite
-    drawdepth: Mobs
-    layers:
-    - sprite: Mobs/Animals/monkey.rsi
-      state: monkey
-    - sprite: _Sunrise/Clothing/OuterClothing/Suits/pirateeva.rsi
-      state: equipped-OUTERCLOTHING-monkey
-    - sprite: _Sunrise/Clothing/Head/Helmets/pirate_eva_old.rsi
-      state: equipped-HELMET
-    - sprite: Clothing/Head/Bandanas/green.rsi
-      state: equipped-HELMET
-    - sprite: Objects/Weapons/Guns/Shotguns/flaregun.rsi
-      state: inhand-left
 
 - type: entity
   name: Scrap monkey
@@ -896,6 +848,18 @@
   parent: [MobMovementSpeedModifierEVAMelee, MobPirateBase, MobPirateSparkEffectBase]
   id: MobPirateT1Knife
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: BulletGrenadeFlashBang
+      weight: 4
+    - proto: BulletTearGasGrenade
+      weight: 3
+    - proto: BulletGrenadeStinger
+      weight: 3
+    - proto: BolaSyndicateDespawn
+      weight: 2
+    - proto: EmpGrenade
+      weight: 1
   - type: Loadout
     prototypes:
     - MobPirateT1KnifeGear
@@ -947,42 +911,6 @@
     - actionId: ActionGunGrenadeFireBomb
       minRange: 6
       maxRange: 12
-
-- type: entity
-  parent: MobPirateT1Knife
-  id: MobPirateT1KnifeTearGas
-  components:
-  - type: BasicEntityAmmoProvider
-    proto: BulletTearGasGrenade
-    capacity: 1
-    count: 1
-
-- type: entity
-  parent: MobPirateT1Knife
-  id: MobPirateT1KnifeStinger
-  components:
-  - type: BasicEntityAmmoProvider
-    proto: BulletGrenadeStinger
-    capacity: 1
-    count: 1
-
-- type: entity
-  parent: MobPirateT1Knife
-  id: MobPirateT1KnifeBola
-  components:
-  - type: BasicEntityAmmoProvider
-    proto: BolaSyndicateDespawn
-    capacity: 1
-    count: 1
-
-- type: entity
-  parent: MobPirateT1Knife
-  id: MobPirateT1KnifeEMP
-  components:
-  - type: BasicEntityAmmoProvider
-    proto: EmpGrenade
-    capacity: 1
-    count: 1
 
 - type: entity
   name: Scrap boarder
@@ -1326,6 +1254,14 @@
   parent: [MobMovementSpeedModifierEVARanged, MobPirateBase]
   id: MobPirateT1Flintlock
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeMagnumAP
+      weight: 1
+    - proto: CartridgeMagnumUranium
+      weight: 1
+    - proto: CartridgeMagnumIncendiary
+      weight: 1
   - type: Loadout
     prototypes:
     - MobPirateT1FlintlockGear
@@ -1381,6 +1317,12 @@
   parent: [MobMovementSpeedModifierEVARanged, MobPirateBase]
   id: MobPirateT1Pistol
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgePistolImprovised
+      weight: 7
+    - proto: CartridgePistolPractice
+      weight: 3
   - type: Loadout
     prototypes:
     - MobPirateT1PistolGear
@@ -1420,6 +1362,14 @@
   parent: MobPirateT1Pistol
   id: MobPirateT1Medic
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgePistol40SP
+      weight: 4
+    - proto: CartridgePistol40FMJ
+      weight: 2
+    - proto: CartridgePistol40AP
+      weight: 1
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.25
     baseSprintSpeed: 2.25
@@ -1492,6 +1442,14 @@
   parent: [MobMovementSpeedModifierEVARanged, MobPirateBaseT2Ranged]
   id: MobPirateT2Medic
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgePistol40SP
+      weight: 6
+    - proto: CartridgePistol40FMJ
+      weight: 3
+    - proto: CartridgePistol40AP
+      weight: 1
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.25
     baseSprintSpeed: 2.25
@@ -1576,7 +1534,7 @@
 - type: entity
   name: Privateer combat medic
   description: A hired privateer medic. Fast hands, better stimulants, and enough firepower to stay relevant.
-  parent: [MobMovementSpeedModifierEVARanged, MobPirateBaseT3Ranged]
+  parent: [MobPirateBatteryWeaponDefects, MobMovementSpeedModifierEVARanged, MobPirateBaseT3Ranged]
   id: MobPirateT3Medic
   components:
   - type: MovementSpeedModifier
@@ -1673,6 +1631,18 @@
   parent: [MobMovementSpeedModifierEVARanged, MobPirateBase]
   id: MobPirateT1Mosin
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeHeavyRifleRImprovised
+      weight: 1
+    - proto: CartridgeHeavyRifleRPractice
+      weight: 1
+    - proto: CartridgeHeavyRifleRSP
+      weight: 3
+    - proto: CartridgeHeavyRifleRFMJ
+      weight: 4
+    - proto: CartridgeHeavyRifleRIncendiary
+      weight: 2
   - type: Loadout
     prototypes:
     - MobPirateT1MosinGear
@@ -1712,6 +1682,12 @@
   parent: [MobMovementSpeedModifierEVARanged, MobPirateBase]
   id: MobPirateT1ScrapSMG
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgePistolImprovised
+      weight: 7
+    - proto: CartridgePistolPractice
+      weight: 3
   - type: Loadout
     prototypes:
     - MobPirateT1ScrapSMGGear
@@ -1749,10 +1725,16 @@
 
 - type: entity
   name: Scrap Automatic
-  parent: [MobMovementSpeedModifierEVARanged, MobPirateBase]
+  parent: [MobPirateBatteryWeaponDefects, MobMovementSpeedModifierEVARanged, MobPirateBase]
   id: MobPirateT1ScrapRifle
   description: In a team where everyone is armed with whatever they could grab, he picked up a rifle - at least it used to be one.
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeLightRifleImprovised
+      weight: 7
+    - proto: CartridgeLightRiflePractice
+      weight: 3
   - type: Loadout
     prototypes:
     - MobPirateT1ScrapRifleGear
@@ -1798,10 +1780,18 @@
 
 - type: entity
   name: Scrap raider
-  parent: [MobMovementSpeedModifierEVARanged, MobPirateVeteranChatterBase]
+  parent: [MobPirateBatteryWeaponDefects, MobMovementSpeedModifierEVARanged, MobPirateVeteranChatterBase]
   id: MobPirateT1SMG
   description: In a team where everyone is armed with whatever they could grab, he picked up an SMG - and somehow made it work.
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgePistolImprovised
+      weight: 6
+    - proto: CartridgePistolSP
+      weight: 3
+    - proto: CartridgePistolPractice
+      weight: 1
   - type: Tag
     tags:
     - CanPilot
@@ -1857,9 +1847,17 @@
 - type: entity
   name: Scrap gunner
   description: A hardened scrapper veteran who keeps a cheap SMK-24.
-  parent: [MobMovementSpeedModifierEVARanged, MobPirateVeteranChatterBase]
+  parent: [MobPirateBatteryWeaponDefects, MobMovementSpeedModifierEVARanged, MobPirateVeteranChatterBase]
   id: MobPirateT1RifleAlt
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeLightRifleImprovised
+      weight: 6
+    - proto: CartridgeLightRifleSP
+      weight: 3
+    - proto: CartridgeLightRiflePractice
+      weight: 1
   - type: Loadout
     prototypes:
     - MobPirateT1RifleGearAlt
@@ -1909,9 +1907,17 @@
 - type: entity
   name: Scrap veteran gunner
   description: A hardened scrapper veteran who keeps a PPSH close and a bandolier closer.
-  parent: [MobMovementSpeedModifierEVARanged, MobPirateVeteranChatterBase]
+  parent: [MobPirateBatteryWeaponDefects, MobMovementSpeedModifierEVARanged, MobPirateVeteranChatterBase]
   id: MobPirateT1Rifle
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgePistolImprovised
+      weight: 6
+    - proto: CartridgePistolSP
+      weight: 3
+    - proto: CartridgePistolPractice
+      weight: 1
   - type: Tag
     tags:
     - CanPilot
@@ -1962,12 +1968,19 @@
   name: Scrap bombardier
   description: A thrill-seeker who likes to play with fire, gunpowder, and welding fuel. Armed with a bombagun, a terrifying weapon of the Grey Tide from those tunnels.
   parent: [MobMovementSpeedModifierEVARanged, MobPirateBase]
-  id: MobPirateT1BombardierFire
-  suffix: firebomb
+  id: MobPirateT1Bombardier
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: BulletImprovisedGrenadeGlass
+      weight: 4
+    - proto: BulletImprovisedGrenadeFirebomb
+      weight: 2
+    - proto: BulletImprovisedGrenadePipeBomb
+      weight: 1
   - type: Loadout
     prototypes:
-    - MobPirateT1BombardierFireGear
+    - MobPirateT1BombardierGlassGear
   - type: Sprite
     drawdepth: Mobs
     layers:
@@ -1979,7 +1992,7 @@
       state: on-equipped-HELMET
       shader: unshaded
   - type: BasicEntityAmmoProvider
-    proto: BulletImprovisedGrenadeFirebomb
+    proto: BulletImprovisedGrenadeGlass
   - type: Gun
     projectileSpeed: 16
     showExamineText: false
@@ -1990,32 +2003,6 @@
     availableModes:
     - SemiAuto
     soundGunshot: /Audio/Weapons/Guns/Gunshots/grenade_launcher.ogg
-
-- type: entity
-  name: Scrap bombardier
-  description: A thrill-seeker who likes to play with fire, gunpowder, and welding fuel. Armed with a bombagun, a terrifying weapon of the Grey Tide from those tunnels.
-  parent: [MobPirateT1BombardierFire, MobPirateBase]
-  id: MobPirateT1BombardierGlass
-  suffix: Glass shot
-  components:
-  - type: Loadout
-    prototypes:
-    - MobPirateT1BombardierGlassGear
-  - type: BasicEntityAmmoProvider
-    proto: BulletImprovisedGrenadeGlass
-
-- type: entity
-  name: Scrap bombardier
-  description: A thrill-seeker who likes to play with fire, gunpowder, and welding fuel. Armed with a bombagun, a terrifying weapon of the Grey Tide from those tunnels.
-  parent: [MobPirateT1BombardierFire, MobPirateBase]
-  id: MobPirateT1BombardierPipe
-  suffix: pipebomb
-  components:
-  - type: Loadout
-    prototypes:
-    - MobPirateT1BombardierPipeGear
-  - type: BasicEntityAmmoProvider
-    proto: BulletImprovisedGrenadePipeBomb
 
 - type: entity
   name: Scrap salvager
@@ -2067,9 +2054,17 @@
 - type: entity
   name: Derelict assault borg
   description: A broken assault borg rebuilt for pirate raids.
-  parent: [MobMovementSpeedModifierRanged, MobPirateBorgBase]
+  parent: [MobPirateBatteryWeaponDefects, MobMovementSpeedModifierRanged, MobPirateBorgBase]
   id: MobPirateT1BorgAssault
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeLightRifleImprovised
+      weight: 6
+    - proto: CartridgeLightRifleSP
+      weight: 3
+    - proto: CartridgeLightRifleIncendiary
+      weight: 1
   - type: Loadout
     prototypes:
     - MobPirateT1BorgAssaultGear
@@ -2123,6 +2118,14 @@
   parent: MobPirateT1BorgAssault
   id: MobPirateT2BorgAssault
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeRifleSP
+      weight: 4
+    - proto: CartridgeRifleFMJ
+      weight: 2
+    - proto: CartridgeRifleAP
+      weight: 1
   - type: BatteryAmmoProvider
     proto: CartridgeRifleSP
   - type: Battery
@@ -2134,6 +2137,14 @@
   parent: MobPirateT1BorgAssault
   id: MobPirateT3BorgAssault
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeRifleIncendiary
+      weight: 4
+    - proto: CartridgeRifleAP
+      weight: 2
+    - proto: CartridgeRifleUranium
+      weight: 1
   - type: BatteryAmmoProvider
     proto: CartridgeRifleIncendiary
   - type: Battery
@@ -2245,9 +2256,27 @@
 - type: entity
   name: Scrap chaingunner
   description: A pirate with light chain gun, well-armed and suitably dangerous.
-  parent: [MobMovementSpeedModifierEVARanged, MobPirateBaseT3Ranged]
+  parent: [MobPirateBatteryWeaponDefects, MobMovementSpeedModifierEVARanged, MobPirateBaseT3Ranged]
   id: MobPirateT1LCG
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeRifleImprovised
+      weight: 20
+    - proto: CartridgeMinigun
+      weight: 15
+    - proto: CartridgeRiflePractice
+      weight: 10
+    - proto: CartridgeRifleSP
+      weight: 5
+    - proto: CartridgeRifleIncendiary
+      weight: 5
+    - proto: CartridgeRifleFMJ
+      weight: 3
+    - proto: CartridgeRifleAP
+      weight: 2
+    - proto: CartridgeRifleUranium
+      weight: 1
   - type: Loadout
     prototypes:
     - MobPirateT1LCGGear
@@ -2317,6 +2346,16 @@
   parent: [MobMovementSpeedModifierEVAMelee, MobPirateVeteranChatterBaseT2Melee]
   id: MobPirateT2ECutlass
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: Bola
+      weight: 4
+    - proto: BulletTearGasGrenade
+      weight: 3
+    - proto: BulletGrenadeStinger
+      weight: 2
+    - proto: BulletImprovisedGrenadeFirebomb
+      weight: 1
   - type: Loadout
     prototypes:
     - MobPirateT2ECutlassGear
@@ -2359,39 +2398,6 @@
     - actionId: ActionGunGrenadeGlassShrapnel
       minRange: 6
       maxRange: 12
-
-- type: entity
-  name: pirate boarder
-  description: Shock troopers that specialize in using the element of surprise and swift, aggressive action to achieve their objectives.
-  parent: MobPirateT2ECutlass
-  id: MobPirateT2ECutlassTearGas
-  components:
-  - type: BasicEntityAmmoProvider
-    proto: BulletTearGasGrenade
-    capacity: 1
-    count: 1
-
-- type: entity
-  name: pirate boarder
-  description: Shock troopers that specialize in using the element of surprise and swift, aggressive action to achieve their objectives.
-  parent: MobPirateT2ECutlass
-  id: MobPirateT2ECutlassStinger
-  components:
-  - type: BasicEntityAmmoProvider
-    proto: BulletGrenadeStinger
-    capacity: 1
-    count: 1
-
-- type: entity
-  name: pirate boarder
-  description: Shock troopers that specialize in using the element of surprise and swift, aggressive action to achieve their objectives.
-  parent: MobPirateT2ECutlass
-  id: MobPirateT2ECutlassFirebomb
-  components:
-  - type: BasicEntityAmmoProvider
-    proto: BulletImprovisedGrenadeFirebomb
-    capacity: 1
-    count: 1
 
 - type: entity
   name: pirate breacher
@@ -2808,9 +2814,17 @@
 - type: entity
   name: Pirate bootsman
   description: A battle-hardened pirate boatsman. Combines the skill of a sharpshooter with the ferocity of a boarder. Prefers to shoot first and finish off what remains.
-  parent: MobPirateVeteranChatterBaseT2
+  parent: [MobPirateBatteryWeaponDefects, MobPirateVeteranChatterBaseT2]
   id: MobPirateT2RevolverCutlass
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeMagnumHP
+      weight: 3
+    - proto: CartridgeMagnumSP
+      weight: 2
+    - proto: CartridgeMagnumFMJ
+      weight: 1
   - type: Loadout
     prototypes:
     - MobPirateT2RevolverCutlassGear
@@ -2926,9 +2940,17 @@
 - type: entity
   name: Pirate gunslinger
   description: Wields two pirate revolvers. One revolver is good, but two are even better.
-  parent: [MobMovementSpeedModifierEVARanged, MobPirateBaseT2Ranged]
+  parent: [MobPirateBatteryWeaponDefects, MobMovementSpeedModifierEVARanged, MobPirateBaseT2Ranged]
   id: MobPirateT2DoubleRevolver
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeMagnumHP
+      weight: 3
+    - proto: CartridgeMagnumSP
+      weight: 2
+    - proto: CartridgeMagnumFMJ
+      weight: 1
   - type: Loadout
     prototypes:
     - MobPirateGearRangedAlt5T2
@@ -2971,9 +2993,19 @@
 - type: entity
   name: Pirate duelist
   description: Armed with a pair of old flintlock pistols. Fires slowly, but painfully.
-  parent: [MobMovementSpeedModifierEVARanged, MobPirateBaseT2Ranged]
+  parent: [MobPirateBatteryWeaponDefects, MobMovementSpeedModifierEVARanged, MobPirateBaseT2Ranged]
   id: MobPirateT2DoubleFlintlock
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeMagnumImprovised
+      weight: 1
+    - proto: CartridgeMagnumAP
+      weight: 1
+    - proto: CartridgeMagnumIncendiary
+      weight: 1
+    - proto: CartridgeMagnumUranium
+      weight: 1
   - type: Loadout
     prototypes:
     - MobPirateT2DoubleFlintlockGear
@@ -3094,6 +3126,18 @@
   parent: [MobMovementSpeedModifierEVARanged, MobPirateBaseT2Ranged]
   id: MobPirateT2Musket
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeAntiMateriel
+      weight: 1
+    - proto: CartridgeAntiMaterielEmp
+      weight: 1
+    - proto: CartridgeAntiMaterielFrag
+      weight: 1
+    - proto: CartridgeAntiMaterielPenetrator
+      weight: 1
+    - proto: CartridgeAntiMaterielHP
+      weight: 1
   - type: Loadout
     prototypes:
     - MobPirateT2MusketGear
@@ -3141,39 +3185,9 @@
   - type: ParrotMemory
 
 - type: entity
-  name: pirate musketeer
-  description: Armed with an antique large-caliber musket. Color of tip on ammo in his bandolier was blue.
-  parent: MobPirateT2Musket
-  id: MobPirateT2MusketEMP
-  suffix: EMP
-  components:
-  - type: BasicEntityAmmoProvider
-    proto: CartridgeAntiMaterielEmp
-
-- type: entity
-  name: pirate musketeer
-  description: Armed with an antique large-caliber musket. Color of tip on ammo in his bandolier was green.
-  parent: MobPirateT2Musket
-  id: MobPirateT2MusketFrag
-  suffix: Frag
-  components:
-  - type: BasicEntityAmmoProvider
-    proto: CartridgeAntiMaterielFrag
-
-- type: entity
-  name: pirate musketeer
-  description: Armed with an antique large-caliber musket. Color of tip on ammo in his bandolier was red.
-  parent: MobPirateT2Musket
-  id: MobPirateT2MusketPenetrator
-  suffix: Armor-piece
-  components:
-  - type: BasicEntityAmmoProvider
-    proto: CartridgeAntiMaterielPenetrator
-
-- type: entity
   name: pirate machinonner
   description: Pirate with handheld belt feeded cannon..What?!.
-  parent: [MobMovementSpeedModifierEVARanged, MobPirateBaseT2Ranged]
+  parent: [MobPirateBatteryWeaponDefects, MobMovementSpeedModifierEVARanged, MobPirateBaseT2Ranged]
   id: MobPirateT2MachineCannon
   components:
   - type: Loadout
@@ -3297,9 +3311,19 @@
 - type: entity
   name: Privateer boarder
   description: A pirate who has found sponsors, well-armed and suitably dangerous.
-  parent: [MobMovementSpeedModifierEVAMelee, MobPirateBaseT3Melee]
+  parent: [MobPirateBatteryWeaponDefects, MobMovementSpeedModifierEVAMelee, MobPirateBaseT3Melee]
   id: MobPirateT3Shield1984
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgePistolHP
+      weight: 1
+    - proto: CartridgePistolSP
+      weight: 3
+    - proto: CartridgePistolFMJ
+      weight: 2
+    - proto: CartridgePistolAP
+      weight: 1
   - type: Loadout
     prototypes:
     - MobPirateT3Shield1984Gear
@@ -3351,9 +3375,17 @@
 - type: entity
   name: Privateer boarder
   description: A pirate who has found sponsors, well-armed and suitably dangerous.
-  parent: [MobMovementSpeedModifierEVAMelee, MobPirateBaseT3Melee]
+  parent: [MobPirateBatteryWeaponDefects, MobMovementSpeedModifierEVAMelee, MobPirateBaseT3Melee]
   id: MobPirateT3ShieldSMG
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgePistolImprovised
+      weight: 3
+    - proto: CartridgePistolSP
+      weight: 2
+    - proto: CartridgePistolFMJ
+      weight: 1
   - type: Loadout
     prototypes:
     - MobPirateT3ShieldSMGGear
@@ -3404,9 +3436,17 @@
 - type: entity
   name: Privateer sharpshooter
   description: A pirate who has found sponsors, well-armed and suitably dangerous.
-  parent: [MobMovementSpeedModifierEVARanged, MobPirateBaseT3Ranged]
+  parent: [MobPirateBatteryWeaponDefects, MobMovementSpeedModifierEVARanged, MobPirateBaseT3Ranged]
   id: MobPirateT3DMR
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeRifleHeavySP
+      weight: 3
+    - proto: CartridgeRifleHeavyFMJ
+      weight: 2
+    - proto: CartridgeRifleHeavyAP
+      weight: 1
   - type: Loadout
     prototypes:
     - MobPirateT3DMRGear
@@ -3466,9 +3506,19 @@
 - type: entity
   name: Tachanka
   description: LMG! Mounted and Loaded!
-  parent: [MobMovementSpeedModifierEVARanged, MobPirateBaseT3Ranged, MobPirateSparkEffectBase]
+  parent: [MobPirateBatteryWeaponDefects, MobMovementSpeedModifierEVARanged, MobPirateBaseT3Ranged, MobPirateSparkEffectBase]
   id: MobPirateT3Tachanka
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeHeavyRifleRPractice
+      weight: 1
+    - proto: CartridgeHeavyRifleRSP
+      weight: 3
+    - proto: CartridgeHeavyRifleRFMJ
+      weight: 2
+    - proto: CartridgeHeavyRifleRIncendiary
+      weight: 1
   - type: Loadout
     prototypes:
     - MobPirateGearRangedT4LMG
@@ -3593,9 +3643,19 @@
 - type: entity
   name: Privateer rifleman
   description: A pirate who has found sponsors, well-armed and suitably dangerous.
-  parent: [MobMovementSpeedModifierEVARanged, MobPirateBaseT3Ranged]
+  parent: [MobPirateBatteryWeaponDefects, MobMovementSpeedModifierEVARanged, MobPirateBaseT3Ranged]
   id: MobPirateT3Rifle
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeLightRifleSP
+      weight: 3
+    - proto: CartridgeLightRifleFMJ
+      weight: 2
+    - proto: CartridgeLightRifleAP
+      weight: 1
+    - proto: CartridgeLightRifleIncendiary
+      weight: 1
   - type: Loadout
     prototypes:
     - MobPirateT3RifleGear
@@ -3684,9 +3744,19 @@
 - type: entity
   name: Privateer machinegunner
   description: A pirate who has found sponsors, well-armed and suitably dangerous.
-  parent: [MobMovementSpeedModifierEVARanged, MobPirateVeteranChatterBaseT3Ranged]
+  parent: [MobPirateBatteryWeaponDefects, MobMovementSpeedModifierEVARanged, MobPirateVeteranChatterBaseT3Ranged]
   id: MobPirateT3L6
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeRifleSP
+      weight: 3
+    - proto: CartridgeRifleFMJ
+      weight: 2
+    - proto: CartridgeRifleAP
+      weight: 1
+    - proto: CartridgeRifleIncendiary
+      weight: 1
   - type: Tag
     tags:
     - CanPilot
@@ -3747,6 +3817,14 @@
   id: MobPirateT3Sniper
   description: A pirate who has found sponsors, well-armed and suitably dangerous.
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeHeavyRifleRAP
+      weight: 1
+    - proto: CartridgeHeavyRifleRIncendiary
+      weight: 1
+    - proto: CartridgeHeavyRifleRUranium
+      weight: 1
   - type: Loadout
     prototypes:
     - MobPirateT3SniperGear
@@ -3791,9 +3869,23 @@
 - type: entity
   name: Privateer machinegunner
   description: A pirate who has found sponsors, well-armed and suitably dangerous.
-  parent: [MobMovementSpeedModifierEVARanged, MobPirateBaseT3Ranged]
+  parent: [MobPirateBatteryWeaponDefects, MobMovementSpeedModifierEVARanged, MobPirateBaseT3Ranged]
   id: MobPirateT3RPD
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeLightRifleImprovised
+      weight: 2
+    - proto: CartridgeLightRiflePractice
+      weight: 2
+    - proto: CartridgeLightRifleSP
+      weight: 5
+    - proto: CartridgeLightRifleFMJ
+      weight: 4
+    - proto: CartridgeLightRifleIncendiary
+      weight: 3
+    - proto: CartridgeLightRifleAP
+      weight: 2
   - type: Loadout
     prototypes:
     - MobPirateT3RPDGear
@@ -3839,6 +3931,28 @@
   parent: [MobMovementSpeedModifierEVARanged, MobPirateBaseT3Ranged]
   id: MobPirateT3Grenadier
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: BulletGrenadeFrag
+      weight: 3
+    - proto: BulletGrenadeBlast
+      weight: 2
+    - proto: BulletGrenadeFlash
+      weight: 2
+    - proto: BulletGrenadeBaton
+      weight: 1
+    - proto: BulletGrenadeIncendiary
+      weight: 2
+    - proto: BulletGrenadeShrapnel
+      weight: 2
+    - proto: BulletGrenadeStinger
+      weight: 1
+    - proto: BulletImprovisedGrenadeGlass
+      weight: 1
+    - proto: BulletImprovisedGrenadeFirebomb
+      weight: 1
+    - proto: BulletImprovisedGrenadePipeBomb
+      weight: 1
   - type: Loadout
     prototypes:
     - MobPirateGearRangedAltT3
@@ -3885,9 +3999,17 @@
 - type: entity
   name: bounty hunter
   description: A seasoned merc who joined the pirate ranks. Fast hands, faster trigger.
-  parent: [MobMovementSpeedModifierEVARanged, MobPirateBaseT3Ranged]
+  parent: [MobPirateBatteryWeaponDefects, MobMovementSpeedModifierEVARanged, MobPirateBaseT3Ranged]
   id: MobPirateT3Revolver
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgePistol40AP
+      weight: 1
+    - proto: CartridgePistol40FMJ
+      weight: 1
+    - proto: CartridgePistol40Incendiary
+      weight: 1
   - type: Loadout
     prototypes:
     - MobPirateGearRangedT2
@@ -4025,7 +4147,7 @@
 - type: entity
   name: Captain Gold Bolt
   description: Space legend, feared and drunk in equal measure.
-  parent: [MobHostileBossBase, MobPirateVeteranChatterBaseT2Ranged]
+  parent: [MobPirateBatteryWeaponDefects, MobHostileBossBase, MobPirateVeteranChatterBaseT2Ranged]
   id: MobPirateT2Boss
   components:
   - type: RadarBlip
@@ -4104,9 +4226,17 @@
 - type: entity
   name: Skull House
   description: The Heavy Mech USSP, a communist variant of the Durand, features stronger armor and a powerful machine gun.
-  parent: [MobHostileBossBase, MobPirateVeteranChatterBaseT3Ranged, MobPirateSparkEffectBase]
+  parent: [MobPirateBatteryWeaponDefects, MobHostileBossBase, MobPirateVeteranChatterBaseT3Ranged, MobPirateSparkEffectBase]
   id: MobPirateT3Boss
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeHeavyRifleRImprovised
+      weight: 4
+    - proto: CartridgeHeavyRifleRSP
+      weight: 3
+    - proto: CartridgeHeavyRifleRIncendiary
+      weight: 2
   - type: RadarBlip
     color: "#C642FFFF"
     scale: 2

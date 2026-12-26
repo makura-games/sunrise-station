@@ -1,0 +1,63 @@
+- type: entity
+  abstract: true
+  id: MobPirateBatteryWeaponDefects
+  components:
+  - type: RandomDefects
+    updateEntityMetadata: false
+  - type: WeakRecoilSpringDefect
+    prob: 0.35
+  - type: GunJamDefect
+    prob: 1.0
+    jamChance: 0.04
+  - type: GunSpreadDefect
+    prob: 0.35
+    spreadMultiplierMin: 1.15
+    spreadMultiplierMax: 1.8
+
+- type: entity
+  abstract: true
+  id: MobSovietWeaponDefectsT1
+  components:
+  - type: RandomDefects
+    updateEntityMetadata: false
+  - type: WeakRecoilSpringDefect
+    prob: 0.35
+  - type: GunJamDefect
+    prob: 1.0
+    jamChance: 0.04
+  - type: GunSpreadDefect
+    prob: 0.35
+    spreadMultiplierMin: 1.15
+    spreadMultiplierMax: 1.8
+
+- type: entity
+  abstract: true
+  id: MobSovietWeaponDefectsT2
+  components:
+  - type: RandomDefects
+    updateEntityMetadata: false
+  - type: WeakRecoilSpringDefect
+    prob: 0.12
+  - type: GunJamDefect
+    prob: 0.25
+    jamChance: 0.02
+  - type: GunSpreadDefect
+    prob: 0.12
+    spreadMultiplierMin: 1.08
+    spreadMultiplierMax: 1.4
+
+- type: entity
+  abstract: true
+  id: MobSovietWeaponDefectsT3
+  components:
+  - type: RandomDefects
+    updateEntityMetadata: false
+  - type: WeakRecoilSpringDefect
+    prob: 0.07
+  - type: GunJamDefect
+    prob: 0.15
+    jamChance: 0.015
+  - type: GunSpreadDefect
+    prob: 0.07
+    spreadMultiplierMin: 1.05
+    spreadMultiplierMax: 1.25

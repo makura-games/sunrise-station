@@ -18,4 +18,9 @@ public sealed partial class ActiveResearchDataSiphonComponent : Component
     /// </summary>
     [DataField]
     public TimeSpan NextTheftAt = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// Предупреждение об отсутствии данных уже отправлено владельцу.
+    /// </summary>
+    public bool NoTechnologyNotified;
 }

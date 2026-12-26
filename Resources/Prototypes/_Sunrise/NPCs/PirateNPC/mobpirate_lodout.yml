@@ -420,24 +420,6 @@
     shoes: ClothingShoesBootsMagPirate
 
 - type: startingGear
-  id: MobPirateT1BombardierFireGear
-  equipment:
-    gloves: ClothingHandsBombadaPirateT1
-    belt: WaistbagBoxTier1Grenade
-    shoes: ClothingShoesBootsCowboyBlackFilled
-    pocket1: PiratePouchTier1FireBomb
-    pocket2: FireBomb
-
-- type: startingGear
-  id: MobPirateT1BombardierPipeGear
-  equipment:
-    gloves: ClothingHandsBombadaPirateT1
-    belt: WaistbagBoxTier1Grenade
-    shoes: ClothingShoesBootsCowboyBlackFilled
-    pocket1: PiratePouchTier1FireBomb
-    pocket2: PipeBomb
-
-- type: startingGear
   id: MobPirateT3SniperGear
   equipment:
     gloves: ClothingHandsDragunov

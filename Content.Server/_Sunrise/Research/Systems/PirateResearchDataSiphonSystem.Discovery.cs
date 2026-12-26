@@ -39,13 +39,8 @@ public sealed partial class PirateResearchDataSiphonSystem
             colorOverride: Color.Yellow);
     }
 
-    private void AnnounceExactPositionIfNeeded(Entity<PirateResearchDataSiphonComponent> siphon, int credits, string? technology)
+    private void AnnounceTheft(int credits, string? technology)
     {
-        var coordinates = _transform.GetMapCoordinates(siphon);
-        if (IsSamePosition(siphon.Comp.LastExactAnnouncementPosition, coordinates))
-            return;
-
-        siphon.Comp.LastExactAnnouncementPosition = coordinates;
         var message = technology == null
             ? Loc.GetString("pirate-research-data-siphon-exact-position-no-tech-announcement", ("credits", credits))
             : Loc.GetString("pirate-research-data-siphon-exact-position-announcement", ("credits", credits), ("technology", technology));

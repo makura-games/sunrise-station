@@ -30,6 +30,7 @@
         children:
         - id: AmpulaAbductorCryo
         - id: AmpulaAbductorCryoDoxarubixadone
+        - id: AmpulaAbductorCryoOpporozidone
         - id: AmpulaAbductorCryoArcryox
         - id: AmpulaAbductorCryoAloxadone
         - id: AmpulaAbductorCryoH32

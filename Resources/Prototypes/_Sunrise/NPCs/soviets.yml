@@ -1,4 +1,4 @@
-﻿# Base
+# Base
 - type: entity
   abstract: true
   parent:
@@ -326,11 +326,18 @@
 - type: entity
   name: serzhant rifle
   parent:
+  - MobSovietWeaponDefectsT1
   - MobMovementSpeedModifierRanged
   - MobSovietVeteranChatterBase
   - SovietSerzhantBase
   id: MobSovietT1SLRifle
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeLightRiflePractice
+      weight: 1
+    - proto: CartridgeLightRifleFMJ
+      weight: 9
   - type: Loadout
     prototypes:
     - MobSovietGearSKM24SL
@@ -364,6 +371,7 @@
 - type: entity
   name: serzhant smg
   parent:
+  - MobSovietWeaponDefectsT1
   - MobMovementSpeedModifierRanged
   - MobSovietVeteranChatterBase
   - SovietSerzhantBase
@@ -543,6 +551,7 @@
 - type: entity
   name: soldier
   parent:
+  - MobSovietWeaponDefectsT1
   - MobMovementSpeedModifierRanged
   - MobSovietBase
   - SovietSoldierBase
@@ -620,11 +629,20 @@
 - type: entity
   name: soldier
   parent:
+  - MobSovietWeaponDefectsT1
   - MobMovementSpeedModifierRanged
   - MobSovietBase
   - SovietSoldierBase
   id: MobSovietT1Dp28
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeHeavyRifleRPractice
+      weight: 1
+    - proto: CartridgeHeavyRifleRFMJ
+      weight: 9
+    - proto: CartridgeHeavyRifleRIncendiary
+      weight: 2
   - type: TTS
     voice: TfHeavy
   - type: Loadout
@@ -662,9 +680,18 @@
 - type: entity
   name: soldier
   parent:
+  - MobSovietWeaponDefectsT1
   - MobSovietT1Dp28
   id: MobSovietT1RPD
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeLightRiflePractice
+      weight: 1
+    - proto: CartridgeLightRifleFMJ
+      weight: 9
+    - proto: CartridgeLightRifleIncendiary
+      weight: 2
   - type: Loadout
     prototypes:
     - MobSovietGearRangedT1RPD
@@ -711,11 +738,18 @@
 - type: entity
   name: soldier
   parent:
+  - MobSovietWeaponDefectsT1
   - MobSovietBase
   - SovietSoldierBase
   id: MobSovietT1Mosin
   description: Low-ranking soldiers armed with a variety of surplus weapons.
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeHeavyRifleRPractice
+      weight: 1
+    - proto: CartridgeHeavyRifleRFMJ
+      weight: 9
   - type: TTS
     voice: TfDemoman
   - type: Loadout
@@ -751,6 +785,7 @@
 - type: entity
   name: soldier
   parent:
+  - MobSovietWeaponDefectsT1
   - MobMovementSpeedModifierRanged
   - MobSovietBase
   - SovietSoldierBase
@@ -800,6 +835,16 @@
   id: MobSovietT1MosinAlt
   description: A Soviet marksman in old civilian winter gear.
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeHeavyRifleRPractice
+      weight: 1
+    - proto: CartridgeHeavyRifleRSP
+      weight: 3
+    - proto: CartridgeHeavyRifleRFMJ
+      weight: 1
+
+#region Tier 2
   - type: Loadout
     prototypes:
     - MobSovietGearRangedRifleMosin
@@ -877,11 +922,20 @@
 - type: entity
   name: marine ranger
   parent:
+  - MobSovietWeaponDefectsT2
   - MobSovietMarineRanged
   - MobSovietT3Rifle
   id: MobSovietT2Rifle
   description: A marine veteran in battered USSP uniform.
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeLightRifleFMJ
+      weight: 6
+    - proto: CartridgeLightRifleAP
+      weight: 2
+    - proto: CartridgeLightRifleIncendiary
+      weight: 1
   - type: Loadout
     prototypes:
     - MobSovietGearRangedRifleSKM24Green
@@ -902,11 +956,20 @@
 - type: entity
   name: marine ranger
   parent:
+  - MobSovietWeaponDefectsT2
   - MobSovietMarineRanged
   - MobSovietT3Rifle
   id: MobSovietT2RifleW
   description: A marine veteran in an old winter command coat.
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeLightRifleFMJ
+      weight: 6
+    - proto: CartridgeLightRifleAP
+      weight: 2
+    - proto: CartridgeLightRifleIncendiary
+      weight: 1
   - type: Loadout
     prototypes:
     - MobSovietGearRangedRifleSKM24W
@@ -931,6 +994,7 @@
   name: marine raider
   description: A hardened marine veteran who keeps PPSH.
   parent:
+  - MobSovietWeaponDefectsT2
   - MobSovietMarineRanged
   - MobSovietBase
   id: MobSovietT2Raider
@@ -979,6 +1043,7 @@
   name: marine combat medic
   description: A hardened marine medic.
   parent:
+  - MobSovietWeaponDefectsT3
   - MobSovietMarineRanged
   - MobSovietBase
   id: MobSovietT3Medic
@@ -1092,12 +1157,21 @@
 - type: entity
   name: marine
   parent:
+  - MobSovietWeaponDefectsT3
   - MobSovietMarineRanged
   - MobMovementSpeedModifierRanged
   - MobSovietBase
   id: MobSovietT3Shotgun
   description: Shock troopers that specialize in using the element of surprise and swift, aggressive action to achieve their objectives.
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: ShellShotgunFlechetteHeavy
+      weight: 5
+    - proto: ShellShotgunHeavy
+      weight: 3
+    - proto: ShellShotgunBirdshotHeavy
+      weight: 1
   - type: TTS
     voice: TfEngineer
   - type: Tag
@@ -1176,32 +1250,23 @@
       maxRange: 12
 
 - type: entity
-  parent:
-  - MobSovietT3Shotgun
-  id: MobSovietT3ShotgunHeavy
-  components:
-  - type: BasicEntityAmmoProvider
-    proto: ShellShotgunHeavy
-    capacity: 5
-    count: 5
-
-- type: entity
-  parent:
-  - MobSovietT3Shotgun
-  id: MobSovietT3ShotgunBirdshot
-  components:
-  - type: BasicEntityAmmoProvider
-    proto: ShellShotgunBirdshotHeavy
-    capacity: 5
-    count: 5
-
-- type: entity
   name: marine ranger
   parent:
+  - MobSovietWeaponDefectsT3
   - MobMovementSpeedModifierRanged
   - MobSovietVeteranChatterBase
   id: MobSovietT3Rifle
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeLightRifleFMJ
+      weight: 5
+    - proto: CartridgeLightRifleAP
+      weight: 3
+    - proto: CartridgeLightRifleIncendiary
+      weight: 2
+    - proto: CartridgeLightRifleUranium
+      weight: 2
   - type: NoSlip
   - type: Tag
     tags:
@@ -1265,9 +1330,19 @@
 - type: entity
   name: Blyashanka
   description: A medium four-legged USSP mech armed with twin RPD machine guns.
-  parent: [MechBreakageBlyashanka, MobHostileBossBase, MobSovietVeteranChatterBase, MobPirateSparkEffectBase]
+  parent: [MobSovietWeaponDefectsT2, MechBreakageBlyashanka, MobHostileBossBase, MobSovietVeteranChatterBase, MobPirateSparkEffectBase]
   id: MobSovietT2Mech
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeLightRiflePractice
+      weight: 1
+    - proto: CartridgeLightRifleFMJ
+      weight: 5
+    - proto: CartridgeLightRifleIncendiary
+      weight: 2
+    - proto: CartridgeLightRifleAP
+      weight: 1
   - type: RadarBlip
     color: "#3DFF8CFF"
     scale: 2
@@ -1426,9 +1501,19 @@
 - type: entity
   name: Kolobok
   description: The Heavy Mech USSP, a communist variant of the Durand, features stronger armor and a powerful machine gun.
-  parent: [MobHostileBossBase, MobSovietVeteranChatterBase, MobPirateSparkEffectBase]
+  parent: [MobSovietWeaponDefectsT3, MobHostileBossBase, MobSovietVeteranChatterBase, MobPirateSparkEffectBase]
   id: MobSovietT3Mech
   components:
+  - type: RandomAmmo
+    entries:
+    - proto: CartridgeHeavyRifleRFMJ
+      weight: 5
+    - proto: CartridgeHeavyRifleRAP
+      weight: 3
+    - proto: CartridgeHeavyRifleRIncendiary
+      weight: 2
+    - proto: CartridgeHeavyRifleRUranium
+      weight: 2
   - type: RadarBlip
     color: "#1FA8FFFF"
     scale: 2
@@ -1854,8 +1939,8 @@
       - MobSovietT2Rifle
       - MobSovietT2RifleW
       - MobSovietT3Shotgun
-      - MobSovietT3ShotgunHeavy
-      - MobSovietT3ShotgunBirdshot
+      - MobSovietT3Shotgun
+      - MobSovietT3Shotgun
       - MobSovietT3Rifle
       - MobSovietT2Raider
     rarePrototypes:
@@ -2189,8 +2274,8 @@
     - !type:GroupSelector
       children:
       - id: MobSovietT3Shotgun
-      - id: MobSovietT3ShotgunHeavy
-      - id: MobSovietT3ShotgunBirdshot
+      - id: MobSovietT3Shotgun
+      - id: MobSovietT3Shotgun
 
 - type: entity
   name: soviet light mechanized squad spawner
@@ -2232,8 +2317,8 @@
     - !type:GroupSelector
       children:
       - id: MobSovietT3Shotgun
-      - id: MobSovietT3ShotgunHeavy
-      - id: MobSovietT3ShotgunBirdshot
+      - id: MobSovietT3Shotgun
+      - id: MobSovietT3Shotgun
 
 - type: entity
   name: soviet heavy mechanized squad spawner

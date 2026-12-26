@@ -149,8 +149,8 @@
   - type: HeldSpeedModifier
   - type: CursorOffsetRequiresWield
   - type: EyeCursorOffset
-    maxOffset: 3
-    pvsIncrease: 0.3
+    maxOffset: 2
+    pvsIncrease: 0.2
   - type: RandomDefects
   - type: GunJamDefect
     jamChance: 0.03

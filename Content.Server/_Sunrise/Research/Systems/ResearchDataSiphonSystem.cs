@@ -1,6 +1,10 @@
 using Content.Server._Sunrise.Objectives.Components;
+using Content.Server._Sunrise.Objectives.Systems;
 using Content.Server._Sunrise.Research.Components;
+using Content.Server._Sunrise.Storyteller.Components;
+using Content.Server.Chat.Managers;
 using Content.Server.Power.Components;
+using Content.Server.Research.Systems;
 using Content.Server.Station.Systems;
 using Content.Shared._Sunrise.Research.Events;
 using Content.Shared.Construction.Components;
@@ -8,11 +12,15 @@ using Content.Shared.Database;
 using Content.Shared.DoAfter;
 using Content.Shared.Maps;
 using Content.Shared.Mind;
+using Content.Shared.Research.Components;
+using Content.Shared.Research.Prototypes;
 using Content.Shared.Power.Components;
 using Content.Shared.Station.Components;
 using Content.Shared.Verbs;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
+using Robust.Shared.Player;
+using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.Research.Systems;
@@ -29,6 +37,10 @@ public sealed partial class ResearchDataSiphonSystem : EntitySystem
     [Dependency] private StationSystem _station = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private ResearchSystem _research = default!;
+    [Dependency] private StealResearchDataConditionSystem _condition = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private IChatManager _chat = default!;
 
     public override void Initialize()
     {
@@ -45,11 +57,18 @@ public sealed partial class ResearchDataSiphonSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        var query = EntityQueryEnumerator<ActiveResearchDataSiphonComponent, ApcPowerReceiverComponent>();
-        while (query.MoveNext(out _, out var active, out var power))
+        var query = EntityQueryEnumerator<ResearchDataSiphonComponent, ActiveResearchDataSiphonComponent, ApcPowerReceiverComponent>();
+        while (query.MoveNext(out var uid, out var siphon, out var active, out var power))
         {
-            if (power.Powered)
-                active.PoweredElapsed += TimeSpan.FromSeconds(frameTime);
+            if (!power.Powered)
+                continue;
+
+            active.PoweredElapsed += TimeSpan.FromSeconds(frameTime);
+            if (active.PoweredElapsed < active.NextTheftAt)
+                continue;
+
+            active.NextTheftAt = active.PoweredElapsed + siphon.TheftInterval;
+            TryDownloadTechnology((uid, siphon), active);
         }
     }
 
@@ -97,7 +116,7 @@ public sealed partial class ResearchDataSiphonSystem : EntitySystem
 
     private void OnAnchorStateChanged(Entity<ResearchDataSiphonComponent> ent, ref AnchorStateChangedEvent args)
     {
-        if (!args.Anchored && HasComp<ActiveResearchDataSiphonComponent>(ent))
+        if (!args.Anchored && !TerminatingOrDeleted(ent.Owner) && HasComp<ActiveResearchDataSiphonComponent>(ent))
             Deactivate(ent);
     }
 
@@ -152,7 +171,8 @@ public sealed partial class ResearchDataSiphonSystem : EntitySystem
         RemComp<ResearchDataSiphonCooldownComponent>(beacon);
         beacon.Comp.BoundMind ??= mind;
         beacon.Comp.BoundObjective ??= objective;
-        EnsureComp<ActiveResearchDataSiphonComponent>(beacon);
+        var active = EnsureComp<ActiveResearchDataSiphonComponent>(beacon);
+        active.NextTheftAt = beacon.Comp.TheftInterval;
         return true;
     }
 
@@ -207,6 +227,7 @@ public sealed partial class ResearchDataSiphonSystem : EntitySystem
         if (xform.GridUid is not { } gridUid ||
             !TryComp<MapGridComponent>(gridUid, out var grid) ||
             !TryComp<StationMemberComponent>(gridUid, out var member) ||
+            !HasComp<MainStationComponent>(member.Station) ||
             _station.GetLargestGrid(member.Station) != gridUid)
         {
             return false;
@@ -228,6 +249,72 @@ public sealed partial class ResearchDataSiphonSystem : EntitySystem
         }
 
         return foundCenterFloor;
+    }
+
+    private void TryDownloadTechnology(Entity<ResearchDataSiphonComponent> beacon, ActiveResearchDataSiphonComponent active)
+    {
+        if (beacon.Comp.BoundMind is not { } mindUid ||
+            !TryComp<MindComponent>(mindUid, out var mind) ||
+            beacon.Comp.BoundObjective is not { } objective ||
+            !mind.Objectives.Contains(objective) ||
+            !_condition.TryGetPendingDownloads(objective, out var downloaded, out _) ||
+            Transform(beacon).GridUid is not { } grid ||
+            !TryComp<StationMemberComponent>(grid, out var stationMember) ||
+            !HasComp<MainStationComponent>(stationMember.Station))
+        {
+            return;
+        }
+
+        Entity<TechnologyDatabaseComponent>? selectedDatabase = null;
+        List<TechnologyPrototype>? candidates = null;
+        var highestResearchCount = -1;
+        var query = EntityQueryEnumerator<ResearchServerComponent, TechnologyDatabaseComponent>();
+        while (query.MoveNext(out var uid, out _, out var database))
+        {
+            if (HasComp<ResearchClientComponent>(uid) || _station.GetOwningStation(uid) != stationMember.Station)
+                continue;
+
+            var available = _research.GetStealableTechnologies(database, downloaded);
+            if (available.Count == 0 || database.UnlockedTechnologies.Count <= highestResearchCount)
+                continue;
+
+            selectedDatabase = (uid, database);
+            candidates = available;
+            highestResearchCount = database.UnlockedTechnologies.Count;
+        }
+
+        if (selectedDatabase is not { } selected || candidates == null)
+        {
+            if (!active.NoTechnologyNotified)
+            {
+                NotifyOwner(mind, Loc.GetString("research-data-siphon-no-technologies"));
+                active.NoTechnologyNotified = true;
+            }
+            return;
+        }
+
+        var technology = _random.Pick(candidates);
+        if (!_research.TryStealTechnology(selected.AsNullable(), technology.ID) ||
+            !_condition.TryRecordDownload(objective, technology.ID, out var count, out var target))
+        {
+            return;
+        }
+
+        active.NoTechnologyNotified = false;
+        NotifyOwner(mind, Loc.GetString("research-data-siphon-downloaded",
+            ("technology", Loc.GetString(technology.Name)), ("count", count), ("target", target)));
+        if (count < target)
+            return;
+
+        EnsureComp<SpentResearchDataSiphonComponent>(beacon);
+        RemCompDeferred<ActiveResearchDataSiphonComponent>(beacon);
+        NotifyOwner(mind, Loc.GetString("research-data-siphon-complete"));
+    }
+
+    private void NotifyOwner(MindComponent mind, string message)
+    {
+        if (mind.CurrentEntity is { } user && TryComp<ActorComponent>(user, out var actor))
+            _chat.DispatchServerMessage(actor.PlayerSession, message);
     }
 
     private bool TryGetBinding(

@@ -287,6 +287,25 @@
 
 - type: entity
   parent: Ampula
+  id: AmpulaAbductorCryoOpporozidone
+  name: Abduampoule opporozidone
+  suffix: Abductor, auto-recharge
+  components:
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Opporozidone
+        Quantity: 30
+  - type: SolutionRegeneration
+    generated:
+      reagents:
+      - ReagentId: Opporozidone
+        Quantity: 30
+    duration: 30
+
+- type: entity
+  parent: Ampula
   id: AmpulaAbductorCryoArcryox
   name: Abduampoule arcryox
   suffix: Abductor, auto-recharge

@@ -9,6 +9,7 @@ ent-GrenadeShrapnelWorn = { ent-GrenadeShrapnel }
 ent-MagazineBauer127Worn = { ent-MagazineBauer127 }
 ent-MagazineBoxBelt127Worn = { ent-MagazineBoxBelt127 }
 ent-MagazineBoxLightRifleWorn = { ent-BaseMagazineBoxLightRifle }
+    .desc = { ent-BaseMagazineBoxLightRifle.desc }
 ent-MagazineDragunovWorn = { ent-MagazineDragunovFMJ }
 ent-MagazineGrenadeBatonExtendedWorn = { ent-MagazineGrenadeBaton }
 ent-MagazineGrenadeBlastExtendedWorn = { ent-MagazineGrenadeBlastExtended }

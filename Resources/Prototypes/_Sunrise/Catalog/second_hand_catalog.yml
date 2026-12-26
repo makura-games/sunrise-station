@@ -274,6 +274,7 @@
   id: UplinkSecondHandMagazineBoxLightRifleWorn
   name: uplink-second-hand-magazine-box-light-rifle-worn-name
   description: uplink-second-hand-magazine-box-light-rifle-worn-desc
+  icon: { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Boxes/light_rifle.rsi, state: base }
   productEntity: MagazineBoxLightRifleWorn
   secondHandCategory: commonSecondHand
   cost: {}

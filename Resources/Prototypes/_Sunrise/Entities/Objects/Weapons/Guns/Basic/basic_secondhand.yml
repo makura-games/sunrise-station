@@ -9,6 +9,6 @@
   - type: RandomDefects
   - type: WeakRecoilSpringDefect
   - type: SimpleDefect
-    defectLabel: "failing charge coil"
+    defectLabel: defect-label-failing-charge-coil
   - type: RechargeBasicEntityAmmo
     rechargeCooldown: 15

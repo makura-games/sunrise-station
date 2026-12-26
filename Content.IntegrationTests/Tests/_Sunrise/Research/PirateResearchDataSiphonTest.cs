@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Fixtures;
+using Content.Server.Administration.Logs;
 using Content.Server._Sunrise.Cargo.Components;
 using Content.Server._Sunrise.Research.Components;
 using Content.Server._Sunrise.Research.Systems;
@@ -25,6 +27,7 @@ using Content.Shared.Shuttles.Components;
 using Content.Shared.Stacks;
 using Content.Shared.Station.Components;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
@@ -342,22 +345,22 @@ public sealed class PirateResearchDataSiphonTest : GameTest
             Assert.That(system.TryRunCycle((scenario.Siphon, scenario.SiphonComponent, scenario.Active)), Is.True);
             foreach (var (account, originalBalance) in originalBalances)
             {
-                Assert.That(scenario.Bank.Accounts[account], Is.EqualTo(originalBalance - 2500));
+                Assert.That(scenario.Bank.Accounts[account], Is.EqualTo(originalBalance - 1500));
             }
 
             Assert.Multiple(() =>
             {
                 Assert.That(SEntMan.HasComponent<StationDebtComponent>(scenario.Station), Is.True);
-                Assert.That(GetCreditRewardCounts(scenario.Siphon), Is.EqualTo(new[] { 15000 }));
+                Assert.That(GetCreditRewardCounts(scenario.Siphon), Is.EqualTo(new[] { 9000 }));
             });
 
             Assert.That(system.TryRunCycle((scenario.Siphon, scenario.SiphonComponent, scenario.Active)), Is.True);
             foreach (var (account, originalBalance) in originalBalances)
             {
-                Assert.That(scenario.Bank.Accounts[account], Is.EqualTo(originalBalance - 5000));
+                Assert.That(scenario.Bank.Accounts[account], Is.EqualTo(originalBalance - 3000));
             }
 
-            Assert.That(GetCreditRewardCounts(scenario.Siphon), Is.EqualTo(new[] { 15000, 15000 }));
+            Assert.That(GetCreditRewardCounts(scenario.Siphon), Is.EqualTo(new[] { 9000, 9000 }));
         });
     }
 
@@ -391,7 +394,7 @@ public sealed class PirateResearchDataSiphonTest : GameTest
                 Assert.That(smaller.Database.StolenTechnologies, Is.Empty);
                 Assert.That(clientDatabase.StolenTechnologies, Is.Empty);
                 Assert.That(scenario.SiphonComponent.PendingTechnologyReturns, Does.Contain("BluespaceStorage"));
-                Assert.That(GetCreditRewardCounts(scenario.Siphon), Is.EqualTo(new[] { 45000 }));
+                Assert.That(GetCreditRewardCounts(scenario.Siphon), Is.EqualTo(new[] { 39000 }));
             });
         });
     }
@@ -413,7 +416,7 @@ public sealed class PirateResearchDataSiphonTest : GameTest
             Assert.Multiple(() =>
             {
                 Assert.That(server.Database.StolenTechnologies, Does.Contain(technology));
-                Assert.That(GetCreditRewardCounts(scenario.Siphon), Is.EqualTo(new[] { 15000 + bonus }));
+                Assert.That(GetCreditRewardCounts(scenario.Siphon), Is.EqualTo(new[] { 9000 + bonus }));
             });
         });
     }
@@ -433,9 +436,9 @@ public sealed class PirateResearchDataSiphonTest : GameTest
             Assert.Multiple(() =>
             {
                 Assert.That(server.Database.StolenTechnologies, Is.Empty);
-                Assert.That(scenario.Bank.Accounts["Cargo"], Is.EqualTo(-500));
-                Assert.That(scenario.Bank.Accounts["Engineering"], Is.EqualTo(-1500));
-                Assert.That(GetCreditRewardCounts(scenario.Siphon), Is.EqualTo(new[] { 15000 }));
+                Assert.That(scenario.Bank.Accounts["Cargo"], Is.EqualTo(500));
+                Assert.That(scenario.Bank.Accounts["Engineering"], Is.EqualTo(-500));
+                Assert.That(GetCreditRewardCounts(scenario.Siphon), Is.EqualTo(new[] { 9000 }));
             });
         });
     }
@@ -470,29 +473,11 @@ public sealed class PirateResearchDataSiphonTest : GameTest
     }
 
     [Test]
-    public async Task ExactPositionAnnouncementOccursOncePerPosition()
-    {
-        var map = await Pair.CreateTestMap();
-        var system = Server.System<PirateResearchDataSiphonSystem>();
-
-        await Server.WaitPost(() =>
-        {
-            var scenario = CreateTheftScenario(map);
-
-            Assert.That(system.TryRunCycle((scenario.Siphon, scenario.SiphonComponent, scenario.Active)), Is.True);
-            var firstPosition = scenario.SiphonComponent.LastExactAnnouncementPosition;
-            Assert.That(firstPosition, Is.Not.Null);
-
-            Assert.That(system.TryRunCycle((scenario.Siphon, scenario.SiphonComponent, scenario.Active)), Is.True);
-            Assert.That(scenario.SiphonComponent.LastExactAnnouncementPosition, Is.EqualTo(firstPosition));
-        });
-    }
-
-    [Test]
     public async Task RadarPingSpawnsForEverySuccessfulCycleAndExpires()
     {
         var map = await Pair.CreateTestMap();
         var system = Server.System<PirateResearchDataSiphonSystem>();
+        var tickRate = Server.ResolveDependency<IGameTiming>().TickRate;
         EntityUid firstPing = default;
 
         await Server.WaitPost(() =>
@@ -514,7 +499,8 @@ public sealed class PirateResearchDataSiphonTest : GameTest
                 pingCount++;
                 Assert.Multiple(() =>
                 {
-                    Assert.That(timedDespawn.Lifetime, Is.EqualTo(15));
+                    Assert.That(timedDespawn.Lifetime, Is.EqualTo(60));
+                    Assert.That(SEntMan.HasComponent<PirateSiphonRadarPulseComponent>(uid), Is.True);
                     Assert.That(blip.RequireInSpace, Is.False);
                     Assert.That(SEntMan.HasComponent<RadarConsoleComponent>(uid), Is.False);
                 });
@@ -531,7 +517,19 @@ public sealed class PirateResearchDataSiphonTest : GameTest
             Assert.That(totalPingCount, Is.EqualTo(2));
         });
 
-        await Server.WaitRunTicks(300);
+        await Server.WaitRunTicks((int) Math.Ceiling(tickRate * 0.5));
+        await Server.WaitPost(() =>
+            Assert.That(SEntMan.GetComponent<RadarBlipComponent>(firstPing).Scale, Is.GreaterThan(2f)));
+
+        await Server.WaitRunTicks(tickRate * 11);
+        await Server.WaitPost(() =>
+        {
+            Assert.That(SEntMan.Deleted(firstPing), Is.False);
+            Assert.That(SEntMan.HasComponent<PirateSiphonRadarPulseComponent>(firstPing), Is.False);
+            Assert.That(SEntMan.GetComponent<RadarBlipComponent>(firstPing).Scale, Is.EqualTo(2f));
+        });
+
+        await Server.WaitRunTicks(tickRate * 50);
         await Server.WaitPost(() => Assert.That(SEntMan.Deleted(firstPing), Is.True));
     }
 
@@ -751,4 +749,66 @@ public sealed class PirateResearchDataSiphonTest : GameTest
         EntityUid Siphon,
         PirateResearchDataSiphonComponent SiphonComponent,
         ActivePirateResearchDataSiphonComponent Active);
+}
+
+[TestFixture]
+public sealed class PirateResearchDataSiphonAnnouncementTest : GameTest
+{
+    public override PoolSettings PoolSettings => new()
+    {
+        Connected = false,
+        Dirty = true,
+        AdminLogsEnabled = true,
+        DummyTicker = false,
+    };
+
+    [Test]
+    public async Task EveryTheftAtSamePositionAnnouncesTheStolenTechnology()
+    {
+        var map = await Pair.CreateTestMap();
+        var system = Server.System<PirateResearchDataSiphonSystem>();
+        var logs = Server.ResolveDependency<IAdminLogManager>();
+        var before = (await logs.CurrentRoundLogs()).Count(log => log.Message.Contains("Sh4nt.Y_Siph0n"));
+        string firstName = default!;
+        string secondName = default!;
+
+        await Server.WaitPost(() =>
+        {
+            var mapSystem = Server.System<SharedMapSystem>();
+            var stationGrid = mapSystem.CreateGridEntity(map.MapId);
+            mapSystem.SetTile(stationGrid, stationGrid, Vector2i.Zero, new Tile(1));
+            var station = SEntMan.SpawnEntity(null, MapCoordinates.Nullspace);
+            SEntMan.AddComponent<MainStationComponent>(station);
+            SEntMan.AddComponent<StationDataComponent>(station).Grids.Add(stationGrid);
+            SEntMan.AddComponent<StationMemberComponent>(stationGrid).Station = station;
+            SEntMan.AddComponent<StationBankAccountComponent>(station);
+
+            var researchServer = SEntMan.SpawnEntity(null, new EntityCoordinates(stationGrid, Vector2.Zero));
+            SEntMan.AddComponent<ResearchServerComponent>(researchServer);
+            var database = SEntMan.AddComponent<TechnologyDatabaseComponent>(researchServer);
+            database.UnlockedTechnologies.AddRange(["IndustrialEngineering", "Shuttlecraft"]);
+            var prototypes = Server.ResolveDependency<IPrototypeManager>();
+            firstName = Loc.GetString(prototypes.Index<TechnologyPrototype>("IndustrialEngineering").Name);
+            secondName = Loc.GetString(prototypes.Index<TechnologyPrototype>("Shuttlecraft").Name);
+
+            var siphon = SEntMan.SpawnEntity("SunriseResearchDataSiphonBeacon", map.GridCoords);
+            var component = SEntMan.GetComponent<PirateResearchDataSiphonComponent>(siphon);
+            var active = SEntMan.AddComponent<ActivePirateResearchDataSiphonComponent>(siphon);
+            active.LockedGrid = map.Grid;
+            Assert.That(system.TryRunCycle((siphon, component, active)), Is.True);
+            Assert.That(system.TryRunCycle((siphon, component, active)), Is.True);
+            Assert.That(database.StolenTechnologies, Has.Count.EqualTo(2));
+        });
+
+        await PoolManager.WaitUntil(Server, async () =>
+        {
+            var messages = (await logs.CurrentRoundLogs())
+                .Where(log => log.Message.Contains("Sh4nt.Y_Siph0n"))
+                .Select(log => log.Message)
+                .ToList();
+            return messages.Count >= before + 2 &&
+                   messages.Any(message => message.Contains(firstName)) &&
+                   messages.Any(message => message.Contains(secondName));
+        });
+    }
 }

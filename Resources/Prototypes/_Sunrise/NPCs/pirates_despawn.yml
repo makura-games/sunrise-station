@@ -76,7 +76,7 @@
       id: MobPirateT1Medic
       prob: 1
     - !type:EntSelector
-      id: MobPirateT1BombardierFire
+      id: MobPirateT1Bombardier
       prob: 1
 
 - type: entity

@@ -43,7 +43,7 @@ public sealed partial class PirateResearchDataSiphonComponent : Component
     /// Amount stolen from every station account during a successful cycle.
     /// </summary>
     [DataField]
-    public int AccountTheftAmount = 2500;
+    public int AccountTheftAmount = 1500;
 
     /// <summary>
     /// Cash reward added when a tier-one technology is stolen.
@@ -78,8 +78,6 @@ public sealed partial class PirateResearchDataSiphonComponent : Component
     public HashSet<ProtoId<TechnologyPrototype>> PendingTechnologyReturns = [];
 
     public MapCoordinates? LastActivationAnnouncementPosition;
-
-    public MapCoordinates? LastExactAnnouncementPosition;
 
     public PirateResearchDataSiphonBuiState? LastUiState;
 }

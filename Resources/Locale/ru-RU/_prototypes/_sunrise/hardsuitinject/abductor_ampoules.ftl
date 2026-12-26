@@ -1,4 +1,5 @@
 ent-AmpulaAbductorCryoDoxarubixadone = ∀Ƃ∂∪₭⊤∅☈ доксарубиксадона
+ent-AmpulaAbductorCryoOpporozidone = ∀Ƃ∂∪₭⊤∅☈ оппорозидона
 ent-AmpulaAbductorCryoArcryox = ∀Ƃ∂∪₭⊤∅☈ акриоксарина
 ent-AmpulaAbductorCryoAloxadone = ∀Ƃ∂∪₭⊤∅☈ алоксадона
 ent-AmpulaAbductorCryoH32 = ∀Ƃ∂∪₭⊤∅☈ Н-32

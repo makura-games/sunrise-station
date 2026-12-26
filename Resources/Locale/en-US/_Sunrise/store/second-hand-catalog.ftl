@@ -61,7 +61,7 @@ uplink-second-hand-magazine-rifle-worn-name = Worn Rifle Magazine (.30 rifle)
 uplink-second-hand-magazine-rifle-worn-desc = A .20 rifle magazine with a cracked polymer shell. Loaded with a scavenged mix of standard, incendiary, uranium, practice rounds, and the occasional foam dart. Free.
 
 uplink-second-hand-magazine-box-light-rifle-worn-name = Worn Light Rifle Box (.30 LR)
-uplink-second-hand-magazine-box-light-rifle-worn-desc = A 100-round .30 light rifle belt box that's been through it. Previous owner had eclectic taste ? standard, incendiary, uranium, practice rounds, and foam darts, mixed throughout. Free.
+uplink-second-hand-magazine-box-light-rifle-worn-desc = A 60-round rifle ammunition box that's been through it. Contains a mix of different rifle cartridges.
 
 # Explosives
 uplink-second-hand-exgrenade-worn-name = Dud Explosive Grenade

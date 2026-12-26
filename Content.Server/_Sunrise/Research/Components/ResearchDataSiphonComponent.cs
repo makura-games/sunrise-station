@@ -25,6 +25,12 @@ public sealed partial class ResearchDataSiphonComponent : Component
     public float PlacementSafetyRadius = 5f;
 
     /// <summary>
+    /// Интервал между попытками скачать технологию при наличии питания.
+    /// </summary>
+    [DataField]
+    public TimeSpan TheftInterval = TimeSpan.FromSeconds(30);
+
+    /// <summary>
     /// Продолжительность обезвреживания ретранслятора.
     /// </summary>
     [DataField]

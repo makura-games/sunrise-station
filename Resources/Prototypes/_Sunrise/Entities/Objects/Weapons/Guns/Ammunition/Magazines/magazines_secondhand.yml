@@ -165,6 +165,12 @@
   id: MagazineBoxLightRifleWorn
   suffix: Second Hand
   components:
+  - type: Sprite
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
   - type: MixedAmmoFill
     minFillFraction: 0.5
     maxFillFraction: 1.0

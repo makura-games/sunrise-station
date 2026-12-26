@@ -6,16 +6,16 @@
     - proto: MobPirateT1Knife
       cost: 3
       prob: 0.05
-    - proto: MobPirateT1KnifeTearGas
+    - proto: MobPirateT1Knife
       cost: 3
       prob: 0.05
-    - proto: MobPirateT1KnifeStinger
+    - proto: MobPirateT1Knife
       cost: 3
       prob: 0.05
-    - proto: MobPirateT1KnifeBola
+    - proto: MobPirateT1Knife
       cost: 3
       prob: 0.05
-    - proto: MobPirateT1KnifeEMP
+    - proto: MobPirateT1Knife
       cost: 3
       prob: 0.05
     - proto: MobPirateT1MonkeyKnuckleDusters
@@ -55,13 +55,13 @@
     - proto: MobPirateT1MonkeyFlareGun
       cost: 2
       prob: 0.1
-    - proto: MobPirateT1MonkeyFlareGunCoin
+    - proto: MobPirateT1MonkeyFlareGun
       cost: 2
       prob: 0.08
-    - proto: MobPirateT1MonkeyFlareGunIncendiary
+    - proto: MobPirateT1MonkeyFlareGun
       cost: 3
       prob: 0.05
-    - proto: MobPirateT1MonkeyFlareGunUranium
+    - proto: MobPirateT1MonkeyFlareGun
       cost: 3
       prob: 0.03
     - proto: MobPirateT1ScrapSMG
@@ -91,13 +91,13 @@
     - proto: MobPirateT1SMG
       cost: 10
       prob: 0.1
-    - proto: MobPirateT1BombardierFire
+    - proto: MobPirateT1Bombardier
       cost: 10
       prob: 0.03
-    - proto: MobPirateT1BombardierGlass
+    - proto: MobPirateT1Bombardier
       cost: 11
       prob: 0.03
-    - proto: MobPirateT1BombardierPipe
+    - proto: MobPirateT1Bombardier
       cost: 12
       prob: 0.04
     - proto: PirateSquadT1Monkey
@@ -140,13 +140,13 @@
     - proto: MobPirateT2ECutlass
       cost: 7
       prob: 0.02
-    - proto: MobPirateT2ECutlassTearGas
+    - proto: MobPirateT2ECutlass
       cost: 7
       prob: 0.02
-    - proto: MobPirateT2ECutlassStinger
+    - proto: MobPirateT2ECutlass
       cost: 7
       prob: 0.02
-    - proto: MobPirateT2ECutlassFirebomb
+    - proto: MobPirateT2ECutlass
       cost: 7
       prob: 0.02
     # range
@@ -162,13 +162,13 @@
     - proto: MobPirateT2Musket
       cost: 3
       prob: 0.03
-    - proto: MobPirateT2MusketEMP
+    - proto: MobPirateT2Musket
       cost: 2
       prob: 0.03
-    - proto: MobPirateT2MusketFrag
+    - proto: MobPirateT2Musket
       cost: 6
       prob: 0.03
-    - proto: MobPirateT2MusketPenetrator
+    - proto: MobPirateT2Musket
       cost: 6
       prob: 0.05
     - proto: MobPirateT2MachineCannon
@@ -278,13 +278,13 @@
     - proto: MobPirateT1SMG
       cost: 5
       prob: 0.05
-    - proto: MobPirateT1BombardierFire
+    - proto: MobPirateT1Bombardier
       cost: 6
       prob: 0.03
-    - proto: MobPirateT1BombardierGlass
+    - proto: MobPirateT1Bombardier
       cost: 9
       prob: 0.03
-    - proto: MobPirateT1BombardierPipe
+    - proto: MobPirateT1Bombardier
       cost: 9
       prob: 0.04
     # squad spawners
@@ -527,10 +527,10 @@
     - proto: MobSovietT3Shotgun
       cost: 18
       prob: 0.03
-    - proto: MobSovietT3ShotgunHeavy
+    - proto: MobSovietT3Shotgun
       cost: 16
       prob: 0.03
-    - proto: MobSovietT3ShotgunBirdshot
+    - proto: MobSovietT3Shotgun
       cost: 16
       prob: 0.03
     - proto: MobSovietT3Rifle

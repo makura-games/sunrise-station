@@ -93,7 +93,7 @@ uplink-second-hand-magazine-shotgun-slug-worn-desc = Барабан с заед�
 uplink-second-hand-magazine-rifle-worn-name = Поношенный магазин винтовки (.30)
 uplink-second-hand-magazine-rifle-worn-desc = Магазин винтовки с треснувшим полимерным корпусом. Внутри смесь обычных, FMJ, AP, зажигательных, урановых, учебных и импровизированных патронов.
 uplink-second-hand-magazine-box-light-rifle-worn-name = Поношенная коробка лёгкой винтовки (.30)
-uplink-second-hand-magazine-box-light-rifle-worn-desc = Коробка ленты на 100 патронов, пережившая многое. Внутри смесь обычных, FMJ, AP, зажигательных, урановых, учебных и импровизированных патронов.
+uplink-second-hand-magazine-box-light-rifle-worn-desc = Коробка на 60 патронов, пережившая многое. Внутри смесь разных винтовочных патронов.
 
 uplink-second-hand-exgrenade-worn-name = Бракованная осколочная граната
 uplink-second-hand-exgrenade-worn-desc = Граната с испорченным наполнителем и ржавым запалом. Взрыв меньше обычного, а задержка непредсказуема.

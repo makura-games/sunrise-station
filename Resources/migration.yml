@@ -1807,3 +1807,23 @@ ClothingHeadHatBeretTSFElite: ClothingHeadHatBeretTSF
 ClothingOuterHardsuitTSF: ClothingOuterArmorTSF
 ClothingHeadHelmetHardsuitTSF: ClothingHeadHelmetTSF
 TSFIdCardElite: TSFIdCardMarine
+
+# Sunrise - объединяем NPC с вариантами боеприпасов в общие прототипы.
+MobPirateT1MonkeyFlareGunIncendiary: MobPirateT1MonkeyFlareGun
+MobPirateT1MonkeyFlareGunCoin: MobPirateT1MonkeyFlareGun
+MobPirateT1MonkeyFlareGunUranium: MobPirateT1MonkeyFlareGun
+MobPirateT1KnifeTearGas: MobPirateT1Knife
+MobPirateT1KnifeStinger: MobPirateT1Knife
+MobPirateT1KnifeBola: MobPirateT1Knife
+MobPirateT1KnifeEMP: MobPirateT1Knife
+MobPirateT1BombardierFire: MobPirateT1Bombardier
+MobPirateT1BombardierGlass: MobPirateT1Bombardier
+MobPirateT1BombardierPipe: MobPirateT1Bombardier
+MobPirateT2ECutlassTearGas: MobPirateT2ECutlass
+MobPirateT2ECutlassStinger: MobPirateT2ECutlass
+MobPirateT2ECutlassFirebomb: MobPirateT2ECutlass
+MobPirateT2MusketEMP: MobPirateT2Musket
+MobPirateT2MusketFrag: MobPirateT2Musket
+MobPirateT2MusketPenetrator: MobPirateT2Musket
+MobSovietT3ShotgunHeavy: MobSovietT3Shotgun
+MobSovietT3ShotgunBirdshot: MobSovietT3Shotgun

@@ -59,5 +59,6 @@
     scale: 2
     shape: Circle
     requireInSpace: false
+  - type: PirateSiphonRadarPulse
   - type: TimedDespawn
-    lifetime: 15
+    lifetime: 60

@@ -9,7 +9,7 @@
   components:
   - type: RandomDefects
   - type: SimpleDefect
-    defectLabel: "corroded contacts"
+    defectLabel: defect-label-corroded-contacts
   - type: StaticShockDefect
     prob: 0.80
     shockChance: 1.0
@@ -25,7 +25,7 @@
   components:
   - type: RandomDefects
   - type: SimpleDefect
-    defectLabel: "degraded authentication chip"
+    defectLabel: defect-label-degraded-authentication-chip
   - type: StaticShockDefect
     prob: 0.80
     shockChance: 1.0
