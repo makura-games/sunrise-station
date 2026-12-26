@@ -185,10 +185,11 @@
       reagents:
       - ReagentId: Vitamin
         Quantity: 4
+      - ReagentId: Nutriment
+        Quantity: 25 # восстановление голода
       - ReagentId: Saline
-        Quantity: 3
-      - ReagentId: Protein
-        Quantity: 4
+        Quantity: 13 # проценты жажды * 2, т.к. saline метаболизируется по 0.5 в секунду
+
 
 - type: entity
   parent: DeathRattleImplant
@@ -233,7 +234,7 @@
   - type: RadioImplant
     radioChannels:
     - DeathSquad
-  
+
 - type: entity
   parent: BaseSubdermalImplant
   id: DeathRattleImplantTSF

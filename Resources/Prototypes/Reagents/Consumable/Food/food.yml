@@ -23,6 +23,9 @@
           damage:
             types:
               Mangleness: -0.25
+        - !type:Satiate
+          satiationType: Hunger
+          factor: 1
 #sunrise-end
   plantMetabolism:
   - !type:PlantAdjustNutrition
