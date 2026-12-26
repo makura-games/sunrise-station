@@ -269,20 +269,6 @@
           amount: 4
 
 - type: entity
-  name: M-52 magazines kit
-  parent: BoxMagazine
-  id: BoxMagazineRifleM52
-  description: A box full of 5,56x45 magazines.
-  components:
-  - type: EntityTableContainerFill
-    containers:
-      storagebase: !type:AllSelector
-        children:
-        - id: MagazineRifleM52SP
-          amount: 3
-        - id: MagazineRifleM52FMJ
-
-- type: entity
   name: 5,56 magazines kit
   parent: BoxMagazine
   id: BoxMagazineRifleKit

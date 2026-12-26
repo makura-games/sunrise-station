@@ -1,0 +1,102 @@
+- type: entity
+  id: SunriseIntegratedGrenadeLauncher
+  name: integrated grenade launcher
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Appearance
+  - type: Gun
+    fireRate: 1
+    pump: true
+    projectileSpeed: 25
+    selectedMode: SemiAuto
+    availableModes: [ SemiAuto ]
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/grenade_launcher.ogg
+  - type: BallisticAmmoProvider
+    capacity: 1
+    whitelist:
+      tags:
+      - Grenade
+      - GrenadeLessLethal
+    soundInsert:
+      path: /Audio/Weapons/Guns/MagIn/batrifle_magin.ogg
+
+- type: entity
+  id: SunriseWeaponRifleLecterGL
+  parent: WeaponRifleLecter
+  name: Lecter GL
+  description: A Lecter rifle with an integrated single-shot grenade launcher.
+  components:
+  - type: UnderbarrelGun
+    launcherPrototype: SunriseIntegratedGrenadeLauncher
+  - type: Tag
+    tags: []
+  - type: Construction
+    graph: LecterSecurity
+    node: upgradelecter
+    deconstructionTarget: null
+  - type: Sprite
+    sprite: _Sunrise/Objects/Weapons/Guns/Rifles/lecter_gl.rsi
+    layers:
+    - state: base
+      map: [ "enum.GunVisualLayers.Base" ]
+    - state: gl-base
+      map: [ "enum.UnderbarrelGunVisualLayers.Launcher" ]
+    - state: mag-0
+      map: [ "enum.GunVisualLayers.Mag" ]
+  - type: Clothing
+    sprite: _Sunrise/Objects/Weapons/Guns/Rifles/lecter_gl.rsi
+  - type: Item
+    sprite: _Sunrise/Objects/Weapons/Guns/Rifles/lecter_gl.rsi
+  - type: GenericVisualizer
+    visuals:
+      enum.UnderbarrelGunVisuals.BreechOpen:
+        enum.UnderbarrelGunVisualLayers.Launcher:
+          True: { state: gl-bolt-open }
+          False: { state: gl-base }
+  - type: Gun
+    minAngle: 26
+    maxAngle: 39
+    angleIncrease: 0.8
+    angleDecay: 12
+
+- type: entity
+  id: SunriseWeaponRifleLecterGLEmpty
+  parent: SunriseWeaponRifleLecterGL
+  suffix: Empty
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: null
+      gun_chamber:
+        startingItem: null
+
+- type: entity
+  id: SunriseWeaponSubMachineGunP90GL
+  parent: WeaponSubMachineGunP90
+  name: P90 GL
+  description: A P90 with an integrated single-shot grenade launcher.
+  components:
+  - type: UnderbarrelGun
+    launcherPrototype: SunriseIntegratedGrenadeLauncher
+  - type: Sprite
+    sprite: _Sunrise/Objects/Weapons/Guns/SMGs/p90_gl.rsi
+    layers:
+    - state: base
+      map: [ "enum.GunVisualLayers.Base" ]
+    - state: gl-base
+      map: [ "enum.UnderbarrelGunVisualLayers.Launcher" ]
+    - state: mag-0
+      map: [ "enum.GunVisualLayers.Mag" ]
+  - type: Clothing
+    sprite: _Sunrise/Objects/Weapons/Guns/SMGs/p90_gl.rsi
+  - type: Item
+    sprite: _Sunrise/Objects/Weapons/Guns/SMGs/p90_gl.rsi
+  - type: GenericVisualizer
+    visuals:
+      enum.UnderbarrelGunVisuals.BreechOpen:
+        enum.UnderbarrelGunVisualLayers.Launcher:
+          True: { state: gl-bolt-open }
+          False: { state: gl-base }

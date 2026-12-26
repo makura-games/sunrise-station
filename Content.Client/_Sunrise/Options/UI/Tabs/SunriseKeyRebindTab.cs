@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Client.Stylesheets;
 using Content.Shared.Input;
+using Content.Shared._Sunrise.Weapons.Ranged.Underbarrel;
 using Robust.Client.Input;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
@@ -29,7 +30,7 @@ public sealed partial class SunriseKeyRebindTab : BoxContainer
         AddChild(new ScrollContainer { HScrollEnabled = false, VerticalExpand = true, Children = { rows } });
         BoundKeyFunction[] functions =
         [
-            ContentKeyFunctions.ToggleStanding, ContentKeyFunctions.CockGun, ContentKeyFunctions.MeleeGunAttack,
+            ContentKeyFunctions.ToggleStanding, ContentKeyFunctions.CockGun, UnderbarrelKeyFunctions.ToggleBreech, ContentKeyFunctions.MeleeGunAttack,
             ContentKeyFunctions.Jump, ContentKeyFunctions.Reloading, ContentKeyFunctions.Interact,
             ContentKeyFunctions.LookUp, ContentKeyFunctions.OpenMentorHelp,
             ContentKeyFunctions.OpenHelpChoice, ContentKeyFunctions.OpenMessenger,

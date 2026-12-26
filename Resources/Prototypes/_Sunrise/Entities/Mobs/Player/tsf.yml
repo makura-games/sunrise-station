@@ -29,22 +29,6 @@
     - type: RandomHumanoidSpawner
       settings: TSFMarineLeader
 
-- type: entity
-  parent: RandomHumanoidSpawnerTSFMarine
-  id: RandomHumanoidSpawnerTSFMARSOC
-  suffix: MARSOC
-  components:
-    - type: Sprite
-      sprite: _Sunrise/Markers/jobs.rsi
-      state: TSF
-    - type: RandomMetadata
-      nameSegments:
-        - NamesMilitaryFirstLeader
-        - NamesMilitaryLast
-      nameFormat: name-format-ert
-    - type: RandomHumanoidSpawner
-      settings: TSFMarineMARSOC
-
 - type: randomHumanoidSettings
   id: TSFMarine
   parent: EventHumanoidMindShielded
@@ -99,22 +83,3 @@
         - NamesMilitaryFirstLeader
         - NamesMilitaryLast
       nameFormat: name-format-ert
-
-- type: randomHumanoidSettings
-  id: TSFMarineMARSOC
-  parent: TSFMarine
-  components:
-    - type: GhostRole
-      name: ghost-role-information-tsf-MARSOC-name
-    - type: Loadout
-      prototypes: [ TSFEliteMarineGear ]
-    - type: RandomMetadata
-      nameSegments:
-        - NamesMilitaryFirstLeader
-        - NamesMilitaryLast
-      nameFormat: name-format-ert
-    - type: AutoImplant
-      implants:
-      - DeathRattleImplantTSF
-      - DeathAcidifierImplant
-      - MindShieldImplant

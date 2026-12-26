@@ -1203,7 +1203,7 @@ WeaponEnergyGun: null
 WeaponEnergyGunPulseRevolver: null
 WeaponPDW9: WeaponEnergyGunPistol
 WeaponPistolStechkin: SunriseWeaponPistolAPS
-WeaponAMS-42: WeaponRifleLecterMk2
+WeaponAMS-42: SunriseWeaponRifleLecterGL
 ClothingBackpackDuffelWeaponAMS42Filled: ClothingBackpackDuffelWeaponRifleLecterFilled
 WeaponSubMachineGunMP7: null
 ClothingBackpackDuffelWeaponSubMachineGunMP7Filled: null
@@ -1265,7 +1265,7 @@ CartridgeLightRifleHP: CartridgeLightRifleSP
 CartridgeRifleHeavyHP: CartridgeRifleHeavySP
 CartridgeHeavyRifleRHP: CartridgeHeavyRifleRSP
 MagazineRifleHP: MagazineRifle
-MagazineRifleM52HP: MagazineRifleM52SP
+MagazineRifleM52HP: MagazineRifle
 MagazineBoxRifleHP: MagazineBoxRifleSP
 MagazineLightRifleHP: MagazineLightRifle
 MagazineBoxLightRifleHP: MagazineBoxLightRifleSP
@@ -1287,8 +1287,8 @@ CratePirateMechDollHouseBundle: SunriseCrateKolobokAssemblyDebug
 CratePirateMechKolobokBundle: SunriseCrateKolobokAssemblyDebug
 CratePirateMechBlyashankaBundle: SunriseCrateBlyashankaAssemblyDebug
 # 2026-09-08
-WeaponRifleLecterMk3: WeaponRifleLecterMk2
-WeaponRifleLecterMk3Empty: WeaponRifleLecterMk2Empty
+WeaponRifleLecterMk3: SunriseWeaponRifleLecterGL
+WeaponRifleLecterMk3Empty: SunriseWeaponRifleLecterGLEmpty
 ClothingBackpackDuffelWeaponLecterMk3Filled: ClothingBackpackDuffelWeaponRifleLecterFilled
 LecterMk3Upgrade: null
 WeaponShotgunCombat: WeaponShotgunEnforcer
@@ -1783,3 +1783,27 @@ HandheldMechAnalyzerEmpty: HandheldMechAnalyzer
 HandheldMechAnalyzerUnpowered: HandheldMechAnalyzer
 ClothingOuterHardsuitPrivateerArmored: ClothingOuterHardsuitPrivateer
 ClothingOuterHardsuitPrivateerArmoredDamaged: ClothingOuterHardsuitPrivateerDamaged
+
+# Sunrise - замена M-52 и Лектера Мк2 на существующее вооружение.
+WeaponRifleM52: WeaponRifleLecter
+WeaponRifleLecterMk2: SunriseWeaponRifleLecterGL
+WeaponRifleLecterMk2Empty: SunriseWeaponRifleLecterGLEmpty
+MagazineRifleM52SP: MagazineRifle
+MagazineRifleM52FMJ: MagazineRifleFMJ
+MagazineRifleM52AP: MagazineRifleAP
+MagazineRifleM52Empty: MagazineRifleEmpty
+MagazineRifleM52Incendiary: MagazineRifleIncendiary
+MagazineRifleM52Practice: MagazineRiflePractice
+MagazineRifleM52Uranium: MagazineRifleUranium
+BoxMagazineRifleM52: BoxMagazineRifleKit
+GunSafeRifleM52: GunSafeRifleLecter
+GunSafeRifleLecterMk2: SunriseGunSafeRifleLecterGL
+ClothingBackpackDuffelWeaponRifleM52Filled: ClothingBackpackDuffelWeaponRifleLecterFilled
+
+# Sunrise - замена снаряжения и спавнера MARSOC на стандартных морпехов TSF.
+RandomHumanoidSpawnerTSFMARSOC: RandomHumanoidSpawnerTSFMarine
+ClothingUniformJumpsuitTSFElite: ClothingUniformJumpsuitTSF
+ClothingHeadHatBeretTSFElite: ClothingHeadHatBeretTSF
+ClothingOuterHardsuitTSF: ClothingOuterArmorTSF
+ClothingHeadHelmetHardsuitTSF: ClothingHeadHelmetTSF
+TSFIdCardElite: TSFIdCardMarine

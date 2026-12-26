@@ -175,21 +175,6 @@
 
 # region Rifles safes
 - type: entity
-  parent: GunSafeBaseSecureSunrise
-  id: GunSafeRifleM52
-  name: safe
-  suffix: M-52, LMG/HAR
-  components:
-  - type: EntityStorageVisuals
-    stateDoorClosed: lmg
-  - type: EntityTableContainerFill
-    containers:
-      entity_storage: !type:AllSelector
-        children:
-        - id: WeaponRifleM52
-        - id: BoxMagazineRifleM52
-
-- type: entity
   parent: GunSafeBaseSecure
   id: GunSafeRifleM16A4
   name: safe
@@ -206,9 +191,9 @@
 
 - type: entity
   parent: GunSafeBaseSecureSunrise
-  id: GunSafeRifleLecterMk2
+  id: SunriseGunSafeRifleLecterGL
   name: safe
-  suffix: Lecter Mk2
+  suffix: Lecter GL
   components:
   - type: EntityStorageVisuals
     stateDoorClosed: lecter
@@ -216,7 +201,7 @@
     containers:
       entity_storage: !type:AllSelector
         children:
-        - id: WeaponRifleLecterMk2
+        - id: SunriseWeaponRifleLecterGL
           amount: 2
         - id: MagazineRifleEmpty
           amount: 8
@@ -698,7 +683,7 @@
     - !type:GroupSelector
       weight: 5
       children:
-      - id: GunSafeRifleLecterMk2
+      - id: SunriseGunSafeRifleLecterGL
     - id: SpawnerSafeLethal
       weight: 15
 

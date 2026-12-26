@@ -1,7 +1,7 @@
 - type: entity
   id: MagazineBoxRifleAuto
   name: ammunition box (rifle auto)
-  description: A box of cartridges for the P-90 submachine gun.
+  description: A box of cartridges for the P90 submachine gun.
   parent: MagazineBoxRifleSP
   components:
   - type: BallisticAmmoProvider

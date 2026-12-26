@@ -34,7 +34,6 @@ ghost-role-information-ussp-war-description = "Вы — Солдат велик�
 ghost-role-information-ussp-war-rules = Вы [color=red][bold]Командный Антагонист[/bold][/color]. Вы должны [bold]кооперироваться и работать сообща[/bold] со своими Товарищами! Выслушайте брифинг от своего Капитана и действуйте строго по его указаниям.
 ghost-role-information-tsf-marine-name = Морпех Транс-Солнечной Федерации
 ghost-role-information-tsf-leader-name = Командир отряда морпехов Транс-Солнечной Федерации
-ghost-role-information-tsf-MARSOC-name = Морпех MARSOC Транс-Солнечной Федерации
 ghost-role-information-tsf-marine-desc = Вы — морпех Транс-Солнечной Федерации. Выполняйте назначенную задачу.
 job-rules-corporate-aligned =
     Вы на стороне { role-type-corporate-aligned-name }.

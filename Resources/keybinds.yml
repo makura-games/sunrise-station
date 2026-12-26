@@ -657,6 +657,10 @@ binds:
 - function: CockGun
   type: State
   key: C
+- function: SunriseUnderbarrelBreech # Sunrise added - открытие казённой части подствольника
+  type: State
+  key: C
+  mod1: Alt
 - function: ToggleStanding
   type: State
   key: R

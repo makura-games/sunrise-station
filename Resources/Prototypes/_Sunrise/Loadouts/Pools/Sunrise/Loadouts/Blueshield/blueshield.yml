@@ -132,7 +132,7 @@
 - type: loadout
   id: BlueshieldLecterMk2
   inhand:
-  - WeaponRifleLecterMk2
+  - SunriseWeaponRifleLecterGL
 
 - type: loadout
   id: BlueshieldWT550

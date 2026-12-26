@@ -2,7 +2,7 @@
   name: Type U3 Uzi
   parent: [BaseWeaponSubMachineGun, BaseMajorContraband]
   id: SunriseWeaponSubMachineGunUzi
-  description: Lightweight submachine gun with a 32-round magazine that has single or 4 round firing modes.
+  description: Lightweight submachine gun using .40 ammunition with single, burst and automatic firing modes. # Sunrise edit
   components:
   - type: Item
     size: Normal
@@ -23,6 +23,7 @@
     angleDecay: 14
     selectedMode: FullAuto
     shotsPerBurst: 4
+    projectileSpeed: 35
     availableModes:
     - SemiAuto
     - Burst
@@ -40,13 +41,13 @@
     slots:
       gun_magazine:
         name: Magazine
-        startingItem: MagazinePistolSubMachineGun
+        startingItem: MagazinePistol40SubMachineGunSP # Sunrise edit
         insertSound: /Audio/Weapons/Guns/MagIn/smg_magin.ogg
         ejectSound: /Audio/Weapons/Guns/MagOut/smg_magout.ogg
         priority: 2
         whitelist:
           tags:
-            - MagazinePistolSubMachineGun
+            - MagazinePistolDPSubMachineGun # Sunrise edit
         whitelistFailPopup: gun-magazine-whitelist-fail
       gun_chamber:
         name: Chamber
@@ -54,7 +55,7 @@
         priority: 1
         whitelist:
           tags:
-            - CartridgePistol
+            - CartridgePistolDP # Sunrise edit
 
 - type: entity
   name: makeshift SMG

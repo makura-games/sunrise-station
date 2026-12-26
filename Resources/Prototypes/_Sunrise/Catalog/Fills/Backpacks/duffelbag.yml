@@ -258,40 +258,40 @@
 - type: entity
   id: ClothingBackpackDuffelWeaponRifleLecterFilled
   parent: ClothingBackpackDuffelMilitary
-  name: Bundle lecter Mk2
-  description: Lecter Mk2 with 3 FMJ magazines and 3 SP magazines.
+  name: Lecter bundle
+  description: A Lecter with three FMJ magazines and three SP magazines.
   components:
   - type: EntityTableContainerFill
     containers:
       storagebase: !type:AllSelector
         children:
-        - id: WeaponRifleLecterMk2
+        - id: WeaponRifleLecter
         - id: MagazineRifleFMJ
           amount: 3
         - id: MagazineRifle
           amount: 3
 
 - type: entity
-  id: ClothingBackpackDuffelWeaponRifleM52Filled
+  id: SunriseClothingBackpackDuffelWeaponRifleLecterGLFilled
   parent: ClothingBackpackDuffelMilitary
-  name: Bundle M-52
-  description: Premium assault rifle with 3 FMJ magazines and 3 SP magazines.
+  name: Lecter GL bundle
+  description: A Lecter with an underbarrel grenade launcher, three FMJ magazines and three SP magazines.
   components:
   - type: EntityTableContainerFill
     containers:
       storagebase: !type:AllSelector
         children:
-        - id: WeaponRifleM52
-        - id: MagazineRifleM52FMJ
+        - id: SunriseWeaponRifleLecterGL
+        - id: MagazineRifleFMJ
           amount: 3
-        - id: MagazineRifleM52SP
+        - id: MagazineRifle
           amount: 3
 
 - type: entity
   id: ClothingBackpackDuffelWeaponSubMachineGunP90Filled
   parent: ClothingBackpackDuffelMilitary
   name: Bundle p90
-  description: P-90 with 4 raspy magazines.
+  description: P90 with 4 raspy magazines.
   components:
   - type: EntityTableContainerFill
     containers:
@@ -300,6 +300,44 @@
         - id: WeaponSubMachineGunP90
         - id: MagazineP90
           amount: 4
+
+- type: entity
+  id: ClothingBackpackDuffelWeaponSubMachineGunP90GLFilled
+  parent: ClothingBackpackDuffelMilitary
+  name: P90 GL bundle
+  description: A P90 with an underbarrel grenade launcher and ammunition.
+  components:
+  - type: EntityTableContainerFill
+    sort: true
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: SunriseWeaponSubMachineGunP90GL
+        - id: GrenadeBlastTimer
+          amount: 3
+        - id: BoxPeacekeeperEMP
+        - id: BoxPeacekeeperGas
+        - id: MagazineP90
+          amount: 4
+
+
+- type: entity
+  id: ClothingBackpackDuffelSyndicateFilledP90GL
+  parent: ClothingBackpackDuffelSyndicateBundle
+  name: P90 GL bundle
+  description: A P90 with an underbarrel grenade launcher, magazines and grenade ammunition.
+  components:
+  - type: EntityTableContainerFill
+    sort: true
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: SunriseWeaponSubMachineGunP90GL
+        - id: PouchAmmoMediumSyndi
+        - id: PouchExplosiveGrenadeFragTimerFilled
+        - id: BoxPeacekeeperEMP
+        - id: MagazineP90
+          amount: 5
 
 - type: entity
   id: ClothingBackpackDuffelWeaponRifleLeikhaFilled
@@ -346,21 +384,6 @@
         - id: BoxShotgunSlug
         - id: SpeedLoaderShellShotgun
         - id: SpeedLoaderShotgunSlug
-
-- type: entity
-  id: ClothingBackpackDuffelWeaponRifleSKM24Filled
-  parent: ClothingBackpackDuffelMilitary
-  name: Bundle SKM-24
-  description: SKM-24 with 6 raspy various magazines.
-  components:
-  - type: EntityTableContainerFill
-    containers:
-      storagebase: !type:AllSelector
-        children:
-        - id: WeaponRifleSKM24
-        - id: MagazineLightRifle
-          amount: 5
-        - id: MagazineLightRifleFMJ
 
 - type: entity
   id: ClothingBackpackDuffelWeaponRifleSKM24FilledCBURN

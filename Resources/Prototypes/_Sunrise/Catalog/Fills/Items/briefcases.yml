@@ -21,7 +21,7 @@
       storagebase: !type:AllSelector
         children:
         - id: SunriseWeaponSubMachineGunUzi
-        - id: SMGAmmoKit
+        - id: SunriseUziAmmoKit
 
 - type: entity
   id: BriefcaseWeaponSIAR52Filled

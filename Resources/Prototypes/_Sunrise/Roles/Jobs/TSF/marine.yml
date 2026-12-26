@@ -32,7 +32,7 @@
     belt: ClothingBeltTSFMarineWebbing
     pocket1: FlashlightSeclite
     pocket2: WeaponPistolM1911
-    suitstorage: WeaponRifleM16A4
+    suitstorage: WeaponSubMachineGunP90
   storage:
     back:
     - BoxSurvivalSecurity
@@ -41,11 +41,11 @@
     - Ointment
     - Gauze
     belt:
-    - MagazineBoxRifleFMJ
-    - MagazineRifleAP
-    - MagazineRifleAP
-    - MagazineRifleAP
-    - MagazineRifleAP
+    - MagazineP90
+    - MagazineP90
+    - MagazineP90
+    - MagazineP90
+    - MagazineP90
     - MagazineBoxPistol40FMJ
     - MagazinePistol40FMJ
     - MagazinePistol40FMJ
@@ -64,48 +64,23 @@
     belt: ClothingBeltTSFMarineWebbing
     pocket1: FlashlightSeclite
     pocket2: WeaponPistolDeagle
-    suitstorage: WeaponRifleM16A4
+    suitstorage: SunriseWeaponSubMachineGunP90GL
   storage:
     back:
     - BoxSurvivalSecurity
     - CrowbarRed
     - MedkitCombatFilled
+    - GrenadeFragTimer
+    - GrenadeFragTimer
+    - GrenadeFragTimer
+    - GrenadeFragTimer
+    - BoxPeacekeeperFlare
     belt:
-    - MagazineBoxRifleFMJ
-    - MagazineRifleAP
-    - MagazineRifleAP
-    - MagazineRifleAP
-    - MagazineRifleAP
-    - MagazineBoxMagnumSP
-    - MagazineMagnum
-    - MagazineMagnum
-
-- type: startingGear
-  id: TSFEliteMarineGear
-  equipment:
-    jumpsuit: ClothingUniformJumpsuitTSFElite
-    back: ClothingBackpackRadioTSF
-    shoes: ClothingShoesBootsMagAdv
-    gloves: ClothingHandsGlovesCombat
-    outerClothing: ClothingOuterHardsuitTSF
-    id: TSFIdCardElite
-    ears: ClothingHeadsetAltTSF
-    belt: ClothingBeltTSFMarineWebbing
-    pocket1: BoxDetonator
-    pocket2: WeaponPistolDeagle
-    suitstorage: WeaponRifleM52
-  storage:
-    back:
-    - BoxSurvivalSecurity
-    - CrowbarRed
-    - MedkitCombatFilled
-    - CableDetStack
-    belt:
-    - MagazineBoxRifleSP
-    - MagazineRifleM52SP
-    - MagazineRifleM52SP
-    - MagazineRifleM52SP
-    - MagazineRifleM52SP
+    - MagazineP90
+    - MagazineP90
+    - MagazineP90
+    - MagazineP90
+    - MagazineP90
     - MagazineBoxMagnumSP
     - MagazineMagnum
     - MagazineMagnum
@@ -113,13 +88,13 @@
 - type: startingGear
   id: TSFGeneralGear
   equipment:
-    jumpsuit: ClothingUniformJumpsuitTSFElite
+    jumpsuit: ClothingUniformJumpsuitTSF
     back: ClothingBackpackRadioTSF
     shoes: ClothingShoesBootsCombatFilled
     gloves: ClothingHandsGlovesCombat
     eyes: ClothingEyesGlassesBlueShield
     belt: ClothingBeltTSFMarineWebbing
-    head: ClothingHeadHatBeretTSFElite
+    head: ClothingHeadHatBeretTSF
     outerClothing: ClothingOuterVestWeb
     id: TSFIdCard
     ears: ClothingHeadsetAltTSF

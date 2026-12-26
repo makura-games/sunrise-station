@@ -43,11 +43,11 @@
               doAfter: 1
           completed:
             - !type:AdminLog
-              message: "Converted Lecter to Lecter Mk2"
+              message: "Converted Lecter to Lecter GL"
               impact: High
 
     - node: upgradelecter
-      entity: WeaponRifleLecterMk2Empty
+      entity: SunriseWeaponRifleLecterGLEmpty
       edges:
         - to: lecterKitStart
           conditions:

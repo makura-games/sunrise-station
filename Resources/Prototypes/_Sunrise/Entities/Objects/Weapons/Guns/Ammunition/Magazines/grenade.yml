@@ -1,6 +1,15 @@
 - type: entity
   abstract: true
   parent: BaseMagazineGrenade
+  id: SunriseBaseMagazineGrenadeCompact
+  components:
+  - type: Item
+    shape:
+    - 0,0,1,2
+
+- type: entity
+  abstract: true
+  parent: SunriseBaseMagazineGrenadeCompact
   id: BaseMagazineGrenadeExtended
   name: grenade extended cartridge
   description: A large grenade cartridge with increased payload.
@@ -57,7 +66,7 @@
     proto: ShellBlastArtillery
 
 - type: entity
-  parent: BaseMagazineGrenade
+  parent: SunriseBaseMagazineGrenadeCompact
   id: MagazineGrenadeFragTimer
   name: timer frag grenade cartridge
   components:
@@ -68,7 +77,7 @@
     proto: GrenadeFragTimer
 
 - type: entity
-  parent: BaseMagazineGrenade
+  parent: SunriseBaseMagazineGrenadeCompact
   id: MagazineGrenadeEMPTimer
   name: timer EMP grenade cartridge
   components:
@@ -79,7 +88,7 @@
     proto: GrenadeEMPTimer
 
 - type: entity
-  parent: BaseMagazineGrenade
+  parent: SunriseBaseMagazineGrenadeCompact
   id: MagazineGrenadeBlastTimer
   name: timer blast grenade cartridge
   components:
@@ -90,7 +99,7 @@
     proto: GrenadeBlastTimer
 
 - type: entity
-  parent: BaseMagazineGrenade
+  parent: SunriseBaseMagazineGrenadeCompact
   id: MagazineGrenadeFragContact
   name: contact frag grenade cartridge
   components:
@@ -101,7 +110,7 @@
     proto: GrenadeFrag
 
 - type: entity
-  parent: BaseMagazineGrenade
+  parent: SunriseBaseMagazineGrenadeCompact
   id: MagazineGrenadeBlastContact
   name: contact blast grenade cartridge
   components:
@@ -112,7 +121,7 @@
     proto: GrenadeBlast
 
 - type: entity
-  parent: BaseMagazineGrenade
+  parent: SunriseBaseMagazineGrenadeCompact
   id: MagazineGrenadeEMPContact
   name: contact EMP grenade cartridge
   components:

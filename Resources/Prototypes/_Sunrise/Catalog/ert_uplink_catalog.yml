@@ -24,6 +24,18 @@
     stock: 4
 
 - type: listing
+  id: SunriseERTUplinkWeaponRifleLecterGLFilled
+  productEntity: SunriseClothingBackpackDuffelWeaponRifleLecterGLFilled
+  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: lecter }
+  cost:
+    Bluecrystal: 15
+  categories:
+    - NTAutoGun
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 4
+
+- type: listing
   id: ERTUplinkWeaponSubMachineGunWt550
   name: ntuplink-gun-bundlewt550-name
   productEntity: ClothingBackpackDuffelWeaponSubMachineGunWt550
@@ -40,6 +52,24 @@
   id: ERTUplinkWeaponSubMachineGunP90
   name: ntuplink-gun-bundlep90-name
   productEntity: ClothingBackpackDuffelWeaponSubMachineGunP90Filled
+  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: p90 }
+  cost:
+    Bluecrystal: 20
+  categories:
+  - NTAutoGun
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 4
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags:
+      - ERTRed
+      - ERTGamma
+      - ERTEpsilon
+
+- type: listing
+  id: SunriseERTUplinkWeaponSubMachineGunP90GL
+  productEntity: ClothingBackpackDuffelWeaponSubMachineGunP90GLFilled
   icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: p90 }
   cost:
     Bluecrystal: 25
@@ -70,22 +100,6 @@
     whitelist:
       tags:
       - ERTRed
-
-- type: listing
-  id: ERTUplinkWeaponRifleSKM24Filled
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: skm24 }
-  productEntity: ClothingBackpackDuffelWeaponRifleSKM24Filled
-  cost:
-    Bluecrystal: 12
-  categories:
-  - NTAutoGun
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 4
-  - !type:StoreWhitelistCondition
-    blacklist:
-      tags:
-      - CBURN
 
 - type: listing
   id: ERTUplinkWeaponRifleSKM24FilledCBURN
@@ -194,24 +208,6 @@
     Bluecrystal: 40
   categories:
     - NTAutoGun
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 1
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - ERTGamma
-      - ERTEpsilon
-
-- type: listing
-  id: ERTUplinklWeaponRifleM52Filled
-  name: ntuplink-gun-bundlem52-name
-  productEntity: ClothingBackpackDuffelWeaponRifleM52Filled
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: m52 }
-  cost:
-    Bluecrystal: 30
-  categories:
-  - NTAutoGun
   conditions:
   - !type:ListingLimitedStockCondition
     stock: 1
@@ -563,23 +559,6 @@
       - CBURN
 
 - type: listing
-  id: ERTUplinkBoxMagazineRifleM52
-  productEntity: BoxMagazineRifleM52
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: box_rifle }
-  cost:
-    Crystallite: 9
-  categories:
-  - NTAmmo
-  conditions:
-  - !type:ListingLimitedStockCondition
-    stock: 6
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - ERTGamma
-      - ERTEpsilon
-
-- type: listing
   id: ERTUplinkMagazineMagnum
   productEntity: MagazineMagnum
   icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: mag_magnum }
@@ -618,21 +597,7 @@
   - !type:StoreWhitelistCondition
     whitelist:
       tags:
-      - ERTGamma
-      - ERTEpsilon
-
-- type: listing
-  id: ERTUplinkMagazineP90AP
-  productEntity: MagazineP90AP
-  icon: { sprite: _Sunrise/Interface/Misc/nt_icons.rsi, state: mag_p90 }
-  cost:
-    Crystallite: 5
-  categories:
-    - NTAmmo
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
+      - ERTRed
       - ERTEpsilon
 
 - type: listing

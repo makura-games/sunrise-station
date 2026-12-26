@@ -302,7 +302,6 @@
   - SecurityGrenadeLauncherRevolverUpgrade
   - MagazinePistol40SubMachineGunEmpty
   - MagazineP90Empty
-  - MagazineRifleM52Empty
   technologyPrerequisites:
   - CombatEquipment
   radioChannels:

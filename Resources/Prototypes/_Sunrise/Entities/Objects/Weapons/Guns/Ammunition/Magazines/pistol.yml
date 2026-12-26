@@ -15,6 +15,7 @@
     capacity: 50
   - type: Item
     size: Small
+    storedRotation: -90
   - type: ContainerContainer
     containers:
       ballistic-ammo: !type:Container
@@ -42,38 +43,6 @@
     - MagazineP90Empty
   - type: BallisticAmmoProvider
     proto: null
-
-- type: entity
-  id: MagazineP90HP
-  name: P90 magazine (HP)
-  parent: MagazineP90
-  components:
-  - type: BallisticAmmoProvider
-    proto: CartridgePistolHP
-
-- type: entity
-  id: MagazineP90FMJ
-  name: P90 magazine (FMJ)
-  parent: MagazineP90
-  components:
-  - type: BallisticAmmoProvider
-    proto: CartridgePistolFMJ
-
-- type: entity
-  id: MagazineP90Incendiary
-  name: P90 magazine (incendiary)
-  parent: MagazineP90
-  components:
-  - type: BallisticAmmoProvider
-    proto: CartridgePistolIncendiary
-
-- type: entity
-  id: MagazineP90AP
-  name: P90 magazine (AP)
-  parent: MagazineP90
-  components:
-  - type: BallisticAmmoProvider
-    proto: CartridgeRifleAutoAP
 
 - type: entity
   id: MagazinePistolSubMachineGunPPSHExtended

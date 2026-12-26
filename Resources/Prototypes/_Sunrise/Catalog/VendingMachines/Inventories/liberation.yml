@@ -57,9 +57,8 @@
     WeaponRifleAk: 3
     WeaponRifleSKM28: 3
     WeaponRifleSKM24: 3
-    WeaponRifleLecterMk2: 3
+    SunriseWeaponRifleLecterGL: 3
     WeaponRifleFoam: 3
-    WeaponRifleM52: 3
     WeaponRifleLecter: 3
     WeaponRifleM16A4: 3
     WeaponRifleEstoc: 3
@@ -323,12 +322,6 @@
     # Rifle Ammo
     MagazineBoxImprovisedRifle: 3
     MagazineLightRifleMaxim: 3
-    MagazineRifleM52AP: 5
-    MagazineRifleM52FMJ: 5
-    MagazineRifleM52SP: 10
-    MagazineRifleM52Incendiary: 5
-    MagazineRifleM52Practice: 5
-    MagazineRifleM52Uranium: 5
     MagazineRifle: 10
     MagazineRifleFMJ: 5
     MagazineRifleAP: 5

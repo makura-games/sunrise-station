@@ -1,4 +1,4 @@
-﻿- type: entity
+- type: entity
   parent: ClothingHeadBase
   id: ClothingHeadCapCentcomBlack
   name: special operations officer cap
@@ -705,17 +705,6 @@
     sprite: _Sunrise/Clothing/Head/Hats/beret_tsf.rsi
   - type: Clothing
     sprite: _Sunrise/Clothing/Head/Hats/beret_tsf.rsi
-
-- type: entity
-  parent: [ClothingHeadBase, BaseTSFContraband]
-  id: ClothingHeadHatBeretTSFElite
-  name: MARSOC beret
-  description: A beret worn by marines of the Trans-Solar Federation's Marine Special Operations Command.
-  components:
-  - type: Sprite
-    sprite: _Sunrise/Clothing/Head/Hats/beret_tsfelite.rsi
-  - type: Clothing
-    sprite: _Sunrise/Clothing/Head/Hats/beret_tsfelite.rsi
 
 - type: entity
   parent: ClothingHeadHatUshanka

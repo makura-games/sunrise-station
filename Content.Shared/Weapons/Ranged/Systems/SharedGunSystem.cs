@@ -243,6 +243,10 @@ public abstract partial class SharedGunSystem : EntitySystem
         if (_hands.GetActiveItem(entity) is { } held &&
             TryComp(held, out GunComponent? gunComp))
         {
+            // Sunrise added start - выбор встроенного подствольного оружия
+            if (IsUnderbarrelSelected(held))
+                return TryGetUnderbarrelGun(held, out gun);
+            // Sunrise added end
             gun = (held, gunComp);
             return true;
         }

@@ -1,4 +1,4 @@
-ent-WeaponSubMachineGunP90 = p-90
+ent-WeaponSubMachineGunP90 = P90
     .desc = { ent-BaseWeaponSubMachineGun.desc }
 ent-WeaponSubMachineGunPPSH = pPSH 59 SMG
     .desc = Beloved by USSP veterans and feared by friendly fire protocols everywhere. Uses 7.62 Auto ammo.

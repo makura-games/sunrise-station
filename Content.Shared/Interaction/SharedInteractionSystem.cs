@@ -335,6 +335,15 @@ namespace Content.Shared.Interaction
                 return true;
             }
 
+            // Sunrise added start - альтернативный выстрел встроенного ствола в боевом режиме.
+            if (_hands.GetActiveItem(user.Value) is { } held)
+            {
+                var underbarrel = new Content.Shared._Sunrise.Weapons.Ranged.Underbarrel.UnderbarrelAltFireEvent(user.Value, coords, uid);
+                RaiseLocalEvent(held, ref underbarrel);
+                if (underbarrel.Handled)
+                    return false;
+            }
+            // Sunrise added end
             UserInteraction(user.Value, coords, uid, altInteract: true, checkAccess: ShouldCheckAccess(user.Value));
 
             return false;

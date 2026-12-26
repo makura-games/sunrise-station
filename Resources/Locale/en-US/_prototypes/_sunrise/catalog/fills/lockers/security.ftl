@@ -38,16 +38,13 @@ ent-GunSafeRifleM16A4 = safe
     .suffix = M16A4
     .desc = { ent-GunSafe.desc }
 
-ent-GunSafeRifleM52 = safe
-    .suffix = M-52, LMG/HAR
-    .desc = { ent-GunSafeBaseSecure.desc }
 
 ent-GunSafeRifleAKMU = safe
     .suffix = AKMU
     .desc = { ent-GunSafeBaseSecure.desc }
 
-ent-GunSafeRifleLecterMk2 = safe lecter Mk2
-    .suffix = Lecter Mk2
+ent-SunriseGunSafeRifleLecterGL = Lecter GL safe
+    .suffix = Lecter GL
     .desc = { ent-GunSafeBaseSecure.desc }
 
 ent-GunSafeRifleFamas = safe

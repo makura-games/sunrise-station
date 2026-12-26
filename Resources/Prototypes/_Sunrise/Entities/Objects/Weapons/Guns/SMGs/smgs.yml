@@ -1,5 +1,5 @@
 - type: entity
-  name: P-90
+  name: P90
   parent: BaseWeaponSubMachineGun
   id: WeaponSubMachineGunP90
   components:
@@ -18,7 +18,7 @@
   - type: Gun
     minAngle: 21
     maxAngle: 32
-    angleIncrease: 1.25
+    angleIncrease: 0.9
     angleDecay: 14
     fireRate: 9
     soundGunshot:

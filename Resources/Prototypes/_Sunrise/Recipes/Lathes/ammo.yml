@@ -485,14 +485,6 @@
   materials:
     Steel: 40
 
-# M52
-- type: latheRecipe
-  parent: BaseEmptyAmmoRecipe
-  id: MagazineRifleM52Empty
-  result: MagazineRifleM52Empty
-  materials:
-    Steel: 40
-
 # .35 Auto WT550
 - type: latheRecipe
   parent: BaseAmmoRecipe

@@ -582,15 +582,6 @@
   - type: IdCard
     jobTitle: job-title-tsf-marine-leader
 
-- type: entity
-  parent: TSFIdCardMarine
-  id: TSFIdCardElite
-  name: MARSOC dog tags
-  suffix: TSF
-  components:
-  - type: IdCard
-    jobTitle: job-title-tsf-MARSOC
-
 # region Damgd Expd ID
 - type: entity
   parent: IDCardStandard

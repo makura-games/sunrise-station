@@ -37,7 +37,6 @@ ghost-role-information-ussp-war-description = "Вы — Солдат велик�
 ghost-role-information-ussp-war-rules = Вы [color=red][bold]Командный Антагонист[/bold][/color]. Вы должны [bold]кооперироваться и работать сообща[/bold] со своими Товарищами! Выслушайте брифинг от своего Капитана и действуйте строго по его указаниям.
 ghost-role-information-tsf-marine-name = Solar Federation Marine
 ghost-role-information-tsf-leader-name = Solar Federation Marine Team Leader
-ghost-role-information-tsf-MARSOC-name = Solar Federation MARSOC Marine
 ghost-role-information-tsf-marine-desc = You are a Solar Federation Marine. Perform your assigned task.
 job-rules-corporate-aligned = You are {role-type-corporate-aligned-name}.
                               You are to serve the interests of NanoTrasen and Central Command, even if they differ from the stations'.

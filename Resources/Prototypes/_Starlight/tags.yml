@@ -11,9 +11,6 @@
   id: MagazinePistolImprovised
 
 - type: Tag
-  id: MagazineRifleM52
-
-- type: Tag
   id: CartridgePistolImprovised
 
 - type: Tag

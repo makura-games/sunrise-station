@@ -123,7 +123,6 @@ JobWarden = смотритель
 job-title-tsf-trader = торговец ТСФ
 job-title-tsf-marine = морпех ТСФ
 job-title-tsf-marine-leader = командир отряда ТСФ
-job-title-tsf-MARSOC = морпех MARSOC ТСФ
 job-name-centcomoperator = Оператор Центком
 job-name-centcomoff = представитель Центком
 job-name-ertleader-veteran = ОБР лидер (Ветеран)

@@ -1,4 +1,5 @@
 using Content.Shared.Input;
+using Content.Shared._Sunrise.Weapons.Ranged.Underbarrel; // Sunrise added - управление подствольником
 using Robust.Shared.Input;
 
 namespace Content.Client.Input
@@ -101,6 +102,7 @@ namespace Content.Client.Input
             // Sunrise-Start
             human.AddFunction(ContentKeyFunctions.ToggleStanding);
             human.AddFunction(ContentKeyFunctions.CockGun);
+            human.AddFunction(UnderbarrelKeyFunctions.ToggleBreech); // Sunrise added - отдельное управление казённой частью
             human.AddFunction(ContentKeyFunctions.MeleeGunAttack);
             human.AddFunction(ContentKeyFunctions.Jump);
             human.AddFunction(ContentKeyFunctions.Reloading);
@@ -135,6 +137,7 @@ namespace Content.Client.Input
             aghost.AddFunction(ContentKeyFunctions.ReleasePulledObject);
             // Sunrise-Start
             aghost.AddFunction(ContentKeyFunctions.CockGun);
+            aghost.AddFunction(UnderbarrelKeyFunctions.ToggleBreech); // Sunrise added - отдельное управление казённой частью
             aghost.AddFunction(ContentKeyFunctions.MeleeGunAttack);
             aghost.AddFunction(ContentKeyFunctions.LookUp);
             // Sunrise-End

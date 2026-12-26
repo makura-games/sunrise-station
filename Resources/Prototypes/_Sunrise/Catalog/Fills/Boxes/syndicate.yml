@@ -88,6 +88,21 @@
     - state: smg_base
 
 - type: entity
+  parent: SMGAmmoKit
+  id: SunriseUziAmmoKit
+  name: Uzi ammo kit
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: MagazinePistol40SubMachineGunSP
+          amount: 3
+        - id: MagazinePistol40SubMachineGunFMJ
+          amount: 2
+        - id: MagazinePistol40SubMachineGunHP
+
+- type: entity
   parent: BaseSyndicateAmmoKitSmall
   id: RifleAmmoKit
   name: Estoc ammo kit
