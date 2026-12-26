@@ -2,8 +2,6 @@ using System.Collections.Specialized;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
-using Content.Server._Sunrise.Presets;
-using Content.Server._Sunrise.Storyteller.Systems;
 using Content.Server.Administration;
 using Content.Server.Administration.Managers;
 using Content.Server.Discord.WebhookMessages;
@@ -11,7 +9,6 @@ using Content.Server.GameTicking;
 using Content.Server.GameTicking.Presets;
 using Content.Server.Roles;
 using Content.Server.RoundEnd;
-using Content.Shared.Destructible.Thresholds;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared.CCVar;
 using Content.Shared.Chat;
@@ -231,10 +228,10 @@ namespace Content.Server.Voting.Managers
 
         private void CreatePresetVote(ICommonSession? initiator)
         {
-            if (TryCreateSunriseTwoStagePresetVote(initiator)) // Sunrise-Edit
-                return;
-
-            var presets = GetGamePresetsSunrise(); // Sunrise-Edit
+            // Sunrise edit start - выбираем режимы из настроенного пула
+            var ticker = _entityManager.System<GameTicker>();
+            var presets = ticker.GetPresetVoteOptions(_playerManager.PlayerCount, ticker.LastPresetId, clearExcludedIfEmpty: true);
+            // Sunrise edit end
 
             // Sunrise-Start
             if (presets.Count == 1)
@@ -242,7 +239,6 @@ namespace Content.Server.Voting.Managers
                 var singlePreset = presets.First();
                 _chatManager.DispatchServerAnnouncement(
                     Loc.GetString("ui-vote-gamemode-auto-set", ("preset", Loc.GetString(singlePreset.Value))));
-                var ticker = _entityManager.EntitySysManager.GetEntitySystem<GameTicker>();
                 ticker.SetGamePreset(singlePreset.Key);
                 return;
             }
@@ -668,32 +664,5 @@ namespace Content.Server.Voting.Managers
             }
             return presets;
         }
-
-        // Sunrise-Start
-        private Dictionary<string, string> GetGamePresetsSunrise()
-        {
-            var ticker = _entityManager.System<GameTicker>();
-            var excluded = ticker.ExcludedPresets.ToHashSet();
-            var presetPoolId = _cfg.GetCVar(SunriseCCVars.GamePresetPool);
-
-            if (!_prototypeManager.TryIndex<GamePresetPoolPrototype>(presetPoolId, out var presetPoolProto))
-                return new Dictionary<string, string>();
-
-            var poolPresets = new Dictionary<string, MinMax>(presetPoolProto.Presets);
-            _entityManager.System<StorytellerSystem>().AdjustPresetPool(poolPresets);
-            var presets = ticker.GetEligibleVotePresets(poolPresets, _playerManager.PlayerCount, excluded);
-
-            if (presets.Count == 0 && excluded.Count > 0)
-            {
-                ticker.ClearExcludedPresets();
-                presets = ticker.GetEligibleVotePresets(poolPresets, _playerManager.PlayerCount);
-            }
-
-            if (presets.Count == 0)
-                Logger.Warning("No suitable game modes for the current player count.");
-
-            return presets;
-        }
     }
-    // Sunrise-End
 }
