@@ -347,6 +347,11 @@ namespace Content.Server.Atmos.EntitySystems
 
             _ignitionSourceSystem.SetIgnited(ent.Owner, false);
 
+            // Sunrise added start - раньше это повторялось каждую секунду для всех негорящих
+            RaiseLocalEvent(ent, new MoodRemoveEffectEvent("OnFire"));
+            _alertsSystem.ClearAlert(ent.Owner, ent.Comp.FireAlert);
+            // Sunrise added end
+
             var extinguished = new ExtinguishedEvent();
             RaiseLocalEvent(ent, ref extinguished);
 
@@ -459,11 +464,7 @@ namespace Content.Server.Atmos.EntitySystems
                 }
 
                 if (!flammable.OnFire)
-                {
-                    RaiseLocalEvent(uid, new MoodRemoveEffectEvent("OnFire")); // Sunrise Edit
-                    _alertsSystem.ClearAlert(uid, flammable.FireAlert);
-                    continue;
-                }
+                    continue; // Sunrise edit - иконку и настроение убирает TryExtinguish, а не каждая секунда
 
                 RaiseLocalEvent(uid, new MoodEffectEvent("OnFire")); // Sunrise Edit
                 _alertsSystem.ShowAlert(uid, flammable.FireAlert);

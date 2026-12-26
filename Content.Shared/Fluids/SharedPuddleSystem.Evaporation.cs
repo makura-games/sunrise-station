@@ -52,20 +52,34 @@ public abstract partial class SharedPuddleSystem
             // If we have multiple evaporating reagents in one puddle, just take the average evaporation speed and apply
             // that to all of them.
             var evaporationSpeeds = GetEvaporationSpeeds(puddleSolution);
+            // Sunrise edit start - испаряться нечему, UpdateEvaporation вернёт компонент при изменении раствора
             if (evaporationSpeeds.Count == 0)
+            {
+                RemComp<EvaporationComponent>(uid);
                 continue;
+            }
+            // Sunrise edit end
 
             // Can't use .Average because FixedPoint2
             var evaporationSpeed = evaporationSpeeds.Values.Sum() / evaporationSpeeds.Count;
             var reagentProportions = evaporationSpeeds.ToDictionary(kv => kv.Key,
                 kv => puddleSolution.GetTotalPrototypeQuantity(kv.Key) / puddleSolution.Volume);
 
+            var evaporated = FixedPoint2.Zero; // Sunrise added - см. проверку после цикла
             // Still have to iterate over one-by-one since the full solution could have non-evaporating solutions.
             foreach (var (reagent, factor) in reagentProportions)
             {
                 var reagentTick = evaporation.EvaporationAmount * EvaporationCooldown.TotalSeconds * evaporationSpeed * factor;
-                puddleSolution.SplitSolutionWithOnly(reagentTick, reagent);
+                evaporated += puddleSolution.SplitSolutionWithOnly(reagentTick, reagent).Volume; // Sunrise edit - считаем испарившееся
             }
+
+            // Sunrise added start - малая доля воды округляется до нуля, и лужа тикала бы вечно без результата
+            if (evaporated == FixedPoint2.Zero && puddleSolution.Volume > FixedPoint2.Zero)
+            {
+                RemComp<EvaporationComponent>(uid);
+                continue;
+            }
+            // Sunrise added end
 
             // Despawn if we're done
             if (puddleSolution.Volume == FixedPoint2.Zero)
@@ -74,6 +88,7 @@ public abstract partial class SharedPuddleSystem
                 if (_net.IsServer) // TODO: Change this once we have entity spawn prediction V2
                     SpawnAttachedTo(evaporation.EvaporationEffect, Transform(uid).Coordinates);
                 PredictedQueueDel(uid);
+                continue; // Sunrise added - реакции в удаляемой луже не нужны
             }
 
             _solutionContainerSystem.UpdateChemicals(puddle.Solution.Value);
