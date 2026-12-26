@@ -52,6 +52,8 @@ public sealed partial class TemperatureSystem : SharedTemperatureSystem
             if (diff < 0.1f)
                 continue;
 
+            RestoreInternalTemperature(comp, temp); // Sunrise added - на старых картах теплоёмкость не сохранена, деление на ноль давало NaN
+
             ConductHeat((uid, temp), ref comp, frameTime, comp.Conductance, true);
         }
 
