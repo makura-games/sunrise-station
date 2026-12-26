@@ -14,6 +14,7 @@ using Content.Shared.Humanoid;
 using Content.Shared.Maps;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Standing;
+using Robust.Client.Audio;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
@@ -55,6 +56,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private IResourceCache _resCache = default!;
     [Dependency] private IPlayerManager _playerManager = default!;
+    [Dependency] private IAudioManager _audioManager = default!;
 
     private static readonly ProtoId<ShaderPrototype> BrainTickleShader = "BrainTickleAcid";
     private static readonly ProtoId<ShaderPrototype> VignetteShader = "GradientCircleMask";
@@ -64,6 +66,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
     #region Состояние визуальных оверлеев и звука
 
+    private float? _previousMasterGain;
     private SpaceHallucinationOverlay? _spaceOverlay;
     private TimeSpan _spaceOverlayEndTime;
     private float? _savedMasterGain;
@@ -505,17 +508,14 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
         if (_spaceOverlay == null)
         {
-            _spaceOverlay = new SpaceHallucinationOverlay(EntityManager, _random, player);
+            _spaceOverlay = new SpaceHallucinationOverlay(player);
             _overlayManager.AddOverlay(_spaceOverlay);
         }
 
-        if (_savedMasterGain == null)
+        if (_previousMasterGain == null)
         {
-            var currentGain = _cfg.GetCVar(CCVars.AudioMasterVolume);
-            var mutedGain = currentGain * 0.05f;
-            _savedMasterGain = currentGain;
-            _mutedMasterGain = mutedGain;
-            _cfg.SetCVar(CCVars.AudioMasterVolume, mutedGain);
+            _previousMasterGain = _audioManager.BaseGain;
+            _audioManager.SetMasterGain(_previousMasterGain.Value * 0.05f);
         }
     }
 
@@ -527,14 +527,10 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             _spaceOverlay = null;
         }
 
-        if (_savedMasterGain != null && _mutedMasterGain != null)
+        if (_previousMasterGain != null)
         {
-            var currentGain = _cfg.GetCVar(CCVars.AudioMasterVolume);
-            if (MathHelper.CloseTo(currentGain, _mutedMasterGain.Value, 0.001f))
-                _cfg.SetCVar(CCVars.AudioMasterVolume, _savedMasterGain.Value);
-
-            _savedMasterGain = null;
-            _mutedMasterGain = null;
+            _audioManager.SetMasterGain(_previousMasterGain.Value);
+            _previousMasterGain = null;
         }
     }
 

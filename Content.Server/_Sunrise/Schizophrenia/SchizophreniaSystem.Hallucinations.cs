@@ -53,6 +53,7 @@ using Content.Shared.IdentityManagement;
 using Content.Shared.Mobs;
 using Content.Shared.Emoting;
 using Content.Shared.Speech.Components;
+using Robust.Shared.Map.Components;
 
 namespace Content.Server._Sunrise.Schizophrenia;
 
@@ -95,6 +96,7 @@ public sealed partial class SchizophreniaSystem
     private static readonly ProtoId<NpcFactionPrototype> HostileFaction = "SimpleHostile";
 
     private int _nextLayerIndex;
+    private float? _previousMasterGain;
 
     private void UpdateHallucinations()
     {
@@ -300,7 +302,7 @@ public sealed partial class SchizophreniaSystem
     /// </summary>
     public void SpawnRusherPhantom(EntityUid target, SchizophreniaComponent comp)
     {
-        if (!TryFindFreeSpawnCoords(target, comp.MinSuicideSpawnRadius, comp.MaxSuicideSpawnRadius, out var spawnCoords))
+        if (!TryFindFreeSpawnCoords(target, comp.MinSuicideSpawnRadius, comp.MaxSuicideSpawnRadius, out var spawnCoords, requireReachablePath: true))
             return;
 
         var phantom = SpawnRandomPlayerClone(target, spawnCoords, comp.RusherMaxDuration, despawnOnHit: false, despawnOnInteract: false);
@@ -308,7 +310,6 @@ public sealed partial class SchizophreniaSystem
         if (TryComp<HallucinationEntityComponent>(phantom, out var hallu))
             hallu.IsRusher = true;
 
-        // Проходит сквозь закрытые двери, не открывая их для других игроков
         if (TryComp<FixturesComponent>(phantom, out var fixtures))
         {
             foreach (var (id, fixture) in fixtures.Fixtures)
@@ -318,7 +319,6 @@ public sealed partial class SchizophreniaSystem
             }
         }
 
-        // Ускоряем бег в RusherSpeedMultiplier раз — штатный контроллер шагов сам ускорит частоту шагов
         if (TryComp<MovementSpeedModifierComponent>(phantom, out var moveMod))
         {
             _movementSpeed.ChangeBaseSpeed(
@@ -414,20 +414,31 @@ public sealed partial class SchizophreniaSystem
     /// </summary>
     public void SpawnBloodyCorpses(EntityUid target, SchizophreniaComponent comp, float duration)
     {
-        var crewPool = GetAliveCrewTemplates(target);
-        var corpseCount = _random.Next(comp.MinCorpseCount, comp.MaxCorpseCount + 1);
+        var nearbyPool = GetNearbyCrewTemplates(target, comp.HideLivingRadius);
+        var corpseCount = Math.Max(nearbyPool.Count, _random.Next(comp.MinCorpseCount, comp.MaxCorpseCount + 1));
 
         for (var i = 0; i < corpseCount; i++)
         {
-            if (!TryFindFreeSpawnCoords(target, 1.5f, comp.CorpseSpawnRadius, out var spawnCoords))
-                continue;
-
             EntityUid? template = null;
-            if (crewPool.Count > 0)
+            MapCoordinates spawnCoords;
+
+            if (nearbyPool.Count > 0)
             {
-                var idx = _random.Next(crewPool.Count);
-                template = crewPool[idx];
-                crewPool.RemoveAt(idx);
+                var idx = _random.Next(nearbyPool.Count);
+                template = nearbyPool[idx];
+                nearbyPool.RemoveAt(idx);
+
+                // Стараемся заспавнить труп прямо там, где стоял скрытый человек, либо рядом с игроком
+                var nearbyCoords = _transform.GetMapCoordinates(template.Value);
+                if (nearbyCoords.MapId == _transform.GetMapCoordinates(target).MapId)
+                    spawnCoords = nearbyCoords;
+                else if (!TryFindFreeSpawnCoords(target, 1.5f, comp.CorpseSpawnRadius, out spawnCoords, requireReachablePath: true))
+                    continue;
+            }
+            else
+            {
+                if (!TryFindFreeSpawnCoords(target, 1.5f, comp.CorpseSpawnRadius, out spawnCoords, requireReachablePath: true))
+                    continue;
             }
 
             var corpse = SpawnPlayerCloneFromTemplate(target, template, spawnCoords, duration, despawnOnHit: true, despawnOnInteract: true);
@@ -445,7 +456,7 @@ public sealed partial class SchizophreniaSystem
         var organCount = _random.Next(comp.MinOrganCount, comp.MaxOrganCount + 1);
         for (var i = 0; i < organCount; i++)
         {
-            if (!TryFindFreeSpawnCoords(target, 1.0f, comp.CorpseSpawnRadius, out var organCoords))
+            if (!TryFindFreeSpawnCoords(target, 1.0f, comp.CorpseSpawnRadius, out var organCoords, requireReachablePath: true))
                 continue;
 
             var proto = _random.Pick(comp.HallucinationOrganPrototypes);
@@ -455,6 +466,26 @@ public sealed partial class SchizophreniaSystem
             SetupPhantomVisibility(organ, target, duration, despawnOnHit: true, despawnOnInteract: true);
             _physics.SetCanCollide(organ, false);
         }
+    }
+
+    private List<EntityUid> GetNearbyCrewTemplates(EntityUid viewer, float radius)
+    {
+        var candidates = new List<EntityUid>();
+        var origin = _transform.GetMapCoordinates(viewer);
+
+        foreach (var ent in _lookup.GetEntitiesInRange<HumanoidProfileComponent>(origin, radius))
+        {
+            var uid = ent.Owner;
+            if (uid == viewer || HasComp<HallucinationEntityComponent>(uid))
+                continue;
+
+            if (!TryComp<MobStateComponent>(uid, out var mobState) || !_mobState.IsAlive(uid, mobState))
+                continue;
+
+            candidates.Add(uid);
+        }
+
+        return candidates;
     }
 
     private List<EntityUid> GetAliveCrewTemplates(EntityUid viewer)
@@ -532,7 +563,7 @@ public sealed partial class SchizophreniaSystem
                 return;
         }
 
-        if (!TryFindFreeSpawnCoords(target, comp.MinSuicideSpawnRadius, comp.MaxSuicideSpawnRadius, out var spawnCoords))
+        if (!TryFindFreeSpawnCoords(target, comp.MinSuicideSpawnRadius, comp.MaxSuicideSpawnRadius, out var spawnCoords, requireReachablePath: true))
             return;
 
         var waitDuration = comp.FakeSuicideWaitTimeout;
@@ -541,7 +572,6 @@ public sealed partial class SchizophreniaSystem
         if (TryComp<HallucinationEntityComponent>(clone, out var cloneHallu))
             cloneHallu.IsSuicideClone = true;
 
-        // Настраиваем физику как у мыши, чтобы двойник проходил сквозь закрытые двери без их открытия
         if (TryComp<FixturesComponent>(clone, out var fixtures))
         {
             foreach (var (id, fixture) in fixtures.Fixtures)
@@ -561,7 +591,6 @@ public sealed partial class SchizophreniaSystem
 
         _hands.TryPickupAnyHand(clone, gun, checkActionBlocker: false);
 
-        // Сразу задаём ИИ точку навигации на игрока
         EnsureComp<InputMoverComponent>(clone);
         EnsureComp<MobMoverComponent>(clone);
         EnsureComp<ActiveNPCComponent>(clone);
@@ -613,10 +642,109 @@ public sealed partial class SchizophreniaSystem
         _standing.Down(clone, playSound: false, dropHeldItems: false);
     }
 
-    private bool TryFindFreeSpawnCoords(EntityUid origin, float minRadius, float maxRadius, out MapCoordinates result)
+    private bool TryFindFreeSpawnCoords(
+        EntityUid origin,
+        float minRadius,
+        float maxRadius,
+        out MapCoordinates result,
+        bool requireReachablePath = false)
     {
         var originCoords = _transform.GetMapCoordinates(origin);
         result = originCoords;
+
+        if (!_map.TryFindGridAt(originCoords, out var gridUid, out var grid))
+            return false;
+
+        if (requireReachablePath)
+            return TryFindReachableTileCoords(origin, originCoords, gridUid, grid, minRadius, maxRadius, out result);
+
+        for (var i = 0; i < 30; i++)
+        {
+            var angle = _random.NextAngle();
+            var dist = _random.NextFloat(minRadius, maxRadius);
+            var candidate = new MapCoordinates(originCoords.Position + angle.ToVec() * dist, originCoords.MapId);
+
+            if (!_map.TryFindGridAt(candidate, out var candGridUid, out var candGrid) || candGridUid != gridUid)
+                continue;
+
+            var tileIndices = _map.WorldToTile(gridUid, grid, candidate.Position);
+            if (!IsTileWalkableForPlayer(origin, gridUid, grid, tileIndices))
+                continue;
+
+            result = candidate;
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool TryFindReachableTileCoords(
+        EntityUid origin,
+        MapCoordinates originCoords,
+        EntityUid gridUid,
+        MapGridComponent grid,
+        float minRadius,
+        float maxRadius,
+        out MapCoordinates result)
+    {
+        result = originCoords;
+
+        var startTile = _map.WorldToTile(gridUid, grid, originCoords.Position);
+        var maxTileRadius = (int)MathF.Ceiling(maxRadius);
+        var minDistSq = minRadius * minRadius;
+        var maxDistSq = maxRadius * maxRadius;
+
+        var visited = new HashSet<Vector2i> { startTile };
+        var queue = new Queue<Vector2i>();
+        var validCandidates = new List<MapCoordinates>();
+
+        queue.Enqueue(startTile);
+
+        ReadOnlySpan<Vector2i> dirs =
+        [
+            new Vector2i(1, 0),
+            new Vector2i(-1, 0),
+            new Vector2i(0, 1),
+            new Vector2i(0, -1),
+        ];
+
+        while (queue.Count > 0)
+        {
+            var current = queue.Dequeue();
+
+            foreach (var dir in dirs)
+            {
+                var next = current + dir;
+                if (Math.Abs(next.X - startTile.X) > maxTileRadius ||
+                    Math.Abs(next.Y - startTile.Y) > maxTileRadius)
+                    continue;
+
+                if (!visited.Add(next))
+                    continue;
+
+                if (!IsTileWalkableForPlayer(origin, gridUid, grid, next))
+                    continue;
+
+                queue.Enqueue(next);
+
+                var worldCoords = _map.GridTileToWorld(gridUid, grid, next);
+                var distSq = (worldCoords.Position - originCoords.Position).LengthSquared();
+                if (distSq >= minDistSq && distSq <= maxDistSq)
+                    validCandidates.Add(worldCoords);
+            }
+        }
+
+        if (validCandidates.Count == 0)
+            return false;
+
+        result = _random.Pick(validCandidates);
+        return true;
+    }
+
+    private bool IsTileWalkableForPlayer(EntityUid origin, EntityUid gridUid, MapGridComponent grid, Vector2i tileIndices)
+    {
+        if (!_map.TryGetTileRef(gridUid, grid, tileIndices, out var tileRef) || tileRef.Tile.IsEmpty)
+            return false;
 
         const int blockingMask = (int)(
             CollisionGroup.Impassable |
@@ -626,49 +754,23 @@ public sealed partial class SchizophreniaSystem
             CollisionGroup.MobLayer |
             CollisionGroup.AirlockLayer);
 
-        for (var i = 0; i < 30; i++)
+        var tileCenter = _map.GridTileToWorld(gridUid, grid, tileIndices);
+        foreach (var ent in _lookup.GetEntitiesInRange(tileCenter, 0.42f))
         {
-            var angle = _random.NextAngle();
-            var dist = _random.NextFloat(minRadius, maxRadius);
-            var candidate = new MapCoordinates(originCoords.Position + angle.ToVec() * dist, originCoords.MapId);
-
-            if (!_map.TryFindGridAt(candidate, out var gridUid, out var grid))
+            if (ent == gridUid || ent == origin)
                 continue;
 
-            var tileIndices = _map.WorldToTile(gridUid, grid, candidate.Position);
-            if (!_map.TryGetTileRef(gridUid, grid, tileIndices, out var tileRef) || tileRef.Tile.IsEmpty)
+            if (!TryComp<FixturesComponent>(ent, out var fixtures))
                 continue;
 
-            var blocked = false;
-            foreach (var ent in _lookup.GetEntitiesInRange(candidate, 0.45f))
+            foreach (var fixture in fixtures.Fixtures.Values)
             {
-                if (ent == gridUid || ent == origin)
-                    continue;
-
-                if (!TryComp<FixturesComponent>(ent, out var fixtures))
-                    continue;
-
-                foreach (var fixture in fixtures.Fixtures.Values)
-                {
-                    if (fixture.Hard && (fixture.CollisionLayer & blockingMask) != 0)
-                    {
-                        blocked = true;
-                        break;
-                    }
-                }
-
-                if (blocked)
-                    break;
-            }
-
-            if (!blocked)
-            {
-                result = candidate;
-                return true;
+                if (fixture.Hard && (fixture.CollisionLayer & blockingMask) != 0)
+                    return false;
             }
         }
 
-        return false;
+        return true;
     }
     private void CopyEquippedClothing(EntityUid source, EntityUid destination, EntityUid viewer, float duration)
     {
