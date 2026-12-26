@@ -71,8 +71,83 @@ roadmap-goal-ingame-tutorial-desc = A tutorial mode for new players inside the g
 roadmap-goal-vampires-name = Vampires
 roadmap-goal-vampires-desc = An antagonist who feeds on crew blood and can turn victims into servants.
 
-roadmap-goal-pirates-name = Pirates
-roadmap-goal-pirates-desc = A squad of space pirates raiding the station for loot.
+roadmap-goal-pirates-name = Pirates (Rework)
+roadmap-goal-pirates-desc = Reworked pirate mode featuring a cove base, contracts, doubloons, ranks, black market, and a 9-shuttle shipyard.
+
+roadmap-goal-clockwork-cult-name = Ratvar's Clockwork Cult
+roadmap-goal-clockwork-cult-desc = New team antagonist with covert base building, power economy, summoning the Clockwork Justiciar.
+
+roadmap-goal-storyteller-rework-name = Storyteller Replacing Legacy Modes
+roadmap-goal-storyteller-rework-desc = Three self-contained modes (Calm, Classic with roundstart Secret, Chaotic) plus reworked stress and station strength evaluation.
+
+roadmap-goal-abductors-rework-name = Abductor Rework
+roadmap-goal-abductors-rework-desc = Updated gizmo, disguise, victim communicator, projectors, arsenal, shuttle, and roleplay objectives.
+
+roadmap-goal-second-hand-traitor-name = Second-Hand Traitor Gear
+roadmap-goal-second-hand-traitor-desc = Dedicated uplink section offering cheaper worn weapons, explosives, and gadgets with potential defects.
+
+roadmap-goal-research-theft-name = Research Theft & R&D Expansion
+roadmap-goal-research-theft-desc = Data siphon for stealing tech, makeshift R&D server, research recovery, and new tier 3 technologies.
+
+roadmap-goal-clown-antag-name = Clumsyless Antag Clown
+roadmap-goal-clown-antag-desc = The clown's innate clumsiness is disabled while the character holds any antagonist role.
+
+roadmap-goal-firing-pins-name = Firing Pins & Laser Crystals
+roadmap-goal-firing-pins-desc = Firearms and lasers require matching firing pins or crystals with faction and zone restrictions.
+
+roadmap-goal-gun-mechanics-name = Gun Mechanics & Security Mods
+roadmap-goal-gun-mechanics-desc = Belt-fed guns and bolts, reusable security weapon and armor upgrade kits, speedloaders, ASh-13, and taser rebalance.
+
+roadmap-goal-barricades-name = Cover & Barricades
+roadmap-goal-barricades-desc = Flippable tables and vendors, projectile interception on low cover, climbing, and destructibility.
+
+roadmap-goal-mech-reactors-name = Mech Reactors
+roadmap-goal-mech-reactors-desc = Swappable reactors for continuous mech power, direct energy weapon draw, and overheat mechanics.
+
+roadmap-goal-confusion-name = Confusion Mechanic
+roadmap-goal-confusion-desc = Step-disorientation status effect from stunbatons, flashes, slips, gases, and overdoses.
+
+roadmap-goal-shuttle-purchase-name = Shipyards & Salvage Tickets
+roadmap-goal-shuttle-purchase-desc = Ticket contracts and salvage ranks, plus mid-shift shuttle purchasing and selling for Salvage, Security, and Pirates.
+
+roadmap-goal-ats-return-name = Return of the ATS
+roadmap-goal-ats-return-desc = Brings back the Automated Trade Station with isolated accounts and a 25% station commission.
+
+roadmap-goal-temporal-anomaly-name = Temporal Anomaly
+roadmap-goal-temporal-anomaly-desc = New anomaly with a time dilation field, object state rewinding, and supercritical collapse.
+
+roadmap-goal-camera-rework-name = Photography Rework & Polaroid
+roadmap-goal-camera-rework-desc = Safe server-side snapshots, instant Polaroid camera, flash camera, PDA sharing, and photocopier printing.
+
+roadmap-goal-silicon-ai-borgs-name = AI & Cyborg Binding
+roadmap-goal-silicon-ai-borgs-desc = Bind cyborgs to specific AIs with automatic law sync, management panel, and a shared photo album.
+
+roadmap-goal-lighting-rework-name = Lighting & Post-Processing
+roadmap-goal-lighting-rework-desc = Global illumination, tonemapping, bloom, wet-floor reflections, heat haze, and graphics presets.
+
+roadmap-goal-particles-name = Particle System
+roadmap-goal-particles-desc = Unified visual particle system for sparks, splashes, fire, anomalies, and solutions with quality settings.
+
+roadmap-goal-parallax-rework-name = Procedural Space & Sky Events
+roadmap-goal-parallax-rework-desc = Procedural starfields, nebulae, galaxies, black holes, and dynamic sky events.
+
+roadmap-goal-popups-rework-name = Popups, Emotes & Damage Numbers
+roadmap-goal-popups-rework-desc = Unified popup plates, overhead emotes, typed damage breakdowns with icons, and per-feature toggles.
+
+roadmap-goal-announcements-tts-name = Station Speakers & TTS
+roadmap-goal-announcements-tts-desc = Echo-free speaker selection, siren/speech queuing, Code Epsilon voice, alert volume slider, and TTS fixes.
+
+roadmap-goal-options-menu-name = Sunrise Settings Menu
+roadmap-goal-options-menu-desc = Dedicated fork settings window with 7 sidebar tabs, fork keybinds, and dependent option states.
+
+roadmap-goal-lobby-rework-name = Lobby & Emoji Rework
+roadmap-goal-lobby-rework-desc = Playtime leaderboard widget, redesigned lobby layout, and improved chat emoji picker.
+
+roadmap-goal-sponsor-personalization-name = Sponsor Personalization & Lobby TTS
+roadmap-goal-sponsor-personalization-desc = Sponsor settings window with titles, colors, nickname gradients, emojis, and optional lobby TTS.
+
+roadmap-goal-surveys-name = In-Game Surveys & Petitions
+roadmap-goal-surveys-desc = Playtest questionnaires, community polls, and player petitions built directly into the lobby.
 
 roadmap-goal-alt-jobs-name = Alternative Jobs
 roadmap-goal-alt-jobs-desc = New alternative jobs and roles to diversify gameplay.
