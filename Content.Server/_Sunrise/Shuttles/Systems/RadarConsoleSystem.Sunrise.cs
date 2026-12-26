@@ -18,6 +18,11 @@ public sealed partial class RadarConsoleSystem
     private const float BlipUpdateInterval = 0.1f;
     private float _blipUpdateTimer = 0f;
 
+    /// <summary>
+    /// Стыковки, общие для всех радаров одного обновления. Вне обновления null.
+    /// </summary>
+    private Dictionary<NetEntity, List<DockingPortState>>? _sharedDocks;
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -29,11 +34,28 @@ public sealed partial class RadarConsoleSystem
         // Prune expired Apollo laser traces before syncing state.
         _laserSystem.PruneExpiredTraces((float) _timing.CurTime.TotalSeconds);
 
+        // Прошлое обновление могло прерваться исключением и оставить старые стыковки.
+        _sharedDocks = null;
+
         var query = AllEntityQuery<RadarConsoleComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
+            // Закрытый радар никто не видит, при открытии состояние обновит OnRadarUiOpened.
+            if (!_uiSystem.IsUiOpen(uid, RadarConsoleUiKey.Key))
+                continue;
+
+            _sharedDocks ??= _console.GetAllDocks();
             UpdateState(uid, comp);
         }
+
+        _sharedDocks = null;
+    }
+
+    [SubscribeLocalEvent]
+    private void OnRadarUiOpened(Entity<RadarConsoleComponent> ent, ref BoundUIOpenedEvent args)
+    {
+        if (args.UiKey.Equals(RadarConsoleUiKey.Key))
+            UpdateState(ent, ent.Comp);
     }
 
     private void PopulateSunriseRadarState(EntityUid uid, NavInterfaceState state)

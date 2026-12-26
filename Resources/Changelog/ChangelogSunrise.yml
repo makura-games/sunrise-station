@@ -5550,3 +5550,21 @@
     message: Новогодняя аномалия больше не Рэнди Случай
   id: 2093
   url: https://github.com/makura-games/sunrise-station/pull/5004
+- author: VigersRay
+  time: '2026-12-26T21:24:01.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Зомби снова кричат при прыжке.
+  - type: Fix
+    message: Исправлена ошибка, из-за которой торговые автоматы могли сбоить после ЭМИ.
+  - type: Fix
+    message: Исправлена ошибка, из-за которой NPC с некоторым оружием мог мешать двигаться другим NPC.
+  id: 2094
+  url: https://github.com/makura-games/sunrise-station/pull/5031
+- author: VigersRay
+  time: '2026-12-26T21:23:45.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Если режиму не хватило игроков или командования, раунд теперь начинается с запасным режимом, а не остаётся в лобби.
+  id: 2095
+  url: https://github.com/makura-games/sunrise-station/pull/5038
