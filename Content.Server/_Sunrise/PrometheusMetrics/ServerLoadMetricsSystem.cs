@@ -15,7 +15,7 @@ public sealed partial class ServerLoadMetricsSystem : EntitySystem
 
     private static readonly Gauge AwakeBodies = Metrics.CreateGauge(
         "physics_awake_body_count",
-        "Число неспящих физических тел.");
+        "Число неспящих физических тел, которые обрабатывает физика.");
 
     private static readonly Gauge AwakeBodyContacts = Metrics.CreateGauge(
         "physics_awake_body_contact_count",
@@ -61,9 +61,15 @@ public sealed partial class ServerLoadMetricsSystem : EntitySystem
     /// </summary>
     public ServerLoad GetLoad()
     {
+        var awakeBodies = 0;
         var contacts = 0;
         foreach (var body in _physics.AwakeBodies)
         {
+            // Тела на паузе движок не обрабатывает, но и не усыпляет, поэтому из списка неспящих они не уходят.
+            if (Paused(body.Owner) && !body.Comp1.IgnorePaused)
+                continue;
+
+            awakeBodies++;
             contacts += body.Comp1.ContactCount;
         }
 
@@ -79,7 +85,7 @@ public sealed partial class ServerLoadMetricsSystem : EntitySystem
             excitedGroups += atmosphere.ExcitedGroupCount;
         }
 
-        return new ServerLoad(_physics.AwakeBodies.Count, contacts, activeTiles, hotspotTiles, excitedGroups);
+        return new ServerLoad(awakeBodies, contacts, activeTiles, hotspotTiles, excitedGroups);
     }
 }
 
