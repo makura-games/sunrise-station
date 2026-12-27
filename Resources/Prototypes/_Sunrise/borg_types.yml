@@ -189,6 +189,16 @@
       volume: -10
 
   addComponents:
+  - type: ItemSlots
+    slots:
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        whitelist:
+          tags:
+          - PowerCell
+        blacklist:
+          tags:
+          - SunrisePowerCellMicroreactor
   - type: TTS
     voice: Sentrybot
     effect: robot

@@ -358,7 +358,7 @@
       - ReagentId: Dermaline
         Quantity: 10
       - ReagentId: Leporazine
-        Quantity: 5 # Sunrise edit
+        Quantity: 10
 
 - type: entity
   parent: ChemicalMedipen
@@ -463,7 +463,7 @@
     solution:
       reagents:
       - ReagentId: Pyrazine
-        Quantity: 5 # Sunrise edit
+        Quantity: 10
       - ReagentId: Dermaline
         Quantity: 10
 
@@ -498,9 +498,9 @@
     solution:
       reagents:
       - ReagentId: Saline
-        Quantity: 15 # Sunrise edit
+        Quantity: 10
       - ReagentId: DexalinPlus
-        Quantity: 15 # Sunrise edit
+        Quantity: 10
 
 - type: entity
   parent: ChemicalMedipen

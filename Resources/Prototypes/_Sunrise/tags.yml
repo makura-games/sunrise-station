@@ -856,3 +856,6 @@
 
 - type: Tag
   id: SunriseGunUpgradeReloadSpeedExp
+
+- type: Tag
+  id: SunrisePowerCellMicroreactor

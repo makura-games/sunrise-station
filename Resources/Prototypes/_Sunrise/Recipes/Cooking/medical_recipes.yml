@@ -235,7 +235,7 @@
     BlankMediPen: 1
   reagents:
     Dermaline: 10
-    Leporazine: 5
+    Leporazine: 10
   recipeType: MedicalAssembler
 
 - type: microwaveMealRecipe
@@ -270,7 +270,7 @@
   solids:
     BlankMediPen: 1
   reagents:
-    Pyrazine: 5
+    Pyrazine: 10
     Dermaline: 10
   recipeType: MedicalAssembler
 
@@ -282,8 +282,8 @@
   solids:
     BlankMediPen: 1
   reagents:
-    Saline: 15
-    DexalinPlus: 15
+    Saline: 10
+    DexalinPlus: 10
   recipeType: MedicalAssembler
 
 #Frontier pen recipes
