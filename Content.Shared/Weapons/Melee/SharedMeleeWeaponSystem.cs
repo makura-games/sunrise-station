@@ -530,6 +530,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             }
             var missEvent = new MeleeHitEvent(new List<EntityUid>(), user, meleeUid, damage, null);
             RaiseLocalEvent(meleeUid, missEvent);
+            FinishCombatHit(missEvent); // Sunrise added - одиночный промах
             _meleeSound.PlaySwingSound(user, meleeUid, component);
             return;
         }
@@ -541,7 +542,10 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         RaiseLocalEvent(meleeUid, hitEvent);
 
         if (hitEvent.Handled)
+        { // Sunrise added start - финишер об окружение уже завершён
+            FinishCombatHit(hitEvent);
             return;
+        } // Sunrise added end
 
         var targets = new List<EntityUid>(1)
         {
@@ -562,6 +566,10 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         RaiseLocalEvent(target.Value, attackedEvent);
 
         var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
+        // Sunrise added start - учитываем попадание до сопротивлений брони
+        var combatHit = new CombatHit();
+        BeforeCombatDamage(hitEvent, target.Value, ref combatHit, ref modifiedDamage);
+        // Sunrise added end
 
         if (Damageable.TryChangeDamage(target.Value, modifiedDamage, out var damageResult, origin:user, ignoreResistances:resistanceBypass))
         {
@@ -600,6 +608,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
                 UndamagedAttack((meleeUid, component), target.Value, user);
             }
         }
+        FinishCombatHit(hitEvent, combatHit); // Sunrise added - итог одиночного удара
     }
 
 
@@ -642,6 +651,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             }
             var missEvent = new MeleeHitEvent(new List<EntityUid>(), user, meleeUid, damage, direction);
             RaiseLocalEvent(meleeUid, missEvent);
+            FinishCombatHit(missEvent); // Sunrise added - взмах без целей
 
             // immediate audio feedback
             _meleeSound.PlaySwingSound(user, meleeUid, component);
@@ -704,6 +714,11 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         if (hitEvent.Handled)
             return true;
 
+        // Sunrise added start - не считаем отменённые и удалённые цели промахом
+        var combatHit = new CombatHit();
+        if (targets.Count == 0)
+            FinishCombatHit(hitEvent);
+        // Sunrise added end
         var weapon = GetEntity(ev.Weapon);
 
         Interaction.DoContactInteraction(user, weapon);
@@ -736,6 +751,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             var attackedEvent = new AttackedEvent(meleeUid, user, GetCoordinates(ev.Coordinates));
             RaiseLocalEvent(entity, attackedEvent);
             var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
+            BeforeCombatDamage(hitEvent, entity, ref combatHit, ref modifiedDamage); // Sunrise added - общая атака по нескольким целям
 
             var damageResult = Damageable.ChangeDamage(entity, modifiedDamage, origin: user, ignoreResistances: resistanceBypass);
 
@@ -786,6 +802,10 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             }
         }
 
+        // Sunrise added start - один результат на весь взмах
+        if (combatHit.Target != null)
+            FinishCombatHit(hitEvent, combatHit);
+        // Sunrise added end
         return true;
     }
 
@@ -994,6 +1014,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             AdminLogger.Add(LogType.DisarmedKnockdown, LogImpact.Medium, $"{ToPrettyString(user):user} knocked down {ToPrettyString(target):target}");
         }
 
+        ResolveSunriseShove(user, target.Value); // Sunrise added - успешный толчок даже без перемещения
         return true;
     }
 

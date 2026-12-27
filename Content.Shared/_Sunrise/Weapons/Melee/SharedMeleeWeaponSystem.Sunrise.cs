@@ -16,6 +16,11 @@ public abstract partial class SharedMeleeWeaponSystem
     [Dependency] private PullingSystem _shovePulling = default!;
     [Dependency] private ThrowingSystem _shoveThrowing = default!;
 
+    private void ResolveSunriseShove(EntityUid user, EntityUid target)
+    {
+        _combatActions.ResolveAction(new(_combatActions.NextId(), user, target, SunriseCombatAction.Disarm));
+    }
+
     private DisarmedEvent DoSunriseShove(EntityUid user, EntityUid target, EntityUid? held)
     {
         var advantage = _contest.Advantage(user, target);
