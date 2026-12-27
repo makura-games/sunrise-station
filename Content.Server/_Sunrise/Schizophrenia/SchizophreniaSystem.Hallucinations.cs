@@ -97,8 +97,6 @@ public sealed partial class SchizophreniaSystem
     private static readonly ProtoId<HTNCompoundPrototype> HostileCritterTask = "SimpleHostileCompound";
     private static readonly ProtoId<NpcFactionPrototype> HostileFaction = "SimpleHostile";
 
-    private int _nextLayerIndex;
-
     private void UpdateHallucinations(float frameTime)
     {
         var query = EntityQueryEnumerator<HallucinationEntityComponent>();
@@ -356,8 +354,7 @@ public sealed partial class SchizophreniaSystem
         if (!CanSpawnServerAttacker(target, comp, isCritter, out var spawnCoords))
             return false;
 
-        DoSpawnServerAttacker(target, comp, isCritter, spawnCoords);
-        return true;
+        return DoSpawnServerAttacker(target, comp, isCritter, spawnCoords);
     }
     /// <summary>
     /// Спавнит стремительного молчаливого фантома за пределами экрана, который бежит к игроку с ускоренными шагами и исчезает при контакте.
@@ -365,6 +362,9 @@ public sealed partial class SchizophreniaSystem
     public bool SpawnRusherPhantom(EntityUid target, SchizophreniaComponent comp)
     {
         if (!TryFindFreeSpawnCoords(target, comp.MinSuicideSpawnRadius, comp.MaxSuicideSpawnRadius, out var spawnCoords, requireReachablePath: true))
+            return false;
+
+        if (!TryGetOrAssignPersonalLayer(target, out _))
             return false;
 
         var phantom = SpawnRandomPlayerClone(target, spawnCoords, comp.RusherMaxDuration, despawnOnHit: false, despawnOnInteract: false);
@@ -402,14 +402,20 @@ public sealed partial class SchizophreniaSystem
         if (list.Count == 0)
             return false;
 
+        if (!TryGetOrAssignPersonalLayer(target, out _))
+            return false;
+
         return TryFindFreeSpawnCoords(target, comp.MinAttackerSpawnRadius, comp.MaxAttackerSpawnRadius, out spawnCoords);
     }
 
     /// <summary>
     /// Спавнит фантомного врага, существо или агрессивного двойника случайного живого игрока с ИИ, видимого только владельцу и наносящего 0 урона.
     /// </summary>
-    public void DoSpawnServerAttacker(EntityUid target, SchizophreniaComponent comp, bool isCritter, MapCoordinates spawnCoords)
+    public bool DoSpawnServerAttacker(EntityUid target, SchizophreniaComponent comp, bool isCritter, MapCoordinates spawnCoords)
     {
+        if (!TryGetOrAssignPersonalLayer(target, out _))
+            return false;
+
         var duration = _random.NextFloat(comp.MinAttackerDuration, comp.MaxAttackerDuration);
 
         EntityUid mob;
@@ -449,9 +455,6 @@ public sealed partial class SchizophreniaSystem
         if (!HasComp<MeleeWeaponComponent>(mob))
             EnsureComp<MeleeWeaponComponent>(mob);
 
-        if (!HasComp<MeleeWeaponComponent>(mob))
-            EnsureComp<MeleeWeaponComponent>(mob);
-
         _combat.SetInCombatMode(mob, true);
 
         var factionComp = EnsureComp<NpcFactionMemberComponent>(mob);
@@ -463,10 +466,12 @@ public sealed partial class SchizophreniaSystem
         var htn = EnsureComp<HTNComponent>(mob);
         htn.RootTask = new HTNCompoundTask { Task = HostileCritterTask };
         _npc.WakeNPC(mob, htn);
+        return true;
     }
     /// <summary>
     /// Спавнит вокруг цели окровавленные трупы экипажа и разбросанные органы, видимые только игроку.
     /// </summary>
+    /// <returns>True, если заспавнен хотя бы один труп или орган.</returns>
     public bool SpawnBloodyCorpses(EntityUid target, SchizophreniaComponent comp, float duration)
     {
         var spawnedAny = false;
@@ -496,6 +501,9 @@ public sealed partial class SchizophreniaSystem
                     continue;
             }
 
+            if (!TryGetOrAssignPersonalLayer(target, out _))
+                return false;
+
             var corpse = SpawnPlayerCloneFromTemplate(target, template, spawnCoords, duration, despawnOnHit: true, despawnOnInteract: true);
             _physics.SetCanCollide(corpse, false);
 
@@ -513,6 +521,9 @@ public sealed partial class SchizophreniaSystem
             {
                 if (!TryFindFreeSpawnCoords(target, 1.0f, comp.CorpseSpawnRadius, out var organCoords, requireReachablePath: true))
                     continue;
+
+                if (!TryGetOrAssignPersonalLayer(target, out _))
+                    return spawnedAny;
 
                 var proto = _random.Pick(comp.HallucinationOrganPrototypes);
                 var organ = Spawn(proto, organCoords);
@@ -614,6 +625,7 @@ public sealed partial class SchizophreniaSystem
     /// <summary>
     /// Спавнит визуального двойника случайного живого игрока в радиусе вокруг цели; когда игрок его находит, двойник идёт по прямой и застреливается.
     /// </summary>
+    /// <returns>True, если двойник успешно заспавнен.</returns>
     public bool SpawnFakeSuicide(EntityUid target, SchizophreniaComponent comp)
     {
         var existingQuery = EntityQueryEnumerator<HallucinationEntityComponent>();
@@ -624,6 +636,9 @@ public sealed partial class SchizophreniaSystem
         }
 
         if (!TryFindFreeSpawnCoords(target, comp.MinSuicideSpawnRadius, comp.MaxSuicideSpawnRadius, out var spawnCoords, requireReachablePath: true))
+            return false;
+
+        if (!TryGetOrAssignPersonalLayer(target, out _))
             return false;
 
         var waitDuration = comp.FakeSuicideWaitTimeout;
@@ -876,43 +891,35 @@ public sealed partial class SchizophreniaSystem
             _solution.RemoveAllSolution(meleeSol.Value);
     }
 
-    private ushort GetOrAssignPersonalLayer(EntityUid viewer)
+    private bool TryGetOrAssignPersonalLayer(EntityUid viewer, out ushort layer)
     {
-        // Если за зрителем уже закреплён активный слой — возвращаем его (работает и для разовых админ-запусков)
-        if (_activeViewerLayers.TryGetValue(viewer, out var assignedLayer))
-            return assignedLayer;
+        if (_activeViewerLayers.TryGetValue(viewer, out layer))
+            return true;
 
         if (TryComp<SchizophreniaComponent>(viewer, out var comp) &&
             comp.PersonalVisibilityLayer != 0 &&
             !_activeViewerLayers.ContainsValue(comp.PersonalVisibilityLayer))
         {
-            _activeViewerLayers[viewer] = comp.PersonalVisibilityLayer;
-            return comp.PersonalVisibilityLayer;
+            layer = comp.PersonalVisibilityLayer;
+            _activeViewerLayers[viewer] = layer;
+            return true;
         }
 
-        // Ищем свободный слой из пула, не занятый другими зрителями
-        ushort chosenLayer = 0;
         foreach (var candidate in VisibilityLayerPool)
         {
             if (!_activeViewerLayers.ContainsValue(candidate))
             {
-                chosenLayer = candidate;
-                break;
+                layer = candidate;
+                if (TryComp<SchizophreniaComponent>(viewer, out var schizoComp))
+                    schizoComp.PersonalVisibilityLayer = layer;
+
+                _activeViewerLayers[viewer] = layer;
+                return true;
             }
         }
 
-        // Фолбэк, если одновременно активны более 6 зрителей
-        if (chosenLayer == 0)
-        {
-            chosenLayer = VisibilityLayerPool[_nextLayerIndex % VisibilityLayerPool.Length];
-            _nextLayerIndex++;
-        }
-
-        if (TryComp<SchizophreniaComponent>(viewer, out var schizoComp))
-            schizoComp.PersonalVisibilityLayer = chosenLayer;
-
-        _activeViewerLayers[viewer] = chosenLayer;
-        return chosenLayer;
+        layer = 0;
+        return false;
     }
 
     private void CleanupHallucination(EntityUid uid)
@@ -990,7 +997,8 @@ public sealed partial class SchizophreniaSystem
         bool despawnOnHit,
         bool despawnOnInteract)
     {
-        var layer = GetOrAssignPersonalLayer(viewer);
+        if (!TryGetOrAssignPersonalLayer(viewer, out var layer))
+            return;
 
         var comp = EnsureComp<HallucinationEntityComponent>(phantom);
         comp.Viewer = viewer;
