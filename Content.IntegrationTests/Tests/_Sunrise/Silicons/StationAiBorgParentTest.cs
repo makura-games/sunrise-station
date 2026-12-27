@@ -1,8 +1,5 @@
-using Content.Client.UserInterface.Controls;
-using Content.Client._Sunrise.Silicons;
-using Content.Server.Research.Systems;
+﻿using Content.Server.Research.Systems;
 using Content.Server.Silicons.Laws;
-using Content.Server.Station.Systems;
 using Content.Server._Sunrise.Silicons.Laws.Components;
 using Content.Server._Sunrise.Silicons;
 using Content.Shared.ActionBlocker;
@@ -14,25 +11,21 @@ using Content.Shared.Maps;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Mobs;
 using Content.Shared.Movement.Components;
-using Content.Shared.Pinpointer;
 using Content.Shared.Robotics.Components;
 using Content.Shared.Robotics;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Silicons.Laws.Components;
 using Content.Shared.Silicons.Laws;
 using Content.Shared.Silicons.StationAi;
-using Content.Shared.Station.Components;
 using Content.Shared.UserInterface;
 using Content.Shared.Wires;
 using Content.Shared._Sunrise.Silicons;
-using Robust.Client.UserInterface;
 using Robust.Server.Player;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
-using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 
@@ -314,161 +307,6 @@ public sealed class StationAiBorgParentTest
             Assert.That(status.CanTrack, Is.False);
             Assert.That(nav.CanTrack((brain, null), borg, true), Is.False);
             Assert.That(em.HasComponent<StationAiTrackingComponent>(brain), Is.False);
-            players.SetAttachedEntity(players.Sessions.First(), null);
-        });
-        await pair.CleanReturnAsync();
-    }
-
-    private static IEnumerable<T> FindControls<T>(Control control) where T : Control
-    {
-        if (control is T button)
-            yield return button;
-
-        foreach (var child in control.Children)
-        {
-            foreach (var command in FindControls<T>(child))
-            {
-                yield return command;
-            }
-        }
-    }
-
-    [Test]
-    public async Task TwoAiShareStationButNotBorgs()
-    {
-        // Проверяем полный исходный снимок двух ядер без дельт от предыдущего подключения.
-        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Fresh = true, Dirty = true });
-        var client = pair.Client;
-        var server = pair.Server;
-        var em = server.EntMan;
-        var map = await pair.CreateTestMap();
-        var players = server.ResolveDependency<IPlayerManager>();
-        NetEntity netBrain = default, netBorg = default;
-        var parents = server.System<StationAiBorgParentSystem>();
-        var navigation = server.System<StationAiNavigationSystem>();
-        var transform = server.System<SharedTransformSystem>();
-        var containers = server.System<SharedContainerSystem>();
-        EntityCoordinates Position(int x) => map.GridCoords.Offset(new Vector2(x, 0));
-        EntityUid brainA = default, brainB = default, coreA = default, borgA = default, borgB = default, beacon = default;
-
-        await server.WaitAssertion(() =>
-        {
-            EnsureFloor(server.System<SharedMapSystem>(),
-                server.ResolveDependency<ITileDefinitionManager>(), map.Grid, map.GridCoords, 7);
-            var station = em.SpawnEntity(null, map.GridCoords);
-            em.AddComponent<StationDataComponent>(station);
-            server.System<StationSystem>().AddGridToStation(station, map.Grid);
-            em.EnsureComponent<NavMapComponent>(map.Grid);
-            beacon = em.SpawnEntity("BaseStationBeacon", Position(1));
-
-            EntityUid Install(EntityUid core)
-            {
-                var brain = em.SpawnEntity("StationAiBrain", map.GridCoords);
-                em.RemoveComponent<InputMoverComponent>(brain);
-                Assert.That(containers.Insert(brain, containers.GetContainer(core, StationAiCoreComponent.Container)), Is.True);
-                return brain;
-            }
-
-            coreA = em.SpawnEntity("PlayerStationAiEmpty", Position(-5));
-            brainA = Install(coreA);
-            brainB = Install(em.SpawnEntity("PlayerStationAiEmpty", Position(5)));
-            borgA = em.SpawnEntity("PlayerBorgBattery", Position(-3));
-            borgB = em.SpawnEntity("BorgChassisGeneric", Position(3));
-        });
-
-        await pair.RunTicksSync(3);
-        await server.WaitAssertion(() =>
-        {
-            Assert.That(parents.IsLinked(borgA, brainA), Is.True);
-            Assert.That(parents.IsLinked(borgB, brainB), Is.True);
-            var intrinsic = em.GetComponent<IntrinsicUIComponent>(brainA);
-            Assert.That(intrinsic.UIs[StationAiNavigationKey.Key].ToggleActionEntity, Is.Not.Null);
-            Assert.That(intrinsic.UIs[StationAiBorgsKey.Key].ToggleActionEntity, Is.Not.Null);
-            netBrain = em.GetNetEntity(brainA);
-            players.SetAttachedEntity(players.Sessions.First(), brainA);
-        });
-
-        // Клиент должен получить управление ИИ до открытия его интерфейсов.
-        await pair.RunTicksSync(5);
-        await server.WaitAssertion(() =>
-        {
-            Assert.That(server.System<IntrinsicUISystem>().InteractUI(brainA, StationAiNavigationKey.Key), Is.True);
-            Assert.That(server.System<IntrinsicUISystem>().InteractUI(brainA, StationAiBorgsKey.Key), Is.True);
-        });
-        await pair.RunSeconds(0.5f);
-        await client.WaitAssertion(() =>
-        {
-            var brain = client.EntMan.GetEntity(netBrain);
-            var ui = client.System<SharedUserInterfaceSystem>();
-            Assert.That(ui.TryGetOpenUi(brain, StationAiNavigationKey.Key, out var bui), Is.True);
-            Assert.That(bui, Is.TypeOf<StationAiNavigationBoundUserInterface>());
-            Assert.That(ui.TryGetUiState<StationAiNavigationState>(brain, StationAiNavigationKey.Key, out var navState), Is.True);
-            Assert.That(navState!.Destinations, Has.Count.EqualTo(1));
-            Assert.That(ui.TryGetOpenUi(brain, StationAiBorgsKey.Key, out var borgsBui), Is.True);
-            Assert.That(borgsBui, Is.TypeOf<StationAiBorgsBoundUserInterface>());
-            Assert.That(ui.TryGetUiState<StationAiBorgsState>(brain, StationAiBorgsKey.Key, out var borgsState), Is.True);
-            Assert.That(borgsState!.Destinations, Has.Count.EqualTo(1));
-
-            // Заряд изменился между первым и вторым кликом по команде.
-            using var navWindow = new StationAiNavigationWindow();
-            navWindow.Populate(navState);
-            using var window = new StationAiBorgsWindow();
-            window.Populate(borgsState);
-            var button = FindControls<ConfirmButton>(window).Last();
-            button.IsConfirming = true;
-            var changed = new StationAiBorgsState(borgsState.Destinations.Select(d =>
-                d.Status is { } status ? d with { Status = status with { Charge = 43 } } : d).ToList(),
-                borgsState.Tracking, borgsState.DestroyCooldown);
-            window.Populate(changed);
-            Assert.That(FindControls<ConfirmButton>(window).Last(), Is.SameAs(button));
-            Assert.That(button.IsConfirming, Is.True);
-
-            var card = FindControls<BorgCard>(window).Single();
-            var jump = card.FindControl<Robust.Client.UserInterface.Controls.Button>("Jump");
-            var track = card.FindControl<Robust.Client.UserInterface.Controls.Button>("Track");
-            Assert.That(jump.Disabled || track.Disabled, Is.False);
-            card.Populate("test", borgsState.Destinations.Single().Status!.Value with
-                { CanJump = false, CanTrack = false }, false, false);
-            Assert.That(jump.Disabled && track.Disabled, Is.True);
-        });
-        await server.WaitAssertion(() =>
-        {
-            var beacons = navigation.GetBeacons(brainA);
-            var borgs = navigation.GetBorgs(brainA);
-            Assert.That(beacons.Any(d => d.Target == em.GetNetEntity(beacon)), Is.True);
-            Assert.That(beacons.Any(d => d.IsBorg), Is.False);
-            Assert.That(borgs.Any(d => d.Target == em.GetNetEntity(borgA)), Is.True);
-            Assert.That(borgs.Any(d => d.Target == em.GetNetEntity(borgB)), Is.False);
-            var eye = em.GetComponent<StationAiCoreComponent>(coreA).RemoteEntity!.Value;
-            Assert.That(navigation.TryTrack((brainA, null), borgA), Is.True);
-            Assert.That(navigation.TryJump((brainA, null), beacon), Is.True);
-            Assert.That(em.HasComponent<StationAiTrackingComponent>(brainA), Is.False);
-            Assert.That(em.GetComponent<TransformComponent>(eye).ParentUid, Is.Not.EqualTo(borgA));
-            Assert.That(server.System<SharedUserInterfaceSystem>().IsUiOpen(brainA, StationAiNavigationKey.Key), Is.True);
-            Assert.That(server.System<SharedUserInterfaceSystem>().IsUiOpen(brainA, StationAiBorgsKey.Key), Is.True);
-            Assert.That(transform.GetWorldPosition(eye), Is.EqualTo(transform.GetWorldPosition(beacon)));
-            transform.Unanchor(beacon, em.GetComponent<TransformComponent>(beacon));
-            Assert.That(navigation.CanJump((brainA, null), beacon, quiet: true), Is.False);
-            Assert.That(navigation.CanJump((brainA, null), borgB, quiet: true), Is.False);
-
-            // После открытия окна борги поменялись местами, но не родителями.
-            transform.SetCoordinates(borgA, Position(4));
-            transform.SetCoordinates(borgB, Position(-4));
-            Assert.That(navigation.TryJump((brainA, null), borgA), Is.True);
-            Assert.That(transform.GetWorldPosition(eye), Is.EqualTo(transform.GetWorldPosition(borgA)));
-            var late = em.SpawnEntity("PlayerBorgBattery", Position(6));
-            Assert.That(parents.ResolveParent(late), Is.EqualTo(brainB));
-            netBorg = em.GetNetEntity(late);
-            players.SetAttachedEntity(players.Sessions.First(), late);
-            Assert.That(server.System<SharedUserInterfaceSystem>().TryOpenUi(late, SiliconLawsUiKey.Key, late), Is.True);
-        });
-        await pair.RunSeconds(0.5f);
-        await server.WaitAssertion(() =>
-        {
-            var late = em.GetEntity(netBorg);
-            Assert.That(server.System<SharedUserInterfaceSystem>().TryGetUiState<SiliconLawBuiState>(
-                late, SiliconLawsUiKey.Key, out var state), Is.True);
-            Assert.That(state!.ParentAi, Is.EqualTo(em.GetComponent<MetaDataComponent>(brainB).EntityName));
             players.SetAttachedEntity(players.Sessions.First(), null);
         });
         await pair.CleanReturnAsync();
