@@ -95,10 +95,12 @@ public static class StationMetricsFormulas
         metrics.StrengthSecurity = security * StationMetricsConfig.StrengthSecurityMax;
         metrics.StrengthArmedCrew = armed * StationMetricsConfig.StrengthArmedCrewMax;
         metrics.StrengthMechs = Math.Clamp(input.MechScore, 0f, StationMetricsConfig.StrengthMechsMax);
+        metrics.StrengthSilicons = Math.Clamp(input.SiliconScore, 0f, StationMetricsConfig.StrengthSiliconsMax);
         metrics.StrengthTechnology = Ratio(input.TechnologyScore, technologyScale) * StationMetricsConfig.StrengthTechnologyMax;
         metrics.StrengthMaterials = Ratio(input.MaterialScore, scales.Materials) * StationMetricsConfig.LegacyStrengthMaterialsMax;
         metrics.StationStrength = Math.Clamp(
-            metrics.StrengthSecurity + metrics.StrengthArmedCrew + metrics.StrengthMechs + metrics.StrengthTechnology,
+            metrics.StrengthSecurity + metrics.StrengthArmedCrew + metrics.StrengthMechs +
+            metrics.StrengthSilicons + metrics.StrengthTechnology,
             0f,
             StationMetricsConfig.StrengthMax);
 

@@ -5,15 +5,19 @@ using Content.Server._Sunrise.Storyteller.Components;
 using Content.Server.Atmos.Monitor.Components;
 using Content.Shared._Sunrise.Storyteller.Prototypes;
 using Content.Shared.Atmos.Monitor;
+using Content.Shared.Emag.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mind;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Movement.Components;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.Roles;
+using Content.Shared.Silicons.StationAi;
 using Content.Shared.Station.Components;
 using Content.Shared.Vehicle.Components;
 using Content.Shared.Vehicle.Systems;
+using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
@@ -237,6 +241,53 @@ public sealed class StationMetricsSystemTest : GameTest
 public sealed class StationMetricsGhostTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Connected = true, Dirty = true };
+
+    [TestCase("StationAiBrain", "StationAi", StationMetricsConfig.SiliconAiScore)]
+    [TestCase("PlayerBorgBattery", "Borg", StationMetricsConfig.SiliconUtilityBorgScore)]
+    [TestCase("PlayerBorgSecurityBattery", "Borg", StationMetricsConfig.SiliconCombatBorgScore)]
+    public async Task SiliconChangingSidesStopsSupportingStation(string prototype, string job, float score)
+    {
+        var map = await Pair.CreateTestMap();
+        var metrics = Server.System<StationMetricsSystem>();
+        var minds = Server.System<SharedMindSystem>();
+        var roles = Server.System<SharedRoleSystem>();
+        await Pair.RunTicksSync(3);
+        await Server.WaitAssertion(() =>
+        {
+            var before = metrics.ComputeSnapshot();
+            var silicon = SEntMan.SpawnEntity(prototype, map.GridCoords);
+            if (job == "StationAi")
+            {
+                var core = SEntMan.SpawnEntity("PlayerStationAiEmpty", map.GridCoords);
+                SEntMan.RemoveComponent<InputMoverComponent>(silicon);
+                var containers = Server.System<SharedContainerSystem>();
+                Assert.That(containers.Insert(silicon, containers.GetContainer(core, StationAiCoreComponent.Container)), Is.True);
+            }
+
+            var mind = minds.CreateMind(null);
+            minds.TransferTo(mind, silicon);
+            roles.MindAddJobRole(mind, silent: true, jobPrototype: job);
+            Server.PlayerMan.SetAttachedEntity(ServerSession!, silicon);
+
+            var loyal = metrics.ComputeSnapshot();
+            Assert.That(loyal.CrewRosterCount, Is.EqualTo(before.CrewRosterCount + 1));
+            Assert.That(loyal.LoyalAiCount, Is.EqualTo(job == "StationAi" ? 1 : 0));
+            Assert.That(loyal.LoyalBorgCount, Is.EqualTo(job == "Borg" ? 1 : 0));
+            Assert.That(loyal.SiliconCombatScore, Is.EqualTo(score));
+
+            roles.MindAddRole(mind, "MindRoleSubvertedSilicon", silent: true);
+            var hostile = metrics.ComputeSnapshot();
+            Assert.That(hostile.HostileSiliconCount, Is.EqualTo(1));
+            Assert.That(hostile.SiliconCombatScore, Is.Zero);
+            Assert.That(hostile.LoudAntagonistCount, Is.EqualTo(score == StationMetricsConfig.SiliconUtilityBorgScore ? 0 : 1));
+
+            SEntMan.EnsureComponent<EmaggedComponent>(silicon);
+            var emagged = metrics.ComputeSnapshot();
+            Assert.That(emagged.ActiveAntagonistCount, Is.EqualTo(1));
+            Assert.That(emagged.LoudAntagonistCount, Is.EqualTo(1));
+            Assert.That(emagged.StressLoudAntagonist, Is.EqualTo(2f));
+        });
+    }
 
     [Test]
     public async Task GhostWithAntagMindDoesNotAddStress()

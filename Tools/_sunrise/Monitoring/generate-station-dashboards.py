@@ -292,7 +292,8 @@ def station_rows():
         row("Сила станции", [
             lines("Из чего складывается сила", [
                 (station("strength_security"), "Служба безопасности"), (station("strength_armed_crew"), "Вооружённый экипаж"),
-                (station("strength_mechs"), "Мехи"), (station("strength_technology"), "Технологии"),
+                (station("strength_mechs"), "Мехи"), (station("strength_silicons"), "Синтетики"),
+                (station("strength_technology"), "Технологии"),
             ], stacked=True),
             lines("Новая и старая формула", [(station("strength"), "Новая"), (station("legacy_strength"), "Старая", MUTED)], maximum=100),
         ]),
@@ -328,12 +329,17 @@ def station_rows():
             lines("Мехи", [
                 (station("combat_mech_count"), "Боевые"), (station("utility_mech_count"), "Рабочие"), (station("hostile_mech_count"), "Под управлением антагов"),
             ]),
+            lines("Синтетики", [
+                (station("loyal_borg_count"), "Лояльные борги"), (station("loyal_ai_count"), "Лояльные ИИ"),
+                (station("hostile_silicon_count"), "Враждебные / эмагнутые"),
+            ]),
             lines("Сырые боевые оценки", [
                 (station("armed_crew_score"), "Вооружённый экипаж"), (station("mech_combat_score"), "Мехи"),
+                (station("silicon_combat_score"), "Синтетики"),
                 (station("antagonist_stress_score"), "Антагонисты (всего)"),
                 (station("loud_antagonist_stress_score"), "Громкие антаги"),
                 (station("silent_antagonist_stress_score"), "Скрытые антаги"),
-            ], description="До сглаживания и приведения к баллам силы и стресса."),
+            ], 24, description="До сглаживания и приведения к баллам силы и стресса."),
         ]),
         row("Экономика и наука", [
             lines("Карго", [(station("cargo_balance"), "Баланс"), (station("cargo_spent"), "Потрачено за раунд")]),
