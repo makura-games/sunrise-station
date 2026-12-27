@@ -5,6 +5,8 @@ using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.FixedPoint;
+using Content.Shared.Forensics.Components;
+using Content.Shared.Forensics.Systems;
 using Content.Shared.Inventory;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -33,6 +35,7 @@ public sealed partial class FootprintSystem : EntitySystem
     [Dependency] private GravitySystem _gravity = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private PuddleSystem _puddleSystem = default!;
+    [Dependency] private ForensicsSystem _forensics = default!;
 
     #endregion
 
@@ -42,6 +45,7 @@ public sealed partial class FootprintSystem : EntitySystem
     [Dependency] private EntityQuery<SolutionManagerComponent> _solutionQuery = default!;
     [Dependency] private EntityQuery<StandingStateComponent> _standingQuery = default!;
     [Dependency] private EntityQuery<FootprintComponent> _footprintQuery = default!;
+    [Dependency] private EntityQuery<ForensicsComponent> _forensicsQuery = default!;
     [Dependency] private EntityQuery<PressureProtectionComponent> _pressureQuery = default!;
 
     #endregion
@@ -90,11 +94,14 @@ public sealed partial class FootprintSystem : EntitySystem
     private void OnFootprintSolutionChanged(Entity<FootprintComponent> footprint, ref SolutionChangedEvent args)
     {
         var solution = args.Solution.Comp.Solution;
-        var marks = footprint.Comp.Marks;
         if (args.Solution.Comp.Id != footprint.Comp.ContainerName
-            || solution.Volume <= 0
-            || !marks.Exists(mark => !mark.Evaporates)
             || !_puddleSystem.CanFullyEvaporate(solution))
+            return;
+
+        ClearWashedDna(footprint.Owner, solution);
+
+        var marks = footprint.Comp.Marks;
+        if (solution.Volume <= 0 || !marks.Exists(mark => !mark.Evaporates))
             return;
 
         var washedColor = solution.GetColor(ProtoMan);
@@ -282,8 +289,7 @@ public sealed partial class FootprintSystem : EntitySystem
 
         if (!TryGetTileFootprint(gridUid, tileRef.GridIndices, out var footprint))
         {
-            var prototype = stand ? ent.Comp.FootprintPrototype : ent.Comp.DragMarkPrototype;
-            var uid = Spawn(prototype, _mapSystem.GridTileToLocal(gridUid, grid, tileRef.GridIndices));
+            var uid = Spawn(ent.Comp.FootprintPrototype, _mapSystem.GridTileToLocal(gridUid, grid, tileRef.GridIndices));
             footprint = (uid, _footprintQuery.Comp(uid));
         }
 
@@ -331,8 +337,26 @@ public sealed partial class FootprintSystem : EntitySystem
             || !_puddleSystem.CanFullyEvaporate(solution))
             return;
 
+        ClearWashedDna(footprint.Owner, solution);
         // Изменения отправит AddMark, он всегда вызывается следом.
         footprint.Comp.Marks.RemoveAll(mark => !mark.Evaporates);
+    }
+
+    /// <summary>
+    /// Убирает из следа ДНК вымытой грязи, оставляя только ДНК из текущего раствора.
+    /// </summary>
+    private void ClearWashedDna(EntityUid uid, Solution solution)
+    {
+        if (!_forensicsQuery.TryComp(uid, out var forensics) || forensics.DNAs.Count == 0)
+            return;
+
+        var remaining = _forensics.GetSolutionsDNA(solution);
+        if (forensics.DNAs.SetEquals(remaining))
+            return;
+
+        forensics.DNAs.Clear();
+        forensics.DNAs.UnionWith(remaining);
+        Dirty(uid, forensics);
     }
 
     private void AddMark(Entity<FootprintComponent> footprint, FootprintMark mark)

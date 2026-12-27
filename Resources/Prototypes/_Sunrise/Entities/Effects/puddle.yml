@@ -19,8 +19,3 @@
     canSlow: false
     canSlip: false
   - type: DnaSubstanceTrace
-
-- type: entity
-  name: drag mark
-  parent: Footstep
-  id: DragMark

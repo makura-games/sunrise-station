@@ -115,14 +115,17 @@ public sealed class FootprintTileTest : GameTest
         await Setup();
         EntityUid shared = default;
 
-        await Server.WaitAssertion(() =>
+        await Server.WaitPost(() =>
         {
             Soak("DNA-A", 1);
             StepTo(0.3f);
             StepTo(0.55f);
             Soak("DNA-B", 4);
             StepTo(0.8f);
+        });
 
+        await Server.WaitAssertion(() =>
+        {
             var footprint = Footprints().Single();
             shared = footprint;
             var solution = GetSolution(footprint);
@@ -139,15 +142,22 @@ public sealed class FootprintTileTest : GameTest
                 Assert.That(SEntMan.HasComponent<PhysicsComponent>(footprint), Is.False);
                 Assert.That(SEntMan.HasComponent<FixturesComponent>(footprint), Is.False);
             });
+        });
 
+        await Server.WaitPost(() =>
+        {
             // На соседнем тайле появляется своя сущность.
             StepTo(1.3f);
-            Assert.That(Footprints(), Has.Length.EqualTo(2));
-            Assert.That(SEntMan.GetComponent<FootprintComponent>(shared).Marks, Has.Count.EqualTo(3));
-
             Server.PlayerMan.SetAttachedEntity(ServerSession!, _emitter);
         });
 
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Footprints(), Has.Length.EqualTo(2));
+            Assert.That(SEntMan.GetComponent<FootprintComponent>(shared).Marks, Has.Count.EqualTo(3));
+        });
+
+        // Даём клиенту время получить сущность следа и применить состояние её слоёв.
         await Pair.RunTicksSync(10);
 
         await Client.WaitAssertion(() =>
@@ -219,24 +229,31 @@ public sealed class FootprintTileTest : GameTest
     public async Task MoppedFootprintsDryAndDisappear()
     {
         await Setup();
+        EntityUid mop = default;
+        Entity<FootprintComponent> footprint = default;
+        FootprintMark[] original = [];
 
-        await Server.WaitAssertion(() =>
+        await Server.WaitPost(() =>
         {
             Soak("DNA-A", 5);
             StepTo(0.3f);
             StepTo(0.55f);
             StepTo(0.8f);
 
-            var mop = SEntMan.SpawnEntity(Mop, TestMap!.GridCoords);
-            var footprint = Footprints().Single();
+            mop = SEntMan.SpawnEntity(Mop, TestMap!.GridCoords);
+            footprint = Footprints().Single();
+            original = footprint.Comp.Marks.ToArray();
 
-            var original = footprint.Comp.Marks.ToArray();
             // Один клик шваброй по следу собирает все следы тайла.
             Server.System<SharedInteractionSystem>()
                 .InteractDoAfter(_emitter, mop, footprint, TestMap.GridCoords.Offset(new Vector2(0.3f, 0.5f)), true, needHand: false);
+        });
 
+        await Server.WaitAssertion(() =>
+        {
             Assert.That(GetSolution(footprint).GetTotalPrototypeQuantity("Blood"), Is.EqualTo(FixedPoint2.Zero));
             Assert.That(GetAbsorbed(mop, "Blood"), Is.EqualTo(FixedPoint2.New(1.5f)));
+            Assert.That(SEntMan.GetComponent<ForensicsComponent>(footprint).DNAs, Is.Empty);
             var waterColor = GetSolution(footprint).GetColor(SProtoMan);
             Assert.That(footprint.Comp.Marks, Is.EqualTo(original.Select(mark =>
                 mark with { Color = waterColor.WithAlpha(mark.Color.A) })));
@@ -255,29 +272,38 @@ public sealed class FootprintTileTest : GameTest
     public async Task NewStepReplacesWashedMarks(string oldReagent, int expectedMarks)
     {
         await Setup();
+        Entity<FootprintComponent> footprint = default;
 
-        await Server.WaitAssertion(() =>
+        await Server.WaitPost(() =>
         {
             Soak("DNA-A", 1.5f, oldReagent);
             StepTo(0.3f);
             StepTo(0.55f);
             StepTo(0.8f);
 
-            var footprint = Footprints().Single();
+            footprint = Footprints().Single();
             if (oldReagent == "Blood")
             {
                 var mop = SEntMan.SpawnEntity(Mop, TestMap!.GridCoords);
                 Server.System<SharedInteractionSystem>()
                     .InteractDoAfter(_emitter, mop, footprint, TestMap.GridCoords.Offset(new Vector2(0.3f, 0.5f)), true, needHand: false);
             }
+        });
 
-            Assert.That(footprint.Comp.Marks, Has.Count.EqualTo(3));
+        await Server.WaitAssertion(() => Assert.That(footprint.Comp.Marks, Has.Count.EqualTo(3)));
 
+        await Server.WaitPost(() =>
+        {
             Soak("DNA-B", 5);
             StepTo(0.55f);
+        });
 
+        await Server.WaitAssertion(() =>
+        {
             Assert.That(footprint.Comp.Marks, Has.Count.EqualTo(expectedMarks));
             Assert.That(footprint.Comp.Marks[^1].Evaporates, Is.False);
+            if (oldReagent == "Blood")
+                Assert.That(SEntMan.GetComponent<ForensicsComponent>(footprint).DNAs, Does.Not.Contain("DNA-A"));
         });
     }
 
@@ -291,8 +317,9 @@ public sealed class FootprintTileTest : GameTest
     public async Task AreaCleanerCleansTileInOnePass(string puddleReagent, string footprintReagent)
     {
         await Setup();
+        EntityUid cleaner = default;
 
-        await Server.WaitAssertion(() =>
+        await Server.WaitPost(() =>
         {
             Soak("DNA-A", 5, footprintReagent);
             StepTo(0.3f);
@@ -305,10 +332,13 @@ public sealed class FootprintTileTest : GameTest
                     .TrySpillAt(TestMap!.Tile, new Solution(puddleReagent, FixedPoint2.New(4)), out _, sound: false), Is.True);
             }
 
-            var cleaner = SEntMan.SpawnEntity(Cleaner, TestMap!.GridCoords.Offset(new Vector2(1.5f, 0.5f)));
+            cleaner = SEntMan.SpawnEntity(Cleaner, TestMap!.GridCoords.Offset(new Vector2(1.5f, 0.5f)));
             Server.System<SharedTransformSystem>()
                 .SetCoordinates(cleaner, TestMap.GridCoords.Offset(new Vector2(0.5f, 0.5f)));
+        });
 
+        await Server.WaitAssertion(() =>
+        {
             // В луже 4 единицы, в трёх следах вместе 1.5.
             var expected = (puddleReagent == "Blood" ? 4f : 0f) + (footprintReagent == "Blood" ? 1.5f : 0f);
             Assert.That(GetAbsorbed(cleaner, "Blood"), Is.EqualTo(FixedPoint2.New(expected)));

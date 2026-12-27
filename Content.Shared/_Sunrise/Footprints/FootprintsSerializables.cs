@@ -126,9 +126,6 @@ public sealed partial class FootprintEmitterComponent : Component
     [ViewVariables(VVAccess.ReadOnly), DataField]
     public EntProtoId<FootprintComponent> FootprintPrototype = "Footstep";
 
-    [ViewVariables(VVAccess.ReadOnly), DataField]
-    public EntProtoId<FootprintComponent> DragMarkPrototype = "DragMark";
-
     /// <summary>
     /// Расстояние между следами при ходьбе.
     /// </summary>
