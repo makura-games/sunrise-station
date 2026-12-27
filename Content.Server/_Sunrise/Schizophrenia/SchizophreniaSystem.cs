@@ -1,3 +1,4 @@
+using Content.Server.Chat.Systems;
 using Content.Server.Popups;
 using Content.Shared._Sunrise.Schizophrenia;
 using Content.Shared.Alert;
@@ -26,6 +27,7 @@ namespace Content.Server._Sunrise.Schizophrenia;
 /// </summary>
 public sealed partial class SchizophreniaSystem : EntitySystem
 {
+    [Dependency] private ChatSystem _chat = default!;
     [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -93,6 +95,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         {
             UpdateSeverityAndTreatment((uid, comp), now);
             ProcessTierTimers((uid, comp), actor.PlayerSession, now);
+            UpdateCultistAbduction((uid, comp), now);
         }
     }
 
@@ -118,6 +121,36 @@ public sealed partial class SchizophreniaSystem : EntitySystem
 
         if (TryComp<ActorComponent>(ent.Owner, out var actor))
             RaiseNetworkEvent(new SchizophreniaClearEffectsEvent(), actor.PlayerSession);
+    }
+    [SubscribeLocalEvent]
+    private void OnSleepStateChanged(Entity<SchizophreniaComponent> ent, ref SleepStateChangedEvent args)
+    {
+        if (!args.FellAsleep)
+            return;
+
+        var comp = ent.Comp;
+        var now = _timing.CurTime;
+
+        if (comp.SeverityStage < comp.CultistAbductionMinStage)
+            return;
+
+        if (now < comp.SuppressionEndTime || HasActiveHallucination(ent.Owner, comp, now))
+            return;
+
+        if (!TryComp<ActorComponent>(ent.Owner, out var actor))
+            return;
+
+        if (!_random.Prob(comp.CultistAbductionChance))
+            return;
+
+        TriggerHallucinationByType(ent.Owner, comp, actor.PlayerSession, HallucinationType.CultistAbduction);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnWakeActionAttempt(Entity<SchizophreniaComponent> ent, ref WakeActionEvent args)
+    {
+        if (_timing.CurTime < ent.Comp.CultistAbductionEndTime)
+            args.Handled = true;
     }
 
     [SubscribeLocalEvent]
@@ -297,6 +330,13 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             case HallucinationType.TeslaApproach:
                 duration = comp.PhantomTeslaMaxDuration;
                 RaiseNetworkEvent(new SchizophreniaHallucinationEvent(type, GetNetEntity(target), 0f, customText), session);
+                break;
+            case HallucinationType.CultistAbduction:
+                var targetComp = EnsureComp<SchizophreniaComponent>(target);
+                duration = targetComp.CultistAbductionDuration;
+                EnsureComp<SleepingComponent>(target);
+                if (!SpawnCultistAbduction(target, targetComp))
+                    return false;
                 break;
 
             default:
@@ -514,6 +554,24 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         }
 
         return false;
+    }
+    private void UpdateCultistAbduction(Entity<SchizophreniaComponent> ent, TimeSpan now)
+    {
+        var comp = ent.Comp;
+        if (comp.CultistAbductionEndTime == TimeSpan.Zero || now < comp.CultistAbductionEndTime)
+            return;
+
+        comp.CultistAbductionEndTime = TimeSpan.Zero;
+        CleanupAllHallucinationsForViewer(ent.Owner);
+
+        if (TryComp<SleepingComponent>(ent.Owner, out var sleeping))
+        {
+            sleeping.WakeThreshold = FixedPoint2.New(2);
+            Dirty(ent.Owner, sleeping);
+            RemCompDeferred<SleepingComponent>(ent.Owner);
+        }
+
+        _chat.TryEmoteWithChat(ent.Owner, comp.CultistWakeEmote, ignoreActionBlocker: true);
     }
 
     private bool TryTriggerTierEpisode(

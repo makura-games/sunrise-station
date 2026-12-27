@@ -56,6 +56,8 @@ using Content.Shared.Maps;
 using Content.Shared.Nutrition.Components;
 using Robust.Shared.Containers;
 using Content.Shared.Weapons.Ranged.Systems;
+using Content.Shared.Popups;
+using Content.Shared.Bed.Sleep;
 
 namespace Content.Server._Sunrise.Schizophrenia;
 
@@ -143,6 +145,38 @@ public sealed partial class SchizophreniaSystem
                 {
                     comp.NextFootstepTime = _timing.CurTime + TimeSpan.FromSeconds(0.14);
                     PlayRusherStepSound(uid, comp.Viewer, rusherMap);
+                }
+
+                continue;
+            }
+            if (comp.IsCultistApproacher)
+            {
+                if (!Exists(comp.Viewer))
+                {
+                    CleanupHallucination(uid);
+                    continue;
+                }
+
+                var viewerMap = _transform.GetMapCoordinates(comp.Viewer);
+                var cultistMap = _transform.GetMapCoordinates(uid);
+                if (viewerMap.MapId != cultistMap.MapId)
+                {
+                    CleanupHallucination(uid);
+                    continue;
+                }
+
+                var toViewer = viewerMap.Position - cultistMap.Position;
+                var dist = toViewer.Length();
+                if (dist > 0.05f)
+                {
+                    var dir = toViewer / dist;
+                    var speed = TryComp<SchizophreniaComponent>(comp.Viewer, out var viewerSchizo)
+                        ? viewerSchizo.CultistApproachSpeed
+                        : 0.32f;
+
+                    var step = MathF.Min(dist, speed * frameTime);
+                    _transform.SetWorldPosition(uid, cultistMap.Position + dir * step);
+                    _transform.SetWorldRotation(uid, dir.ToWorldAngle());
                 }
 
                 continue;
@@ -754,6 +788,94 @@ public sealed partial class SchizophreniaSystem
 
         return false;
     }
+        /// <summary>
+    /// Спавнит вокруг спящего игрока фантомных культистов, один из которых медленно приближается к нему по прямой.
+    /// </summary>
+    /// <returns>True, если заспавнен хотя бы один культист.</returns>
+    public bool SpawnCultistAbduction(EntityUid target, SchizophreniaComponent comp)
+    {
+        if (!CanAssignPersonalLayer(target))
+            return false;
+
+        var spawnPositions = new List<MapCoordinates>(comp.CultistCount);
+        for (var i = 0; i < comp.CultistCount; i++)
+        {
+            if (TryFindFreeSpawnCoords(target, comp.MinCultistSpawnRadius, comp.MaxCultistSpawnRadius, out var coords, requireReachablePath: true))
+                spawnPositions.Add(coords);
+        }
+
+        if (spawnPositions.Count == 0)
+            return false;
+
+        if (!TryGetOrAssignPersonalLayer(target, out _))
+            return false;
+
+        var duration = comp.CultistAbductionDuration;
+        var viewerMap = _transform.GetMapCoordinates(target);
+        var approacherIdx = _random.Next(spawnPositions.Count);
+
+        for (var i = 0; i < spawnPositions.Count; i++)
+        {
+            var coords = spawnPositions[i];
+            var cultist = SpawnRandomPlayerClone(target, coords, duration + 0.5f, despawnOnHit: false, despawnOnInteract: false);
+            _physics.SetCanCollide(cultist, false);
+
+            EquipCultistOutfit(cultist, target, comp, duration + 0.5f);
+
+            var toViewer = viewerMap.Position - coords.Position;
+            if (toViewer.LengthSquared() > 0.001f)
+                _transform.SetWorldRotation(cultist, toViewer.ToWorldAngle());
+
+            if (i == approacherIdx && TryComp<HallucinationEntityComponent>(cultist, out var hallu))
+                hallu.IsCultistApproacher = true;
+        }
+
+        comp.CultistAbductionEndTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
+
+        if (TryComp<SleepingComponent>(target, out var sleeping))
+        {
+            sleeping.WakeThreshold = FixedPoint2.New(999);
+            Dirty(target, sleeping);
+        }
+
+        _audio.PlayGlobal(comp.CultistAbductionSound, Filter.Entities(target), false, AudioParams.Default.WithVolume(2f));
+
+        if (comp.CultistPopupPhraseCount > 0)
+        {
+            var phraseId = _random.Next(1, comp.CultistPopupPhraseCount + 1);
+            _popup.PopupEntity(Loc.GetString($"schizophrenia-cultist-popup-{phraseId}"), target, target, PopupType.LargeCaution);
+        }
+
+        return true;
+    }
+
+    private void EquipCultistOutfit(EntityUid cultist, EntityUid viewer, SchizophreniaComponent comp, float duration)
+    {
+        var coords = _transform.GetMapCoordinates(cultist);
+        var slotsToEquip = new (string Slot, EntProtoId Proto)[]
+        {
+            ("outerClothing", comp.CultistRobePrototype),
+            ("head", comp.CultistHoodPrototype),
+            ("shoes", comp.CultistShoesPrototype),
+        };
+
+        foreach (var (slot, proto) in slotsToEquip)
+        {
+            if (_inventory.TryGetSlotEntity(cultist, slot, out var existing))
+            {
+                _inventory.TryUnequip(cultist, slot, silent: true, force: true);
+                QueueDel(existing.Value);
+            }
+
+            var item = Spawn(proto, coords);
+            SetupPhantomVisibility(item, viewer, duration, despawnOnHit: false, despawnOnInteract: false);
+            _physics.SetCanCollide(item, false);
+
+            if (!_inventory.TryEquip(cultist, item, slot, silent: true, force: true))
+                QueueDel(item);
+        }
+    }
+
 
     private bool TryFindReachableTileCoords(
         EntityUid origin,

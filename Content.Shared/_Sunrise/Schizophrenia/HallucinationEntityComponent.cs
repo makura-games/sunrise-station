@@ -66,4 +66,9 @@ public sealed partial class HallucinationEntityComponent : Component
     /// </summary>
     [DataField]
     public bool HasShot;
+    /// <summary>
+    /// Является ли фантом ведущим культистом, медленно приближающимся к спящему игроку.
+    /// </summary>
+    [DataField]
+    public bool IsCultistApproacher;
 }

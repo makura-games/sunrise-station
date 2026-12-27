@@ -1,4 +1,5 @@
 using Content.Shared.Alert;
+using Content.Shared.Chat.Prototypes;
 using Content.Shared.Chemistry.Reagent;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
@@ -474,6 +475,7 @@ public sealed partial class SchizophreniaComponent : Component
     public float PhantomTeslaMaxDuration = 4f;
 
     #endregion
+
     #region Нападающие фантомы, существа и бегун
 
     /// <summary>
@@ -649,6 +651,94 @@ public sealed partial class SchizophreniaComponent : Component
 
     #endregion
 
+    #region Похищение культистами во сне
+
+    /// <summary>
+    /// Минимальная стадия шизофрении, с которой при засыпании может начаться галлюцинация с культистами.
+    /// </summary>
+    [DataField]
+    public short CultistAbductionMinStage = 3;
+
+    /// <summary>
+    /// Вероятность запуска галлюцинации с культистами при засыпании на 3+ стадии (от 0.0 до 1.0).
+    /// </summary>
+    [DataField]
+    public float CultistAbductionChance = 0.2f;
+
+    /// <summary>
+    /// Длительность галлюцинации с культистами, в течение которой игрок не может проснуться (в секундах).
+    /// </summary>
+    [DataField]
+    public float CultistAbductionDuration = 7f;
+
+    /// <summary>
+    /// Количество фантомных культистов, появляющихся вокруг спящего игрока.
+    /// </summary>
+    [DataField]
+    public int CultistCount = 4;
+
+    /// <summary>
+    /// Минимальный радиус появления культистов вокруг спящего игрока (в тайлах).
+    /// </summary>
+    [DataField]
+    public float MinCultistSpawnRadius = 1.5f;
+
+    /// <summary>
+    /// Максимальный радиус появления культистов вокруг спящего игрока (в тайлах).
+    /// </summary>
+    [DataField]
+    public float MaxCultistSpawnRadius = 2.5f;
+
+    /// <summary>
+    /// Скорость медленного приближения ведущего культиста к игроку (в тайлах/сек).
+    /// </summary>
+    [DataField]
+    public float CultistApproachSpeed = 0.30f;
+
+    /// <summary>
+    /// Прототип робы культиста.
+    /// </summary>
+    [DataField]
+    public EntProtoId CultistRobePrototype = "ClothingOuterRobesCult";
+
+    /// <summary>
+    /// Прототип капюшона культиста.
+    /// </summary>
+    [DataField]
+    public EntProtoId CultistHoodPrototype = "ClothingHeadHatHoodCulthood";
+
+    /// <summary>
+    /// Прототип обуви культиста.
+    /// </summary>
+    [DataField]
+    public EntProtoId CultistShoesPrototype = "ClothingShoesCult";
+
+    /// <summary>
+    /// Музыка, проигрываемая игроку во время галлюцинации с культистами.
+    /// </summary>
+    [DataField]
+    public SoundSpecifier CultistAbductionSound = new SoundPathSpecifier("/Audio/_Sunrise/Effects/Schizophrenia/abducting.ogg");
+
+    /// <summary>
+    /// Количество вариантов жутких попапов при появлении культистов в локализации.
+    /// </summary>
+    [DataField]
+    public int CultistPopupPhraseCount = 5;
+
+    /// <summary>
+    /// Эмоут, который автоматически срабатывает при пробуждении после галлюцинации с культистами.
+    /// </summary>
+    [DataField]
+    public ProtoId<EmotePrototype> CultistWakeEmote = "Scream";
+
+    /// <summary>
+    /// Время завершения текущей галлюцинации с культистами во сне.
+    /// </summary>
+    [DataField, AutoPausedField]
+    public TimeSpan CultistAbductionEndTime;
+
+    #endregion
+
     #region Окровавленные трупы и исчезновение живых
     /// <summary>
     /// Длительность плавного ухода тёмной виньетки за пределы экрана в конце галлюцинации с трупами (в секундах).
@@ -745,7 +835,8 @@ public enum HallucinationType : byte
     PhantomAirlockSteps,
     SpeechReplace,
     BrainTickle,
-    BloodyCorpses
+    BloodyCorpses,
+    CultistAbduction
 }
 
 /// <summary>

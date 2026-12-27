@@ -32,6 +32,13 @@ schizophrenia-heard-13 = {$name}, твоя ID-карта не настоящая
 schizophrenia-heard-14 = Все смотрят на тебя, {$name}.
 schizophrenia-heard-15 = {$name}, это всё не по-настоящему, проснись.
 
+schizophrenia-cultist-popup-1 = Тебя прямо сейчас забирают в ад!
+schizophrenia-cultist-popup-2 = Они заживо режут твою плоть!
+schizophrenia-cultist-popup-3 = Твою душу вырывают из тела!
+schizophrenia-cultist-popup-4 = Они утаскивают тебя во тьму!
+schizophrenia-cultist-popup-5 = Тебя приносят в жертву — ты бессилен!
+
+
 schizophrenia-voice-kill-1 = Голос нашёптывает: "{$player}, убей {$target}."
 schizophrenia-voice-kill-2 = Голос нашёптывает: "{$player}, убей {$target}, пока не поздно."
 schizophrenia-voice-kill-3 = Голос нашёптывает: "{$target} следит за тобой, {$player}... Убей его."
@@ -77,6 +84,8 @@ schizophrenia-ui-btn-tesla = Галлюцинация: летящая Тесла
 schizophrenia-ui-btn-airlock-steps = Галлюцинация: шлюз и шаги за стеной
 schizophrenia-ui-btn-speech-replace = Галлюцинация: подмена слов окружающих
 schizophrenia-ui-btn-bloody-corpses = Галлюцинация: окровавленные трупы вокруг
+schizophrenia-ui-btn-cultist-abduction = Похищение культистами (во сне)
+
 
 # Список 1: нереальность происходящего / пробуждение
 schizophrenia-replace-1-1 = {$name}, это всё неправда, проснись.

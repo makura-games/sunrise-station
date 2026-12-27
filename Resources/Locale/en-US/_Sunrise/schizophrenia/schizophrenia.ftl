@@ -30,6 +30,14 @@ schizophrenia-heard-13 = {$name}, your ID card is a fake.
 schizophrenia-heard-14 = Everyone is staring at you, {$name}.
 schizophrenia-heard-15 = {$name}, none of this is real, wake up.
 
+schizophrenia-cultist-popup-1 = They are dragging you to hell right now!
+schizophrenia-cultist-popup-2 = They are carving into your flesh alive!
+schizophrenia-cultist-popup-3 = Your soul is being torn from your body!
+schizophrenia-cultist-popup-4 = They are pulling you into the dark!
+schizophrenia-cultist-popup-5 = You are being sacrificed — you are helpless!
+schizophrenia-ui-btn-cultist-abduction = Cultist abduction (asleep)
+
+
 schizophrenia-voice-1 = You feel like someone is breathing down your neck...
 schizophrenia-voice-2 = "Don't trust them, they are all in on it..."
 schizophrenia-voice-3 = A quiet, indistinct whisper echoes inside your head.

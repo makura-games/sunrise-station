@@ -33,6 +33,7 @@ public sealed partial class SchizophreniaAdminWindow : DefaultWindow
         BtnSpeechReplace.OnPressed += _ => Trigger(HallucinationType.SpeechReplace);
         BtnBrainTickle.OnPressed += _ => Trigger(HallucinationType.BrainTickle);
         BtnBloodyCorpses.OnPressed += _ => Trigger(HallucinationType.BloodyCorpses);
+        BtnCultistAbduction.OnPressed += _ => Trigger(HallucinationType.CultistAbduction);
     }
 
     private void Trigger(HallucinationType type)

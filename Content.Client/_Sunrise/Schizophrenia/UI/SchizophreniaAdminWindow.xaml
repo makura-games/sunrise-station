@@ -22,5 +22,6 @@
         <Button Name="BtnSpeechReplace" Text="{Loc 'schizophrenia-ui-btn-speech-replace'}" />
         <Button Name="BtnBloodyCorpses" Text="{Loc 'schizophrenia-ui-btn-bloody-corpses'}" />
         <Button Name="BtnBrainTickle" Text="{Loc 'schizophrenia-ui-btn-brain-tickle'}" />
+        <Button Name="BtnCultistAbduction" Text="{Loc 'schizophrenia-ui-btn-cultist-abduction'}" />
     </BoxContainer>
 </DefaultWindow>
