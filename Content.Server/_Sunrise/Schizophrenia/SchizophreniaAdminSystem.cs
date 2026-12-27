@@ -100,7 +100,7 @@ public sealed partial class SchizophreniaSystem
 
                 if (newStage >= comp.MaxSeverityStage)
                 {
-                    comp.NextStageIncreaseTime = TimeSpan.MaxValue;
+                    comp.NextStageIncreaseTime = TimeSpan.Zero;
                     ScheduleNextSocialSymptom(comp, now);
                 }
                 else

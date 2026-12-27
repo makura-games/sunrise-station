@@ -498,7 +498,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     {
         if (comp.SeverityStage >= comp.MaxSeverityStage || comp.StageProgressionIntervals.Count == 0)
         {
-            comp.NextStageIncreaseTime = TimeSpan.MaxValue;
+            comp.NextStageIncreaseTime = TimeSpan.Zero;
             return;
         }
 
