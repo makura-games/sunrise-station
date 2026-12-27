@@ -42,18 +42,11 @@ public sealed class StationAnnouncementAudioTest
     [Test]
     public void VorbisDurationMatchesDecodedSamples()
     {
-        var directory = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);
-        string path;
-        do
-        {
-            path = Path.Combine(directory.FullName, "Resources", "Audio", "_Sunrise", "Announcements", "announce_dig.ogg");
-            if (File.Exists(path))
-                break;
-            directory = directory.Parent;
-        } while (directory != null);
-        Assert.That(File.Exists(path), Is.True, "Announcement audio fixture must be available in the checkout.");
-
-        var data = File.ReadAllBytes(path);
+        using var stream = typeof(StationAnnouncementAudioTest).Assembly.GetManifestResourceStream("Announcements.announce_dig.ogg");
+        Assert.That(stream, Is.Not.Null);
+        using var buffer = new MemoryStream();
+        stream.CopyTo(buffer);
+        var data = buffer.ToArray();
         var (samples, rate) = StationAnnouncementAudioLoader.DecodeMono(data);
         var duration = StationAnnouncementAudioLoader.GetDuration(data).TotalSeconds;
         Assert.Multiple(() =>
