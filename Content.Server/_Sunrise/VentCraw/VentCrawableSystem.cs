@@ -12,6 +12,7 @@ public sealed partial class VentCrawableSystem : EntitySystem
     [Dependency] private SharedPhysicsSystem _physicsSystem = default!;
     [Dependency] private SharedContainerSystem _containerSystem = default!;
     [Dependency] private SharedTransformSystem _xformSystem = default!;
+    [Dependency] private VentCrawVisibilitySystem _visibility = default!;
 
     public override void Initialize()
     {
@@ -47,6 +48,8 @@ public sealed partial class VentCrawableSystem : EntitySystem
         foreach (var entity in holder.Container.ContainedEntities.ToArray())
         {
             RemComp<BeingVentCrawComponent>(entity);
+            if (TryComp<VentCrawlerComponent>(entity, out var ventCrawComp))
+                _visibility.SetInTube((entity, ventCrawComp), false);
 
             var meta = MetaData(entity);
             _containerSystem.Remove(entity, holder.Container, reparent: false, force: true);
@@ -56,12 +59,6 @@ public sealed partial class VentCrawableSystem : EntitySystem
                 continue;
 
             _xformSystem.AttachToGridOrMap(entity, xform);
-
-            if (TryComp<VentCrawlerComponent>(entity, out var ventCrawComp))
-            {
-                ventCrawComp.InTube = false;
-                Dirty(entity , ventCrawComp);
-            }
 
             if (TryComp(entity, out PhysicsComponent? physics))
             {
