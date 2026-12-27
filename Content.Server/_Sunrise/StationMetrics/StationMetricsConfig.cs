@@ -22,10 +22,16 @@ public static class StationMetricsConfig
 
     // Сила станции
     public const float StrengthMax = 100f;
-    public const float StrengthSecurityMax = 40f;
-    public const float StrengthArmedCrewMax = 30f;
-    public const float StrengthMechsMax = 20f;
+    public const float StrengthSecurityMax = 35f;
+    public const float StrengthArmedCrewMax = 25f;
+    public const float StrengthMechsMax = 15f;
+    public const float StrengthSiliconsMax = 15f;
     public const float StrengthTechnologyMax = 10f;
+
+    // Вклад лояльных синтетиков в силу станции
+    public const float SiliconAiScore = 5f;
+    public const float SiliconUtilityBorgScore = 0.75f;
+    public const float SiliconCombatBorgScore = 1.5f;
 
     /// <summary>
     /// Доля живых игроков, которую должна составлять СБ для максимальной оценки на высоком онлайне.
