@@ -1,0 +1,15 @@
+- type: !PartialOnly entity
+  id: AiHeld
+  components:
+  - type: UserInterface
+    interfaces:
+      enum.StationAiNavigationKey.Key:
+        type: StationAiNavigationBoundUserInterface
+      enum.StationAiBorgsKey.Key:
+        type: StationAiBorgsBoundUserInterface
+  - type: IntrinsicUI
+    uis:
+      enum.StationAiNavigationKey.Key:
+        toggleAction: SunriseActionStationAiNavigation
+      enum.StationAiBorgsKey.Key:
+        toggleAction: SunriseActionStationAiBorgs
