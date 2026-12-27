@@ -72,6 +72,10 @@ public struct StationMetricsSnapshot
     public int StationUtilityMechCount;
     public int HostileMechCount;
     public float MechCombatScore;
+    public int LoyalBorgCount;
+    public int LoyalAiCount;
+    public int HostileSiliconCount;
+    public float SiliconCombatScore;
 
     /// <summary>
     /// Показатели без учёта бойцов спецопераций, чтобы вызов ОБР не менял стресс и силу станции.
@@ -91,6 +95,7 @@ public struct StationMetricsSnapshot
     public float StrengthSecurity;
     public float StrengthArmedCrew;
     public float StrengthMechs;
+    public float StrengthSilicons;
     public float StrengthTechnology;
     public float StrengthMaterials;
 
@@ -135,6 +140,11 @@ public struct StationDecisionInputs
     /// Оценка мехов станции, сглаженная EMA.
     /// </summary>
     public float MechScore;
+
+    /// <summary>
+    /// Оценка лояльных синтетиков станции, сглаженная EMA.
+    /// </summary>
+    public float SiliconScore;
 
     /// <summary>
     /// Максимальная за раунд оценка технологий.

@@ -6,7 +6,7 @@
   playTimeTracker: AntagSubvertedSilicon # Sunrise-Edit
   objective: roles-antag-subverted-silicon-objective
   storytellerStress: 2.0 # Sunrise-Edit
-  storytellerPresence: Silent # Sunrise-Edit
+  storytellerPresence: Dynamic # Sunrise-Edit
 
 - type: antag
   id: GenericSiliconAntagonist
@@ -14,7 +14,7 @@
   antagonist: true
   playTimeTracker: AntagSiliconAntagonist # Sunrise-Edit
   objective: never-shown
-  storytellerPresence: Silent # Sunrise-Edit
+  storytellerPresence: Dynamic # Sunrise-Edit
 
 ## Derelict Borgs
 

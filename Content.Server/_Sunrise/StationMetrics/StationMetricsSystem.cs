@@ -86,6 +86,7 @@ public sealed partial class StationMetricsSystem : EntitySystem
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
         SubscribeLocalEvent<SunriseAlertLevelChangedEvent>(OnAlertLevelChanged);
         SubscribeLocalEvent<CargoFundsSpentEvent>(OnCargoFundsSpent);
+        SubscribeLocalEvent<CheckAntagLoudEvent>(OnCheckSiliconAntagLoud);
     }
 
     /// <inheritdoc/>
@@ -222,12 +223,14 @@ public sealed partial class StationMetricsSystem : EntitySystem
         {
             ArmedCrew = StationMetricsFormulas.Ema(_smoothing.ArmedCrew, armedStationCrewScore, alpha),
             Mechs = StationMetricsFormulas.Ema(_smoothing.Mechs, metrics.MechCombatScore, alpha),
+            Silicons = StationMetricsFormulas.Ema(_smoothing.Silicons, metrics.SiliconCombatScore, alpha),
             Technology = MathF.Max(_smoothing.Technology, metrics.ResearchStorytellerScore),
             Materials = StationMetricsFormulas.DecayingMax(_smoothing.Materials, metrics.MaterialStrengthScore, decay),
         };
 
         metrics.Decision.ArmedCrewScore = smoothing.ArmedCrew ?? 0f;
         metrics.Decision.MechScore = smoothing.Mechs ?? 0f;
+        metrics.Decision.SiliconScore = smoothing.Silicons ?? 0f;
         metrics.Decision.TechnologyScore = smoothing.Technology;
         metrics.Decision.MaterialScore = smoothing.Materials;
 
@@ -243,6 +246,7 @@ public sealed partial class StationMetricsSystem : EntitySystem
     {
         public float? ArmedCrew;
         public float? Mechs;
+        public float? Silicons;
         public float Technology;
         public float Materials;
     }
