@@ -2,6 +2,7 @@ using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Content.Server._Sunrise.StationMetrics;
 using Content.Server._Sunrise.Storyteller.Components;
 using Content.Shared._Sunrise.Storyteller.Prototypes;
 using Content.Shared._Sunrise.SunriseCCVars;
@@ -43,7 +44,7 @@ public sealed partial class StorytellerSystem
         }
     }
 
-    private void RequestAiEventRecommendation(Entity<StorytellerRuleComponent> entity, StationMetrics metrics)
+    private void RequestAiEventRecommendation(Entity<StorytellerRuleComponent> entity, StationMetricsSnapshot metrics)
     {
         var url = _cfg.GetCVar(SunriseCCVars.StorytellerAiUrl);
         if (string.IsNullOrWhiteSpace(url))
@@ -123,7 +124,7 @@ public sealed partial class StorytellerSystem
         });
     }
 
-    private void ApplyAiDecision(Entity<StorytellerRuleComponent> entity, AiDecision decision, StationMetrics metrics)
+    private void ApplyAiDecision(Entity<StorytellerRuleComponent> entity, AiDecision decision, StationMetricsSnapshot metrics)
     {
         if (TerminatingOrDeleted(entity.Owner) || !Exists(entity.Owner))
             return;
@@ -194,7 +195,7 @@ public sealed partial class StorytellerSystem
         public float StationStrength { get; set; }
         public int CrewRosterCount { get; set; }
         public float MaterialStrengthScore { get; set; }
-        public Dictionary<string, int> CrewDistribution { get; set; } = new();
+        public IReadOnlyDictionary<string, int> CrewDistribution { get; set; } = new Dictionary<string, int>();
         public float PlayerJoinRate { get; set; }
         public float PlayerLeaveRate { get; set; }
         public int AvailableGhostRoles { get; set; }

@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server._Sunrise.StationMetrics;
 using Content.Server.Antag;
 using Content.Server.Chat.Managers;
 using Content.Server.GameTicking;
@@ -39,6 +40,30 @@ public sealed partial class FleshCultRuleSystem : GameRuleSystem<FleshCultRuleCo
         SubscribeLocalEvent<FleshCultRuleComponent, AfterAntagEntitySelectedEvent>(AfterEntitySelected);
         SubscribeLocalEvent<FleshCultRuleComponent, ObjectivesTextPrependEvent>(OnObjectivesTextPrepend);
         SubscribeLocalEvent<FleshCultSystem.FleshHeartStatusChangeEvent>(OnFleshHeartStatusChange);
+        SubscribeLocalEvent<CheckAntagLoudEvent>(OnCheckAntagLoud);
+    }
+
+    private void OnCheckAntagLoud(ref CheckAntagLoudEvent args)
+    {
+        if (args.IsLoud)
+            return;
+
+        var ruleQuery = QueryActiveRules();
+        while (ruleQuery.MoveNext(out _, out var rule, out _))
+        {
+            if (args.AntagPrototype != rule.FleshCultistPrototypeId &&
+                args.AntagPrototype != rule.FleshCultistLeaderPrototypeId)
+                continue;
+
+            foreach (var status in rule.FleshHearts.Values)
+            {
+                if (status is FleshHeartStatus.Active or FleshHeartStatus.Final)
+                {
+                    args.IsLoud = true;
+                    return;
+                }
+            }
+        }
     }
 
     protected override void Started(EntityUid uid,

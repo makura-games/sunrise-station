@@ -7,6 +7,7 @@
   objective: roles-antag-space-ninja-objective
   guides: [ SpaceNinja ]
   storytellerStress: 5.0 # Sunrise-Edit
+  storytellerPresence: Silent # Sunrise-Edit
   tags:
   - OffStation
   - Midround

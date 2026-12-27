@@ -15,6 +15,7 @@
   - type: GameRule
   - type: StorytellerRule
     storyTellerType: Classic
+    roundstartSecretChance: 0.8
 
 - type: entity
   parent: BaseGameRule
