@@ -131,6 +131,11 @@ public abstract partial class SharedHandsSystem
         if (!TryGetHeldItem(ent, handId, out var entity))
             return false;
 
+        // Sunrise added start - перехват фактического извлечения из руки
+        if (!TryRemoveHeldItemSunrise(ent, entity.Value))
+            return false;
+        // Sunrise added end
+
         // if item is a fake item (like with pulling), just delete it rather than bothering with trying to drop it into the world
         if (TryComp(entity, out VirtualItemComponent? @virtual))
             _virtualSystem.DeleteVirtualItem((entity.Value, @virtual), ent);
@@ -192,6 +197,11 @@ public abstract partial class SharedHandsSystem
 
         if (!ContainerSystem.CanInsert(entity, targetContainer))
             return false;
+
+        // Sunrise added start - контейнерная передача также извлекает предмет из руки
+        if (!TryRemoveHeldItemSunrise(ent, entity))
+            return false;
+        // Sunrise added end
 
         DoDrop(ent, hand, false);
         ContainerSystem.Insert(entity, targetContainer);
