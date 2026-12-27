@@ -19,8 +19,10 @@ namespace Content.IntegrationTests.Tests._Sunrise.StationMetrics;
 [TestOf(typeof(StorytellerSystem))]
 public sealed class StorytellerPacingTest : GameTest
 {
+    private const string ClassicSecret = "SunriseTestClassicSecret";
+
     [TestPrototypes]
-    private const string Prototypes = """
+    private const string Prototypes = $"""
         - type: weightedRandom
           id: SunriseTestStorytellerWeights
           weights:
@@ -28,14 +30,13 @@ public sealed class StorytellerPacingTest : GameTest
 
         - type: entity
           parent: StorytellerClassicRule
-          id: SunriseTestClassicSecret
+          id: {ClassicSecret}
           components:
           - type: StorytellerRule
             roundstartSecretChance: 1
         """;
 
     private static readonly EntProtoId Revolution = "Revolutionary";
-    private static readonly EntProtoId ClassicSecret = "SunriseTestClassicSecret";
     private static readonly EntProtoId Secret = "Secret";
     private static readonly EntProtoId Variation = "BasicRoundstartVariation";
     private static readonly EntProtoId InsaneRule = "StorytellerInsaneRule";

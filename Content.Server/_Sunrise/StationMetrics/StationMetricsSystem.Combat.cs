@@ -170,7 +170,7 @@ public sealed partial class StationMetricsSystem
 
     private EntityUid? FindCarryingMob(EntityUid uid)
     {
-        while (TryComp<TransformComponent>(uid, out var xform) && xform.ParentUid.Valid)
+        while (TryComp(uid, out TransformComponent? xform) && xform.ParentUid.Valid)
         {
             uid = xform.ParentUid;
             if (HasComp<MobStateComponent>(uid))

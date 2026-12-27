@@ -549,7 +549,7 @@ public sealed partial class StationMetricsSystem
     /// </summary>
     private bool IsOnOtherStation(EntityUid uid)
     {
-        return TryComp<TransformComponent>(uid, out var xform) &&
+        return TryComp(uid, out TransformComponent? xform) &&
                xform.GridUid is { } grid &&
                _stationSystem.GetOwningStation(grid) is { } station &&
                !HasComp<MainStationComponent>(station);
