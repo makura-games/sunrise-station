@@ -1,0 +1,94 @@
+light_mode unshaded;
+
+uniform highp float quadHalfSize;
+uniform highp float waveRadius;
+uniform highp float maxRadius;
+uniform highp float trailWidth;
+uniform highp float outerGlow;
+uniform highp float fadeStartRatio;
+uniform highp vec3 coreColor;
+uniform highp vec3 crestColor;
+uniform highp vec3 trailColor;
+uniform highp float opacity;
+uniform highp float shimmerStrength;
+uniform highp float reducedMotion;
+
+// Минимальные ширины гауссовых гребня и ядра волны.
+const highp float MinimumCrestSigma = 0.08;
+const highp float MinimumCoreSigma = 0.05;
+
+void fragment()
+{
+    highp float progress = clamp(waveRadius / max(0.01, maxRadius), 0.0, 1.0);
+    highp float edgeFade = 1.0 - smoothstep(clamp(fadeStartRatio, 0.0, 0.99), 1.0, progress);
+    if (edgeFade <= 0.001)
+    {
+        COLOR = vec4(0.0);
+        return;
+    }
+
+    // Плавное истончение толщины гребня, ядра и шлейфа на границе MaxRadius
+    highp float thicknessScale = mix(0.18, 1.0, edgeFade);
+    highp float effTrail = max(0.12, trailWidth * thicknessScale);
+    highp float effOuter = max(0.10, outerGlow * mix(0.20, 1.0, edgeFade));
+
+    highp vec2 localMeters = (UV - vec2(0.5)) * (2.0 * quadHalfSize);
+    highp float dist = length(localMeters);
+    highp float signedDist = dist - waveRadius;
+
+    if (signedDist > effOuter || signedDist < -effTrail - 0.5)
+    {
+        COLOR = vec4(0.0);
+        return;
+    }
+
+    // 1. Мягкое свечение впереди фронта
+    highp float forwardGlow = 0.0;
+    if (signedDist >= 0.0)
+    {
+        highp float fwdSigma = max(MinimumCrestSigma, effOuter * 0.43);
+        forwardGlow = exp(-(signedDist * signedDist) / (fwdSigma * fwdSigma)) * (1.0 - smoothstep(0.0, effOuter, signedDist));
+    }
+
+    // 2. Яркий гребень и горячее ядро фронта (с истончением к границе)
+    highp float crestSigma = max(MinimumCrestSigma, 0.52 * thicknessScale);
+    highp float coreSigma = max(MinimumCoreSigma, 0.24 * thicknessScale);
+    highp float crestOffset = 0.10 * thicknessScale;
+    highp float coreOffset = 0.05 * thicknessScale;
+
+    highp float crest = exp(-((signedDist + crestOffset) * (signedDist + crestOffset)) / (crestSigma * crestSigma));
+    highp float hotCore = exp(-((signedDist + coreOffset) * (signedDist + coreOffset)) / (coreSigma * coreSigma));
+
+    // 3. Широкий шлейф позади фронта с опциональным мерцанием
+    highp float trail = 0.0;
+    if (signedDist <= 0.0 && signedDist >= -effTrail)
+    {
+        highp float t = clamp(-signedDist / effTrail, 0.0, 1.0);
+        highp float trailEnvelope = pow(1.0 - t, 1.65);
+        highp float shimmer = 1.0;
+
+        if (reducedMotion < 0.5 && shimmerStrength > 0.001)
+        {
+            highp float angle = dist > 0.0001 ? atan(localMeters.y, localMeters.x) : 0.0;
+            highp float rippleA = sin(dist * 3.1 - TIME * 7.5 + sin(angle * 6.0) * 1.4);
+            highp float rippleB = cos(angle * 12.0 + TIME * 2.2 - dist * 1.3);
+            highp float rawShimmer = 0.80 + 0.20 * (0.6 * rippleA + 0.4 * rippleB);
+            shimmer = mix(1.0, rawShimmer, clamp(shimmerStrength, 0.0, 1.0));
+        }
+
+        trail = trailEnvelope * shimmer;
+    }
+
+    highp vec3 rgb = mix(trailColor, crestColor, clamp(crest + forwardGlow * 0.65, 0.0, 1.0));
+    rgb = mix(rgb, coreColor, clamp(hotCore, 0.0, 1.0));
+
+    highp float baseAlpha = clamp(
+        forwardGlow * 0.38 +
+        crest * 0.88 +
+        trail * 0.44,
+        0.0,
+        1.0);
+
+    highp float alpha = clamp(baseAlpha * opacity * edgeFade, 0.0, 0.95);
+    COLOR = vec4(rgb, alpha);
+}
