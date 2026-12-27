@@ -48,17 +48,22 @@ public abstract partial class SharedPinpointerSystem : EntitySystem
         if (!Resolve(ent, ref ent.Comp))
             return;
 
-        var pinpointer = ent.Comp;
+        // Sunrise edit start - при назначении точки обновляем направление после выбора цели.
+        if (AssignTarget(ent.Comp, target) && ent.Comp.IsActive)
+            UpdateDirectionToTarget(ent);
+    }
 
-        ClearCoordinateTarget(pinpointer); // Sunrise added - сброс точки нужен и при двух пустых целях.
-        if (pinpointer.Target == target)
-            return;
+    protected bool AssignTarget(PinpointerComponent pinpointer, EntityUid? target)
+    {
+        if (pinpointer.CoordinateTarget == null && pinpointer.Target == target)
+            return false;
 
+        ClearCoordinateTarget(pinpointer);
+        // Sunrise edit end
         pinpointer.Target = target;
         if (pinpointer.UpdateTargetName)
             pinpointer.TargetName = target == null ? null : Identity.Name(target.Value, EntityManager);
-        if (pinpointer.IsActive)
-            UpdateDirectionToTarget(ent);
+        return true; // Sunrise added - цель изменилась.
     }
 
     /// <summary>

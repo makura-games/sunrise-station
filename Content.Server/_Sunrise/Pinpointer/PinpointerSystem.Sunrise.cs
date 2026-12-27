@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
 using Content.Server.Popups;
 using Content.Shared.Pinpointer;
 using Content.Shared.Verbs;
@@ -24,42 +25,41 @@ public sealed partial class PinpointerSystem
     public void PointAt(Entity<PinpointerComponent> ent, EntityUid? target, EntityCoordinates? coordinates = null, string? name = null)
     {
         var pointer = ent.AsNullable();
-        SetTarget(pointer, target);
+        AssignTarget(ent.Comp, target);
         if (target == null && coordinates is { } point)
             SetCoordinateTarget(ent.Comp, point, name);
 
         var active = target != null || coordinates != null;
+        var wasActive = ent.Comp.IsActive;
+        var oldDistance = ent.Comp.DistanceToTarget;
         SetActive(pointer, active);
-        if (active)
-            UpdateDirectionToTarget(pointer);
-        else
+        if (!active)
+        {
             SetDistance(pointer, Distance.Unknown);
+            UpdateAppearance(pointer);
+            return;
+        }
 
-        UpdateAppearance(pointer);
+        UpdateDirectionToTarget(pointer);
+        // При смене расстояния экран уже обновился вместе с направлением.
+        if (!wasActive && oldDistance == ent.Comp.DistanceToTarget)
+            UpdateAppearance(pointer);
     }
 
-    private bool TryUpdateCoordinateTarget(Entity<PinpointerComponent> ent)
+    private Vector2? GetTargetDirection(Entity<PinpointerComponent> ent)
     {
-        if (ent.Comp.CoordinateTarget is not { } target)
-            return false;
+        if (ent.Comp.CoordinateTarget is not { } point)
+            return ent.Comp.Target is { } target && Exists(target) ? CalculateDirection(ent.Owner, target) : null;
 
-        var distance = Distance.Unknown;
-        if (target.IsValid(EntityManager))
-        {
-            var destination = _transform.ToMapCoordinates(target);
-            var source = _transform.GetMapCoordinates(ent.Owner);
-            if (source.MapId != MapId.Nullspace && source.MapId == destination.MapId)
-            {
-                var direction = destination.Position - source.Position;
-                TrySetArrowAngle(ent.AsNullable(), direction.ToWorldAngle());
-                distance = CalculateDistance(direction, ent.Comp);
-            }
-        }
-        var oldDistance = ent.Comp.DistanceToTarget;
-        SetDistance(ent.AsNullable(), distance);
-        if (oldDistance != ent.Comp.DistanceToTarget)
-            UpdateAppearance(ent.AsNullable());
-        return true;
+        if (!point.IsValid(EntityManager))
+            return null;
+
+        var destination = _transform.ToMapCoordinates(point);
+        var source = _transform.GetMapCoordinates(ent.Owner);
+        if (source.MapId == MapId.Nullspace || source.MapId != destination.MapId)
+            return null;
+
+        return destination.Position - source.Position;
     }
 
     private void AddSwitchVerb(Entity<PinpointerComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
