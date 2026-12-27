@@ -859,7 +859,7 @@
     - id: WeaponPistolMk58
       prob: 0.8
       orGroup: PistolT1Pool
-    - id: WeaponPistolViper
+    - id: WeaponPistolViperWorn
       prob: 0.15
       orGroup: PistolT1Pool
     - id: WeaponPistolM1984
@@ -897,7 +897,7 @@
     - id: WeaponPistolMk58
       prob: 0.8
       orGroup: PistolT1Pool
-    - id: WeaponPistolViper
+    - id: WeaponPistolViperWorn
       prob: 0.15
       orGroup: PistolT1Pool
     - id: WeaponPistolM1984
@@ -938,7 +938,7 @@
     - id: SpaceCash1000
       prob: 0.4
     # Weapons
-    - id: WeaponPistolViper
+    - id: WeaponPistolViperWorn
       prob: 0.7
       orGroup: PistolT2Pool
     - id: WeaponPistolM1984
@@ -977,7 +977,7 @@
     - id: WeaponPistolM1984
       prob: 0.85
       orGroup: PistolT3Pool
-    - id: WeaponPistolViper
+    - id: WeaponPistolViperWorn
       prob: 0.15
       orGroup: PistolT3Pool
     - id: MagazineBoxPistolSP
@@ -1101,7 +1101,7 @@
   components:
   - type: SpawnItemsOnUse
     items:
-    - id: WeaponSniperMosin
+    - id: WeaponSniperMosinWorn
       prob: 0.9
     - id: SpeedLoaderHeavyRifleRFMJ
       prob: 0.8
@@ -1192,22 +1192,25 @@
       prob: 0.15
       orGroup: SalvHardPool
     - id: ClothingOuterEVASuitPirate
-      prob: 0.2
+      prob: 0.02
+      orGroup: SalvHardPool
+    - id: ClothingOuterEVASuitPirateDamaged
+      prob: 0.18
       orGroup: SalvHardPool
     - id: ClothingOuterArmorBasic
       prob: 0.2
       orGroup: SalvHardPool
     - id: ClothingOuterEVASuitPirateArmoredAlt
-      prob: 0.01
+      prob: 0.026
       orGroup: SalvHardPool
     - id: ClothingOuterEVASuitPirateArmoredAltDamaged
-      prob: 0.25
+      prob: 0.234
       orGroup: SalvHardPool
     - id: ClothingOuterEVASuitPirateArmored
-      prob: 0.01
+      prob: 0.041
       orGroup: SalvHardPool
     - id: ClothingOuterEVASuitPirateArmoredDamaged
-      prob: 0.4
+      prob: 0.369
       orGroup: SalvHardPool
     # Items
     - id: LootSpawnerMaterialsSurplus
@@ -1244,10 +1247,10 @@
     - id: LootSpawnerMaterialsHighValueConstruction
       prob: 0.4
     - id: ClothingOuterEVASuitPirateArmoredAlt
-      prob: 0.05
+      prob: 0.045
       orGroup: PirateArmoredEVAHardsuitPool
     - id: ClothingOuterEVASuitPirateArmoredAltDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: PirateArmoredEVAHardsuitPool
     # Bonus Loot T1
     - id: PirateAmpulaSpawnerT3
@@ -1910,22 +1913,22 @@
       prob: 0.3
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirate
-      prob: 0.2
+      prob: 0.06
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateDamaged
-      prob: 0.4
+      prob: 0.54
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmoredAlt
-      prob: 0.05
+      prob: 0.045
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmoredAltDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmored
-      prob: 0.05
+      prob: 0.045
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmoredDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: SalvHardPool2
     # Items
     - id: PirateMedSpawner03
@@ -1979,10 +1982,10 @@
     - id: BrutepackAdvanced1
       prob: 0.25
     - id: ClothingOuterHardsuitPrivateer
-      prob: 0.05
+      prob: 0.045
       orGroup: PrivateerArmoredHardsuitPool
     - id: ClothingOuterHardsuitPrivateerDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: PrivateerArmoredHardsuitPool
     # Bonus Loot T2
     - id: PirateAmpulaSpawnerT2
@@ -2489,11 +2492,8 @@
     - id: CrateAmmunitionSmallDragunov
       prob: 0.05
       orGroup: dragunovPool
-    - id: WeaponSniperDragunov
-      prob: 0.5
-      orGroup: dragunovPool
-    - id:  WeaponSniperDragunov
-      prob: 0.5
+    - id: WeaponSniperDragunovWorn
+      prob: 1
       orGroup: dragunovPool
     # Items
     - id: MagazineDragunovFMJ
@@ -2743,22 +2743,22 @@
       prob: 0.25
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirate
-      prob: 0.2
+      prob: 0.06
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateDamaged
-      prob: 0.4
+      prob: 0.54
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmoredAlt
-      prob: 0.05
+      prob: 0.045
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmoredAltDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmored
-      prob: 0.05
+      prob: 0.045
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmoredDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: SalvHardPool2
     # Bonus Loot
     - id: PirateGrenadeSpawnerT1Veteran
@@ -2803,22 +2803,22 @@
       prob: 0.3
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirate
-      prob: 0.2
+      prob: 0.06
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateDamaged
-      prob: 0.4
+      prob: 0.54
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmoredAlt
-      prob: 0.05
+      prob: 0.045
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmoredAltDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmored
-      prob: 0.05
+      prob: 0.045
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmoredDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: SalvHardPool2
     # ORE
     - id: SteelOre
@@ -2877,27 +2877,18 @@
     # Weapons
     - id: CombatKnife
       prob: 0.15
-    - id: WeaponRifleSKM24Syndi
+    - id: WeaponRifleSKM24SyndiWorn
       prob: 0.5
       orGroup: Skm25Pool
-    - id: WeaponRifleSKM24
-      prob: 0.15
-      orGroup: Skm25Pool
-    - id: WeaponRifleSKM24
-      prob: 0.15
-      orGroup: Skm25Pool
-    - id: WeaponRifleSKM24
-      prob: 0.15
-      orGroup: Skm25Pool
-    - id: WeaponRifleSKM24
-      prob: 0.15
+    - id: WeaponRifleSKM24Worn
+      prob: 0.6
       orGroup: Skm25Pool
     # Armor
     - id: ClothingOuterHardsuitPrivateer
-      prob: 0.05
+      prob: 0.045
       orGroup: PrivateerHardsuitPool
     - id: ClothingOuterHardsuitPrivateerDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: PrivateerHardsuitPool
     # Bonus Loot T3
     - id: PirateAmpulaSpawnerT3
@@ -2985,7 +2976,7 @@
     - id: WeaponRifleSKM24Scrap
       prob: 0.5
       orGroup: Skm25Pool
-    - id: WeaponRifleSKM24
+    - id: WeaponRifleSKM24Worn
       prob: 0.1
       orGroup: Skm25Pool
     - id: CombatKnife
@@ -3012,22 +3003,22 @@
       prob: 0.25
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirate
-      prob: 0.2
+      prob: 0.06
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateDamaged
-      prob: 0.4
+      prob: 0.54
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmoredAlt
-      prob: 0.05
+      prob: 0.045
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmoredAltDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmored
-      prob: 0.05
+      prob: 0.045
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmoredDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: SalvHardPool2
     # Bonus Loot T1
     - id: Doubloon1
@@ -3077,17 +3068,8 @@
     # Weapons
     - id: CombatKnife
       prob: 0.15
-    - id: WeaponRifleSKM24
-      prob: 0.4
-      orGroup: Skm25Pool
-    - id: WeaponRifleSKM24
-      prob: 0.25
-      orGroup: Skm25Pool
-    - id: WeaponRifleSKM24
-      prob: 0.25
-      orGroup: Skm25Pool
-    - id: WeaponRifleSKM24
-      prob: 0.15
+    - id: WeaponRifleSKM24Worn
+      prob: 1.05
       orGroup: Skm25Pool
     - id: MagazineLightRifleEmpty
       prob: 0.9
@@ -3104,10 +3086,10 @@
       prob: 0.5
       orGroup: ScafPool
     - id: ClothingOuterHardsuitScaf
-      prob: 0.05
+      prob: 0.045
       orGroup: ScafPool
     - id: ClothingOuterHardsuitScafDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: ScafPool
     - id: ClothingBeltMercWebbing
       prob: 0.25
@@ -3176,22 +3158,22 @@
       prob: 0.25
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirate
-      prob: 0.2
+      prob: 0.06
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateDamaged
-      prob: 0.4
+      prob: 0.54
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmoredAlt
-      prob: 0.05
+      prob: 0.045
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmoredAltDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmored
-      prob: 0.05
+      prob: 0.045
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmoredDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: SalvHardPool2
     # Bonus Loot T3
     - id: PirateAmpulaSpawnerT3
@@ -3223,7 +3205,7 @@
       prob: 0.15
     - id: WeaponSubMachineGunMakeshift
       prob: 0.2
-    - id: WeaponSubMachineGunPPSH
+    - id: WeaponSubMachineGunPPSHWorn
       prob: 0.5
     - id: MagazinePistolSubMachineGunPPSH
       prob: 0.3
@@ -3247,22 +3229,22 @@
       prob: 0.15
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmored
-      prob: 0.25
+      prob: 0.065
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmoredDamaged
-      prob: 0.4
+      prob: 0.585
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmoredAlt
-      prob: 0.25
+      prob: 0.065
       orGroup: SalvHardPool2
     - id: ClothingOuterEVASuitPirateArmoredAltDamaged
-      prob: 0.4
+      prob: 0.585
       orGroup: SalvHardPool2
     - id: ClothingOuterHardsuitPrivateer
-      prob: 0.05
+      prob: 0.045
       orGroup: SalvHardPool2
     - id: ClothingOuterHardsuitPrivateerDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: SalvHardPool2
     # Bonus Loot T1
     - id: Doubloon1
@@ -3291,7 +3273,7 @@
     - id: WeaponPistolMk58
       prob: 0.5
       orGroup: PistolT3Pool
-    - id: WeaponPistolViper
+    - id: WeaponPistolViperWorn
       prob: 0.4
       orGroup: PistolT3Pool
     - id: WeaponPistolM1984
@@ -3312,10 +3294,10 @@
     - id: ClothingBeltMilitaryWebbing
       prob: 0.25
     - id: ClothingOuterHardsuitPrivateer
-      prob: 0.05
+      prob: 0.045
       orGroup: PrivateerHardsuitPool
     - id: ClothingOuterHardsuitPrivateerDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: PrivateerHardsuitPool
     # Bonus Loot T3
     - id: PirateAmpulaSpawnerT3
@@ -3351,10 +3333,10 @@
     # Cash
     - id: PirateCashSpawner06
     # Weapons
-    - id: WeaponPistolViper
+    - id: WeaponPistolViperWorn
       prob: 0.5
       orGroup: PistolT3Pool
-    - id: SunriseWeaponSubMachineGunUzi
+    - id: SunriseWeaponSubMachineGunUziWorn
       prob: 0.33
       orGroup: PistolT3Pool
     - id: RiotBulletShield
@@ -3372,10 +3354,10 @@
     - id: ClothingBeltMilitaryWebbing
       prob: 0.25
     - id: ClothingOuterHardsuitPrivateer
-      prob: 0.05
+      prob: 0.045
       orGroup: PrivateerHardsuitPool
     - id: ClothingOuterHardsuitPrivateerDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: PrivateerHardsuitPool
     # Bonus Loot T3
     - id: PirateAmpulaSpawnerT3
@@ -3419,10 +3401,10 @@
     - id: ClothingBeltSyndieWebbing
       prob: 0.25
     - id: ClothingOuterHardsuitPrivateer
-      prob: 0.05
+      prob: 0.045
       orGroup: PrivateerHardsuitPool
     - id: ClothingOuterHardsuitPrivateerDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: PrivateerHardsuitPool
     - id: BolaSyndicateDespawn
       prob: 0.9
@@ -3493,10 +3475,10 @@
     - id: ClothingBeltSyndieWebbing
       prob: 0.25
     - id: ClothingOuterHardsuitPrivateer
-      prob: 0.05
+      prob: 0.045
       orGroup: PrivateerArmoredHardsuitPool
     - id: ClothingOuterHardsuitPrivateerDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: PrivateerArmoredHardsuitPool
     # Bonus Loot T3
     - id: PirateAmpulaSpawnerT3
@@ -3534,11 +3516,8 @@
     - id: PirateCashSpawner01
     - id: PirateCashSpawner03
     # Weapons
-    - id: WeaponLightMachineGunL6
-      prob: 0.5
-      orGroup: WeaponMGPool
-    - id: WeaponLightMachineGunL6
-      prob: 0.5
+    - id: WeaponLightMachineGunL6Worn
+      prob: 1
       orGroup: WeaponMGPool
     - id: MagazineLightRifleBox
       prob: 0.15
@@ -3569,10 +3548,10 @@
     - id: ClothingHeadHelmetHardsuitScaf
       prob: 0.05
     - id: ClothingOuterHardsuitScaf
-      prob: 0.05
+      prob: 0.045
       orGroup: ScafHardsuitPool
     - id: ClothingOuterHardsuitScafDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: ScafHardsuitPool
     # Bonus Loot T3
     - id: PirateAmpulaSpawnerT3
@@ -3603,7 +3582,7 @@
     - id: PirateCashSpawner01
     - id: PirateCashSpawner03
     # Weapons
-    - id: WeaponLightMachineGunRPD
+    - id: WeaponLightMachineGunRPDWorn
       prob: 0.15
     # Items
     - id: MagazineLightRifleBeltBox
@@ -3630,10 +3609,10 @@
     - id: LootSpawnerMaterialsHighValueConstruction
       prob: 0.4
     - id: ClothingOuterHardsuitPrivateer
-      prob: 0.05
+      prob: 0.045
       orGroup: PrivateerArmoredHardsuitPool
     - id: ClothingOuterHardsuitPrivateerDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: PrivateerArmoredHardsuitPool
     # Bonus Loot T3
     - id: PirateAmpulaSpawnerT3
@@ -3670,10 +3649,10 @@
     # Items
     - id: PirateMedSpawner03
     - id: ClothingOuterHardsuitPrivateer
-      prob: 0.05
+      prob: 0.045
       orGroup: PrivateerArmoredHardsuitPool
     - id: ClothingOuterHardsuitPrivateerDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: PrivateerArmoredHardsuitPool
     # Bonus Loot T3
     - id: PirateAmpulaSpawnerT3
@@ -3721,10 +3700,10 @@
     # Items
     - id: PirateMedSpawner03
     - id: ClothingOuterHardsuitPrivateer
-      prob: 0.05
+      prob: 0.045
       orGroup: PrivateerHardsuitPool
     - id: ClothingOuterHardsuitPrivateerDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: PrivateerHardsuitPool
     # Bonus Loot T3
     - id: PirateAmpulaSpawnerT3
@@ -3771,10 +3750,10 @@
     - id: PirateCashSpawner03
     - id: PirateCashSpawner03
     # Weapons
-    - id: WeaponLightMachineGunDP28
+    - id: WeaponLightMachineGunDP28Worn
       prob: 0.4
       orGroup: DP28Pool
-    - id: WeaponSubMachineGunPPSH
+    - id: WeaponSubMachineGunPPSHWorn
       prob: 0.15
       orGroup: DP28Pool
     - id: CrateAmmunitionSmallLightRifle
@@ -3792,10 +3771,10 @@
     - id: CrateAmmunitionSmallLightRifle
       prob: 0.25
     - id: ClothingOuterHardsuitPrivateer
-      prob: 0.05
+      prob: 0.045
       orGroup: PrivateerArmoredHardsuitPool
     - id: ClothingOuterHardsuitPrivateerDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: PrivateerArmoredHardsuitPool
     # Bonus Loot T3
     - id: PirateAmpulaSpawnerT3
@@ -3852,10 +3831,10 @@
     # Items
     - id: PirateMedSpawner03
     - id: ClothingOuterHardsuitPrivateer
-      prob: 0.05
+      prob: 0.045
       orGroup: PrivateerHardsuitPool
     - id: ClothingOuterHardsuitPrivateerDamaged
-      prob: 0.4
+      prob: 0.405
       orGroup: PrivateerHardsuitPool
     # Bonus Loot T3
     - id: PirateAmpulaSpawnerT3
@@ -4009,30 +3988,32 @@
     # Weapons
     - id: CombatKnife
       prob: 0.15
-    - id: WeaponRifleSKM28
+    - id: WeaponRifleSKM28Worn
       prob: 0.7
     - id: WeaponPistolM1911
       prob: 0.3
     # Armor
     - id: ClothingOuterHardsuitPrivateer
-      prob: 0.2
+      prob: 0.06
       orGroup: EvaHelmPool
     - id: ClothingOuterHardsuitPrivateerDamaged
-      prob: 0.4
+      prob: 0.54
       orGroup: EvaHelmPool
     - id: ClothingHeadHelmetPirateAlt
       orGroup: EvaHelmPool
     - id: ClothingHeadHelmetPirateAlt2
       orGroup: EvaHelmPool
     - id: ClothingOuterEVASuitPirateArmoredAlt
+      prob: 0.14
       orGroup: EvaPiratePool
     - id: ClothingOuterEVASuitPirateArmoredAltDamaged
-      prob: 0.4
+      prob: 1.26
       orGroup: EvaPiratePool
     - id: ClothingOuterEVASuitPirateArmored
+      prob: 0.14
       orGroup: EvaPiratePool
     - id: ClothingOuterEVASuitPirateArmoredDamaged
-      prob: 0.4
+      prob: 1.26
       orGroup: EvaPiratePool
     # Cyber
     - id: CyberEyeNightVisionBox

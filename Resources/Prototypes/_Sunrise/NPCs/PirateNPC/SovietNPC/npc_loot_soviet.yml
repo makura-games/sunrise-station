@@ -259,9 +259,10 @@
   - type: SpawnItemsOnUse
     items:
     - id: WeaponRifleSKM24
-      prob: 0.1
+      prob: 0.11
       orGroup: WeaponPool
     - id: WeaponRifleSKM24Worn
+      prob: 0.99
       orGroup: WeaponPool
     - id: MagazineLightRifleEmpty
       prob: 0.8
@@ -295,8 +296,14 @@
   components:
   - type: SpawnItemsOnUse
     items:
+    - id: WeaponSubMachineGunPPSHWorn
+      prob: 0.225
+      orGroup: PPSHDrop
     - id: WeaponSubMachineGunPPSH
-      prob: 0.25
+      prob: 0.025
+      orGroup: PPSHDrop
+    - prob: 0.75
+      orGroup: PPSHDrop
     - id: MagazinePistolSubMachineGunPPSH
       prob: 0.3
     - id: MagazinePistolSubMachineGunPPSH
@@ -328,8 +335,14 @@
   components:
   - type: SpawnItemsOnUse
     items:
+    - id: WeaponSubMachineGunPPSHWorn
+      prob: 0.225
+      orGroup: PPSHDrop
     - id: WeaponSubMachineGunPPSH
-      prob: 0.25
+      prob: 0.025
+      orGroup: PPSHDrop
+    - prob: 0.75
+      orGroup: PPSHDrop
     - id: MagazinePistolSubMachineGunPPSH
       prob: 0.3
     - id: MagazinePistolSubMachineGunPPSH
@@ -362,8 +375,14 @@
   components:
   - type: SpawnItemsOnUse
     items:
+    - id: WeaponRifleSKM24Worn
+      prob: 0.225
+      orGroup: SKM24Drop
     - id: WeaponRifleSKM24
-      prob: 0.25
+      prob: 0.025
+      orGroup: SKM24Drop
+    - prob: 0.75
+      orGroup: SKM24Drop
     - id: MagazineLightRifleEmpty
       prob: 0.8
     - id: MagazineLightRifleEmpty
@@ -394,11 +413,17 @@
     - id: PirateCashSpawner07
       prob: 0.5
     # Weapons
+    - id: SunriseWeaponPistolAPSWorn
+      prob: 0.225
+      orGroup: Weapon
     - id: SunriseWeaponPistolAPS
-      prob: 0.25
+      prob: 0.025
       orGroup: Weapon
     - id: WeaponSubMachineGunPPSH
-      prob: 0.05
+      prob: 0.005
+      orGroup: Weapon
+    - id: WeaponSubMachineGunPPSHWorn
+      prob: 0.045
       orGroup: Weapon
     - id: MagazinePistolSubMachineGunPPSH
       prob: 0.4
@@ -472,8 +497,14 @@
     # Cash
     - id: PirateCashSpawner08
     # Weapons
+    - id: SunriseWeaponPistolAPSWorn
+      prob: 0.81
+      orGroup: APSDrop
     - id: SunriseWeaponPistolAPS
-      prob: 0.9
+      prob: 0.09
+      orGroup: APSDrop
+    - prob: 0.1
+      orGroup: APSDrop
     # Armor
     - id: ClothingOuterArmorSovietPlateRandomSpawner
     - id: PirateMedSpawner01
@@ -526,10 +557,16 @@
     - id: PirateCashSpawner08
     # Weapons
     - id: WeaponLightMachineGunDP28
-      prob: 0.05
+      prob: 0.005
+      orGroup: DP28Pool
+    - id: WeaponLightMachineGunDP28Worn
+      prob: 0.045
+      orGroup: DP28Pool
+    - id: SunriseWeaponPistolAPSWorn
+      prob: 0.45
       orGroup: DP28Pool
     - id: SunriseWeaponPistolAPS
-      prob: 0.5
+      prob: 0.05
       orGroup: DP28Pool
     - id: CrateAmmunitionSmallLightRifle
       prob: 0.25
@@ -565,9 +602,13 @@
     - id: PirateCashSpawner08
     # Weapons
     - id: WeaponRifleSKM28Worn
+      prob: 0.9
       orGroup: WeaponPool
     - id: WeaponRifleSKM28Worn
-      prob: 0.1
+      prob: 0.09
+      orGroup: WeaponPool
+    - id: WeaponRifleSKM28
+      prob: 0.11
       orGroup: WeaponPool
     - id: MagazineDragunovExtended
       prob: 0.5
@@ -618,10 +659,16 @@
     - id: PirateCashSpawner08
     # Weapons
     - id: WeaponLightMachineGunRPD
-      prob: 0.05
+      prob: 0.005
+      orGroup: MgPool
+    - id: WeaponLightMachineGunRPDWorn
+      prob: 0.045
+      orGroup: MgPool
+    - id: SunriseWeaponPistolAPSWorn
+      prob: 0.45
       orGroup: MgPool
     - id: SunriseWeaponPistolAPS
-      prob: 0.5
+      prob: 0.05
       orGroup: MgPool
     - id: MagazineLightRifleBeltBoxFMJ
       prob: 0.3
@@ -707,8 +754,14 @@
     # Cash
     - id: PirateCashSpawner08
     # Weapons
+    - id: WeaponSniperMosinWorn
+      prob: 0.81
+      orGroup: MosinDrop
     - id: WeaponSniperMosin
-      prob: 0.9
+      prob: 0.09
+      orGroup: MosinDrop
+    - prob: 0.1
+      orGroup: MosinDrop
     # Armor
     - id: SovietSoldierPoolLootSpawner
     - id: PirateMedSpawner01
@@ -772,8 +825,14 @@
     # Weapons
     - id: CombatKnife
       prob: 0.15
+    - id: WeaponSubMachineGunPPSHWorn
+      prob: 0.225
+      orGroup: PPSHDrop
     - id: WeaponSubMachineGunPPSH
-      prob: 0.25
+      prob: 0.025
+      orGroup: PPSHDrop
+    - prob: 0.75
+      orGroup: PPSHDrop
     - id: MagazinePistolSubMachineGunPPSH
       prob: 0.3
     - id: MagazinePistolSubMachineGunPPSH
@@ -833,9 +892,10 @@
     - id: PirateCashSpawner03
     # Weapons
     - id: WeaponShotgunType23
-      prob: 0.15
+      prob: 0.115
       orGroup: WeaponPool
     - id: WeaponShotgunType23Worn
+      prob: 1.035
       orGroup: WeaponPool
     - id: SunriseClothingBeltGrenadeLauncherBandolier
       prob: 0.25
@@ -910,11 +970,17 @@
     - id: PirateCashSpawner07
       prob: 0.5
     # Weapons
-    - id: SunriseWeaponPistolAPS
-      prob: 0.5
+    - id: SunriseWeaponPistolAPSWorn
+      prob: 0.45
       orGroup: PistolT3Pool
     - id: SunriseWeaponPistolAPS
-      prob: 0.5
+      prob: 0.05
+      orGroup: PistolT3Pool
+    - id: SunriseWeaponPistolAPSWorn
+      prob: 0.45
+      orGroup: PistolT3Pool
+    - id: SunriseWeaponPistolAPS
+      prob: 0.05
       orGroup: PistolT3Pool
     - id: MagazineBoxLightRifleAuto
       prob: 0.7
@@ -1022,12 +1088,16 @@
     - id: PirateCashSpawner07
     # Weapons
     - id: WeaponRifleSKM24
-      prob: 0.1
+      prob: 0.11
       orGroup: WeaponPool
     - id: WeaponRifleSKM24Worn
+      prob: 0.99
       orGroup: WeaponPool
     - id: WeaponRifleSKM28Worn
-      prob: 0.2
+      prob: 0.18
+      orGroup: WeaponPool
+    - id: WeaponRifleSKM28
+      prob: 0.02
       orGroup: WeaponPool
     - id: MagazineLightRifleEmpty
       prob: 0.9
@@ -1114,13 +1184,13 @@
     - id: PirateCashSpawner06
     # Weapons
     - id: WeaponRifleType88AMR
-      prob: 0.5
+      prob: 0.0625
       orGroup: PistolT3Pool
     - id: WeaponRifleType88AMRWorn
-      prob: 0.25
+      prob: 1.125
       orGroup: PistolT3Pool
     - id: WeaponRifleType88AMR
-      prob: 0.5
+      prob: 0.0625
       orGroup: PistolT3Pool
     # Armor
     - id: SovietSoldierPoolLootSpawner
@@ -1232,8 +1302,11 @@
     - id: SunriseWeaponMechCombatRpd
       prob: 0.2
       orGroup: WeaponPool
+    - id: WeaponLightMachineGunRPDWorn
+      prob: 0.135
+      orGroup: WeaponPool
     - id: WeaponLightMachineGunRPD
-      prob: 0.15
+      prob: 0.015
       orGroup: WeaponPool
     - id: SunriseWeaponMechCombatRpd
       amount: 2
