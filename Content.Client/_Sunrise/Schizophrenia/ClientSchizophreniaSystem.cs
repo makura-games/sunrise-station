@@ -197,6 +197,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
             if (now < _eyeUiEndTime)
             {
+                SetHudEyeState(true);
                 if (_eyeDroneStream != null)
                 {
                     var total = (_eyeUiEndTime - _eyeUiStartTime).TotalSeconds;
@@ -605,15 +606,18 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         {
             if (active && _activeEyeSprite != null)
             {
-                var idx = _random.Next(1, _eyeUiPhraseCount + 1);
-                var title = Loc.GetString($"schizophrenia-eye-ui-name-{idx}");
-                var desc = !string.IsNullOrWhiteSpace(_activeEyeCustomText)
-                    ? _activeEyeCustomText
-                    : Loc.GetString($"schizophrenia-eye-ui-desc-{idx}");
+                if (!alert.HasSunriseOverride)
+                {
+                    var idx = _random.Next(1, _eyeUiPhraseCount + 1);
+                    var title = Loc.GetString($"schizophrenia-eye-ui-name-{idx}");
+                    var desc = !string.IsNullOrWhiteSpace(_activeEyeCustomText)
+                        ? _activeEyeCustomText
+                        : Loc.GetString($"schizophrenia-eye-ui-desc-{idx}");
 
-                alert.SetSunriseAlertOverride(_activeEyeSprite, title, desc);
+                    alert.SetSunriseAlertOverride(_activeEyeSprite, title, desc);
+                }
             }
-            else
+            else if (alert.HasSunriseOverride)
             {
                 alert.SetSunriseAlertOverride(null);
             }
@@ -638,19 +642,22 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
                 var isFirstApply = _savedActionTooltips.TryAdd(button, button.TooltipSupplier);
 
-                var idx = _random.Next(1, _eyeUiPhraseCount + 1);
-                var title = Loc.GetString($"schizophrenia-eye-ui-name-{idx}");
-                var desc = !string.IsNullOrWhiteSpace(_activeEyeCustomText)
-                    ? _activeEyeCustomText
-                    : Loc.GetString($"schizophrenia-eye-ui-desc-{idx}");
+                if (isFirstApply)
+                {
+                    var idx = _random.Next(1, _eyeUiPhraseCount + 1);
+                    var title = Loc.GetString($"schizophrenia-eye-ui-name-{idx}");
+                    var desc = !string.IsNullOrWhiteSpace(_activeEyeCustomText)
+                        ? _activeEyeCustomText
+                        : Loc.GetString($"schizophrenia-eye-ui-desc-{idx}");
 
-                button.TooltipSupplier = _ => new ActionAlertTooltip(
-                    FormattedMessage.FromMarkupPermissive(title),
-                    FormattedMessage.FromMarkupPermissive(desc));
+                    button.TooltipSupplier = _ => new ActionAlertTooltip(
+                        FormattedMessage.FromMarkupPermissive(title),
+                        FormattedMessage.FromMarkupPermissive(desc));
 
-                if (isFirstApply || !string.IsNullOrWhiteSpace(_activeEyeCustomText))
                     button.SuppliedTooltip?.Orphan();
+                }
 
+                // Всегда прячем штатные SpriteView, так как ActionButton.UpdateData() мог заново их включить
                 HideSpriteViewsRecursive(button);
 
                 if (existingOverlay == null)
@@ -820,30 +827,39 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         : BaseVignetteOverlay(timing, protoManager, timeProvider, staticEdges: true);
     private void TriggerPhantomAirlockSteps(EntityUid player, SchizophreniaComponent comp)
     {
-        if (!TryFindOccludedWallSource(player, out var startCoords))
-            return;
+        var playerCoords = _transform.GetMapCoordinates(player);
+        var hasOccludedSource = TryFindOccludedWallSource(player, out var startCoords);
+
+        if (!hasOccludedSource)
+        {
+            var angle = _random.NextAngle();
+            var dist = _random.NextFloat(5f, 8f);
+            startCoords = new MapCoordinates(playerCoords.Position + angle.ToVec() * dist, playerCoords.MapId);
+        }
 
         _pendingWallSteps.Clear();
 
-        var playerCoords = _transform.GetMapCoordinates(player);
-        var airlockResolved = _audio.ResolveSound(comp.PhantomAirlockSound);
-        if (airlockResolved != default)
+        if (hasOccludedSource)
         {
-            _audio.PlayStatic(
-                airlockResolved,
-                Filter.Local(),
-                _transform.ToCoordinates(startCoords),
-                false,
-                AudioParams.Default.WithVolume(-2f));
+            var airlockResolved = _audio.ResolveSound(comp.PhantomAirlockSound);
+            if (airlockResolved != default)
+            {
+                _audio.PlayStatic(
+                    airlockResolved,
+                    Filter.Local(),
+                    _transform.ToCoordinates(startCoords),
+                    false,
+                    AudioParams.Default.WithVolume(-2f));
+            }
         }
 
         var dirToPlayer = playerCoords.Position - startCoords.Position;
-        var dist = dirToPlayer.Length();
-        var stepDir = dist > 0.01f ? dirToPlayer / dist : Vector2.Zero;
+        var distToPlayer = dirToPlayer.Length();
+        var stepDir = distToPlayer > 0.01f ? dirToPlayer / distToPlayer : Vector2.Zero;
 
         for (var i = 1; i <= comp.PhantomStepCount; i++)
         {
-            var progress = Math.Min(i * 0.55f, Math.Max(0f, dist - 2.5f));
+            var progress = Math.Min(i * 0.55f, Math.Max(0f, distToPlayer - 2.5f));
             var stepPos = startCoords.Position + stepDir * progress;
             var stepCoords = new MapCoordinates(stepPos, startCoords.MapId);
             var playTime = _timing.CurTime + TimeSpan.FromSeconds(0.45f + i * comp.PhantomStepInterval);

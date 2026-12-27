@@ -17,7 +17,6 @@ public sealed partial class SharedHallucinationSystem : EntitySystem
             return;
 
         args.Cancel();
-        ent.Comp.DespawnTime = TimeSpan.Zero;
     }
 
     [SubscribeLocalEvent]

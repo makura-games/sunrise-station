@@ -56,6 +56,7 @@ using Content.Shared.Speech.Components;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
 using Content.Shared.Maps;
+using Content.Shared.Nutrition.Components;
 
 namespace Content.Server._Sunrise.Schizophrenia;
 
@@ -108,6 +109,7 @@ public sealed partial class SchizophreniaSystem
                 CleanupHallucination(uid);
                 continue;
             }
+
             if (comp.IsRusher)
             {
                 if (!Exists(comp.Viewer))
@@ -161,30 +163,32 @@ public sealed partial class SchizophreniaSystem
                 ? (cloneCoords.Position - viewerCoords.Position).Length()
                 : float.MaxValue;
 
-            var hasStopped = distToViewer <= schizo.FakeSuicideStopDistance;
-
-            if (TryComp<NPCSteeringComponent>(uid, out var activeSteering))
-            {
-                if (hasStopped)
-                {
-                    RemComp<NPCSteeringComponent>(uid);
-                    RemComp<ActiveNPCComponent>(uid);
-                }
-                else
-                {
-                    activeSteering.Coordinates = Transform(comp.Viewer).Coordinates;
-                }
-            }
-
             var isVisibleToViewer = _examine.InRangeUnOccluded(
                 comp.Viewer,
                 uid,
                 schizo.FakeSuicideDetectRadius);
 
+            var hasStopped = distToViewer <= schizo.FakeSuicideStopDistance && isVisibleToViewer;
+
+            if (hasStopped)
+            {
+                if (HasComp<NPCSteeringComponent>(uid))
+                    RemComp<NPCSteeringComponent>(uid);
+                if (HasComp<ActiveNPCComponent>(uid))
+                    RemComp<ActiveNPCComponent>(uid);
+            }
+            else if (!comp.SuicideTriggered)
+            {
+                EnsureComp<ActiveNPCComponent>(uid);
+                var activeSteering = EnsureComp<NPCSteeringComponent>(uid);
+                activeSteering.Range = schizo.FakeSuicideStopDistance;
+                activeSteering.Coordinates = Transform(comp.Viewer).Coordinates;
+            }
+
             // Фаза 1: двойник остановился возле игрока (или уже в упор к нему) и виден ему — произносит реплику и готовится к выстрелу
             if (!comp.SuicideTriggered)
             {
-                if (!hasStopped || !isVisibleToViewer)
+                if (!hasStopped)
                     continue;
 
                 comp.SuicideTriggered = true;
@@ -192,14 +196,7 @@ public sealed partial class SchizophreniaSystem
                 comp.DespawnTime = _timing.CurTime + TimeSpan.FromSeconds(
                     schizo.FakeSuicideShotDelay + schizo.FakeSuicidePostShotDuration + 2f);
 
-                if (TryComp<HandsComponent>(uid, out var heldHands))
-                {
-                    foreach (var held in _hands.EnumerateHeld((uid, heldHands)))
-                    {
-                        if (TryComp<HallucinationEntityComponent>(held, out var heldHallu))
-                            heldHallu.DespawnTime = comp.DespawnTime;
-                    }
-                }
+                SyncPhantomEquipmentDespawn(uid, comp.DespawnTime);
 
                 if (_random.Prob(schizo.FakeSuicideSpeakChance) &&
                     _examine.InRangeUnOccluded(comp.Viewer, uid, schizo.FakeSuicideSpeakRadius) &&
@@ -231,6 +228,44 @@ public sealed partial class SchizophreniaSystem
                 comp.HasShot = true;
                 ExecuteFakeSuicideShot(uid, comp);
             }
+        }
+    }
+    private void SyncPhantomEquipmentDespawn(EntityUid phantom, TimeSpan despawnTime)
+    {
+        if (TryComp<HandsComponent>(phantom, out var heldHands))
+        {
+            foreach (var held in _hands.EnumerateHeld((phantom, heldHands)))
+            {
+                if (TryComp<HallucinationEntityComponent>(held, out var heldHallu))
+                    heldHallu.DespawnTime = despawnTime;
+            }
+        }
+
+        if (_inventory.TryGetSlots(phantom, out var invSlots))
+        {
+            foreach (var slot in invSlots)
+            {
+                if (_inventory.TryGetSlotEntity(phantom, slot.Name, out var slotEnt) &&
+                    TryComp<HallucinationEntityComponent>(slotEnt.Value, out var slotHallu))
+                {
+                    slotHallu.DespawnTime = despawnTime;
+                }
+            }
+        }
+    }
+    [SubscribeLocalEvent]
+    private void OnHallucinationMeleeHit(Entity<HallucinationEntityComponent> ent, ref MeleeHitEvent args)
+    {
+        // Подавляем штатную обработку удара, чтобы звук удара не слышали другие игроки вокруг
+        args.Handled = true;
+
+        if (args.HitEntities.Count == 0 || !Exists(ent.Comp.Viewer))
+            return;
+
+        // Проигрываем звук удара строго только зрителю галлюцинации
+        if (TryComp<MeleeWeaponComponent>(ent.Owner, out var melee) && melee.HitSound != null)
+        {
+            _audio.PlayEntity(melee.HitSound, Filter.Entities(ent.Comp.Viewer), args.HitEntities[0], false);
         }
     }
 
@@ -378,6 +413,7 @@ public sealed partial class SchizophreniaSystem
             var proto = _random.Pick(list);
             mob = Spawn(proto, spawnCoords);
             EntityManager.RunMapInit(mob, MetaData(mob));
+            MarkStartingGearAsPhantom(mob, target, duration);
 
             PreparePhantomComponents(mob);
             SetupPhantomVisibility(mob, target, duration, despawnOnHit: true, despawnOnInteract: false);
@@ -544,6 +580,7 @@ public sealed partial class SchizophreniaSystem
 
         var clone = Spawn(protoId, spawnCoords);
         EntityManager.RunMapInit(clone, MetaData(clone));
+        MarkStartingGearAsPhantom(clone, viewer, duration);
         PreparePhantomComponents(clone);
         _standing.Stand(clone, force: true);
 
@@ -637,6 +674,7 @@ public sealed partial class SchizophreniaSystem
         }
 
         comp.DespawnTime = _timing.CurTime + TimeSpan.FromSeconds(schizo.FakeSuicidePostShotDuration);
+        SyncPhantomEquipmentDespawn(clone, comp.DespawnTime);
         if (TryComp<SchizophreniaComponent>(comp.Viewer, out var activeSchizo))
             activeSchizo.ActiveHallucinationEndTime = comp.DespawnTime;
 
@@ -815,6 +853,7 @@ public sealed partial class SchizophreniaSystem
         RemComp<GhostRoleComponent>(uid);
         RemComp<GhostTakeoverAvailableComponent>(uid);
         RemComp<MindContainerComponent>(uid);
+        RemComp<ButcherableComponent>(uid);
         RemComp<BloodstreamComponent>(uid);
         RemComp<SSDIndicatorComponent>(uid);
         RemComp<MeleeChemicalInjectorComponent>(uid);
@@ -925,6 +964,29 @@ public sealed partial class SchizophreniaSystem
                 mask &= (ushort)~layer;
 
             _eye.SetVisibilityMask(viewer, mask, eye);
+        }
+    }
+    private void MarkStartingGearAsPhantom(EntityUid mob, EntityUid viewer, float duration)
+    {
+        if (_inventory.TryGetSlots(mob, out var slots))
+        {
+            foreach (var slot in slots)
+            {
+                if (_inventory.TryGetSlotEntity(mob, slot.Name, out var item))
+                {
+                    SetupPhantomVisibility(item.Value, viewer, duration, despawnOnHit: false, despawnOnInteract: false);
+                    _physics.SetCanCollide(item.Value, false);
+                }
+            }
+        }
+
+        if (TryComp<HandsComponent>(mob, out var hands))
+        {
+            foreach (var held in _hands.EnumerateHeld((mob, hands)))
+            {
+                SetupPhantomVisibility(held, viewer, duration, despawnOnHit: false, despawnOnInteract: false);
+                _physics.SetCanCollide(held, false);
+            }
         }
     }
     private void PlayRusherStepSound(EntityUid phantom, EntityUid viewer, MapCoordinates coords)

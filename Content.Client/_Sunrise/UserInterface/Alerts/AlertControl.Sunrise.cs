@@ -7,6 +7,10 @@ namespace Content.Client.UserInterface.Systems.Alerts.Controls;
 
 public sealed partial class AlertControl
 {
+    /// <summary>
+    /// Возвращает true, если на алерт уже установлена подмена.
+    /// </summary>
+    public bool HasSunriseOverride => _sunriseIconOverride != null;
     private SpriteSpecifier? _sunriseIconOverride;
     private string? _sunriseNameOverride;
     private string? _sunriseDescOverride;
