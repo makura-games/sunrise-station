@@ -121,16 +121,6 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnEntityUnpaused(Entity<SchizophreniaComponent> ent, ref EntityUnpausedEvent args)
-    {
-        if (ent.Comp.NextStageIncreaseTime != TimeSpan.Zero &&
-            ent.Comp.NextStageIncreaseTime < TimeSpan.MaxValue)
-        {
-            ent.Comp.NextStageIncreaseTime += args.PausedTime;
-        }
-    }
-
-    [SubscribeLocalEvent]
     private void OnDamageModify(Entity<DamageableComponent> ent, ref DamageModifyEvent args)
     {
         if (args.Origin == null)
