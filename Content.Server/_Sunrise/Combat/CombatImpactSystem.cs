@@ -8,6 +8,7 @@ using Content.Shared.Popups;
 using Content.Shared.Stunnable;
 using Content.Shared.Tag;
 using Content.Shared.Throwing;
+using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
@@ -16,6 +17,7 @@ namespace Content.Server._Sunrise.Combat;
 
 public sealed partial class CombatImpactSystem : EntitySystem
 {
+    [Dependency] private SharedCombatContestSystem _contest = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedGravitySystem _gravity = default!;
     [Dependency] private SharedStaminaSystem _stamina = default!;
@@ -28,8 +30,15 @@ public sealed partial class CombatImpactSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<SunriseBreakOnHitComponent, MeleeHitEvent>(OnMeleeHit);
         SubscribeLocalEvent<ThrownItemComponent, ThrowDoHitEvent>(OnHit);
         SubscribeLocalEvent<ThrownItemComponent, StopThrowEvent>(OnStopThrow);
+    }
+
+    private void OnMeleeHit(Entity<SunriseBreakOnHitComponent> ent, ref MeleeHitEvent args)
+    {
+        if (args.IsHit && args.HitEntities.Count > 0)
+            TryBreakOnHit(ent.Owner);
     }
 
     private void OnStopThrow(Entity<ThrownItemComponent> ent, ref StopThrowEvent args)
@@ -162,21 +171,7 @@ public sealed partial class CombatImpactSystem : EntitySystem
 
     private void ApplyGrabDamage(Entity<ThrownItemComponent> ent)
     {
-        var ratio = 1f;
-        if (TryComp<PhysicsComponent>(ent.Comp.Thrower, out var thrower)
-            && TryComp<PhysicsComponent>(ent, out var victim)
-            && thrower.FixturesMass > 0f && victim.FixturesMass > 0f)
-            ratio = thrower.FixturesMass / victim.FixturesMass;
-
-        // Если более тяжёлый весит не более чем на четверть больше, оба попадают в одну категорию.
-        // 34% вместо трети исключают недобор до порога при округлении.
-        var (fraction, blunt) = ratio switch
-        {
-            > 1.25f => (0.50f, 15),
-            < 0.80f => (0.25f, 5),
-            _ => (0.34f, 10),
-        };
-
+        var (fraction, blunt) = _contest.GetGrabDamage(ent.Comp.Thrower, ent.Owner);
         var applied = _damage.ChangeDamage(ent.Owner, new DamageSpecifier { DamageDict = { ["Blunt"] = blunt } }, origin: ent.Comp.Thrower);
         if (applied.DamageDict.TryGetValue("Blunt", out var received))
             ent.Comp.SunriseGrabContactDamage = received * 0.5f;

@@ -7,8 +7,11 @@ using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Server.Zombies;
 using Content.Shared._Sunrise.Combat;
+using Content.Shared._Sunrise.Movement.Carrying;
+using Content.Shared._Sunrise.Movement.Pulling;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Alert;
+using Content.Shared.Buckle;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
@@ -20,8 +23,11 @@ using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Projectiles;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.StatusEffectNew.Components;
+using Content.Shared.Storage.Components;
+using Content.Shared.Storage.EntitySystems;
 using Content.Shared.Throwing;
 using Content.Shared.Weapons.Melee;
+using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Wieldable;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Physics.Components;
@@ -30,6 +36,171 @@ namespace Content.IntegrationTests.Tests._Sunrise.Combat;
 
 public sealed class GrabTest : InteractionTest
 {
+    private void Grab(EntityUid holder, EntityUid target)
+    {
+        SEntMan.GetComponent<MeleeWeaponComponent>(holder).NextAttack = TimeSpan.Zero;
+        var input = new SunriseGrabInputEvent(target);
+        SEntMan.EventBus.RaiseLocalEvent(holder, ref input);
+    }
+
+    private bool Hit(EntityUid holder, EntityUid weapon, EntityUid target, Vector2? direction = null)
+    {
+        var damage = SEntMan.System<SharedMeleeWeaponSystem>().GetDamage(weapon, holder);
+        var hit = new MeleeHitEvent(new List<EntityUid> { target }, holder, weapon, damage, direction);
+        SEntMan.EventBus.RaiseLocalEvent(weapon, hit);
+        return hit.Handled;
+    }
+
+    [TestCase("MobReptilian")]
+    [TestCase("MobResomi")]
+    public async Task GrabReservesHandsEvenWhenPullingDoesNot(string species)
+    {
+        var target = ToServer(await SpawnTarget("MobHuman"));
+        var holder = await SpawnEntity(species, ToServer(TargetCoords).Offset(new Vector2(0.5f, 0)));
+        var hands = new List<int>();
+        var visuals = new List<SunriseGrabStage>();
+        await Server.WaitPost(() =>
+        {
+            SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(holder, true);
+            foreach (var _ in Enum.GetValues<SunriseGrabStage>())
+            {
+                Grab(holder, target);
+                hands.Add(HandSys.CountFreeHands(holder));
+                var animation = SEntMan.GetComponent<ActivePullingAnimationComponent>(target);
+                if (animation.Effect is { } effect && SEntMan.System<SharedAppearanceSystem>()
+                        .TryGetData<SunriseGrabStage>(effect, SunriseGrabVisuals.Stage, out var visual))
+                    visuals.Add(visual);
+            }
+            SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(holder, false);
+        });
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<PullerComponent>(holder).NeedsHands, Is.False);
+            Assert.That(hands, Is.EqualTo(new[] { 1, 1, 0 }));
+            Assert.That(visuals, Is.EqualTo(Enum.GetValues<SunriseGrabStage>()));
+            Assert.That(HandSys.CountFreeHands(holder), Is.EqualTo(2));
+            Assert.That(SEntMan.HasComponent<ActivePullingAnimationComponent>(target), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task GrabBlocksCarryingBothParticipantsAndBucklingVictim()
+    {
+        var target = ToServer(await SpawnTarget("MobHuman"));
+        var coords = ToServer(TargetCoords);
+        var holder = await SpawnEntity("MobHuman", coords.Offset(new Vector2(0.5f, 0)));
+        var carrier = await SpawnEntity("MobHuman", coords.Offset(new Vector2(-0.5f, 0)));
+        var chair = await SpawnEntity("Chair", coords);
+        var liftHolder = new StartBeingCarryAttemptEvent(carrier);
+        var liftTarget = new StartBeingCarryAttemptEvent(carrier);
+        var buckled = false;
+        await Server.WaitPost(() =>
+        {
+            SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(holder, true);
+            Grab(holder, target);
+            SEntMan.EventBus.RaiseLocalEvent(holder, ref liftHolder);
+            SEntMan.EventBus.RaiseLocalEvent(target, ref liftTarget);
+            buckled = SEntMan.System<SharedBuckleSystem>().TryBuckle(target, target, chair);
+        });
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(liftHolder.Cancelled, Is.True);
+            Assert.That(liftTarget.Cancelled, Is.True);
+            Assert.That(buckled, Is.False);
+            Assert.That(SEntMan.GetComponent<PullableComponent>(target).Puller, Is.EqualTo(holder));
+            Assert.That(SEntMan.HasComponent<SunriseGrabbedComponent>(target), Is.True);
+        });
+    }
+
+    [Test]
+    public async Task TableFinisherRequiresTargetedHitAndChoke()
+    {
+        var target = ToServer(await SpawnTarget("MobHuman"));
+        var coords = ToServer(TargetCoords);
+        var holder = await SpawnEntity("MobHuman", coords.Offset(new Vector2(0.5f, 0)));
+        var table = await SpawnEntity("Table", coords.Offset(new Vector2(0, 0.6f)));
+        var results = new List<bool>();
+        await Server.WaitPost(() =>
+        {
+            SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(holder, true);
+            Grab(holder, target);
+            Grab(holder, target);
+            results.Add(Hit(holder, holder, table));
+            Grab(holder, target);
+            results.Add(Hit(holder, holder, table, Vector2.UnitY));
+            results.Add(Hit(holder, holder, table));
+            results.Add(Hit(holder, holder, table));
+        });
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(results, Is.EqualTo(new[] { false, false, true, false }));
+            Assert.That(SEntMan.HasComponent<SunriseGrabbedComponent>(target), Is.False);
+        });
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task StorageFinisherReleasesOnlyOnInsertion(bool fits)
+    {
+        var target = ToServer(await SpawnTarget("MobHuman"));
+        var coords = ToServer(TargetCoords);
+        var holder = await SpawnEntity("MobHuman", coords.Offset(new Vector2(0.7f, 0)));
+        var closet = await SpawnEntity("ClosetTool", coords.Offset(new Vector2(0, 0.9f)));
+        var handled = false;
+        await Server.WaitPost(() =>
+        {
+            var storage = SEntMan.GetComponent<EntityStorageComponent>(closet);
+            SEntMan.System<SharedEntityStorageSystem>().OpenStorage((closet, storage), holder);
+            if (!fits)
+                storage.MaxSize = 0;
+            SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(holder, true);
+            Grab(holder, target);
+            Grab(holder, target);
+            handled = Hit(holder, holder, closet);
+        });
+        await Server.WaitAssertion(() =>
+        {
+            var storage = SEntMan.GetComponent<EntityStorageComponent>(closet);
+            Assert.That(handled, Is.EqualTo(fits));
+            Assert.That(storage.Open, Is.EqualTo(!fits));
+            Assert.That(storage.Contents.Contains(target), Is.EqualTo(fits));
+            Assert.That(SEntMan.HasComponent<SunriseGrabbedComponent>(target), Is.EqualTo(!fits));
+            Assert.That(HandSys.CountFreeHands(holder), Is.EqualTo(fits ? 2 : 1));
+        });
+    }
+
+    [Test]
+    public async Task SpearFinisherOnlyHitsHeldVictimAndKeepsWeapon()
+    {
+        var target = ToServer(await SpawnTarget("MobHuman"));
+        var coords = ToServer(TargetCoords);
+        var holder = await SpawnEntity("MobHuman", coords.Offset(new Vector2(0.5f, 0)));
+        var other = await SpawnEntity("MobHuman", coords.Offset(new Vector2(-0.5f, 0)));
+        var spear = await SpawnEntity("Spear", coords);
+        var stillGrabbed = false;
+        var hitTarget = false;
+        await Server.WaitPost(() =>
+        {
+            SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(holder, true);
+            Grab(holder, target);
+            Grab(holder, target);
+            HandSys.TryPickupAnyHand(holder, spear);
+            Hit(holder, spear, other);
+            stillGrabbed = SEntMan.HasComponent<SunriseGrabbedComponent>(target);
+            hitTarget = SEntMan.System<SharedMeleeWeaponSystem>().AttemptLightAttack(holder, spear,
+                SEntMan.GetComponent<MeleeWeaponComponent>(spear), target);
+        });
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(stillGrabbed, Is.True);
+            Assert.That(hitTarget, Is.True);
+            Assert.That(SEntMan.System<DamageableSystem>().GetTotalDamage(target).Float(), Is.Positive);
+            Assert.That(HandSys.IsHolding(holder, spear), Is.True);
+            Assert.That(SEntMan.HasComponent<SunriseGrabbedComponent>(target), Is.False);
+            Assert.That(SEntMan.HasComponent<KnockedDownComponent>(target), Is.True);
+        });
+    }
+
     [TestCase(false, "SurvivalKnife")]
     [TestCase(true, "SurvivalKnife")]
     [TestCase(true, "KitchenKnife")]
@@ -41,7 +212,7 @@ public sealed class GrabTest : InteractionTest
         var holder = await SpawnEntity("SunriseCombatUristHeavy", coords.Offset(new Vector2(0.5f, 0)));
         var table = await SpawnEntity("Table", coords.Offset(new Vector2(0, 0.6f)));
         var knife = await SpawnEntity(prototype, coords);
-        var hit = default(Content.Shared.Weapons.Melee.Events.MeleeHitEvent);
+        var attackSucceeded = false;
         var pickupResult = true;
         var initialDistanceToTable = 0f;
         var existingMuteEndTime = TimeSpan.Zero;
@@ -64,21 +235,20 @@ public sealed class GrabTest : InteractionTest
             SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(holder, true);
             for (var stage = 0; stage < (knifeStrike ? 2 : 3); stage++)
             {
-                SEntMan.GetComponent<MeleeWeaponComponent>(holder).NextAttack = TimeSpan.Zero;
-                var input = new SunriseGrabInputEvent(target);
-                SEntMan.EventBus.RaiseLocalEvent(holder, ref input);
+                Grab(holder, target);
             }
 
-            var weapon = knifeStrike ? knife : holder;
-            if (!knifeStrike)
-                initialDistanceToTable = Vector2.Distance(Transform.GetWorldPosition(target), Transform.GetWorldPosition(table));
-
             if (knifeStrike)
+            {
                 pickupResult = HandSys.TryPickupAnyHand(holder, knife);
-            var damage = SEntMan.System<SharedMeleeWeaponSystem>().GetDamage(weapon, holder);
-            hit = new Content.Shared.Weapons.Melee.Events.MeleeHitEvent(
-                new System.Collections.Generic.List<EntityUid> { knifeStrike ? target : table }, holder, weapon, damage, null);
-            SEntMan.EventBus.RaiseLocalEvent(weapon, hit);
+                attackSucceeded = SEntMan.System<SharedMeleeWeaponSystem>().AttemptLightAttack(holder, knife,
+                    SEntMan.GetComponent<MeleeWeaponComponent>(knife), target);
+            }
+            else
+            {
+                initialDistanceToTable = Vector2.Distance(Transform.GetWorldPosition(target), Transform.GetWorldPosition(table));
+                attackSucceeded = Hit(holder, holder, table);
+            }
         });
 
         if (knifeStrike)
@@ -87,12 +257,13 @@ public sealed class GrabTest : InteractionTest
         await Server.WaitAssertion(() =>
         {
             Assert.That(pickupResult, Is.True);
+            Assert.That(attackSucceeded, Is.True);
+            Assert.That(SEntMan.System<DamageableSystem>().GetTotalDamage(target).Float(), Is.Positive);
             Assert.That(SEntMan.HasComponent<SunriseGrabbedComponent>(target), Is.False);
             Assert.That(SEntMan.GetComponent<PullableComponent>(target).Puller, Is.Null);
             Assert.That(SEntMan.HasComponent<KnockedDownComponent>(target), Is.True);
             if (knifeStrike)
             {
-                Assert.That(hit.Handled, Is.True);
                 Assert.That(SEntMan.GetComponent<EmbeddableProjectileComponent>(knife).EmbeddedIntoUid, Is.EqualTo(target));
                 Assert.That(SEntMan.HasComponent<ThrownItemComponent>(target), Is.True);
                 Assert.That(SEntMan.System<Content.Shared.StatusEffectNew.StatusEffectsSystem>().TryGetStatusEffect(target, "StatusEffectMuted", out _), Is.True);
@@ -192,10 +363,7 @@ public sealed class GrabTest : InteractionTest
 
         await Server.WaitPost(() =>
         {
-            var damage = SEntMan.System<SharedMeleeWeaponSystem>().GetDamage(shard, user);
-            var hit = new Content.Shared.Weapons.Melee.Events.MeleeHitEvent(
-                new List<EntityUid> { target }, user, shard, damage, null);
-            SEntMan.EventBus.RaiseLocalEvent(shard, hit);
+            Hit(user, shard, target);
         });
 
         await RunTicks(1);
@@ -242,9 +410,7 @@ public sealed class GrabTest : InteractionTest
                 var stages = attempt % 2 == 1 ? 2 : 3;
                 for (var i = 0; i < stages; i++)
                 {
-                    SEntMan.GetComponent<MeleeWeaponComponent>(user).NextAttack = TimeSpan.Zero;
-                    var input = new SunriseGrabInputEvent(target);
-                    SEntMan.EventBus.RaiseLocalEvent(user, ref input);
+                    Grab(user, target);
                 }
 
                 previousBlunt = GetBluntDamage(target);
@@ -318,9 +484,7 @@ public sealed class GrabTest : InteractionTest
             SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(user, true);
             for (var i = 0; i < (choke ? 3 : 2); i++)
             {
-                SEntMan.GetComponent<MeleeWeaponComponent>(user).NextAttack = TimeSpan.Zero;
-                var input = new SunriseGrabInputEvent(target);
-                SEntMan.EventBus.RaiseLocalEvent(user, ref input);
+                Grab(user, target);
             }
 
             initialBlunt = GetBluntDamage(target);
@@ -395,9 +559,7 @@ public sealed class GrabTest : InteractionTest
             var stageIndex = 0;
             foreach (var stage in Enum.GetValues<SunriseGrabStage>())
             {
-                SEntMan.GetComponent<MeleeWeaponComponent>(user).NextAttack = TimeSpan.Zero;
-                var input = new SunriseGrabInputEvent(target);
-                SEntMan.EventBus.RaiseLocalEvent(user, ref input);
+                Grab(user, target);
                 breathingAfterStages[stageIndex++] = breathing.IsBreathing(target);
             }
         });
@@ -451,10 +613,8 @@ public sealed class GrabTest : InteractionTest
                 return;
             }
 
-            var input = new SunriseGrabInputEvent(target);
-            SEntMan.EventBus.RaiseLocalEvent(user, ref input);
-            SEntMan.GetComponent<MeleeWeaponComponent>(user).NextAttack = TimeSpan.Zero;
-            SEntMan.EventBus.RaiseLocalEvent(user, ref input);
+            Grab(user, target);
+            Grab(user, target);
             throwResult = HandSys.ThrowHeldItem(user, coords.Offset(new Vector2(3, 0)));
         });
         await Server.WaitAssertion(() =>
@@ -494,10 +654,8 @@ public sealed class GrabTest : InteractionTest
         {
             var mode = SEntMan.System<SharedCombatModeSystem>();
             mode.SetInCombatMode(holder, true);
-            var input = new SunriseGrabInputEvent(target);
-            SEntMan.EventBus.RaiseLocalEvent(holder, ref input);
-            SEntMan.GetComponent<MeleeWeaponComponent>(holder).NextAttack = TimeSpan.Zero;
-            SEntMan.EventBus.RaiseLocalEvent(holder, ref input);
+            Grab(holder, target);
+            Grab(holder, target);
             stage = SEntMan.GetComponent<SunriseGrabbedComponent>(target).Stage;
             if (throwVictim)
             {
@@ -560,20 +718,19 @@ public sealed class GrabTest : InteractionTest
         });
     }
 
-    [TestCase("WoodenBuckler", "", false, false, false)]
-    [TestCase("RiotShield", "", false, true, false)]
-    [TestCase("SunriseEnergyShield", "", false, false, false)]
-    [TestCase("SunriseEnergyShieldSec", "", false, true, false)]
-    [TestCase("KitchenKnife", "CombatKnife", false, false, true)]
-    [TestCase("FireAxe", "", true, false, true)]
-    [TestCase("WeaponOilGun", "WeaponOilGun", false, true, false)]
-    [TestCase("RiotShield", "KitchenKnife", false, true, false)]
+    [TestCase("WoodenBuckler", "", false, false)]
+    [TestCase("RiotShield", "", false, true)]
+    [TestCase("SunriseEnergyShield", "", false, false)]
+    [TestCase("SunriseEnergyShieldSec", "", false, true)]
+    [TestCase("KitchenKnife", "CombatKnife", false, false)]
+    [TestCase("FireAxe", "", true, false)]
+    [TestCase("WeaponOilGun", "WeaponOilGun", false, true)]
+    [TestCase("RiotShield", "KitchenKnife", false, true)]
     public async Task GrabProtectionDependsOnHeldEquipment(
         string firstItemPrototype,
         string secondItemPrototype,
         bool wieldFirstItem,
-        bool canGrab,
-        bool meleeDefenseAlert)
+        bool canGrab)
     {
         var target = ToServer(await SpawnTarget("SunriseCombatUristAverage"));
         var user = await SpawnEntity("SunriseCombatUristShort", ToServer(TargetCoords));
@@ -613,7 +770,19 @@ public sealed class GrabTest : InteractionTest
             Assert.That(firstItemWielded, Is.EqualTo(wieldFirstItem));
             Assert.That(grabHandled, Is.True);
             Assert.That(wasGrabbed, Is.EqualTo(canGrab));
-            Assert.That(alertShown, Is.EqualTo(meleeDefenseAlert));
+            Assert.That(alertShown, Is.EqualTo(!canGrab));
+        });
+
+        await Server.WaitPost(() =>
+        {
+            if (wieldFirstItem)
+                SEntMan.System<SharedWieldableSystem>().TryUnwield(firstItem, target);
+            else
+                HandSys.TryDrop(target, firstItem);
+        });
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.System<AlertsSystem>().IsShowingAlert(target, "SunriseMeleeHandsFull"), Is.False);
         });
     }
 
@@ -628,9 +797,7 @@ public sealed class GrabTest : InteractionTest
             SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(holder, true);
             foreach (var _ in Enum.GetValues<SunriseGrabStage>())
             {
-                SEntMan.GetComponent<MeleeWeaponComponent>(holder).NextAttack = TimeSpan.Zero;
-                var input = new SunriseGrabInputEvent(target);
-                SEntMan.EventBus.RaiseLocalEvent(holder, ref input);
+                Grab(holder, target);
             }
         });
         await Server.WaitAssertion(() =>

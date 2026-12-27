@@ -1,15 +1,30 @@
 using System.Numerics;
+using Content.Shared._Sunrise.Combat;
 using Content.Shared.Coordinates;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Events;
 using Content.Shared.Weapons.Melee;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Serialization;
 
 namespace Content.Shared._Sunrise.Movement.Pulling;
 
+[Serializable, NetSerializable]
+public enum SunriseGrabVisuals : byte
+{
+    Stage,
+}
+
+[Serializable, NetSerializable]
+public enum SunriseGrabVisualLayers : byte
+{
+    Base,
+}
+
 public sealed partial class SharedPullingAnimationSystem : EntitySystem
 {
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedMeleeWeaponSystem _melee = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -86,6 +101,15 @@ public sealed partial class SharedPullingAnimationSystem : EntitySystem
     {
         ent.Comp.Effect = PredictedSpawnAttachedTo(ent.Comp.EffectPrototype, ent.Owner.ToCoordinates());
         Dirty(ent);
+        if (TryComp<SunriseGrabbedComponent>(ent, out var grab))
+            UpdateGrabVisuals(ent, grab.Stage);
+    }
+
+    /// <summary>Обновляет цвет эффекта при создании и усилении захвата.</summary>
+    public void UpdateGrabVisuals(EntityUid pulled, SunriseGrabStage stage)
+    {
+        if (TryComp<ActivePullingAnimationComponent>(pulled, out var animation) && animation.Effect is { } effect)
+            _appearance.SetData(effect, SunriseGrabVisuals.Stage, stage);
     }
 
     private void OnAnimationShutdown(Entity<ActivePullingAnimationComponent> ent, ref ComponentShutdown args)

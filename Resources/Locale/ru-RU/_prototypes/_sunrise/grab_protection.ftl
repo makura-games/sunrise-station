@@ -1,2 +1,2 @@
-sunrise-melee-hands-alert-name = Оружие в обеих руках
-sunrise-melee-hands-alert-desc = Обе руки заняты рукопашным оружием.
+sunrise-melee-hands-alert-name = Защита от захвата
+sunrise-melee-hands-alert-desc = Вы защищены от обычных попыток захвата.

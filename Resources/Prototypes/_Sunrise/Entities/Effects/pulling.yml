@@ -6,8 +6,21 @@
   - type: Sprite
     sprite: _Sunrise/Effects/attacks.rsi
     noRot: true
-    state: grab
+    layers:
+    - state: grab
+      map: [ "enum.SunriseGrabVisualLayers.Base" ]
     drawdepth: Effects
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.SunriseGrabVisuals.Stage:
+        enum.SunriseGrabVisualLayers.Base:
+          Soft:
+            color: "#FFFFFF"
+          Hard:
+            color: "#FF8080"
+          Suffocate:
+            color: "#FF0000"
   - type: Tag
     tags:
     - HideContextMenu

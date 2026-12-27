@@ -1,2 +1,2 @@
-sunrise-melee-hands-alert-name = Melee weapons in both hands
-sunrise-melee-hands-alert-desc = Both hands are occupied by melee weapons.
+sunrise-melee-hands-alert-name = Grab protection
+sunrise-melee-hands-alert-desc = You are protected against ordinary grab attempts.

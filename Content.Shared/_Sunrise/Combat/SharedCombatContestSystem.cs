@@ -44,6 +44,19 @@ public sealed partial class SharedCombatContestSystem : EntitySystem
         return 1f;
     }
 
+    /// <summary>Общие весовые категории для броска из захвата и удара о стену.</summary>
+    public (float StaminaFraction, int Blunt) GetGrabDamage(EntityUid? attacker, EntityUid target)
+    {
+        var ratio = attacker is { } user ? MassRatio(user, target) : 1f;
+        return ratio switch
+        {
+            > 1.25f => (0.50f, 15),
+            < 0.80f => (0.25f, 5),
+            // 34% вместо трети исключают недобор до порога при округлении.
+            _ => (0.34f, 10),
+        };
+    }
+
     public float ThrowRangeFactor(EntityUid user)
     {
         if (!TryProfile(user, out var species, out var profile))

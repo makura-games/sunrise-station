@@ -20,11 +20,6 @@ public sealed partial class SunriseGrabProtectionComponent : Component
     public bool CountsAsMeleeWeapon = true;
 }
 
-/// <summary>Сообщает о смене предметов в руках для обновления защиты от граба.</summary>
-public sealed class SunriseGrabDefenseHandChangedEvent : EntityEventArgs
-{
-}
-
 /// <summary>Проверяет, может ли атакующий обойти защиту цели от захвата.</summary>
 [ByRefEvent]
 public record struct SunriseGrabProtectionBypassEvent(EntityUid User, EntityUid Target)

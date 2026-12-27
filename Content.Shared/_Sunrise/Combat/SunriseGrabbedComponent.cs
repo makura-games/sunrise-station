@@ -1,5 +1,6 @@
 using Robust.Shared.GameStates;
 using Robust.Shared.Input;
+using Robust.Shared.Serialization;
 
 namespace Content.Shared._Sunrise.Combat;
 
@@ -20,6 +21,7 @@ public sealed partial class SunriseGrabbedComponent : Component
 
 }
 
+[Serializable, NetSerializable]
 public enum SunriseGrabStage : byte
 {
     Soft = 1,

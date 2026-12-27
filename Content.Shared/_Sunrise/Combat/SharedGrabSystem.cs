@@ -1,8 +1,10 @@
 using System.Numerics;
 using Content.Shared._Sunrise.Movement.Carrying;
+using Content.Shared._Sunrise.Movement.Pulling;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Administration.Logs;
 using Content.Shared.Alert;
+using Content.Shared.Buckle.Components;
 using Content.Shared.CombatMode;
 using Content.Shared.Cuffs;
 using Content.Shared.Cuffs.Components;
@@ -27,14 +29,11 @@ using Content.Shared.Speech;
 using Content.Shared.Standing;
 using Content.Shared.Throwing;
 using Content.Shared.Weapons.Melee;
-using Content.Shared.Weapons.Ranged.Components;
-using Content.Shared.Wieldable.Components;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
@@ -42,6 +41,7 @@ namespace Content.Shared._Sunrise.Combat;
 
 public sealed partial class SharedGrabSystem : EntitySystem
 {
+    [Dependency] private SharedPullingAnimationSystem _pullAnimation = default!;
     [Dependency] private PullingSystem _pull = default!;
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
@@ -63,7 +63,6 @@ public sealed partial class SharedGrabSystem : EntitySystem
 
     private const string Holding = "SunriseHolding";
     private const string Held = "SunriseHeld";
-    private static readonly ProtoId<AlertPrototype> MeleeGrabDefenseAlert = "SunriseMeleeHandsFull";
     private const float GrabThrowDistance = 4f;
     private const float GrabThrowSpeed = 7f;
     private static readonly SoundPathSpecifier GrabSound = new("/Audio/Effects/thudswoosh.ogg");
@@ -76,6 +75,8 @@ public sealed partial class SharedGrabSystem : EntitySystem
         SubscribeLocalEvent<PullerComponent, ComponentShutdown>(OnPullerShutdown);
         SubscribeLocalEvent<PullerComponent, BeforeThrowEvent>(OnThrow);
         SubscribeLocalEvent<PullerComponent, StartCarryAttemptEvent>(OnCarry);
+        SubscribeLocalEvent<PullerComponent, StartBeingCarryAttemptEvent>(OnHolderCarried);
+        SubscribeLocalEvent<SunriseGrabbedComponent, BuckleAttemptEvent>(OnBuckle);
         SubscribeLocalEvent<SunriseGrabbedComponent, StartBeingCarryAttemptEvent>(OnCarried);
         SubscribeLocalEvent<SunriseGrabbedComponent, BeingPulledAttemptEvent>(OnTakeover);
         SubscribeLocalEvent<ThrownItemComponent, BeingPulledAttemptEvent>(OnThrownPullAttempt);
@@ -85,7 +86,7 @@ public sealed partial class SharedGrabSystem : EntitySystem
         SubscribeLocalEvent<SunriseGrabbedComponent, AttemptStopPullingEvent>(OnStopAttempt,
             [typeof(PullingSystem)], [typeof(SharedCuffableSystem)]);
         SubscribeLocalEvent<SunriseGrabbedComponent, PullStoppedMessage>(OnStopped);
-        SubscribeLocalEvent<HandsComponent, SunriseGrabDefenseHandChangedEvent>(OnMeleeDefenseHandChanged);
+        InitializeProtection();
         CommandBinds.Builder
             .Bind(SunriseCombatKeys.ResistGrab, InputCmdHandler.FromDelegate(OnResist, handle: false))
             .Register<SharedGrabSystem>();
@@ -110,16 +111,8 @@ public sealed partial class SharedGrabSystem : EntitySystem
 
     private void OnGrab(Entity<PullerComponent> ent, ref SunriseGrabInputEvent args)
     {
-        if (!_combat.IsInCombatMode(ent.Owner) || !HasComp<MobStateComponent>(args.Target) || !ent.Comp.NeedsHands)
+        if (args.Handled || !_combat.IsInCombatMode(ent.Owner) || !HasComp<MobStateComponent>(args.Target))
             return;
-
-        if (HasComp<SunriseGrabbedComponent>(args.Target))
-        {
-            args.Handled = true;
-            if (_net.IsServer)
-                TryGrab(ent, args.Target);
-            return;
-        }
 
         args.Handled = true;
         if (_net.IsServer)
@@ -149,6 +142,17 @@ public sealed partial class SharedGrabSystem : EntitySystem
     {
         if (HasComp<SunriseGrabbedComponent>(ent.Comp.Pulling) || HasComp<SunriseGrabbedComponent>(ent))
             args.Cancelled = true;
+    }
+
+    private void OnHolderCarried(Entity<PullerComponent> ent, ref StartBeingCarryAttemptEvent args)
+    {
+        if (HasComp<SunriseGrabbedComponent>(ent.Comp.Pulling))
+            args.Cancelled = true;
+    }
+
+    private void OnBuckle(Entity<SunriseGrabbedComponent> ent, ref BuckleAttemptEvent args)
+    {
+        args.Cancelled = true;
     }
 
     private void OnCarried(Entity<SunriseGrabbedComponent> ent, ref StartBeingCarryAttemptEvent args)
@@ -362,12 +366,30 @@ public sealed partial class SharedGrabSystem : EntitySystem
             return;
         }
 
-        if (ent.Comp.Pulling != target && !_pull.TryStartPull(ent.Owner, target))
+        // Первую руку обычно занимает PullingSystem. При подтягивании хвостом обе руки свободны.
+        var needsGrabHand = TryComp<SunriseGrabbedComponent>(target, out var grab)
+            ? grab.Stage == SunriseGrabStage.Hard
+            : !ent.Comp.NeedsHands;
+        if (needsGrabHand && !_hands.TryGetEmptyHand(ent.Owner, out _))
+        {
+            _popup.PopupEntity(Loc.GetString("sunrise-grab-hand"), ent.Owner, ent.Owner);
+            return;
+        }
+
+        var startingPull = ent.Comp.Pulling != target;
+        if (startingPull && !_pull.TryStartPull(ent.Owner, target))
             return;
 
         if (ent.Comp.Pulling != target || !TryComp<PullableComponent>(target, out var pulled)
             || pulled.Puller != ent.Owner)
             return;
+
+        if (needsGrabHand && !_virtual.TrySpawnVirtualItemInHand(target, ent.Owner))
+        {
+            if (startingPull)
+                _pull.TryStopPull(target, pulled, ent.Owner);
+            return;
+        }
 
         DoGrab(ent, target, pulled, melee);
     }
@@ -382,104 +404,9 @@ public sealed partial class SharedGrabSystem : EntitySystem
             && _blocker.CanAttack(ent.Owner, target, (ent.Owner, melee)) && !IsProtectedFromGrab(ent.Owner, target);
     }
 
-    private bool IsProtectedFromGrab(EntityUid user, EntityUid target)
-    {
-        var bypass = new SunriseGrabProtectionBypassEvent(user, target);
-        RaiseLocalEvent(user, ref bypass);
-        if (bypass.CanBypass)
-            return false;
-
-        TryComp<SunriseGrabProtectionComponent>(target, out var targetProtection);
-        if (targetProtection?.PreventsGrab == true)
-            return true;
-
-        var meleeWeaponCount = 0;
-        foreach (var held in _hands.EnumerateHeld(target))
-        {
-            if (TryComp<SunriseGrabProtectionComponent>(held, out var protection) && protection.PreventsGrab)
-                return true;
-
-            if (targetProtection is null || !IsMeleeWeaponForGrabDefense(held))
-                continue;
-
-            if (TryComp<WieldableComponent>(held, out var wieldable)
-                && targetProtection.PreventsGrabWhenWielded
-                && wieldable.Wielded
-                && wieldable.FreeHandsRequired > 0)
-                return true;
-
-            if (targetProtection.MeleeWeaponsRequired > 0
-                && ++meleeWeaponCount >= targetProtection.MeleeWeaponsRequired)
-                return true;
-        }
-
-        return false;
-    }
-
-    private bool IsMeleeWeaponForGrabDefense(EntityUid item)
-    {
-        return !HasComp<GunComponent>(item)
-               && HasComp<MeleeWeaponComponent>(item)
-               && (!TryComp<SunriseGrabProtectionComponent>(item, out var protection)
-                   || protection.CountsAsMeleeWeapon);
-    }
-
-    private bool HasMeleeGrabDefense(EntityUid target, SunriseGrabProtectionComponent protection)
-    {
-        var meleeWeaponCount = 0;
-        foreach (var held in _hands.EnumerateHeld(target))
-        {
-            if (!IsMeleeWeaponForGrabDefense(held))
-                continue;
-
-            if (protection.PreventsGrabWhenWielded
-                && TryComp<WieldableComponent>(held, out var wieldable)
-                && wieldable.Wielded
-                && wieldable.FreeHandsRequired > 0)
-                return true;
-
-            if (protection.MeleeWeaponsRequired > 0
-                && ++meleeWeaponCount >= protection.MeleeWeaponsRequired)
-                return true;
-        }
-
-        return false;
-    }
-
-    private void OnMeleeDefenseHandChanged(Entity<HandsComponent> ent, ref SunriseGrabDefenseHandChangedEvent args)
-    {
-        UpdateMeleeGrabDefenseAlert(ent.Owner);
-    }
-
-    private void UpdateMeleeGrabDefenseAlert(EntityUid target)
-    {
-        if (_timing.ApplyingState)
-            return;
-
-        if (TryComp<SunriseGrabProtectionComponent>(target, out var protection)
-            && HasMeleeGrabDefense(target, protection))
-        {
-            _alerts.ShowAlert(target, MeleeGrabDefenseAlert);
-            return;
-        }
-
-        _alerts.ClearAlert(target, MeleeGrabDefenseAlert);
-    }
-
     private void DoGrab(Entity<PullerComponent> ent, EntityUid target, PullableComponent pulled, MeleeWeaponComponent melee)
     {
         var grab = EnsureComp<SunriseGrabbedComponent>(target);
-        if (grab.Stage == SunriseGrabStage.Hard)
-        {
-            if (!_hands.TryGetEmptyHand(ent.Owner, out _)
-                || !_virtual.TrySpawnVirtualItemInHand(target, ent.Owner, out _))
-            {
-                _popup.PopupEntity(Loc.GetString("sunrise-grab-hand"), ent.Owner, ent.Owner);
-                return;
-            }
-
-        }
-
         melee.NextAttack = _timing.CurTime + TimeSpan.FromSeconds(1);
         DirtyField(ent.Owner, melee, nameof(MeleeWeaponComponent.NextAttack));
         _audio.PlayPvs(GrabSound, target);
@@ -491,6 +418,7 @@ public sealed partial class SharedGrabSystem : EntitySystem
 
         grab.Stage++;
         Dirty(target, grab);
+        _pullAnimation.UpdateGrabVisuals(target, grab.Stage);
         _adminLogger.Add(LogType.Action,
             grab.Stage == SunriseGrabStage.Suffocate ? LogImpact.Medium : LogImpact.Low,
             $"{ToPrettyString(ent.Owner):actor} changed grab on {ToPrettyString(target):subject} to {grab.Stage}");
@@ -502,8 +430,8 @@ public sealed partial class SharedGrabSystem : EntitySystem
         _speed.RefreshMovementSpeedModifiers(ent.Owner);
         var color = grab.Stage switch
         {
-            SunriseGrabStage.Soft => Color.Lime,
-            SunriseGrabStage.Hard => Color.Yellow,
+            SunriseGrabStage.Soft => Color.Yellow,
+            SunriseGrabStage.Hard => Color.FromHex("#FF8080"),
             SunriseGrabStage.Suffocate => Color.Red,
             _ => throw new ArgumentOutOfRangeException(nameof(grab.Stage)),
         };
