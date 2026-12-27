@@ -6,7 +6,9 @@ using Content.Client._Sunrise.Options.UI;
 using Content.Client._Sunrise.Options.UI.Tabs;
 using Content.Client.Options.UI;
 using Content.IntegrationTests.Pair;
+using Robust.Client.GameObjects;
 using Robust.Client.UserInterface;
+using Robust.Shared.GameObjects;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Input;
 using Robust.Shared.Localization;
@@ -83,7 +85,29 @@ public sealed class UnifiedOptionsTest
         await pair.RunTicksSync(2);
         await client.WaitAssertion(() =>
         {
+            EntityUid? signUid = null;
+            if (connected)
+            {
+                var barScene = Descendants(window).OfType<SettingsWorldPreview>().Single();
+                signUid = barScene.Subject;
+                var entities = client.EntMan;
+                entities.System<AppearanceSystem>().FrameUpdate(0f);
+                var sprites = entities.System<SpriteSystem>();
+                var previewSystem = entities.System<SettingsPreviewSystem>();
+                var sign = entities.GetComponent<SpriteComponent>(barScene.Subject);
+                var initialTime = sign[0].AnimationTime;
+                // При 150 кадрах клиента в секунду на кадр сцены приходится пять обновлений.
+                for (var frame = 0; frame < 5; frame++)
+                {
+                    previewSystem.UpdateSceneSprites(barScene.Subject);
+                    sprites.FrameUpdate(1f / 150f);
+                }
+                Assert.That(sign[0].AnimationTime - initialTime, Is.EqualTo(1f / 30f).Within(0.0001f));
+            }
+
             search.SetText(Loc.GetString("ui-options-chat-icons-enable"), true);
+            if (signUid is { } uid)
+                Assert.That(client.EntMan.EntityExists(uid), Is.False);
             Assert.That(Descendants(window).OfType<SettingsWorldPreview>(), Is.Empty);
             Assert.That(Descendants(window).OfType<ChatPreview>().Count(), Is.EqualTo(connected ? 1 : 0));
         });

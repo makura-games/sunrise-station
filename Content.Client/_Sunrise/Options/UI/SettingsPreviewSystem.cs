@@ -4,7 +4,6 @@ using Content.Client.Light;
 using Content.Client.Parallax;
 using Robust.Shared.Enums;
 using Robust.Client.Graphics;
-using System.Numerics;
 using Content.Client._Sunrise.Shaders.Bloom;
 using Robust.Client.GameObjects;
 using Robust.Shared.ComponentTrees;
@@ -21,26 +20,31 @@ public sealed partial class SettingsPreviewSystem : EntitySystem
     [Dependency] private SharedLightTreeSystem _lights = default!;
     [Dependency] private OccluderSystem _occluders = default!;
     [Dependency] private BloomOverlayTreeSystem _bloom = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private SpriteSystem _sprites = default!;
 
-    internal EntityUid CreateScene(out MapId id)
+    internal void UpdateSceneSprites(EntityUid subject)
+    {
+        if (!TryComp(subject, out TransformComponent? transform) ||
+            !TryComp(transform.ParentUid, out TransformComponent? grid))
+            return;
+
+        // Движок добавляет спрайты в очередь при отрисовке. Между кадрами превью
+        // ставим их в ту же очередь вручную, чтобы не терять время анимации.
+        using var children = grid.ChildEnumerator;
+        while (children.MoveNext(out var uid))
+            _sprites.ForceUpdate(uid);
+    }
+
+    internal EntityUid CreateScene(out MapId id, out EntityUid subject)
     {
         var map = _maps.CreateMap(out id);
         try
         {
             Comp<MapComponent>(map).LightingEnabled = true;
-            _maps.SetAmbientLight(id, Color.FromHex("#353748"));
+            _maps.SetAmbientLight(id, Color.FromHex("#191B29"));
             var grid = _maps.CreateGridEntity(map);
-            var floor = new Tile(_tiles["FloorSteel"].TileId);
-            var edge = new Tile(_tiles["Plating"].TileId);
-            for (var x = -8; x <= 8; x++)
-            for (var y = -2; y <= 4; y++)
-            {
-                _maps.SetTile(grid.Owner, grid.Comp, new Vector2i(x, y), Math.Abs(x) >= 5 ? edge : floor);
-            }
-
-            for (var x = -8; x <= 8; x++)
-                Spawn("WallSolid", new EntityCoordinates(grid.Owner, x + 0.5f, 1.5f));
-            Spawn("AlwaysPoweredWallLight", new EntityCoordinates(grid.Owner, 0.5f, 0.5f));
+            subject = CreateBagelBar(grid.Owner, grid.Comp);
 
             _lights.UpdateTreePositions();
             _occluders.UpdateTreePositions();
