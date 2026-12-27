@@ -595,6 +595,21 @@
     shape: Square
     requireInSpace: true
   - type: GunneryTrackable
+  # Sunrise edit - добавляем автоматический перехват целей ПВО
+  - type: CombatMode
+    toggleMouseRotator: false
+  - type: HTN
+    rootTask:
+      task: SunrisePDTurretCompound
+    blackboard:
+      RotateSpeed: !type:Single
+        5
+      RangedRange: !type:Single
+        40
+      VisionRadius: !type:Single
+        40
+      AggroVisionRadius: !type:Single
+        40
 
 # Dravon 75mm Artillery Cannon - Full-auto, medium range, longer reach than AK570
     category: Ballistic
@@ -675,6 +690,21 @@
     category: Ballistic
   - type: StaticPrice
     price: 7500
+  # Sunrise edit - добавляем автоматический перехват целей ПВО
+  - type: CombatMode
+    toggleMouseRotator: false
+  - type: HTN
+    rootTask:
+      task: SunrisePDTurretCompound
+    blackboard:
+      RotateSpeed: !type:Single
+        5
+      RangedRange: !type:Single
+        60
+      VisionRadius: !type:Single
+        60
+      AggroVisionRadius: !type:Single
+        60
 
 # AK570 90mm Artillery Cannon - Full-auto, high rate of fire, slightly shorter range than Dravon
 - type: entity

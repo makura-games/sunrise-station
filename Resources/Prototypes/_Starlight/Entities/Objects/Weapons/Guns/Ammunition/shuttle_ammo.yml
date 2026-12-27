@@ -133,6 +133,11 @@
   - type: Damageable
   - type: Injurable
     damageContainer: Inorganic
+  - type: RadarBlip # Sunrise added - небольшая отметка гильзы 240 мм на радаре
+    color: "#FF2200"
+    scale: 0.5
+    shape: Triangle
+    requireInSpace: true
 
 # Leviathan 240mm HE Shell
 - type: entity

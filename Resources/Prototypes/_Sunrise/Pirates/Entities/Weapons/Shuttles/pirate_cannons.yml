@@ -40,6 +40,15 @@
   - type: HTN
     rootTask:
       task: SunriseBallisticPDTurretCompound
+    blackboard:
+      RotateSpeed: !type:Single
+        15
+      RangedRange: !type:Single
+        30
+      VisionRadius: !type:Single
+        30
+      AggroVisionRadius: !type:Single
+        30
 
 - type: entity
   parent: ShuttleGunLightRiflePirateBase
@@ -83,6 +92,18 @@
   - type: Anchorable
     flags:
     - Anchorable
+  - type: HTN
+    rootTask:
+      task: SunriseBallisticPDTurretCompound
+    blackboard:
+      RotateSpeed: !type:Single
+        15
+      RangedRange: !type:Single
+        40
+      VisionRadius: !type:Single
+        40
+      AggroVisionRadius: !type:Single
+        40
 
 - type: entity
   id: ShuttleGunPirateBombard

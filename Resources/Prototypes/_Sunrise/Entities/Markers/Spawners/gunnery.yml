@@ -3,6 +3,7 @@
   parent: MarkerBase
   id: SunriseGunneryConsoleSpawner
   name: gunnery console and server flatpack spawner
+  description: Spawns a gunnery console and a fire assist mainframe flatpack.
   suffix: 500m
   components:
   - type: Sprite

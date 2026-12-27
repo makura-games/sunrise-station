@@ -37,6 +37,7 @@
     - id: CowSwarm
     - id: PotatoSwarm
     - id: FunSwarm
+    - id: SunriseNukeSwarm # Sunrise added - редкий метеоритный дождь из снарядов 240 мм
     - id: ImmovableRodSpawn
 
 - type: weightedRandomEntity

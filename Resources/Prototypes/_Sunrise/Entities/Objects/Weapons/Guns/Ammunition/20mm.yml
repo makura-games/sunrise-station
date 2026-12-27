@@ -18,7 +18,7 @@
     energy: 0.5
     color: orange
   - type: RadarBlip
-    scale: 0.85
-    shape: Square
-    color: "#FFDD00"
+    scale: 0.5
+    shape: Triangle
+    color: "#ff0000"
     requireInSpace: true

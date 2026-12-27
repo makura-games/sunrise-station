@@ -1,0 +1,32 @@
+- type: entity
+  parent: MeteorSwarm
+  id: SunriseNukeSwarm
+  components:
+  - type: StationEvent
+    weight: 0.05
+    minimumPlayers: 50
+    endAnnouncement: station-event-meteor-240mm-end-announcement
+  - type: MeteorSwarm
+    announcement: station-event-meteor-240mm-start-announcement
+    announcementSound: /Audio/_Sunrise/Announcements/announce_dig.ogg
+    nonDirectional: false
+    meteors:
+      BulletLeviathan240mmHE: 5
+      BulletLeviathan240mmNuke: 15
+      BulletLeviathan240mmCluster: 2
+      CartridgeLeviathan240mmHE: 3
+      CartridgeLeviathan240mmNuke: 3
+      CartridgeLeviathan240mmCluster: 3
+      CartridgeLeviathan240mmHEDamaged50: 5
+      CartridgeLeviathan240mmNukeDamaged50: 5
+      CartridgeLeviathan240mmClusterDamaged50: 5
+      CartridgeLeviathan240mmHEDamaged75: 3
+      CartridgeLeviathan240mmNukeDamaged75: 3
+      CartridgeLeviathan240mmClusterDamaged75: 3
+      BulletLeviathan240mmNukeSelfExplode: 1
+    waves:
+      min: 1
+      max: 3
+    meteorsPerWave:
+      min: 1
+      max: 3
