@@ -57,6 +57,7 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Physics.Components;
 using Content.Shared.Maps;
 using Content.Shared.Nutrition.Components;
+using Robust.Shared.Containers;
 
 namespace Content.Server._Sunrise.Schizophrenia;
 
@@ -93,6 +94,7 @@ public sealed partial class SchizophreniaSystem
         1 << 14,
         1 << 15
     ];
+    private readonly Dictionary<EntityUid, ushort> _activeViewerLayers = new();
 
     private static readonly ProtoId<HTNCompoundPrototype> HostileCritterTask = "SimpleHostileCompound";
     private static readonly ProtoId<NpcFactionPrototype> HostileFaction = "SimpleHostile";
@@ -868,42 +870,41 @@ public sealed partial class SchizophreniaSystem
 
     private ushort GetOrAssignPersonalLayer(EntityUid viewer)
     {
-        if (TryComp<SchizophreniaComponent>(viewer, out var comp))
-        {
-            if (comp.PersonalVisibilityLayer == 0)
-            {
-                comp.PersonalVisibilityLayer = VisibilityLayerPool[_nextLayerIndex % VisibilityLayerPool.Length];
-                _nextLayerIndex++;
-            }
+        // Если за зрителем уже закреплён активный слой — возвращаем его (работает и для разовых админ-запусков)
+        if (_activeViewerLayers.TryGetValue(viewer, out var assignedLayer))
+            return assignedLayer;
 
+        if (TryComp<SchizophreniaComponent>(viewer, out var comp) &&
+            comp.PersonalVisibilityLayer != 0 &&
+            !_activeViewerLayers.ContainsValue(comp.PersonalVisibilityLayer))
+        {
+            _activeViewerLayers[viewer] = comp.PersonalVisibilityLayer;
             return comp.PersonalVisibilityLayer;
         }
 
-        var layer = VisibilityLayerPool[_nextLayerIndex % VisibilityLayerPool.Length];
-        _nextLayerIndex++;
-        return layer;
-    }
+        // Ищем свободный слой из пула, не занятый другими зрителями
+        ushort chosenLayer = 0;
+        foreach (var candidate in VisibilityLayerPool)
+        {
+            if (!_activeViewerLayers.ContainsValue(candidate))
+            {
+                chosenLayer = candidate;
+                break;
+            }
+        }
 
-    private void SetupPhantomVisibility(
-        EntityUid phantom,
-        EntityUid viewer,
-        float duration,
-        bool despawnOnHit,
-        bool despawnOnInteract)
-    {
-        var layer = GetOrAssignPersonalLayer(viewer);
+        // Фолбэк, если одновременно активны более 6 зрителей
+        if (chosenLayer == 0)
+        {
+            chosenLayer = VisibilityLayerPool[_nextLayerIndex % VisibilityLayerPool.Length];
+            _nextLayerIndex++;
+        }
 
-        var comp = EnsureComp<HallucinationEntityComponent>(phantom);
-        comp.Viewer = viewer;
-        comp.DespawnTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
-        comp.DespawnOnHit = despawnOnHit;
-        comp.DespawnOnInteract = despawnOnInteract;
+        if (TryComp<SchizophreniaComponent>(viewer, out var schizoComp))
+            schizoComp.PersonalVisibilityLayer = chosenLayer;
 
-        var vis = EnsureComp<VisibilityComponent>(phantom);
-        _visibility.SetLayer((phantom, vis), layer);
-
-        if (TryComp<EyeComponent>(viewer, out var eye))
-            _eye.SetVisibilityMask(viewer, eye.VisibilityMask | layer, eye);
+        _activeViewerLayers[viewer] = chosenLayer;
+        return chosenLayer;
     }
 
     private void CleanupHallucination(EntityUid uid)
@@ -938,14 +939,7 @@ public sealed partial class SchizophreniaSystem
         foreach (var uid in toDelete)
             CleanupHallucination(uid);
 
-        if (Exists(viewer) && TryComp<EyeComponent>(viewer, out var eye))
-        {
-            var mask = eye.VisibilityMask;
-            foreach (var layer in VisibilityLayerPool)
-                mask &= (ushort)~layer;
-
-            _eye.SetVisibilityMask(viewer, mask, eye);
-        }
+        ClearViewerVisibilityMask(viewer);
     }
 
     private void ReleaseViewerVisibilityIfEmpty(EntityUid viewer, EntityUid deletingUid)
@@ -953,9 +947,23 @@ public sealed partial class SchizophreniaSystem
         var query = EntityQueryEnumerator<HallucinationEntityComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
-            if (uid != deletingUid && comp.Viewer == viewer)
+            // Игнорируем текущую сущность и все фантомы, уже поставленные в очередь на удаление
+            if (uid == deletingUid || TerminatingOrDeleted(uid))
+                continue;
+
+            if (comp.Viewer == viewer)
                 return;
         }
+
+        ClearViewerVisibilityMask(viewer);
+    }
+
+    private void ClearViewerVisibilityMask(EntityUid viewer)
+    {
+        _activeViewerLayers.Remove(viewer);
+
+        if (TryComp<SchizophreniaComponent>(viewer, out var schizoComp))
+            schizoComp.PersonalVisibilityLayer = 0;
 
         if (TryComp<EyeComponent>(viewer, out var eye))
         {
@@ -966,6 +974,29 @@ public sealed partial class SchizophreniaSystem
             _eye.SetVisibilityMask(viewer, mask, eye);
         }
     }
+
+    private void SetupPhantomVisibility(
+        EntityUid phantom,
+        EntityUid viewer,
+        float duration,
+        bool despawnOnHit,
+        bool despawnOnInteract)
+    {
+        var layer = GetOrAssignPersonalLayer(viewer);
+
+        var comp = EnsureComp<HallucinationEntityComponent>(phantom);
+        comp.Viewer = viewer;
+        comp.DespawnTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
+        comp.DespawnOnHit = despawnOnHit;
+        comp.DespawnOnInteract = despawnOnInteract;
+
+        var vis = EnsureComp<VisibilityComponent>(phantom);
+        _visibility.SetLayer((phantom, vis), layer);
+
+        if (TryComp<EyeComponent>(viewer, out var eye))
+            _eye.SetVisibilityMask(viewer, eye.VisibilityMask | layer, eye);
+    }
+
     private void MarkStartingGearAsPhantom(EntityUid mob, EntityUid viewer, float duration)
     {
         if (_inventory.TryGetSlots(mob, out var slots))
@@ -973,20 +1004,29 @@ public sealed partial class SchizophreniaSystem
             foreach (var slot in slots)
             {
                 if (_inventory.TryGetSlotEntity(mob, slot.Name, out var item))
-                {
-                    SetupPhantomVisibility(item.Value, viewer, duration, despawnOnHit: false, despawnOnInteract: false);
-                    _physics.SetCanCollide(item.Value, false);
-                }
+                    MarkEntityTreeAsPhantom(item.Value, viewer, duration);
             }
         }
 
         if (TryComp<HandsComponent>(mob, out var hands))
         {
             foreach (var held in _hands.EnumerateHeld((mob, hands)))
-            {
-                SetupPhantomVisibility(held, viewer, duration, despawnOnHit: false, despawnOnInteract: false);
-                _physics.SetCanCollide(held, false);
-            }
+                MarkEntityTreeAsPhantom(held, viewer, duration);
+        }
+    }
+
+    private void MarkEntityTreeAsPhantom(EntityUid root, EntityUid viewer, float duration)
+    {
+        SetupPhantomVisibility(root, viewer, duration, despawnOnHit: false, despawnOnInteract: false);
+        _physics.SetCanCollide(root, false);
+
+        if (!TryComp<ContainerManagerComponent>(root, out var containerMgr))
+            return;
+
+        foreach (var container in containerMgr.Containers.Values)
+        {
+            foreach (var contained in container.ContainedEntities)
+                MarkEntityTreeAsPhantom(contained, viewer, duration);
         }
     }
     private void PlayRusherStepSound(EntityUid phantom, EntityUid viewer, MapCoordinates coords)
