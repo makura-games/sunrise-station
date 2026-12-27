@@ -20,10 +20,10 @@ ent-ShuttleGunAutocannon = l85 13mm autocannon
     .desc = A light 13mm ballistic autocannon designed for rapid fire and suppressing smaller targets at close range. Cheap, light.
 
 ent-ShuttleGunDravon = dravon 75mm Artillery Cannon
-    .desc = A full-automatic 75mm artillery cannon designed for sustained suppression fire. Despite its smaller caliber compared to the AK570, its longer barrel and higher muzzle velocity give it greater effective range. Magazine-fed, 15-round capacity.
+    .desc = A full-automatic 75mm artillery cannon with a slowly recharging reserve of 15 shots.
 
 ent-ShuttleGunAK570 = aK570 90mm Artillery Cannon
-    .desc = A rapid-fire 90mm artillery cannon optimized for overwhelming volume of fire. Higher caliber than the Dravon with more explosive force per shell, though its shorter barrel means slightly less range. Magazine-fed, 20-round capacity.
+    .desc = A rapid-fire artillery cannon with a 30-round magazine of artillery shells.
 
 ent-ShuttleGunLeviathan = leviathan 240mm Siege Cannon
     .desc = The largest artillery piece cleared for shuttle deployment. This monstrous 240mm siege cannon fires a single manually-loaded shell that can penetrate layered armor and obliterate fortified positions. Extremely difficult to anchor. Each shot requires the crew to physically insert a 240mm shell into the open breech. The Leviathan does not forgive mistakes.

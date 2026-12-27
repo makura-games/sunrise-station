@@ -30,6 +30,9 @@
   parent: [ BulletStoppingPowerAntiMateriel, BulletTrace ]
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunriseProximityIntercept
+    radius: 0.25
+    centerChance: 0.25
   - type: Projectile
     armorPenetration: 0.35
     damage:
@@ -534,6 +537,9 @@
   parent: [ BulletStoppingPowerSmall, BulletTrace ]
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunriseProximityIntercept
+    radius: 0.2
+    centerChance: 0.15
   - type: Projectile
     armorPenetration: -0.15
     damage:
@@ -556,6 +562,9 @@
   parent: [ BulletStoppingPowerSmall, BulletTrace ]
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunriseProximityIntercept
+    radius: 0.2
+    centerChance: 0.15
   - type: Projectile
     armorPenetration: -0.35
     damage:
@@ -579,6 +588,9 @@
   parent: BulletTrace
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunriseProximityIntercept
+    radius: 0.2
+    centerChance: 0.15
   - type: Projectile
     armorPenetration: 0.15
     damage:
@@ -601,6 +613,9 @@
   parent: BulletTrace
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunriseProximityIntercept
+    radius: 0.2
+    centerChance: 0.15
   - type: Projectile
     armorPenetration: 0.30
     damage:
@@ -643,6 +658,9 @@
   parent: [ BulletStoppingPowerSmall, BulletTrace ]
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunriseProximityIntercept
+    radius: 0.2
+    centerChance: 0.15
   - type: Projectile
     damage:
       types:
@@ -1038,6 +1056,9 @@
   parent: [ BulletStoppingPowerStrong, BulletTrace ]
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunriseProximityIntercept
+    radius: 0.2
+    centerChance: 0.2
   - type: RadarBlip
     color: "#FF6A6A"
     scale: 0.3
@@ -1075,6 +1096,9 @@
   parent: BulletTrace
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunriseProximityIntercept
+    radius: 0.2
+    centerChance: 0.2
   - type: RadarBlip
     color: "#FF6A6A"
     scale: 0.3
@@ -1210,6 +1234,9 @@
   parent: BulletTrace
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunriseProximityIntercept
+    radius: 0.2
+    centerChance: 0.2
   - type: RadarBlip
     color: "#FF6A6A"
     scale: 0.3
@@ -1246,6 +1273,9 @@
   parent: [ BulletStoppingPowerStrong, BulletTrace ]
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunriseProximityIntercept
+    radius: 0.2
+    centerChance: 0.2
   - type: RadarBlip
     color: "#FF6A6A"
     scale: 0.3

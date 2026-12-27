@@ -8,62 +8,30 @@
     - 0,0,1,2
 
 - type: entity
-  abstract: true
-  parent: SunriseBaseMagazineGrenadeCompact
-  id: BaseMagazineGrenadeExtended
-  name: grenade extended cartridge
-  description: A large grenade cartridge with increased payload.
-  suffix: Not for Security
+  parent: BaseMagazineGrenade
+  id: SunriseMagazineAK570
+  name: AK570 artillery magazine
+  description: A 30-round magazine for the AK570 artillery cannon.
   components:
+  - type: Tag
+    tags:
+    - SunriseMagazineAK570
   - type: BallisticAmmoProvider
-    capacity: 15
+    proto: ShellFragArtillery
+    capacity: 30
+  - type: Item
+    size: Huge
   - type: Sprite
-    scale: 1,1.2
-    sprite: Objects/Weapons/Guns/Ammunition/Magazine/Grenade/grenade_cartridge.rsi
+    sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Magazines/120mm_cartridge.rsi
     layers:
     - state: base
       map: ["enum.GunVisualLayers.Base"]
-    - state: mag-4
+    - state: mag-6
       map: ["enum.GunVisualLayers.Mag"]
-
-- type: entity
-  parent: BaseMagazineGrenadeExtended
-  id: MagazineGrenadeEmptyExtended
-  name: grenade extended cartridge
-  components:
-  - type: BallisticAmmoProvider
-
-- type: entity
-  parent: BaseMagazineGrenadeExtended
-  id: MagazineGrenadeFragExtended
-  name: frag grenade extended cartridge
-  components:
-  - type: BallisticAmmoProvider
-    proto: ShellFragArtillery
-
-- type: entity
-  parent: BaseMagazineGrenadeExtended
-  id: MagazineGrenadeEMPExtended
-  name: EMP grenade extended cartridge
-  components:
-  - type: BallisticAmmoProvider
-    proto: ShellEMPArtillery
-
-- type: entity
-  parent: BaseMagazineGrenadeExtended
-  id: MagazineGrenadeFlashExtended
-  name: flash grenade extended cartridge
-  components:
-  - type: BallisticAmmoProvider
-    proto: ShellFlashArtillery
-
-- type: entity
-  parent: BaseMagazineGrenadeExtended
-  id: MagazineGrenadeBlastExtended
-  name: blast grenade extended cartridge
-  components:
-  - type: BallisticAmmoProvider
-    proto: ShellBlastArtillery
+  - type: MagazineVisuals
+    magState: mag
+    steps: 7
+    zeroVisible: false
 
 - type: entity
   parent: SunriseBaseMagazineGrenadeCompact

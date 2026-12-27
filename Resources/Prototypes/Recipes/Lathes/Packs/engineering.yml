@@ -82,6 +82,8 @@
 - type: latheRecipePack
   id: EngineeringBoards
   recipes:
+  - SunriseWeaponTurretPointDefenseMachineCircuitboard # Sunrise added - плата противометеоритной турели
+  - SunriseGunneryServerCircuitboard # Sunrise added - плата сервера управления огнём
   - ThermomachineFreezerMachineCircuitBoard
   - HellfireFreezerMachineCircuitBoard
   - PortableScrubberMachineCircuitBoard

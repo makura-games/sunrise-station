@@ -31,15 +31,6 @@ public sealed partial class GunneryConsoleComponent : Component
     /// <summary>Server: map-space position of the last fire target (used to immediately activate guided projectile steering).</summary>
     public Vector2 LastFireTargetPos;
 
-    /// <summary>
-    /// Server: cannons that should continue firing while the user holds LMB on the console.
-    /// </summary>
-    public Dictionary<EntityUid, EntityCoordinates> HeldCannons = new();
-
-    /// <summary>
-    /// Server: set after LMB release. Full-auto stops immediately, burst is allowed to finish.
-    /// </summary>
-    public bool ReleaseRequested;
 }
 
 /// <summary>

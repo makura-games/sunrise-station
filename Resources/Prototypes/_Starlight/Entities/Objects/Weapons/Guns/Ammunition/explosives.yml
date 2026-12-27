@@ -173,6 +173,9 @@
   id: Bullet60mmRocketStarlight
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunrisePDTarget # Sunrise added - цель противометеоритной обороны
+  - type: Explosive
+    maxTileBreak: 1
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi
     state: rocket60mm
@@ -359,8 +362,9 @@
   id: Bullet50mmRocketStarlight
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunrisePDTarget # Sunrise added - цель противометеоритной обороны
   - type: Explosive
-    maxTileBreak: 0
+    maxTileBreak: 1
   - type: Damageable
   - type: Injurable
     damageContainer: Inorganic
@@ -413,7 +417,7 @@
     maxIntensity: 2
     intensitySlope: 1
     totalIntensity: 4
-    maxTileBreak: 0
+    maxTileBreak: 1
   - type: ContainerContainer
     containers:
       cluster-payload: !type:Container
@@ -515,6 +519,7 @@
   name: EMP rocket
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunrisePDTarget # Sunrise added - цель противометеоритной обороны
   - type: Sprite
     sprite: _Starlight/Objects/Weapons/Guns/Projectiles/emp_rocket_projectile.rsi
     layers:

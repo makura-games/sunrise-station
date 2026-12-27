@@ -1,0 +1,119 @@
+- type: entity
+  id: SunriseBulletArtilleryFrag
+  name: 75mm high-explosive artillery shell
+  parent: BaseBulletTrigger
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SunrisePDTarget
+  - type: SunriseProximityIntercept
+    radius: 1.5
+    centerChance: 1
+    edgeChance: 0.1
+    detonateOnProximity: true
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
+    layers:
+    - state: grenade
+    scale: 1.2, 1.2
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 60
+        Structural: 80
+  - type: ExplodeOnTrigger
+  - type: Explosive
+    explosionType: Default
+    totalIntensity: 180
+    intensitySlope: 6
+    maxIntensity: 20
+    canCreateVacuum: true
+  - type: ContainerContainer
+    containers:
+      cluster-payload: !type:Container
+  - type: ProjectileGrenade
+    triggerKey: trigger
+    fillPrototype: BulletArtilleryShapnel
+    capacity: 16
+    randomAngle: true
+    minVelocity: 1
+    maxVelocity: 3
+  - type: SpawnOnDespawn
+    prototype: SunriseBulletArtilleryFragSelfExplode
+  - type: PointLight
+    enabled: true
+    radius: 2.5
+    energy: 1.5
+    color: "#ff6600"
+  - type: RadarBlip
+    color: "#FFB300"
+    scale: 0.75
+    shape: Square
+    requireInSpace: true
+  - type: TimedDespawn
+    lifetime: 15
+
+- type: entity
+  id: SunriseBulletArtilleryFragSelfExplode
+  name: 75mm high-explosive artillery shell
+  suffix: self-explode, NOW
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TriggerOnSpawn
+    keyOut: trigger
+  - type: ExplodeOnTrigger
+    keysIn:
+    - trigger
+  - type: Explosive
+    explosionType: Default
+    totalIntensity: 180
+    intensitySlope: 6
+    maxIntensity: 20
+    canCreateVacuum: true
+  - type: ContainerContainer
+    containers:
+      cluster-payload: !type:Container
+  - type: ProjectileGrenade
+    triggerKey: trigger
+    fillPrototype: BulletArtilleryShapnel
+    capacity: 16
+    randomAngle: true
+    minVelocity: 1
+    maxVelocity: 3
+  - type: TimedDespawn
+    lifetime: 0.25
+
+- type: entity
+  id: SunriseBulletMetlaBase
+  parent: BaseBulletTrigger
+  abstract: true
+  components:
+  - type: SunrisePDTarget
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 90
+        Structural: 120
+  - type: ExplodeOnTrigger
+  - type: Explosive
+    explosionType: Default
+    totalIntensity: 200
+    intensitySlope: 7
+    maxIntensity: 20
+    canCreateVacuum: true
+  - type: SpawnOnDespawn
+    prototype: SunriseBulletMetlaSelfExplode
+  - type: PointLight
+    enabled: true
+    radius: 3
+    energy: 2
+    color: "#ff8800"
+
+- type: entity
+  id: SunriseBulletMetlaSelfExplode
+  parent: SunriseBulletArtilleryFragSelfExplode
+  name: 120mm rocket
+  components:
+  - type: Explosive
+    totalIntensity: 200
+    intensitySlope: 7
+    maxIntensity: 20

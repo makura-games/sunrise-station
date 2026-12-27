@@ -4,6 +4,14 @@
   categories: [ HideSpawnMenu ]
   name: rocket
   components:
+  # Sunrise added start - перехват целей ПВО
+  - type: SunrisePDTarget
+  - type: RadarBlip
+    color: "#44FFAA"
+    scale: 1
+    shape: Circle
+    requireInSpace: true
+  # Sunrise added end
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
     layers:
@@ -67,6 +75,14 @@
   categories: [ HideSpawnMenu ]
   name: blast grenade
   components:
+  # Sunrise added start - перехват целей ПВО
+  - type: SunrisePDTarget
+  - type: RadarBlip
+    color: "#FFDD00"
+    scale: 1
+    shape: Square
+    requireInSpace: true
+  # Sunrise added end
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
     layers:
@@ -101,6 +117,14 @@
   categories: [ HideSpawnMenu ]
   name: frag grenade
   components:
+  # Sunrise added start - перехват целей ПВО
+  - type: SunrisePDTarget
+  - type: RadarBlip
+    color: "#FFDD00"
+    scale: 1
+    shape: Square
+    requireInSpace: true
+  # Sunrise added end
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
     layers:
@@ -155,6 +179,14 @@
   categories: [ HideSpawnMenu ]
   name: EMP rocket
   components:
+  # Sunrise added start - перехват целей ПВО
+  - type: SunrisePDTarget
+  - type: RadarBlip
+    color: "#44FFAA"
+    scale: 1
+    shape: Circle
+    requireInSpace: true
+  # Sunrise added end
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
     layers:

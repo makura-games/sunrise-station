@@ -1,8 +1,4 @@
-ent-BulletDravon75mmHE = dVN-75 75mm HE shell
-    .desc = A 75mm high-explosive shell for the Dravon platform.
 
-ent-BulletAK57090mmHE = aK-90 90mm HE shell
-    .desc = A 90mm high-explosive shell for the AK570 artillery platform.
 
 ent-BulletLeviathan240mmHE = lVT-240 240mm HE shell
     .desc = A heavy 240mm high-explosive shell for Leviathan artillery.
@@ -40,14 +36,8 @@ ent-BulletCharon280mmSlug = m381 CHARYBDIS 280mm slug
 ent-BulletCharon280mmSlugDamaged75 = m381 CHARYBDIS 280mm slug
     .desc = A damaged CHARYBDIS slug with reduced penetration and blast.
 
-ent-BulletCharon280mmSubnuclear = m381 CHARYBDIS 280mm subnuclear slug
-    .desc = A subnuclear CHARYBDIS shell with blast and radioactive shrapnel output.
 
-ent-BulletCharon280mmSubnuclearDamaged75 = m381 CHARYBDIS 280mm subnuclear slug
-    .desc = A damaged subnuclear CHARYBDIS shell with reduced effectiveness.
 
-ent-BulletCharon280mmSubnuclearDamaged50 = m381 CHARYBDIS 280mm subnuclear slug
-    .desc = A critically damaged subnuclear CHARYBDIS shell with heavily reduced output.
 
 ent-LeviathanHERupture25 = damaged 240mm HE shell rupture
     .desc = A compromised 240mm HE shell that ruptures and detonates with reduced yield.
@@ -58,10 +48,8 @@ ent-LeviathanNukeRupture25 = damaged 240mm nuclear shell rupture
 ent-LeviathanClusterRupture25 = damaged 240mm cluster shell rupture
     .desc = A compromised cluster shell that can discharge its payload uncontrollably.
 
-ent-CharonSubnuclearRupture25 = damaged subnuclear shell rupture
-    .desc = A critically damaged subnuclear shell rupture with reduced blast and shrapnel output.
 
 ent-PelletClusterSubnuclearShrapnel = rad shrapnel
-    .desc = Irradiated shrapnel fragment from a subnuclear payload.
+    .desc = Irradiated shrapnel fragment from a nuclear payload.
 ent-BulletRocket120mmMetla = 120mm rocket
     .desc = A 120mm guided rocket with a high-explosive fragmentation warhead.

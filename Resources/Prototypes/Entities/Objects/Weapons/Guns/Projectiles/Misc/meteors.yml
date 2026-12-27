@@ -4,6 +4,7 @@
   name: meteor
   description: You prefer them when they're burning up in the atmosphere.
   components:
+  - type: SunrisePDTarget # Sunrise added - цель противометеоритной обороны
   - type: Sprite
     noRot: false
     sprite: Objects/Misc/meteor.rsi

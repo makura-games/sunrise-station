@@ -21,7 +21,8 @@
   parent: BaseArtilleryShell
   components:
   - type: CartridgeAmmo
-    proto: BulletGrenadeFragArtillery
+    proto: SunriseBulletArtilleryFrag
+    deleteOnSpawn: true
   - type: Sprite
     sprite: Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi
     scale: 0.8, 1.15
@@ -40,6 +41,7 @@
   components:
   - type: CartridgeAmmo
     proto: BulletGrenadeBatonArtillery
+    deleteOnSpawn: true
   - type: Sprite
     sprite: Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi
     scale: 1.2, 1.4
@@ -58,6 +60,7 @@
   components:
   - type: CartridgeAmmo
     proto: BulletGrenadeBlastArtillery
+    deleteOnSpawn: true
   - type: Sprite
     sprite: Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi
     scale: 0.8, 1.15
@@ -76,6 +79,7 @@
   components:
   - type: CartridgeAmmo
     proto: BulletGrenadeFlashArtillery
+    deleteOnSpawn: true
   - type: Sprite
     sprite: Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi
     scale: 0.8, 1.15
@@ -94,6 +98,7 @@
   components:
   - type: CartridgeAmmo
     proto: BulletGrenadeEMPArtillery
+    deleteOnSpawn: true
   - type: Sprite
     sprite: Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi
     scale: 1.2, 1.4

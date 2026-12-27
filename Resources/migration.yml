@@ -1078,7 +1078,7 @@ ComfyBrownChair: ComfyChairBrown
 #2026-02-28
 CartridgeRifle: CartridgeRifleSP
 StorageCanisterBase: StorageCanister
-BulletAK570_90mmHE: BulletAK57090mmHE
+BulletAK570_90mmHE: SunriseBulletArtilleryFrag # Sunrise edit - актуальный снаряд вместо удалённого прототипа
 WeaponTurretVespera50mm: ShuttleGunVespera50mm
 #2026-04-06
 AirlockExternalGlassShuttleArrivalsLocked: AirlockExternalGlassShuttleArrivalsLockedCentComm
@@ -1830,3 +1830,22 @@ MobPirateT2MusketFrag: MobPirateT2Musket
 MobPirateT2MusketPenetrator: MobPirateT2Musket
 MobSovietT3ShotgunHeavy: MobSovietT3Shotgun
 MobSovietT3ShotgunBirdshot: MobSovietT3Shotgun
+
+# Sunrise edit - замена удалённых артиллерийских боеприпасов на картах
+MagazineGrenadeEmptyExtended: MagazineGrenadeEmpty
+MagazineGrenadeFragExtended: MagazineGrenadeFrag
+MagazineGrenadeEMPExtended: MagazineGrenadeEMP
+MagazineGrenadeFlashExtended: MagazineGrenadeFlash
+MagazineGrenadeBlastExtended: MagazineGrenadeBlast
+MagazineGrenadeBatonExtended: MagazineGrenadeBaton
+MagazineAK570_90mmHE: SunriseMagazineAK570
+MagazineDravon75mmHE: MagazineGrenadeFrag
+CartridgeDravon75mmHE: ShellFragArtillery
+Cartridge90mmAutoHE: ShellFragArtillery
+BulletDravon75mmHE: SunriseBulletArtilleryFrag
+BulletAK57090mmHE: SunriseBulletArtilleryFrag
+BulletDravon75mmHESelfExplode: SunriseBulletArtilleryFragSelfExplode
+BulletAK57090mmHESelfExplode: SunriseBulletArtilleryFragSelfExplode
+BulletGrenadeFragArtillery: SunriseBulletArtilleryFrag
+BulletGrenadeFragArtillerySelfExplode: SunriseBulletArtilleryFragSelfExplode
+SunriseCratePirateDravon75mmAmmo: null

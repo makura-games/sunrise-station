@@ -39,7 +39,7 @@
     - Pirate
   - type: HTN
     rootTask:
-      task: TurretCompound
+      task: SunriseBallisticPDTurretCompound
 
 - type: entity
   parent: ShuttleGunLightRiflePirateBase

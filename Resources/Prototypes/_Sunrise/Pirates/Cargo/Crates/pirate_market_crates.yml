@@ -628,17 +628,6 @@
 - type: entity
   parent: CratePiratePrivateSecure
   categories: [ HideSpawnMenu ]
-  id: SunriseCratePirateDravon75mmAmmo
-  name: 75mm ammunition crate
-  description: Contains one full DVN-75 artillery magazine.
-  components:
-  - type: StorageFill
-    contents:
-    - id: MagazineDravon75mmHE
-
-- type: entity
-  parent: CratePiratePrivateSecure
-  categories: [ HideSpawnMenu ]
   id: SunriseCratePirateMagazine50mmRocket
   name: 50mm rocket crate
   description: Contains one full ADMP-27 VESPERA rocket magazine.
@@ -652,11 +641,11 @@
   categories: [ HideSpawnMenu ]
   id: SunriseCratePirateAK57090mmAmmo
   name: 90mm ammunition crate
-  description: Contains one full AK-90 artillery magazine.
+  description: Contains one full 30-round AK570 artillery magazine.
   components:
   - type: StorageFill
     contents:
-    - id: MagazineAK570_90mmHE
+    - id: SunriseMagazineAK570
 
 - type: entity
   parent: CratePiratePrivateSecure
@@ -734,17 +723,6 @@
   - type: StorageFill
     contents:
     - id: CartridgeCharon280mmSlug
-
-- type: entity
-  parent: CratePiratePrivateSecure
-  categories: [ HideSpawnMenu ]
-  id: SunriseCratePirateCharon280mmSubnuclear
-  name: subnuclear slug crate
-  description: Contains one M381 CHARYBDIS 280mm subnuclear slug.
-  components:
-  - type: StorageFill
-    contents:
-    - id: CartridgeCharon280mmSubnuclear
 
 - type: entity
   parent: CratePiratePrivateSecure

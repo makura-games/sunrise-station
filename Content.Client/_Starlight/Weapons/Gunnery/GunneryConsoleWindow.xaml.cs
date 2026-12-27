@@ -15,9 +15,6 @@ public sealed class GunneryConsoleWindow : FancyWindow
     /// <summary>Invoked when the player starts firing a cannon. Args: (cannon entity, world target).</summary>
     public Action<NetEntity, EntityCoordinates>? OnFireStarted;
 
-    /// <summary>Invoked when the player stops firing.</summary>
-    public Action? OnFireStopped;
-
     /// <summary>Invoked continuously while player steers a guided projectile.</summary>
     public Action<EntityCoordinates>? OnGuidanceUpdate;
 
@@ -31,6 +28,13 @@ public sealed class GunneryConsoleWindow : FancyWindow
     // ── Cannon list state ──────────────────────────────────────────────────
 
     private List<CannonBlipData> _cannons = new();
+    // Sunrise added start - фильтрация списка вооружения
+    private readonly List<CannonBlipData> _visibleCannons = new();
+    private readonly CheckBox _filterEnergy;
+    private readonly CheckBox _filterRocket;
+    private readonly CheckBox _filterBallistic;
+    private readonly CheckBox _filterUnknown;
+    // Sunrise added end
 
     public GunneryConsoleWindow()
     {
@@ -40,10 +44,19 @@ public sealed class GunneryConsoleWindow : FancyWindow
         _cannonList    = FindControl<ItemList>("CannonList");
         _statusLabel   = FindControl<Label>("StatusLabel");
         _guidanceLabel = FindControl<Label>("GuidanceLabel");
+        // Sunrise added start - фильтрация списка вооружения
+        _filterEnergy = FindControl<CheckBox>("FilterEnergy");
+        _filterRocket = FindControl<CheckBox>("FilterRocket");
+        _filterBallistic = FindControl<CheckBox>("FilterBallistic");
+        _filterUnknown = FindControl<CheckBox>("FilterUnknown");
+        _filterEnergy.OnToggled += _ => RebuildCannonList();
+        _filterRocket.OnToggled += _ => RebuildCannonList();
+        _filterBallistic.OnToggled += _ => RebuildCannonList();
+        _filterUnknown.OnToggled += _ => RebuildCannonList();
+        // Sunrise added end
 
         // Wire radar-control callbacks to window-level callbacks.
         _radarControl.OnFireStarted    = (cannon, target) => OnFireStarted?.Invoke(cannon, target);
-        _radarControl.OnFireStopped    = () => OnFireStopped?.Invoke();
         _radarControl.OnGuidanceUpdate = target => OnGuidanceUpdate?.Invoke(target);
 
         // Sync cannon-list selection to radar control.
@@ -65,18 +78,7 @@ public sealed class GunneryConsoleWindow : FancyWindow
         _radarControl.UpdateState(state);
         _cannons = state.Cannons;
 
-        // Rebuild the cannon list with cooldown info.
-        _cannonList.Clear();
-        foreach (var cannon in _cannons)
-        {
-            var label = cannon.CooldownSeconds > 0f
-                ? $"{cannon.Name} [{cannon.CooldownSeconds:F1}s]"
-                : cannon.Name;
-            _cannonList.AddItem(label);
-        }
-
-        // Restore list selection from radar control.
-        SyncListSelectionToRadarSelection();
+        RebuildCannonList(); // Sunrise edit - фильтрация списка вооружения
 
         // Guidance indicator.
         _guidanceLabel.Text = state.TrackedGuidedProjectile != null
@@ -84,32 +86,69 @@ public sealed class GunneryConsoleWindow : FancyWindow
             : string.Empty;
 
         UpdateStatus();
+        // Sunrise added start - сообщаем об отсутствии сервера управления огнём
+        if (!state.HasServer)
+            _statusLabel.Text = Loc.GetString("gunnery-no-server");
+        // Sunrise added end
     }
+
+    // Sunrise added start - фильтрация списка вооружения
+    private void RebuildCannonList()
+    {
+        _visibleCannons.Clear();
+        _cannonList.Clear();
+        foreach (var cannon in _cannons)
+        {
+            var visible = cannon.Category switch
+            {
+                GunneryCategory.Energy => _filterEnergy.Pressed,
+                GunneryCategory.Rocket => _filterRocket.Pressed,
+                GunneryCategory.Ballistic => _filterBallistic.Pressed,
+                _ => _filterUnknown.Pressed,
+            };
+            if (!visible)
+                continue;
+
+            _visibleCannons.Add(cannon);
+            var label = cannon.CooldownSeconds > 0f
+                ? $"{cannon.Name} [{cannon.CooldownSeconds:F1}s]"
+                : cannon.Name;
+            // Sunrise added start - отображение боезапаса
+            if (!cannon.HasAmmo)
+                label += $" [{Loc.GetString("gunnery-no-ammo")}]";
+            // Sunrise added end
+            _cannonList.AddItem(label);
+        }
+
+        // Restore list selection from radar control.
+        SyncListSelectionToRadarSelection();
+    }
+    // Sunrise added end
 
     // ── Helpers ────────────────────────────────────────────────────────────
 
     private void OnListItemSelected(ItemList.ItemListSelectedEventArgs args)
     {
-        if (args.ItemIndex < 0 || args.ItemIndex >= _cannons.Count)
+        if (args.ItemIndex < 0 || args.ItemIndex >= _visibleCannons.Count) // Sunrise edit - фильтр списка
             return;
 
-        _radarControl.SelectedCannons.Add(_cannons[args.ItemIndex].Entity);
+        _radarControl.SelectedCannons.Add(_visibleCannons[args.ItemIndex].Entity); // Sunrise edit - фильтр списка
         UpdateStatus();
     }
 
     private void OnListItemDeselected(ItemList.ItemListDeselectedEventArgs args)
     {
-        if (args.ItemIndex < 0 || args.ItemIndex >= _cannons.Count)
+        if (args.ItemIndex < 0 || args.ItemIndex >= _visibleCannons.Count) // Sunrise edit - фильтр списка
             return;
 
-        _radarControl.SelectedCannons.Remove(_cannons[args.ItemIndex].Entity);
+        _radarControl.SelectedCannons.Remove(_visibleCannons[args.ItemIndex].Entity); // Sunrise edit - фильтр списка
         UpdateStatus();
     }
 
     private void SyncListSelectionToRadarSelection()
     {
-        for (var i = 0; i < _cannons.Count; i++)
-            _cannonList[i].Selected = _radarControl.SelectedCannons.Contains(_cannons[i].Entity);
+        for (var i = 0; i < _visibleCannons.Count; i++) // Sunrise edit - фильтр списка
+            _cannonList[i].Selected = _radarControl.SelectedCannons.Contains(_visibleCannons[i].Entity); // Sunrise edit - фильтр списка
     }
 
     private void UpdateStatus()
