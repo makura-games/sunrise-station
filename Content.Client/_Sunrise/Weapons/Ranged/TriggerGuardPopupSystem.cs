@@ -8,7 +8,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Client._Sunrise.Weapons.Ranged;
 
-/// <summary>Показывает предупреждение о перчатках один раз за нажатие кнопки огня.</summary>
+/// <summary>Показывает предупреждение о слишком толстых пальцах один раз за нажатие кнопки огня.</summary>
 public sealed partial class TriggerGuardPopupSystem : EntitySystem
 {
     [Dependency] private IInputManager _inputManager = default!;
