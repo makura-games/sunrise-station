@@ -1,14 +1,18 @@
 using Content.Server.NPC.HTN;
 using Content.Shared.CombatMode.Pacification;
 using Content.Shared.Damage.Components;
+using Content.Shared.Emag.Components;
 using Content.Shared.Humanoid;
 using Content.Shared.Mech.Components;
+using Content.Shared.Roles;
 using Content.Shared.Silicons.Borgs.Components;
+using Content.Shared.Silicons.StationAi;
 using Content.Shared.Tag;
 using Content.Shared.Tools.Components;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.EnergySword;
 using Content.Shared.Weapons.Ranged.Components;
+using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.StationMetrics;
@@ -25,6 +29,9 @@ public sealed partial class StationMetricsSystem
     private const float HeavyMeleeDamage = 20f;
     private const float LightMeleeDamage = 12f;
     private const float CountedMeleeDamage = 15f;
+
+    private static readonly ProtoId<AntagPrototype> SubvertedSiliconProto = "SubvertedSilicon";
+    private static readonly ProtoId<AntagPrototype> GenericSiliconAntagonistProto = "GenericSiliconAntagonist";
 
     // Теги назначения оборудования отделяют оружие от буров и плазменных резаков, у которых тоже есть урон.
     private static readonly ProtoId<TagPrototype> CombatMechTag = "CombatMech";
@@ -149,11 +156,126 @@ public sealed partial class StationMetricsSystem
     }
 
     /// <summary>
-    /// Мирный экипаж станции: без NPC, гостей, антагонистов и СБ, которая учитывается отдельно.
+    /// Учитывает живых лояльных и враждебных синтетиков (боргов и ИИ) станции.
+    /// </summary>
+    private void CollectSilicons(ref StationMetricsSnapshot metrics)
+    {
+        foreach (var session in _playerManager.Sessions)
+        {
+            if (session.Status != SessionStatus.InGame)
+                continue;
+
+            if (session.AttachedEntity is not { Valid: true } entity || Deleted(entity))
+                continue;
+
+            if (_mobStateQuery.TryComp(entity, out var mobState) && !IsLiving(mobState))
+                continue;
+
+            var isBorg = TryComp<BorgChassisComponent>(entity, out var borg);
+            var isAi = !isBorg && IsStationAiEntity(entity);
+            if (!isBorg && !isAi)
+                continue;
+
+            var isHostile = IsEmaggedSilicon(entity) ||
+                            _mindSystem.TryGetMind(entity, out var mindId, out _) && _roleSystem.MindIsAntagonist(mindId);
+
+            if (isHostile)
+            {
+                metrics.HostileSiliconCount++;
+                continue;
+            }
+
+            if (IsOnOtherStation(entity))
+                continue;
+
+            if (isAi)
+            {
+                metrics.LoyalAiCount++;
+                metrics.SiliconCombatScore += StationMetricsConfig.SiliconAiScore;
+            }
+            else
+            {
+                metrics.LoyalBorgCount++;
+                metrics.SiliconCombatScore += HasCombatBorgModule(borg!)
+                    ? StationMetricsConfig.SiliconCombatBorgScore
+                    : StationMetricsConfig.SiliconUtilityBorgScore;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Определяет громкость динамических синтетиков (сабвертированный ИИ, эмагнутые и боевые нестанционные борги).
+    /// Обращённые культом синтетики управляются проверкой самого культа, чтобы не раскрываться раньше времени.
+    /// </summary>
+    private void OnCheckSiliconAntagLoud(ref CheckAntagLoudEvent args)
+    {
+        if (args.IsLoud)
+            return;
+
+        if (args.AntagPrototype != SubvertedSiliconProto && args.AntagPrototype != GenericSiliconAntagonistProto)
+            return;
+
+        if (IsStationAiEntity(args.Entity))
+        {
+            args.IsLoud = true;
+            return;
+        }
+
+        if (!TryComp<BorgChassisComponent>(args.Entity, out var borg))
+            return;
+
+        if (HasComp<EmaggedComponent>(args.Entity) || HasCombatBorgModule(borg))
+            args.IsLoud = true;
+    }
+
+    private bool HasCombatBorgModule(BorgChassisComponent borg)
+    {
+        if (borg.ModuleContainer == null)
+            return false;
+
+        foreach (var module in borg.ModuleContainer.ContainedEntities)
+        {
+            if (IsCombatBorgItem(module))
+                return true;
+
+            foreach (var container in _containerSystem.GetAllContainers(module))
+            {
+                foreach (var item in container.ContainedEntities)
+                {
+                    if (IsCombatBorgItem(item))
+                        return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private bool IsCombatBorgItem(EntityUid uid)
+    {
+        if (HasComp<GunComponent>(uid) && !HasComp<PacifismAllowedGunComponent>(uid))
+            return true;
+
+        return TryComp<MeleeWeaponComponent>(uid, out var melee) &&
+               GetMeleeWeight(uid, melee.Damage.GetTotal().Float()) >= HeavyMeleeWeight;
+    }
+
+    private bool IsStationAiEntity(EntityUid uid)
+    {
+        return HasComp<StationAiHeldComponent>(uid) || HasComp<StationAiCoreComponent>(uid);
+    }
+
+    private bool IsEmaggedSilicon(EntityUid uid)
+    {
+        return HasComp<EmaggedComponent>(uid) && (HasComp<BorgChassisComponent>(uid) || IsStationAiEntity(uid));
+    }
+
+    /// <summary>
+    /// Мирный экипаж станции: без NPC, гостей, антагонистов, СБ и синтетиков (которые учитываются отдельно).
     /// </summary>
     private bool IsStationCrewMob(EntityUid mob)
     {
-        if (!HasComp<HumanoidProfileComponent>(mob) && !HasComp<BorgChassisComponent>(mob))
+        if (!HasComp<HumanoidProfileComponent>(mob))
             return false;
 
         if (IsOnOtherStation(mob) || HasComp<HTNComponent>(mob))

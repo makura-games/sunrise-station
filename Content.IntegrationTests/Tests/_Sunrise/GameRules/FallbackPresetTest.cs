@@ -1,9 +1,15 @@
 #nullable enable
+using System.Collections.Generic;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.GameTicking;
 using Content.Server.GameTicking.Presets;
+using Content.Server._Sunrise.AssaultOps;
+using Content.Server.GameTicking.Rules.Components;
 using Content.Shared.CCVar;
-using Content.Shared.GameTicking;
+using Content.Shared.GameTicking.Components;
+using Robust.Shared.GameObjects;
+using Robust.Shared.Localization;
+using Robust.Shared.Map.Components;
 
 namespace Content.IntegrationTests.Tests._Sunrise.GameRules;
 
@@ -78,6 +84,9 @@ public sealed class FallbackPresetTest : GameTest
 
     [TestCase("SunriseTestPresetTooFewPlayers")]
     [TestCase("SunriseTestPresetNoCommand")]
+    [TestCase("Nukeops")]
+    [TestCase("Xenoborgs")]
+    [TestCase("AssaultOps")]
     public async Task FallbackStartsAfterFailedPreset(string preset)
     {
         var cfg = Server.CfgMan;
@@ -97,6 +106,30 @@ public sealed class FallbackPresetTest : GameTest
 
         Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.InRound));
         Assert.That(ticker.CurrentPreset?.ID, Is.EqualTo("SunriseTestPresetFallback"));
+
+        // От сорванного режима не должно остаться ни правил, ни карт, ни строк в итогах раунда.
+        await Server.WaitAssertion(() =>
+        {
+            var textEv = new RoundEndTextAppendEvent();
+            Server.EntMan.EventBus.RaiseEvent(EventSource.Local, textEv);
+
+            var gridNames = new List<string>();
+            var grids = Server.EntMan.EntityQueryEnumerator<MapGridComponent, MetaDataComponent>();
+            while (grids.MoveNext(out _, out var meta))
+            {
+                gridNames.Add(meta.EntityName);
+            }
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(Server.EntMan.Count<EndedGameRuleComponent>(), Is.Zero, "Остались завершённые правила");
+                Assert.That(Server.EntMan.Count<NukeOpsShuttleComponent>(), Is.Zero, "Осталась карта ядерных оперативников");
+                Assert.That(gridNames, Does.Not.Contain("mothership"), "Остался материнский корабль");
+                Assert.That(Server.EntMan.Count<AssaultOpsShuttleComponent>(), Is.Zero, "Остался шаттл штурмовиков");
+                Assert.That(textEv.Text, Does.Not.Contain(Loc.GetString("xenoborgs-crewmajor")));
+                Assert.That(textEv.Text, Does.Not.Contain(Loc.GetString("nukeops-neutral")));
+            });
+        });
 
         ticker.SetGamePreset((GamePresetPrototype?) null);
         cfg.SetCVar(CCVars.GameLobbyFallbackPreset, oldFallback);

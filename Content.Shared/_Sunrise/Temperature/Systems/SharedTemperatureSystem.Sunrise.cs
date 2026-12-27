@@ -1,7 +1,11 @@
 using Content.Shared.Temperature.Components;
 
+// ReSharper disable once CheckNamespace
 namespace Content.Shared.Temperature.Systems;
 
+/// <summary>
+/// Пересчитывает замедление от холода после восстановления испорченной температуры.
+/// </summary>
 public abstract partial class SharedTemperatureSystem
 {
     [Dependency] private EntityQuery<TemperatureSpeedComponent> _temperatureSpeedQuery = default!;

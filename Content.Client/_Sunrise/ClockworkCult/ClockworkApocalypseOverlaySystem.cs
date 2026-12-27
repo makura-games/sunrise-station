@@ -34,6 +34,7 @@ public sealed partial class ClockworkApocalypseOverlaySystem : EntitySystem
     private bool _disableBlurryVision;
     private bool _disableHeatDistortion;
     private bool _disableSinguloWarp;
+    private bool _lowQuality;
 
     public override void Initialize()
     {
@@ -45,6 +46,7 @@ public sealed partial class ClockworkApocalypseOverlaySystem : EntitySystem
         _cfg.OnValueChanged(CCVars.DisableBlurryVision, OnDisableBlurryVisionChanged, invokeImmediately: true);
         _cfg.OnValueChanged(CCVars.DisableHeatDistortion, OnDisableHeatDistortionChanged, invokeImmediately: true);
         _cfg.OnValueChanged(CCVars.DisableSinguloWarp, OnDisableSinguloWarpChanged, invokeImmediately: true);
+        _cfg.OnValueChanged(CCVars.ParallaxLowQuality, OnLowQualityChanged, invokeImmediately: true);
 
         SubscribeNetworkEvent<ClockworkApocalypseOverlayEvent>(OnApocalypseOverlayEvent);
         SubscribeNetworkEvent<ClockworkShaderImpulseEvent>(OnShaderImpulseEvent);
@@ -62,6 +64,7 @@ public sealed partial class ClockworkApocalypseOverlaySystem : EntitySystem
         _cfg.UnsubValueChanged(CCVars.DisableBlurryVision, OnDisableBlurryVisionChanged);
         _cfg.UnsubValueChanged(CCVars.DisableHeatDistortion, OnDisableHeatDistortionChanged);
         _cfg.UnsubValueChanged(CCVars.DisableSinguloWarp, OnDisableSinguloWarpChanged);
+        _cfg.UnsubValueChanged(CCVars.ParallaxLowQuality, OnLowQualityChanged);
 
         _stateManager.OnStateChanged -= OnStateChanged;
         _netManager.Disconnect -= OnDisconnected;
@@ -94,11 +97,19 @@ public sealed partial class ClockworkApocalypseOverlaySystem : EntitySystem
         SyncAccessibilityOptions();
     }
 
+    private void OnLowQualityChanged(bool value)
+    {
+        _lowQuality = value;
+        SyncAccessibilityOptions();
+    }
+
     private void SyncAccessibilityOptions()
     {
+        // Размытие и эхо — самая дорогая часть шейдера, поэтому при низком качестве фона
+        // они выключаются вместе с ним. Виньетка и золотые контуры остаются.
         _overlay?.SetAccessibilityOptions(
             _reducedMotion,
-            _disableBlurryVision,
+            _disableBlurryVision || _lowQuality,
             _disableHeatDistortion,
             _disableSinguloWarp);
     }

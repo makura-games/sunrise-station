@@ -145,13 +145,15 @@ public sealed class StationMetricsFormulasTest
             {
                 ArmedCrewScore = 10f,
                 MechScore = 50f,
+                SiliconScore = 20f,
                 TechnologyScore = 100f,
             },
         };
 
         StationMetricsFormulas.ApplyStationStrength(ref metrics, StationStrengthScales.Default);
 
-        Assert.That(metrics.StrengthMechs, Is.EqualTo(20f));
+        Assert.That(metrics.StrengthMechs, Is.EqualTo(15f));
+        Assert.That(metrics.StrengthSilicons, Is.EqualTo(15f));
         Assert.That(metrics.StrengthTechnology, Is.EqualTo(10f).Within(Tolerance));
         Assert.That(metrics.StationStrength, Is.EqualTo(100f).Within(Tolerance));
     }
