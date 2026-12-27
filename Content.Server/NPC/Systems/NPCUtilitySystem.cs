@@ -487,6 +487,9 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case NearbyHostilesQuery:
             {
+                if (TryAddControlledTurretTargets(owner, vision, entities)) // Sunrise added - профиль перехвата определяет цели независимо от фракции
+                    break;
+
                 foreach (var ent in _npcFaction.GetNearbyHostiles(owner, vision))
                 {
                     entities.Add(ent);
