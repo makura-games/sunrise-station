@@ -527,6 +527,13 @@ public sealed partial class SunriseCCVars : CVars
         CVarDef.Create("shuttle.arrivals_single_shuttle", true, CVar.SERVERONLY);
 
     /// <summary>
+    ///     Игнорировать выбор криосна в профиле при появлении в начале раунда и при позднем входе.
+    ///     Профессии со своей сущностью по-прежнему используют точки появления в контейнерах.
+    /// </summary>
+    public static readonly CVarDef<bool> ArrivalsIgnoreSpawnPriority =
+        CVarDef.Create("shuttle.arrivals_ignore_spawn_priority", true, CVar.SERVERONLY);
+
+    /// <summary>
     ///     Карта для персонального arrivals shuttle.
     /// </summary>
     public static readonly CVarDef<string> ArrivalsSingleShuttlePath =
