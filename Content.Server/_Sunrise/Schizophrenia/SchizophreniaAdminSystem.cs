@@ -4,6 +4,7 @@ using Content.Shared._Sunrise.Schizophrenia;
 using Content.Shared.Administration;
 using Content.Shared.Database;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Popups;
 using Content.Shared.Traits;
 using Content.Shared.Verbs;
 using Robust.Shared.Player;
@@ -99,5 +100,50 @@ public sealed partial class SchizophreniaSystem
             LogType.AdminMessage,
             LogImpact.Medium,
             $"Администратор {adminName} выдал шизофрению игроку {ToPrettyString(target):target}");
+    }
+    private void OnAdminStageEvent(SchizophreniaAdminStageEvent ev, EntitySessionEventArgs args)
+    {
+        if (!_adminManager.HasAdminFlag(args.SenderSession, AdminFlags.Fun))
+            return;
+
+        var target = GetEntity(ev.Target);
+        if (!Exists(target))
+            return;
+
+        if (!TryComp<SchizophreniaComponent>(target, out var comp))
+        {
+            if (args.SenderSession.AttachedEntity is { } adminEnt)
+                _popup.PopupEntity(Loc.GetString("schizophrenia-admin-no-comp"), adminEnt, adminEnt, PopupType.MediumCaution);
+            return;
+        }
+
+        var oldStage = comp.SeverityStage;
+        var newStage = (short)Math.Clamp(oldStage + ev.Delta, 0, comp.MaxSeverityStage);
+        if (newStage == oldStage)
+            return;
+
+        var now = _timing.CurTime;
+        comp.SeverityStage = newStage;
+        comp.EctShocksApplied = 0;
+
+        if (newStage >= comp.MaxSeverityStage)
+        {
+            comp.NextStageIncreaseTime = TimeSpan.MaxValue;
+            ScheduleNextSocialSymptom(comp, now);
+        }
+        else
+        {
+            comp.NextSocialSymptomTime = TimeSpan.Zero;
+            ScheduleNextStageIncrease(comp, now);
+        }
+
+        Dirty(target, comp);
+        UpdateSeverityAlert(target, comp);
+
+        var adminName = args.SenderSession.Name;
+        _adminLogger.Add(
+            LogType.AdminMessage,
+            LogImpact.Medium,
+            $"Администратор {adminName} изменил стадию шизофрении игрока {ToPrettyString(target):target} с {oldStage} на {newStage}");
     }
 }

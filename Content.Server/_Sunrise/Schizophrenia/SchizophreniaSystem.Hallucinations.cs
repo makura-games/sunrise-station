@@ -55,6 +55,7 @@ using Robust.Shared.Map.Components;
 using Content.Shared.Maps;
 using Content.Shared.Nutrition.Components;
 using Robust.Shared.Containers;
+using Content.Shared.Weapons.Ranged.Systems;
 
 namespace Content.Server._Sunrise.Schizophrenia;
 
@@ -296,10 +297,20 @@ public sealed partial class SchizophreniaSystem
     }
 
     [SubscribeLocalEvent]
-    private void OnHallucinationPickupAttempt(Entity<HallucinationEntityComponent> ent, ref PickupAttemptEvent args)
+    private void OnHallucinationBeforeEquipHand(Entity<HallucinationEntityComponent> ent, ref BeforeGettingEquippedHandEvent args)
     {
-        args.Cancel();
+        // Разрешаем брать фантомный предмет только самому фантому (например, двойнику-самоубийце), обычным игрокам — запрещаем
+        if (HasComp<HallucinationEntityComponent>(args.User))
+            return;
+
+        args.Cancelled = true;
         QueueDel(ent.Owner);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnHallucinationAttemptShoot(Entity<HallucinationEntityComponent> ent, ref AttemptShootEvent args)
+    {
+        args.Cancelled = true;
     }
 
     [SubscribeLocalEvent]

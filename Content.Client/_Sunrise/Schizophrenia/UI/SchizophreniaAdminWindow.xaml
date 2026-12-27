@@ -5,6 +5,10 @@
         <Label Text="{Loc 'schizophrenia-ui-custom-text-label'}" />
         <LineEdit Name="CustomTextEdit" PlaceHolder="{Loc 'schizophrenia-ui-custom-text-placeholder'}" />
         <Button Name="BtnToggleSchizo" Text="{Loc 'schizophrenia-ui-btn-toggle'}" />
+        <BoxContainer Orientation="Horizontal" SeparationOverride="6" HorizontalExpand="True">
+            <Button Name="BtnStageDown" Text="{Loc 'schizophrenia-ui-btn-stage-down'}" HorizontalExpand="True" />
+            <Button Name="BtnStageUp" Text="{Loc 'schizophrenia-ui-btn-stage-up'}" HorizontalExpand="True" />
+        </BoxContainer>
         <Button Name="BtnVoiceInHead" Text="{Loc 'schizophrenia-ui-btn-voice'}" />
         <Button Name="BtnFakeSpeech" Text="{Loc 'schizophrenia-ui-btn-fake-speech'}" />
         <Button Name="BtnSpaceTeleport" Text="{Loc 'schizophrenia-ui-btn-space'}" />

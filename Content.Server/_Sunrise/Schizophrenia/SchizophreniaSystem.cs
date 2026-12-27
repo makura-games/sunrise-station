@@ -80,6 +80,9 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         SubscribeNetworkEvent<SchizophreniaAdminToggleEvent>(OnAdminToggleEvent);
         SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttached);
         SubscribeLocalEvent<PlayerDetachedEvent>(OnPlayerDetached);
+        SubscribeNetworkEvent<SchizophreniaAdminTriggerEvent>(OnAdminTriggerEvent);
+        SubscribeNetworkEvent<SchizophreniaAdminToggleEvent>(OnAdminToggleEvent);
+        SubscribeNetworkEvent<SchizophreniaAdminStageEvent>(OnAdminStageEvent);
     }
 
     public override void Update(float frameTime)

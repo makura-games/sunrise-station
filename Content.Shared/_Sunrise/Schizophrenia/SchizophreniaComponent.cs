@@ -11,7 +11,7 @@ namespace Content.Shared._Sunrise.Schizophrenia;
 /// <summary>
 /// Компонент, вызывающий у персонажа слуховые и зрительные галлюцинации с нанесением урона мозгу.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class SchizophreniaComponent : Component
 {
     #region Стадии тяжести и лечение (Маннитол)
@@ -109,25 +109,25 @@ public sealed partial class SchizophreniaComponent : Component
     /// <summary>
     /// Время следующего повышения стадии без лечения.
     /// </summary>
-    [DataField]
+    [DataField, AutoPausedField]
     public TimeSpan NextStageIncreaseTime;
 
     /// <summary>
     /// Время окончания действия лекарства, подавляющего галлюцинации.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [DataField, AutoPausedField, AutoNetworkedField]
     public TimeSpan SuppressionEndTime;
 
     /// <summary>
     /// Время следующей проверки кровотока на наличие лекарства.
     /// </summary>
-    [DataField]
+    [DataField, AutoPausedField]
     public TimeSpan NextBloodstreamCheckTime;
 
     /// <summary>
     /// Время следующего случайного попапа для окружающих на 4-й стадии.
     /// </summary>
-    [DataField]
+    [DataField, AutoPausedField]
     public TimeSpan NextSocialSymptomTime;
 
     /// <summary>
@@ -203,25 +203,25 @@ public sealed partial class SchizophreniaComponent : Component
     /// <summary>
     /// Время следующей проверки лёгких галлюцинаций.
     /// </summary>
-    [DataField]
+    [DataField, AutoPausedField]
     public TimeSpan NextLightEpisodeTime;
 
     /// <summary>
     /// Время следующей проверки средних галлюцинаций.
     /// </summary>
-    [DataField]
+    [DataField, AutoPausedField]
     public TimeSpan NextMediumEpisodeTime;
 
     /// <summary>
     /// Время следующей проверки тяжёлых галлюцинаций.
     /// </summary>
-    [DataField]
+    [DataField, AutoPausedField]
     public TimeSpan NextHeavyEpisodeTime;
 
     /// <summary>
     /// Время, до которого текущая активная галлюцинация блокирует запуск новых.
     /// </summary>
-    [DataField]
+    [DataField, AutoPausedField]
     public TimeSpan ActiveHallucinationEndTime;
 
     /// <summary>
@@ -764,4 +764,14 @@ public sealed partial class SchizophreniaHallucinationEvent(
     public float Duration = duration;
     public string? CustomText = customText;
     public int Variant = variant;
+}
+
+/// <summary>
+/// Сетевое событие от клиента администратора для повышения или понижения стадии шизофрении у цели.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed partial class SchizophreniaAdminStageEvent(NetEntity target, int delta) : EntityEventArgs
+{
+    public NetEntity Target = target;
+    public int Delta = delta;
 }

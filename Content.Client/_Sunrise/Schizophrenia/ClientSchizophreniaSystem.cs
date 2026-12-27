@@ -10,10 +10,10 @@ using Content.Shared.Chat;
 using Content.Shared.Doors.Components;
 using Content.Shared.Examine;
 using Content.Shared.Humanoid;
-using Content.Shared.Maps;
+using Content.Shared.IdentityManagement;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
-using Content.Shared.Standing;
+using Content.Shared.Stealth.Components;
 using Robust.Client.Audio;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -21,8 +21,10 @@ using Robust.Client.Player;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
 using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Map;
@@ -39,39 +41,32 @@ namespace Content.Client._Sunrise.Schizophrenia;
 /// </summary>
 public sealed partial class ClientSchizophreniaSystem : EntitySystem
 {
+    [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private ExamineSystemShared _examine = default!;
+    [Dependency] private IAudioManager _audioManager = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IOverlayManager _overlayManager = default!;
+    [Dependency] private IPlayerManager _playerManager = default!;
+    [Dependency] private IPrototypeManager _protoManager = default!;
+    [Dependency] private IResourceCache _resCache = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IUserInterfaceManager _uiManager = default!;
-    [Dependency] private IPrototypeManager _protoManager = default!;
-    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private TransformSystem _transform = default!;
-    [Dependency] private IOverlayManager _overlayManager = default!;
-    [Dependency] private ExamineSystemShared _examine = default!;
-    [Dependency] private EntityLookupSystem _lookup = default!;
-    [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private SharedMapSystem _map = default!;
-    [Dependency] private IResourceCache _resCache = default!;
-    [Dependency] private IPlayerManager _playerManager = default!;
-    [Dependency] private IAudioManager _audioManager = default!;
+    [Dependency] private SpriteSystem _sprite = default!;
+    [Dependency] private TransformSystem _transform = default!;
 
     private static readonly ProtoId<ShaderPrototype> BrainTickleShader = "BrainTickleAcid";
-    private static readonly ProtoId<ShaderPrototype> VignetteShader = "GradientCircleMask";
     private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
+    private static readonly ProtoId<ShaderPrototype> VignetteShader = "GradientCircleMask";
 
     private SchizophreniaAdminWindow? _adminWindow;
     private readonly HashSet<EntityUid> _hiddenLivingEntities = new();
 
     #region Состояние визуальных оверлеев и звука
-    private EyeUiVignetteOverlay? _eyeVignetteOverlay;
-    private SuicideVignetteOverlay? _suicideVignetteOverlay;
-    private TimeSpan _suicideVignetteStartTime;
-    private TimeSpan _suicideVignetteEndTime;
-    private TimeSpan _suicideVignetteFadeOutEndTime;
-    private CorpsesVignetteOverlay? _corpsesVignetteOverlay;
-    private float? _previousMasterGain;
-    private SpaceHallucinationOverlay? _spaceOverlay;
-    private TimeSpan _spaceOverlayEndTime;
 
+    private EyeUiVignetteOverlay? _eyeVignetteOverlay;
     private TimeSpan _eyeUiStartTime;
     private TimeSpan _eyeUiEndTime;
     private TimeSpan _eyeUiFadeOutEndTime;
@@ -81,15 +76,25 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     private EntityUid? _eyeDroneStream;
     private readonly Dictionary<ActionButton, TooltipSupplier?> _savedActionTooltips = new();
 
-    private BrainTickleOverlay? _brainTickleOverlay;
-    private EntityUid? _brainTickleStream;
+    private SuicideVignetteOverlay? _suicideVignetteOverlay;
+    private TimeSpan _suicideVignetteStartTime;
+    private TimeSpan _suicideVignetteEndTime;
+    private TimeSpan _suicideVignetteFadeOutEndTime;
 
-    private TeslaApproachOverlay? _teslaOverlay;
-
+    private CorpsesVignetteOverlay? _corpsesVignetteOverlay;
     private TimeSpan _corpsesVignetteStartTime;
     private TimeSpan _corpsesVignetteEndTime;
     private TimeSpan _corpsesVignetteFadeOutEndTime;
     private EntityUid? _bloodyCorpsesStream;
+
+    private SpaceHallucinationOverlay? _spaceOverlay;
+    private TimeSpan _spaceOverlayEndTime;
+    private float? _previousMasterGain;
+
+    private BrainTickleOverlay? _brainTickleOverlay;
+    private EntityUid? _brainTickleStream;
+
+    private TeslaApproachOverlay? _teslaOverlay;
 
     #endregion
 
@@ -101,23 +106,11 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     private string? _speechReplaceCustomText;
     private readonly List<int> _unusedSpeechIndices = new();
     private bool _speechPoolInitialized;
-    private bool HasActiveClientHallucination()
-    {
-        return _spaceOverlay != null ||
-               _eyeVignetteOverlay != null ||
-               _brainTickleOverlay != null ||
-               _teslaOverlay != null ||
-               _corpsesVignetteOverlay != null ||
-               _suicideVignetteOverlay != null ||
-               _hideLivingEndTime != TimeSpan.Zero;
-    }
 
     private TimeSpan _hideLivingEndTime;
     private float _hideLivingRadius = 15f;
 
     private readonly List<(MapCoordinates Coords, TimeSpan PlayTime, SoundSpecifier Sound)> _pendingWallSteps = new();
-    private readonly List<(EntityUid Entity, TimeSpan DespawnTime, bool ChasePlayer, EntityUid Target)> _hallucinations = new();
-    private readonly List<(EntityUid Victim, TimeSpan RestoreTime)> _fakeSuicides = new();
 
     #endregion
 
@@ -145,6 +138,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         SubscribeNetworkEvent<SchizophreniaOpenAdminUiEvent>(OnOpenAdminUi);
         SubscribeNetworkEvent<SchizophreniaClearEffectsEvent>(_ => ClearAllClientEffects());
     }
+
 
     public override void Shutdown()
     {
@@ -340,6 +334,10 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         {
             RaiseNetworkEvent(new SchizophreniaAdminToggleEvent(ev.Target));
         };
+        _adminWindow.OnStagePressed += delta =>
+        {
+            RaiseNetworkEvent(new SchizophreniaAdminStageEvent(ev.Target, delta));
+        };
         _adminWindow.OnTriggerPressed += (type, customText) =>
         {
             RaiseNetworkEvent(new SchizophreniaAdminTriggerEvent(ev.Target, type, customText));
@@ -500,7 +498,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
         if (_previousMasterGain != null)
         {
-            _audioManager.SetMasterGain(_previousMasterGain.Value);
+            _audioManager.SetMasterGain(_cfg.GetCVar(CVars.AudioMasterVolume));
             _previousMasterGain = null;
         }
     }
@@ -530,6 +528,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             _overlayManager.AddOverlay(_eyeVignetteOverlay);
         }
 
+        _savedActionTooltips.Clear();
         SetHudEyeState(true);
     }
     private void ClearHudEyeOnly()
@@ -609,7 +608,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
                 var isFirstApply = _savedActionTooltips.TryAdd(button, button.TooltipSupplier);
 
-                if (isFirstApply || !string.IsNullOrWhiteSpace(_activeEyeCustomText))
+                if (isFirstApply)
                 {
                     var idx = _random.Next(1, _eyeUiPhraseCount + 1);
                     var title = Loc.GetString($"schizophrenia-eye-ui-name-{idx}");
@@ -871,6 +870,16 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         _speechReplaceListId = _random.Next(1, comp.SpeechReplaceListCount + 1);
         _speechReplaceCustomText = customText;
     }
+    private bool HasActiveClientHallucination()
+    {
+        return _spaceOverlay != null ||
+               _eyeVignetteOverlay != null ||
+               _brainTickleOverlay != null ||
+               _teslaOverlay != null ||
+               _corpsesVignetteOverlay != null ||
+               _suicideVignetteOverlay != null ||
+               _hideLivingEndTime != TimeSpan.Zero;
+    }
 
     private void OnChatModify(SunriseChatModifyEvent ev)
     {
@@ -901,7 +910,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         }
 
         var playerName = MetaData(localPlayer.Value).EntityName;
-        var speakerName = MetaData(sender).EntityName;
+        var speakerName = Identity.Name(sender, EntityManager);
 
         string replacedText;
         if (!string.IsNullOrWhiteSpace(_speechReplaceCustomText))
@@ -1083,7 +1092,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(origin, _hideLivingRadius))
         {
             var uid = mob.Owner;
-            if (uid == localPlayer.Value || HasComp<HallucinationEntityComponent>(uid))
+            if (uid == localPlayer.Value || HasComp<HallucinationEntityComponent>(uid) || HasComp<StealthComponent>(uid))
                 continue;
 
             if (mob.Comp.CurrentState == MobState.Dead)
@@ -1103,7 +1112,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
         foreach (var uid in _hiddenLivingEntities)
         {
-            if (Exists(uid) && TryComp<SpriteComponent>(uid, out var sprite))
+            if (Exists(uid) && !HasComp<StealthComponent>(uid) && TryComp<SpriteComponent>(uid, out var sprite))
                 _sprite.SetVisible((uid, sprite), true);
         }
 

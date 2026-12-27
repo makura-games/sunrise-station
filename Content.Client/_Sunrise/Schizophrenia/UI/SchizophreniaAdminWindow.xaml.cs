@@ -13,11 +13,14 @@ public sealed partial class SchizophreniaAdminWindow : DefaultWindow
 {
     public event Action<HallucinationType, string?>? OnTriggerPressed;
     public event Action? OnTogglePressed;
+    public event Action<int>? OnStagePressed;
 
     public SchizophreniaAdminWindow()
     {
         RobustXamlLoader.Load(this);
         BtnToggleSchizo.OnPressed += _ => OnTogglePressed?.Invoke();
+        BtnStageDown.OnPressed += _ => OnStagePressed?.Invoke(-1);
+        BtnStageUp.OnPressed += _ => OnStagePressed?.Invoke(1);
         BtnVoiceInHead.OnPressed += _ => Trigger(HallucinationType.VoiceInHead);
         BtnFakeSpeech.OnPressed += _ => Trigger(HallucinationType.FakeSpeech);
         BtnSpaceTeleport.OnPressed += _ => Trigger(HallucinationType.SpaceTeleport);
