@@ -432,6 +432,26 @@ public sealed partial class SchizophreniaComponent : Component
     [DataField]
     public float BrainTickle3Duration = 10f;
 
+    /// <summary>
+    /// Звук четвёртого психотического фильтра (использует визуальный эффект первого).
+    /// </summary>
+    [DataField]
+    public SoundSpecifier BrainTickle4Sound = new SoundPathSpecifier("/Audio/_Sunrise/Effects/Schizophrenia/braintickle4.ogg");
+
+    /// <summary>
+    /// Длительность четвёртого психотического фильтра (в секундах).
+    /// </summary>
+    [DataField]
+    public float BrainTickle4Duration = 12f;
+
+    /// <summary>
+    /// Длительность стана и падения на пол при четвёртом психотическом фильтре (в секундах).
+    /// </summary>
+    [DataField]
+    public float BrainTickle4StunDuration = 12f;
+
+
+
     #endregion
 
     #region Летящая Тесла

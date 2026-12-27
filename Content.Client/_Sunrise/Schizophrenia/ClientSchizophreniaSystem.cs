@@ -295,7 +295,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                 break;
 
             case HallucinationType.BrainTickle:
-                var variant = ev.Variant is >= 1 and <= 3 ? ev.Variant : _random.Next(1, 4);
+                var variant = ev.Variant is >= 1 and <= 4 ? ev.Variant : _random.Next(1, 5);
                 switch (variant)
                 {
                     case 1:
@@ -306,9 +306,13 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                         var dur2 = ev.Duration > 0f ? ev.Duration : comp.BrainTickle2Duration;
                         TriggerBrainTickle(comp.BrainTickle2Sound, dur2, mode: 1);
                         break;
-                    default:
+                    case 3:
                         var dur3 = ev.Duration > 0f ? ev.Duration : comp.BrainTickle3Duration;
                         TriggerBrainTickle(comp.BrainTickle3Sound, dur3, mode: 2);
+                        break;
+                    default:
+                        var dur4 = ev.Duration > 0f ? ev.Duration : comp.BrainTickle4Duration;
+                        TriggerBrainTickle(comp.BrainTickle4Sound, dur4, mode: 3);
                         break;
                 }
                 break;

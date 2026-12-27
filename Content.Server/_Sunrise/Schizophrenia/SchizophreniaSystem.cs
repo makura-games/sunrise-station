@@ -16,6 +16,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Pointing;
 using Content.Shared.Popups;
+using Content.Shared.Stunnable;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -34,6 +35,9 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
+    [Dependency] private VomitSystem _vomit = default!;
+
 
     private enum HallucinationTier : byte
     {
@@ -309,9 +313,17 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                 {
                     1 => comp.BrainTickle1Duration,
                     2 => comp.BrainTickle2Duration,
-                    _ => comp.BrainTickle3Duration
+                    3 => comp.BrainTickle3Duration,
+                    _ => comp.BrainTickle4Duration
                 };
                 RaiseNetworkEvent(new SchizophreniaHallucinationEvent(type, GetNetEntity(target), duration, customText, variant), session);
+
+                if (variant == 4)
+                {
+                    _vomit.Vomit(target);
+                    _stun.TryUpdateParalyzeDuration(target, TimeSpan.FromSeconds(comp.BrainTickle4StunDuration));
+                    duration = Math.Max(duration, comp.BrainTickle4StunDuration);
+                }
                 break;
 
             case HallucinationType.BloodyCorpses:
@@ -619,7 +631,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             if (OneTimePerRoundEvents.Contains(type) && comp.TriggeredOneTimeEvents.Contains(type))
                 continue;
 
-            if (type == HallucinationType.BrainTickle && comp.UsedBrainTickleVariants.Count >= 3)
+            if (type == HallucinationType.BrainTickle && comp.UsedBrainTickleVariants.Count >= 4)
                 continue;
 
             if (type == HallucinationType.PhantomAirlockSteps && HasOtherPlayersNearby(viewer, comp.EmptyAreaRadius))
@@ -636,15 +648,15 @@ public sealed partial class SchizophreniaSystem : EntitySystem
 
     private int PickAvailableBrainTickleVariant(SchizophreniaComponent comp, bool recordRoundLimit)
     {
-        var available = new List<int>(3);
-        for (var i = 1; i <= 3; i++)
+        var available = new List<int>(4);
+        for (var i = 1; i <= 4; i++)
         {
             if (!comp.UsedBrainTickleVariants.Contains(i))
                 available.Add(i);
         }
 
         if (available.Count == 0)
-            return _random.Next(1, 4);
+            return _random.Next(1, 5);
 
         var picked = _random.Pick(available);
         if (recordRoundLimit)
