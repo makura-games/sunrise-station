@@ -248,6 +248,7 @@ namespace Content.Client.UserInterface.Controls
         public void SetPrototype(EntProtoId? proto, bool fade)
         {
             ProtoView.SetPrototype(proto);
+            SpriteView.SetEntity(null); // Sunrise added - слот с заглушкой больше не связан с предыдущим предметом.
             SpriteView.Visible = false;
             ProtoView.Visible = true;
 
