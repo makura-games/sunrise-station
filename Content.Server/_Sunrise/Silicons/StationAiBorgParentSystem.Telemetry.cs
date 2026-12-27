@@ -41,20 +41,25 @@ public sealed partial class StationAiBorgParentSystem
         ? _battery.GetChargeLevel(cell.Value.AsNullable())
         : 0f;
 
+    private bool CameraPowered(EntityUid borg, BorgTransponderComponent transmitter) =>
+        TryComp<BorgChassisComponent>(borg, out var chassis) && _borg.HasReportedBrain(chassis, transmitter) &&
+        Charge(borg) > 0;
+
     public bool CanUseCamera(EntityUid borg) =>
-        HasComp<BorgTransponderComponent>(borg) && _mob.IsAlive(borg) && Charge(borg) > 0 &&
+        TryComp<BorgTransponderComponent>(borg, out var transmitter) && _mob.IsAlive(borg) && CameraPowered(borg, transmitter) &&
         TryComp<StationAiVisionComponent>(borg, out var camera) && camera.Enabled;
 
-    public BorgTelemetry GetTelemetry(EntityUid borg, BorgChassisComponent chassis, BorgTransponderComponent transmitter)
+    public BorgTelemetry GetTelemetry(EntityUid borg, BorgChassisComponent chassis, BorgTransponderComponent transmitter,
+        bool canJump, bool canTrack)
     {
+        var hasBrain = _borg.HasReportedBrain(chassis, transmitter);
         var area = FormattedMessage.RemoveMarkupPermissive(_map.GetNearestBeaconString(borg, onlyName: true));
         var active = chassis.SelectedModule is { } module && Exists(module) ? Name(module) : string.Empty;
         return new BorgTelemetry(
             Math.Clamp((int) MathF.Round(_borg.CalcHP(borg) * 100), 0, 100),
             (int) MathF.Ceiling(Charge(borg) * 100),
-            transmitter.Name, active, area, HasComp<ActorComponent>(borg) && _mob.IsAlive(borg),
-            CanUseCamera(borg), HasComp<BorgLockdownComponent>(borg), !transmitter.DisableProof,
-            chassis.BrainEntity != null && transmitter.NextDisable == null && !transmitter.FakeDisabling && !transmitter.FakeDisabled,
-            chassis.BrainEntity != null && !transmitter.FakeDisabled, chassis.ModuleCount);
+            transmitter.Name, active, area, hasBrain && HasComp<ActorComponent>(borg) && _mob.IsAlive(borg),
+            canJump, canTrack, HasComp<BorgLockdownComponent>(borg), !transmitter.DisableProof,
+            _borg.CanDisableBorg(chassis, transmitter), hasBrain, chassis.ModuleCount);
     }
 }

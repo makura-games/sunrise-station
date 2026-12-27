@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Silicons;
 using Content.Shared.Interaction;
 using Content.Shared.Radio;
 using Content.Shared.Mobs;
@@ -64,7 +65,7 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
     private void OnBorgState(Entity<BorgTransponderComponent> ent, ref MobStateChangedEvent args)
     {
         if (TryComp<StationAiVisionComponent>(ent, out var camera))
-            _ai.SetVisionEnabled((ent.Owner, camera), args.NewMobState == MobState.Alive && Charge(ent.Owner) > 0);
+            _ai.SetVisionEnabled((ent.Owner, camera), args.NewMobState == MobState.Alive && CameraPowered(ent.Owner, ent.Comp));
     }
 
     private void OnBorgShutdown(Entity<BorgTransponderComponent> ent, ref ComponentShutdown args)
@@ -72,7 +73,7 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
         if (TerminatingOrDeleted(ent))
             return;
         RemCompDeferred<BorgAiParentComponent>(ent);
-        RemCompDeferred<Content.Shared._Sunrise.Silicons.BorgLockdownComponent>(ent);
+        RemCompDeferred<BorgLockdownComponent>(ent);
         if (TryComp<StationAiVisionComponent>(ent, out var camera))
             _ai.SetVisionEnabled((ent.Owner, camera), false);
     }
@@ -86,12 +87,13 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
         _refresh = false;
         _nextCheck = _timing.CurTime + TimeSpan.FromSeconds(1);
         var query = EntityQueryEnumerator<BorgChassisComponent, BorgTransponderComponent>();
-        while (query.MoveNext(out var uid, out _, out _))
+        while (query.MoveNext(out var uid, out _, out var transmitter))
         {
             if (TryComp<StationAiVisionComponent>(uid, out var camera))
-                _ai.SetVisionEnabled((uid, camera), _mob.IsAlive(uid) && Charge(uid) > 0);
+                _ai.SetVisionEnabled((uid, camera), _mob.IsAlive(uid) && CameraPowered(uid, transmitter));
 
             var parent = ResolveParent(uid, out var assigned);
+            ReleaseLostLock(uid, parent);
             _laws.RefreshBorgLaws(uid);
             if (!TryComp<BorgAiParentComponent>(uid, out var link))
                 continue;
@@ -183,8 +185,19 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
         HasComp<BorgTransponderComponent>(borg) && TryComp<BorgAiParentComponent>(borg, out var link) &&
         link.Parent == brain && !TerminatingOrDeleted(brain) && !_mob.IsDead(brain) && _ai.TryGetCore(brain, out var core) && SameStation(core.Owner, borg);
 
+    private void ReleaseLostLock(EntityUid borg, EntityUid? parent)
+    {
+        if (!TryComp<BorgLockdownComponent>(borg, out var lockdown) ||
+            lockdown.LockingAi is not { } owner || owner == parent)
+            return;
+
+        RemComp<BorgLockdownComponent>(borg);
+        Notify(borg, "station-ai-link-unlock", borg);
+    }
+
     private void Bind(EntityUid borg, EntityUid parent)
     {
+        ReleaseLostLock(borg, parent);
         var link = EnsureComp<BorgAiParentComponent>(borg);
         link.Parent = parent;
         link.WasConnected = false;

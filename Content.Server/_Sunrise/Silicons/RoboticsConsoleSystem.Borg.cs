@@ -58,9 +58,14 @@ public sealed partial class RoboticsConsoleSystem
     internal void SetBorgLocked(EntityUid actor, EntityUid borg, bool locked)
     {
         if (locked)
-            EnsureComp<BorgLockdownComponent>(borg);
+        {
+            var lockdown = EnsureComp<BorgLockdownComponent>(borg);
+            lockdown.LockingAi = HasComp<StationAiHeldComponent>(actor) ? actor : null;
+        }
         else
+        {
             RemComp<BorgLockdownComponent>(borg);
+        }
 
         var key = locked ? "station-ai-link-lock" : "station-ai-link-unlock";
         NotifyBorgCommand(borg, key);

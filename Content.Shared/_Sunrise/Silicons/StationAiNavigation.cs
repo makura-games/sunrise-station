@@ -19,7 +19,7 @@ public readonly record struct StationAiDestination(NetEntity Target, string Name
 
 [Serializable, NetSerializable]
 public readonly record struct BorgTelemetry(int Health, int Charge, string Model, string Module, string Area,
-    bool Online, bool Camera, bool Locked, bool CanControl, bool CanDisable, bool HasBrain, int Modules);
+    bool Online, bool CanJump, bool CanTrack, bool Locked, bool CanControl, bool CanDisable, bool HasBrain, int Modules);
 
 [Serializable, NetSerializable]
 public sealed class StationAiTrackMessage(NetEntity target) : BoundUserInterfaceMessage
