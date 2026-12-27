@@ -81,7 +81,7 @@ public sealed partial class StationMetricsSystem
             if (monitor.MonitorsPipeNet)
                 continue;
 
-            if (xform.GridUid == null || _stationSystem.GetOwningStation(xform.GridUid.Value) == null)
+            if (!IsOnMainStation(xform))
                 continue;
 
             if (monitor.IgnoreStress)
@@ -152,7 +152,7 @@ public sealed partial class StationMetricsSystem
         var deadApcs = 0;
         while (apcQuery.MoveNext(out var uid, out _, out _, out var xform))
         {
-            if (xform.GridUid == null || _stationSystem.GetOwningStation(xform.GridUid.Value) == null)
+            if (!IsOnMainStation(xform))
                 continue;
 
             totalApcs++;

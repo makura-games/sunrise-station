@@ -2,11 +2,14 @@ using System.Numerics;
 using Content.IntegrationTests.Fixtures;
 using Content.Server._Sunrise.StationMetrics;
 using Content.Server._Sunrise.Storyteller.Components;
+using Content.Server.Atmos.Monitor.Components;
 using Content.Shared._Sunrise.Storyteller.Prototypes;
+using Content.Shared.Atmos.Monitor;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mind;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Power.EntitySystems;
 using Content.Shared.Roles;
 using Content.Shared.Station.Components;
 using Content.Shared.Vehicle.Components;
@@ -166,6 +169,31 @@ public sealed class StationMetricsSystemTest : GameTest
         });
     }
 
+    [Test]
+    public async Task OnlyMainStationContributesAtmosAndPowerStress()
+    {
+        var map = await Pair.CreateTestMap();
+        var metrics = Server.System<StationMetricsSystem>();
+        await Server.WaitAssertion(() =>
+        {
+            var grid = CreateMainStation(map);
+            var station = SEntMan.GetComponent<StationMemberComponent>(grid).Station;
+            var sensor = SEntMan.SpawnEntity("AirSensor", At(grid, 1));
+            SEntMan.GetComponent<AtmosMonitorComponent>(sensor).LastAlarmState = AtmosAlarmType.Danger;
+            var apc = SEntMan.SpawnEntity("APCBasic", At(grid, 2));
+            Server.System<SharedBatterySystem>().SetCharge(apc, 0);
+
+            var main = metrics.ComputeSnapshot();
+            Assert.That(main.AtmosphereUnsafeRatio, Is.Positive);
+            Assert.That(main.PowerGridDeficitRatio, Is.Positive);
+
+            SEntMan.RemoveComponent<MainStationComponent>(station);
+            var other = metrics.ComputeSnapshot();
+            Assert.That(other.AtmosphereUnsafeRatio, Is.Zero);
+            Assert.That(other.PowerGridDeficitRatio, Is.Zero);
+        });
+    }
+
     private static EntityCoordinates At(EntityUid grid, int x)
     {
         return new EntityCoordinates(grid, new Vector2(x + 0.5f, 0.5f));
@@ -202,5 +230,35 @@ public sealed class StationMetricsSystemTest : GameTest
             roles.MindAddRole(mind, antagRole, silent: true);
 
         return mob;
+    }
+}
+
+[TestFixture]
+public sealed class StationMetricsGhostTest : GameTest
+{
+    public override PoolSettings PoolSettings => new() { Connected = true, Dirty = true };
+
+    [Test]
+    public async Task GhostWithAntagMindDoesNotAddStress()
+    {
+        var map = await Pair.CreateTestMap();
+        var metrics = Server.System<StationMetricsSystem>();
+        var minds = Server.System<SharedMindSystem>();
+        await Server.WaitAssertion(() =>
+        {
+            var mob = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            var mind = minds.CreateMind(null);
+            minds.TransferTo(mind, mob);
+            Server.System<SharedRoleSystem>().MindAddRole(mind, "MindRoleNukeops", silent: true);
+            Server.PlayerMan.SetAttachedEntity(ServerSession!, mob);
+            Assert.That(metrics.ComputeSnapshot().LoudAntagonistCount, Is.EqualTo(1));
+
+            var ghost = SEntMan.SpawnEntity("MobObserver", map.GridCoords);
+            minds.TransferTo(mind, ghost);
+            Server.PlayerMan.SetAttachedEntity(ServerSession!, ghost);
+            var snapshot = metrics.ComputeSnapshot();
+            Assert.That(snapshot.ActiveAntagonistCount, Is.Zero);
+            Assert.That(snapshot.StressLoudAntagonist, Is.Zero);
+        });
     }
 }

@@ -1,5 +1,6 @@
 using Content.Server._Sunrise.Storyteller.Components;
 using Content.Server.GameTicking.Presets;
+using Content.Server.GameTicking.Rules.Components;
 using Content.Server.StationEvents.Components;
 using Content.Shared._Sunrise.Storyteller.Prototypes;
 using Prometheus;
@@ -50,9 +51,9 @@ public sealed partial class SecretRuleSystem
         if (creditCost <= 0f)
             return;
 
-        var query = EntityQueryEnumerator<StorytellerRuleComponent>();
-        while (query.MoveNext(out _, out var storyteller))
+        foreach (var rule in GameTicker.GetAddedGameRules<StorytellerRuleComponent>())
         {
+            var storyteller = rule.Comp;
             storyteller.MajorThreatBudget -= creditCost;
             Log.Info($"Applied Storyteller major threat budget credit -{creditCost} for secret preset {preset.ID} (remaining: {storyteller.MajorThreatBudget:F1})");
         }
@@ -64,17 +65,18 @@ public sealed partial class SecretRuleSystem
     }
 
     /// <summary>
-    /// При активном Рассказчике пропускает ванильные планировщики событий, чтобы не дублировать события.
+    /// Пресет Рассказчика сам добавляет стартовые вариации и управляет расписанием событий.
     /// </summary>
     private bool ShouldSkipSunriseRule(EntProtoId rule)
     {
-        if (Count<StorytellerRuleComponent>() == 0)
+        if (!GameTicker.IsGameRuleAdded<StorytellerRuleComponent>())
             return false;
 
         if (!ProtoMan.TryIndex(rule, out var proto))
             return false;
 
-        return proto.TryComp<BasicStationEventSchedulerComponent>(out _, Factory) ||
+        return proto.TryComp<RoundstartStationVariationRuleComponent>(out _, Factory) ||
+               proto.TryComp<BasicStationEventSchedulerComponent>(out _, Factory) ||
                proto.TryComp<RampingStationEventSchedulerComponent>(out _, Factory);
     }
 }

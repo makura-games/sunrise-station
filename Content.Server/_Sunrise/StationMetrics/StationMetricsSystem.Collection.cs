@@ -221,7 +221,8 @@ public sealed partial class StationMetricsSystem
             if (session.AttachedEntity is not { Valid: true } entity || Deleted(entity))
                 continue;
 
-            if (TryComp<MobStateComponent>(entity, out var mobState) && mobState.CurrentState == MobState.Dead)
+            if (HasComp<GhostComponent>(entity) ||
+                TryComp<MobStateComponent>(entity, out var mobState) && mobState.CurrentState == MobState.Dead)
                 continue;
 
             if (!_mindSystem.TryGetMind(entity, out var mindId, out var mind))
