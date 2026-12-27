@@ -330,17 +330,9 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     {
         _adminWindow?.Close();
         _adminWindow = new SchizophreniaAdminWindow();
-        _adminWindow.OnTogglePressed += () =>
+        _adminWindow.OnActionPressed += (action, type, customText) =>
         {
-            RaiseNetworkEvent(new SchizophreniaAdminToggleEvent(ev.Target));
-        };
-        _adminWindow.OnStagePressed += delta =>
-        {
-            RaiseNetworkEvent(new SchizophreniaAdminStageEvent(ev.Target, delta));
-        };
-        _adminWindow.OnTriggerPressed += (type, customText) =>
-        {
-            RaiseNetworkEvent(new SchizophreniaAdminTriggerEvent(ev.Target, type, customText));
+            RaiseNetworkEvent(new SchizophreniaAdminActionEvent(ev.Target, action, type, customText));
         };
         _adminWindow.OpenCentered();
     }

@@ -11,16 +11,15 @@ namespace Content.Client._Sunrise.Schizophrenia.UI;
 [GenerateTypedNameReferences]
 public sealed partial class SchizophreniaAdminWindow : DefaultWindow
 {
-    public event Action<HallucinationType, string?>? OnTriggerPressed;
-    public event Action? OnTogglePressed;
-    public event Action<int>? OnStagePressed;
+    public delegate void AdminActionHandler(SchizophreniaAdminAction action, HallucinationType type, string? customText);
+    public event AdminActionHandler? OnActionPressed;
 
     public SchizophreniaAdminWindow()
     {
         RobustXamlLoader.Load(this);
-        BtnToggleSchizo.OnPressed += _ => OnTogglePressed?.Invoke();
-        BtnStageDown.OnPressed += _ => OnStagePressed?.Invoke(-1);
-        BtnStageUp.OnPressed += _ => OnStagePressed?.Invoke(1);
+        BtnToggleSchizo.OnPressed += _ => OnActionPressed?.Invoke(SchizophreniaAdminAction.Toggle, default, null);
+        BtnStageDown.OnPressed += _ => OnActionPressed?.Invoke(SchizophreniaAdminAction.StageDown, default, null);
+        BtnStageUp.OnPressed += _ => OnActionPressed?.Invoke(SchizophreniaAdminAction.StageUp, default, null);
         BtnVoiceInHead.OnPressed += _ => Trigger(HallucinationType.VoiceInHead);
         BtnFakeSpeech.OnPressed += _ => Trigger(HallucinationType.FakeSpeech);
         BtnSpaceTeleport.OnPressed += _ => Trigger(HallucinationType.SpaceTeleport);
@@ -36,10 +35,9 @@ public sealed partial class SchizophreniaAdminWindow : DefaultWindow
         BtnBloodyCorpses.OnPressed += _ => Trigger(HallucinationType.BloodyCorpses);
     }
 
-
     private void Trigger(HallucinationType type)
     {
         var text = string.IsNullOrWhiteSpace(CustomTextEdit.Text) ? null : CustomTextEdit.Text.Trim();
-        OnTriggerPressed?.Invoke(type, text);
+        OnActionPressed?.Invoke(SchizophreniaAdminAction.Trigger, type, text);
     }
 }

@@ -46,27 +46,7 @@ public sealed partial class SchizophreniaSystem
         });
     }
 
-    private void OnAdminTriggerEvent(SchizophreniaAdminTriggerEvent ev, EntitySessionEventArgs args)
-    {
-        if (!_adminManager.HasAdminFlag(args.SenderSession, AdminFlags.Fun))
-            return;
-
-        var target = GetEntity(ev.Target);
-        if (!TryComp<ActorComponent>(target, out var targetActor))
-            return;
-
-        var comp = CompOrNull<SchizophreniaComponent>(target) ?? new SchizophreniaComponent();
-        TriggerHallucinationByType(target, comp, targetActor.PlayerSession, ev.Type, ev.CustomText);
-
-        var adminName = args.SenderSession.Name;
-        var customNote = string.IsNullOrWhiteSpace(ev.CustomText) ? string.Empty : $" (текст: \"{ev.CustomText}\")";
-        _adminLogger.Add(
-            LogType.AdminMessage,
-            LogImpact.Medium,
-            $"Администратор {adminName} вызвал галлюцинацию {ev.Type}{customNote} у игрока {ToPrettyString(target):target}");
-    }
-
-    private void OnAdminToggleEvent(SchizophreniaAdminToggleEvent ev, EntitySessionEventArgs args)
+    private void OnAdminActionEvent(SchizophreniaAdminActionEvent ev, EntitySessionEventArgs args)
     {
         if (!_adminManager.HasAdminFlag(args.SenderSession, AdminFlags.Fun))
             return;
@@ -77,73 +57,75 @@ public sealed partial class SchizophreniaSystem
 
         var adminName = args.SenderSession.Name;
 
-        if (HasComp<SchizophreniaComponent>(target))
+        switch (ev.Action)
         {
-            RemComp<SchizophreniaComponent>(target);
-            _adminLogger.Add(
-                LogType.AdminMessage,
-                LogImpact.Medium,
-                $"Администратор {adminName} удалил шизофрению у игрока {ToPrettyString(target):target}");
-            return;
+            case SchizophreniaAdminAction.Toggle:
+                if (HasComp<SchizophreniaComponent>(target))
+                {
+                    RemComp<SchizophreniaComponent>(target);
+                    _adminLogger.Add(LogType.AdminMessage, LogImpact.Medium,
+                        $"Администратор {adminName} удалил шизофрению у игрока {ToPrettyString(target):target}");
+                    return;
+                }
+
+                EnsureComp<SchizophreniaComponent>(target);
+                if (_proto.TryIndex(SchizophreniaTraitId, out var traitProto))
+                {
+                    foreach (var special in traitProto.Specials)
+                        special.AfterEquip(target);
+                }
+
+                _adminLogger.Add(LogType.AdminMessage, LogImpact.Medium,
+                    $"Администратор {adminName} выдал шизофрению игроку {ToPrettyString(target):target}");
+                break;
+
+            case SchizophreniaAdminAction.StageDown:
+            case SchizophreniaAdminAction.StageUp:
+                if (!TryComp<SchizophreniaComponent>(target, out var comp))
+                {
+                    if (args.SenderSession.AttachedEntity is { } adminEnt)
+                        _popup.PopupEntity(Loc.GetString("schizophrenia-admin-no-comp"), adminEnt, adminEnt, PopupType.MediumCaution);
+                    return;
+                }
+
+                var delta = ev.Action == SchizophreniaAdminAction.StageUp ? 1 : -1;
+                var oldStage = comp.SeverityStage;
+                var newStage = (short)Math.Clamp(oldStage + delta, 0, comp.MaxSeverityStage);
+                if (newStage == oldStage)
+                    return;
+
+                var now = _timing.CurTime;
+                comp.SeverityStage = newStage;
+                comp.EctShocksApplied = 0;
+
+                if (newStage >= comp.MaxSeverityStage)
+                {
+                    comp.NextStageIncreaseTime = TimeSpan.MaxValue;
+                    ScheduleNextSocialSymptom(comp, now);
+                }
+                else
+                {
+                    comp.NextSocialSymptomTime = TimeSpan.Zero;
+                    ScheduleNextStageIncrease(comp, now);
+                }
+
+                Dirty(target, comp);
+                UpdateSeverityAlert(target, comp);
+                _adminLogger.Add(LogType.AdminMessage, LogImpact.Medium,
+                    $"Администратор {adminName} изменил стадию шизофрении игрока {ToPrettyString(target):target} с {oldStage} на {newStage}");
+                break;
+
+            case SchizophreniaAdminAction.Trigger:
+                if (!TryComp<ActorComponent>(target, out var targetActor))
+                    return;
+
+                var targetComp = CompOrNull<SchizophreniaComponent>(target) ?? new SchizophreniaComponent();
+                TriggerHallucinationByType(target, targetComp, targetActor.PlayerSession, ev.Type, ev.CustomText);
+
+                var customNote = string.IsNullOrWhiteSpace(ev.CustomText) ? string.Empty : $" (текст: \"{ev.CustomText}\")";
+                _adminLogger.Add(LogType.AdminMessage, LogImpact.Medium,
+                    $"Администратор {adminName} вызвал галлюцинацию {ev.Type}{customNote} у игрока {ToPrettyString(target):target}");
+                break;
         }
-
-        EnsureComp<SchizophreniaComponent>(target);
-        if (_proto.TryIndex(SchizophreniaTraitId, out var traitProto))
-        {
-            foreach (var special in traitProto.Specials)
-            {
-                special.AfterEquip(target);
-            }
-        }
-
-        _adminLogger.Add(
-            LogType.AdminMessage,
-            LogImpact.Medium,
-            $"Администратор {adminName} выдал шизофрению игроку {ToPrettyString(target):target}");
-    }
-    private void OnAdminStageEvent(SchizophreniaAdminStageEvent ev, EntitySessionEventArgs args)
-    {
-        if (!_adminManager.HasAdminFlag(args.SenderSession, AdminFlags.Fun))
-            return;
-
-        var target = GetEntity(ev.Target);
-        if (!Exists(target))
-            return;
-
-        if (!TryComp<SchizophreniaComponent>(target, out var comp))
-        {
-            if (args.SenderSession.AttachedEntity is { } adminEnt)
-                _popup.PopupEntity(Loc.GetString("schizophrenia-admin-no-comp"), adminEnt, adminEnt, PopupType.MediumCaution);
-            return;
-        }
-
-        var oldStage = comp.SeverityStage;
-        var newStage = (short)Math.Clamp(oldStage + ev.Delta, 0, comp.MaxSeverityStage);
-        if (newStage == oldStage)
-            return;
-
-        var now = _timing.CurTime;
-        comp.SeverityStage = newStage;
-        comp.EctShocksApplied = 0;
-
-        if (newStage >= comp.MaxSeverityStage)
-        {
-            comp.NextStageIncreaseTime = TimeSpan.MaxValue;
-            ScheduleNextSocialSymptom(comp, now);
-        }
-        else
-        {
-            comp.NextSocialSymptomTime = TimeSpan.Zero;
-            ScheduleNextStageIncrease(comp, now);
-        }
-
-        Dirty(target, comp);
-        UpdateSeverityAlert(target, comp);
-
-        var adminName = args.SenderSession.Name;
-        _adminLogger.Add(
-            LogType.AdminMessage,
-            LogImpact.Medium,
-            $"Администратор {adminName} изменил стадию шизофрении игрока {ToPrettyString(target):target} с {oldStage} на {newStage}");
     }
 }

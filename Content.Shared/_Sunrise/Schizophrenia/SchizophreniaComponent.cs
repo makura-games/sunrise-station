@@ -767,11 +767,29 @@ public sealed partial class SchizophreniaHallucinationEvent(
 }
 
 /// <summary>
-/// Сетевое событие от клиента администратора для повышения или понижения стадии шизофрении у цели.
+/// Действия администратора в окне управления шизофренией.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed partial class SchizophreniaAdminStageEvent(NetEntity target, int delta) : EntityEventArgs
+public enum SchizophreniaAdminAction : byte
+{
+    Toggle,
+    StageDown,
+    StageUp,
+    Trigger
+}
+
+/// <summary>
+/// Единое сетевое событие от клиента администратора для управления шизофренией цели.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed partial class SchizophreniaAdminActionEvent(
+    NetEntity target,
+    SchizophreniaAdminAction action,
+    HallucinationType type = default,
+    string? customText = null) : EntityEventArgs
 {
     public NetEntity Target = target;
-    public int Delta = delta;
+    public SchizophreniaAdminAction Action = action;
+    public HallucinationType Type = type;
+    public string? CustomText = customText;
 }
