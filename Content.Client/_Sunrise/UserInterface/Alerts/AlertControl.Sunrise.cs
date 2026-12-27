@@ -30,7 +30,7 @@ public sealed partial class AlertControl
         _sunriseDescOverride = descOverride;
 
         if (changed)
-            SuppliedTooltip?.Orphan();
+            HideTooltip();
 
         if (!_entityManager.TryGetComponent<SpriteComponent>(_spriteViewEntity, out var sprite))
             return;

@@ -642,7 +642,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
                 var isFirstApply = _savedActionTooltips.TryAdd(button, button.TooltipSupplier);
 
-                if (isFirstApply)
+                if (isFirstApply || !string.IsNullOrWhiteSpace(_activeEyeCustomText))
                 {
                     var idx = _random.Next(1, _eyeUiPhraseCount + 1);
                     var title = Loc.GetString($"schizophrenia-eye-ui-name-{idx}");
@@ -654,7 +654,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                         FormattedMessage.FromMarkupPermissive(title),
                         FormattedMessage.FromMarkupPermissive(desc));
 
-                    button.SuppliedTooltip?.Orphan();
+                    button.HideTooltip();
                 }
 
                 // Всегда прячем штатные SpriteView, так как ActionButton.UpdateData() мог заново их включить
@@ -677,7 +677,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             {
                 existingOverlay?.Orphan();
                 button.TooltipSupplier = originalSupplier;
-                button.SuppliedTooltip?.Orphan();
+                button.HideTooltip();
                 button.UpdateIcons();
             }
         }
