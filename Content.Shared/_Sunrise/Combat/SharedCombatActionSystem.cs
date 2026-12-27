@@ -14,6 +14,13 @@ public enum SunriseCombatAction
     Finisher,
 }
 
+/// <summary>Параметры броска в боевом приёме.</summary>
+public readonly record struct SunriseCombatThrowSettings(
+    float MaxDistance,
+    float Speed,
+    bool RequireGrab = true,
+    bool ScaleByMass = false);
+
 /// <summary>Подтверждённое сервером действие. Взмах даёт один результат даже при нескольких попаданиях.</summary>
 [ByRefEvent]
 public readonly record struct SunriseCombatResolvedEvent(

@@ -1,3 +1,4 @@
+using System.Numerics;
 using Content.Shared._Sunrise.Combat;
 using Content.Shared.Damage;
 using Content.Shared.Mobs.Components;
@@ -28,11 +29,25 @@ public abstract partial class SharedMeleeWeaponSystem
             attack.Id = _combatActions.NextId();
             attack.Target = target;
         }
+        else if (hit.Direction != null && IsCloserCombatTarget(target, attack.Target.Value, hit.User))
+        {
+            // Выбираем цель по серверной позиции, а не по порядку списка от клиента.
+            attack.Target = target;
+        }
 
         var before = new SunriseBeforeMeleeDamageEvent(attack.Id, hit.User, target, hit.Weapon,
             hit.Direction != null, damage);
         RaiseLocalEvent(hit.User, ref before);
         damage = before.Damage;
+    }
+
+    private bool IsCloserCombatTarget(EntityUid candidate, EntityUid current, EntityUid user)
+    {
+        var userPosition = TransformSystem.GetWorldPosition(Transform(user));
+        var candidatePosition = TransformSystem.GetWorldPosition(Transform(candidate));
+        var currentPosition = TransformSystem.GetWorldPosition(Transform(current));
+        return Vector2.DistanceSquared(userPosition, candidatePosition)
+            < Vector2.DistanceSquared(userPosition, currentPosition);
     }
 
     private void FinishCombatHit(MeleeHitEvent hit, CombatHit attack = default)

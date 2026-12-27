@@ -259,7 +259,7 @@ public sealed partial class SharedGrabSystem : EntitySystem
             return;
 
         args.Cancelled = true;
-        TryCombatThrow(ent.Owner, target, args.Direction);
+        TryCombatThrow(ent.Owner, target, args.Direction, new(GrabThrowDistance, GrabThrowSpeed));
     }
 
     /// <summary>
@@ -267,29 +267,37 @@ public sealed partial class SharedGrabSystem : EntitySystem
     /// При броске без захвата нельзя разорвать чужое удержание.
     /// </summary>
     public bool TryCombatThrow(EntityUid user, EntityUid target, Vector2 direction,
-        float maxDistance = GrabThrowDistance, float speed = GrabThrowSpeed,
-        bool requireGrab = true, bool scaleByMass = false)
+        SunriseCombatThrowSettings settings)
     {
-        if (!CanCombatThrow(user, target, direction, maxDistance, speed, requireGrab, out var pulled))
+        if (!CanCombatThrow(user, target, direction, settings, out var pulled))
             return false;
 
-        var length = MathF.Min(direction.Length(), maxDistance);
-        if (scaleByMass)
-            length *= _contest.ThrowRangeFactor(user);
+        var length = MathF.Min(direction.Length(), settings.MaxDistance);
+        if (settings.ScaleByMass)
+            length *= _contest.ThrowRangeFactor(user, target);
+        length = MathF.Min(length, settings.MaxDistance);
+
+        // Проверяем заранее то, что может отказать до создания ThrownItemComponent.
+        if (!TryComp<Robust.Shared.Physics.Components.PhysicsComponent>(target, out var physics)
+            || (physics.BodyType & (Robust.Shared.Physics.BodyType.Dynamic | Robust.Shared.Physics.BodyType.KinematicController)) == 0)
+            return false;
+
+        if (!DoCombatThrow(user, target, direction.Normalized() * length, settings.Speed))
+            return false;
 
         if (pulled.Puller == user && !_pull.TryStopPull(target, pulled, user))
             return false;
 
-        return DoCombatThrow(user, target, direction.Normalized() * length, speed);
+        return true;
     }
 
-    private bool CanCombatThrow(EntityUid user, EntityUid target, Vector2 direction, float distance, float speed,
-        bool requireGrab, out PullableComponent pulled)
+    private bool CanCombatThrow(EntityUid user, EntityUid target, Vector2 direction,
+        SunriseCombatThrowSettings settings, out PullableComponent pulled)
     {
         pulled = default!;
         if (_net.IsClient || user == target || !float.IsFinite(direction.LengthSquared())
-            || direction.LengthSquared() < 0.0001f || !float.IsFinite(distance) || distance <= 0
-            || !float.IsFinite(speed) || speed <= 0 || !_combat.IsInCombatMode(user)
+            || direction.LengthSquared() < 0.0001f || !float.IsFinite(settings.MaxDistance) || settings.MaxDistance <= 0
+            || !float.IsFinite(settings.Speed) || settings.Speed <= 0 || !_combat.IsInCombatMode(user)
             || !TryComp<PullableComponent>(target, out var pullable)
             || !HasComp<MobStateComponent>(target) || HasComp<ThrownItemComponent>(target)
             || Transform(target).Anchored || TryComp<BuckleComponent>(target, out var buckle) && buckle.Buckled
@@ -298,7 +306,7 @@ public sealed partial class SharedGrabSystem : EntitySystem
 
         pulled = pullable;
         if (pullable.Puller == null)
-            return !requireGrab && _interaction.InRangeUnobstructed(user, target);
+            return !settings.RequireGrab && _interaction.InRangeUnobstructed(user, target);
 
         return pullable.Puller == user && TryComp<PullerComponent>(user, out var holder) && holder.Pulling == target
             && TryComp<SunriseGrabbedComponent>(target, out var grab) && grab.Stage >= SunriseGrabStage.Hard;

@@ -133,8 +133,9 @@ public sealed class GrabTest : InteractionTest
             HandSys.TryDrop(holder, item);
             attempts.Add(grabs.TryTightenGrab(other, target, SunriseGrabStage.Suffocate));
             attempts.Add(grabs.TryTightenGrab(holder, target, SunriseGrabStage.Suffocate));
-            attempts.Add(grabs.TryCombatThrow(other, target, Vector2.UnitX, requireGrab: false));
-            attempts.Add(grabs.TryCombatThrow(holder, target, Vector2.Zero));
+            attempts.Add(grabs.TryCombatThrow(other, target, Vector2.UnitX,
+                new SunriseCombatThrowSettings(4f, 7f, RequireGrab: false)));
+            attempts.Add(grabs.TryCombatThrow(holder, target, Vector2.Zero, new SunriseCombatThrowSettings(4f, 7f)));
         });
         await Server.WaitAssertion(() =>
         {
