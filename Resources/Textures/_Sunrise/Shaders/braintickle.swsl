@@ -3,13 +3,11 @@ uniform highp float time;
 uniform highp float intensity;
 uniform highp float mode;
 
-#ifndef HAS_SRGB
 highp vec3 srgbToLinear(highp vec3 c) {
     highp vec3 lo = c / 12.92;
     highp vec3 hi = pow((c + 0.055) / 1.055, vec3(2.4));
     return mix(lo, hi, step(vec3(0.04045), c));
 }
-#endif
 
 highp vec3 hueShift(highp vec3 color, highp float shift) {
     const highp vec3 k = vec3(0.57735, 0.57735, 0.57735);
