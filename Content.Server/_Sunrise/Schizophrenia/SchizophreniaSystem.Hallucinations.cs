@@ -402,7 +402,7 @@ public sealed partial class SchizophreniaSystem
         if (list.Count == 0)
             return false;
 
-        if (!TryGetOrAssignPersonalLayer(target, out _))
+        if (!CanAssignPersonalLayer(target))
             return false;
 
         return TryFindFreeSpawnCoords(target, comp.MinAttackerSpawnRadius, comp.MaxAttackerSpawnRadius, out spawnCoords);
@@ -889,6 +889,26 @@ public sealed partial class SchizophreniaSystem
 
         if (_solution.TryGetSolution(uid, "melee", out var meleeSol))
             _solution.RemoveAllSolution(meleeSol.Value);
+    }
+    private bool CanAssignPersonalLayer(EntityUid viewer)
+    {
+        if (_activeViewerLayers.ContainsKey(viewer))
+            return true;
+
+        if (TryComp<SchizophreniaComponent>(viewer, out var comp) &&
+            comp.PersonalVisibilityLayer != 0 &&
+            !_activeViewerLayers.ContainsValue(comp.PersonalVisibilityLayer))
+        {
+            return true;
+        }
+
+        foreach (var candidate in VisibilityLayerPool)
+        {
+            if (!_activeViewerLayers.ContainsValue(candidate))
+                return true;
+        }
+
+        return false;
     }
 
     private bool TryGetOrAssignPersonalLayer(EntityUid viewer, out ushort layer)

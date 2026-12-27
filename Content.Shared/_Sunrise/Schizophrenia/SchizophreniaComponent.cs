@@ -109,7 +109,7 @@ public sealed partial class SchizophreniaComponent : Component
     /// <summary>
     /// Время следующего повышения стадии без лечения.
     /// </summary>
-    [DataField, AutoPausedField]
+    [DataField]
     public TimeSpan NextStageIncreaseTime;
 
     /// <summary>

@@ -1108,7 +1108,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             if (!Exists(uid) || !TryComp<SpriteComponent>(uid, out var sprite))
                 continue;
 
-            if (HasComp<ChameleonDisguisedComponent>(uid) || HasComp<StealthComponent>(uid))
+            if (HasComp<ChameleonDisguisedComponent>(uid))
                 continue;
 
             _sprite.SetVisible((uid, sprite), true);
