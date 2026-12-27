@@ -1,0 +1,16 @@
+# Превращения, которые вызывают симптомы болезней.
+
+# Болезни переезжают в новое тело и обратно (DiseaseSystem.Polymorph), поэтому превращение может повторяться;
+# cooldown даёт побыть человеком между приступами. None оставляет снаряжение на паузнутом теле:
+# у обезьяны нет слотов спины и обуви, и Transfer бросал бы их на пол.
+- type: polymorph
+  id: SunriseDiseaseMonkism
+  configuration:
+    entity: MobMonkey
+    forced: true
+    transferName: true
+    inventory: None
+    duration: 90
+    cooldown: 180
+    revertOnCrit: true
+    revertOnDeath: true
