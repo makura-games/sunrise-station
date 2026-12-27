@@ -15,7 +15,7 @@ public sealed partial class ServerLoadMetricsSystem : EntitySystem
 
     private static readonly Gauge AwakeBodies = Metrics.CreateGauge(
         "physics_awake_body_count",
-        "Число неспящих тел, которые физика не пропускает из-за паузы.");
+        "Число неспящих физических тел, для которых симуляция не приостановлена.");
 
     private static readonly Gauge AwakeBodyContacts = Metrics.CreateGauge(
         "physics_awake_body_contact_count",
