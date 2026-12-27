@@ -6,6 +6,10 @@
   id: WeaponSubMachineGunC20rWorn
   suffix: Second Hand
   components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: MagazinePistolSubMachineGunWorn
   - type: RandomDefects
   - type: WeakRecoilSpringDefect
   - type: Gun
@@ -46,6 +50,10 @@
   id: WeaponSubMachineGunPPSHWorn
   suffix: Second Hand
   components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: SunriseMagazinePistolSubMachineGunPPSHWorn
   - type: RandomDefects
   - type: WeakRecoilSpringDefect
   - type: GunJamDefect

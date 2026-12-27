@@ -117,6 +117,16 @@
   id: PirateScoonerReinforcementBase
   suffix: Pirate
   components:
+  - type: GhostRole
+    name: ghost-role-information-pirate-name
+    description: ghost-role-information-pirate-description
+    rules: ghost-role-information-rules-team-antagonist
+    mindRoles:
+    - MindRoleGhostRoleTeamAntagonist
+    reregister: true
+    raffle:
+      settings: short
+  - type: GhostTakeoverAvailable
   - type: GhostPanelAntagonistMarker
     name: ghost-panel-antagonist-pirate-name
     description: ghost-panel-antagonist-pirate-description

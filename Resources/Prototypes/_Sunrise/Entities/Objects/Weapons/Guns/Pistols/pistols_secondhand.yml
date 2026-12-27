@@ -6,6 +6,10 @@
   id: WeaponPistolViperWorn
   suffix: Second Hand
   components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: MagazinePistolHighCapacityWorn
   - type: RandomDefects
   - type: WeakRecoilSpringDefect
   - type: Gun
@@ -32,6 +36,10 @@
   id: WeaponPistolCobraWorn
   suffix: Second Hand
   components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: MagazinePistolCaselessRifleWorn
   - type: RandomDefects
   - type: WeakRecoilSpringDefect
   - type: Gun

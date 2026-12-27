@@ -13,7 +13,7 @@ namespace Content.Server._Sunrise.Research.Components;
 public sealed partial class PirateResearchDataSiphonComponent : Component
 {
     [DataField]
-    public float MaximumStationRange = 512f;
+    public float MaximumStationRange = 384f;
 
     [DataField]
     public TimeSpan CycleDuration = TimeSpan.FromSeconds(300);

@@ -60,7 +60,7 @@ public sealed class PirateResearchDataSiphonTest : GameTest
 
             Assert.Multiple(() =>
             {
-                Assert.That(component.MaximumStationRange, Is.EqualTo(512f));
+                Assert.That(component.MaximumStationRange, Is.EqualTo(384f));
                 Assert.That(component.CycleDuration, Is.EqualTo(TimeSpan.FromSeconds(300)));
                 Assert.That(component.ToggleLockDuration, Is.EqualTo(TimeSpan.FromSeconds(180)));
                 Assert.That(component.BatteryDuration, Is.EqualTo(TimeSpan.FromSeconds(300)));

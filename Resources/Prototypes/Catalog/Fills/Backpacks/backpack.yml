@@ -18,7 +18,7 @@
       storagebase: !type:AllSelector
         children:
         - id: PouchBackpackPockets # Sunrise-Edit
-        - id: ClothingOuterArmorRaidBiocode # Sunrise-Edit
+        - id: ClothingOuterArmorRaid
         - id: ClothingHeadHelmetRaid
         - id: ClothingMaskGasSyndicate
         - id: ClothingHandsGlovesCombat
@@ -37,7 +37,7 @@
         storagebase: !type:AllSelector
           children:
             - id: PouchBackpackPockets
-            - id: ClothingOuterMaidArmorRaidBiocode
+            - id: ClothingOuterMaidArmorRaid
             - id: ClothingHeadHelmetRaid
             - id: ClothingHandsTacticalMaidGloves
             - id: ClothingMaskGasSyndicate

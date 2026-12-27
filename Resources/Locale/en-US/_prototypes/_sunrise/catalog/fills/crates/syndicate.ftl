@@ -213,6 +213,9 @@ ent-CratePirateEVASuitBundle = pirate EVA suit bundle
     .suffix = Filled, Sunrise
     .desc = { ent-CratePiratePrivateSecure.desc }
 
+ent-SunriseCratePirateBudgetInsulatedGloves = budget insulated gloves crate
+    .desc = Contains three pairs of budget insulated gloves. Insulation quality varies between pairs.
+
 ent-CratePiratePrivateerBundle = pirate privateer bundle
     .suffix = Filled, Sunrise
     .desc = { ent-CratePiratePrivateSecure.desc }

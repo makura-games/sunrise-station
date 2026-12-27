@@ -213,6 +213,9 @@ ent-CratePirateEVASuitBundle = набор эва-костюмов пиратов
     .suffix = Заполнен, Санрайз
     .desc = { ent-CratePiratePrivateSecure.desc }
 
+ent-SunriseCratePirateBudgetInsulatedGloves = ящик бюджетных изолирующих перчаток
+    .desc = Содержит три пары бюджетных изолирующих перчаток. Качество изоляции каждой пары случайно: некоторые могут совсем не защищать или даже усилить удар током.
+
 ent-CratePiratePrivateerBundle = набор фрилансера
     .suffix = Заполнен, Санрайз
     .desc = { ent-CratePiratePrivateSecure.desc }

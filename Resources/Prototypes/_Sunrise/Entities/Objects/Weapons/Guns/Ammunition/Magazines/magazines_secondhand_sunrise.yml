@@ -299,3 +299,73 @@
         weight: 2
       - proto: ShellEMPArtillery
         weight: 1
+
+# Сохраняем размеры штатных магазинов при использовании смешанного снаряжения.
+- type: entity
+  parent: [MagazinePistol, MagazinePistolHighCapacityWorn]
+  id: SunriseMagazinePistolWorn
+  suffix: Second Hand
+
+- type: entity
+  parent: [MagazineLightRifleBox, MagazineRifleWorn]
+  id: SunriseMagazineLightRifleBoxWorn
+  suffix: Second Hand
+
+- type: entity
+  parent: [MagazineDragunovExtended, MagazineDragunovWorn]
+  id: SunriseMagazineDragunovExtendedWorn
+  suffix: Second Hand
+
+- type: entity
+  parent: MagazineMagnum
+  id: SunriseMagazineMagnumWorn
+  suffix: Second Hand
+  components:
+  - type: MixedAmmoFill
+    minFillFraction: 0.6
+    maxFillFraction: 1.0
+    entries:
+    - proto: CartridgeMagnumSP
+      weight: 5
+    - proto: CartridgeMagnumHP
+      weight: 2
+    - proto: CartridgeMagnumFMJ
+      weight: 2
+    - proto: CartridgeMagnumAP
+      weight: 1
+    - proto: CartridgeMagnumImprovised
+      weight: 2
+    - proto: CartridgeMagnumIncendiary
+      weight: 2
+    - proto: CartridgeMagnumUranium
+      weight: 1
+    - proto: CartridgeMagnumPractice
+      weight: 3
+
+- type: entity
+  parent: MagazinePistolSubMachineGunPPSH
+  id: SunriseMagazinePistolSubMachineGunPPSHWorn
+  suffix: Second Hand
+  components:
+  - type: MixedAmmoFill
+    minFillFraction: 0.45
+    maxFillFraction: 0.95
+    entries:
+    - proto: CartridgeLightRifleAuto
+      weight: 1
+
+- type: entity
+  parent: MagazineAsh13AP
+  id: SunriseMagazineAsh13Worn
+  suffix: Second Hand
+  components:
+  - type: MixedAmmoFill
+    minFillFraction: 0.45
+    maxFillFraction: 0.95
+    entries:
+    - proto: CartridgeRifleHeavy13mm
+      weight: 5
+    - proto: CartridgeRifleHeavy13mmHP
+      weight: 2
+    - proto: CartridgeRifleHeavy13mmAP
+      weight: 1

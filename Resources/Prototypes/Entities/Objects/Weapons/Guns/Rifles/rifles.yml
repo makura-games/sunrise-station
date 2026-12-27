@@ -199,8 +199,8 @@
     sprite: Objects/Weapons/Guns/Rifles/XL8.rsi
   - type: CursorOffsetRequiresWield
   - type: EyeCursorOffset
-    maxOffset: 7 # sunrise-edit
-    pvsIncrease: 0.7 # sunrise-edit
+    maxOffset: 3
+    pvsIncrease: 0.3
   - type: StaticPrice
     price: 1500 #3x lecter
   - type: Gun

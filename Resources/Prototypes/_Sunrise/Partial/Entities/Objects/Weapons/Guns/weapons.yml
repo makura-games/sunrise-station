@@ -379,6 +379,31 @@
   - type: Tag
     tags:
     - WeaponRifleLecterUpgradeBase
+
+- type: !PartialOnly entity
+  id: WeaponRifleLecterXL8
+  components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: MagazineRifleExtended
+        insertSound: /Audio/Weapons/Guns/MagIn/ltrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/ltrifle_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+            - MagazineRifle
+        whitelistFailPopup: gun-magazine-whitelist-fail
+      gun_chamber:
+        name: Chamber
+        priority: 1
+        whitelist:
+          tags:
+            - CartridgeRifle
+  - type: EyeCursorOffset
+    maxOffset: 5
+    pvsIncrease: 0.5
 # endregion
 
 # region Shotguns

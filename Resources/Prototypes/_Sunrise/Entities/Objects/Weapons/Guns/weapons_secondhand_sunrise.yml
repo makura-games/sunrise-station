@@ -23,6 +23,10 @@
   id: WeaponRifleSKM28Worn
   suffix: Second Hand
   components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: SunriseMagazineDragunovExtendedWorn
   - type: RandomDefects
   - type: WeakRecoilSpringDefect
   - type: GunJamDefect
@@ -58,6 +62,10 @@
   id: SunriseWeaponPistolAPSWorn
   suffix: Second Hand
   components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: SunriseMagazinePistolWorn
   - type: RandomDefects
   - type: WeakRecoilSpringDefect
   - type: GunJamDefect
@@ -76,6 +84,10 @@
   id: WeaponPistolDeagleWorn
   suffix: Second Hand
   components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: SunriseMagazineMagnumWorn
   - type: RandomDefects
   - type: WeakRecoilSpringDefect
   - type: GunJamDefect
@@ -94,6 +106,10 @@
   id: WeaponRifleSKM24Worn
   suffix: Second Hand
   components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: MagazineLightRifleWorn
   - type: RandomDefects
   - type: WeakRecoilSpringDefect
   - type: GunJamDefect
@@ -112,6 +128,10 @@
   id: WeaponRifleSKM24SyndiWorn
   suffix: Second Hand
   components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: MagazineLightRifleWorn
   - type: RandomDefects
   - type: WeakRecoilSpringDefect
   - type: GunJamDefect
@@ -130,6 +150,10 @@
   id: WeaponSniperDragunovWorn
   suffix: Second Hand
   components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: MagazineDragunovWorn
   - type: RandomDefects
   - type: WeakRecoilSpringDefect
   - type: GunJamDefect
@@ -148,6 +172,10 @@
   id: SunriseWeaponSubMachineGunUziWorn
   suffix: Second Hand
   components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: MagazinePistol40SubMachineGunWorn
   - type: RandomDefects
   - type: WeakRecoilSpringDefect
   - type: GunJamDefect
@@ -166,6 +194,10 @@
   id: WeaponRifleType88AMRWorn
   suffix: Second Hand
   components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: SunriseMagazineAsh13Worn
   - type: RandomDefects
   - type: WeakRecoilSpringDefect
   - type: GunJamDefect
@@ -184,6 +216,10 @@
   id: WeaponRifleBauer127Worn
   suffix: Second Hand
   components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: MagazineBauer127Worn
   - type: RandomDefects
   - type: WeakRecoilSpringDefect
   - type: GunJamDefect
@@ -202,6 +238,10 @@
   id: WeaponLightMachineGunL6MaxWorn
   suffix: Second Hand
   components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: RifleHeavyMagazineWorn
   - type: RandomDefects
   - type: WeakRecoilSpringDefect
   - type: GunJamDefect

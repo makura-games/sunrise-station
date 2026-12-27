@@ -1,5 +1,17 @@
 - type: entity
   parent: CratePiratePrivateSecure
+  id: SunriseCratePirateBudgetInsulatedGloves
+  name: budget insulated gloves crate
+  description: Contains three pairs of budget insulated gloves. Insulation quality varies between pairs.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage:
+        id: ClothingHandsGlovesColorYellowBudget
+        amount: 3
+
+- type: entity
+  parent: CratePiratePrivateSecure
   id: CratePiratePrivateerHardsuit
   name: freelance hardsuit crate
   description: Contains a freelance hardsuit.

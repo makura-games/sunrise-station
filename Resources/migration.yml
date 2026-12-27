@@ -1857,3 +1857,7 @@ ComputerGunnery2000: SunriseGunneryConsole2000Spawner
 SunriseComputerGunneryPirate: SunriseGunneryConsolePirateSpawner
 SunriseComputerGunneryPirate1000: SunriseGunneryConsolePirate1000Spawner
 SunriseComputerGunneryPirate2000: SunriseGunneryConsolePirate2000Spawner
+
+# Sunrise added - заменяем рейдерский костюм с биокодированием обычным вариантом
+ClothingOuterArmorRaidBiocode: ClothingOuterArmorRaid
+ClothingOuterMaidArmorRaidBiocode: ClothingOuterMaidArmorRaid

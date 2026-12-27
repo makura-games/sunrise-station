@@ -6,6 +6,10 @@
   id: WeaponRifleEstocWorn
   suffix: Second Hand
   components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: MagazineRifleWorn
   - type: RandomDefects
   - type: WeakRecoilSpringDefect
   - type: Gun

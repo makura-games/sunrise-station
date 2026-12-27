@@ -1,4 +1,4 @@
-﻿ent-AccessBreakerWorn = { ent-AccessBreaker }
+ent-AccessBreakerWorn = { ent-AccessBreaker }
 ent-C4Worn = { ent-C4 }
 ent-EmagWorn = { ent-Emag }
 ent-EnergyDaggerWorn = { ent-EnergyDagger }
@@ -61,3 +61,10 @@ ent-WeaponSubMachineGunC20rWorn = { ent-WeaponSubMachineGunC20r }
 ent-WeaponSubMachineGunPPSHWorn = { ent-WeaponSubMachineGunPPSH }
 
 ent-WeaponShotgunType23 = дробовик Тип 23
+
+ent-SunriseMagazineAsh13Worn = { ent-MagazineAsh13AP }
+ent-SunriseMagazineDragunovExtendedWorn = { ent-MagazineDragunovExtended }
+ent-SunriseMagazineLightRifleBoxWorn = { ent-MagazineLightRifleBox }
+ent-SunriseMagazineMagnumWorn = { ent-MagazineMagnum }
+ent-SunriseMagazinePistolSubMachineGunPPSHWorn = { ent-MagazinePistolSubMachineGunPPSH }
+ent-SunriseMagazinePistolWorn = { ent-MagazinePistol }

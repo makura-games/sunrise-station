@@ -6,6 +6,10 @@
   id: WeaponLightMachineGunL6Worn
   suffix: Second Hand
   components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: SunriseMagazineLightRifleBoxWorn
   - type: RandomDefects
   - type: WeakRecoilSpringDefect
   - type: Gun
@@ -35,6 +39,10 @@
   id: WeaponLightMachineGunRPDWorn
   suffix: Second Hand
   components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: MagazineLightRifleBeltBoxWorn
   - type: RandomDefects
   - type: WeakRecoilSpringDefect
   - type: GunJamDefect
@@ -59,6 +67,10 @@
   id: WeaponLightMachineGunDP28Worn
   suffix: Second Hand
   components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: MagazineLightRifleMaximWorn
   - type: RandomDefects
   - type: WeakRecoilSpringDefect
   - type: GunJamDefect

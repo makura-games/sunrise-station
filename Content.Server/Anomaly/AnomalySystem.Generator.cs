@@ -164,7 +164,7 @@ public sealed partial class AnomalySystem
     {
         var xform = Transform(uid);
 
-        if (_station.GetStationInMap(xform.MapID) is not { } station ||
+        if (_station.GetOwningStation(uid, xform) is not { } station || // Sunrise edit - выбираем станцию генератора, а не произвольную станцию на той же карте
             _station.GetLargestGrid(station) is not { } grid)
         {
             if (xform.GridUid == null)

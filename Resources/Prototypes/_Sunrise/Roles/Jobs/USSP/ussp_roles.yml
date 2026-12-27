@@ -251,7 +251,7 @@
     jumpsuit: ClothingUniformJumpsuitOperative
     eyes: ClothingEyesHudSyndicate
     back: ClothingBackpackDuffelSyndicate
-    outerClothing: ClothingOuterArmorRaidBiocode
+    outerClothing: ClothingOuterArmorRaid
     shoes: ClothingShoesBootsMagSyndie
     gloves: ClothingHandsGlovesCombatCQC
     ears: ClothingHeadsetAltSyndicateNoKey

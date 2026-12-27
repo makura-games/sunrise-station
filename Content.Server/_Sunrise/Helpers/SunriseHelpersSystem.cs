@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Server._Sunrise.Other.StationOnlyDirectSpawn;
+using Content.Server._Sunrise.StationEvents.Systems;
 using Content.Server.Atmos.EntitySystems;
 using Content.Server.Station.Components;
 using Content.Shared._Sunrise.Helpers;
@@ -22,6 +23,7 @@ public sealed partial class SunriseHelpersSystem : SharedSunriseHelpersSystem
     [Dependency] private AtmosphereSystem _atmosphere = default!;
     [Dependency] private MapSystem _map = default!;
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private PirateStationEventProtectionSystem _eventProtection = default!;
 
     #region Open Gameticker API
 
@@ -37,7 +39,7 @@ public sealed partial class SunriseHelpersSystem : SharedSunriseHelpersSystem
 
         while (query.MoveNext(out var uid, out _))
         {
-            if (!filter(uid))
+            if (_eventProtection.IsProtected(uid) || !filter(uid))
                 continue;
 
             stations.Add(uid);
@@ -87,7 +89,7 @@ public sealed partial class SunriseHelpersSystem : SharedSunriseHelpersSystem
         var weights = new Dictionary<Entity<MapGridComponent>, float>();
         foreach (var possibleTarget in station.Comp.Grids)
         {
-            if (!TryComp<MapGridComponent>(possibleTarget, out var comp))
+            if (_eventProtection.IsProtected(possibleTarget) || !TryComp<MapGridComponent>(possibleTarget, out var comp))
                 continue;
 
             weights.Add((possibleTarget, comp), _map.GetAllTiles(possibleTarget, comp).Count());

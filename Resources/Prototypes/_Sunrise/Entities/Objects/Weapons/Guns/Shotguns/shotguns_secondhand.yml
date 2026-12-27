@@ -6,6 +6,10 @@
   id: WeaponShotgunBulldogWorn
   suffix: Second Hand
   components:
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: MagazineShotgunWorn
   - type: RandomDefects
   - type: WeakRecoilSpringDefect
   - type: Gun

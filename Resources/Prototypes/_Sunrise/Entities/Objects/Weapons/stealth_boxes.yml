@@ -116,6 +116,17 @@
       path: /Audio/Effects/unwrap.ogg
 
 - type: entity
+  parent: BoxWeaponTurretSyndicateDisposable
+  id: SunriseBoxWeaponTurretPirateDisposable
+  name: pirate disposable ballistic turret box
+  description: A box containing a pirate ballistic turret disguised as a toolbox. Unwrap it, then strike the toolbox to deploy the turret. The turret recognizes pirates as allies.
+  suffix: Pirate
+  components:
+  - type: SpawnItemsOnUse
+    items:
+    - id: ToolboxElectricalTurretPirateFilled
+
+- type: entity
   parent: [BaseItem, BaseSyndicateContraband]
   id: BoxCaneBlade
   name: cane blade box

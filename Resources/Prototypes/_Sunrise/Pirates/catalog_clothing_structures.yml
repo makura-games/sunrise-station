@@ -3,6 +3,16 @@
 # region Доступно сразу — pirateMarket
 
 - type: cargoProduct
+  id: SunrisePirateMarketBudgetInsulatedGloves
+  icon:
+    sprite: Clothing/Hands/Gloves/Color/yellow.rsi
+    state: icon
+  product: SunriseCratePirateBudgetInsulatedGloves
+  cost: 500
+  category: pirateproduct-category-name-armor
+  group: pirateMarket
+
+- type: cargoProduct
   id: PirateMarketSecuritySandbags
   icon:
     sprite: _Starlight/Objects/Materials/sandbag.rsi
@@ -111,6 +121,12 @@
 # endregion
 
 # region Открывается на 3-м ранге — pirateMarketPirate
+- type: cargoProduct
+  parent: EngineeringElectricalSupplies
+  id: SunrisePirateMarketElectricalSupplies
+  category: pirateproduct-category-name-tools
+  group: pirateMarketPirate
+
 - type: cargoProduct
   id: PirateMarketJetpack
   icon:
@@ -233,6 +249,16 @@
 # endregion
 
 # region Открывается на 6-м ранге — pirateMarketFreelance
+
+- type: cargoProduct
+  id: SunrisePirateMarketScrapperCombatGloves
+  icon:
+    sprite: _Sunrise/Clothing/Hands/Gloves/salvage.rsi
+    state: icon
+  product: ClothingHandsSalvageMercGlovesCombat
+  cost: 4500
+  category: pirateproduct-category-name-armor
+  group: pirateMarketFreelance
 
 - type: cargoProduct
   id: SunrisePirateMarketUSSPGrom

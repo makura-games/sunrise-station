@@ -85,9 +85,9 @@
 - type: cargoProduct
   id: PirateMarketDisposableTurret
   icon:
-    sprite: Objects/Tools/Toolboxes/toolbox_syn.rsi
-    state: icon
-  product: ToolboxElectricalTurretPirateFilled
+    sprite: _Sunrise/Objects/Storage/boxicons.rsi
+    state: sentry
+  product: SunriseBoxWeaponTurretPirateDisposable
   cost: 6500
   category: pirateproduct-category-name-weapons
   group: pirateMarket

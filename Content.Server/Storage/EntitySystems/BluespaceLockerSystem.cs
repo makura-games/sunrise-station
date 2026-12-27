@@ -160,7 +160,7 @@ public sealed partial class BluespaceLockerSystem : EntitySystem
 
     private bool ValidAutolink(EntityUid locker, EntityUid link, BluespaceLockerComponent lockerComponent)
     {
-        if (!ValidLink(locker, link, lockerComponent, true))
+        if (_sunriseEventProtection.IsProtected(link) || !ValidLink(locker, link, lockerComponent, true)) // Sunrise edit - автоматические связи не затрагивают шкафы бухты
             return false;
 
         if (lockerComponent.PickLinksFromSameMap &&

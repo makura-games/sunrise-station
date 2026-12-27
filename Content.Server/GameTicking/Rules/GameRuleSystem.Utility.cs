@@ -43,7 +43,7 @@ public abstract partial class GameRuleSystem<T> where T: IComponent
 
         while (query.MoveNext(out var uid, out _))
         {
-            if (!filter(uid))
+            if (IsProtectedFromStationEvents(uid) || !filter(uid)) // Sunrise edit - бухта пиратов не является целью станционных событий
                 continue;
 
             stations.Add(uid);
@@ -95,7 +95,7 @@ public abstract partial class GameRuleSystem<T> where T: IComponent
         var grids = new List<(Entity<MapGridComponent> Entity, int Count, List<TileRef> Tiles)>();
         foreach (var possibleTarget in station.Comp.Grids)
         {
-            if (!TryComp<MapGridComponent>(possibleTarget, out var comp))
+            if (IsProtectedFromStationEvents(possibleTarget) || !TryComp<MapGridComponent>(possibleTarget, out var comp)) // Sunrise edit - исключаем грид бухты даже до регистрации пиратской станции
                 continue;
 
             // Get the tile count for the given grid.

@@ -1,23 +1,20 @@
 using System.Linq;
 using Content.Server.Station.Components;
-using Content.Server.Station.Systems;
 using Content.Server.StationEvents.Components;
 using Content.Server.StationEvents.Events;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Station.Components;
-using Robust.Shared.Utility;
 
 namespace Content.Server._Sunrise.FleshCult.Events;
 
 public sealed partial class VentFleshWormsRule : StationEventSystem<VentFleshWormsRuleComponent>
 {
-    [Dependency] private StationSystem _stationSystem = default!;
-
     protected override void Started(EntityUid uid, VentFleshWormsRuleComponent component, GameRuleComponent gameRule, GameRuleStartedEvent args)
     {
         base.Started(uid, component, gameRule, args);
 
-        var targetStation = _stationSystem.GetStations().FirstOrNull();
+        if (!TryGetRandomStation(out var targetStation))
+            return;
 
         if (!TryComp(targetStation, out StationDataComponent? data))
         {
@@ -30,7 +27,8 @@ public sealed partial class VentFleshWormsRule : StationEventSystem<VentFleshWor
         var grids = data.Grids.ToHashSet();
         spawnLocations.RemoveAll(
             backupSpawnLoc =>
-                backupSpawnLoc.Item2.GridUid.HasValue && !grids.Contains(backupSpawnLoc.Item2.GridUid.Value));
+                IsProtectedFromStationEvents(backupSpawnLoc.Item1.Owner) ||
+                backupSpawnLoc.Item2.GridUid is not { } grid || !grids.Contains(grid));
 
         RobustRandom.Shuffle(spawnLocations);
 

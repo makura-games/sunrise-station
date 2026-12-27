@@ -9,7 +9,7 @@ using Robust.Shared.Random;
 namespace Content.Server._Sunrise.Weapons.PointDefense;
 
 /// <summary>Проверяет сближение снарядов с целями ПВО между тиками.</summary>
-public sealed class SunriseProximityInterceptSystem : EntitySystem
+public sealed partial class SunriseProximityInterceptSystem : EntitySystem
 {
     [Dependency] private SunrisePointDefenseSystem _defense = default!;
     [Dependency] private SharedTransformSystem _transform = default!;

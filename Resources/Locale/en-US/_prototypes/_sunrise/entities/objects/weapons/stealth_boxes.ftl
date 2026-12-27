@@ -19,6 +19,10 @@ ent-BoxNukeDiskFake = decoy nuclear authentication disk box
 ent-BoxWeaponTurretSyndicateDisposable = disposable ballistic turret box
     .desc = A box containing a ballistic turret disguised as a toolbox. Packaging disintegrates when opened, leaving no evidence behind.
 
+ent-SunriseBoxWeaponTurretPirateDisposable = pirate disposable ballistic turret box
+    .desc = A box containing a pirate ballistic turret disguised as a toolbox. Unwrap it, then strike the toolbox to deploy the turret. The turret recognizes pirates as allies.
+    .suffix = Pirate
+
 ent-BoxCaneBlade = cane blade box
     .desc = A box containing a sheathed cane blade. Packaging disintegrates when opened, leaving no evidence behind.
 
