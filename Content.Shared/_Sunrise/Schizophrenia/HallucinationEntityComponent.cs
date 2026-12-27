@@ -9,6 +9,12 @@ namespace Content.Shared._Sunrise.Schizophrenia;
 public sealed partial class HallucinationEntityComponent : Component
 {
     /// <summary>
+    /// Время следующего звука шага для бегущего фантома.
+    /// </summary>
+    [DataField]
+    public TimeSpan NextFootstepTime;
+
+    /// <summary>
     /// Является ли фантом стремительным бегуном, который исчезает при контакте с игроком.
     /// </summary>
     [DataField]

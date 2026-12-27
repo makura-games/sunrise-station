@@ -458,7 +458,7 @@ public sealed partial class SchizophreniaComponent : Component
     /// Множитель скорости бега стремительного фантома (например, 2.5 = в 2.5 раза быстрее обычного бега).
     /// </summary>
     [DataField]
-    public float RusherSpeedMultiplier = 2.5f;
+    public float RusherSpeedMultiplier = 2.8f;
 
     /// <summary>
     /// Максимальное время жизни стремительного фантома, если он не успел добежать до игрока (в секундах).

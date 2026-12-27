@@ -80,7 +80,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        UpdateHallucinations();
+        UpdateHallucinations(frameTime);
 
         var now = _timing.CurTime;
         var query = EntityQueryEnumerator<SchizophreniaComponent, ActorComponent>();

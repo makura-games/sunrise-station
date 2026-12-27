@@ -54,6 +54,8 @@ using Content.Shared.Mobs;
 using Content.Shared.Emoting;
 using Content.Shared.Speech.Components;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Physics.Components;
+using Content.Shared.Maps;
 
 namespace Content.Server._Sunrise.Schizophrenia;
 
@@ -79,6 +81,7 @@ public sealed partial class SchizophreniaSystem
     [Dependency] private ExamineSystemShared _examine = default!;
     [Dependency] private SharedSolutionContainerSystem _solution = default!;
     [Dependency] private SharedVisualBodySystem _visualBody = default!;
+    [Dependency] private ITileDefinitionManager _tileDefManager = default!;
 
     private static readonly ushort[] VisibilityLayerPool =
     [
@@ -95,7 +98,7 @@ public sealed partial class SchizophreniaSystem
 
     private int _nextLayerIndex;
 
-    private void UpdateHallucinations()
+    private void UpdateHallucinations(float frameTime)
     {
         var query = EntityQueryEnumerator<HallucinationEntityComponent>();
         while (query.MoveNext(out var uid, out var comp))
@@ -115,15 +118,32 @@ public sealed partial class SchizophreniaSystem
 
                 var viewerMap = _transform.GetMapCoordinates(comp.Viewer);
                 var rusherMap = _transform.GetMapCoordinates(uid);
-                if (viewerMap.MapId != rusherMap.MapId ||
-                    (rusherMap.Position - viewerMap.Position).Length() <= 0.85f)
+                var toViewer = viewerMap.Position - rusherMap.Position;
+                var dist = toViewer.Length();
+
+                if (viewerMap.MapId != rusherMap.MapId || dist <= 0.85f)
                 {
                     CleanupHallucination(uid);
                     continue;
                 }
 
-                if (TryComp<NPCSteeringComponent>(uid, out var rusherSteering))
-                    rusherSteering.Coordinates = Transform(comp.Viewer).Coordinates;
+                var dir = toViewer / dist;
+                var baseSprint = TryComp<MovementSpeedModifierComponent>(uid, out var moveMod)
+                    ? moveMod.BaseSprintSpeed
+                    : 4.5f;
+                var multiplier = TryComp<SchizophreniaComponent>(comp.Viewer, out var viewerSchizo)
+                    ? viewerSchizo.RusherSpeedMultiplier
+                    : 2.7f;
+
+                var step = MathF.Min(dist, baseSprint * multiplier * frameTime);
+                _transform.SetWorldPosition(uid, rusherMap.Position + dir * step);
+                _transform.SetWorldRotation(uid, dir.ToWorldAngle());
+
+                if (_timing.CurTime >= comp.NextFootstepTime)
+                {
+                    comp.NextFootstepTime = _timing.CurTime + TimeSpan.FromSeconds(0.14);
+                    PlayRusherStepSound(uid, comp.Viewer, rusherMap);
+                }
 
                 continue;
             }
@@ -305,33 +325,24 @@ public sealed partial class SchizophreniaSystem
         var phantom = SpawnRandomPlayerClone(target, spawnCoords, comp.RusherMaxDuration, despawnOnHit: false, despawnOnInteract: false);
 
         if (TryComp<HallucinationEntityComponent>(phantom, out var hallu))
+        {
             hallu.IsRusher = true;
+            hallu.NextFootstepTime = _timing.CurTime;
+        }
 
+        // Отключаем физические столкновения, чтобы бегун не упирался в стены и косяки
+        _physics.SetCanCollide(phantom, false);
         if (TryComp<FixturesComponent>(phantom, out var fixtures))
         {
             foreach (var (id, fixture) in fixtures.Fixtures)
-            {
-                _physics.SetCollisionMask(phantom, id, fixture, (int)CollisionGroup.SmallMobMask, manager: fixtures);
-                _physics.SetCollisionLayer(phantom, id, fixture, (int)CollisionGroup.SmallMobLayer, manager: fixtures);
-            }
+                _physics.SetHard(phantom, fixture, false, fixtures);
         }
 
-        if (TryComp<MovementSpeedModifierComponent>(phantom, out var moveMod))
-        {
-            _movementSpeed.ChangeBaseSpeed(
-                phantom,
-                moveMod.BaseWalkSpeed * comp.RusherSpeedMultiplier,
-                moveMod.BaseSprintSpeed * comp.RusherSpeedMultiplier,
-                moveMod.Acceleration * comp.RusherSpeedMultiplier,
-                moveMod);
-        }
+        var viewerMap = _transform.GetMapCoordinates(target);
+        var toViewer = viewerMap.Position - spawnCoords.Position;
+        if (toViewer.LengthSquared() > 0.001f)
+            _transform.SetWorldRotation(phantom, toViewer.ToWorldAngle());
 
-        EnsureComp<InputMoverComponent>(phantom);
-        EnsureComp<MobMoverComponent>(phantom);
-        EnsureComp<ActiveNPCComponent>(phantom);
-        var steering = EnsureComp<NPCSteeringComponent>(phantom);
-        steering.Range = 0.2f;
-        steering.Coordinates = Transform(target).Coordinates;
         return true;
     }
 
@@ -915,5 +926,24 @@ public sealed partial class SchizophreniaSystem
 
             _eye.SetVisibilityMask(viewer, mask, eye);
         }
+    }
+    private void PlayRusherStepSound(EntityUid phantom, EntityUid viewer, MapCoordinates coords)
+    {
+        if (!_map.TryFindGridAt(coords, out var gridUid, out var grid))
+            return;
+
+        var tileIndices = _map.WorldToTile(gridUid, grid, coords.Position);
+        if (!_map.TryGetTileRef(gridUid, grid, tileIndices, out var tileRef) || tileRef.Tile.IsEmpty)
+            return;
+
+        if (_tileDefManager[tileRef.Tile.TypeId] is not ContentTileDefinition tileDef || tileDef.FootstepSounds == null)
+            return;
+
+        _audio.PlayEntity(
+            tileDef.FootstepSounds,
+            Filter.Entities(viewer),
+            phantom,
+            false,
+            AudioParams.Default.WithVolume(6f).WithPitchScale(1.65f));
     }
 }
