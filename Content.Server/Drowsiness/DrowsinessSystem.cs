@@ -31,11 +31,19 @@ public sealed partial class DrowsinessSystem : SharedDrowsinessSystem
         var query = EntityQueryEnumerator<DrowsinessStatusEffectComponent, StatusEffectComponent>();
         while (query.MoveNext(out var uid, out var drowsiness, out var statusEffect))
         {
+            // Sunrise added start - приступ может начаться только во время активной сонливости
+            if (!statusEffect.Applied || statusEffect.AppliedTo is not { } target ||
+                statusEffect.EndEffectTime <= _timing.CurTime)
+                continue;
+            // Sunrise added end
+
             if (_timing.CurTime < drowsiness.NextIncidentTime)
                 continue;
 
-            if (statusEffect.AppliedTo is null)
-                continue;
+            // Sunrise edit start - цель активного эффекта проверена выше
+            // if (statusEffect.AppliedTo is null)
+            //     continue;
+            // Sunrise edit end
 
             // Set the new time.
             drowsiness.NextIncidentTime = _timing.CurTime + TimeSpan.FromSeconds(_random.NextFloat(drowsiness.TimeBetweenIncidents.X, drowsiness.TimeBetweenIncidents.Y));
@@ -46,7 +54,10 @@ public sealed partial class DrowsinessSystem : SharedDrowsinessSystem
             // Make sure the sleep time doesn't cut into the time to next incident.
             drowsiness.NextIncidentTime += duration;
 
-            _statusEffects.TryAddStatusEffectDuration(statusEffect.AppliedTo.Value, SleepingSystem.StatusEffectForcedSleeping, duration);
+            // Sunrise edit start - используем проверенную цель
+            // _statusEffects.TryAddStatusEffectDuration(statusEffect.AppliedTo.Value, SleepingSystem.StatusEffectForcedSleeping, duration);
+            _statusEffects.TryAddStatusEffectDuration(target, SleepingSystem.StatusEffectForcedSleeping, duration);
+            // Sunrise edit end
         }
     }
 }
