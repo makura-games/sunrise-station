@@ -45,7 +45,6 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     [Dependency] private IPrototypeManager _protoManager = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private TransformSystem _transform = default!;
     [Dependency] private IOverlayManager _overlayManager = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
@@ -69,8 +68,6 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     private float? _previousMasterGain;
     private SpaceHallucinationOverlay? _spaceOverlay;
     private TimeSpan _spaceOverlayEndTime;
-    private float? _savedMasterGain;
-    private float? _mutedMasterGain;
 
     private TimeSpan _eyeUiStartTime;
     private TimeSpan _eyeUiEndTime;

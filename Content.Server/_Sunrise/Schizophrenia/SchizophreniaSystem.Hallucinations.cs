@@ -63,7 +63,6 @@ public sealed partial class SchizophreniaSystem
     [Dependency] private ISerializationManager _serialization = default!;
     [Dependency] private IChatManager _chatManager = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
-    [Dependency] private ChatSystem _chat = default!;
     [Dependency] private VisibilitySystem _visibility = default!;
     [Dependency] private SharedEyeSystem _eye = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
