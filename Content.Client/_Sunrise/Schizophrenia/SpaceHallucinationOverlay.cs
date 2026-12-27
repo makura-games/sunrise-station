@@ -52,7 +52,6 @@ public sealed partial class SpaceHallucinationOverlay : Overlay
         if (_configurationManager.GetCVar(CCVars.ParallaxEnabled))
         {
             var position = args.Viewport.Eye?.Position.Position ?? Vector2.Zero;
-            var zoom = args.Viewport.Eye?.Zoom ?? Vector2.One;
             var layers = _parallax.GetParallaxLayers(args.MapId);
             var realTime = (float)_timing.RealTime.TotalSeconds;
 
@@ -65,22 +64,28 @@ public sealed partial class SpaceHallucinationOverlay : Overlay
                 handle.UseShader(shader);
                 var tex = layer.Texture;
 
-                // Размер слоя в экранных пикселях с учётом зума камеры
                 var worldSize = (tex.Size / (float)EyeManager.PixelsPerMeter) * layer.Config.Scale;
-                var screenSize = worldSize * EyeManager.PixelsPerMeter / zoom;
-                if (screenSize.X <= 1f || screenSize.Y <= 1f)
-                    continue;
-
                 var home = layer.Config.WorldHomePosition + _manager.ParallaxAnchor;
                 var scrolled = layer.Config.Scrolling * realTime;
 
                 var originWorld = (position - home) * layer.Config.Slowness + scrolled + home + layer.Config.WorldAdjustPosition - worldSize / 2f;
-                var originScreen = args.ViewportControl.WorldToScreen(originWorld);
+
+                // Преобразуем нижний левый и верхний правый углы через ViewportControl,
+                // чтобы учесть RenderScale, растяжение viewport и инверсию оси Y на экране
+                var screenBL = args.ViewportControl.WorldToScreen(originWorld);
+                var screenTR = args.ViewportControl.WorldToScreen(originWorld + worldSize);
+
+                var topLeft = new Vector2(MathF.Min(screenBL.X, screenTR.X), MathF.Min(screenBL.Y, screenTR.Y));
+                var bottomRight = new Vector2(MathF.Max(screenBL.X, screenTR.X), MathF.Max(screenBL.Y, screenTR.Y));
+                var screenSize = bottomRight - topLeft;
+
+                if (screenSize.X <= 1f || screenSize.Y <= 1f)
+                    continue;
 
                 if (layer.Config.Tiled)
                 {
-                    var startX = screenBounds.Left + ((originScreen.X - screenBounds.Left) % screenSize.X) - screenSize.X;
-                    var startY = screenBounds.Top + ((originScreen.Y - screenBounds.Top) % screenSize.Y) - screenSize.Y;
+                    var startX = screenBounds.Left + ((topLeft.X - screenBounds.Left) % screenSize.X) - screenSize.X;
+                    var startY = screenBounds.Top + ((topLeft.Y - screenBounds.Top) % screenSize.Y) - screenSize.Y;
 
                     for (var x = startX; x < screenBounds.Right; x += screenSize.X)
                     {
@@ -92,7 +97,7 @@ public sealed partial class SpaceHallucinationOverlay : Overlay
                 }
                 else
                 {
-                    handle.DrawTextureRect(tex, UIBox2.FromDimensions(originScreen, screenSize));
+                    handle.DrawTextureRect(tex, new UIBox2(topLeft, bottomRight));
                 }
             }
 

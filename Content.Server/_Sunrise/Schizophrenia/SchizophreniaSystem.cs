@@ -173,7 +173,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     /// <summary>
     /// Маршрутизирует запуск конкретной галлюцинации на сервере или клиенте и блокирует наложение новых ивентов на время её действия.
     /// </summary>
-    public void TriggerHallucinationByType(
+    public bool TriggerHallucinationByType(
         EntityUid target,
         SchizophreniaComponent comp,
         ICommonSession session,
@@ -193,17 +193,20 @@ public sealed partial class SchizophreniaSystem : EntitySystem
 
             case HallucinationType.EnemyAppear:
                 duration = comp.MaxAttackerDuration;
-                TrySpawnServerAttacker(target, comp, isCritter: false);
+                if (!TrySpawnServerAttacker(target, comp, isCritter: false))
+                    return false;
                 break;
 
             case HallucinationType.CritterAttack:
                 duration = comp.MaxAttackerDuration;
-                TrySpawnServerAttacker(target, comp, isCritter: true);
+                if (!TrySpawnServerAttacker(target, comp, isCritter: true))
+                    return false;
                 break;
 
             case HallucinationType.FakeSuicide:
                 duration = comp.FakeSuicideWaitTimeout;
-                SpawnFakeSuicide(target, comp);
+                if (!SpawnFakeSuicide(target, comp))
+                    return false;
                 break;
 
             case HallucinationType.EyeInterface:
@@ -214,7 +217,8 @@ public sealed partial class SchizophreniaSystem : EntitySystem
 
             case HallucinationType.RusherPhantom:
                 duration = comp.RusherMaxDuration;
-                SpawnRusherPhantom(target, comp);
+                if (!SpawnRusherPhantom(target, comp))
+                    return false;
                 break;
 
             case HallucinationType.SpeechReplace:
@@ -235,7 +239,8 @@ public sealed partial class SchizophreniaSystem : EntitySystem
 
             case HallucinationType.BloodyCorpses:
                 var corpsesDuration = _random.NextFloat(comp.MinCorpsesDuration, comp.MaxCorpsesDuration);
-                SpawnBloodyCorpses(target, comp, corpsesDuration);
+                if (!SpawnBloodyCorpses(target, comp, corpsesDuration))
+                    return false;
                 RaiseNetworkEvent(new SchizophreniaHallucinationEvent(type, GetNetEntity(target), corpsesDuration), session);
                 duration = corpsesDuration + comp.CorpsesFadeOutDuration;
                 break;
@@ -260,6 +265,8 @@ public sealed partial class SchizophreniaSystem : EntitySystem
 
         if (recordRoundLimit && OneTimePerRoundEvents.Contains(type))
             comp.TriggeredOneTimeEvents.Add(type);
+
+        return true;
     }
 
     private void ProcessTierTimers(Entity<SchizophreniaComponent> ent, ICommonSession session, TimeSpan now)
@@ -438,8 +445,10 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             return false;
 
         var chosen = _random.Pick(candidates);
+        if (!TriggerHallucinationByType(ent.Owner, comp, session, chosen, recordRoundLimit: true))
+            return false;
+
         _damageable.TryChangeDamage(ent.Owner, comp.EpisodeDamage, ignoreResistances: true);
-        TriggerHallucinationByType(ent.Owner, comp, session, chosen, recordRoundLimit: true);
         return true;
     }
 

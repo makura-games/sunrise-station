@@ -17,13 +17,16 @@ public sealed partial class AlertControl
     /// </summary>
     public void SetSunriseAlertOverride(SpriteSpecifier? iconOverride, string? nameOverride = null, string? descOverride = null)
     {
+        var changed = _sunriseIconOverride != iconOverride ||
+                      _sunriseNameOverride != nameOverride ||
+                      _sunriseDescOverride != descOverride;
+
         _sunriseIconOverride = iconOverride;
         _sunriseNameOverride = nameOverride;
         _sunriseDescOverride = descOverride;
 
-        // Сбрасываем кэш тултипа у контрола
-        TooltipSupplier = null;
-        TooltipSupplier = SupplyTooltip;
+        if (changed)
+            SuppliedTooltip?.Orphan();
 
         if (!_entityManager.TryGetComponent<SpriteComponent>(_spriteViewEntity, out var sprite))
             return;

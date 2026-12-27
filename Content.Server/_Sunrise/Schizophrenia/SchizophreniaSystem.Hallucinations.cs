@@ -297,10 +297,10 @@ public sealed partial class SchizophreniaSystem
     /// <summary>
     /// Спавнит стремительного молчаливого фантома за пределами экрана, который бежит к игроку с ускоренными шагами и исчезает при контакте.
     /// </summary>
-    public void SpawnRusherPhantom(EntityUid target, SchizophreniaComponent comp)
+    public bool SpawnRusherPhantom(EntityUid target, SchizophreniaComponent comp)
     {
         if (!TryFindFreeSpawnCoords(target, comp.MinSuicideSpawnRadius, comp.MaxSuicideSpawnRadius, out var spawnCoords, requireReachablePath: true))
-            return;
+            return false;
 
         var phantom = SpawnRandomPlayerClone(target, spawnCoords, comp.RusherMaxDuration, despawnOnHit: false, despawnOnInteract: false);
 
@@ -332,6 +332,7 @@ public sealed partial class SchizophreniaSystem
         var steering = EnsureComp<NPCSteeringComponent>(phantom);
         steering.Range = 0.2f;
         steering.Coordinates = Transform(target).Coordinates;
+        return true;
     }
 
     /// <summary>
@@ -409,8 +410,9 @@ public sealed partial class SchizophreniaSystem
     /// <summary>
     /// Спавнит вокруг цели окровавленные трупы экипажа и разбросанные органы, видимые только игроку.
     /// </summary>
-    public void SpawnBloodyCorpses(EntityUid target, SchizophreniaComponent comp, float duration)
+    public bool SpawnBloodyCorpses(EntityUid target, SchizophreniaComponent comp, float duration)
     {
+        var spawnedAny = false;
         var nearbyPool = GetNearbyCrewTemplates(target, comp.HideLivingRadius);
         var corpseCount = Math.Max(nearbyPool.Count, _random.Next(comp.MinCorpseCount, comp.MaxCorpseCount + 1));
 
@@ -425,7 +427,6 @@ public sealed partial class SchizophreniaSystem
                 template = nearbyPool[idx];
                 nearbyPool.RemoveAt(idx);
 
-                // Стараемся заспавнить труп прямо там, где стоял скрытый человек, либо рядом с игроком
                 var nearbyCoords = _transform.GetMapCoordinates(template.Value);
                 if (nearbyCoords.MapId == _transform.GetMapCoordinates(target).MapId)
                     spawnCoords = nearbyCoords;
@@ -445,24 +446,28 @@ public sealed partial class SchizophreniaSystem
             lethal.DamageDict.Add("Slash", FixedPoint2.New(250));
             _damageable.TryChangeDamage(corpse, lethal, ignoreResistances: true);
             _standing.Down(corpse, playSound: false, dropHeldItems: false);
+            spawnedAny = true;
         }
 
-        if (comp.HallucinationOrganPrototypes.Count == 0)
-            return;
-
-        var organCount = _random.Next(comp.MinOrganCount, comp.MaxOrganCount + 1);
-        for (var i = 0; i < organCount; i++)
+        if (comp.HallucinationOrganPrototypes.Count > 0)
         {
-            if (!TryFindFreeSpawnCoords(target, 1.0f, comp.CorpseSpawnRadius, out var organCoords, requireReachablePath: true))
-                continue;
+            var organCount = _random.Next(comp.MinOrganCount, comp.MaxOrganCount + 1);
+            for (var i = 0; i < organCount; i++)
+            {
+                if (!TryFindFreeSpawnCoords(target, 1.0f, comp.CorpseSpawnRadius, out var organCoords, requireReachablePath: true))
+                    continue;
 
-            var proto = _random.Pick(comp.HallucinationOrganPrototypes);
-            var organ = Spawn(proto, organCoords);
-            EntityManager.RunMapInit(organ, MetaData(organ));
+                var proto = _random.Pick(comp.HallucinationOrganPrototypes);
+                var organ = Spawn(proto, organCoords);
+                EntityManager.RunMapInit(organ, MetaData(organ));
 
-            SetupPhantomVisibility(organ, target, duration, despawnOnHit: true, despawnOnInteract: true);
-            _physics.SetCanCollide(organ, false);
+                SetupPhantomVisibility(organ, target, duration, despawnOnHit: true, despawnOnInteract: true);
+                _physics.SetCanCollide(organ, false);
+                spawnedAny = true;
+            }
         }
+
+        return spawnedAny;
     }
 
     private List<EntityUid> GetNearbyCrewTemplates(EntityUid viewer, float radius)
@@ -551,17 +556,17 @@ public sealed partial class SchizophreniaSystem
     /// <summary>
     /// Спавнит визуального двойника случайного живого игрока в радиусе вокруг цели; когда игрок его находит, двойник идёт по прямой и застреливается.
     /// </summary>
-    public void SpawnFakeSuicide(EntityUid target, SchizophreniaComponent comp)
+    public bool SpawnFakeSuicide(EntityUid target, SchizophreniaComponent comp)
     {
         var existingQuery = EntityQueryEnumerator<HallucinationEntityComponent>();
         while (existingQuery.MoveNext(out _, out var existing))
         {
             if (existing.Viewer == target && existing.IsSuicideClone)
-                return;
+                return false;
         }
 
         if (!TryFindFreeSpawnCoords(target, comp.MinSuicideSpawnRadius, comp.MaxSuicideSpawnRadius, out var spawnCoords, requireReachablePath: true))
-            return;
+            return false;
 
         var waitDuration = comp.FakeSuicideWaitTimeout;
         var clone = SpawnRandomPlayerClone(target, spawnCoords, waitDuration, despawnOnHit: true, despawnOnInteract: true);
@@ -594,6 +599,7 @@ public sealed partial class SchizophreniaSystem
         var steering = EnsureComp<NPCSteeringComponent>(clone);
         steering.Range = comp.FakeSuicideStopDistance;
         steering.Coordinates = Transform(target).Coordinates;
+        return true;
     }
 
     private void ExecuteFakeSuicideShot(EntityUid clone, HallucinationEntityComponent comp)
