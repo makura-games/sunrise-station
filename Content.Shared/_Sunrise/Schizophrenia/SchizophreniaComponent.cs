@@ -1,7 +1,5 @@
 using Content.Shared.Alert;
 using Content.Shared.Chemistry.Reagent;
-using Content.Shared.Damage;
-using Content.Shared.DoAfter;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -13,7 +11,7 @@ namespace Content.Shared._Sunrise.Schizophrenia;
 /// <summary>
 /// Компонент, вызывающий у персонажа слуховые и зрительные галлюцинации с нанесением урона мозгу.
 /// </summary>
-[RegisterComponent, NetworkedComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class SchizophreniaComponent : Component
 {
     #region Стадии тяжести и лечение (Маннитол)
@@ -55,16 +53,58 @@ public sealed partial class SchizophreniaComponent : Component
     };
 
     /// <summary>
-    /// Интервал снижения стадии на 1 при наличии лекарства в крови (в секундах).
+    /// Длительность подавления галлюцинаций при приёме лекарства на 0–3 стадиях (в секундах). По умолчанию 20 минут.
     /// </summary>
     [DataField]
-    public float TreatmentStepInterval = 5f;
+    public float NormalSuppressionDuration = 1200f;
+
+    /// <summary>
+    /// Длительность подавления галлюцинаций при приёме лекарства на 4-й стадии (в секундах). По умолчанию 5 минут.
+    /// </summary>
+    [DataField]
+    public float Stage4SuppressionDuration = 300f;
+
+    /// <summary>
+    /// Дополнительная отсрочка перехода на следующую стадию при приёме лекарства на 2–3 стадиях (в секундах). По умолчанию 20 минут.
+    /// </summary>
+    [DataField]
+    public float LateStageProgressionDelay = 1200f;
 
     /// <summary>
     /// Множитель интервалов между приступами на 4-й (критической) стадии тяжести.
     /// </summary>
     [DataField]
-    public float Stage4IntervalMultiplier = 0.7f;
+    public float Stage4IntervalMultiplier = 0.65f;
+
+    /// <summary>
+    /// Количество разрядов дефибриллятором во сне, необходимое для сброса 4-й стадии до 0-й.
+    /// </summary>
+    [DataField]
+    public int EctShocksRequired = 3;
+
+    /// <summary>
+    /// Текущее количество проведённых разрядов электросудорожной терапии на 4-й стадии.
+    /// </summary>
+    [DataField]
+    public int EctShocksApplied;
+
+    /// <summary>
+    /// Минимальный интервал между случайными попапами/бормотанием для окружающих на 4-й стадии (в секундах).
+    /// </summary>
+    [DataField]
+    public float MinSocialSymptomInterval = 180f;
+
+    /// <summary>
+    /// Максимальный интервал между случайными попапами/бормотанием для окружающих на 4-й стадии (в секундах).
+    /// </summary>
+    [DataField]
+    public float MaxSocialSymptomInterval = 300f;
+
+    /// <summary>
+    /// Количество вариантов текста для попапов на 4-й стадии в локализации.
+    /// </summary>
+    [DataField]
+    public int SocialSymptomPhraseCount = 6;
 
     /// <summary>
     /// Время следующего повышения стадии без лечения.
@@ -73,16 +113,34 @@ public sealed partial class SchizophreniaComponent : Component
     public TimeSpan NextStageIncreaseTime;
 
     /// <summary>
-    /// Время следующего снижения стадии под действием лекарства.
+    /// Время окончания действия лекарства, подавляющего галлюцинации.
     /// </summary>
-    [DataField]
-    public TimeSpan NextTreatmentTickTime;
+    [DataField, AutoNetworkedField]
+    public TimeSpan SuppressionEndTime;
 
     /// <summary>
     /// Время следующей проверки кровотока на наличие лекарства.
     /// </summary>
     [DataField]
     public TimeSpan NextBloodstreamCheckTime;
+
+    /// <summary>
+    /// Время следующего случайного попапа для окружающих на 4-й стадии.
+    /// </summary>
+    [DataField]
+    public TimeSpan NextSocialSymptomTime;
+
+    /// <summary>
+    /// Интервал снижения стадии на 1 при наличии лекарства в крови (в секундах).
+    /// </summary>
+    [DataField]
+    public float TreatmentStepInterval = 5f;
+
+    /// <summary>
+    /// Время следующего снижения стадии под действием лекарства.
+    /// </summary>
+    [DataField]
+    public TimeSpan NextTreatmentTickTime;
 
     #endregion
 
@@ -141,12 +199,6 @@ public sealed partial class SchizophreniaComponent : Component
     /// </summary>
     [DataField]
     public float OverlapRetryDelay = 15f;
-
-    /// <summary>
-    /// Урон, наносимый персонажу при каждом приступе.
-    /// </summary>
-    [DataField(required: true)]
-    public DamageSpecifier EpisodeDamage = new();
 
     /// <summary>
     /// Время следующей проверки лёгких галлюцинаций.

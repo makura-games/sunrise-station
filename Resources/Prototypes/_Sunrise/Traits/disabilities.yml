@@ -13,6 +13,3 @@
   category: Disabilities
   components:
   - type: Schizophrenia
-    episodeDamage:
-      types:
-        Cellular: 1

@@ -891,7 +891,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
         if (now >= _speechReplaceEndTime)
         {
-            if (!hasSchizo || now < _nextSpeechReplaceAvailableTime || HasActiveClientHallucination())
+            if (!hasSchizo || now < comp.SuppressionEndTime || now < _nextSpeechReplaceAvailableTime || HasActiveClientHallucination())
                 return;
 
             if (!_random.Prob(comp.SpeechReplaceChance))

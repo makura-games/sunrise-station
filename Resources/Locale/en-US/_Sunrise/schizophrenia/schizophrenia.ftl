@@ -61,6 +61,17 @@ schizophrenia-voice-kill-1 = A voice whispers: "{$player}, kill {$target}."
 schizophrenia-voice-kill-2 = A voice whispers: "{$player}, kill {$target} before it's too late."
 schizophrenia-voice-kill-3 = A voice whispers: "{$target} is watching you, {$player}... Kill them."
 
+schizophrenia-examine-critical = [color=red]{$target}'s pupils are heavily dilated, their gaze is unfocused, and they mutter incoherently. Standard medication barely suppresses the episodes — electroconvulsive therapy with a defibrillator while asleep is required.[/color]
+schizophrenia-ect-progress = Electroconvulsive therapy shock administered ({$current}/{$required}).
+schizophrenia-ect-complete = Electroconvulsive therapy complete: {$target}'s condition has stabilized!
+
+schizophrenia-social-popup-1 = {CAPITALIZE($target)} glances around anxiously as if seeing someone.
+schizophrenia-social-popup-2 = {CAPITALIZE($target)} whispers something incoherent under their breath.
+schizophrenia-social-popup-3 = {CAPITALIZE($target)} flinches sharply and clutches their head.
+schizophrenia-social-popup-4 = {CAPITALIZE($target)} stares intently into an empty corner of the room.
+schizophrenia-social-popup-5 = {CAPITALIZE($target)} swallows nervously and looks over their shoulder.
+schizophrenia-social-popup-6 = {CAPITALIZE($target)} freezes for a second with eyes wide in terror.
+
 
 schizophrenia-replace-1-1 = {$name}, none of this is real, wake up.
 schizophrenia-replace-1-2 = {$name}, none of us are actually here, you are asleep.

@@ -36,6 +36,17 @@ schizophrenia-voice-kill-1 = Голос нашёптывает: "{$player}, уб
 schizophrenia-voice-kill-2 = Голос нашёптывает: "{$player}, убей {$target}, пока не поздно."
 schizophrenia-voice-kill-3 = Голос нашёптывает: "{$target} следит за тобой, {$player}... Убей его."
 
+schizophrenia-examine-critical = [color=red]Зрачки {$target} сильно расширены, взгляд расфокусирован, а речь сбивчива. Обычные препараты почти не купируют приступы — требуется электросудорожная терапия дефибриллятором во сне.[/color]
+schizophrenia-ect-progress = Проведён разряд электросудорожной терапии ({$current}/{$required}).
+schizophrenia-ect-complete = Курс электросудорожной терапии завершён: состояние {$target} стабилизировано!
+
+schizophrenia-social-popup-1 = {CAPITALIZE($target)} тревожно оглядывается по сторонам, будто кого-то видит.
+schizophrenia-social-popup-2 = {CAPITALIZE($target)} тихо шепчет себе под нос что-то неразборчивое.
+schizophrenia-social-popup-3 = {CAPITALIZE($target)} резко вздрагивает и сжимает голову руками.
+schizophrenia-social-popup-4 = {CAPITALIZE($target)} пристально смотрит в пустой угол помещения.
+schizophrenia-social-popup-5 = {CAPITALIZE($target)} нервно сглатывает и озирается через плечо.
+schizophrenia-social-popup-6 = {CAPITALIZE($target)} замирает на секунду с расширенными от ужаса глазами.
+
 
 schizophrenia-voice-1 = Тебе кажется, что за спиной кто-то дышит...
 schizophrenia-voice-2 = «Не верь им, они все заодно...»

@@ -1,14 +1,20 @@
+using Content.Server.Popups;
 using Content.Shared._Sunrise.Schizophrenia;
 using Content.Shared.Alert;
+using Content.Shared.Bed.Sleep;
 using Content.Shared.Body.Components;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
+using Content.Shared.IdentityManagement;
+using Content.Shared.Medical;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Pointing;
+using Content.Shared.Popups;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -25,6 +31,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private PopupSystem _popup = default!;
 
     private enum HallucinationTier : byte
     {
@@ -101,6 +108,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
 
         ScheduleNextStageIncrease(ent.Comp, now);
         UpdateSeverityAlert(ent.Owner, ent.Comp);
+        ResetToStageZero(ent, _timing.CurTime);
     }
 
     [SubscribeLocalEvent]
@@ -143,6 +151,60 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         RemComp<SchizophreniaComponent>(ent.Owner);
     }
 
+    [SubscribeLocalEvent]
+    private void OnTargetDefibrillated(Entity<SchizophreniaComponent> ent, ref TargetDefibrillatedEvent args)
+    {
+        if (ent.Comp.SeverityStage < ent.Comp.MaxSeverityStage)
+            return;
+
+        if (!TryComp<SleepingComponent>(ent.Owner, out var sleeping))
+            return;
+
+        sleeping.WakeThreshold = FixedPoint2.New(2);
+        Dirty(ent.Owner, sleeping);
+
+        ent.Comp.EctShocksApplied++;
+
+        if (ent.Comp.EctShocksApplied < ent.Comp.EctShocksRequired)
+        {
+            _popup.PopupEntity(
+                Loc.GetString("schizophrenia-ect-progress",
+                    ("target", Identity.Entity(ent.Owner, EntityManager)),
+                    ("current", ent.Comp.EctShocksApplied),
+                    ("required", ent.Comp.EctShocksRequired)),
+                ent.Owner,
+                PopupType.Medium);
+            return;
+        }
+
+        _popup.PopupEntity(
+            Loc.GetString("schizophrenia-ect-complete", ("target", Identity.Entity(ent.Owner, EntityManager))),
+            ent.Owner,
+            PopupType.MediumCaution);
+
+        ResetToStageZero(ent, _timing.CurTime);
+    }
+    [SubscribeLocalEvent]
+    private void OnExamined(Entity<SchizophreniaComponent> ent, ref ExaminedEvent args)
+    {
+        if (!args.IsInDetailsRange)
+            return;
+
+        if (ent.Comp.SeverityStage != ent.Comp.MaxSeverityStage)
+            return;
+
+        args.PushMarkup(Loc.GetString("schizophrenia-examine-critical", ("target", Identity.Entity(ent.Owner, EntityManager))));
+    }
+    [SubscribeLocalEvent]
+    private void OnBeforeDefibrillatorZaps(Entity<SchizophreniaComponent> ent, ref TargetBeforeDefibrillatorZapsEvent args)
+    {
+        // Временно повышаем порог пробуждения от урона, чтобы пациент не просыпался от разряда во время ЭСТ
+        if (ent.Comp.SeverityStage == ent.Comp.MaxSeverityStage && TryComp<SleepingComponent>(ent.Owner, out var sleeping))
+        {
+            sleeping.WakeThreshold = FixedPoint2.New(20);
+            Dirty(ent.Owner, sleeping);
+        }
+    }
     private void OnPlayerDetached(PlayerDetachedEvent args)
     {
         CleanupAllHallucinationsForViewer(args.Entity);
@@ -258,6 +320,27 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         if (comp.SeverityStage <= 0)
             return;
 
+        // Пока действует лекарство — галлюцинации и социальные попапы заглушены
+        if (now < comp.SuppressionEndTime)
+            return;
+
+        // Социальные попапы для окружающих на 4-й стадии
+        if (comp.SeverityStage >= comp.MaxSeverityStage &&
+            comp.NextSocialSymptomTime != TimeSpan.Zero &&
+            now >= comp.NextSocialSymptomTime)
+        {
+            ScheduleNextSocialSymptom(comp, now);
+
+            if (CanTriggerEpisode(ent) && !HasActiveHallucination(ent.Owner, comp, now) && comp.SocialSymptomPhraseCount > 0)
+            {
+                var idx = _random.Next(1, comp.SocialSymptomPhraseCount + 1);
+                _popup.PopupEntity(
+                    Loc.GetString($"schizophrenia-social-popup-{idx}", ("target", Identity.Entity(ent.Owner, EntityManager))),
+                    ent.Owner,
+                    PopupType.SmallCaution);
+            }
+        }
+
         var heavyReady = comp.SeverityStage >= 3 && now >= comp.NextHeavyEpisodeTime;
         var mediumReady = comp.SeverityStage >= 2 && now >= comp.NextMediumEpisodeTime;
         var lightReady = comp.SeverityStage >= 1 && now >= comp.NextLightEpisodeTime;
@@ -324,6 +407,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         var comp = ent.Comp;
         if (!_alerts.IsShowingAlert(ent.Owner, comp.SeverityAlert))
             UpdateSeverityAlert(ent.Owner, comp);
+
         if (now < comp.NextBloodstreamCheckTime)
             return;
 
@@ -331,25 +415,28 @@ public sealed partial class SchizophreniaSystem : EntitySystem
 
         if (HasTreatmentReagentInBlood(ent.Owner, comp))
         {
-            if (comp.NextTreatmentTickTime == TimeSpan.Zero)
-                comp.NextTreatmentTickTime = now + TimeSpan.FromSeconds(comp.TreatmentStepInterval);
+            var wasSuppressed = now < comp.SuppressionEndTime;
+            var suppressDur = comp.SeverityStage >= comp.MaxSeverityStage
+                ? comp.Stage4SuppressionDuration
+                : comp.NormalSuppressionDuration;
 
-            if (now >= comp.NextTreatmentTickTime)
+            comp.SuppressionEndTime = now + TimeSpan.FromSeconds(suppressDur);
+            Dirty(ent.Owner, comp);
+
+            if (!wasSuppressed)
             {
-                comp.NextTreatmentTickTime = now + TimeSpan.FromSeconds(comp.TreatmentStepInterval);
-                if (comp.SeverityStage > 0)
+                if (comp.SeverityStage <= 1)
                 {
-                    comp.SeverityStage--;
-                    UpdateSeverityAlert(ent.Owner, comp);
+                    // На 0–1 стадиях лекарство полностью перезапускает таймер текущей стадии
+                    ScheduleNextStageIncrease(comp, now);
+                }
+                else if (comp.SeverityStage < comp.MaxSeverityStage)
+                {
+                    // На 2–3 стадиях лекарство замедляет прогрессию болезни
+                    comp.NextStageIncreaseTime += TimeSpan.FromSeconds(comp.LateStageProgressionDelay);
                 }
             }
-
-            // Пока лекарство действует, откладываем рост следующей стадии
-            ScheduleNextStageIncrease(comp, now);
-            return;
         }
-
-        comp.NextTreatmentTickTime = TimeSpan.Zero;
 
         if (comp.SeverityStage >= comp.MaxSeverityStage)
             return;
@@ -357,9 +444,34 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         if (now >= comp.NextStageIncreaseTime)
         {
             comp.SeverityStage++;
+            Dirty(ent.Owner, comp);
             ScheduleNextStageIncrease(comp, now);
             UpdateSeverityAlert(ent.Owner, comp);
+
+            if (comp.SeverityStage >= comp.MaxSeverityStage)
+                ScheduleNextSocialSymptom(comp, now);
         }
+    }
+    private void ResetToStageZero(Entity<SchizophreniaComponent> ent, TimeSpan now)
+    {
+        var comp = ent.Comp;
+        comp.SeverityStage = 0;
+        comp.EctShocksApplied = 0;
+        comp.SuppressionEndTime = TimeSpan.Zero;
+        comp.NextSocialSymptomTime = TimeSpan.Zero;
+        comp.NextLightEpisodeTime = now + TimeSpan.FromSeconds(comp.InitialGracePeriod);
+        comp.NextMediumEpisodeTime = now + TimeSpan.FromSeconds(comp.MediumEpisodeInterval);
+        comp.NextHeavyEpisodeTime = now + TimeSpan.FromSeconds(comp.HeavyEpisodeInterval);
+
+        Dirty(ent.Owner, comp);
+        ScheduleNextStageIncrease(comp, now);
+        UpdateSeverityAlert(ent.Owner, comp);
+    }
+
+    private void ScheduleNextSocialSymptom(SchizophreniaComponent comp, TimeSpan now)
+    {
+        var delay = _random.NextFloat(comp.MinSocialSymptomInterval, comp.MaxSocialSymptomInterval);
+        comp.NextSocialSymptomTime = now + TimeSpan.FromSeconds(delay);
     }
 
     private bool HasTreatmentReagentInBlood(EntityUid uid, SchizophreniaComponent comp)
@@ -431,7 +543,6 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         if (!TriggerHallucinationByType(ent.Owner, comp, session, chosen, recordRoundLimit: true))
             return false;
 
-        _damageable.TryChangeDamage(ent.Owner, comp.EpisodeDamage, ignoreResistances: true);
         return true;
     }
 
