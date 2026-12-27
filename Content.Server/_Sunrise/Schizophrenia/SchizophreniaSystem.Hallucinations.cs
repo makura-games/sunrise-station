@@ -76,7 +76,6 @@ public sealed partial class SchizophreniaSystem
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private StandingStateSystem _standing = default!;
-    [Dependency] private GunSystem _gun = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
     [Dependency] private SharedSolutionContainerSystem _solution = default!;
     [Dependency] private SharedVisualBodySystem _visualBody = default!;
@@ -95,7 +94,6 @@ public sealed partial class SchizophreniaSystem
     private static readonly ProtoId<NpcFactionPrototype> HostileFaction = "SimpleHostile";
 
     private int _nextLayerIndex;
-    private float? _previousMasterGain;
 
     private void UpdateHallucinations()
     {
