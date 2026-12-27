@@ -30,7 +30,7 @@ public sealed partial class OptionsUIController : UIController
             return;
         }
 
-        _optionsWindow.Tabs.CurrentTab = tab;
+        _optionsWindow.SelectGameTab(tab); // Sunrise edit - команда открывает раздел настроек игры
     }
 
     private OptionsMenu _optionsWindow = default!;
