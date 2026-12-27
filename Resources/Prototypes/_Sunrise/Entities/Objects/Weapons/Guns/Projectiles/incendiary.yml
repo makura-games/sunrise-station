@@ -35,6 +35,9 @@
   parent: BulletRifleHeavyIncendiary
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunriseProximityIntercept
+    radius: 0.2
+    centerChance: 0.2
   - type: Projectile
     armorPenetration: -0.2
 

@@ -1,0 +1,40 @@
+- type: entity
+  id: SunriseWeaponTurretPointDefenseMachineCircuitboard
+  parent: BaseMachineCircuitboard
+  name: point defense battery machine board
+  description: A machine printed circuit board for a point defense battery.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    state: engineering
+  - type: MachineBoard
+    prototype: SunriseWeaponTurretPointDefense
+    stackRequirements:
+        Manipulator: 10
+        CableHV: 5
+        Glass: 2
+    tagRequirements:
+      ProximitySensor:
+        amount: 1
+        defaultPrototype: ProximitySensor
+    componentRequirements:
+      PowerCell:
+        amount: 1
+        defaultPrototype: PowerCellMediumPrinted
+        examineName: construction-insert-info-examine-name-power-cell
+
+- type: entity
+  id: SunriseGunneryServerCircuitboard
+  parent: BaseMachineCircuitboard
+  name: fire control mainframe machine board
+  description: A machine board for a fire control mainframe.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    state: engineering
+  - type: MachineBoard
+    prototype: SunriseGunneryServer
+    stackRequirements:
+      Manipulator: 2
+      Cable: 5
+      Glass: 2

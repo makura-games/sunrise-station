@@ -18,14 +18,6 @@ public sealed class GunneryConsoleFireStartMessage : BoundUserInterfaceMessage
 }
 
 /// <summary>
-/// Sent by the client when the player releases LMB to stop continuous fire.
-/// </summary>
-[Serializable, NetSerializable]
-public sealed class GunneryConsoleFireStopMessage : BoundUserInterfaceMessage
-{
-}
-
-/// <summary>
 /// Sent continuously while the player holds LMB with a guided projectile active,
 /// directing the rocket toward the cursor's current world-space position.
 /// </summary>

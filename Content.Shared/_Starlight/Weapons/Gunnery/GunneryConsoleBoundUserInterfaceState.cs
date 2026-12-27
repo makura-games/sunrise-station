@@ -26,15 +26,18 @@ public sealed class GunneryConsoleBoundUserInterfaceState : BoundUserInterfaceSt
     /// console, or <c>null</c> if no guidance is active.
     /// </summary>
     public readonly NetEntity? TrackedGuidedProjectile;
+    public readonly bool HasServer; // Sunrise added - состояние сервера управления огнём
 
     public GunneryConsoleBoundUserInterfaceState(
         NavInterfaceState navState,
         List<CannonBlipData> cannons,
-        NetEntity? trackedGuidedProjectile)
+        NetEntity? trackedGuidedProjectile,
+        bool hasServer) // Sunrise edit - состояние сервера управления огнём
     {
         NavState       = navState;
         Cannons        = cannons;
         TrackedGuidedProjectile = trackedGuidedProjectile;
+        HasServer = hasServer; // Sunrise added - состояние сервера управления огнём
     }
 }
 
@@ -56,11 +59,16 @@ public readonly struct CannonBlipData
     /// <summary>Remaining cooldown in seconds; 0 when the cannon is ready to fire.</summary>
     public readonly float CooldownSeconds;
 
-    public CannonBlipData(NetCoordinates coordinates, NetEntity entity, string name, float cooldownSeconds = 0f)
+    public readonly bool HasAmmo; // Sunrise added - отображение боезапаса
+    public readonly GunneryCategory Category; // Sunrise added - фильтр вооружения
+
+    public CannonBlipData(NetCoordinates coordinates, NetEntity entity, string name, float cooldownSeconds = 0f, bool hasAmmo = true, GunneryCategory category = GunneryCategory.Unknown) // Sunrise edit - данные вооружения
     {
         Coordinates     = coordinates;
         Entity          = entity;
         Name            = name;
         CooldownSeconds = cooldownSeconds;
+        HasAmmo         = hasAmmo; // Sunrise added - отображение боезапаса
+        Category        = category; // Sunrise added - фильтр вооружения
     }
 }
