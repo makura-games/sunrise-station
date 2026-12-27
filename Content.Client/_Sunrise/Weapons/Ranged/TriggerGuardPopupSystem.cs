@@ -1,6 +1,7 @@
 using Content.Shared._Sunrise.Electrocution;
 using Content.Shared.Popups;
 using Robust.Client.GameObjects;
+using Robust.Client.GameStates;
 using Robust.Client.Input;
 using Robust.Client.Player;
 using Robust.Shared.Input;
@@ -11,6 +12,7 @@ namespace Content.Client._Sunrise.Weapons.Ranged;
 /// <summary>Показывает предупреждение о слишком толстых пальцах один раз за нажатие кнопки огня.</summary>
 public sealed partial class TriggerGuardPopupSystem : EntitySystem
 {
+    [Dependency] private IClientGameStateManager _state = default!;
     [Dependency] private IInputManager _inputManager = default!;
     [Dependency] private InputSystem _inputSystem = default!;
     [Dependency] private IPlayerManager _player = default!;
@@ -30,6 +32,11 @@ public sealed partial class TriggerGuardPopupSystem : EntitySystem
     {
         _inputManager.KeyBindStateChanged -= OnShotKeyBindStateChanged;
         base.Shutdown();
+    }
+
+    internal bool RequestServerPopup(BoundKeyFunction key)
+    {
+        return !_state.IsPredictionEnabled && _reportedBlockedFireKeys.Add(key);
     }
 
     private void OnTriggerGuardShotBlocked(ref TriggerGuardShotBlockedEvent args)

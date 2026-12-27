@@ -24,6 +24,9 @@ public record struct ShotAttemptedEvent : IInventoryRelayEvent // Sunrise-Edit
 
     public string? Message;
 
+    // Sunrise added - для казни и стрельбы без предикта уведомление отправляет сервер.
+    public bool ServerTriggerGuardPopup;
+
     public bool Cancelled { get; private set; }
 
     /// </summary>

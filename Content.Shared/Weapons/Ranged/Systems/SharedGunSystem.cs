@@ -167,7 +167,7 @@ public abstract partial class SharedGunSystem : EntitySystem
 
         gun.Comp.ShootCoordinates = GetCoordinates(msg.Coordinates);
         gun.Comp.Target = GetEntity(msg.Target);
-        AttemptShoot(user.Value, gun);
+        AttemptShoot(user.Value, gun, msg.RequestTriggerGuardPopup); // Sunrise edit - запрос предупреждения без предикта
         if (msg.Continuous)
             gun.Comp.ShotCounter = 0;
 
@@ -291,7 +291,7 @@ public abstract partial class SharedGunSystem : EntitySystem
         return result;
     }
 
-    private bool AttemptShoot(EntityUid user, Entity<GunComponent> gun)
+    private bool AttemptShoot(EntityUid user, Entity<GunComponent> gun, bool serverTriggerGuardPopup = false) // Sunrise edit - источник предупреждения
     {
         if (gun.Comp.FireRateModified <= 0f ||
             !_actionBlockerSystem.CanAttack(user))
@@ -310,7 +310,8 @@ public abstract partial class SharedGunSystem : EntitySystem
         var prevention = new ShotAttemptedEvent
         {
             User = user,
-            Used = gun
+            Used = gun,
+            ServerTriggerGuardPopup = serverTriggerGuardPopup, // Sunrise added - предупреждение без предикта
         };
         RaiseLocalEvent(gun, ref prevention);
         if (prevention.Cancelled)
