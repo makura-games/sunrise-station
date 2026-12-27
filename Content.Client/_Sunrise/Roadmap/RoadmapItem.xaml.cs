@@ -41,8 +41,8 @@ public sealed partial class RoadmapItem : Control
 
     public string? HeaderText
     {
-        get => HeaderLabel.Text;
-        set => HeaderLabel.Text = value;
+        get => HeaderLabel.GetMessage();
+        set => HeaderLabel.SetMessage(value ?? string.Empty);
     }
 
     public string? Text
@@ -70,6 +70,7 @@ public sealed partial class RoadmapItem : Control
         HeaderButton.OnPressed += _ => ContentsContainer.Visible = !ContentsContainer.Visible;
         LikesControl.OnLikePressed += HandleLikePressed;
 
+        HeaderArea.OnResized += () => HeaderLabel.MaxWidth = HeaderArea.Width;
         OnResized += UpdateContentsWidth;
         LikeCount = 0;
         LikedByPlayer = false;
