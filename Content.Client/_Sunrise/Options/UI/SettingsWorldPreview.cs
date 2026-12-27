@@ -14,7 +14,7 @@ internal sealed class SettingsWorldPreview : Control
     private readonly IEntityManager _entities;
     private readonly EntityUid _map;
     private readonly MapId _mapId;
-    private readonly PointLightingOverlay _bloom;
+    private readonly LightingOverlaySystem _lighting;
     private IClydeViewport? _viewport;
     internal EntityUid Subject { get; }
     private const float PreviewInterval = 1f / 30f;
@@ -27,17 +27,14 @@ internal sealed class SettingsWorldPreview : Control
         MinHeight = DisplayHeight;
         _map = entities.System<SettingsPreviewSystem>().CreateScene(out _mapId, out var subject);
         Subject = subject;
-        _bloom = entities.System<LightingOverlaySystem>().CreateOverlay(0f);
+        _lighting = entities.System<LightingOverlaySystem>();
+        _lighting.SetPreviewStrength(_mapId, 0f);
     }
 
     public void SetStrength(float value)
     {
-        var strength = Math.Clamp(value, 0f, 1f);
-        if (_bloom.BloomStrength == strength)
-            return;
-
-        _bloom.BloomStrength = strength;
-        _dirty = true;
+        if (_lighting.SetPreviewStrength(_mapId, value))
+            _dirty = true;
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
@@ -78,7 +75,7 @@ internal sealed class SettingsWorldPreview : Control
 
         if (_dirty)
         {
-            _entities.System<SettingsPreviewSystem>().RenderFrame(_viewport.Render, _bloom);
+            _viewport.Render();
             _dirty = false;
         }
 
@@ -89,7 +86,7 @@ internal sealed class SettingsWorldPreview : Control
     protected override void ExitedTree()
     {
         _viewport?.Dispose();
-        _bloom.Dispose();
+        _lighting.RemovePreview(_mapId);
         if (_entities.EntityExists(_map))
             _entities.DeleteEntity(_map);
         base.ExitedTree();

@@ -1,9 +1,3 @@
-using System.Linq;
-using Content.Client.Decals.Overlays;
-using Content.Client.Light;
-using Content.Client.Parallax;
-using Robust.Shared.Enums;
-using Robust.Client.Graphics;
 using Content.Client._Sunrise.Shaders.Bloom;
 using Robust.Client.GameObjects;
 using Robust.Shared.ComponentTrees;
@@ -16,7 +10,6 @@ public sealed partial class SettingsPreviewSystem : EntitySystem
 {
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private ITileDefinitionManager _tiles = default!;
-    [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private SharedLightTreeSystem _lights = default!;
     [Dependency] private OccluderSystem _occluders = default!;
     [Dependency] private BloomOverlayTreeSystem _bloom = default!;
@@ -55,28 +48,6 @@ public sealed partial class SettingsPreviewSystem : EntitySystem
         {
             Del(map);
             throw;
-        }
-    }
-
-    internal void RenderFrame(Action render, Overlay sceneOverlay)
-    {
-        const OverlaySpace screen = OverlaySpace.ScreenSpace | OverlaySpace.ScreenSpaceBelowWorld;
-        var hidden = _overlays.AllOverlays.Where(overlay =>
-            (overlay.Space & ~screen) != 0 &&
-            overlay is not (DecalOverlay or ParallaxOverlay or RoofOverlay or TileEmissionOverlay
-                or BeforeLightTargetOverlay or LightBlurOverlay or AfterLightTargetOverlay)).ToArray();
-        try
-        {
-            foreach (var overlay in hidden)
-                _overlays.RemoveOverlay(overlay);
-            _overlays.AddOverlay(sceneOverlay);
-            render();
-        }
-        finally
-        {
-            _overlays.RemoveOverlay(sceneOverlay);
-            foreach (var overlay in hidden)
-                _overlays.AddOverlay(overlay);
         }
     }
 }

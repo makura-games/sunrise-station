@@ -3,6 +3,7 @@ using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Shared.ComponentTrees;
 using Robust.Shared.Enums;
+using Robust.Shared.Map;
 using Robust.Shared.Physics;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
@@ -29,7 +30,7 @@ public sealed class PointLightingOverlay : Overlay
     public override bool RequestScreenTexture => true;
 
     private readonly List<BloomLightEntry> _visibleLights = [];
-    public float BloomStrength;
+    private readonly Func<MapId, float> _getStrength;
 
     public PointLightingOverlay(
         BloomOverlayTreeSystem bloomTree,
@@ -40,7 +41,7 @@ public sealed class PointLightingOverlay : Overlay
         int zIndex,
         float baseHaze,
         float hazeDivisor,
-        float strength)
+        Func<MapId, float> getStrength)
     {
         _bloomTree = bloomTree;
         _shader = prototypeManager.Index(BloomShader).InstanceUnique();
@@ -49,13 +50,13 @@ public sealed class PointLightingOverlay : Overlay
         _pointLightQuery = pointLightQuery;
         _baseHaze = baseHaze;
         _hazeDivisor = hazeDivisor;
-        BloomStrength = strength;
+        _getStrength = getStrength;
         ZIndex = zIndex;
     }
 
     protected override bool BeforeDraw(in OverlayDrawArgs args)
     {
-        if (BloomStrength <= 0f)
+        if (_getStrength(args.MapId) <= 0f)
             return false;
 
         _visibleLights.Clear();
@@ -72,14 +73,15 @@ public sealed class PointLightingOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        if (ScreenTexture == null)
+        var strength = _getStrength(args.MapId);
+        if (ScreenTexture == null || strength <= 0f)
             return;
 
         var handle = args.WorldHandle;
 
         _shader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
         _shader.SetParameter("base_haze", _baseHaze);
-        _shader.SetParameter("haze_divisor", _hazeDivisor / BloomStrength);
+        _shader.SetParameter("haze_divisor", _hazeDivisor / strength);
         handle.UseShader(_shader);
 
         foreach (var light in _visibleLights)
