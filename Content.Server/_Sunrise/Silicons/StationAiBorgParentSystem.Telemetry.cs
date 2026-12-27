@@ -59,7 +59,7 @@ public sealed partial class StationAiBorgParentSystem
             Math.Clamp((int) MathF.Round(_borg.CalcHP(borg) * 100), 0, 100),
             (int) MathF.Ceiling(Charge(borg) * 100),
             transmitter.Name, active, area, hasBrain && HasComp<ActorComponent>(borg) && _mob.IsAlive(borg),
-            canJump, canTrack, HasComp<BorgLockdownComponent>(borg), !transmitter.DisableProof,
+            canJump, canTrack, _borg.IsReportedLocked(borg, transmitter), !transmitter.DisableProof,
             _borg.CanDisableBorg(chassis, transmitter), hasBrain, chassis.ModuleCount);
     }
 }

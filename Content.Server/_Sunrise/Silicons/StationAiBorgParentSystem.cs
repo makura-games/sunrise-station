@@ -1,4 +1,5 @@
 using Content.Shared._Sunrise.Silicons;
+using Content.Shared.Emag.Systems;
 using Content.Shared.Interaction;
 using Content.Shared.Radio;
 using Content.Shared.Mobs;
@@ -34,6 +35,7 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
     [Dependency] private SiliconLawSystem _laws = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
+    [Dependency] private EmagSystem _emag = default!;
     private readonly Dictionary<EntityUid, int> _loadsBuffer = new();
     private TimeSpan _nextCheck;
     private bool _refresh;
@@ -47,6 +49,7 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
         SubscribeLocalEvent<BorgTransponderComponent, MapInitEvent>(OnBorgInit);
         SubscribeLocalEvent<BorgTransponderComponent, ComponentShutdown>(OnBorgShutdown);
         SubscribeLocalEvent<StationAiHeldComponent, MapInitEvent>(OnAiInit);
+        InitializeReset();
     }
 
     private void OnBorgInit(Entity<BorgTransponderComponent> ent, ref MapInitEvent args)
@@ -187,6 +190,9 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
 
     private void ReleaseLostLock(EntityUid borg, EntityUid? parent)
     {
+        if (TryComp<BorgTransponderComponent>(borg, out var transmitter) && transmitter.FakeLocked && parent == null)
+            _borg.SetFakeLocked((borg, transmitter), false);
+
         if (!TryComp<BorgLockdownComponent>(borg, out var lockdown) ||
             lockdown.LockingAi is not { } owner || owner == parent)
             return;
@@ -255,6 +261,8 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
 
     private void OnSelectParent(Entity<BorgChassisComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
     {
+        AddResetBorgVerb(ent, ref args);
+
         if (!args.CanAccess || !args.CanInteract || ent.Comp.BrainEntity != null || !HasComp<BorgTransponderComponent>(ent))
             return;
 
@@ -301,7 +309,7 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
 
     public bool SameNetwork(EntityUid receiver, EntityUid sender)
     {
-        if (receiver == sender)
+        if (receiver == sender || _emag.CheckFlag(receiver, EmagType.Interaction))
             return false;
         var brain = TryComp<BorgAiParentComponent>(receiver, out var link) ? link.Parent : receiver;
         return (brain == receiver || IsLinked(receiver, brain)) && (brain == sender || IsLinked(sender, brain));

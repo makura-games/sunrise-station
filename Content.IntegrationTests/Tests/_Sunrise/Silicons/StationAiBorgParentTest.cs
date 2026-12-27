@@ -3,6 +3,7 @@ using Content.Client._Sunrise.Silicons;
 using Content.Server.Research.Systems;
 using Content.Server.Silicons.Laws;
 using Content.Server.Station.Systems;
+using Content.Server._Sunrise.Silicons.Laws.Components;
 using Content.Server._Sunrise.Silicons;
 using Content.Shared.ActionBlocker;
 using Content.Shared.DeviceNetwork.Components;
@@ -22,6 +23,7 @@ using Content.Shared.Silicons.Laws;
 using Content.Shared.Silicons.StationAi;
 using Content.Shared.Station.Components;
 using Content.Shared.UserInterface;
+using Content.Shared.Wires;
 using Content.Shared._Sunrise.Silicons;
 using Robust.Client.UserInterface;
 using Robust.Server.Player;
@@ -469,6 +471,109 @@ public sealed class StationAiBorgParentTest
             Assert.That(state!.ParentAi, Is.EqualTo(em.GetComponent<MetaDataComponent>(brainB).EntityName));
             players.SetAttachedEntity(players.Sessions.First(), null);
         });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task EmagStealthLockdownAndResetWork()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var em = server.EntMan;
+        var parents = server.System<StationAiBorgParentSystem>();
+        var navigation = server.System<StationAiNavigationSystem>();
+        var laws = server.System<SiliconLawSystem>();
+        var emagSys = server.System<EmagSystem>();
+        var blocker = server.System<ActionBlockerSystem>();
+        var containers = server.System<SharedContainerSystem>();
+        var map = await pair.CreateTestMap();
+        EntityUid core = default, brain = default, borg = default, user = default, emag = default, multitool = default;
+        var stunWait = 0f;
+
+        await server.WaitAssertion(() =>
+        {
+            EnsureFloor(server.System<SharedMapSystem>(),
+                server.ResolveDependency<ITileDefinitionManager>(), map.Grid, map.GridCoords, 6);
+            core = em.SpawnEntity("PlayerStationAiEmpty", map.GridCoords);
+            brain = em.SpawnEntity("StationAiBrain", map.GridCoords);
+            em.RemoveComponent<InputMoverComponent>(brain);
+            Assert.That(containers.Insert(brain, containers.GetContainer(core, StationAiCoreComponent.Container)), Is.True);
+
+            borg = em.SpawnEntity("PlayerBorgBattery", map.GridCoords);
+            user = em.SpawnEntity("MobHuman", map.GridCoords);
+            emag = em.SpawnEntity("Emag", map.GridCoords);
+            multitool = em.SpawnEntity("Multitool", map.GridCoords);
+            stunWait = (float) em.GetComponent<EmagSiliconLawComponent>(borg).StunTime.TotalSeconds + 0.5f;
+
+            Assert.That(parents.ResolveParent(borg), Is.EqualTo(brain));
+            Assert.That(parents.SameNetwork(borg, brain), Is.True);
+            Assert.That(parents.SameNetwork(brain, borg), Is.True);
+
+            // Блокируем борга до взлома.
+            Assert.That(navigation.TryCommand((brain, null), borg, BorgCommand.Lock), Is.True);
+            Assert.That(em.HasComponent<BorgLockdownComponent>(borg), Is.True);
+            Assert.That(blocker.CanMove(borg), Is.False);
+
+            // Взлом снимает реальный лок, но оставляет фейковый статус для ИИ.
+            server.System<LockSystem>().Unlock(borg, null);
+            var panel = em.GetComponent<WiresPanelComponent>(borg);
+            Assert.That(server.System<SharedWiresSystem>().TogglePanel(borg, panel, true, user), Is.True);
+            Assert.That(emagSys.TryEmagEffect(emag, user, borg), Is.True);
+            Assert.That(em.HasComponent<EmaggedComponent>(borg), Is.True);
+            Assert.That(em.HasComponent<BlockLawChangeComponent>(borg), Is.True);
+            Assert.That(em.HasComponent<BorgLockdownComponent>(borg), Is.False);
+
+            var transponder = em.GetComponent<BorgTransponderComponent>(borg);
+            Assert.That(transponder.FakeLocked, Is.True);
+            Assert.That(parents.IsLinked(borg, brain), Is.True);
+            Assert.That(navigation.GetBorgs(brain).Any(d => d.Target == em.GetNetEntity(borg) && d.Status?.Locked == true), Is.True);
+
+            // Подсветка бинарного чата пропадает только у взломанного борга; ИИ разницы не видит.
+            Assert.That(parents.SameNetwork(borg, brain), Is.False);
+            Assert.That(parents.SameNetwork(brain, borg), Is.True);
+        });
+
+        // Ждём окончания штатного стана от ЭМАГа, чтобы проверить, что реального лока больше нет.
+        await pair.RunSeconds(stunWait);
+
+        await server.WaitAssertion(() =>
+        {
+            var transponder = em.GetComponent<BorgTransponderComponent>(borg);
+            Assert.That(blocker.CanMove(borg), Is.True);
+
+            // Повторные Lock/Release от ИИ меняют только FakeLocked.
+            Assert.That(navigation.TryCommand((brain, null), borg, BorgCommand.Release), Is.True);
+            Assert.That(transponder.FakeLocked, Is.False);
+            Assert.That(navigation.TryCommand((brain, null), borg, BorgCommand.Lock), Is.True);
+            Assert.That(transponder.FakeLocked, Is.True);
+            Assert.That(em.HasComponent<BorgLockdownComponent>(borg), Is.False);
+            Assert.That(blocker.CanMove(borg), Is.True);
+
+            // BlockLawChange блокирует ионный шторм даже без EmaggedComponent.
+            var guarded = em.SpawnEntity("PlayerBorgBattery", map.GridCoords);
+            em.EnsureComponent<BlockLawChangeComponent>(guarded);
+            var originalLaws = laws.GetLaws(guarded).Laws.Select(l => l.LawString).ToList();
+            var storm = new IonStormLawsEvent(new SiliconLawset
+            {
+                Laws = [new SiliconLaw { LawString = "storm-law", Order = 1 }],
+            });
+            em.EventBus.RaiseLocalEvent(guarded, ref storm);
+            Assert.That(laws.GetLaws(guarded).Laws.Select(l => l.LawString), Is.EqualTo(originalLaws));
+
+            // Сброс прошивки возвращает борга на сторону станции и синхронизирует законы с ИИ.
+            Assert.That(parents.CanResetBorg(borg, user, multitool), Is.True);
+            var aiLaws = laws.GetLaws(brain);
+            aiLaws.Laws.Add(new SiliconLaw { LawString = "custom-ai-law", Order = 99 });
+            parents.DoResetBorg(borg, user);
+
+            Assert.That(em.HasComponent<EmaggedComponent>(borg), Is.False);
+            Assert.That(em.HasComponent<BlockLawChangeComponent>(borg), Is.False);
+            Assert.That(em.GetComponent<SiliconLawProviderComponent>(borg).Subverted, Is.False);
+            Assert.That(transponder.FakeLocked, Is.False);
+            Assert.That(parents.SameNetwork(borg, brain), Is.True);
+            Assert.That(laws.GetLaws(borg).Laws.Any(l => l.LawString == "custom-ai-law"), Is.True);
+        });
+
         await pair.CleanReturnAsync();
     }
 

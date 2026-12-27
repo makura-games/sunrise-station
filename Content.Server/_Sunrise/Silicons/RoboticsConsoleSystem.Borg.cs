@@ -1,7 +1,10 @@
 using Content.Server._Sunrise.Silicons;
+using Content.Server.Silicons.Borgs;
 using Content.Shared._Sunrise.Silicons;
 using Content.Shared.Database;
 using Content.Shared.DeviceNetwork.Components;
+using Content.Shared.Emag.Systems;
+using Content.Shared.Popups;
 using Content.Shared.Robotics;
 using Content.Shared.Robotics.Components;
 using Content.Shared.Silicons.Borgs.Components;
@@ -12,6 +15,9 @@ namespace Content.Server.Research.Systems;
 public sealed partial class RoboticsConsoleSystem
 {
     [Dependency] private StationAiBorgParentSystem _parents = default!;
+    [Dependency] private BorgSystem _borgSystem = default!;
+    [Dependency] private EmagSystem _emag = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
 
     private bool CanCommandBorg(EntityUid console, EntityUid actor, string address, CyborgControlData data, out EntityUid borg)
     {
@@ -48,8 +54,13 @@ public sealed partial class RoboticsConsoleSystem
 
         var data = ent.Comp!.Cyborgs[address];
         var borg = GetEntity(data.Chassis);
-        SetBorgLocked(actor, borg, !HasComp<BorgLockdownComponent>(borg));
-        data.LockedDown = HasComp<BorgLockdownComponent>(borg);
+        var locked = TryComp<BorgTransponderComponent>(borg, out var transmitter)
+            ? _borgSystem.IsReportedLocked(borg, transmitter)
+            : HasComp<BorgLockdownComponent>(borg);
+        SetBorgLocked(actor, borg, !locked);
+        data.LockedDown = TryComp<BorgTransponderComponent>(borg, out transmitter)
+            ? _borgSystem.IsReportedLocked(borg, transmitter)
+            : HasComp<BorgLockdownComponent>(borg);
         ent.Comp.Cyborgs[address] = data;
         UpdateUserInterface((ent.Owner, ent.Comp));
         return true;
@@ -57,6 +68,23 @@ public sealed partial class RoboticsConsoleSystem
 
     internal void SetBorgLocked(EntityUid actor, EntityUid borg, bool locked)
     {
+        var key = locked ? "station-ai-link-lock" : "station-ai-link-unlock";
+
+        // Для взломанного борга подменяем статус в интерфейсах без реального обездвиживания.
+        if (_emag.CheckFlag(borg, EmagType.Interaction))
+        {
+            RemComp<BorgLockdownComponent>(borg);
+            if (TryComp<BorgTransponderComponent>(borg, out var transmitter))
+                _borgSystem.SetFakeLocked((borg, transmitter), locked);
+
+            NotifyBorgCommand(borg, key);
+            var spoofKey = locked ? "station-ai-emag-lock-blocked" : "station-ai-emag-unlock-spoof";
+            _popup.PopupEntity(Loc.GetString(spoofKey), borg, borg, PopupType.LargeCaution);
+            _adminLogger.Add(LogType.Action, LogImpact.High,
+                $"{ToPrettyString(actor):user} attempted spoofed lockdown on emagged {ToPrettyString(borg)} to {locked}");
+            return;
+        }
+
         if (locked)
         {
             var lockdown = EnsureComp<BorgLockdownComponent>(borg);
@@ -67,7 +95,6 @@ public sealed partial class RoboticsConsoleSystem
             RemComp<BorgLockdownComponent>(borg);
         }
 
-        var key = locked ? "station-ai-link-lock" : "station-ai-link-unlock";
         NotifyBorgCommand(borg, key);
         _parents.Notify(borg, key, borg);
         _adminLogger.Add(LogType.Action, LogImpact.High, $"{ToPrettyString(actor):user} set lockdown on {ToPrettyString(borg)} to {locked}");

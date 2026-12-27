@@ -1,3 +1,4 @@
+using Content.Shared.DoAfter;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._Sunrise.Silicons;
@@ -68,3 +69,9 @@ public sealed class StationAiBorgCommandMessage(NetEntity target, BorgCommand co
     public readonly NetEntity Target = target;
     public readonly BorgCommand Command = command;
 }
+
+/// <summary>
+/// Завершает сброс прошивки киборга мультитулом при открытой панели техобслуживания.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed partial class BorgResetDoAfterEvent : SimpleDoAfterEvent;

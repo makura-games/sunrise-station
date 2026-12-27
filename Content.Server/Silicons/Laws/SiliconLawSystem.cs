@@ -146,6 +146,11 @@ public sealed partial class SiliconLawSystem : SharedSiliconLawSystem
 
     private void OnIonStormLaws(Entity<SiliconLawProviderComponent> ent, ref IonStormLawsEvent args)
     {
+        // Sunrise added start - защита заблокированных законов от ионного шторма
+        if (HasComp<BlockLawChangeComponent>(ent))
+            return;
+        // Sunrise added end
+
         // Emagged borgs are immune to ion storm
         if (!_emag.CheckFlag(ent, EmagType.Interaction))
         {
