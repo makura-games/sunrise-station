@@ -531,7 +531,7 @@ public sealed partial class SunriseCCVars : CVars
     ///     Профессии со своей сущностью по-прежнему используют точки появления в контейнерах.
     /// </summary>
     public static readonly CVarDef<bool> ArrivalsIgnoreSpawnPriority =
-        CVarDef.Create("shuttle.arrivals_ignore_spawn_priority", true, CVar.SERVERONLY);
+        CVarDef.Create("shuttle.arrivals_ignore_spawn_priority", true, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
     ///     Карта для персонального arrivals shuttle.
