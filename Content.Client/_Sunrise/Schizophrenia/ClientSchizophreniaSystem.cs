@@ -13,6 +13,7 @@ using Content.Shared.Humanoid;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Polymorph.Components;
 using Content.Shared.Stealth.Components;
 using Robust.Client.Audio;
 using Robust.Client.GameObjects;
@@ -1104,8 +1105,13 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
         foreach (var uid in _hiddenLivingEntities)
         {
-            if (Exists(uid) && !HasComp<StealthComponent>(uid) && TryComp<SpriteComponent>(uid, out var sprite))
-                _sprite.SetVisible((uid, sprite), true);
+            if (!Exists(uid) || !TryComp<SpriteComponent>(uid, out var sprite))
+                continue;
+
+            if (HasComp<ChameleonDisguisedComponent>(uid) || HasComp<StealthComponent>(uid))
+                continue;
+
+            _sprite.SetVisible((uid, sprite), true);
         }
 
         _hiddenLivingEntities.Clear();
