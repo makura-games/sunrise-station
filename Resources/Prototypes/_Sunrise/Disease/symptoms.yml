@@ -618,6 +618,7 @@
   unstableClaim: disease-claim-unstable-with-hair-loss
   probability: 0.1 # Волосы выпадают в первые минуты, а заново отращённые у цирюльника выпадут снова.
   severity: 1
+  effects: []
   onsetEffects:
   - !type:PopupMessage
     type: Local
@@ -713,6 +714,7 @@
   unstableClaim: disease-claim-unstable-with-unstable-nucleotide
   probability: 0.03
   severity: 2
+  effects: []
 
 # Тяжёлые.
 - type: diseaseSymptom
