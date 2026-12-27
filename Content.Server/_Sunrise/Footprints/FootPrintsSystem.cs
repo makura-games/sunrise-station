@@ -62,6 +62,7 @@ public sealed partial class FootprintSystem : EntitySystem
         SubscribeLocalEvent<FootprintEmitterComponent, ComponentStartup>(OnEmitterStartup);
         SubscribeLocalEvent<FootprintEmitterComponent, MoveEvent>(OnEntityMove);
         SubscribeLocalEvent<FootprintEmitterComponent, MapInitEvent>(OnFootprintEmitterMapInit);
+        SubscribeLocalEvent<FootprintComponent, SolutionChangedEvent>(OnFootprintSolutionChanged);
     }
 
     private void OnFootprintEmitterMapInit(Entity<FootprintEmitterComponent> entity, ref MapInitEvent args)
@@ -85,6 +86,36 @@ public sealed partial class FootprintSystem : EntitySystem
     #endregion
 
     #region Event Handlers
+
+    private void OnFootprintSolutionChanged(Entity<FootprintComponent> footprint, ref SolutionChangedEvent args)
+    {
+        var solution = args.Solution.Comp.Solution;
+        var marks = footprint.Comp.Marks;
+        if (args.Solution.Comp.Id != footprint.Comp.ContainerName
+            || solution.Volume <= 0
+            || !marks.Exists(mark => !mark.Evaporates)
+            || !_puddleSystem.CanFullyEvaporate(solution))
+            return;
+
+        var washedColor = solution.GetColor(ProtoMan);
+        var changed = false;
+        for (var i = 0; i < marks.Count; i++)
+        {
+            var mark = marks[i];
+            if (mark.Evaporates)
+                continue;
+
+            var color = washedColor.WithAlpha(mark.Color.A);
+            if (mark.Color == color)
+                continue;
+
+            marks[i] = mark with { Color = color };
+            changed = true;
+        }
+
+        if (changed)
+            Dirty(footprint);
+    }
 
     /// <summary>
     /// Handles entity movement and creates footprints when appropriate.

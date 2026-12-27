@@ -230,12 +230,16 @@ public sealed class FootprintTileTest : GameTest
             var mop = SEntMan.SpawnEntity(Mop, TestMap!.GridCoords);
             var footprint = Footprints().Single();
 
+            var original = footprint.Comp.Marks.ToArray();
             // Один клик шваброй по следу собирает все следы тайла.
             Server.System<SharedInteractionSystem>()
                 .InteractDoAfter(_emitter, mop, footprint, TestMap.GridCoords.Offset(new Vector2(0.3f, 0.5f)), true, needHand: false);
 
             Assert.That(GetSolution(footprint).GetTotalPrototypeQuantity("Blood"), Is.EqualTo(FixedPoint2.Zero));
             Assert.That(GetAbsorbed(mop, "Blood"), Is.EqualTo(FixedPoint2.New(1.5f)));
+            var waterColor = GetSolution(footprint).GetColor(SProtoMan);
+            Assert.That(footprint.Comp.Marks, Is.EqualTo(original.Select(mark =>
+                mark with { Color = waterColor.WithAlpha(mark.Color.A) })));
         });
 
         // 1.5 единицы воды при скорости 0.3 в секунду сохнут 5 секунд.
