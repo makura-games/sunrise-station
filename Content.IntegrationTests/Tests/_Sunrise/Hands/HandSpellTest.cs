@@ -7,6 +7,8 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Weapons.Ranged.Components;
+using Content.Shared.Weapons.Ranged.Events;
+using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -30,6 +32,99 @@ public sealed class HandSpellTest
             state: icon
           - type: HandSpell
         """;
+
+    [Test]
+    public async Task BarrageSurvivesOnlyShotTransfer()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        EntityUid barrage = default;
+        await server.WaitAssertion(() =>
+        {
+            var em = server.EntMan;
+            var hands = server.System<SharedHandsSystem>();
+            var spells = server.System<HandSpellSystem>();
+            var user = em.SpawnEntity("MobHuman", map.GridCoords);
+            Assert.That(spells.TryToggleHandSpell(user, "BloodBoltBarrage"), Is.True);
+            barrage = hands.EnumerateHeld(user).Single();
+            Assert.That(hands.TryGetEmptyHand(user, out var other), Is.True);
+
+            var attempt = new ShotAttemptedEvent { User = user, Used = (barrage, em.GetComponent<GunComponent>(barrage)) };
+            em.EventBus.RaiseLocalEvent(barrage, ref attempt);
+            Assert.That(attempt.Cancelled, Is.False);
+            var shot = new GunShotEvent(user, []);
+            em.EventBus.RaiseLocalEvent(barrage, ref shot);
+            Assert.That(hands.GetActiveHand(user), Is.EqualTo(other));
+            Assert.That(hands.GetActiveItem(user), Is.EqualTo(barrage));
+            Assert.That(spells.IsActive(barrage), Is.True);
+
+            var containers = server.System<SharedContainerSystem>();
+            var bag = em.SpawnEntity(null, map.GridCoords);
+            var slot = containers.EnsureContainer<ContainerSlot>(bag, "test-slot");
+            Assert.That(containers.Insert(barrage, slot), Is.True);
+            Assert.That(em.IsQueuedForDeletion(barrage), Is.True);
+            Assert.That(spells.IsActive(barrage), Is.False);
+        });
+        await pair.RunTicksSync(2);
+        await server.WaitAssertion(() => Assert.That(server.EntMan.Deleted(barrage), Is.True));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task ReplaceBarrageWithBothHandsFull()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            var em = server.EntMan;
+            var hands = server.System<SharedHandsSystem>();
+            var spells = server.System<HandSpellSystem>();
+            var user = em.SpawnEntity("MobHuman", map.GridCoords);
+            Assert.That(spells.TryToggleHandSpell(user, "BloodBoltBarrage"), Is.True);
+            var barrage = hands.EnumerateHeld(user).Single();
+            var tool = em.SpawnEntity("Crowbar", map.GridCoords);
+            Assert.That(hands.TryPickupAnyHand(user, tool), Is.True);
+            Assert.That(hands.GetActiveItem(user), Is.EqualTo(barrage));
+
+            Assert.That(spells.TryToggleHandSpell(user, "CultBloodSpell", dropHeldItem: true), Is.True);
+            Assert.That(em.IsQueuedForDeletion(barrage), Is.True);
+            Assert.That(hands.IsHolding(user, tool), Is.True);
+            Assert.That(em.HasComponent<CultBloodSpellComponent>(hands.GetActiveItem(user)), Is.True);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task BlockingDispelsHeldSpellsAndPreventsPickup()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            var em = server.EntMan;
+            var hands = server.System<SharedHandsSystem>();
+            var spells = server.System<HandSpellSystem>();
+            var user = em.SpawnEntity("MobHuman", map.GridCoords);
+            Assert.That(spells.TryToggleHandSpell(user, "BloodBoltBarrage"), Is.True);
+            var barrage = hands.EnumerateHeld(user).Single();
+            Assert.That(spells.TryToggleHandSpell(user, SpellPrototype), Is.True);
+            em.AddComponent<BlockHandSpellComponent>(user);
+            Assert.That(hands.EnumerateHeld(user), Is.Empty);
+            Assert.That(em.IsQueuedForDeletion(barrage), Is.True);
+            var attempt = new ShotAttemptedEvent { User = user, Used = (barrage, em.GetComponent<GunComponent>(barrage)) };
+            em.EventBus.RaiseLocalEvent(barrage, ref attempt);
+            Assert.That(attempt.Cancelled, Is.True);
+            Assert.That(spells.TryToggleHandSpell(user, SpellPrototype), Is.False);
+            var spell = em.SpawnEntity(SpellPrototype, map.GridCoords);
+            Assert.That(hands.TryPickup(user, spell), Is.False);
+            Assert.That(hands.TryPickup(user, em.SpawnEntity("Crowbar", map.GridCoords)), Is.True);
+        });
+        await pair.CleanReturnAsync();
+    }
 
     [TestCase(24, 200)]
     [TestCase(12, 100)]

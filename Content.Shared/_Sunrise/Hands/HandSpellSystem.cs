@@ -3,6 +3,7 @@ using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mobs;
 using Content.Shared.Popups;
+using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Network;
@@ -24,6 +25,8 @@ public sealed partial class HandSpellSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<BlockHandSpellComponent, ComponentStartup>(OnBlocked);
+        SubscribeLocalEvent<HandSpellComponent, ContainerGettingInsertedAttemptEvent>(OnInsertAttempt);
         SubscribeLocalEvent<HandSpellComponent, GotEquippedHandEvent>(OnEquipped);
         SubscribeLocalEvent<HandSpellComponent, GotUnequippedHandEvent>(OnUnequipped);
         SubscribeLocalEvent<HandSpellComponent, SunriseHandRemovalAttemptEvent>(OnRemovalAttempt);
@@ -39,6 +42,13 @@ public sealed partial class HandSpellSystem : EntitySystem
         args.Handled = TryToggleHandSpell(args.Performer, args.Prototype, args.DropHeldItem, args.NoFreeHandPopup);
     }
 
+    private void OnInsertAttempt(Entity<HandSpellComponent> ent, ref ContainerGettingInsertedAttemptEvent args)
+    {
+        if (HasComp<BlockHandSpellComponent>(args.Container.Owner) &&
+            _hands.TryGetHand(args.Container.Owner, args.Container.ID, out _))
+            args.Cancel();
+    }
+
     private void OnEquipped(Entity<HandSpellComponent> ent, ref GotEquippedHandEvent args)
     {
         if (_timing.ApplyingState)
@@ -51,7 +61,8 @@ public sealed partial class HandSpellSystem : EntitySystem
             ent.Comp.InitialHand = hand;
             Dirty(ent);
         }
-        else if (!IsActive(ent.AsNullable()))
+
+        if (!IsActive(ent.AsNullable()))
             TryDispel(ent.AsNullable());
     }
 
@@ -60,8 +71,7 @@ public sealed partial class HandSpellSystem : EntitySystem
         if (_timing.ApplyingState)
             return;
 
-        // Кровавый залп после выстрела переэкипируется через Container.Insert без смены родителя.
-        if (ent.Comp.PreserveOnReequip && Transform(ent).ParentUid == ent.Comp.InitialHolder)
+        if (ent.Comp.Reequipping && args.User == ent.Comp.InitialHolder)
             return;
 
         TryDispel(ent.AsNullable());
@@ -75,10 +85,19 @@ public sealed partial class HandSpellSystem : EntitySystem
 
     private void OnHolderState(Entity<HandsComponent> ent, ref MobStateChangedEvent args)
     {
-        if (args.NewMobState != MobState.Dead || _timing.ApplyingState)
-            return;
+        if (args.NewMobState == MobState.Dead && !_timing.ApplyingState)
+            DispelHeld(ent.Owner);
+    }
 
-        foreach (var held in _hands.EnumerateHeld(ent.Owner))
+    private void OnBlocked(Entity<BlockHandSpellComponent> ent, ref ComponentStartup args)
+    {
+        if (!_timing.ApplyingState && HasComp<HandsComponent>(ent.Owner))
+            DispelHeld(ent.Owner);
+    }
+
+    private void DispelHeld(EntityUid holder)
+    {
+        foreach (var held in _hands.EnumerateHeld(holder))
         {
             if (TryComp<HandSpellComponent>(held, out var spell))
                 TryDispel((held, spell));
@@ -118,10 +137,15 @@ public sealed partial class HandSpellSystem : EntitySystem
         if (TryGetHeldSpell(user, prototype, out var held))
             return TryDispel(held);
 
-        if (dropHeldItem && !_hands.TryGetEmptyHand(user, out _) &&
-            _hands.GetActiveItem(user) is { } item &&
-            !_hands.TryDrop(user, item, checkActionBlocker: false))
-            return false;
+        if (!_hands.TryGetEmptyHand(user, out _))
+        {
+            if (!dropHeldItem || _hands.GetActiveItem(user) is not { } item)
+                return false;
+
+            // Развеивание отменяет обычное выбрасывание, но освобождает руку.
+            if (!_hands.TryDrop(user, item, checkActionBlocker: false) && !_hands.TryGetEmptyHand(user, out _))
+                return false;
+        }
 
         var spell = Spawn(prototype, MapCoordinates.Nullspace);
         if (_hands.TryGetEmptyHand(user, out var hand) &&
@@ -132,6 +156,27 @@ public sealed partial class HandSpellSystem : EntitySystem
         if (noFreeHandPopup is { } popup)
             _popup.PopupEntity(Loc.GetString(popup), user, user);
         return false;
+    }
+
+    /// <summary>Переносит действующее заклинание в другую руку того же владельца.</summary>
+    public bool TryReequip(Entity<HandSpellComponent?> ent, EntityUid user, string hand)
+    {
+        if (!Resolve(ent, ref ent.Comp, false) || !ent.Comp.PreserveOnReequip ||
+            ent.Comp.Reequipping || ent.Comp.InitialHolder != user || !IsActive(ent))
+            return false;
+
+        ent.Comp.Reequipping = true;
+        try
+        {
+            return _hands.TryPickup(user, ent.Owner, hand, checkActionBlocker: false, animate: false) &&
+                _hands.IsHolding(user, ent.Owner, out var current) && current == hand;
+        }
+        finally
+        {
+            ent.Comp.Reequipping = false;
+            if (!IsActive(ent))
+                TryDispel(ent);
+        }
     }
 
     /// <summary>
