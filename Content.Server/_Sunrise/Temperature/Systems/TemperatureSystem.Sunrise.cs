@@ -2,8 +2,12 @@ using Content.Server.Temperature.Components;
 using Content.Shared.Atmos;
 using Content.Shared.Temperature.Components;
 
+// ReSharper disable once CheckNamespace
 namespace Content.Server.Temperature.Systems;
 
+/// <summary>
+/// Восстанавливает испорченные температуры, чтобы одна сущность не ломала теплообмен остальным.
+/// </summary>
 public sealed partial class TemperatureSystem
 {
     /// <summary>
