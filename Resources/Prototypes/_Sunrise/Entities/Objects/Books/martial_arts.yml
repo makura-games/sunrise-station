@@ -141,3 +141,19 @@
   - type: SpawnItemsOnUse
     items:
     - id: Ash
+
+- type: entity
+  parent: BaseItem
+  id: SunriseManualBoxing
+  name: boxing manual
+  description: A pocket guide to boxing. Someone has underlined "keep your guard up" on every page.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Books/boxing.rsi
+    state: icon
+  - type: Tag
+    tags:
+    - Book
+  - type: SpawnItemsOnUse
+    items:
+    - id: Ash

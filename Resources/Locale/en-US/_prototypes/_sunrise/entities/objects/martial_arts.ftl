@@ -16,3 +16,5 @@ ent-SunriseManualNinjutsu = ninjutsu manual
     .desc = A manual about a martial art.
 ent-SunriseManualMimjutsu = mimjutsu manual
     .desc = A manual about a martial art.
+ent-SunriseManualBoxing = boxing manual
+    .desc = A pocket guide to boxing. Someone has underlined "keep your guard up" on every page.
