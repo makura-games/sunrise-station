@@ -24,15 +24,11 @@
                 </ScrollContainer>
                 <ScrollContainer HScrollEnabled="False">
                     <BoxContainer Orientation="Vertical" Margin="8">
-                        <!-- Combat -->
-                        <Label Text="{Loc 'ui-options-sunrise-general-combat'}"
+                        <Label Text="{Loc 'sunrise-popup-settings-numbers'}"
                                StyleClasses="LabelKeyText"/>
                         <CheckBox Name="DamageOverlayEnableCheckBox" Text="{Loc 'ui-options-damage-overlay-enable'}" />
                         <CheckBox Name="DamageOverlaySelfCheckBox" Text="{Loc 'ui-options-damage-overlay-self'}" />
                         <CheckBox Name="DamageOverlayStructuresCheckBox" Text="{Loc 'ui-options-damage-overlay-structures'}" />
-                        <CheckBox Name="TracesCheckBox"
-                                  Text="{Loc 'ui-options-trace'}"
-                                  ToolTip="{Loc 'ui-options-trace-tooltip'}" />
                     </BoxContainer>
                 </ScrollContainer>
                 <ScrollContainer HScrollEnabled="False">

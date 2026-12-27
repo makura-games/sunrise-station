@@ -51,7 +51,9 @@ public sealed class UnifiedOptionsTest
             var extra = Descendants(window).OfType<ExtraTab>().Single();
             Assert.That(extra.VisibleInTree, Is.True);
             Assert.That(window.Tabs.VisibleInTree, Is.False);
-            search.SetText(Loc.GetString("ui-options-trace"), true);
+            var damageTitle = Loc.GetString("sunrise-popup-settings-numbers");
+            search.SetText(damageTitle, true);
+            Assert.That(TabContainer.GetTabTitle(extra.SectionTabs.GetChild(1)), Is.EqualTo(damageTitle));
             Assert.That(extra.SectionTabs.CurrentTab, Is.EqualTo(1));
             Assert.That(extra.Sidebar.GetChild(0).Visible, Is.False);
             Assert.That(extra.Sidebar.GetChild(1).Visible, Is.True);

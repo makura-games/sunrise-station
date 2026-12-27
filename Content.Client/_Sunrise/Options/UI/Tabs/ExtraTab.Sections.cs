@@ -10,7 +10,7 @@ public sealed partial class ExtraTab
         SunriseControls.AddChild(new SunriseKeyRebindTab { VerticalExpand = true });
         Sidebar.Bind(SectionTabs,
             "ui-options-sunrise-general-lobby",
-            "ui-options-sunrise-general-combat",
+            "sunrise-popup-settings-numbers",
             "ui-options-sunrise-general-audio",
             "sunrise-settings-tts",
             "ui-options-sunrise-general-graphics",
