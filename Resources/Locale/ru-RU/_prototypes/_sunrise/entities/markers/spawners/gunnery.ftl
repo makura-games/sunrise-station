@@ -1,0 +1,12 @@
+ent-SunriseGunneryConsoleSpawner = спавнер консоли наведения и упаковки сервера
+    .suffix = 500 м
+ent-SunriseGunneryConsole1000Spawner = { ent-SunriseGunneryConsoleSpawner }
+    .suffix = 1000 м
+ent-SunriseGunneryConsole2000Spawner = { ent-SunriseGunneryConsoleSpawner }
+    .suffix = 2000 м
+ent-SunriseGunneryConsolePirateSpawner = { ent-SunriseGunneryConsoleSpawner }
+    .suffix = Пираты, 500 м
+ent-SunriseGunneryConsolePirate1000Spawner = { ent-SunriseGunneryConsoleSpawner }
+    .suffix = Пираты, 1000 м
+ent-SunriseGunneryConsolePirate2000Spawner = { ent-SunriseGunneryConsoleSpawner }
+    .suffix = Пираты, 2000 м

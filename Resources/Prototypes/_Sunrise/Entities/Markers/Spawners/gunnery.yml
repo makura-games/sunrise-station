@@ -1,0 +1,73 @@
+# Временная замена консолей на картах для тестирования сервера управления огнём.
+- type: entity
+  parent: MarkerBase
+  id: SunriseGunneryConsoleSpawner
+  name: gunnery console and server flatpack spawner
+  suffix: 500m
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: Structures/Machines/computers.rsi
+      state: eris_control
+  - type: EntityTableSpawner
+    offset: 0
+    table: !type:AllSelector
+      children:
+      - id: ComputerGunnery
+      - id: SunriseGunneryServerFlatpack
+
+- type: entity
+  parent: SunriseGunneryConsoleSpawner
+  id: SunriseGunneryConsole1000Spawner
+  suffix: 1000m
+  components:
+  - type: EntityTableSpawner
+    table: !type:AllSelector
+      children:
+      - id: ComputerGunnery1000
+      - id: SunriseGunneryServerFlatpack
+
+- type: entity
+  parent: SunriseGunneryConsoleSpawner
+  id: SunriseGunneryConsole2000Spawner
+  suffix: 2000m
+  components:
+  - type: EntityTableSpawner
+    table: !type:AllSelector
+      children:
+      - id: ComputerGunnery2000
+      - id: SunriseGunneryServerFlatpack
+
+- type: entity
+  parent: SunriseGunneryConsoleSpawner
+  id: SunriseGunneryConsolePirateSpawner
+  suffix: Pirate, 500m
+  components:
+  - type: EntityTableSpawner
+    table: !type:AllSelector
+      children:
+      - id: SunriseComputerGunneryPirate
+      - id: SunriseGunneryServerFlatpack
+
+- type: entity
+  parent: SunriseGunneryConsoleSpawner
+  id: SunriseGunneryConsolePirate1000Spawner
+  suffix: Pirate, 1000m
+  components:
+  - type: EntityTableSpawner
+    table: !type:AllSelector
+      children:
+      - id: SunriseComputerGunneryPirate1000
+      - id: SunriseGunneryServerFlatpack
+
+- type: entity
+  parent: SunriseGunneryConsoleSpawner
+  id: SunriseGunneryConsolePirate2000Spawner
+  suffix: Pirate, 2000m
+  components:
+  - type: EntityTableSpawner
+    table: !type:AllSelector
+      children:
+      - id: SunriseComputerGunneryPirate2000
+      - id: SunriseGunneryServerFlatpack

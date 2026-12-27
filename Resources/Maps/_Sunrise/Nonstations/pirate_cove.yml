@@ -19554,13 +19554,6 @@ entities:
       parent: 1
       rot: -1.5707963267948966 rad
       pos: 6.5,8.5
-- proto: SunriseCratePirateLeviathan240mmNuke
-  entities:
-  - uid: 1270
-    components:
-    - type: Transform
-      parent: 1
-      pos: 15.5,-21.5
 - proto: SunriseCratePirateRandomSpawner
   entities:
   - uid: 419
@@ -19573,6 +19566,11 @@ entities:
     - type: Transform
       parent: 1
       pos: 14.5,-23.5
+  - uid: 1270
+    components:
+    - type: Transform
+      parent: 1
+      pos: 15.5,-21.5
 - proto: SunriseShotGunCabinetHeavyDoubleBarreledFilled
   entities:
   - uid: 2842
@@ -20056,7 +20054,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 13.5,0.5
-- proto: TelecomServer
+- proto: SunriseGunneryServer
   entities:
   - uid: 2990
     components:

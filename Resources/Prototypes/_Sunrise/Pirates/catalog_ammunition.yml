@@ -230,16 +230,6 @@
   group: pirateMarketPirate
 
 - type: cargoProduct
-  id: SunrisePirateMarketDravon75mmAmmo
-  icon:
-    sprite: Structures/Storage/Crates/piratechest.rsi
-    state: crate_icon
-  product: SunriseCratePirateDravon75mmAmmo
-  cost: 3000
-  category: pirateproduct-category-name-shipbuilding
-  group: pirateMarketPirate
-
-- type: cargoProduct
   id: SunrisePirateMarketMagazine50mmRocket
   icon:
     sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Magazines/50mm_cartridge_rct.rsi
@@ -598,29 +588,29 @@
   group: pirateMarketFreelance
 
 - type: cargoProduct
-  id: PirateMarketMagazineGrenadeFragExtended
+  id: PirateMarketMagazineGrenadeFrag
   icon:
     { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/Grenade/grenade_cartridge.rsi, state: icon }
-  product: MagazineGrenadeFragExtended
-  cost: 5625
+  product: MagazineGrenadeFrag
+  cost: 2000
   category: pirateproduct-category-name-ammo
   group: pirateMarketFreelance
 
 - type: cargoProduct
-  id: PirateMarketMagazineGrenadeBlastExtended
+  id: PirateMarketMagazineGrenadeBlast
   icon:
     { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/Grenade/grenade_cartridge.rsi, state: icon }
-  product: MagazineGrenadeBlastExtended
-  cost: 5625
+  product: MagazineGrenadeBlast
+  cost: 2000
   category: pirateproduct-category-name-ammo
   group: pirateMarketFreelance
 
 - type: cargoProduct
-  id: PirateMarketMagazineGrenadeEMPExtended
+  id: PirateMarketMagazineGrenadeEMP
   icon:
     { sprite: /Textures/Objects/Weapons/Guns/Ammunition/Magazine/Grenade/grenade_cartridge.rsi, state: icon }
-  product: MagazineGrenadeEMPExtended
-  cost: 5625
+  product: MagazineGrenadeEMP
+  cost: 1800
   category: pirateproduct-category-name-ammo
   group: pirateMarketFreelance
 
@@ -693,16 +683,6 @@
     sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi
     state: nuke240mm
   product: SunriseCratePirateLeviathan240mmNuke
-  cost: 15000
-  category: pirateproduct-category-name-shipbuilding
-  group: pirateMarketBaron
-
-- type: cargoProduct
-  id: SunrisePirateMarketCharon280mmSubnuclear
-  icon:
-    sprite: _Starlight/Objects/Weapons/Guns/ArtilleryAmmo/charon_ammo.rsi
-    state: subnuclear
-  product: SunriseCratePirateCharon280mmSubnuclear
   cost: 15000
   category: pirateproduct-category-name-shipbuilding
   group: pirateMarketBaron

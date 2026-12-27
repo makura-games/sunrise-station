@@ -1,0 +1,12 @@
+ent-SunriseGunneryConsoleSpawner = gunnery console and server flatpack spawner
+    .suffix = 500m
+ent-SunriseGunneryConsole1000Spawner = { ent-SunriseGunneryConsoleSpawner }
+    .suffix = 1000m
+ent-SunriseGunneryConsole2000Spawner = { ent-SunriseGunneryConsoleSpawner }
+    .suffix = 2000m
+ent-SunriseGunneryConsolePirateSpawner = { ent-SunriseGunneryConsoleSpawner }
+    .suffix = Pirate, 500m
+ent-SunriseGunneryConsolePirate1000Spawner = { ent-SunriseGunneryConsoleSpawner }
+    .suffix = Pirate, 1000m
+ent-SunriseGunneryConsolePirate2000Spawner = { ent-SunriseGunneryConsoleSpawner }
+    .suffix = Pirate, 2000m
