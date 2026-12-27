@@ -167,13 +167,24 @@ public sealed partial class CultBloodSpellSystem : EntitySystem
         if (!TryComp<BloodCultistComponent>(args.Actor, out var comp))
             return;
 
-        if (comp.BloodCharges < component.BloodBoltBarrageCost)
+        if (comp.BloodCharges < component.BloodBoltBarrageCost ||
+            !_handsSystem.IsHolding(args.Actor, uid, out var hand))
             return;
 
-        var bloodBoltBarrage = Spawn(component.BloodBoltBarrageSpawnId, _transformSystem.GetMapCoordinates(uid));
         _handsSystem.TryDrop(args.Actor, uid, checkActionBlocker: false);
-        _handsSystem.TryPickup(args.Actor, bloodBoltBarrage, checkActionBlocker: false);
-        comp.BloodCharges -= component.BloodBoltBarrageCost;
+        var barrage = Spawn(component.BloodBoltBarrageSpawnId, MapCoordinates.Nullspace);
+        if (!TryComp<BloodBoltBarrageComponent>(barrage, out var spell) ||
+            !TryComp<BasicEntityAmmoProviderComponent>(barrage, out var ammo) ||
+            ammo.Count is not > 0 ||
+            !_handsSystem.TryPickup(args.Actor, barrage, hand, checkActionBlocker: false, animate: false))
+        {
+            QueueDel(barrage);
+            return;
+        }
+
+        spell.InitialCount = ammo.Count.Value;
+        spell.PaidCost = component.BloodBoltBarrageCost;
+        comp.BloodCharges -= spell.PaidCost;
     }
 
     private void OnUseInHand(EntityUid uid, CultBloodSpellComponent component, UseInHandEvent args)
@@ -421,11 +432,13 @@ public sealed partial class CultBloodSpellSystem : EntitySystem
 
     private void OnBarrageDispelled(Entity<BloodBoltBarrageComponent> ent, ref HandSpellDispelledEvent args)
     {
-        if (TryComp<BloodCultistComponent>(args.Holder, out var cultistComponent) &&
-            TryComp<BasicEntityAmmoProviderComponent>(ent.Owner, out var ammoProviderComponent) &&
-            ammoProviderComponent.Count != null)
-        {
-            cultistComponent.BloodCharges += (FixedPoint2) ammoProviderComponent.Count * ent.Comp.ShotCost;
-        }
+        if (ent.Comp.InitialCount <= 0 ||
+            !TryComp<BloodCultistComponent>(args.Holder, out var cultist) ||
+            !TryComp<BasicEntityAmmoProviderComponent>(ent.Owner, out var ammo) ||
+            ammo.Count is not > 0)
+            return;
+
+        var remaining = Math.Min(ammo.Count.Value, ent.Comp.InitialCount);
+        cultist.BloodCharges += ent.Comp.PaidCost * remaining / (FixedPoint2) ent.Comp.InitialCount;
     }
 }

@@ -1,8 +1,12 @@
 using System.Linq;
+using Content.Shared._Sunrise.BloodCult.Components;
+using Content.Shared._Sunrise.BloodCult.Items;
 using Content.Shared._Sunrise.Hands;
+using Content.Shared.FixedPoint;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Weapons.Ranged.Components;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
@@ -26,6 +30,37 @@ public sealed class HandSpellTest
             state: icon
           - type: HandSpell
         """;
+
+    [TestCase(24, 200)]
+    [TestCase(12, 100)]
+    [TestCase(0, 0)]
+    public async Task BarrageRefundMatchesRemainingShots(int remaining, int expected)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        await server.WaitAssertion(() =>
+        {
+            var em = server.EntMan;
+            var hands = server.System<SharedHandsSystem>();
+            var spells = server.System<HandSpellSystem>();
+            var user = em.SpawnEntity("MobHuman", map.GridCoords);
+            var cultist = em.AddComponent<BloodCultistComponent>(user);
+            Assert.That(spells.TryToggleHandSpell(user, "CultBloodSpell"), Is.True);
+            var spell = hands.EnumerateHeld(user).Single();
+            cultist.BloodCharges = em.GetComponent<CultBloodSpellComponent>(spell).BloodBoltBarrageCost;
+
+            em.EventBus.RaiseLocalEvent(spell, new CultBloodSpellCreateBloodBoltBarrageBuiMessage { Actor = user });
+            var barrage = hands.EnumerateHeld(user).Single();
+            Assert.That(em.GetComponent<MetaDataComponent>(barrage).EntityPrototype?.ID, Is.EqualTo("BloodBoltBarrage"));
+            Assert.That(cultist.BloodCharges == 0, Is.True);
+            em.GetComponent<BasicEntityAmmoProviderComponent>(barrage).Count = remaining;
+            hands.TryDrop(user, barrage);
+            Assert.That(spells.TryDispel(barrage), Is.False);
+            Assert.That(cultist.BloodCharges, Is.EqualTo((FixedPoint2) expected));
+        });
+        await pair.CleanReturnAsync();
+    }
 
     [TestCase(false)]
     [TestCase(true)]
