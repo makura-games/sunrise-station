@@ -144,6 +144,11 @@ public sealed partial class PinpointerSystem : SharedPinpointerSystem
         if (!pinpointer.IsActive)
             return;
 
+        // Sunrise added start - поддержка цели по координатам
+        if (TryUpdateCoordinateTarget((ent.Owner, pinpointer)))
+            return;
+        // Sunrise added end
+
         var target = pinpointer.Target;
         if (target == null || !Exists(target.Value))
         {

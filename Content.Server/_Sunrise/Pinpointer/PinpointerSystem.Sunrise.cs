@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Content.Server.Popups;
 using Content.Shared.Pinpointer;
 using Content.Shared.Verbs;
+using Robust.Shared.Map;
 using Robust.Shared.Random;
 using Robust.Shared.Utility;
 
@@ -17,6 +18,48 @@ public sealed partial class PinpointerSystem
     private void InitializeSunrise()
     {
         SubscribeLocalEvent<PinpointerComponent, GetVerbsEvent<AlternativeVerb>>(AddSwitchVerb);
+    }
+
+    /// <summary>Включает указатель на сущность или точку. Без цели выключает его.</summary>
+    public void PointAt(Entity<PinpointerComponent> ent, EntityUid? target, EntityCoordinates? coordinates = null, string? name = null)
+    {
+        var pointer = ent.AsNullable();
+        SetTarget(pointer, target);
+        if (target == null && coordinates is { } point)
+            SetCoordinateTarget(ent.Comp, point, name);
+
+        var active = target != null || coordinates != null;
+        SetActive(pointer, active);
+        if (active)
+            UpdateDirectionToTarget(pointer);
+        else
+            SetDistance(pointer, Distance.Unknown);
+
+        UpdateAppearance(pointer);
+    }
+
+    private bool TryUpdateCoordinateTarget(Entity<PinpointerComponent> ent)
+    {
+        if (ent.Comp.CoordinateTarget is not { } target)
+            return false;
+
+        var distance = Distance.Unknown;
+        if (target.IsValid(EntityManager))
+        {
+            var destination = _transform.ToMapCoordinates(target);
+            var source = _transform.GetMapCoordinates(ent.Owner);
+            if (source.MapId != MapId.Nullspace && source.MapId == destination.MapId)
+            {
+                var direction = destination.Position - source.Position;
+                TrySetArrowAngle(ent.AsNullable(), direction.ToWorldAngle());
+                distance = CalculateDistance(direction, ent.Comp);
+            }
+        }
+        var oldDistance = ent.Comp.DistanceToTarget;
+        SetDistance(ent.AsNullable(), distance);
+        if (oldDistance != ent.Comp.DistanceToTarget)
+            UpdateAppearance(ent.AsNullable());
+        return true;
     }
 
     private void AddSwitchVerb(Entity<PinpointerComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)

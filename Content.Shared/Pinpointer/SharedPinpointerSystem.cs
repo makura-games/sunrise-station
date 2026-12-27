@@ -33,6 +33,7 @@ public abstract partial class SharedPinpointerSystem : EntitySystem
 
         // TODO add doafter once the freeze is lifted
         args.Handled = true;
+        ClearCoordinateTarget(ent.Comp); // Sunrise added - ручная привязка заменяет точку.
         ent.Comp.Target = args.Target;
         _adminLogger.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(args.User):player} set target of {ToPrettyString(ent):pinpointer} to {ToPrettyString(ent.Comp.Target.Value):target}");
         if (ent.Comp.UpdateTargetName)
@@ -49,6 +50,7 @@ public abstract partial class SharedPinpointerSystem : EntitySystem
 
         var pinpointer = ent.Comp;
 
+        ClearCoordinateTarget(pinpointer); // Sunrise added - сброс точки нужен и при двух пустых целях.
         if (pinpointer.Target == target)
             return;
 
