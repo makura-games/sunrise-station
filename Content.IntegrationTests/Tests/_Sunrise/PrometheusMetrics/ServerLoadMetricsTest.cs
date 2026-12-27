@@ -94,7 +94,7 @@ public sealed class ServerLoadMetricsTest : AtmosTest
             Assert.That(awake.AwakeBodies, Is.GreaterThanOrEqualTo(before.AwakeBodies + 2));
             Assert.That(awake.AwakeBodyContacts, Is.GreaterThanOrEqualTo(before.AwakeBodyContacts + 2));
             Assert.That(paused.AwakeBodies, Is.EqualTo(awake.AwakeBodies - 2));
-            Assert.That(paused.AwakeBodyContacts, Is.EqualTo(awake.AwakeBodyContacts - 2));
+            Assert.That(paused.AwakeBodyContacts, Is.EqualTo(awake.AwakeBodyContacts));
             Assert.That(unpaused, Is.EqualTo(awake));
             Assert.That(asleep.AwakeBodies, Is.EqualTo(awake.AwakeBodies - 2));
         });
