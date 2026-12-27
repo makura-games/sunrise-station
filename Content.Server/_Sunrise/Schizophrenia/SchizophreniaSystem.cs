@@ -25,7 +25,6 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private MobStateSystem _mobState = default!;
-    [Dependency] private MovementSpeedModifierSystem _movementSpeed = default!;
 
     private enum HallucinationTier : byte
     {
@@ -150,23 +149,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         RaiseNetworkEvent(new SchizophreniaClearEffectsEvent(), args.Player);
     }
 
-    /// <summary>
-    /// Пытается вызвать случайный приступ галлюцинаций у указанной сущности.
-    /// </summary>
-    /// <returns>True, если приступ успешно запущен.</returns>
-    public bool TryTriggerEpisode(Entity<SchizophreniaComponent> ent, ICommonSession session)
-    {
-        if (!CanTriggerEpisode(ent))
-            return false;
-
-        return TryTriggerTierEpisode(ent, session, HallucinationTier.Light, ignoreChance: true);
-    }
-
-    /// <summary>
-    /// Проверяет, может ли сущность испытать приступ в текущем состоянии.
-    /// </summary>
-    /// <returns>True, если персонаж дееспособен.</returns>
-    public bool CanTriggerEpisode(Entity<SchizophreniaComponent> ent)
+    private bool CanTriggerEpisode(Entity<SchizophreniaComponent> ent)
     {
         return !_mobState.IsIncapacitated(ent.Owner);
     }

@@ -1,11 +1,9 @@
 using Content.Server.Chat.Managers;
-using Content.Server.Chat.Systems;
 using Content.Server.Chemistry.Components;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.Systems;
-using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.NPC;
 using Content.Shared._Sunrise.Schizophrenia;
 using Content.Shared.Body.Components;
@@ -54,7 +52,6 @@ using Content.Shared.Mobs;
 using Content.Shared.Emoting;
 using Content.Shared.Speech.Components;
 using Robust.Shared.Map.Components;
-using Robust.Shared.Physics.Components;
 using Content.Shared.Maps;
 using Content.Shared.Nutrition.Components;
 using Robust.Shared.Containers;
@@ -441,8 +438,8 @@ public sealed partial class SchizophreniaSystem
         if (!HasComp<MeleeWeaponComponent>(mob))
             EnsureComp<MeleeWeaponComponent>(mob);
 
-        if (TryComp<HallucinationEntityComponent>(mob, out var halluComp))
-            halluComp.IsAttacker = true;
+        if (!HasComp<MeleeWeaponComponent>(mob))
+            EnsureComp<MeleeWeaponComponent>(mob);
 
         _combat.SetInCombatMode(mob, true);
 

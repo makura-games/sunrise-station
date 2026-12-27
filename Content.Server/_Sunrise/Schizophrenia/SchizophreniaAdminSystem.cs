@@ -95,7 +95,6 @@ public sealed partial class SchizophreniaSystem
             }
         }
 
-        EnsureComp<SchizophreniaComponent>(target);
         _adminLogger.Add(
             LogType.AdminMessage,
             LogImpact.Medium,

@@ -54,17 +54,7 @@ public sealed partial class HallucinationEntityComponent : Component
     /// </summary>
     [DataField]
     public bool DespawnOnInteract = true;
-    /// <summary>
-    /// Должен ли фантом преследовать и атаковать владельца.
-    /// </summary>
-    [DataField]
-    public bool IsAttacker;
 
-    /// <summary>
-    /// Время следующего замаха/атаки фантома.
-    /// </summary>
-    [DataField]
-    public TimeSpan NextAttackTime;
     /// <summary>
     /// Время срабатывания выстрела при фейковом самоубийстве (если не равно TimeSpan.Zero).
     /// </summary>

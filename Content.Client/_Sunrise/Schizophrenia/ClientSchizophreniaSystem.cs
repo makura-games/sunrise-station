@@ -6,7 +6,6 @@ using Content.Client.UserInterface.Systems.Actions.Controls;
 using Content.Client.UserInterface.Systems.Alerts.Controls;
 using Content.Client.UserInterface.Systems.Chat;
 using Content.Shared._Sunrise.Schizophrenia;
-using Content.Shared.CCVar;
 using Content.Shared.Chat;
 using Content.Shared.Doors.Components;
 using Content.Shared.Examine;
@@ -24,7 +23,6 @@ using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
-using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
 using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Map;
@@ -49,9 +47,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     [Dependency] private TransformSystem _transform = default!;
     [Dependency] private IOverlayManager _overlayManager = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
-    [Dependency] private ITileDefinitionManager _tileDefManager = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
-    [Dependency] private StandingStateSystem _standing = default!;
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private IResourceCache _resCache = default!;
@@ -118,7 +114,6 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
     private TimeSpan _hideLivingEndTime;
     private float _hideLivingRadius = 15f;
-    private readonly Dictionary<EntityUid, bool> _hiddenLivingSprites = new();
 
     private readonly List<(MapCoordinates Coords, TimeSpan PlayTime, SoundSpecifier Sound)> _pendingWallSteps = new();
     private readonly List<(EntityUid Entity, TimeSpan DespawnTime, bool ChasePlayer, EntityUid Target)> _hallucinations = new();
@@ -233,9 +228,6 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         if (_spaceOverlay != null && _timing.CurTime >= _spaceOverlayEndTime)
             EndSpaceIllusion();
 
-        if (_activeEyeSprite != null && _timing.CurTime >= _eyeUiEndTime)
-            EndEyeUiIllusion();
-
         if (_hideLivingEndTime != TimeSpan.Zero)
         {
             if (_timing.CurTime >= _hideLivingEndTime)
@@ -246,30 +238,6 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
         if (_corpsesVignetteOverlay != null && _timing.CurTime >= _corpsesVignetteFadeOutEndTime)
             EndCorpsesVignette();
-
-        for (var i = _hallucinations.Count - 1; i >= 0; i--)
-        {
-            var (ent, despawn, _, _) = _hallucinations[i];
-            if (!Exists(ent) || _timing.CurTime >= despawn)
-            {
-                if (Exists(ent))
-                    QueueDel(ent);
-
-                _hallucinations.RemoveAt(i);
-            }
-        }
-
-        for (var i = _fakeSuicides.Count - 1; i >= 0; i--)
-        {
-            var (victim, restoreTime) = _fakeSuicides[i];
-            if (!Exists(victim) || _timing.CurTime >= restoreTime)
-            {
-                if (Exists(victim))
-                    _standing.Stand(victim, force: true);
-
-                _fakeSuicides.RemoveAt(i);
-            }
-        }
     }
 
     private void ClearAllClientEffects()
@@ -285,7 +253,6 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         _speechReplaceEndTime = TimeSpan.Zero;
         _speechReplaceCustomText = null;
         _pendingWallSteps.Clear();
-        CleanupClientHallucinations();
     }
 
     private void OnHallucination(SchizophreniaHallucinationEvent ev)
@@ -692,25 +659,6 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
         foreach (var child in control.Children)
             HideSpriteViewsRecursive(child);
-    }
-    private void PlayRusherFootstep(EntityUid phantom)
-    {
-        var coords = _transform.GetMapCoordinates(phantom);
-        if (!_map.TryFindGridAt(coords, out var gridUid, out var grid))
-            return;
-
-        var tileIndices = _map.WorldToTile(gridUid, grid, coords.Position);
-        if (!_map.TryGetTileRef(gridUid, grid, tileIndices, out var tileRef) || tileRef.Tile.IsEmpty)
-            return;
-
-        if (_tileDefManager[tileRef.Tile.TypeId] is not ContentTileDefinition tileDef || tileDef.FootstepSounds == null)
-            return;
-
-        var audioParams = AudioParams.Default
-            .WithVolume(6f)
-            .WithPitchScale(1.65f);
-
-        _audio.PlayEntity(tileDef.FootstepSounds, Filter.Local(), phantom, false, audioParams);
     }
     private abstract class BaseVignetteOverlay : Overlay
     {
@@ -1175,17 +1123,6 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         _corpsesVignetteFadeOutEndTime = TimeSpan.Zero;
     }
 
-    private void CleanupClientHallucinations()
-    {
-        for (var i = _hallucinations.Count - 1; i >= 0; i--)
-        {
-            var (ent, _, _, _) = _hallucinations[i];
-            if (Exists(ent))
-                QueueDel(ent);
-        }
-
-        _hallucinations.Clear();
-    }
     private void TriggerTeslaIllusion(EntityUid player, SchizophreniaComponent comp)
     {
         EndTeslaIllusion();

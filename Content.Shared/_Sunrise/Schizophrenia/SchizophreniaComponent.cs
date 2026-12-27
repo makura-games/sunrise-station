@@ -697,12 +697,6 @@ public enum HallucinationType : byte
 }
 
 /// <summary>
-/// Событие завершения таймера подготовки к фейковому самоубийству двойника.
-/// </summary>
-[Serializable, NetSerializable]
-public sealed partial class FakeSuicideDoAfterEvent : SimpleDoAfterEvent;
-
-/// <summary>
 /// Сетевое событие, отправляемое с сервера конкретному клиенту для запуска галлюцинации.
 /// </summary>
 [Serializable, NetSerializable]
@@ -719,4 +713,3 @@ public sealed partial class SchizophreniaHallucinationEvent(
     public string? CustomText = customText;
     public int Variant = variant;
 }
-
