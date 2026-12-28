@@ -54,6 +54,19 @@ public sealed partial class ExtraTab : Control
         Control.AddOptionCheckBox(SunriseCCVars.VoteMusicDisable, VoteMusicDisableCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.RoundEndMusicEnabled, RoundEndMusicCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.MuteGhostRoleNotification, MuteGhostRoleNotificationCheckBox);
+        Control.AddOptionCheckBox(SunriseCCVars.EnhancedPopups, EnhancedPopups);
+        Control.AddOptionCheckBox(SunriseCCVars.EnhancedEmotePopups, EnhancedEmotePopups);
+        Control.AddOptionDropDown(SunriseCCVars.PopupTheme, PopupTheme,
+        [
+            new("pixel", _loc.GetString("sunrise-popup-settings-pixel")),
+            new("minimal", _loc.GetString("sunrise-popup-settings-minimal")),
+        ]);
+        Control.AddOptionPercentSlider(SunriseCCVars.PopupScale, PopupScale, min: 0.75f, max: 1.5f);
+        Control.AddOptionPercentSlider(SunriseCCVars.PopupTextOpacity, PopupOpacity);
+        Control.AddOptionPercentSlider(SunriseCCVars.PopupDuration, PopupDuration, min: 0.5f, max: 2f);
+        Control.AddOptionCheckBox(SunriseCCVars.PopupAnimations, PopupAnimations);
+        Control.AddOptionCheckBox(SunriseCCVars.PopupAvoidOverlap, PopupAvoidOverlap);
+
         Control.AddOptionCheckBox(SunriseCCVars.TracesEnabled, TracesCheckBox);
 
         Control.AddOptionCheckBox(SunriseCCVars.PlayHeartBeatSound, PlayHeartbeatSound);
