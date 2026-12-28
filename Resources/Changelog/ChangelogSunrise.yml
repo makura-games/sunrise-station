@@ -5596,3 +5596,19 @@
     message: В КПК ДО и из обучения больше нельзя класть любые предметы.
   id: 2099
   url: https://github.com/makura-games/sunrise-station/pull/5058
+- author: Hexe2014
+  time: '2026-12-28T07:22:14.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Настенные панели воздушной тревоги снова корректно отображают индикаторы состояния.
+  id: 2100
+  url: https://github.com/makura-games/sunrise-station/pull/5020
+  media:
+  - url: https://github.com/user-attachments/assets/607f2042-3163-4b3d-b1f1-047f7add0176
+    description: 'БЫЛО:'
+  - url: https://github.com/user-attachments/assets/24fba7e3-09b3-431e-bd7f-d6865378c71a
+    description: 'СТАЛО:'
+  - url: https://github.com/user-attachments/assets/622a08db-58f9-415a-9f37-b2d31f434c08
+    description: image
+  - url: https://github.com/user-attachments/assets/99bb3244-2a02-4bd8-8721-0815de0dcafa
+    description: image
