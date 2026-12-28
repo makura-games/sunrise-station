@@ -1,0 +1,11 @@
+ent-SunriseAnomalyTemporal = { ent-BaseAnomaly }
+    .suffix = Временная
+    .desc = { ent-BaseAnomaly.desc }
+ent-SunriseTemporalAnomalyField = поле временной аномалии
+ent-SunriseTemporalAnomalyAftermath = поле временного коллапса
+ent-SunriseAnomalyCoreTemporal = { ent-BaseAnomalyCore }
+    .suffix = Временная
+    .desc = { ent-BaseAnomalyCore.desc }
+ent-SunriseAnomalyCoreTemporalInert = { ent-BaseAnomalyInertCore }
+    .suffix = Временная, Инертный
+    .desc = { ent-BaseAnomalyInertCore.desc }

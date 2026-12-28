@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Shared.Body;
+using Content.Shared.Chat.Prototypes;
 using Content.Shared.Humanoid;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Humanoid.Prototypes;
@@ -56,9 +57,36 @@ public sealed partial class SunriseHumanoidBodySystem : EntitySystem
         if (!TryComp<SunriseHumanoidBaseLayersComponent>(source, out var sourceLayers))
             return;
 
+        ApplyBaseLayersData(target, sourceLayers.PermanentlyHidden, sourceLayers.CustomBaseLayers);
+    }
+
+    /// <summary>Применяет сохранённый профиль гуманоида на восстановленное тело.</summary>
+    public void ApplyHumanoidProfileData(
+        EntityUid target,
+        ProtoId<SpeciesPrototype> species,
+        Sex sex,
+        Gender gender,
+        int age,
+        ProtoId<EmoteSoundsPrototype> voice)
+    {
+        var targetProfile = EnsureComp<HumanoidProfileComponent>(target);
+        targetProfile.Species = species;
+        targetProfile.Sex = sex;
+        targetProfile.Gender = gender;
+        targetProfile.Age = age;
+        targetProfile.Voice = voice;
+        Dirty(target, targetProfile);
+    }
+
+    /// <summary>Применяет сохранённые базовые слои гуманоида Sunrise на восстановленное тело.</summary>
+    public void ApplyBaseLayersData(
+        EntityUid target,
+        HashSet<HumanoidVisualLayers> permanentlyHidden,
+        Dictionary<HumanoidVisualLayers, CustomBaseLayerInfo> customBaseLayers)
+    {
         var targetLayers = EnsureComp<SunriseHumanoidBaseLayersComponent>(target);
-        targetLayers.PermanentlyHidden = new(sourceLayers.PermanentlyHidden);
-        targetLayers.CustomBaseLayers = CloneCustomBaseLayers(sourceLayers.CustomBaseLayers);
+        targetLayers.PermanentlyHidden = new(permanentlyHidden);
+        targetLayers.CustomBaseLayers = CloneCustomBaseLayers(customBaseLayers);
         Dirty(target, targetLayers);
     }
 
@@ -208,7 +236,7 @@ public sealed partial class SunriseHumanoidBodySystem : EntitySystem
         _visualBody.ApplyMarkings(uid, CloneMarkings(applied));
     }
 
-    private static Dictionary<ProtoId<OrganCategoryPrototype>, Dictionary<HumanoidVisualLayers, List<Marking>>> CloneMarkings(
+    public static Dictionary<ProtoId<OrganCategoryPrototype>, Dictionary<HumanoidVisualLayers, List<Marking>>> CloneMarkings(
         Dictionary<ProtoId<OrganCategoryPrototype>, Dictionary<HumanoidVisualLayers, List<Marking>>> source)
     {
         var clone = new Dictionary<ProtoId<OrganCategoryPrototype>, Dictionary<HumanoidVisualLayers, List<Marking>>>(source.Count);
@@ -231,7 +259,7 @@ public sealed partial class SunriseHumanoidBodySystem : EntitySystem
         return clone;
     }
 
-    private static Dictionary<HumanoidVisualLayers, CustomBaseLayerInfo> CloneCustomBaseLayers(
+    public static Dictionary<HumanoidVisualLayers, CustomBaseLayerInfo> CloneCustomBaseLayers(
         Dictionary<HumanoidVisualLayers, CustomBaseLayerInfo> source)
     {
         var clone = new Dictionary<HumanoidVisualLayers, CustomBaseLayerInfo>(source.Count);
