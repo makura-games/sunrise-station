@@ -5589,3 +5589,47 @@
     message: Исправлена задержка реакции икры королевы карпов на изменение объёма жидкости под ней.
   id: 2098
   url: https://github.com/makura-games/sunrise-station/pull/5049
+- author: Kaiten
+  time: '2026-12-28T07:11:17.0000000+00:00'
+  changes:
+  - type: Fix
+    message: В КПК ДО и из обучения больше нельзя класть любые предметы.
+  id: 2099
+  url: https://github.com/makura-games/sunrise-station/pull/5058
+- author: Hexe2014
+  time: '2026-12-28T07:22:14.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Настенные панели воздушной тревоги снова корректно отображают индикаторы состояния.
+  id: 2100
+  url: https://github.com/makura-games/sunrise-station/pull/5020
+  media:
+  - url: https://github.com/user-attachments/assets/607f2042-3163-4b3d-b1f1-047f7add0176
+    description: 'БЫЛО:'
+  - url: https://github.com/user-attachments/assets/24fba7e3-09b3-431e-bd7f-d6865378c71a
+    description: 'СТАЛО:'
+  - url: https://github.com/user-attachments/assets/622a08db-58f9-415a-9f37-b2d31f434c08
+    description: image
+  - url: https://github.com/user-attachments/assets/99bb3244-2a02-4bd8-8721-0815de0dcafa
+    description: image
+- author: NekutGit
+  time: '2026-12-28T07:25:11.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлен канал сервиса для гарнитуры гк.
+  id: 2101
+  url: https://github.com/makura-games/sunrise-station/pull/5002
+- author: Kaiten
+  time: '2026-12-28T07:26:51.0000000+00:00'
+  changes:
+  - type: Tweak
+    message: Растворители и имплант блюспейса можно прожимать из любого состояния,  в том числе из крита.
+  id: 2102
+  url: https://github.com/makura-games/sunrise-station/pull/4844
+- author: KrytoiChuvaaak
+  time: '2026-12-28T15:17:59.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Ручная активация редспейс-импланта теперь засчитывает цель «выжить».
+  id: 2103
+  url: https://github.com/makura-games/sunrise-station/pull/4950
