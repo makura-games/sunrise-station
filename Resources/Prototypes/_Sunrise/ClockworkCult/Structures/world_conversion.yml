@@ -24,7 +24,6 @@
       - Cogscarab
     allowedFactions:
     - ClockworkCult
-    electrocute: false
     allowWhenOpen: true
     paralyzeTime: 2
     refreshParalyze: true

@@ -1,9 +1,7 @@
 using Content.Server.Doors.Systems;
-using Content.Server.Electrocution;
 using Content.Shared._Sunrise.Doors;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Doors.Components;
-using Content.Shared.Electrocution;
 using Content.Shared.Popups;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
@@ -18,7 +16,6 @@ namespace Content.Server._Sunrise.Doors;
 public sealed partial class CultDoorSystem : SharedCultDoorSystem
 {
     [Dependency] private DoorSystem _doors = default!;
-    [Dependency] private ElectrocutionSystem _electrocution = default!;
     [Dependency] private DamageableSystem _damage = default!;
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private ThrowingSystem _throwing = default!;
@@ -27,7 +24,6 @@ public sealed partial class CultDoorSystem : SharedCultDoorSystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private EntityQuery<DoorComponent> _doorQuery = default!;
-    [Dependency] private EntityQuery<ElectrifiedComponent> _electrifiedQuery = default!;
 
     private readonly Dictionary<EntityUid, TimeSpan> _nextBumpReactions = new();
 
@@ -53,11 +49,8 @@ public sealed partial class CultDoorSystem : SharedCultDoorSystem
             return false;
         if (isBump && _nextBumpReactions.TryGetValue(user, out var nextBump) && _timing.CurTime < nextBump)
             return false;
-        if (!ent.Comp.Electrocute && ent.Comp.Damage == null && ent.Comp.ParalyzeTime <= 0f &&
+        if (ent.Comp.Damage == null && ent.Comp.ParalyzeTime <= 0f &&
             ent.Comp.ThrowSpeed <= 0f && ent.Comp.DenyPopup == null && ent.Comp.DenySound == null)
-            return false;
-        if (ent.Comp.Electrocute && (!_electrifiedQuery.TryComp(ent, out var electrified) ||
-            electrified.NextShock > _timing.CurTime))
             return false;
         return true;
     }
@@ -66,16 +59,6 @@ public sealed partial class CultDoorSystem : SharedCultDoorSystem
     {
         if (!CanReact(ent, user, isBump: isBump) || !Resolve(ent, ref ent.Comp))
             return false;
-
-        if (ent.Comp.Electrocute)
-        {
-            // Целые провода сбрасывают Enabled при смене питания. Все автоматические триггеры в YAML отключены.
-            var electrified = _electrifiedQuery.Comp(ent);
-            if (!electrified.Enabled)
-                _electrocution.SetElectrified((ent.Owner, electrified), true);
-            if (!_electrocution.TryDoElectrifiedAct(ent, user))
-                return false;
-        }
 
         ent.Comp.NextReactionTime = _timing.CurTime + ent.Comp.Cooldown;
         if (isBump && ent.Comp.BumpCooldown > TimeSpan.Zero)

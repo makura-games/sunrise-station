@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared.Construction.Prototypes;
 using Robust.Shared.Map;
 using Content.Shared.GameTicking;
@@ -115,12 +116,15 @@ public sealed partial class RadialConstructionSystem : EntitySystem
         return _whitelist.IsValid(ent.Comp.Whitelist, user);
     }
 
+    /// <summary>Возвращает все радиальные рецепты для указанной постройки.</summary>
+    public IEnumerable<RadialStructureRecipePrototype> GetRecipes(string constructionId)
+        => _proto.EnumeratePrototypes<RadialStructureRecipePrototype>()
+            .Where(recipe => recipe.ResultConstruction.Id == constructionId);
+
     public bool CanConstructByConstructionId(EntityUid user, string constructionId, bool quiet = false)
     {
-        foreach (var recipe in _proto.EnumeratePrototypes<RadialStructureRecipePrototype>())
+        foreach (var recipe in GetRecipes(constructionId))
         {
-            if (recipe.ResultConstruction.Id != constructionId)
-                continue;
 
             if (!CanConstruct(user, recipe, quiet))
                 return false;
@@ -233,16 +237,12 @@ public sealed partial class RadialConstructionSystem : EntitySystem
     {
         var mapId = _transform.ToMapCoordinates(location).MapId;
         reservation = default!;
-        var requiresFreeClockworkArea = false;
-        foreach (var recipe in _proto.EnumeratePrototypes<RadialStructureRecipePrototype>())
+        foreach (var recipe in GetRecipes(constructionId))
         {
-            if (recipe.ResultConstruction.Id != constructionId)
-                continue;
-            requiresFreeClockworkArea |= recipe.RequiresFreeClockworkArea;
             if (!CanConstructOnMap(user, recipe, location, false))
                 return false;
         }
-        reservation = new ConstructionReservation(this, user, constructionId, mapId, location, requiresFreeClockworkArea);
+        reservation = new ConstructionReservation(this, user, constructionId, mapId, location);
         _reservations.Add(reservation);
         _quotaMenusDirty = true;
         return true;
@@ -253,10 +253,9 @@ public sealed partial class RadialConstructionSystem : EntitySystem
         if (!_reservations.Contains(reservation) || _transform.ToMapCoordinates(location).MapId != reservation.MapId)
             return false;
 
-        foreach (var recipe in _proto.EnumeratePrototypes<RadialStructureRecipePrototype>())
+        foreach (var recipe in GetRecipes(reservation.ConstructionId))
         {
-            if (recipe.ResultConstruction.Id == reservation.ConstructionId &&
-                !CanConstructOnMap(reservation.User, recipe, location, false, reservation))
+            if (!CanConstructOnMap(reservation.User, recipe, location, false, reservation))
                 return false;
         }
         return true;
@@ -264,6 +263,9 @@ public sealed partial class RadialConstructionSystem : EntitySystem
 
     public void TrackUnfinishedConstruction(ConstructionReservation reservation, EntityUid structure)
     {
+        if (!GetRecipes(reservation.ConstructionId).Any(recipe => recipe.MaxCountPerMap != null))
+            return;
+
         EnsureComp<RadialConstructionInProgressComponent>(structure).ConstructionId = reservation.ConstructionId;
         RefreshQuotaEntity(structure);
     }
@@ -275,17 +277,14 @@ public sealed partial class RadialConstructionSystem : EntitySystem
         public readonly string ConstructionId;
         public readonly MapId MapId;
         public readonly EntityCoordinates Location;
-        /// <summary>Рецепт резервирует свободную область для культовой постройки.</summary>
-        public readonly bool RequiresFreeClockworkArea;
 
-        internal ConstructionReservation(RadialConstructionSystem system, EntityUid user, string constructionId, MapId mapId, EntityCoordinates location, bool requiresFreeClockworkArea)
+        internal ConstructionReservation(RadialConstructionSystem system, EntityUid user, string constructionId, MapId mapId, EntityCoordinates location)
         {
             _system = system;
             User = user;
             ConstructionId = constructionId;
             MapId = mapId;
             Location = location;
-            RequiresFreeClockworkArea = requiresFreeClockworkArea;
         }
 
         public void Dispose()

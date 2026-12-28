@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Server.Station.Systems;
 using Content.Shared._Sunrise.ClockworkCult.Components;
 using Content.Shared._Sunrise.Disguise;
@@ -72,7 +73,8 @@ public sealed partial class ClockworkConstructionPolicySystem : EntitySystem
         {
             foreach (var pending in _construction.Reservations)
             {
-                if (pending == ownReservation || !pending.RequiresFreeClockworkArea)
+                if (pending == ownReservation ||
+                    !_construction.GetRecipes(pending.ConstructionId).Any(recipe => recipe.RequiresFreeClockworkArea))
                     continue;
                 if (AreBeaconsTooClose(location, pending.Location))
                 {

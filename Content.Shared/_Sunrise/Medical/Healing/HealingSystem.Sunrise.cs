@@ -42,7 +42,7 @@ public sealed partial class HealingSystem
     }
 
     /// <summary>
-    /// Списывает требуемое число единиц стака до применения лечения и сообщает, нужно ли остановить повтор.
+    /// Списывает требуемое число единиц стака после применения лечения и сообщает, нужно ли остановить повтор.
     /// </summary>
     private bool TryConsumeRequiredStack(
         Entity<HealingComponent> healing,

@@ -33,6 +33,9 @@ public sealed partial class SunriseExpandingWaveOverlay : Overlay
     private readonly List<ShaderInstance> _shaderPool = new();
     private readonly List<ActiveWave> _waves = new();
     private bool _reducedMotion;
+    // Храним недавние остановки для запоздавших сетевых сообщений.
+    private const int StopHistoryLimit = MaxActiveWaves * 4;
+    private readonly Queue<uint> _stopOrder = new();
     private readonly HashSet<uint> _stopped = new();
 
     private sealed class ActiveWave
@@ -201,7 +204,12 @@ public sealed partial class SunriseExpandingWaveOverlay : Overlay
         if (waveId == 0)
             return;
 
-        _stopped.Add(waveId);
+        if (_stopped.Add(waveId))
+        {
+            _stopOrder.Enqueue(waveId);
+            if (_stopOrder.Count > StopHistoryLimit)
+                _stopped.Remove(_stopOrder.Dequeue());
+        }
         for (var i = _waves.Count - 1; i >= 0; i--)
         {
             if (_waves[i].WaveId == waveId)
@@ -216,6 +224,7 @@ public sealed partial class SunriseExpandingWaveOverlay : Overlay
     {
         _waves.Clear();
         _stopped.Clear();
+        _stopOrder.Clear();
     }
 
     protected override void FrameUpdate(FrameEventArgs args) => UpdateWaves(args.DeltaSeconds);

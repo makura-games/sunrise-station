@@ -217,7 +217,18 @@ public sealed partial class SoulCaptureSystem : EntitySystem
                          !_player.TryGetSessionById(userId, out var session) ||
                          session.Status == SessionStatus.Disconnected);
             if (searching)
+            {
+                // Извлечённый мозг остаётся в мире. Освобождаем разум до запуска гостроли,
+                // чтобы другой сосуд не мог повторно использовать тот же источник.
+                if (!consumeBody && hasMind)
+                {
+                    _mind.TransferTo(mindId, null, ghostCheckOverride: settings.GhostCheckOverride);
+                    if (_mind.TryGetMind(target, out _, out _))
+                        return false;
+                }
+
                 BeginSoulSearch(vessel);
+            }
             else if (hasMind)
             {
                 _mind.TransferTo(mindId, vessel, ghostCheckOverride: settings.GhostCheckOverride);

@@ -99,19 +99,6 @@ public sealed partial class ChatSystem
         RaiseLocalEvent(new CollectiveMindSpokeEvent(source, message, receivers, collectiveMind.ID) { SuppressWhisper = silent });
     }
 
-    /// <summary>
-    /// Отправляет локальный шёпот сущности без маршрутизации через радио, коллективный разум или похитителей.
-    /// </summary>
-    public void SendCollectiveMindWhisper(
-        EntityUid source,
-        string message,
-        ChatTransmitRange range = ChatTransmitRange.Normal,
-        bool hideLog = true,
-        bool ignoreActionBlocker = false)
-    {
-        SendEntityWhisper(source, message, range, null, null, hideLog, ignoreActionBlocker);
-    }
-
     private Filter GetPlayersWithWorkingSpeakers()
         => _announcementSpeaker.FilterByWorkingSpeakers(_playerManager.Sessions);
 

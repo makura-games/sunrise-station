@@ -223,4 +223,3 @@ public sealed partial class SunriseScreenEffectsSystem : EntitySystem
 
     }
 }
-

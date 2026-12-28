@@ -39,7 +39,6 @@
       - Cogscarab
     allowedFactions:
     - ClockworkCult
-    electrocute: false
     allowWhenOpen: true
     paralyzeTime: 4
     refreshParalyze: true
@@ -94,7 +93,6 @@
       - Cogscarab
     allowedFactions:
     - ClockworkCult
-    electrocute: false
     allowWhenOpen: true
     paralyzeTime: 4
     refreshParalyze: true
