@@ -200,8 +200,8 @@
     fillPrototype: BulletArtilleryShapnelShort
     capacity: 6
     randomAngle: true
-    minVelocity: 1
-    maxVelocity: 2
+    minVelocity: 8 # Sunrise edit - ускоряем разлёт осколков
+    maxVelocity: 12
   - type: RadarBlip
     color: "#44FFAA"
     scale: 1
@@ -248,8 +248,8 @@
     fillPrototype: BulletArtilleryShapnelShort
     capacity: 6
     randomAngle: true
-    minVelocity: 1
-    maxVelocity: 2
+    minVelocity: 8 # Sunrise edit - ускоряем разлёт осколков
+    maxVelocity: 12
   - type: TimedDespawn
     lifetime: 0.25
 
@@ -394,8 +394,8 @@
     fillPrototype: BulletArtilleryShapnelShort
     capacity: 10
     randomAngle: true
-    minVelocity: 1
-    maxVelocity: 3
+    minVelocity: 8 # Sunrise edit - ускоряем разлёт осколков
+    maxVelocity: 12
   - type: RadarBlip
     color: "#44FFAA"
     scale: 1
@@ -429,8 +429,8 @@
     fillPrototype: BulletArtilleryShapnelShort
     capacity: 4
     randomAngle: true
-    minVelocity: 1
-    maxVelocity: 2
+    minVelocity: 8 # Sunrise edit - ускоряем разлёт осколков
+    maxVelocity: 12
   - type: TimedDespawn
     lifetime: 0.25
 

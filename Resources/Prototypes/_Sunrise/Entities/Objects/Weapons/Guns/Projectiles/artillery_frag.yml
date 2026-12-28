@@ -35,8 +35,8 @@
     fillPrototype: BulletArtilleryShapnel
     capacity: 16
     randomAngle: true
-    minVelocity: 1
-    maxVelocity: 3
+    minVelocity: 8
+    maxVelocity: 12
   - type: SpawnOnDespawn
     prototype: SunriseBulletArtilleryFragSelfExplode
   - type: PointLight
@@ -77,8 +77,8 @@
     fillPrototype: BulletArtilleryShapnel
     capacity: 16
     randomAngle: true
-    minVelocity: 1
-    maxVelocity: 3
+    minVelocity: 8
+    maxVelocity: 12
   - type: TimedDespawn
     lifetime: 0.25
 
