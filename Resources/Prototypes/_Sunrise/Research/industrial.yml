@@ -19,7 +19,7 @@
   id: Clarke
   name: research-technology-clarke
   icon:
-    sprite: Objects/Specific/Mech/clarke.rsi
+    sprite: _Sunrise/Objects/Specific/Mech/clarke.rsi
     state: clarke
   discipline: Industrial
   tier: 2
