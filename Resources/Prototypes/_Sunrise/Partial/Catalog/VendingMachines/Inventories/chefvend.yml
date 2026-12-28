@@ -1,0 +1,5 @@
+- type: !PartialOnly vendingMachineInventory
+  id: ChefvendInventory
+  startingInventory:
+    FoodCondimentBottleSoySauce: 2
+    FoodShakerSalt: 2
