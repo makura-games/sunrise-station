@@ -105,6 +105,8 @@ public sealed partial class TemporalAnomalySystem
 
         field.RecallActive = false;
         _activeRecallFields = Math.Max(0, _activeRecallFields - 1);
+        foreach (var target in field.RecallSnapshots.Keys)
+            _capturedTargets.Remove(target);
         field.RecallSnapshots.Clear();
         field.RecallSeen.Clear();
         field.RecallSpawnedPuddles.Clear();
@@ -229,7 +231,10 @@ public sealed partial class TemporalAnomalySystem
 
             RestoreRecallBatch(temporal, _recalledTargets);
             foreach (var target in _recalledTargets)
+            {
                 temporal.RecallSnapshots.Remove(target);
+                _capturedTargets.Remove(target);
+            }
         }
     }
 
@@ -348,6 +353,8 @@ public sealed partial class TemporalAnomalySystem
             field.RecallSpawnedPuddles.Clear();
         }
 
+        foreach (var target in field.RecallSnapshots.Keys)
+            _capturedTargets.Remove(target);
         field.RecallSnapshots.Clear();
         field.RecallSeen.Clear();
     }

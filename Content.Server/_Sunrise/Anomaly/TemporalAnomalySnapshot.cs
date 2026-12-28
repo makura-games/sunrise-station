@@ -44,7 +44,6 @@ internal sealed class TemporalAnomalySnapshot
     public float? Thirst;
     public bool? FlammableOnFire;
     public float? FlammableFireStacks;
-    public int? StackCount;
     public float? BatteryCharge;
     public bool? CartridgeSpent;
     public bool? Welded;

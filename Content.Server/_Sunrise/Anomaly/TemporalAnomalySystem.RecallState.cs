@@ -51,7 +51,6 @@ public sealed partial class TemporalAnomalySystem
     private const int MaxRecallContainerDepth = 8;
 
     [Dependency] private MetaDataSystem _recallMeta = default!;
-    [Dependency] private SharedStackSystem _recallStack = default!;
     [Dependency] private SharedBatterySystem _recallBattery = default!;
     [Dependency] private SharedMaterialStorageSystem _recallMaterialStorage = default!;
     [Dependency] private SharedStoreSystem _recallStore = default!;
@@ -111,7 +110,8 @@ public sealed partial class TemporalAnomalySystem
     [Dependency] private EntityQuery<WiresComponent> _recallWiresQuery = default!;
     [Dependency] private EntityQuery<WiresPanelComponent> _recallWiresPanelQuery = default!;
 
-    private readonly List<(string SlotId, EntityUid Item)> _slotCaptureBuffer = new();
+    // Снимком владеет только одно поле, даже если волны пересекаются.
+    private readonly HashSet<EntityUid> _capturedTargets = new();
     private readonly List<EntityUid> _ballisticRestoreBuffer = new();
     private readonly List<EntityUid?> _revolverRestoreBuffer = new();
     private readonly List<EntityUid> _attachmentBuffer = new();
@@ -125,6 +125,9 @@ public sealed partial class TemporalAnomalySystem
         int depth)
     {
         if (field.RecallSeen.Contains(target) || TerminatingOrDeleted(target) || EntityManager.IsQueuedForDeletion(target))
+            return;
+
+        if (!_capturedTargets.Add(target))
             return;
 
         var snapshot = CaptureRecallState(target, coordinates, targetTransform, capturedInContainer);
@@ -179,12 +182,11 @@ public sealed partial class TemporalAnomalySystem
 
         if (_recallItemSlotsQuery.TryComp(target, out var itemSlots))
         {
-            _recallItemSlots.CaptureRecallSlots((target, itemSlots), _slotCaptureBuffer);
-            foreach (var (slotId, item) in _slotCaptureBuffer)
-            {
-                (snapshot.ItemSlots ??= new()).Add((slotId, item));
+            // Вложенные слоты обходятся рекурсивно, поэтому список принадлежит снимку.
+            snapshot.ItemSlots = new();
+            _recallItemSlots.CaptureRecallSlots((target, itemSlots), snapshot.ItemSlots);
+            foreach (var (_, item) in snapshot.ItemSlots)
                 CaptureContainedChild(field, item, coordinates, depth + 1);
-            }
         }
 
         if (_recallEntityStorageQuery.TryComp(target, out var entityStorage))
@@ -226,7 +228,9 @@ public sealed partial class TemporalAnomalySystem
     private void CaptureExtendedState(EntityUid target, MetaDataComponent meta, TemporalAnomalySnapshot snapshot)
     {
         snapshot.Prototype = meta.EntityPrototype?.ID;
+        // Разделение, объединение и расход стопок необратимы. Возвращаем только живую стопку.
         snapshot.RespawnEligible = snapshot.Prototype != null &&
+                                   !_recallStackQuery.HasComp(target) &&
                                    !_baseAnomalyQuery.HasComp(target) &&
                                    !_timeFieldQuery.HasComp(target) &&
                                    !_recallProjectileQuery.HasComp(target) &&
@@ -238,11 +242,8 @@ public sealed partial class TemporalAnomalySystem
             snapshot.EntityDescription = meta.EntityDescription;
         }
 
-        if (_recallStackQuery.TryComp(target, out var stack))
-            snapshot.StackCount = stack.Count;
-
-        if (_recallBatteryQuery.TryComp(target, out var battery))
-            snapshot.BatteryCharge = _recallBattery.GetCharge((target, battery));
+        if (_recallBatteryQuery.HasComp(target))
+            snapshot.BatteryCharge = _recallBattery.GetCharge(target).Charge;
 
         if (_recallMaterialStorageQuery.TryComp(target, out var materialStorage))
             snapshot.Materials = new Dictionary<ProtoId<MaterialPrototype>, int>(materialStorage.Storage);
@@ -478,12 +479,6 @@ public sealed partial class TemporalAnomalySystem
 
     private void RestoreExtendedState(EntityUid target, TemporalAnomalySnapshot snapshot, bool wasRespawned)
     {
-        if (snapshot.StackCount is { } stackCount && _recallStackQuery.TryComp(target, out var stack))
-        {
-            if (stack.Count != stackCount)
-                _recallStack.SetCount((target, stack), stackCount);
-        }
-
         if (snapshot.BatteryCharge is { } batteryCharge && _recallBatteryQuery.TryComp(target, out var battery))
             _recallBattery.SetCharge((target, battery), batteryCharge);
 
