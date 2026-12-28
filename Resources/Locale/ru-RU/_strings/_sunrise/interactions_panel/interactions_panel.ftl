@@ -1,2 +1,2 @@
-verb-interactions-open = Взаимодействовать [F]
+verb-interactions-open = Взаимодействовать
 interactions-panel-window-title = Панель взаимодействий
