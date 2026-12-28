@@ -5626,3 +5626,10 @@
     message: Растворители и имплант блюспейса можно прожимать из любого состояния,  в том числе из крита.
   id: 2102
   url: https://github.com/makura-games/sunrise-station/pull/4844
+- author: KrytoiChuvaaak
+  time: '2026-12-28T15:17:59.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Ручная активация редспейс-импланта теперь засчитывает цель «выжить».
+  id: 2103
+  url: https://github.com/makura-games/sunrise-station/pull/4950
