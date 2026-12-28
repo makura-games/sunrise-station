@@ -1,0 +1,13 @@
+- type: !PartialOnly reagent
+  id: Nutriment
+  metabolisms:
+    Bloodstream:
+      metabolismRate: 1
+      effects:
+      - !type:HealthChange
+        damage:
+          types:
+            Mangleness: -0.25
+      - !type:Satiate
+        satiationType: Hunger
+        factor: 1

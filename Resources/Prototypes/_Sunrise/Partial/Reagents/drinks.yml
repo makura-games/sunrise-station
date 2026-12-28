@@ -1,0 +1,8 @@
+- type: !PartialOnly reagent
+  id: Water
+  metabolisms:
+    Bloodstream:
+      effects:
+      - !type:Satiate
+        satiationType: Thirst
+        factor: 4

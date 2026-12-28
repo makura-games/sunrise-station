@@ -451,9 +451,6 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Satiate
-        satiationType: Thirst
-        factor: 4
     Respiration:
       effects:
       - !type:HealthChange

@@ -186,11 +186,9 @@
       - ReagentId: Vitamin
         Quantity: 4
       - ReagentId: Nutriment
-        Quantity: 25 # восстановление голода 1:1
+        Quantity: 15 # восстановление голода 1:1
       - ReagentId: Saline
         Quantity: 4
-      - ReagentId: Water
-        Quantity: 15 # восстановление жажды 1:1.85-95 (15/25)
 
 
 - type: entity
