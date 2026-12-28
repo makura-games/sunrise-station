@@ -175,14 +175,7 @@
     guides:
     - Pipes
     - PipeNetworks
-    # Sunrise-start
-  - type: VentCrawTube
-    containerId: VentCrawTube
-  - type: VentCrawTransit
-  - type: ContainerContainer
-    containers:
-      VentCrawTube: !type:Container
-    # Sunrise-end
+  - type: VentCrawTube # Sunrise added - разрешаем ползание по портам устройства
 
 - type: entity
   parent: GasPipeBase
@@ -237,14 +230,7 @@
     guides:
     - Pipes
     - PipeNetworks
-    # Sunrise-start
-  - type: VentCrawTube
-    containerId: VentCrawTube
-  - type: VentCrawBend
-  - type: ContainerContainer
-    containers:
-      VentCrawTube: !type:Container
-    # Sunrise-end
+  - type: VentCrawTube # Sunrise added - разрешаем ползание по портам устройства
 
 - type: entity
   parent: GasPipeBase
@@ -292,18 +278,7 @@
     guides:
     - Pipes
     - PipeNetworks
-    # Sunrise-start
-  - type: VentCrawTube
-    containerId: VentCrawTube
-  - type: VentCrawJunction
-    degrees:
-      - 0
-      - 90
-      - -90
-  - type: ContainerContainer
-    containers:
-      VentCrawTube: !type:Container
-    # Sunrise-end
+  - type: VentCrawTube # Sunrise added - разрешаем ползание по портам устройства
 
 - type: entity
   parent: GasPipeBase
@@ -353,19 +328,7 @@
     guides:
     - Pipes
     - PipeNetworks
-    # Sunrise-start
-  - type: VentCrawTube
-    containerId: VentCrawTube
-  - type: VentCrawJunction
-    degrees:
-      - 0
-      - 90
-      - -90
-      - 180
-  - type: ContainerContainer
-    containers:
-      VentCrawTube: !type:Container
-    # Sunrise-end
+  - type: VentCrawTube # Sunrise added - разрешаем ползание по портам устройства
 
 - type: entity
   id: GasPipeBroken
@@ -458,6 +421,7 @@
         pipeLayer: 2
         volume: 50
   - type: GasPipeManifold
+  - type: VentCrawTube # Sunrise added - переход между слоями коллектора
   - type: AtmosMonitoringConsoleDevice
     navMapBlip: GasPipeManifold
     showAbsentConnections: false

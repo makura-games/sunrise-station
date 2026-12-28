@@ -1,25 +1,20 @@
-using Robust.Shared.Containers;
+using Robust.Shared.GameStates;
 
 namespace Content.Shared._Sunrise.VentCraw.Components;
 
-/// <summary>
-/// A component representing a vent that you can crawl through
-/// </summary>
-[RegisterComponent]
+/// <summary>Доступные порты трубы. Каждые четыре бита соответствуют направлениям одного слоя.</summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class VentCrawTubeComponent : Component
 {
-    [DataField("containerId")]
-    public string ContainerId { get; set; } = "VentCrawTube";
+    /// <summary>Порты, допустимые для ползания с учётом ориентации устройства.</summary>
+    [AutoNetworkedField]
+    public ushort Ports;
 
-    [ViewVariables]
-    public bool Connected;
+    /// <summary>Порты с проходимым соседом. Ссылки на сущности за пределами видимости не передаются.</summary>
+    [AutoNetworkedField]
+    public ushort Links;
 
-    [ViewVariables]
-    public Container Contents { get; set; } = null!;
-}
-
-[ByRefEvent]
-public record struct GetVentCrawsConnectableDirectionsEvent
-{
-    public Direction[] Connectable;
+    /// <summary>В коллекторе можно перейти на другой слой через противоположный порт.</summary>
+    [AutoNetworkedField]
+    public bool Manifold;
 }

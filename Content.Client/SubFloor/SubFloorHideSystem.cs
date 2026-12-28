@@ -65,9 +65,8 @@ public sealed partial class SubFloorHideSystem : SharedSubFloorHideSystem
 
         scannerRevealed &= !ShowAll; // no transparency for show-subfloor mode.
 
-        // Sunrise edit start - режим вентиляции раскрывает только трубы
-        var showVentPipe = IsVentPipeRevealed(uid);
-        var revealed = !covered || ShowAll || scannerRevealed || showVentPipe;
+        // Sunrise edit start - в вентиляции показываем только трубы своей сети
+        var revealed = IsRevealed(uid, covered, scannerRevealed, out var showVentPipe);
         // Sunrise edit end
 
         // set visibility & color of each layer
@@ -92,7 +91,32 @@ public sealed partial class SubFloorHideSystem : SharedSubFloorHideSystem
 
         _sprite.SetVisible((uid, args.Sprite), hasVisibleLayer || revealed);
 
-        UpdateRevealedDrawDepth((uid, component), args.Sprite, showVentPipe, scannerRevealed); // Sunrise edit - сохраняем глубину при повторных обновлениях и показе труб
+        // Sunrise edit start - сохраняем исходную глубину при смене режима видимости
+        /*
+        if (ShowAll)
+        {
+            // Allows sandbox mode to make wires visible over other stuff.
+            component.OriginalDrawDepth ??= args.Sprite.DrawDepth;
+            var drawDepthDifference = Shared.DrawDepth.DrawDepth.ThickPipe - (Shared.DrawDepth.DrawDepth.Overdoors + 1);
+            _sprite.SetDrawDepth((uid, args.Sprite), args.Sprite.DrawDepth - drawDepthDifference);
+        }
+        else if (scannerRevealed)
+        {
+            // Allows a t-ray to show wires/pipes above carpets/puddles.
+            if (component.OriginalDrawDepth is not null)
+                return;
+            component.OriginalDrawDepth = args.Sprite.DrawDepth;
+            var drawDepthDifference = Shared.DrawDepth.DrawDepth.ThickPipe - (Shared.DrawDepth.DrawDepth.Puddles + 1);
+            _sprite.SetDrawDepth((uid, args.Sprite), args.Sprite.DrawDepth - drawDepthDifference);
+        }
+        else if (component.OriginalDrawDepth.HasValue)
+        {
+            _sprite.SetDrawDepth((uid, args.Sprite), component.OriginalDrawDepth.Value);
+            component.OriginalDrawDepth = null;
+        }
+        */
+        UpdateRevealedDrawDepth((uid, component), args.Sprite, showVentPipe, scannerRevealed);
+        // Sunrise edit end
     }
 
     private void UpdateAll()
