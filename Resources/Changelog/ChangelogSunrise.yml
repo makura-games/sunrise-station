@@ -5619,3 +5619,10 @@
     message: Добавлен канал сервиса для гарнитуры гк.
   id: 2101
   url: https://github.com/makura-games/sunrise-station/pull/5002
+- author: Kaiten
+  time: '2026-12-28T07:26:51.0000000+00:00'
+  changes:
+  - type: Tweak
+    message: Растворители и имплант блюспейса можно прожимать из любого состояния,  в том числе из крита.
+  id: 2102
+  url: https://github.com/makura-games/sunrise-station/pull/4844
