@@ -243,7 +243,10 @@ public abstract partial class SharedMoverController : VirtualController
             var walkSpeed = moveSpeedComponent?.WeightlessWalkSpeed ?? MovementSpeedModifierComponent.DefaultBaseWalkSpeed;
             var sprintSpeed = moveSpeedComponent?.WeightlessSprintSpeed ?? MovementSpeedModifierComponent.DefaultBaseSprintSpeed;
 
-            wishDir = AssertValidWish(mover, walkSpeed, sprintSpeed);
+            // Sunrise edit start - передаём EntityUid для смятения без устаревшего Component.Owner
+            // wishDir = AssertValidWish(mover, walkSpeed, sprintSpeed);
+            wishDir = AssertValidWish(uid, mover, walkSpeed, sprintSpeed);
+            // Sunrise edit end
 
             var ev = new CanWeightlessMoveEvent(uid);
             RaiseLocalEvent(uid, ref ev, true);
@@ -282,7 +285,10 @@ public abstract partial class SharedMoverController : VirtualController
             var walkSpeed = moveSpeedComponent?.CurrentWalkSpeed ?? MovementSpeedModifierComponent.DefaultBaseWalkSpeed;
             var sprintSpeed = moveSpeedComponent?.CurrentSprintSpeed ?? MovementSpeedModifierComponent.DefaultBaseSprintSpeed;
 
-            wishDir = AssertValidWish(mover, walkSpeed, sprintSpeed);
+            // Sunrise edit start - передаём EntityUid для смятения без устаревшего Component.Owner
+            // wishDir = AssertValidWish(mover, walkSpeed, sprintSpeed);
+            wishDir = AssertValidWish(uid, mover, walkSpeed, sprintSpeed);
+            // Sunrise edit end
 
             if (wishDir != Vector2.Zero)
             {
@@ -620,13 +626,16 @@ public abstract partial class SharedMoverController : VirtualController
         return sound != null;
     }
 
-    private Vector2 AssertValidWish(InputMoverComponent mover, float walkSpeed, float sprintSpeed)
+    // Sunrise edit start - передаём EntityUid для смятения без устаревшего Component.Owner
+    // private Vector2 AssertValidWish(InputMoverComponent mover, float walkSpeed, float sprintSpeed)
+    private Vector2 AssertValidWish(EntityUid uid, InputMoverComponent mover, float walkSpeed, float sprintSpeed)
+    // Sunrise edit end
     {
         var (walkDir, sprintDir) = GetVelocityInput(mover);
 
         var total = walkDir * walkSpeed + sprintDir * sprintSpeed;
         // Sunrise added - смятение меняет ввод до применения ускорения
-        total = ModifySunriseMovementInput(mover, total, mover.Sprinting ? sprintSpeed : walkSpeed);
+        total = ModifySunriseMovementInput(uid, total, mover.Sprinting ? sprintSpeed : walkSpeed);
 
         var parentRotation = GetParentGridAngle(mover);
         var wishDir = _relativeMovement ? parentRotation.RotateVec(total) : total;

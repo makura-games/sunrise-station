@@ -109,6 +109,14 @@ public sealed partial class HealingSystem : EntitySystem
 
         // Re-verify that we can heal the damage.
         // Sunrise edit start - стак уже списан до изменения урона
+        // var dontRepeat = false;
+        // if (TryComp<StackComponent>(args.Used.Value, out var stackComp))
+        // {
+        //     _stacks.ReduceCount((args.Used.Value, stackComp), 1);
+        //
+        //     if (_stacks.GetCount((args.Used.Value, stackComp)) <= 0)
+        //         dontRepeat = true;
+        // }
         if (stackConsumed)
         {
         }
@@ -240,7 +248,6 @@ public sealed partial class HealingSystem : EntitySystem
         if (!PassesWhitelists(healing.Comp, target.Owner, user))
             return false;
         // Sunrise added end
-
         if (!Resolve(target, ref target.Comp, false))
             return false;
 
@@ -258,9 +265,10 @@ public sealed partial class HealingSystem : EntitySystem
             return false;
 
         // Sunrise edit start - проверка требуемого числа единиц стака до запуска DoAfter
+        // if (TryComp<StackComponent>(healing, out var stack) && stack.Count < 1)
         if (!HasRequiredStack(healing, target.Owner, user))
-            return false;
         // Sunrise edit end
+            return false;
 
         //Sunrise-Start
         if (TryComp<MobStateComponent>(target.Owner, out var state))

@@ -65,6 +65,6 @@ gun-revolver-cylinder-closed = The cylinder is closed
 examine-gun-spread-modifier-reduction = The spread has been reduced by [color=yellow]{$percentage}%[/color].
 examine-gun-spread-modifier-increase = The spread has been increased by [color=yellow]{$percentage}%[/color].
 examine-weapon-dismantle-on-shoot = This weapon may fall apart when fired ([color=yellow]{$chance}%[/color]).
-# Sunrise added start - попап для толстой перчатки и латунного голема
+# Sunrise added start - попап для толстых перчаток
 gun-Insulated-gloves = Your fingers are too thick to pull the trigger!
 # Sunrise added end

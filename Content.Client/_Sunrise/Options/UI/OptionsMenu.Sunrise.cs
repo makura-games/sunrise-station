@@ -80,8 +80,16 @@ public sealed partial class OptionsMenu
         ShowPage(_showSunrise);
     }
 
-    internal void SelectGameTab(int index)
+    internal void SelectCommandTab(int tab)
     {
+        // Команда options сохраняет прежнюю нумерацию с «Экстра» на нулевой позиции.
+        if (tab == 0)
+        {
+            ShowPage(true);
+            return;
+        }
+
+        var index = tab - 1;
         if ((uint) index >= Tabs.ChildCount || !Tabs.GetTabVisible(index))
             return;
 

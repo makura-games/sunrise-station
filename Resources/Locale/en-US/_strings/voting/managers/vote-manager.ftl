@@ -12,6 +12,7 @@ ui-vote-restart-no = No
 ui-vote-restart-abstain = Abstain
 
 ui-vote-gamemode-title = Next gamemode
+ui-vote-gamemode-auto-set = Only one game mode is available. Skipping the vote and selecting { $preset }.
 ui-vote-gamemode-tie = Tie for gamemode vote! Picking... { $picked }
 ui-vote-gamemode-win = { $winner } won the gamemode vote!
 

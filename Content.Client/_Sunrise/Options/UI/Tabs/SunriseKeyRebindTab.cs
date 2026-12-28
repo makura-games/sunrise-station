@@ -169,20 +169,41 @@ public sealed partial class SunriseKeyRebindTab : BoxContainer
         {
             var bindings = _input.GetKeyBindings(pending.Function);
             var previous = pending.Slot < bindings.Count ? bindings[pending.Slot] : null;
-            var registration = new KeyBindingRegistration
-            {
-                Function = pending.Function,
-                BaseKey = args.Key,
-                Mod1 = keys[0], Mod2 = keys[1], Mod3 = keys[2],
-                Priority = previous?.Priority ?? 0,
-                Type = previous?.BindingType ?? KeyBindingType.State,
-                CanFocus = args.Key is Keyboard.Key.MouseLeft or Keyboard.Key.MouseRight or Keyboard.Key.MouseMiddle,
-                CanRepeat = previous?.CanRepeat ?? false,
-            };
-            if (previous != null)
-                _input.RemoveBinding(previous);
+            var registration = previous == null
+                ? new KeyBindingRegistration { Function = pending.Function }
+                : CopyBinding(previous);
+            registration.BaseKey = args.Key;
+            registration.Mod1 = keys[0];
+            registration.Mod2 = keys[1];
+            registration.Mod3 = keys[2];
+            registration.CanFocus = args.Key is Keyboard.Key.MouseLeft or Keyboard.Key.MouseRight or Keyboard.Key.MouseMiddle;
+
+            // Движок добавляет привязки в конец списка. Возвращаем следующие за выбранной в том же порядке.
+            var following = bindings.Skip(pending.Slot + 1).Select(CopyBinding).ToArray();
+            for (var index = bindings.Count - 1; index >= pending.Slot; index--)
+                _input.RemoveBinding(bindings[index]);
             _input.RegisterBinding(registration);
+            foreach (var binding in following)
+                _input.RegisterBinding(binding);
         });
+    }
+
+    private static KeyBindingRegistration CopyBinding(IKeyBinding binding)
+    {
+        return new KeyBindingRegistration
+        {
+            Function = binding.Function,
+            BaseKey = binding.BaseKey,
+            Mod1 = binding.Mod1,
+            Mod2 = binding.Mod2,
+            Mod3 = binding.Mod3,
+            Priority = binding.Priority,
+            Type = binding.BindingType,
+            CanFocus = binding.CanFocus,
+            CanRepeat = binding.CanRepeat,
+            AllowSubCombs = binding.AllowSubCombs,
+            CommandWhenUIFocused = binding.CommandWhenUIFocused,
+        };
     }
 
     private void DeferSave(Action action)

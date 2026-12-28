@@ -142,9 +142,13 @@ public abstract partial class SharedExecutionSystem : EntitySystem
         {
             User = attacker,
             Used = (weapon, gunComponent),
+            ServerTriggerGuardPopup = true,
         };
 
         RaiseLocalEvent(weapon, ref shotAttempted);
+        if (!shotAttempted.Cancelled)
+            RaiseLocalEvent(attacker, ref shotAttempted);
+
         if (shotAttempted.Cancelled)
         {
             if (shotAttempted.Message != null)

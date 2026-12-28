@@ -1,4 +1,5 @@
 using Content.Shared._Sunrise.Photography;
+using Content.Shared.DoAfter;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._Sunrise.Silicons;
@@ -20,7 +21,7 @@ public readonly record struct StationAiDestination(NetEntity Target, string Name
 
 [Serializable, NetSerializable]
 public readonly record struct BorgTelemetry(int Health, int Charge, string Model, string Module, string Area,
-    bool Online, bool Camera, bool Locked, bool CanControl, bool CanDisable, bool HasBrain, int Modules);
+    bool Online, bool CanJump, bool CanTrack, bool Locked, bool CanControl, bool CanDisable, bool HasBrain, int Modules);
 
 [Serializable, NetSerializable]
 public readonly record struct BorgPhoto(string Author, PhotoLink Link, TimeSpan Timestamp = default);
@@ -72,6 +73,12 @@ public sealed class StationAiBorgCommandMessage(NetEntity target, BorgCommand co
     public readonly NetEntity Target = target;
     public readonly BorgCommand Command = command;
 }
+
+/// <summary>
+/// Завершает сброс прошивки киборга мультитулом при открытой панели техобслуживания.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed partial class BorgResetDoAfterEvent : SimpleDoAfterEvent;
 
 [Serializable, NetSerializable]
 public enum SiliconGalleryKey : byte

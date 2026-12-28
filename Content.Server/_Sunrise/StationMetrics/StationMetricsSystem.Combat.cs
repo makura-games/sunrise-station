@@ -4,6 +4,7 @@ using Content.Shared.Damage.Components;
 using Content.Shared.Emag.Components;
 using Content.Shared.Humanoid;
 using Content.Shared.Mech.Components;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Roles;
 using Content.Shared.Silicons.Borgs.Components;
 using Content.Shared.Silicons.StationAi;
@@ -148,7 +149,7 @@ public sealed partial class StationMetricsSystem
     private EntityUid? FindArmedCrewMob(EntityUid weapon)
     {
         return FindCarryingMob(weapon) is { } mob &&
-               _mobStateQuery.TryComp(mob, out var mobState) &&
+               TryComp<MobStateComponent>(mob, out var mobState) &&
                IsLiving(mobState) &&
                IsStationCrewMob(mob)
             ? mob
@@ -168,7 +169,7 @@ public sealed partial class StationMetricsSystem
             if (session.AttachedEntity is not { Valid: true } entity || Deleted(entity))
                 continue;
 
-            if (_mobStateQuery.TryComp(entity, out var mobState) && !IsLiving(mobState))
+            if (TryComp<MobStateComponent>(entity, out var mobState) && !IsLiving(mobState))
                 continue;
 
             var isBorg = TryComp<BorgChassisComponent>(entity, out var borg);
@@ -238,6 +239,17 @@ public sealed partial class StationMetricsSystem
             if (IsCombatBorgItem(module))
                 return true;
 
+            // До первого выбора модуля предметы ещё не созданы, а при выборе они переходят в руки борга.
+            if (TryComp<ItemBorgModuleComponent>(module, out var equipment))
+            {
+                foreach (var hand in equipment.Hands)
+                {
+                    if (hand.Item is { } itemId && _proto.TryIndex(itemId, out var itemProto) &&
+                        IsCombatBorgItem(itemProto))
+                        return true;
+                }
+            }
+
             foreach (var container in _containerSystem.GetAllContainers(module))
             {
                 foreach (var item in container.ContainedEntities)
@@ -249,6 +261,18 @@ public sealed partial class StationMetricsSystem
         }
 
         return false;
+    }
+
+    private bool IsCombatBorgItem(EntityPrototype proto)
+    {
+        if (proto.TryComp<GunComponent>(out _, _componentFactory) &&
+            !proto.TryComp<PacifismAllowedGunComponent>(out _, _componentFactory))
+            return true;
+
+        return proto.TryComp<MeleeWeaponComponent>(out var melee, _componentFactory) &&
+               (proto.TryComp<EnergySwordComponent>(out _, _componentFactory) ||
+                proto.TryComp<StaminaDamageOnHitRequiresToggleComponent>(out _, _componentFactory) ||
+                !proto.TryComp<ToolComponent>(out _, _componentFactory) && melee.Damage.GetTotal().Float() >= HeavyMeleeDamage);
     }
 
     private bool IsCombatBorgItem(EntityUid uid)
@@ -291,10 +315,10 @@ public sealed partial class StationMetricsSystem
 
     private EntityUid? FindCarryingMob(EntityUid uid)
     {
-        while (_xformQuery.TryComp(uid, out var xform) && xform.ParentUid.Valid)
+        while (TryComp(uid, out TransformComponent? xform) && xform.ParentUid.Valid)
         {
             uid = xform.ParentUid;
-            if (_mobStateQuery.HasComp(uid))
+            if (HasComp<MobStateComponent>(uid))
                 return uid;
         }
 

@@ -5,7 +5,7 @@ namespace Content.Shared._Sunrise.CollectiveMind;
 /// <summary>
 /// Изменяет каналы коллективного разума и синхронизирует только изменённый список.
 /// </summary>
-public sealed class SharedCollectiveMindSystem : EntitySystem
+public sealed partial class SharedCollectiveMindSystem : EntitySystem
 {
     /// <summary>Добавляет канал, сохраняя уникальность и порядок.</summary>
     public bool AddMind(Entity<CollectiveMindComponent?> ent, ProtoId<CollectiveMindPrototype> id)

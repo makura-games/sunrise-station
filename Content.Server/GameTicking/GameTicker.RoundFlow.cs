@@ -161,26 +161,7 @@ namespace Content.Server.GameTicking
 
             for (var i = 0; i < maps.Count; i++)
             {
-                // Sunrise added start - при ошибке предзагрузки карты чистим созданную карту и перезапускаем раунд, чтобы не уходить в бесконечный цикл утечки памяти.
-                var mapId = MapId.Nullspace;
-                try
-                {
-                    LoadGameMap(maps[i], out mapId);
-                }
-                catch (Exception e)
-                {
-                    if (mapId != MapId.Nullspace && _map.MapExists(mapId))
-                        _map.DeleteMap(mapId);
-
-                    if (!_startingRound)
-                    {
-                        _sawmill.Error($"Exception caught while preloading maps! Restarting round...\n{e}");
-                        RestartRound();
-                        return;
-                    }
-                    throw;
-                }
-                // Sunrise added end
+                LoadGameMap(maps[i], out var mapId);
                 DebugTools.Assert(!_map.IsInitialized(mapId));
 
                 if (i == 0)
@@ -467,7 +448,7 @@ namespace Content.Server.GameTicking
                 return;
             }
 
-            // Sunrise-Start
+            // Sunrise edit start - запоминаем режим для групп исключений
             if (CurrentPreset != null)
             {
                 LastPresetId = CurrentPreset.ID;
@@ -475,7 +456,7 @@ namespace Content.Server.GameTicking
                 if (_cfg.GetCVar(SunriseCCVars.ExcludePresets))
                     AddExcludedPreset(CurrentPreset.ID);
             }
-            // Sunrise-End
+            // Sunrise edit end
 
             // MapInitialize *before* spawning players, our codebase is too shit to do it afterwards...
             _map.InitializeMap(DefaultMap);

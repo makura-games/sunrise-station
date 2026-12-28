@@ -21,7 +21,7 @@ public sealed partial class StationMetricsSystem
 
     private void OnAlertLevelChanged(ref SunriseAlertLevelChangedEvent ev)
     {
-        if (_mainStationQuery.HasComp(ev.Station))
+        if (HasComp<MainStationComponent>(ev.Station))
             RecordAlertLevel(ev.Station, ev.AlertLevel.Id);
     }
 

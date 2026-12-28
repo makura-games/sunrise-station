@@ -460,7 +460,7 @@ public sealed class OptionCheckboxCVar : BaseOptionCVar<bool>
 /// Implementation of a CVar option that simply corresponds with a floating-point <see cref="OptionSlider"/>.
 /// </summary>
 /// <seealso cref="OptionsTabControlRow"/>
-public sealed class OptionSliderFloatCVar : BaseOptionCVar<float>
+public sealed partial class OptionSliderFloatCVar : BaseOptionCVar<float> // Sunrise edit - сравнение с учётом границ ползунка
 {
     /// <summary>
     /// Scale with which to multiply slider values when mapped to the backing CVar.
