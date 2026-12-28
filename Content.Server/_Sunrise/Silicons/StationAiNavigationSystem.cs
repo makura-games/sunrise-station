@@ -64,6 +64,7 @@ public sealed partial class StationAiNavigationSystem : EntitySystem
         if (_ui.TryGetUiState<StationAiNavigationState>(brain, StationAiNavigationKey.Key, out var previous) &&
             previous.Destinations.SequenceEqual(state.Destinations))
             return;
+
         _ui.SetUiState(brain, StationAiNavigationKey.Key, state);
     }
 
@@ -77,6 +78,7 @@ public sealed partial class StationAiNavigationSystem : EntitySystem
             previous.Tracking == state.Tracking && previous.Destinations.SequenceEqual(state.Destinations) &&
             previous.DestroyCooldown == state.DestroyCooldown)
             return;
+
         _ui.SetUiState(brain, StationAiBorgsKey.Key, state);
     }
 
@@ -101,20 +103,24 @@ public sealed partial class StationAiNavigationSystem : EntitySystem
         {
             var toggleOff = old.Target == target && old.Eye == eye && IsFollowing(old);
             RemComp<StationAiTrackingComponent>(ent);
+
             if (toggleOff)
                 return true;
         }
 
         _followers.StartFollowingEntity(eye, target);
+
         if (Transform(eye).ParentUid != target)
         {
             _followers.StopFollowingEntity(eye, target);
+
             return false;
         }
 
         var tracking = EnsureComp<StationAiTrackingComponent>(ent);
         tracking.Target = target;
         tracking.Eye = eye;
+
         return true;
     }
 
@@ -149,6 +155,7 @@ public sealed partial class StationAiNavigationSystem : EntitySystem
 
         if (_clock.CurTime < _nextRefresh)
             return;
+
         _nextRefresh = _clock.CurTime + TimeSpan.FromSeconds(1);
         var brains = EntityQueryEnumerator<StationAiHeldComponent>();
         while (brains.MoveNext(out var brain, out _))
@@ -219,6 +226,7 @@ public sealed partial class StationAiNavigationSystem : EntitySystem
 
         core = holder.Owner;
         eye = remote;
+
         return true;
     }
 
@@ -252,6 +260,7 @@ public sealed partial class StationAiNavigationSystem : EntitySystem
 
         RemComp<StationAiTrackingComponent>(ent);
         _transform.SetCoordinates(eye, Transform(target).Coordinates);
+
         return true;
     }
 }
