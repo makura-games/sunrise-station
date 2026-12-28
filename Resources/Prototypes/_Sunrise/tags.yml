@@ -29,6 +29,10 @@
 - type: Tag
   id: ForceNoTileWalls
 
+# region Mapping
+- type: Tag
+  id: SunriseNonStation
+
 # region Hardsuit injection
 - type: Tag
   id: FitsHardsuit
