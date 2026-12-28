@@ -115,7 +115,6 @@ public sealed partial class SiliconVoiceSystem : EntitySystem
         {
             args.VoiceId = component.SelectedVoiceId.Value;
         }
-        args.Effect = component.VoiceEffect;
     }
 
     private BorgVoiceChangeState CreateVoiceChangeState(EntityUid uid, BorgVoiceComponent component, ICommonSession player)

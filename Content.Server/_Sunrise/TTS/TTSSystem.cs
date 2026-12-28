@@ -114,7 +114,7 @@ public sealed partial class TTSSystem : EntitySystem
         if (voiceId == null || string.IsNullOrWhiteSpace(voiceId.Value))
             return;
 
-        var voiceEv = new TransformSpeakerVoiceEvent(args.Source, voiceId.Value);
+        var voiceEv = new TransformSpeakerVoiceEvent(args.Source, voiceId.Value, senderComponent.Effect);
         RaiseLocalEvent(args.Source, voiceEv);
         voiceId = voiceEv.VoiceId;
 
@@ -274,7 +274,7 @@ public sealed partial class TTSSystem : EntitySystem
             voiceId == null || string.IsNullOrWhiteSpace(voiceId.Value))
             return;
 
-        var voiceEv = new TransformSpeakerVoiceEvent(uid, voiceId.Value);
+        var voiceEv = new TransformSpeakerVoiceEvent(uid, voiceId.Value, component.Effect);
         RaiseLocalEvent(uid, voiceEv);
         voiceId = voiceEv.VoiceId;
 
@@ -289,7 +289,7 @@ public sealed partial class TTSSystem : EntitySystem
 
         if (args.ObfuscatedMessage != null)
         {
-            HandleWhisper(uid, message, protoVoice);
+            HandleWhisper(uid, message, protoVoice, voiceEv.Effect);
             return;
         }
 
@@ -307,7 +307,7 @@ public sealed partial class TTSSystem : EntitySystem
 
         var soundData = await GenerateTTS(message, voicePrototype, effect);
 
-        if (soundData is null)
+        if (soundData is null || TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))
             return;
 
         var netEntity = GetNetEntity(uid);
@@ -315,16 +315,16 @@ public sealed partial class TTSSystem : EntitySystem
         RaiseNetworkEvent(new PlayTTSEvent(soundData, netEntity), recipients);
     }
 
-    private async void HandleWhisper(EntityUid uid, string message, TTSVoicePrototype voicePrototype)
+    private async void HandleWhisper(EntityUid uid, string message, TTSVoicePrototype voicePrototype, string? effect)
     {
-        // If it's a whisper into a radio, generate speech without whisper
-        // attributes to prevent an additional speech synthesis event
-        var soundData = await GenerateTTS(message, voicePrototype);
-        if (soundData is null)
+        // Сохраняем эффект голоса, а затухание шёпота применяем отдельно при воспроизведении.
+        var soundData = await GenerateTTS(message, voicePrototype, effect);
+        if (soundData is null || TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid) ||
+            !_xformQuery.TryComp(uid, out var sourceXform))
             return;
 
         // TODO: Check obstacles
-        var sourcePos = _xforms.GetWorldPosition(_xformQuery.GetComponent(uid), _xformQuery);
+        var sourcePos = _xforms.GetWorldPosition(sourceXform, _xformQuery);
         var receptions = Filter.Pvs(uid).Recipients;
         foreach (var session in receptions)
         {
@@ -332,10 +332,12 @@ public sealed partial class TTSSystem : EntitySystem
                 continue;
 
             if (_ignoredRecipients.Contains(session))
-                return;
+                continue;
 
-            var xform = _xformQuery.GetComponent(session.AttachedEntity.Value);
-            var distance = (sourcePos - _xforms.GetWorldPosition(xform, _xformQuery)).LengthSquared();
+            if (!_xformQuery.TryComp(session.AttachedEntity.Value, out var xform))
+                continue;
+
+            var distance = (sourcePos - _xforms.GetWorldPosition(xform, _xformQuery)).Length();
 
             if (distance > WhisperVoiceRange)
                 continue;
@@ -351,7 +353,7 @@ public sealed partial class TTSSystem : EntitySystem
 
     private async void HandleRadio(EntityUid[] uids, string message, TTSVoicePrototype voicePrototype, string channelId, string? effect = null)
     {
-        var soundData = await GenerateTTS(message, voicePrototype, _radioEffect);
+        var soundData = await GenerateTTS(message, voicePrototype, string.IsNullOrWhiteSpace(effect) ? _radioEffect : effect);
         if (soundData is null)
             return;
 
