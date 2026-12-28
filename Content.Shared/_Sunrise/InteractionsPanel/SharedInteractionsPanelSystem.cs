@@ -34,11 +34,7 @@ public sealed partial class SharedInteractionsPanelSystem : EntitySystem
 
         AlternativeVerb verb = new()
         {
-            Act = () =>
-            {
-                if (_net.IsServer)
-                    RaiseLocalEvent(new OpenInteractionsPanelServerEvent(user, target));
-            },
+            ExecutionEventArgs = new OpenInteractionsPanelServerEvent(user, target),
             Text = Loc.GetString("verb-interactions-open"),
             Icon = VerbIcon,
             Priority = -1
