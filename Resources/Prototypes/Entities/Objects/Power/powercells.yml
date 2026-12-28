@@ -253,12 +253,6 @@
   description: A rechargeable standardized microreactor cell. Has lower capacity but slowly recharges by itself.
   suffix: Full
   components:
-  # Sunrise added start - отличаем микрореактор для ограничений слотов питания
-  - type: Tag
-    tags:
-    - PowerCell
-    - SunrisePowerCellMicroreactor
-  # Sunrise added end
   - type: Sprite
     layers:
     - map: [ "enum.PowerCellVisualLayers.Base" ]
@@ -271,6 +265,7 @@
     startingCharge: 720
   - type: BatterySelfRecharger
     autoRechargeRate: 12 # takes 1 minute to charge itself back to full
+    autoRechargePauseTime: 12 # Sunrise added - пауза самозарядки после использования
   - type: Extractable
     juiceSolution:
       reagents:

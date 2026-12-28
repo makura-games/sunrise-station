@@ -833,6 +833,3 @@
 
 - type: Tag
   id: SunriseDiseaseSerum # Используется в заданиях карго на сыворотку
-
-- type: Tag
-  id: SunrisePowerCellMicroreactor
