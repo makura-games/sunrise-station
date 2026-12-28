@@ -79,6 +79,7 @@ public sealed partial class StationMetricsSystem
         CollectArmedCrew(ref metrics, out armedStationCrewScore);
         CollectSilicons(ref metrics);
         CollectMechs(ref metrics);
+
         return metrics;
     }
 
@@ -149,6 +150,7 @@ public sealed partial class StationMetricsSystem
             var specialForces = job != null && IsInDepartment(job, SpecialOperationsDepartmentId);
 
             metrics.AliveCount++;
+
             if (!specialForces)
                 metrics.Decision.AliveCount++;
 
@@ -158,6 +160,7 @@ public sealed partial class StationMetricsSystem
             if (IsStationCrewMob(entity))
             {
                 metrics.AliveCrewCount++;
+
                 if (!specialForces)
                     metrics.Decision.AliveCrewCount++;
             }
@@ -186,15 +189,18 @@ public sealed partial class StationMetricsSystem
             var isCommand = JobGrantsCommandStaff(job);
 
             metrics.CrewRosterCount++;
+
             if (isCommand)
             {
                 metrics.RosterCommandCount++;
+
                 if (isDead)
                     metrics.DeadCommandCount++;
             }
             else
             {
                 metrics.RosterCrewCount++;
+
                 if (isDead)
                     metrics.DeadCrewCount++;
             }
@@ -206,12 +212,14 @@ public sealed partial class StationMetricsSystem
             if (isCommand)
             {
                 metrics.Decision.RosterCommandCount++;
+
                 if (isDead)
                     metrics.Decision.DeadCommandCount++;
             }
             else
             {
                 metrics.Decision.RosterCrewCount++;
+
                 if (isDead)
                     metrics.Decision.DeadCrewCount++;
             }
@@ -294,6 +302,7 @@ public sealed partial class StationMetricsSystem
                 continue;
 
             metrics.ActiveErtCount++;
+
             if (job.ID.StartsWith(ErtJobPrefix, StringComparison.Ordinal))
                 metrics.ActiveErtHelpfulCount++;
             else if (job.ID == DeathSquadJobId)
@@ -307,6 +316,7 @@ public sealed partial class StationMetricsSystem
     {
         var ev = new CheckAntagLoudEvent(entity, mindId, antagProto);
         RaiseLocalEvent(ref ev);
+
         return ev.IsLoud;
     }
 
@@ -508,6 +518,7 @@ public sealed partial class StationMetricsSystem
                 }
             }
         }
+
         return dist;
     }
 
