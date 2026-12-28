@@ -1,12 +1,17 @@
-﻿using System.Linq;
+using System.Linq;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Shared.Enums;
 using Robust.Shared.Prototypes;
 using System.Numerics;
+using Content.Client.Shuttles.Systems;
 using Content.Shared.CombatMode;
+using Content.Shared.Shuttles.Components;
 using Content.Shared.Station.Components;
-using Content.Client.Station; // Sunrise edit - совместимость с локальным расположением StationSystem
+// Sunrise edit start - совместимость с локальным расположением StationSystem
+// using Content.Shared.Station.Systems;
+using Content.Client.Station;
+// Sunrise edit end
 using Content.Shared.Waypointer;
 using Content.Shared.Waypointer.Components;
 using Content.Shared.Whitelist;
@@ -33,6 +38,7 @@ public sealed partial class WaypointerOverlay : Overlay
     private readonly SpriteSystem _sprite;
     private readonly StationSystem _station;
     private readonly TransformSystem _transform;
+    private readonly ShuttleSystem _shuttle;
     private readonly EntityWhitelistSystem _whitelist;
 
     private readonly ShaderInstance _unshadedShader;
@@ -58,6 +64,7 @@ public sealed partial class WaypointerOverlay : Overlay
         _station = _entity.System<StationSystem>();
         _transform = _entity.System<TransformSystem>();
         _unshadedShader = _prototype.Index(UnshadedShader).Instance();
+        _shuttle = _entity.System<ShuttleSystem>();
         _whitelist = _entity.System<EntityWhitelistSystem>();
     }
 
@@ -80,7 +87,7 @@ public sealed partial class WaypointerOverlay : Overlay
             return;
 
         var player = _player.LocalEntity.Value;
-        var playerPosition = _transform.GetRenderWorldPosition(player);
+        var playerPosition = _transform.GetWorldPosition(player);
 
         foreach (var waypointerPair in waypointer.WaypointerProtoIds)
         {
@@ -101,7 +108,13 @@ public sealed partial class WaypointerOverlay : Overlay
             {
                 // Check if the target fails/passes the whitelist/blacklist.
                 if (!_whitelist.CheckBoth(target, blacklist: prototype.Blacklist, whitelist: prototype.Whitelist)
-                    || ShouldSkipTarget(ref target, prototype) // Sunrise edit - разрешение цели и чтение IFF без мутаций
+                    // Sunrise edit start - разрешение цели и чтение IFF без мутаций при отрисовке
+                    // // Check if the target has a hidden IFF.
+                    // || _shuttle.HasIFFFlag(target, IFFFlags.Hide)
+                    // // The station grid cannot be tracked directly due to being in nullspace
+                    // || CheckForStation(ref target, prototype)
+                    || ShouldSkipTarget(ref target, prototype)
+                    // Sunrise edit end
                     || !_entity.TryGetComponent<TransformComponent>(target, out var targetXform)
                     // Check if the target is even on the same map.
                     || targetXform.MapID != args.MapId)
@@ -110,7 +123,7 @@ public sealed partial class WaypointerOverlay : Overlay
                 // Avoid drawing it twice later on, as we are in PVS range and have more accurate data.
                 serverPositions.Remove(_entity.GetNetEntity(target));
 
-                var targetPositionAndRotation = _transform.GetRenderWorldPositionRotation(target);
+                var targetPositionAndRotation = _transform.GetWorldPositionRotation(target);
                 var targetPosition = targetPositionAndRotation.WorldPosition;
 
                 float distance;
