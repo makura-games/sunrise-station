@@ -35,9 +35,6 @@
         volume: -1
   - type: StaticPrice
     price: 1
-  - type: GuideHelp
-    guides:
-    - SunriseAmmunition
   - type: DamageOnLand # Sunrise-Add
     ignoreResistances: true
     damage:

@@ -67,7 +67,7 @@
   parent: BaseCartridgeLightRifleSP
   components:
   - type: CartridgeAmmo
-    proto: BulletLightRifleTracePractice
+    proto: BulletLightRiflePractice
   - type: Sprite
     layers:
       - state: base

@@ -274,6 +274,11 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         }
         ent.Comp.AppliedMarkings = applied;
         ApplySunriseMarkingEffects(ent, target); // Sunrise-Edit
+
+        // Sunrise edit start - уведомляем об обновлении слоёв маркировок
+        var ev = new MarkingsUpdatedEvent();
+        RaiseLocalEvent(target.Owner, ref ev);
+        // Sunrise edit end
     }
 
     private void RemoveMarkings(Entity<VisualOrganMarkingsComponent> ent, Entity<SpriteComponent?> target)

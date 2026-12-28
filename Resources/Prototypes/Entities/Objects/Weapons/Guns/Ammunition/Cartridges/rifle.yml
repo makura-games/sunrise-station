@@ -69,7 +69,7 @@
   description: A modern intermediate cartridge for combat rifles. Chalk ammunition is generally non-harmful, used for practice.
   components:
   - type: CartridgeAmmo
-    proto: BulletRifleTracePractice
+    proto: BulletRiflePractice
   - type: Sprite
     layers:
       - state: base

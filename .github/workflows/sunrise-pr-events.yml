@@ -1,0 +1,19 @@
+name: PR Events
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, converted_to_draft, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  signal:
+    # Смена черновика ботом вызвана самим автодрафтом; повторная обработка не нужна.
+    if: >-
+      (github.event.action != 'converted_to_draft' && github.event.action != 'ready_for_review') ||
+      github.event.sender.type != 'Bot'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Signal privileged sync
+        run: echo "Pull request changed; privileged handlers will run through workflow_run."

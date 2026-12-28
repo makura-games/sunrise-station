@@ -13,7 +13,7 @@
         - Fork
     - type: Sprite
       sprite: _Sunrise/Objects/Consumable/Food/bun.rsi
-      state: icon
+      state: heartbun
     - type: Solution
       id: food
       solution:
@@ -25,3 +25,18 @@
             Quantity: 5
           - ReagentId: Sugar
             Quantity: 5
+
+- type: entity
+  name: Cinnabon
+  parent: FoodBun
+  id: SunriseFoodCinnabon
+  description: A cinnabon
+  components:
+  - type: FlavorProfile
+    flavors:
+    - sweet
+    - Cinnamon
+  - type: Sprite
+    sprite: _Sunrise/Objects/Consumable/Food/bun.rsi
+    state: cinnabon
+    scale: 0.7,0.7

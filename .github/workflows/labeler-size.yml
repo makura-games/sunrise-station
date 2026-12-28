@@ -1,5 +1,5 @@
 name: "Labels: Size"
-on: pull_request_target
+on: pull_request
 jobs:
   size-label:
     if: false # Sunrise-Edit - устаревший сценарий Wizden отключён

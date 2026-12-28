@@ -1,0 +1,47 @@
+﻿- type: stack
+  parent: BaseTileStack
+  id: SunriseFloorTileConcreteIronsand
+  name: stack-concrete-ironsand-tile-item
+  spawn: SunriseFloorTileItemConcreteIronsand
+
+- type: stack
+  parent: BaseTileStack
+  id: SunriseFloorTileConcreteSmoothIronsand
+  name: stack-concrete-smooth-ironsand-item
+  spawn: SunriseFloorTileItemConcreteSmoothIronsand
+
+- type: stack
+  parent: BaseTileStack
+  id: SunriseFloorTileConcreteDark
+  name: stack-concrete-dark-tile-item
+  spawn: SunriseFloorTileItemConcreteDark
+
+- type: stack
+  parent: BaseTileStack
+  id: SunriseFloorTileConcreteSmoothDark
+  name: stack-concrete-smooth-dark-item
+  spawn: SunriseFloorTileItemConcreteSmoothDark
+
+- type: stack
+  parent: BaseTileStack
+  id: SunriseFloorTileConcreteGray
+  name: stack-concrete-gray-tile-item
+  spawn: SunriseFloorTileItemConcreteGray
+
+- type: stack
+  parent: BaseTileStack
+  id: SunriseFloorTileConcreteSmoothGray
+  name: stack-concrete-smooth-gray-item
+  spawn: SunriseFloorTileItemConcreteSmoothGray
+
+- type: stack
+  parent: BaseTileStack
+  id: SunriseFloorTileConcreteWhite
+  name: stack-concrete-white-tile-item
+  spawn: SunriseFloorTileItemConcreteWhite
+
+- type: stack
+  parent: BaseTileStack
+  id: SunriseFloorTileConcreteSmoothWhite
+  name: stack-concrete-smooth-white-item
+  spawn: SunriseFloorTileItemConcreteSmoothWhite

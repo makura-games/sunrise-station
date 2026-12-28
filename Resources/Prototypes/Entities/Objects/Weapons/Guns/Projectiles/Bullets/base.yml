@@ -5,6 +5,7 @@
   name: BaseBullet
   description: If you can see this you're probably dead!
   components:
+  - type: BulletholeGenerator # Sunrise added - следы попаданий снарядов на стенах
   - type: Sprite
     noRot: false
     sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi

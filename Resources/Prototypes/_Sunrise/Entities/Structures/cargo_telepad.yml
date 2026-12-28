@@ -1,0 +1,35 @@
+- type: entity
+  id: SunriseCargoTelepadInactive
+  parent: [ BaseMachinePowered, BaseMachineDestructible ]
+  name: inactive cargo telepad
+  description: It looks like the subscription to this technology has expired. Insert a telepad machine board to renew it.
+  components:
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.00"
+        density: 190
+        mask:
+        - MachineMask
+  - type: Sprite
+    sprite: Structures/cargo_telepad.rsi
+    drawdepth: HighFloorObjects
+    layers:
+    - state: offline
+  - type: DeviceLinkSink
+    ports:
+    - OrderReceiver
+  - type: Construction
+    graph: SunriseCargoTelepad
+    node: start
+  - type: CollideOnAnchor
+  - type: NameIdentifier
+    group: CargoTelepads
+
