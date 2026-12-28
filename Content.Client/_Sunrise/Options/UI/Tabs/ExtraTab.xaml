@@ -64,11 +64,11 @@
                     </BoxContainer>
                 </ScrollContainer>
                 <BoxContainer Name="GraphicsPage" Orientation="Vertical">
-                    <BoxContainer Name="GraphicsSlot" Orientation="Vertical" Margin="8 8 8 0" SeparationOverride="6" Visible="False" />
                     <ScrollContainer HScrollEnabled="False" VerticalExpand="True">
                         <BoxContainer Orientation="Vertical" Margin="8">
                             <!-- Графика -->
                             <Label Text="{Loc 'ui-options-sunrise-general-graphics'}" StyleClasses="LabelKeyText" />
+                            <ui:OptionDropDown Name="DropDownParticleQuality" Title="{Loc 'ui-options-particles-label'}" />
                             <CheckBox Name="LightBloomEnabledCheckBox"
                                       Text="{Loc 'ui-options-light-bloom-enable'}"
                                       ToolTip="{Loc 'ui-options-light-bloom-enable-tooltip'}" />
@@ -80,7 +80,6 @@
                 </BoxContainer>
                 <ScrollContainer Name="ChatPage" HScrollEnabled="False">
                     <BoxContainer Orientation="Vertical" Margin="8">
-                        <BoxContainer Name="ChatSlot" Orientation="Vertical" Margin="0 0 0 12" SeparationOverride="6" Visible="False" />
                         <Label Text="{Loc 'sunrise-settings-chat'}" StyleClasses="LabelKeyText" />
                         <CheckBox Name="ChatIconsEnableCheckBox" Text="{Loc 'ui-options-chat-icons-enable'}" />
                         <CheckBox Name="ChatPointingVisualsEnableCheckBox"

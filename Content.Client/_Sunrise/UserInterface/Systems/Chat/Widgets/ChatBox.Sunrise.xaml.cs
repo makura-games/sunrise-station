@@ -79,7 +79,7 @@ public partial class ChatBox
         }
     }
 
-    protected void ClearChatContents()
+    private void ClearChatContents()
     {
         Contents.Clear();
 

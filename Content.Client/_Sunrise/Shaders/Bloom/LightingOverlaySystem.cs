@@ -2,7 +2,6 @@ using Content.Shared._Sunrise.SunriseCCVars;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Shared.Configuration;
-using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using DrawDepth = Content.Shared.DrawDepth.DrawDepth;
 
@@ -21,8 +20,6 @@ public sealed partial class LightingOverlaySystem : EntitySystem
 
     [Dependency] private EntityQuery<PointLightComponent> _pointLightQuery = default!;
     private PointLightingOverlay? _bloomOverlay;
-    private readonly Dictionary<MapId, float> _previews = new();
-    private bool _enabled;
     private float _bloomStrength = 0.7f;
 
     public override void Initialize()
@@ -35,61 +32,37 @@ public sealed partial class LightingOverlaySystem : EntitySystem
 
     public override void Shutdown()
     {
-        _previews.Clear();
-        RemoveOverlay();
+        if (_bloomOverlay is { } overlay)
+        {
+            if (_overlay.HasOverlay<PointLightingOverlay>())
+                _overlay.RemoveOverlay(overlay);
+
+            overlay.Dispose();
+            _bloomOverlay = null;
+        }
+
         base.Shutdown();
-    }
-
-    private void RemoveOverlay()
-    {
-        if (_bloomOverlay == null)
-            return;
-
-        _overlay.RemoveOverlay(_bloomOverlay);
-        _bloomOverlay.Dispose();
-        _bloomOverlay = null;
-    }
-
-    internal bool SetPreviewStrength(MapId map, float value)
-    {
-        var strength = Math.Clamp(value, 0f, 1f);
-        if (_previews.TryGetValue(map, out var current) && current == strength)
-            return false;
-
-        _previews[map] = strength;
-        UpdateOverlay();
-        return true;
-    }
-
-    internal void RemovePreview(MapId map)
-    {
-        if (_previews.Remove(map))
-            UpdateOverlay();
-    }
-
-    internal float GetStrength(MapId map)
-    {
-        return _previews.GetValueOrDefault(map, _enabled ? _bloomStrength : 0f);
     }
 
     private void OnBloomEnabledChanged(bool isEnabled)
     {
-        _enabled = isEnabled;
-        UpdateOverlay();
-    }
-
-    private void UpdateOverlay()
-    {
-        if (!_enabled && _previews.Count == 0)
+        if (!isEnabled)
         {
-            RemoveOverlay();
+            if (_bloomOverlay is not { } overlay)
+                return;
+
+            if (_overlay.HasOverlay<PointLightingOverlay>())
+                _overlay.RemoveOverlay(overlay);
+
+            overlay.Dispose();
+            _bloomOverlay = null;
             return;
         }
 
-        if (_bloomOverlay != null)
+        if (_overlay.HasOverlay<PointLightingOverlay>())
             return;
 
-        _bloomOverlay = new PointLightingOverlay(
+        _bloomOverlay ??= new PointLightingOverlay(
             _bloomTree,
             ProtoMan,
             _sprite,
@@ -98,12 +71,15 @@ public sealed partial class LightingOverlaySystem : EntitySystem
             (int) DrawDepth.Effects,
             0.8f,
             0.05f,
-            GetStrength);
+            _bloomStrength);
+
         _overlay.AddOverlay(_bloomOverlay);
     }
 
     private void OnBloomStrengthChanged(float strength)
     {
         _bloomStrength = Math.Clamp(strength, 0f, 1f);
+        if (_bloomOverlay is { } overlay)
+            overlay.BloomStrength = _bloomStrength;
     }
 }
