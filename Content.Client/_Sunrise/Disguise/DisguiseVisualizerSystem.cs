@@ -161,5 +161,9 @@ public sealed partial class DisguiseVisualizerSystem : VisualizerSystem<Disguisa
             else if (mask.Originals.Contains(sprite[i]))
                 SpriteSystem.LayerSetVisible((uid, sprite), i, true);
         }
+
+        // После снятия маски другие визуализаторы должны применить текущее состояние поверх исходных слоёв.
+        if (!TerminatingOrDeleted(uid) && TryComp<AppearanceComponent>(uid, out var appearance))
+            AppearanceSystem.QueueUpdate(uid, appearance);
     }
 }
