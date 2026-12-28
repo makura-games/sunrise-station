@@ -27,10 +27,6 @@ public sealed partial class CultDoorComponent : Component
     [DataField, AutoNetworkedField]
     public bool AllowWhenOpen;
 
-    /// <summary>Использовать штатный ElectrifiedComponent: его питание, изоляцию, звук и кулдаун.</summary>
-    [DataField]
-    public bool Electrocute;
-
     [DataField]
     public DamageSpecifier? Damage;
 

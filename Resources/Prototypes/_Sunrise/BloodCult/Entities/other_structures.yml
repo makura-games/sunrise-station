@@ -33,7 +33,6 @@
         - BloodCultist
         - Construct
       allowWhenOpen: true
-      electrocute: false
       paralyzeTime: 4
       refreshParalyze: true
       throwRange: 5
