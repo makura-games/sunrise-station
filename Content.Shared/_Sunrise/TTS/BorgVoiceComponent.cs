@@ -16,6 +16,8 @@ public sealed partial class BorgVoiceComponent : Component
     [DataField]
     public ProtoId<TTSVoicePrototype>? SelectedVoiceId { get; set; }
 
+    public TimeSpan NextPreview;
+
     [DataField]
     public List<ProtoId<TTSVoicePrototype>>? VoiceWhitelist;
 

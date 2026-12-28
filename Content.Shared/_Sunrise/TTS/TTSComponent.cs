@@ -18,7 +18,7 @@ public sealed partial class TTSComponent : Component
     public ProtoId<TTSVoicePrototype>? VoicePrototypeId;
 
     /// <summary>
-    /// Эффект синтеза голоса для речи и шёпота; в радио заменяет стандартный эффект канала.
+    /// Эффект синтеза голоса для речи и шёпота; в рации применяется до эффекта канала.
     /// Может быть переопределён игровыми обработчиками изменения голоса.
     /// </summary>
     [DataField]

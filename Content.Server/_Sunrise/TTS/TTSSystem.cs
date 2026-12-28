@@ -352,9 +352,27 @@ public sealed partial class TTSSystem : EntitySystem
         }
     }
 
+    public Task<byte[]?> GenerateVoicePreview(TTSVoicePrototype voice, string? effect)
+    {
+        return _isEnabled
+            ? GenerateTTS(_rng.Pick(_sampleText), voice, effect)
+            : Task.FromResult<byte[]?>(null);
+    }
+
+    private string? GetRadioEffects(string? effect)
+    {
+        if (string.IsNullOrWhiteSpace(effect))
+            return _radioEffect;
+
+        if (string.IsNullOrWhiteSpace(_radioEffect) || string.Equals(effect, _radioEffect, StringComparison.OrdinalIgnoreCase))
+            return effect;
+
+        return $"{effect},{_radioEffect}";
+    }
+
     private async void HandleRadio(EntityUid[] uids, string message, TTSVoicePrototype voicePrototype, string channelId, string? effect = null)
     {
-        var soundData = await GenerateTTS(message, voicePrototype, string.IsNullOrWhiteSpace(effect) ? _radioEffect : effect);
+        var soundData = await GenerateTTS(message, voicePrototype, GetRadioEffects(effect));
         if (soundData is null)
             return;
 

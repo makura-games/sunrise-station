@@ -1,4 +1,3 @@
-using Content.Client._Sunrise.TTS;
 using Content.Shared._Sunrise.TTS;
 using Robust.Client.GameObjects;
 using Robust.Client.UserInterface;
@@ -40,7 +39,7 @@ public sealed class BorgVoiceBoundUserInterface : BoundUserInterface
 
     private void OnVoicePreview(string voiceId)
     {
-        EntMan.System<TTSSystem>().RequestPreviewTts(voiceId);
+        SendMessage(new BorgVoicePreviewMessage(voiceId));
     }
 
     protected override void Dispose(bool disposing)
