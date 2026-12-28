@@ -26,20 +26,21 @@ public sealed partial class ChameleonClothingSystem
 
     private void OnHolidayAppearanceChange(Entity<ChameleonClothingComponent> ent, ref AppearanceChangeEvent args)
     {
-        ApplyHolidayVisuals(ent.Owner, ent.Comp);
+        ApplyHolidayVisuals(ent.Owner, ent.Comp, args.Component);
     }
 
     /// <summary>
     /// Применяет праздничную подмену спрайта и одежды целевого прототипа к хамелеону,
     /// если на сущности активен соответствующий ключ HolidayVisuals.
     /// </summary>
-    private void ApplyHolidayVisuals(EntityUid uid, ChameleonClothingComponent component)
+    private void ApplyHolidayVisuals(EntityUid uid, ChameleonClothingComponent component, AppearanceComponent? appearance = null)
     {
         if (string.IsNullOrEmpty(component.Default) ||
             !ProtoMan.Resolve(component.Default, out EntityPrototype? proto))
             return;
 
-        if (!_appearance.TryGetData<string>(uid, HolidayVisuals.Holiday, out var holidayKey))
+        if (!Resolve(uid, ref appearance, false) ||
+            !_appearance.TryGetData<string>(uid, HolidayVisuals.Holiday, out var holidayKey, appearance))
             return;
 
         if (proto.TryComp(out HolidayRsiSwapComponent? rsiSwap, Factory) &&
