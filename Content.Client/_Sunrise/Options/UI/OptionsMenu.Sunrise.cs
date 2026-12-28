@@ -211,7 +211,7 @@ public sealed partial class OptionsMenu
     {
         foreach (var child in root.Children)
         {
-            if (!child.Visible || child is BoxContainer && child.Name?.EndsWith("Slot") == true)
+            if (!child.Visible)
                 continue;
 
             var text = child switch
