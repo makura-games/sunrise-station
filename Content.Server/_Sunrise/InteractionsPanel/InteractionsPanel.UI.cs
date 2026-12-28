@@ -11,22 +11,9 @@ public partial class InteractionsPanel
 {
     private void InitializeUI()
     {
-        SubscribeLocalEvent<InteractionsComponent, BoundUIOpenedEvent>(OnBUIOpened);
         SubscribeLocalEvent<InteractionsComponent, BoundUserInterfaceCheckRangeEvent>(OnCheckRange);
         SubscribeLocalEvent<InteractionsComponent, BoundUIClosedEvent>(OnAfterUiClose);
         SubscribeLocalEvent<OpenInteractionsPanelServerEvent>(OnOpenInteractionsPanelServer);
-    }
-
-    private void OnBUIOpened(Entity<InteractionsComponent> ent, ref BoundUIOpenedEvent args)
-    {
-        if (!args.UiKey.Equals(InteractionWindowUiKey.Key))
-            return;
-
-        if (!ent.Comp.CurrentTarget.HasValue)
-            return;
-
-        var state = PrepareUIState(ent, ent.Comp.CurrentTarget.Value);
-        _ui.SetUiState(ent.Owner, InteractionWindowUiKey.Key, state);
     }
 
     private void OnCheckRange(Entity<InteractionsComponent> ent, ref BoundUserInterfaceCheckRangeEvent args)
