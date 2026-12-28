@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._Sunrise.Animations;
+using Content.Shared._Sunrise.TimeDilation;
 using Robust.Client.Animations;
 using Robust.Client.GameObjects;
 using Robust.Shared.Animations;
@@ -10,6 +11,7 @@ namespace Content.Client._Sunrise.Animations;
 public sealed partial class EmoteAnimationSystem : EntitySystem
 {
     [Dependency] private AnimationPlayerSystem _animationSystem = default!;
+    [Dependency] private SharedTimeDilationSystem _timeDilation = default!;
 
     private readonly Dictionary<string, Action<EntityUid>> _emoteList = new();
 
@@ -53,7 +55,7 @@ public sealed partial class EmoteAnimationSystem : EntitySystem
                 }
             };
 
-            _animationSystem.Play(uid, animation, AnimationKey);
+            PlayEmote(uid, animation, AnimationKey);
         });
 
         // Анимация прыжка использует слот FatigueAnimation (StaminaAnimationKey),
@@ -86,7 +88,7 @@ public sealed partial class EmoteAnimationSystem : EntitySystem
                 }
             };
 
-            _animationSystem.Play(uid, animation, StaminaAnimationKey);
+            PlayEmote(uid, animation, StaminaAnimationKey);
         });
 
         _emoteList.Add("Dance", uid =>
@@ -120,8 +122,40 @@ public sealed partial class EmoteAnimationSystem : EntitySystem
                 }
             };
 
-            _animationSystem.Play(uid, animation, AnimationKeyTurn);
+            PlayEmote(uid, animation, AnimationKeyTurn);
         });
+    }
+
+    private void PlayEmote(EntityUid uid, Animation animation, string key)
+    {
+        var tracks = animation.AnimationTracks;
+        for (var i = 0; i < tracks.Count; i++)
+            tracks[i] = new EmoteTrack(tracks[i], _timeDilation, i == 0 ? animation : null);
+
+        _animationSystem.Play(uid, animation, key);
+    }
+
+    private sealed class EmoteTrack(
+        AnimationTrack track,
+        SharedTimeDilationSystem timeDilation,
+        Animation? clock) : AnimationTrack
+    {
+        public override (int KeyFrameIndex, float FramePlayingTime) InitPlayback() => track.InitPlayback();
+
+        public override (int KeyFrameIndex, float FramePlayingTime) AdvancePlayback(
+            object context, int prevKeyFrameIndex, float prevPlayingTime, float frameTime)
+        {
+            var step = frameTime * timeDilation.GetTimerSpeed((EntityUid) context);
+
+            // AnimationPlayer отсчитывает полное время кадра. Только первая дорожка
+            // продлевает общую анимацию на пропущенную часть этого кадра.
+            if (clock != null && step < frameTime)
+                clock.Length += TimeSpan.FromSeconds(frameTime - step);
+
+            return step == 0f
+                ? (prevKeyFrameIndex, prevPlayingTime)
+                : track.AdvancePlayback(context, prevKeyFrameIndex, prevPlayingTime, step);
+        }
     }
 
     private void OnHandleState(EntityUid uid, EmoteAnimationComponent component, ref ComponentHandleState args)
