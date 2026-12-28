@@ -94,8 +94,8 @@ public sealed partial class ShipyardSystem
             return false;
         }
 
-        var price = GetPurchasePrice(ent.Comp, vessel.Price);
-        if (vessel.Price <= 0 || price <= 0)
+        var price = vessel.Price;
+        if (price <= 0)
         {
             reason = InvalidVesselMessage;
             return false;

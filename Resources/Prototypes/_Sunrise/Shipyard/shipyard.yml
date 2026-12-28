@@ -1,4 +1,4 @@
-# region Salvage price on console in Ticket
+# Утилизация: цены в тикетах.
 - type: shipyardVessel
   id: BaseSalvageShip
   abstract: true
@@ -10,7 +10,7 @@
   parent: BaseSalvageShip
   name: shipyard-vessel-salvage-mining-name
   description: shipyard-vessel-salvage-mining-description
-  price: 12000
+  price: 1200
   gridPath: /Maps/_Sunrise/Shuttles/Salvage/mining.yml
 
 - type: shipyardVessel
@@ -18,7 +18,7 @@
   parent: BaseSalvageShip
   name: shipyard-vessel-salvage-asteroidcracker-name
   description: shipyard-vessel-salvage-asteroidcracker-description
-  price: 15000
+  price: 1750
   gridPath: /Maps/_Sunrise/Shuttles/Salvage/asteroidcracker.yml
 
 - type: shipyardVessel
@@ -26,7 +26,7 @@
   parent: BaseSalvageShip
   name: shipyard-vessel-salvage-bison-name
   description: shipyard-vessel-salvage-bison-description
-  price: 60000
+  price: 10000
   gridPath: /Maps/_Sunrise/Shuttles/Salvage/bison.yml
 
 - type: shipyardVessel
@@ -34,7 +34,7 @@
   parent: BaseSalvageShip
   name: shipyard-vessel-salvage-chisel-name
   description: shipyard-vessel-salvage-chisel-description
-  price: 12000
+  price: 2500
   gridPath: /Maps/_Sunrise/Shuttles/Salvage/chisel.yml
 
 - type: shipyardVessel
@@ -42,7 +42,7 @@
   parent: BaseSalvageShip
   name: shipyard-vessel-salvage-expeditioneer-name
   description: shipyard-vessel-salvage-expeditioneer-description
-  price: 18000
+  price: 4000
   gridPath: /Maps/_Sunrise/Shuttles/Salvage/expeditioneer.yml
 
 - type: shipyardVessel
@@ -50,7 +50,7 @@
   parent: BaseSalvageShip
   name: shipyard-vessel-salvage-nomad-name
   description: shipyard-vessel-salvage-nomad-description
-  price: 30000
+  price: 5000
   gridPath: /Maps/_Sunrise/Shuttles/Salvage/nomad.yml
 
 - type: shipyardVessel
@@ -58,7 +58,7 @@
   parent: BaseSalvageShip
   name: shipyard-vessel-salvage-oredozer-name
   description: shipyard-vessel-salvage-oredozer-description
-  price: 50000
+  price: 10000
   gridPath: /Maps/_Sunrise/Shuttles/Salvage/oredozer.yml
 
 - type: shipyardVessel
@@ -66,7 +66,7 @@
   parent: BaseSalvageShip
   name: shipyard-vessel-salvage-pickaxe-name
   description: shipyard-vessel-salvage-pickaxe-description
-  price: 14000
+  price: 3000
   gridPath: /Maps/_Sunrise/Shuttles/Salvage/pickaxe.yml
 
 - type: shipyardVessel
@@ -74,7 +74,7 @@
   parent: BaseSalvageShip
   name: shipyard-vessel-salvage-siera-name
   description: shipyard-vessel-salvage-siera-description
-  price: 28000
+  price: 7500
   gridPath: /Maps/_Sunrise/Shuttles/Salvage/siera.yml
 
 # region Security

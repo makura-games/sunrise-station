@@ -27,6 +27,12 @@ public sealed partial class ShipyardConsoleComponent : Component
     public ProtoId<StackPrototype>? CurrencyStackType;
 
     /// <summary>
+    /// Разрешает выдачу стековой валюты со счёта верфи; банковские кредиты не выдаются.
+    /// </summary>
+    [DataField]
+    public bool AllowCurrencyWithdrawal;
+
+    /// <summary>
     /// Совместимый runtime-псевдоним; в прототипах нужно указывать CurrencyStackType.
     /// </summary>
     public bool UseTickets
@@ -34,12 +40,6 @@ public sealed partial class ShipyardConsoleComponent : Component
         get => CurrencyStackType == "SalvageTicket";
         set => CurrencyStackType = value ? "SalvageTicket" : null;
     }
-
-    /// <summary>
-    /// Множитель стоимости судов при оплате стековой валютой.
-    /// </summary>
-    [DataField]
-    public float CurrencyPriceMultiplier = 0.5f;
 
     /// <summary>
     /// Group of vessel prototypes displayed by this console.

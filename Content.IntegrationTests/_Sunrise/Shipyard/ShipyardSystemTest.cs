@@ -20,7 +20,7 @@ namespace Content.IntegrationTests._Sunrise.Shipyard;
 
 [TestFixture]
 [TestOf(typeof(ShipyardSystem))]
-public sealed class ShipyardSystemTest
+public sealed partial class ShipyardSystemTest
 {
     private const int InitialBalance = 10_000;
     private const int VesselPrice = 1_000;
@@ -75,10 +75,9 @@ public sealed class ShipyardSystemTest
         await pair.CleanReturnAsync();
     }
 
-    [TestCase("SalvageTicket", 0.5f, 500, 750)]
-    [TestCase("Steel", 1f, 1000, 500)]
-    public async Task StackCurrencyPurchaseAndSaleLeaveCargoAccountUntouched(
-        string currency, float multiplier, int expectedPrice, int expectedBalance)
+    [TestCase("SalvageTicket")]
+    [TestCase("Steel")]
+    public async Task StackCurrencyPurchaseAndSaleUsePrototypePriceAndLeaveCargoAccountUntouched(string currency)
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -100,7 +99,6 @@ public sealed class ShipyardSystemTest
             entities.AddComponent<ShipyardCurrencyAccountComponent>(station).Balances[currency] = 1000;
             var component = entities.GetComponent<ShipyardConsoleComponent>(console);
             component.CurrencyStackType = currency;
-            component.CurrencyPriceMultiplier = multiplier;
             component.PurchaseDelay = TimeSpan.Zero;
             component.SaleDelay = TimeSpan.Zero;
             entities.EventBus.RaiseLocalEvent(console, new ShipyardConsolePurchaseMessage(TestVesselId)
@@ -108,7 +106,7 @@ public sealed class ShipyardSystemTest
                 Actor = actor,
                 UiKey = ShipyardConsoleUiKey.Key,
             });
-            Assert.That(entities.GetComponent<ShipyardCurrencyAccountComponent>(station).Balances[currency], Is.EqualTo(1000 - expectedPrice));
+            Assert.That(entities.GetComponent<ShipyardCurrencyAccountComponent>(station).Balances[currency], Is.Zero);
         });
 
         await server.WaitRunTicks(1);
@@ -116,7 +114,7 @@ public sealed class ShipyardSystemTest
         {
             var component = entities.GetComponent<ShipyardConsoleComponent>(console);
             Assert.That(component.CurrentShuttle, Is.Not.Null);
-            Assert.That(component.CurrentShuttlePrice, Is.EqualTo(expectedPrice));
+            Assert.That(component.CurrentShuttlePrice, Is.EqualTo(VesselPrice));
             entities.EventBus.RaiseLocalEvent(console, new ShipyardConsoleSellMessage
             {
                 Actor = actor,
@@ -129,7 +127,7 @@ public sealed class ShipyardSystemTest
             var bank = entities.GetComponent<StationBankAccountComponent>(station);
             Assert.That(cargo.TryGetAccount((station, bank), CargoAccount, out var balance), Is.True);
             Assert.That(balance, Is.EqualTo(123));
-            Assert.That(entities.GetComponent<ShipyardCurrencyAccountComponent>(station).Balances[currency], Is.EqualTo(expectedBalance));
+            Assert.That(entities.GetComponent<ShipyardCurrencyAccountComponent>(station).Balances[currency], Is.EqualTo(ExpectedSaleValue));
         });
         await pair.CleanReturnAsync();
     }
@@ -247,7 +245,6 @@ public sealed class ShipyardSystemTest
             account.Balances["Steel"] = VesselPrice;
             var component = entities.GetComponent<ShipyardConsoleComponent>(console);
             component.CurrencyStackType = "Steel";
-            component.CurrencyPriceMultiplier = 1;
             component.PurchaseDelay = TimeSpan.Zero;
             entities.EventBus.RaiseLocalEvent(console, new ShipyardConsolePurchaseMessage(TestVesselId)
             {
@@ -273,10 +270,9 @@ public sealed class ShipyardSystemTest
         await pair.CleanReturnAsync();
     }
 
-    [TestCase(-1f)]
-    [TestCase(float.NaN)]
-    [TestCase(float.MaxValue)]
-    public async Task InvalidCurrencyPriceDoesNotChargeAccount(float multiplier)
+    [TestCase("SunriseShipyardNegativePriceVessel")]
+    [TestCase("SunriseShipyardZeroPriceVessel")]
+    public async Task InvalidCurrencyPriceDoesNotChargeAccount(string vesselId)
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -294,9 +290,8 @@ public sealed class ShipyardSystemTest
             entities.AddComponent<ShipyardCurrencyAccountComponent>(station).Balances["Steel"] = VesselPrice;
             var component = entities.GetComponent<ShipyardConsoleComponent>(console);
             component.CurrencyStackType = "Steel";
-            component.CurrencyPriceMultiplier = multiplier;
             component.PurchaseDelay = TimeSpan.Zero;
-            entities.EventBus.RaiseLocalEvent(console, new ShipyardConsolePurchaseMessage(TestVesselId)
+            entities.EventBus.RaiseLocalEvent(console, new ShipyardConsolePurchaseMessage(vesselId)
             {
                 Actor = actor,
                 UiKey = ShipyardConsoleUiKey.Key,
@@ -317,6 +312,16 @@ public sealed class ShipyardSystemTest
 
     [TestPrototypes]
     private const string TestPrototypes = """
+        - type: shipyardVessel
+          id: SunriseShipyardNegativePriceVessel
+          parent: ShipyardTestVessel
+          price: -1
+
+        - type: shipyardVessel
+          id: SunriseShipyardZeroPriceVessel
+          parent: ShipyardTestVessel
+          price: 0
+
         - type: entity
           id: SunriseShipyardTestUnlimitedTickets
           parent: SalvageTicket10

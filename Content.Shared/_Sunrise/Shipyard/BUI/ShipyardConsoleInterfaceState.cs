@@ -15,6 +15,7 @@ public sealed class ShipyardConsoleInterfaceState : BoundUserInterfaceState
     public readonly ProtoId<CargoAccountPrototype> Account;
     public readonly int Balance;
     public readonly ProtoId<StackPrototype>? CurrencyStackType;
+    public readonly bool AllowCurrencyWithdrawal;
     public readonly ProtoId<ShipyardVesselPrototype>? CurrentShuttle;
     public readonly int CurrentShuttleSellValue;
     public readonly bool TransactionPending;
@@ -24,6 +25,7 @@ public sealed class ShipyardConsoleInterfaceState : BoundUserInterfaceState
         ProtoId<CargoAccountPrototype> account,
         int balance,
         ProtoId<StackPrototype>? currencyStackType,
+        bool allowCurrencyWithdrawal,
         ProtoId<ShipyardVesselPrototype>? currentShuttle,
         int currentShuttleSellValue,
         bool transactionPending,
@@ -32,6 +34,7 @@ public sealed class ShipyardConsoleInterfaceState : BoundUserInterfaceState
         Account = account;
         Balance = balance;
         CurrencyStackType = currencyStackType;
+        AllowCurrencyWithdrawal = allowCurrencyWithdrawal;
         CurrentShuttle = currentShuttle;
         CurrentShuttleSellValue = currentShuttleSellValue;
         TransactionPending = transactionPending;

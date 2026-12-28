@@ -4,11 +4,15 @@
                       MinSize="620 360">
     <BoxContainer Orientation="Vertical" Margin="12 6 12 10">
         <BoxContainer Orientation="Horizontal">
-            <Label Text="{Loc 'shipyard-console-account-label'}" StyleClasses="LabelKeyText" />
-            <RichTextLabel Name="AccountLabel" Text="{Loc 'shipyard-console-no-account'}" />
-            <Label Text="  " />
-            <Label Name="BalanceTitle" Text="{Loc 'shipyard-console-balance-label'}" StyleClasses="LabelKeyText" />
+            <Label Text="{Loc 'shipyard-console-account-label'}" StyleClasses="LabelKeyText" Margin="0 0 4 0" />
+            <RichTextLabel Name="AccountLabel" Text="{Loc 'shipyard-console-no-account'}" Margin="0 0 16 0" />
+            <Label Name="BalanceTitle" Text="{Loc 'shipyard-console-balance-label'}" StyleClasses="LabelKeyText" Margin="0 0 4 0" />
             <Label Name="BalanceLabel" Text="0" />
+        </BoxContainer>
+        <BoxContainer Name="CurrencyWithdrawalRow" Orientation="Horizontal" Visible="False">
+            <Control HorizontalExpand="True" />
+            <Button Name="WithdrawButton" Text="{Loc 'shipyard-console-withdraw-button'}"
+                    ToolTip="{Loc 'shipyard-console-withdraw-tooltip'}" MinWidth="125" />
         </BoxContainer>
         <Control MinHeight="8" />
         <BoxContainer Orientation="Horizontal">

@@ -62,7 +62,7 @@ public sealed partial class ShipyardSystem
             if (vessel.Group != ent.Comp.VesselGroup || !added.Add(vessel.ID))
                 continue;
 
-            var price = GetPurchasePrice(ent.Comp, vessel.Price);
+            var price = vessel.Price;
             if (price > 0)
                 vessels.Add(new ShipyardVesselData(vessel, price));
         }
@@ -72,7 +72,7 @@ public sealed partial class ShipyardSystem
             if (!_prototype.TryIndex(vesselId, out ShipyardVesselPrototype? vessel) || !added.Add(vessel.ID))
                 continue;
 
-            var price = GetPurchasePrice(ent.Comp, vessel.Price);
+            var price = vessel.Price;
             if (price > 0)
                 vessels.Add(new ShipyardVesselData(vessel, price));
         }
@@ -81,6 +81,7 @@ public sealed partial class ShipyardSystem
             ent.Comp.Account,
             balance,
             ent.Comp.CurrencyStackType,
+            ent.Comp.AllowCurrencyWithdrawal && ent.Comp.CurrencyStackType != null,
             ent.Comp.CurrentShuttleVessel,
             currentSellValue,
             HasPendingAction(ent.Owner),

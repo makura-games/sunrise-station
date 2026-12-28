@@ -17,6 +17,7 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
 
     public event Action<ProtoId<ShipyardVesselPrototype>>? OnPurchase;
     public event Action? OnSell;
+    public event Action? OnWithdraw;
 
     public ShipyardConsoleMenu()
     {
@@ -24,17 +25,20 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
         IoCManager.InjectDependencies(this);
         Title = Loc.GetString("shipyard-console-title");
         SellButton.OnPressed += _ => OnSell?.Invoke();
+        WithdrawButton.OnPressed += _ => OnWithdraw?.Invoke();
     }
 
     public void UpdateState(ShipyardConsoleInterfaceState state)
     {
+        CurrencyWithdrawalRow.Visible = state.AllowCurrencyWithdrawal && state.CurrencyStackType != null;
+        WithdrawButton.Disabled = state.Balance <= 0;
+
         string? currency = null;
         if (state.CurrencyStackType is { } currencyStackType &&
             _prototype.TryIndex(currencyStackType, out StackPrototype? stackPrototype))
         {
             currency = Loc.GetString(stackPrototype.Name);
-            AccountLabel.Text = Loc.GetString("shipyard-console-currency-account",
-                ("currency", currency));
+            AccountLabel.Text = Loc.GetString("shipyard-console-currency-account");
         }
         else if (_prototype.TryIndex(state.Account, out var account))
         {
@@ -48,11 +52,11 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
         }
 
         BalanceTitle.Text = Loc.GetString(state.CurrencyStackType != null
-            ? "shipyard-console-currency-balance-label" : "shipyard-console-balance-label",
-            ("currency", currency ?? string.Empty));
+            ? "shipyard-console-currency-balance-label" : "shipyard-console-balance-label");
         BalanceLabel.Text = Loc.GetString(state.CurrencyStackType != null
             ? "shipyard-console-currency-amount" : "shipyard-console-credits-amount",
-            ("amount", state.Balance), ("currency", currency ?? string.Empty));
+            ("amount", state.Balance), ("currency", currency ?? string.Empty),
+            ("currencyId", state.CurrencyStackType?.Id ?? string.Empty));
         var currentShuttleName = state.CurrentShuttle is { } currentShuttle &&
             _prototype.TryIndex(currentShuttle, out ShipyardVesselPrototype? currentPrototype)
                 ? Loc.GetString(currentPrototype.Name)

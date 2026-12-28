@@ -78,12 +78,24 @@ shipyard-vessel-security-shitcurity-description = A large security shuttle carry
 shipyard-vessel-security-stargaze-name = Stargaze
 shipyard-vessel-security-stargaze-description = A large patrol shuttle with a shuttle cannon and energy turrets.
 
-shipyard-console-currency-account = Shipyard {$currency}
-shipyard-console-currency-balance-label = {$currency}:
-shipyard-console-currency-amount = {$amount} {$currency}
+shipyard-console-currency-account = Shipyard
+shipyard-console-currency-balance-label = Balance:
+shipyard-console-currency-amount = {$amount} { $currencyId ->
+    [SalvageTicket] { $amount ->
+        [one] ticket
+        *[other] tickets
+    }
+    [Doubloon] { $amount ->
+        [one] doubloon
+        *[other] doubloons
+    }
+    *[other] {$currency}
+    }
 shipyard-console-currency-price = {$value} {$currency}
 shipyard-console-currency-sell-value = Return: {$value} {$currency}
 shipyard-console-currency-deposit = Deposited {$amount} {$currency} into the shipyard account.
 shipyard-console-currency-insufficient = Insufficient {$currency}. Required: {$cost}.
 shipyard-console-currency-purchase-announcement = Shuttle purchase: {$ship} for {$cost} {$currency}.
 shipyard-console-currency-sale-announcement = Shuttle sale: {$ship} returned {$refund} {$currency}.
+shipyard-console-withdraw-button = Withdraw currency
+shipyard-console-withdraw-tooltip = Withdraw the available currency, up to one stack.

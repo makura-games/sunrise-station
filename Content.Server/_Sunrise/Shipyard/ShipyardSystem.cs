@@ -5,6 +5,7 @@ using Content.Server.Popups;
 using Content.Server.Radio.EntitySystems;
 using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Systems;
+using Content.Server.Stack;
 using Content.Shared.Administration.Logs;
 using Content.Shared._Sunrise.Shipyard;
 using Content.Shared._Sunrise.Shipyard.Components;
@@ -49,7 +50,7 @@ public sealed partial class ShipyardSystem : EntitySystem
     [Dependency] private RadioSystem _radio = default!;
     [Dependency] private ShuttleSystem _shuttle = default!;
     [Dependency] private StationSystem _station = default!;
-    [Dependency] private SharedStackSystem _stack = default!;
+    [Dependency] private StackSystem _stack = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
@@ -68,6 +69,7 @@ public sealed partial class ShipyardSystem : EntitySystem
             subs.Event<BoundUIOpenedEvent>(OnUiOpened);
             subs.Event<ShipyardConsolePurchaseMessage>(OnPurchase);
             subs.Event<ShipyardConsoleSellMessage>(OnSell);
+            subs.Event<ShipyardConsoleWithdrawMessage>(OnWithdraw);
         });
 
         SubscribeLocalEvent<ShipyardConsoleComponent, InteractUsingEvent>(OnInteractUsing);

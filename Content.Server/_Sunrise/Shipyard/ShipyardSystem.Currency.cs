@@ -9,19 +9,7 @@ namespace Content.Server._Sunrise.Shipyard;
 
 public sealed partial class ShipyardSystem
 {
-    // Расчёт стоимости и операции с отдельными балансами стековых валют станции.
-
-    /// <summary>
-    /// Возвращает округлённую вверх стоимость либо ноль при некорректном множителе или переполнении.
-    /// </summary>
-    private static int GetPurchasePrice(ShipyardConsoleComponent console, int price)
-    {
-        if (console.CurrencyStackType == null)
-            return price;
-
-        var result = Math.Ceiling(price * console.CurrencyPriceMultiplier);
-        return double.IsFinite(result) && result is > 0 and <= int.MaxValue ? (int) result : 0;
-    }
+    // Операции с отдельными балансами стековых валют станции.
 
     private int GetStackCurrencyBalance(EntityUid station, ProtoId<StackPrototype> currency)
     {

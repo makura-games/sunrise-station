@@ -78,12 +78,26 @@ shipyard-vessel-security-shitcurity-description = Большой шаттл СБ
 shipyard-vessel-security-stargaze-name = «Звездочет»
 shipyard-vessel-security-stargaze-description = Крупный патрульный шаттл с орудием шаттла и энергетическими турелями.
 
-shipyard-console-currency-account = Верфь: {$currency}
-shipyard-console-currency-balance-label = {$currency}:
-shipyard-console-currency-amount = {$amount} {$currency}
+shipyard-console-currency-account = Верфь
+shipyard-console-currency-balance-label = Баланс:
+shipyard-console-currency-amount = {$amount} { $currencyId ->
+    [SalvageTicket] { $amount ->
+        [one] тикет
+        [few] тикета
+        *[other] тикетов
+    }
+    [Doubloon] { $amount ->
+        [one] дублон
+        [few] дублона
+        *[other] дублонов
+    }
+    *[other] {$currency}
+    }
 shipyard-console-currency-price = {$value} {$currency}
 shipyard-console-currency-sell-value = Возврат: {$value} {$currency}
 shipyard-console-currency-deposit = На счёт верфи внесено {$amount} {$currency}.
 shipyard-console-currency-insufficient = Недостаточно: {$currency}. Требуется: {$cost}.
 shipyard-console-currency-purchase-announcement = Покупка шаттла: {$ship} за {$cost} {$currency}.
 shipyard-console-currency-sale-announcement = Продажа шаттла: {$ship}, возвращено {$refund} {$currency}.
+shipyard-console-withdraw-button = Снять валюту
+shipyard-console-withdraw-tooltip = Снять доступный остаток валюты в пределах одной стопки.
