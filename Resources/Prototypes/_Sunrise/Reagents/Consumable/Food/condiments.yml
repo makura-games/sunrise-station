@@ -17,3 +17,25 @@
   flavor: sweet
   color: "#ffdf6a"
   recognizable: true
+
+- type: entity
+  parent: BaseFoodCondimentBottle
+  id: FoodCondimentBottleSoySauce
+  name: soy sauce bottle
+  description: A bottle of salty soy-based flavoring.
+  components:
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Soysauce
+        Quantity: 50
+  - type: Sprite
+    layers:
+    - state: bottle-empty
+      map: ["enum.OpenableVisuals.Layer"]
+    - state: label-s # <-- проверьте по meta.json condiments.rsi, есть ли label-s (если нет, уберите эту строку)
+    - state: bottle-alpha-6
+      map: ["enum.SolutionContainerLayers.Fill"]
+      visible: true
+  - type: Icon
+    state: bottle-empty
