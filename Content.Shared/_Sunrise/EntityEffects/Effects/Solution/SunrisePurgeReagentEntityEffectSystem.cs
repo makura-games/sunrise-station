@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Shared.Body.Components;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Components.SolutionManager;
@@ -45,11 +46,11 @@ public sealed partial class SunrisePurgeReagentEntityEffectSystem : EntityEffect
     {
         if (solution is not { } value)
             return false;
-        var amount = value.Comp.Solution.GetTotalPrototypeQuantity(reagent);
-        if (amount <= 0)
-            return false;
-        _solutions.RemoveReagent(value, reagent, amount);
-        return true;
+        // У вариантов одного реагента могут отличаться данные. Снятие меняет состав раствора.
+        var removed = false;
+        foreach (var portion in value.Comp.Solution.Contents.Where(x => x.Reagent.Prototype == reagent).ToArray())
+            removed |= _solutions.RemoveReagent(value, portion) > 0;
+        return removed;
     }
 }
 
