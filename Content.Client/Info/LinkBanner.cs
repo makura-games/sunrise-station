@@ -1,3 +1,4 @@
+using Content.Client._Sunrise.JoinNotices;
 using Content.Client._Sunrise.Roadmap;
 using Content.Client.Changelog;
 using Content.Client.Stylesheets;
@@ -46,7 +47,7 @@ namespace Content.Client.Info
             var changelogButton = new ChangelogButton();
             changelogButton.OnPressed += args => UserInterfaceManager.GetUIController<ChangelogUIController>().ToggleWindow();
             buttons.AddChild(changelogButton);
-            buttons.AddChild(new Content.Client._Sunrise.JoinNotices.ExperimentalBuildButton()); // Sunrise added - окно тестового билда
+            buttons.AddChild(new ExperimentalBuildButton(_cfg)); // Sunrise added - окно тестового билда
 
             // Sunrise-Start
             var roadmapButton = new Button

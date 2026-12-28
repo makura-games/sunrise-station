@@ -1,43 +1,24 @@
-using Content.Client.Stylesheets;
+using Content.Client._Sunrise.Info;
 using Content.Shared._Sunrise.SunriseCCVars;
-using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Configuration;
 
 namespace Content.Client._Sunrise.JoinNotices;
 
-internal sealed class ExperimentalBuildButton : Button
+internal sealed class ExperimentalBuildButton : UnreadLinkButton
 {
-    private readonly IConfigurationManager _cfg = IoCManager.Resolve<IConfigurationManager>();
-
-    public ExperimentalBuildButton()
+    public ExperimentalBuildButton(IConfigurationManager cfg)
+        : base(cfg, SunriseCCVars.ExperimentalBuildNoticeId, SunriseCCVars.ExperimentalBuildReadFeatures)
     {
         Visible = false;
-        Text = Loc.GetString("sunrise-experimental-build-button");
         ToolTip = Loc.GetString("sunrise-experimental-build-window-title");
+        Text = Loc.GetString("sunrise-experimental-build-button");
         OnPressed += _ => UserInterfaceManager.GetUIController<ExperimentalBuildNoticeUIController>().ToggleWindow();
     }
 
-    protected override void EnteredTree()
-    {
-        base.EnteredTree();
-        _cfg.OnValueChanged(SunriseCCVars.ExperimentalBuildNoticeId, Refresh, true);
-        _cfg.OnValueChanged(SunriseCCVars.ExperimentalBuildReadFeatures, Refresh);
-    }
-
-    protected override void ExitedTree()
-    {
-        _cfg.UnsubValueChanged(SunriseCCVars.ExperimentalBuildNoticeId, Refresh);
-        _cfg.UnsubValueChanged(SunriseCCVars.ExperimentalBuildReadFeatures, Refresh);
-        base.ExitedTree();
-    }
-
-    private void Refresh(string _)
+    protected override void Refresh(string value)
     {
         var controller = UserInterfaceManager.GetUIController<ExperimentalBuildNoticeUIController>();
         Visible = controller.HasConfiguredNotice;
-        if (Visible && controller.HasUnreadFeatures)
-            AddStyleClass(StyleClass.Negative);
-        else
-            RemoveStyleClass(StyleClass.Negative);
+        SetUnread(Visible && controller.HasUnreadFeatures);
     }
 }
