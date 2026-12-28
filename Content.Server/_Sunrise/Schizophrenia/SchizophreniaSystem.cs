@@ -94,13 +94,17 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-
         UpdateHallucinations(frameTime);
 
         var now = _timing.CurTime;
         var query = EntityQueryEnumerator<SchizophreniaComponent, ActorComponent>();
         while (query.MoveNext(out var uid, out var comp, out var actor))
         {
+            if (comp.NeedsFlavorReroll)
+            {
+                comp.NeedsFlavorReroll = false;
+                RollNextHallucinationFlavor((uid, comp));
+            }
             UpdateSeverityAndTreatment((uid, comp), now);
             ProcessTierTimers((uid, comp), actor.PlayerSession, now);
             UpdateCultistAbduction((uid, comp), now);

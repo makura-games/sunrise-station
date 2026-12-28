@@ -17,13 +17,18 @@ public sealed partial class SharedSchizophreniaSystem : EntitySystem
             return;
 
         var comp = ent.Comp;
-        if (comp.NextHallucinationFlavor == null ||
-            comp.SeverityStage < comp.MinFlavorHallucinationStage ||
+        if (comp.SeverityStage < comp.MinFlavorHallucinationStage ||
             comp.SeverityStage > comp.MaxSeverityStage ||
             _timing.CurTime < comp.SuppressionEndTime)
         {
             return;
         }
+
+        // Отмечаем на сервере, что в этом тике произошёл укус/глоток и нужно перебросить вкус на следующий раз
+        comp.NeedsFlavorReroll = true;
+
+        if (comp.NextHallucinationFlavor == null)
+            return;
 
         args.Flavors.Clear();
         args.Flavors.Add(comp.NextHallucinationFlavor.Value);

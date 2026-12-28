@@ -862,7 +862,7 @@ public sealed partial class SchizophreniaComponent : Component
     /// Вероятность подмены вкуса еды и напитков на галлюцинаторный (при стадии тяжести от <see cref="MinFlavorHallucinationStage"/> и выше).
     /// </summary>
     [DataField, AutoNetworkedField]
-    public float FlavorHallucinationChance = 1f;
+    public float FlavorHallucinationChance = 0.01f;
 
     /// <summary>
     /// Минимальная стадия тяжести симптомов, начиная с которой возможна подмена вкуса еды.
@@ -871,9 +871,9 @@ public sealed partial class SchizophreniaComponent : Component
     public short MinFlavorHallucinationStage = 1;
 
     /// <summary>
-    /// Тик последнего обновления <see cref="NextHallucinationFlavor"/> для защиты от повторного срабатывания за один укус.
+    /// Флаг необходимости перебросить <see cref="NextHallucinationFlavor"/> на сервере после совершённого укуса или глотка.
     /// </summary>
-    public GameTick LastFlavorRollTick;
+    public bool NeedsFlavorReroll;
 
     /// <summary>
     /// Список прототипов вкусов, которыми подменяется нормальный вкус еды при галлюцинации.
