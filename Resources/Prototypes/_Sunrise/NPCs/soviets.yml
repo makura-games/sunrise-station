@@ -444,39 +444,20 @@
     - sprite: Clothing/Hands/Gloves/nitrile.rsi
       state: equipped-HAND
       color: "#3CB57C"
-  - type: AoEHeal
-    healSelf: false
-    range: 5
-    threshold: 0.9
-    aliveTargets: false
-    damage:
-      types:
-        Blunt: -3.33
-        Slash: -3.33
-        Piercing: -3.34
-        Heat: -2
-        Shock: -2
-        Cold: -2
-        Caustic: -2
-        Asphyxiation: -5
-        Bloodloss: -5
-        Poison: -5
-        Radiation: -5
+  - type: AreaEffect
+    interval: 2
+    initialDelay: 2
+    radius: 5
+    includeSource: false
     whitelist:
       components:
       - NpcVeteranFollower
-  - type: TriggerOnMobstateChange
-    mobState:
-    - Critical
-    - Dead
-  - type: RemoveComponentsOnTrigger
-    triggerOnce: true
-    components:
-    - type: AoEHeal
-      healSelf: false
-      range: 5
-      threshold: 0.9
-      aliveTargets: false
+    conditions:
+    - !type:SunriseDamageCondition
+      minimumDeadFraction: 0.1
+    effects:
+    - !type:HealthChange
+      ignoreResistances: false
       damage:
         types:
           Blunt: -3.33
@@ -490,9 +471,15 @@
           Bloodloss: -5
           Poison: -5
           Radiation: -5
-      whitelist:
-        components:
-        - NpcVeteranFollower
+  - type: TriggerOnMobstateChange
+    mobState:
+    - Critical
+    - Dead
+  - type: RemoveComponentsOnTrigger
+    triggerOnce: true
+    components:
+    - type: AreaEffect
+      effects: []
   - type: Tag
     tags:
     - DoorBumpOpener
@@ -1096,37 +1083,22 @@
     availableModes:
     - FullAuto
     soundGunshot: /Audio/Weapons/Guns/Gunshots/pistol.ogg
-  - type: AoEHeal
-    healSelf: false
-    range: 7
-    threshold: 0.9
-    damage:
-      types:
-        Blunt: -5
-        Slash: -5
-        Piercing: -5
-        Heat: -3.75
-        Shock: -3.75
-        Cold: -3.75
-        Caustic: -3.75
-        Asphyxiation: -7.5
-        Bloodloss: -7.5
-        Poison: -7.5
-        Radiation: -7.5
+  - type: AreaEffect
+    interval: 2
+    initialDelay: 2
+    radius: 7
+    includeSource: false
     whitelist:
       components:
       - NpcVeteranFollower
-  - type: TriggerOnMobstateChange
-    mobState:
-    - Critical
-    - Dead
-  - type: RemoveComponentsOnTrigger
-    triggerOnce: true
-    components:
-    - type: AoEHeal
-      healSelf: false
-      range: 7
-      threshold: 0.9
+    conditions:
+    - !type:MobStateCondition
+      mobstate: Alive
+    - !type:SunriseDamageCondition
+      minimumDeadFraction: 0.1
+    effects:
+    - !type:HealthChange
+      ignoreResistances: false
       damage:
         types:
           Blunt: -5
@@ -1140,9 +1112,15 @@
           Bloodloss: -7.5
           Poison: -7.5
           Radiation: -7.5
-      whitelist:
-        components:
-        - NpcVeteranFollower
+  - type: TriggerOnMobstateChange
+    mobState:
+    - Critical
+    - Dead
+  - type: RemoveComponentsOnTrigger
+    triggerOnce: true
+    components:
+    - type: AreaEffect
+      effects: []
   - type: NPCUseActionWhenTargetInRange
     actions:
     - actionId: ActionGravityJumpQuick
