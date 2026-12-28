@@ -55,7 +55,7 @@ public sealed partial class HealingSystem : EntitySystem
         if (!TryComp(args.Used, out HealingComponent? healing))
             return;
 
-        // Sunrise added start - повторная проверка вайтлистов и списание стака до лечения
+        // Sunrise added start - повторная проверка вайтлистов перед лечением
         if (!PassesWhitelists(healing, target.Owner, args.User))
             return;
         // Sunrise added end
@@ -70,19 +70,20 @@ public sealed partial class HealingSystem : EntitySystem
             return;
         }
 
-        // Sunrise added start - списание требуемого стака до изменения урона
-        var dontRepeat = false;
-        var stackConsumed = false;
-        if (TryComp<StackComponent>(args.Used.Value, out var stackComp))
-        {
-            if (!TryConsumeRequiredStack((args.Used.Value, healing), stackComp, target.Owner, args.User, out dontRepeat))
-                return;
-
-            stackConsumed = true;
-        }
-        // Sunrise added end
-
         TryComp<BloodstreamComponent>(target, out var bloodstream);
+
+        // Sunrise added start - за время действия цель могли уже вылечить, а стак израсходовать
+        TryComp<StackComponent>(args.Used.Value, out var stackComp);
+        if (stackComp != null && (!HasRequiredStack((args.Used.Value, healing), target.Owner, args.User) ||
+                                  !HasDamage((args.Used.Value, healing), target)))
+            return;
+
+        var previousDamage = stackComp != null ? _damageable.GetPositiveDamage(target).GetTotal() : default;
+        var previousBleed = bloodstream?.BleedAmount;
+        var previousBlood = bloodstream != null && healing.ModifyBloodLevel != 0
+            ? _bloodstreamSystem.GetBloodLevel((target.Owner, bloodstream))
+            : 0f;
+        // Sunrise added end
 
         // Heal some bloodloss damage.
         if (healing.BloodlossModifier != 0 && bloodstream != null)
@@ -102,24 +103,24 @@ public sealed partial class HealingSystem : EntitySystem
         if (healing.ModifyBloodLevel != 0 && bloodstream != null)
             _bloodstreamSystem.TryModifyBloodLevel((target.Owner, bloodstream), healing.ModifyBloodLevel);
 
-        if (!_damageable.TryChangeDamage(target.Owner, healing.Damage * _damageable.UniversalTopicalsHealModifier, out var healed, true, origin: args.Args.User) && healing.BloodlossModifier != 0)
-            return;
-
+        // Sunrise edit start - оплачиваем успешное лечение, включая остановку кровотечения без изменения урона
+        var changed = _damageable.TryChangeDamage(target.Owner, healing.Damage * _damageable.UniversalTopicalsHealModifier,
+            out var healed, true, origin: args.Args.User);
         var total = healed.GetTotal();
-
-        // Re-verify that we can heal the damage.
-        // Sunrise edit start - стак уже списан до изменения урона
-        // var dontRepeat = false;
-        // if (TryComp<StackComponent>(args.Used.Value, out var stackComp))
-        // {
-        //     _stacks.ReduceCount((args.Used.Value, stackComp), 1);
-        //
-        //     if (_stacks.GetCount((args.Used.Value, stackComp)) <= 0)
-        //         dontRepeat = true;
-        // }
-        if (stackConsumed)
+        var dontRepeat = false;
+        if (stackComp != null)
         {
+            var bloodChanged = previousBleed != bloodstream?.BleedAmount ||
+                               (bloodstream != null && healing.ModifyBloodLevel != 0 &&
+                                previousBlood != _bloodstreamSystem.GetBloodLevel((target.Owner, bloodstream)));
+            if (!bloodChanged && (!changed || _damageable.GetPositiveDamage(target).GetTotal() >= previousDamage))
+                return;
+
+            if (!TryConsumeRequiredStack((args.Used.Value, healing), stackComp, target.Owner, args.User, out dontRepeat))
+                return;
         }
+        else if (!changed && healing.BloodlossModifier != 0)
+            return;
         // Sunrise edit end
         // Starlight start
         else if (healing.SolutionDrain)
