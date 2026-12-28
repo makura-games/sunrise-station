@@ -57,7 +57,7 @@ public sealed partial class TTSSystem : EntitySystem
     private const float AnnouncementTtsVolumeModifier = 0.68f; // громкость объявлений в динамиках по сравнению с обычной речью
     private const int MaxAnnouncementTtsSources = 4;
     private const float WhisperVoiceVolumeModifier = 0.6f; // how far whisper goes in world units
-    private const int WhisperVoiceRange = 3; // how far whisper goes in world units
+    private const int WhisperVoiceRangeSquared = 3;
     private string _radioEffect = string.Empty;
 
     public override void Initialize()
@@ -337,16 +337,17 @@ public sealed partial class TTSSystem : EntitySystem
             if (!_xformQuery.TryComp(session.AttachedEntity.Value, out var xform))
                 continue;
 
-            var distance = (sourcePos - _xforms.GetWorldPosition(xform, _xformQuery)).Length();
+            // Сохраняем прежний порог слышимости и кривую затухания шёпота.
+            var distanceSquared = (sourcePos - _xforms.GetWorldPosition(xform, _xformQuery)).LengthSquared();
 
-            if (distance > WhisperVoiceRange)
+            if (distanceSquared > WhisperVoiceRangeSquared)
                 continue;
 
             var ttsEvent = new PlayTTSEvent(
                 soundData,
                 GetNetEntity(uid),
                 false,
-                WhisperVoiceVolumeModifier * (1f - distance / WhisperVoiceRange));
+                WhisperVoiceVolumeModifier * (1f - distanceSquared / WhisperVoiceRangeSquared));
             RaiseNetworkEvent(ttsEvent, session);
         }
     }
