@@ -24,6 +24,7 @@ namespace Content.Shared.Throwing
         ///     The <see cref="IGameTiming.CurTime"/> timestamp at which this entity was thrown.
         /// </summary>
         [DataField, ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
+        [AutoPausedField] // Sunrise added - начало и конец полёта сдвигаются вместе при паузе
         public TimeSpan? ThrownTime;
 
         /// <summary>
@@ -32,6 +33,20 @@ namespace Content.Shared.Throwing
         [DataField, ViewVariables(VVAccess.ReadWrite), AutoNetworkedField]
         [AutoPausedField]
         public TimeSpan? LandTime;
+
+        // Sunrise added start - часы полёта для физики и анимации броска
+        /// <summary>Текущая скорость часов броска.</summary>
+        [AutoNetworkedField]
+        public float FlightTimeScale = 1f;
+
+        /// <summary>Отставание часов броска, накопленное до последней смены множителя.</summary>
+        [AutoNetworkedField]
+        public TimeSpan FlightTimeOffset;
+
+        /// <summary>Момент последней смены множителя времени полёта.</summary>
+        [AutoNetworkedField, AutoPausedField]
+        public TimeSpan? FlightTimeScaleChangedAt;
+        // Sunrise added end
 
         /// <summary>
         ///     Whether or not this entity was already landed.

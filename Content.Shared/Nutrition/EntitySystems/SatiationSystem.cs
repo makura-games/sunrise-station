@@ -34,10 +34,16 @@ public abstract partial class SatiationSystem : EntitySystem
         while (query.MoveNext(out var uid, out var component))
         {
             var entity = new Entity<SatiationComponent>(uid, component);
+            var speed = _timeDilation.GetTimerSpeed(uid); // Sunrise added - скорость изменения потребностей
             foreach (var satiation in component.Satiations.Values)
             {
                 if (!ProtoMan.Resolve(satiation.Prototype, out var proto))
                     continue;
+
+                // Sunrise added start - пересчёт потребностей при изменении скорости времени
+                if (TryUpdateSatiationTimeDilation(entity, satiation, proto, speed))
+                    continue;
+                // Sunrise added end
 
                 if (_timing.CurTime >= satiation.NextAlertUpdateTime)
                 {
@@ -46,7 +52,7 @@ public abstract partial class SatiationSystem : EntitySystem
 
                 if (_timing.CurTime >= satiation.NextChangeRateModUpdateTime)
                 {
-                    SetAuthoritativeValue(entity, satiation, proto, CalculateCurrentValue(satiation, proto));
+                    SetAuthoritativeValue(entity, satiation, proto, CalculateCurrentValue(entity, satiation, proto)); // Sunrise edit - расчёт по времени сущности
                 }
             }
         }
@@ -126,9 +132,9 @@ public abstract partial class SatiationSystem : EntitySystem
     /// value based on <see cref="Satiation.LastAuthoritativeValue"/>, <see cref="Satiation.LastAuthoritativeChangeTime"/>
     /// and <see cref="Satiation.ActualChangeRate"/>
     /// </summary>
-    private float CalculateCurrentValue(Satiation satiation, SatiationPrototype proto)
+    private float CalculateCurrentValue(EntityUid entity, Satiation satiation, SatiationPrototype proto) // Sunrise edit - привязка расчёта к времени сущности
     {
-        var dt = _timing.CurTime - satiation.LastAuthoritativeChangeTime;
+        var dt = GetSatiationTime(entity) - satiation.LastAuthoritativeChangeTime; // Sunrise edit - сохранение значения на паузе
         var value = satiation.LastAuthoritativeValue + (float)dt.TotalSeconds * satiation.ActualChangeRate;
         return proto.ClampSatiationWithinThresholds(value);
     }
@@ -141,14 +147,15 @@ public abstract partial class SatiationSystem : EntitySystem
     /// </summary>
     /// <seealso cref="EvolvesToTargetAt"/>
     private TimeSpan? EvolvesToBoundAt(
+        EntityUid entity, // Sunrise added - привязка прогноза к времени сущности
         Satiation satiation,
         SatiationPrototype proto,
         int? upperBound,
         int? lowerBound
     ) => satiation.ActualChangeRate switch
     {
-        > 0 when upperBound is { } t => EvolvesToTargetAt(satiation, proto, t),
-        < 0 when lowerBound is { } t => EvolvesToTargetAt(satiation, proto, t),
+        > 0 when upperBound is { } t => EvolvesToTargetAt(entity, satiation, proto, t), // Sunrise edit - расчёт по времени сущности
+        < 0 when lowerBound is { } t => EvolvesToTargetAt(entity, satiation, proto, t), // Sunrise edit - расчёт по времени сущности
         // Change rate is zero or there's no threshold to decay/grow into: we'll never change without outside modification
         _ => null,
     };
@@ -158,13 +165,16 @@ public abstract partial class SatiationSystem : EntitySystem
     /// the current linear evolution will not reach that value.
     /// </summary>
     /// <seealso cref="EvolvesToBoundAt"/>
-    private TimeSpan? EvolvesToTargetAt(Satiation satiation, SatiationPrototype proto, int target)
+    private TimeSpan? EvolvesToTargetAt(EntityUid entity, Satiation satiation, SatiationPrototype proto, int target) // Sunrise edit - привязка прогноза к времени сущности
     {
-        var seconds = (target - CalculateCurrentValue(satiation, proto)) / satiation.ActualChangeRate;
-        if (!seconds.IsValid() || seconds < 0f)
+        // Sunrise edit start - расчёт по времени сущности с проверкой предельного срока
+        var now = GetSatiationTime(entity);
+        var seconds = (target - CalculateCurrentValue(entity, satiation, proto)) / satiation.ActualChangeRate;
+        if (!seconds.IsValid() || seconds < 0f || seconds >= (TimeSpan.MaxValue - now).TotalSeconds)
             return null;
 
-        return _timing.CurTime + TimeSpan.FromSeconds(seconds);
+        return now + TimeSpan.FromSeconds(seconds);
+        // Sunrise edit end
     }
 
     /// <summary>
@@ -181,7 +191,7 @@ public abstract partial class SatiationSystem : EntitySystem
     )
     {
         // Update the authoritative value itself.
-        satiation.LastAuthoritativeChangeTime = _timing.CurTime;
+        satiation.LastAuthoritativeChangeTime = GetSatiationTime(entity); // Sunrise edit - расчёт отметки времени с учётом паузы
         satiation.LastAuthoritativeValue = proto.ClampSatiationWithinThresholds(value);
 
         if (!TryGetValueByThreshold(
@@ -196,8 +206,12 @@ public abstract partial class SatiationSystem : EntitySystem
             currentChangeMod = 1f;
         }
 
-        satiation.ActualChangeRate = proto.BaseChangeRate * currentChangeMod;
+        // Sunrise edit start - скорость времени влияет на изменение потребностей
+        satiation.TimerSpeed = _timeDilation.GetTimerSpeed(entity);
+        satiation.ActualChangeRate = proto.BaseChangeRate * currentChangeMod * satiation.TimerSpeed;
+        // Sunrise edit end
         satiation.NextChangeRateModUpdateTime = EvolvesToBoundAt(
+            entity, // Sunrise added - расчёт срока по времени сущности
             satiation,
             proto,
             nextHigherThreshold,
@@ -235,6 +249,7 @@ public abstract partial class SatiationSystem : EntitySystem
         }
 
         satiation.NextAlertUpdateTime = EvolvesToBoundAt(
+            entity, // Sunrise added - расчёт срока по времени сущности
             satiation,
             proto,
             nextHigherThreshold,
