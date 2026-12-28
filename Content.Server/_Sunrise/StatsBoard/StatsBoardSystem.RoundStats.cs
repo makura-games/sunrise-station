@@ -300,7 +300,7 @@ public sealed partial class StatsBoardSystem
         return (name, username != null ? $" ([color=gray]{username}[/color])" : string.Empty);
     }
 
-    private static string FormatTime(TimeSpan time) => time.ToString(@"hh\:mm\:ss");
+    private static string FormatTime(TimeSpan time) => $"{(int) time.TotalHours:00}:{time.Minutes:00}:{time.Seconds:00}";
 
     private void AppendLoc(StringBuilder sb, string key, params (string, object)[] args)
     {
