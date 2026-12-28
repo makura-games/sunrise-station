@@ -11,10 +11,6 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="Moq" />
   </ItemGroup>
-  <!-- Sunrise added - звуковой файл для запуска теста без каталога Resources в CI -->
-  <ItemGroup>
-    <EmbeddedResource Include="../Resources/Audio/_Sunrise/Announcements/announce_dig.ogg" LogicalName="Announcements.announce_dig.ogg" />
-  </ItemGroup>
 
   <Import Project="..\RobustToolbox\Imports\Client.props" />
   <Import Project="..\RobustToolbox\Imports\Server.props" />
