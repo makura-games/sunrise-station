@@ -59,7 +59,7 @@ public sealed class DeadminReconnectTest : GameTest
         var netManager = Client.ResolveDependency<IClientNetManager>();
         var baseClient = Client.ResolveDependency<IBaseClient>();
 
-        await Client.WaitAssertion(() => netManager.ClientDisconnect("Deadmin reconnect test"));
+        await Client.WaitPost(() => netManager.ClientDisconnect("Deadmin reconnect test"));
         await Pair.RunTicksSync(5);
         Assert.That(playerMan.Sessions, Is.Empty);
 

@@ -104,7 +104,10 @@ namespace Content.Server.Administration.Managers
                 UpdateDatabaseDeadminnedState(session, true);
             // Sunrise edit end
             reg.Data.Active = false;
-            SetDeadminned(session.UserId, true); // Sunrise added - запоминаем deadmin на случай переподключения
+            // Sunrise added start - запоминаем deadmin в памяти только для хостов и внешних админов, у админов из БД он хранится в базе
+            if (reg.IsSpecialLogin || UsesSunriseExternalAdminPermissions())
+                SetDeadminned(session.UserId, true);
+            // Sunrise added end
 
             SendPermsChangedEvent(session);
             UpdateAdminStatus(session);
@@ -335,6 +338,7 @@ namespace Content.Server.Administration.Managers
         public void PromoteHost(ICommonSession player)
         {
             _promotedPlayers.Add(player.UserId);
+            SetDeadminned(player.UserId, false); // Sunrise added - promotehost сразу выдаёт активные права хоста
 
             ReloadAdmin(player);
         }

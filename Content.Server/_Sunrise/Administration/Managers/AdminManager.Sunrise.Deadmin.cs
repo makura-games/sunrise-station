@@ -1,19 +1,20 @@
 using Content.Shared.Administration;
 using Robust.Shared.Network;
 
+// ReSharper disable once CheckNamespace
 namespace Content.Server.Administration.Managers;
 
 public sealed partial class AdminManager
 {
     /// <summary>
-    /// Админы, которые сделали deadmin и ещё не сделали readmin.
-    /// При входе права загружаются заново (из БД, Stellar RBAC или как у хоста), и без этого списка
-    /// админка снова включалась после переподключения. Список живёт до перезапуска сервера.
+    /// Хосты и внешние (Stellar) админы, которые сделали deadmin и ещё не сделали readmin.
+    /// Для них deadmin не хранится в БД, поэтому без этого списка при переподключении или перезагрузке прав
+    /// админка снова включалась. Список живёт до перезапуска сервера.
     /// </summary>
     private readonly HashSet<NetUserId> _deadminnedUsers = new();
 
     /// <summary>
-    /// Запоминает, что админ сделал deadmin, или забывает это после readmin.
+    /// Запоминает, что админ сделал deadmin, или забывает это после readmin / promotehost.
     /// </summary>
     private void SetDeadminned(NetUserId userId, bool deadminned)
     {
