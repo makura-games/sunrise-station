@@ -62,14 +62,16 @@ public sealed partial class SunriseDamagePopupSystem : EntitySystem
 
     private void OnDamageChange(Entity<SunriseDamagePopupComponent> ent, ref DamageChangedEvent args)
     {
-        if (args.DamageDelta is not { } damageDelta)
+        if (args.DamageDelta is not { } damageDelta || TerminatingOrDeleted(ent.Owner) ||
+            !_xformQuery.TryComp(ent.Owner, out var targetTransform))
             return;
 
         ICommonSession? targetSession = null;
         _player.TryGetSessionByEntity(ent, out targetSession);
 
         ICommonSession? originSession = null;
-        if (args.Origin is { } origin && !_player.TryGetSessionByEntity(origin, out originSession) &&
+        if (args.Origin is { } origin && !TerminatingOrDeleted(origin) &&
+            !_player.TryGetSessionByEntity(origin, out originSession) &&
             _xformQuery.TryGetComponent(origin, out var transform))
         {
             // Для оружия получателем остаётся игрок, которому принадлежит родительская сущность.
@@ -80,7 +82,8 @@ public sealed partial class SunriseDamagePopupSystem : EntitySystem
             return;
 
         // Фоновое облучение и отравление не должны выдавать причину урона даже в старом режиме.
-        if (args.Origin == null || args.Origin == ent.Owner)
+        var indirect = args.Origin == null || args.Origin == ent.Owner;
+        if (indirect)
         {
             damageDelta = FilterIndirectDamage(damageDelta);
             if (damageDelta.DamageDict.Count == 0)
@@ -88,10 +91,10 @@ public sealed partial class SunriseDamagePopupSystem : EntitySystem
         }
 
         if (targetSession != null)
-            AddRecipient(targetSession, ent, damageDelta, true);
+            AddRecipient(targetSession, ent, targetTransform, damageDelta, indirect);
 
         if (originSession != null && originSession != targetSession)
-            AddRecipient(originSession, ent, damageDelta, targetSession == null);
+            AddRecipient(originSession, ent, targetTransform, damageDelta, indirect);
     }
 
     internal static DamageSpecifier FilterIndirectDamage(DamageSpecifier delta)
@@ -110,34 +113,31 @@ public sealed partial class SunriseDamagePopupSystem : EntitySystem
     }
 
     private void AddRecipient(ICommonSession session, Entity<SunriseDamagePopupComponent> ent,
-        DamageSpecifier delta, bool legacyRecipient)
+        TransformComponent transform, DamageSpecifier delta, bool indirect)
     {
         if (IsDisabledByClient(session, ent, ent.Comp.IsStructure))
             return;
 
         if (_config.GetClientCVar(session.Channel, SunriseCCVars.EnhancedDamagePopups))
         {
-            QueueDamage(session, ent, delta);
+            QueueDamage(session, ent, transform, delta, indirect);
             return;
         }
 
-        // Раньше при наличии игрока у цели сообщение получала только цель, иначе источник.
-        if (!legacyRecipient)
-            return;
-
         var total = delta.GetTotal();
-        if (total <= 0 && (total >= -1 || !_config.GetClientCVar(session.Channel, SunriseCCVars.PopupHealing)))
+        if (total <= 0 && (total == 0 || indirect && total >= -1 || !_config.GetClientCVar(session.Channel, SunriseCCVars.PopupHealing)))
             return;
 
         if (!_config.GetClientCVar(session.Channel, SunriseCCVars.PopupFractions) && FixedPoint2.Abs(total) >= 1)
             total = FixedPoint2.New(MathF.Round(total.Float(), MidpointRounding.AwayFromZero));
 
-        var coords = Transform(ent).Coordinates.GetRandomInRadius(ent.Comp.Radius, _random);
+        var coords = transform.Coordinates.GetRandomInRadius(ent.Comp.Radius, _random);
         var type = total > 0 ? ent.Comp.DamagePopupType : ent.Comp.HealPopupType;
         RaiseNetworkEvent(new SunriseLegacyDamagePopupEvent(GetNetCoordinates(coords), -total, type), session);
     }
 
-    private void QueueDamage(ICommonSession session, Entity<SunriseDamagePopupComponent> ent, DamageSpecifier delta)
+    private void QueueDamage(ICommonSession session, Entity<SunriseDamagePopupComponent> ent,
+        TransformComponent transform, DamageSpecifier delta, bool indirect)
     {
         var key = (ent.Owner, session);
         if (_pending.TryGetValue(key, out var pending) && pending.Due <= _timing.CurTime)
@@ -165,7 +165,7 @@ public sealed partial class SunriseDamagePopupSystem : EntitySystem
         }
 
         // Пассивная регенерация не должна накапливаться до видимого лечения.
-        if (healing > 1 && _config.GetClientCVar(session.Channel, SunriseCCVars.PopupHealing))
+        if (healing > (indirect ? 1 : 0) && _config.GetClientCVar(session.Channel, SunriseCCVars.PopupHealing))
         {
             pending ??= StartWindow(ent);
             pending.Dirty = true;
@@ -176,7 +176,7 @@ public sealed partial class SunriseDamagePopupSystem : EntitySystem
             return;
 
         _pending[key] = pending;
-        var position = _transform.GetMapCoordinates(ent.Owner);
+        var position = _transform.GetMapCoordinates(ent.Owner, transform);
         if (position.MapId != MapId.Nullspace)
             pending.Position = position;
 
