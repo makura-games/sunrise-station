@@ -1,12 +1,8 @@
 using System.Linq;
 using Content.Server._Sunrise.AnnouncementSpeaker;
-using Content.Server.Chat.Systems;
 using Content.Shared.Chat;
 using Robust.Shared.Player;
 using Content.Shared._Sunrise.CollectiveMind;
-using Robust.Shared.Utility;
-using Robust.Shared.Audio;
-using Content.Server._Sunrise.Chat;
 using Content.Shared.Database;
 
 // ReSharper disable once CheckNamespace
@@ -91,8 +87,21 @@ public sealed partial class ChatSystem
             admins,
             collectiveMind.Color);
 
-        // Raise event for TTS
+        // Вызываем событие для TTS и побочных эффектов коллективного разума.
         RaiseLocalEvent(new CollectiveMindSpokeEvent(source, message, receivers, collectiveMind.ID));
+    }
+
+    /// <summary>
+    /// Отправляет локальный шёпот сущности без маршрутизации через радио, коллективный разум или похитителей.
+    /// </summary>
+    public void SendCollectiveMindWhisper(
+        EntityUid source,
+        string message,
+        ChatTransmitRange range = ChatTransmitRange.Normal,
+        bool hideLog = true,
+        bool ignoreActionBlocker = false)
+    {
+        SendEntityWhisper(source, message, range, null, null, hideLog, ignoreActionBlocker);
     }
 
     /// <summary>
@@ -153,4 +162,5 @@ public sealed class CollectiveMindSpokeEvent(EntityUid source, string message, I
     public readonly string Message = message;
     public readonly IReadOnlyCollection<EntityUid> Receivers = receivers;
     public readonly string CollectiveMindId = collectiveMindId;
+    public bool SuppressWhisper { get; init; }
 }
