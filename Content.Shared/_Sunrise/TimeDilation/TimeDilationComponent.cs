@@ -27,5 +27,5 @@ public sealed partial class TimeDilationComponent : Component
 
     [AutoPausedField]
     internal readonly Dictionary<EntityUid, TimeSpan> SourceExpirations = new();
-    internal bool ClientExpired;
+    public bool ClientExpired { get; internal set; }
 }

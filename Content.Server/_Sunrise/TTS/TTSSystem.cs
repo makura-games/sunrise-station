@@ -7,6 +7,7 @@ using Content.Server.Power.Components;
 using Content.Shared._Sunrise.CollectiveMind;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared._Sunrise.TTS;
+using Content.Shared._Sunrise.TimeDilation;
 using Content.Shared.Radio.Components;
 using Content.Shared._Sunrise.AnnouncementSpeaker.Components;
 using Content.Shared._Sunrise.AnnouncementSpeaker.Events;
@@ -25,6 +26,7 @@ namespace Content.Server._Sunrise.TTS;
 public sealed partial class TTSSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private SharedTimeDilationSystem _timeDilation = default!;
     [Dependency] private TTSManager _ttsManager = default!;
     [Dependency] private SharedTransformSystem _xforms = default!;
     [Dependency] private IRobustRandom _rng = default!;
@@ -127,7 +129,10 @@ public sealed partial class TTSSystem : EntitySystem
         RaiseLocalEvent(args.Source, accentEvent);
         var message = accentEvent.Text;
 
-        HandleRadio(args.Receivers, message, protoVoice, args.ChannelId, voiceEv.Effect);
+        // Скорость фиксируем в момент передачи, до ожидания синтеза речи.
+        var speed = _timeDilation.GetAudioSpeed(_xforms.GetMapCoordinates(args.Source));
+        if (speed > 0f)
+            HandleRadio(args.Receivers, message, protoVoice, args.ChannelId, speed, voiceEv.Effect);
     }
 
     private async void OnCollectiveMindSpokeEvent(CollectiveMindSpokeEvent args)
@@ -349,7 +354,7 @@ public sealed partial class TTSSystem : EntitySystem
         }
     }
 
-    private async void HandleRadio(EntityUid[] uids, string message, TTSVoicePrototype voicePrototype, string channelId, string? effect = null)
+    private async void HandleRadio(EntityUid[] uids, string message, TTSVoicePrototype voicePrototype, string channelId, float speed, string? effect = null)
     {
         var soundData = await GenerateTTS(message, voicePrototype, _radioEffect);
         if (soundData is null)
@@ -372,7 +377,7 @@ public sealed partial class TTSSystem : EntitySystem
             if (volume <= 0f)
                 continue;
 
-            RaiseNetworkEvent(new PlayTTSEvent(soundData, null, true, volume), actor.PlayerSession);
+            RaiseNetworkEvent(new PlayTTSEvent(soundData, null, true, volume) { PlaybackSpeed = speed }, actor.PlayerSession);
         }
     }
 

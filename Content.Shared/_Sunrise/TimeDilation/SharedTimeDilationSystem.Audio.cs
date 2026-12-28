@@ -59,7 +59,7 @@ public sealed partial class SharedTimeDilationSystem
         }
     }
 
-    private float GetAudioSpeed(MapCoordinates position)
+    public float GetAudioSpeed(MapCoordinates position)
     {
         var speed = 1f;
         foreach (var (center, radiusSquared, fieldSpeed) in _audioFields)

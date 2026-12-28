@@ -38,7 +38,8 @@ public sealed partial class SharedTimeDilationSystem
 
         var compensatedFraction = 1f - dilation.TimerSpeed;
         // Источники поля живут по обычному времени даже при перекрытии нескольких полей.
-        if (_net.IsServer && !_fieldQuery.HasComp(uid) && !_audioQuery.HasComp(uid) &&
+        if ((_net.IsServer || IsClientSide(uid) && _timing.IsFirstTimePredicted) &&
+            !_fieldQuery.HasComp(uid) && !_audioQuery.HasComp(uid) &&
             _despawnQuery.TryComp(uid, out var despawn))
             despawn.Lifetime += frameTime * compensatedFraction;
 
