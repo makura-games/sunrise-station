@@ -153,6 +153,7 @@ public sealed partial class HandSpellSystem : EntitySystem
             return true;
 
         QueueDel(spell);
+
         if (noFreeHandPopup is { } popup)
             _popup.PopupEntity(Loc.GetString(popup), user, user);
         return false;
@@ -166,6 +167,7 @@ public sealed partial class HandSpellSystem : EntitySystem
             return false;
 
         ent.Comp.Reequipping = true;
+
         try
         {
             return _hands.TryPickup(user, ent.Owner, hand, checkActionBlocker: false, animate: false) &&
@@ -216,11 +218,13 @@ public sealed partial class HandSpellSystem : EntitySystem
         Dirty(ent);
         var ev = new HandSpellDispelledEvent(ent.Comp.InitialHolder);
         RaiseLocalEvent(ent.Owner, ref ev);
+
         if (_net.IsServer)
         {
             _transform.DetachEntity(ent.Owner, Transform(ent.Owner));
             QueueDel(ent.Owner);
         }
+
         return true;
     }
 
@@ -231,11 +235,13 @@ public sealed partial class HandSpellSystem : EntitySystem
             if (Prototype(held)?.ID == prototype.Id && HasComp<HandSpellComponent>(held) && CanDispel(held))
             {
                 spell = held;
+
                 return true;
             }
         }
 
         spell = EntityUid.Invalid;
+
         return false;
     }
 }
