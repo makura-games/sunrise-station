@@ -12,7 +12,7 @@ public sealed partial class SettingsMetricsSystem
     [Dependency] private IServerDbManager _database = default!;
 
     private static readonly TimeSpan HeartbeatInterval = TimeSpan.FromMinutes(5);
-    private static readonly TimeSpan AggregateInterval = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan AggregateInterval = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan WriteInterval = TimeSpan.FromMinutes(1);
     private const int MaxRetries = 3;
     [Dependency] private ITaskManager _tasks = default!;
@@ -26,7 +26,7 @@ public sealed partial class SettingsMetricsSystem
         .Where(setting => setting.KeyFunction != null).Select(setting => setting.Name).ToHashSet();
 
     private readonly Dictionary<Guid, UserState> _users = new();
-    private HashSet<(string Population, string Setting, string Value)> _storedSeries = new();
+    private readonly HashSet<(string Population, string Setting, string Value)> _published = new();
     private Task<List<SettingsPopulationData>>? _aggregateTask;
     private Task<bool>? _write;
     private UserState? _writing;
@@ -77,7 +77,12 @@ public sealed partial class SettingsMetricsSystem
         {
             try
             {
-                PublishStoredMetrics(_aggregateTask.GetAwaiter().GetResult());
+                var populations = _aggregateTask.GetAwaiter().GetResult();
+                if (_enabled)
+                {
+                    foreach (var population in populations)
+                        PublishPopulation(population.Population, population.Players, population.Counts);
+                }
             }
             catch (Exception exception)
             {
@@ -87,6 +92,9 @@ public sealed partial class SettingsMetricsSystem
             _aggregateTask = null;
             _nextAggregate = now + AggregateInterval;
         }
+
+        if (!_enabled)
+            return;
 
         if (_aggregateTask == null && now >= _nextAggregate)
             _aggregateTask = _database.GetSettingsPopulationsAsync(DateTime.UtcNow - TimeSpan.FromDays(30), _stop.Token);
@@ -226,36 +234,55 @@ public sealed partial class SettingsMetricsSystem
         }).ToArray();
     }
 
-    private void PublishStoredMetrics(List<SettingsPopulationData> populations)
+    private void PublishPopulation(string population, int players, IEnumerable<PlayerSettingCount> counts)
     {
-        var current = new HashSet<(string Population, string Setting, string Value)>();
-        foreach (var population in populations)
+        const int bindingLimit = 8;
+        var stale = _published.Where(key => key.Population == population).ToHashSet();
+        Respondents.WithLabels(population).Set(players);
+
+        void Publish(string setting, string value, int count)
         {
-            Respondents.WithLabels(population.Population).Set(population.Players);
-            foreach (var count in population.Counts)
-            {
-                // Старые версии каталога не создают неизвестные или неограниченные метки.
-                if (!KnownValues.Contains((count.Setting, count.Value)) &&
-                    !(BindingSettings.Contains(count.Setting) && SettingsKeyBindingEncoding.IsKnownLabel(count.Value)))
-                    continue;
-                Players.WithLabels(population.Population, count.Setting, count.Value).Set(count.Count);
-                current.Add((population.Population, count.Setting, count.Value));
-            }
+            var key = (population, setting, value);
+            Players.WithLabels(population, setting, value).Set(count);
+            stale.Remove(key);
+            _published.Add(key);
         }
 
-        _storedSeries.ExceptWith(current);
-        foreach (var (population, setting, value) in _storedSeries)
-            Players.WithLabels(population, setting, value).Set(0);
-        _storedSeries = current;
-    }
+        foreach (var group in counts.GroupBy(count => count.Setting))
+        {
+            if (!BindingSettings.Contains(group.Key))
+            {
+                foreach (var count in group)
+                {
+                    if (KnownValues.Contains((group.Key, count.Value)))
+                        Publish(group.Key, count.Value, count.Count);
+                }
+                continue;
+            }
 
-    private void ClearStoredMetrics()
-    {
-        foreach (var (population, setting, value) in _storedSeries)
-            Players.WithLabels(population, setting, value).Set(0);
-        _storedSeries.Clear();
-        Respondents.WithLabels("all").Set(0);
-        Respondents.WithLabels("active_30d").Set(0);
+            // Точные комбинации остаются в БД. Число рядов ограничено для каждого действия.
+            var other = 0;
+            var shown = 0;
+            foreach (var count in group.OrderByDescending(c => c.Count).ThenBy(c => c.Value, StringComparer.Ordinal))
+            {
+                if (shown >= bindingLimit || count.Value == "other" || !SettingsKeyBindingEncoding.IsKnownLabel(count.Value))
+                {
+                    other += count.Count;
+                    continue;
+                }
+
+                Publish(group.Key, count.Value, count.Count);
+                shown++;
+            }
+            if (other > 0)
+                Publish(group.Key, "other", other);
+        }
+
+        foreach (var key in stale)
+        {
+            Players.WithLabels(key.Population, key.Setting, key.Value).Remove();
+            _published.Remove(key);
+        }
     }
 
     private sealed record Snapshot(DateTime SeenUtc, ushort[] Values);

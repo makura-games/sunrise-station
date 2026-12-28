@@ -85,23 +85,27 @@ public abstract partial class ServerDbBase
             throw new ArgumentException("Population cutoff must be UTC.", nameof(activeSinceUtc));
 
         await using var db = await GetDb(cancel);
-        var result = new List<SettingsPopulationData>();
-        foreach (var population in new[] { "all", "active_30d" })
-        {
-            var snapshots = db.DbContext.SunrisePlayerSettingsSnapshots.AsNoTracking();
-            var settings = db.DbContext.SunrisePlayerSettings.AsNoTracking();
-            if (population == "active_30d")
+        var snapshots = db.DbContext.SunrisePlayerSettingsSnapshots.AsNoTracking();
+        var players = await snapshots.CountAsync(cancel);
+        var activePlayers = await snapshots.CountAsync(s => s.LastSeenUtc >= activeSinceUtc, cancel);
+        // Один проход по значениям даёт оба среза с одинаковой границей активности.
+        var counts = await db.DbContext.SunrisePlayerSettings.AsNoTracking()
+            .GroupBy(value => new { value.Setting, value.Value })
+            .Select(group => new
             {
-                snapshots = snapshots.Where(snapshot => snapshot.LastSeenUtc >= activeSinceUtc);
-                settings = settings.Where(value => value.Snapshot.LastSeenUtc >= activeSinceUtc);
-            }
+                group.Key.Setting,
+                group.Key.Value,
+                Total = group.Count(),
+                Active = group.Count(value => value.Snapshot.LastSeenUtc >= activeSinceUtc),
+            })
+            .ToListAsync(cancel);
 
-            var players = await snapshots.CountAsync(cancel);
-            var counts = await settings.GroupBy(value => new { value.Setting, value.Value })
-                .Select(group => new PlayerSettingCount(group.Key.Setting, group.Key.Value, group.Count())).ToListAsync(cancel);
-            result.Add(new SettingsPopulationData(population, players, counts));
-        }
-
+        var result = new List<SettingsPopulationData>
+        {
+            new("all", players, counts.Select(c => new PlayerSettingCount(c.Setting, c.Value, c.Total)).ToList()),
+            new("active_30d", activePlayers, counts.Where(c => c.Active > 0)
+                .Select(c => new PlayerSettingCount(c.Setting, c.Value, c.Active)).ToList()),
+        };
         return result;
     }
 }

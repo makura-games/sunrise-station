@@ -1,4 +1,7 @@
+using System.Linq;
 using Content.Shared._Sunrise.Options;
+using Content.Shared._Sunrise.SunriseCCVars;
+using Robust.Shared.Configuration;
 using Prometheus;
 using Robust.Server.Player;
 using Robust.Shared.Enums;
@@ -13,6 +16,7 @@ namespace Content.Server._Sunrise.Options;
 /// </summary>
 public sealed partial class SettingsMetricsSystem : EntitySystem
 {
+    [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IGameTiming _timing = default!;
 
@@ -32,10 +36,14 @@ public sealed partial class SettingsMetricsSystem : EntitySystem
     private readonly Dictionary<ICommonSession, int> _requests = new();
     private TimeSpan _nextPoll;
     private int _requestId;
+    private bool _enabled;
+    private bool _onlineDirty;
+    private readonly Dictionary<(string Setting, string Value), int> _online = new();
 
     public override void Initialize()
     {
         base.Initialize();
+        Subs.CVar(_cfg, SunriseCCVars.SettingsTelemetryEnabled, OnEnabledChanged, true);
         SubscribeNetworkEvent<SettingsMetricsResponseEvent>(OnResponse);
         _player.PlayerStatusChanged += OnPlayerStatusChanged;
     }
@@ -44,18 +52,38 @@ public sealed partial class SettingsMetricsSystem : EntitySystem
     {
         FlushPendingSettings();
         _player.PlayerStatusChanged -= OnPlayerStatusChanged;
-        foreach (var values in _snapshots.Values)
-            Adjust(values, -1);
-        Respondents.WithLabels("online").Dec(_snapshots.Count);
-        ClearStoredMetrics();
+        ClearMetrics();
+        base.Shutdown();
+    }
+
+    private void OnEnabledChanged(bool enabled)
+    {
+        _enabled = enabled;
+        _nextPoll = _nextAggregate = TimeSpan.Zero;
+        if (enabled)
+            return;
+
+        // Не принимаем запоздалые ответы и не записываем ожидающие снимки.
+        _users.Clear();
+        ClearMetrics();
+    }
+
+    private void ClearMetrics()
+    {
         _snapshots.Clear();
         _requests.Clear();
-        base.Shutdown();
+        _online.Clear();
+        _onlineDirty = false;
+        foreach (var (population, setting, value) in _published)
+            Players.WithLabels(population, setting, value).Remove();
+        _published.Clear();
+        foreach (var population in new[] { "online", "all", "active_30d" })
+            Respondents.WithLabels(population).Remove();
     }
 
     private void OnPlayerStatusChanged(object? sender, SessionStatusEventArgs args)
     {
-        if (args.NewStatus == SessionStatus.Connected)
+        if (_enabled && args.NewStatus == SessionStatus.Connected)
             Request(args.Session);
 
         if (args.NewStatus != SessionStatus.Disconnected)
@@ -66,13 +94,12 @@ public sealed partial class SettingsMetricsSystem : EntitySystem
             return;
 
         Adjust(previous, -1);
-        Respondents.WithLabels("online").Dec();
     }
 
     private void OnResponse(SettingsMetricsResponseEvent message, EntitySessionEventArgs args)
     {
         var session = args.SenderSession;
-        if (_stopped || session.Status == SessionStatus.Disconnected ||
+        if (!_enabled || _stopped || session.Status == SessionStatus.Disconnected ||
             !_requests.TryGetValue(session, out var requestId) || requestId != message.RequestId ||
             message.Version != SettingsMetricsCatalog.Version || !SettingsMetricsCatalog.IsValid(message.Values))
             return;
@@ -89,8 +116,6 @@ public sealed partial class SettingsMetricsSystem : EntitySystem
 
             Adjust(previous, -1, message.Values);
         }
-        else
-            Respondents.WithLabels("online").Inc();
 
         _snapshots[session] = message.Values;
         Adjust(message.Values, 1, previous);
@@ -101,10 +126,17 @@ public sealed partial class SettingsMetricsSystem : EntitySystem
     {
         base.Update(frameTime);
         UpdatePersistence();
-        if (_timing.RealTime < _nextPoll)
+        if (!_enabled || _stopped || _timing.RealTime < _nextPoll)
             return;
 
         _nextPoll = _timing.RealTime + PollInterval;
+        if (_onlineDirty)
+        {
+            PublishPopulation("online", _snapshots.Count, _online.Select(pair =>
+                new Content.Server.Database.PlayerSettingCount(pair.Key.Setting, pair.Key.Value, pair.Value)));
+            _onlineDirty = false;
+        }
+
         foreach (var session in _player.Sessions)
         {
             if (session.Status is SessionStatus.Connected or SessionStatus.InGame)
@@ -119,7 +151,7 @@ public sealed partial class SettingsMetricsSystem : EntitySystem
         RaiseNetworkEvent(new SettingsMetricsRequestEvent(requestId), session.Channel);
     }
 
-    private static void Adjust(ushort[] values, int change, ushort[]? other = null)
+    private void Adjust(ushort[] values, int change, ushort[]? other = null)
     {
         for (var i = 0; i < values.Length; i++)
         {
@@ -127,7 +159,13 @@ public sealed partial class SettingsMetricsSystem : EntitySystem
                 continue;
 
             var setting = SettingsMetricsCatalog.Settings[i];
-            Players.WithLabels("online", setting.Name, setting.Labels[values[i]]).Inc(change);
+            var key = (setting.Name, setting.Labels[values[i]]);
+            var count = _online.GetValueOrDefault(key) + change;
+            if (count == 0)
+                _online.Remove(key);
+            else
+                _online[key] = count;
+            _onlineDirty = true;
         }
     }
 }
