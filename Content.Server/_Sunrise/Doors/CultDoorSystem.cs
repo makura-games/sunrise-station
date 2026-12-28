@@ -47,11 +47,14 @@ public sealed partial class CultDoorSystem : SharedCultDoorSystem
             _timing.CurTime < ent.Comp.NextReactionTime ||
             !_doorQuery.TryComp(ent, out var door) || door.State == DoorState.Welded)
             return false;
+
         if (isBump && _nextBumpReactions.TryGetValue(user, out var nextBump) && _timing.CurTime < nextBump)
             return false;
+
         if (ent.Comp.Damage == null && ent.Comp.ParalyzeTime <= 0f &&
             ent.Comp.ThrowSpeed <= 0f && ent.Comp.DenyPopup == null && ent.Comp.DenySound == null)
             return false;
+
         return true;
     }
 
@@ -64,6 +67,7 @@ public sealed partial class CultDoorSystem : SharedCultDoorSystem
         if (isBump && ent.Comp.BumpCooldown > TimeSpan.Zero)
             _nextBumpReactions[user] = _timing.CurTime + ent.Comp.BumpCooldown;
         _doors.Deny(ent);
+
         if (ent.Comp.ThrowSpeed > 0f && (!ent.Comp.SkipAirborneThrow || !HasComp<ThrownItemComponent>(user)))
         {
             var source = _transform.GetMapCoordinates(ent);
@@ -77,6 +81,7 @@ public sealed partial class CultDoorSystem : SharedCultDoorSystem
                     compensateFriction: ent.Comp.ThrowRange > 0f, recoil: false);
             }
         }
+
         if (ent.Comp.Damage is { } damage)
             _damage.TryChangeDamage(user, damage, origin: ent);
         if (ent.Comp.ParalyzeTime > 0f)
@@ -87,6 +92,7 @@ public sealed partial class CultDoorSystem : SharedCultDoorSystem
             else
                 _stun.TryAddParalyzeDuration(user, duration);
         }
+
         if (ent.Comp.DenyPopup is { } popup)
             _popup.PopupEntity(Loc.GetString(popup), ent, user, ent.Comp.PopupType);
         if (ent.Comp.DenySound is { } sound)
@@ -96,6 +102,7 @@ public sealed partial class CultDoorSystem : SharedCultDoorSystem
             else
                 _audio.PlayPvs(sound, ent);
         }
+
         return true;
     }
 }
