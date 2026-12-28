@@ -27,16 +27,8 @@ public sealed partial class SunriseScreenPulseOverlay : Overlay
     {
         IoCManager.InjectDependencies(this);
         _shader = shader.InstanceUnique();
-        _parameters = new Dictionary<string, float>();
-        if (ev.Parameters != null)
-        {
-            foreach (var (name, value) in ev.Parameters)
-            {
-                if (float.IsFinite(value))
-                    _parameters.Add(name, value);
-            }
-        }
-        _duration = float.IsFinite(ev.Duration) ? Math.Max(0.01f, ev.Duration) : 0.01f;
+        _parameters = new Dictionary<string, float>(ev.Parameters);
+        _duration = Math.Max(0.01f, ev.Duration);
         _remaining = _duration;
     }
 
@@ -49,22 +41,17 @@ public sealed partial class SunriseScreenPulseOverlay : Overlay
     {
         if (ScreenTexture == null)
             return;
+
         var strength = MathF.Sin(MathF.PI * Math.Clamp(1 - _remaining / _duration, 0, 1));
         _shader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
+
         foreach (var (name, value) in _parameters)
             _shader.SetParameter(name, value * strength);
+
         var handle = args.WorldHandle;
-        try
-        {
-            handle.SetTransform(Matrix3x2.Identity);
-            handle.UseShader(_shader);
-            handle.DrawRect(args.WorldBounds, Color.White);
-        }
-        finally
-        {
-            handle.UseShader(null);
-            handle.SetTransform(Matrix3x2.Identity);
-        }
+        handle.SetTransform(Matrix3x2.Identity);
+        handle.UseShader(_shader);
+        handle.DrawRect(args.WorldBounds, Color.White);
     }
 
     protected override void DisposeBehavior()

@@ -132,14 +132,7 @@ public sealed partial class SunriseShockWaveOverlay : Overlay
         var handle = args.WorldHandle;
         handle.SetTransform(Matrix3x2.Identity);
         handle.UseShader(_shader);
-        try
-        {
-            handle.DrawRect(args.WorldBounds, Color.White);
-        }
-        finally
-        {
-            handle.UseShader(null);
-        }
+        handle.DrawRect(args.WorldBounds, Color.White);
     }
 
     protected override void DisposeBehavior()
