@@ -1,3 +1,4 @@
+using System.Linq;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.CollectiveMind;
@@ -13,8 +14,10 @@ public sealed partial class SharedCollectiveMindSystem : EntitySystem
         var comp = ent.Comp ?? EnsureComp<CollectiveMindComponent>(ent);
         if (comp.Minds.Contains(id))
             return false;
+
         comp.Minds.Add(id);
         Dirty(ent, comp);
+
         return true;
     }
 
@@ -23,7 +26,9 @@ public sealed partial class SharedCollectiveMindSystem : EntitySystem
     {
         if (!Resolve(ent, ref ent.Comp, false) || !ent.Comp.Minds.Remove(id))
             return false;
+
         Dirty(ent, ent.Comp);
+
         return true;
     }
 
@@ -40,18 +45,14 @@ public sealed partial class SharedCollectiveMindSystem : EntitySystem
 
         if (!Resolve(ent, ref ent.Comp, false) && minds.Count == 0)
             return false;
+
         var comp = ent.Comp ?? EnsureComp<CollectiveMindComponent>(ent);
-        if (comp.Minds.Count == minds.Count)
-        {
-            var equal = true;
-            for (var i = 0; i < minds.Count; i++)
-                equal &= comp.Minds[i] == minds[i];
-            if (equal)
-                return false;
-        }
+        if (comp.Minds.SequenceEqual(minds))
+            return false;
 
         comp.Minds = minds;
         Dirty(ent, comp);
+
         return true;
     }
 }
