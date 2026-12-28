@@ -7,13 +7,12 @@ using Content.Shared.Database;
 
 namespace Content.Server._Sunrise.InteractionsPanel;
 
-public partial class InteractionsPanel
+public sealed partial class InteractionsPanelSystem
 {
     private void InitializeUI()
     {
         SubscribeLocalEvent<InteractionsComponent, BoundUserInterfaceCheckRangeEvent>(OnCheckRange);
         SubscribeLocalEvent<InteractionsComponent, BoundUIClosedEvent>(OnAfterUiClose);
-        SubscribeLocalEvent<OpenInteractionsPanelServerEvent>(OnOpenInteractionsPanelServer);
     }
 
     private void OnCheckRange(Entity<InteractionsComponent> ent, ref BoundUserInterfaceCheckRangeEvent args)
@@ -61,21 +60,21 @@ public partial class InteractionsPanel
             $"[InteractionsPanel] {ToPretty(user)} открыл панель взаимодействий с {ToPretty(target)}");
     }
 
-    private void OnOpenInteractionsPanelServer(OpenInteractionsPanelServerEvent ev)
+    protected override void OpenInteractionsPanel(EntityUid user, EntityUid target)
     {
-        if (!TryComp<UserInterfaceComponent>(ev.User, out var uiComp))
+        if (!TryComp<UserInterfaceComponent>(user, out var uiComp))
             return;
 
-        if (!Exists(ev.Target) || !HasComp<InteractionsComponent>(ev.Target))
+        if (!Exists(target) || !HasComp<InteractionsComponent>(target))
             return;
 
-        if (_mobState.IsIncapacitated(ev.User) || _mobState.IsIncapacitated(ev.Target))
+        if (_mobState.IsIncapacitated(user) || _mobState.IsIncapacitated(target))
             return;
 
-        if (!_actionBlocker.CanInteract(ev.User, ev.Target))
+        if (!_actionBlocker.CanInteract(user, target))
             return;
 
-        OpenUI((ev.User, uiComp), ev.Target);
+        OpenUI((user, uiComp), target);
     }
 
     private InteractionWindowBoundUserInterfaceState PrepareUIState(EntityUid user, EntityUid target)

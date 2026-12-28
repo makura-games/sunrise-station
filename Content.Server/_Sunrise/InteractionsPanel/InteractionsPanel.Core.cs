@@ -7,15 +7,12 @@ using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
 using Robust.Server.Player;
 using Robust.Shared.Audio.Systems;
-using Robust.Shared.Configuration;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.InteractionsPanel;
 
-[Virtual]
-public partial class InteractionsPanel : EntitySystem
+public sealed partial class InteractionsPanelSystem : SharedInteractionsPanelSystem
 {
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private IRobustRandom _random = default!;

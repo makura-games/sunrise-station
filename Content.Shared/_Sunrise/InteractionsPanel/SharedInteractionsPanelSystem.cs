@@ -10,7 +10,7 @@ namespace Content.Shared._Sunrise.InteractionsPanel;
 /// <summary>
 /// Общая система панели взаимодействий для мгновенного отображения кнопки в контекстном меню.
 /// </summary>
-public sealed partial class SharedInteractionsPanelSystem : EntitySystem
+public abstract partial class SharedInteractionsPanelSystem : EntitySystem
 {
     [Dependency] private INetManager _net = default!;
     [Dependency] private MobStateSystem _mobState = default!;
@@ -35,20 +35,17 @@ public sealed partial class SharedInteractionsPanelSystem : EntitySystem
 
         AlternativeVerb verb = new()
         {
-            ExecutionEventArgs = new OpenInteractionsPanelServerEvent(user, target),
+            Act = () => OpenInteractionsPanel(user, target),
             Text = Loc.GetString("verb-interactions-open"),
             Priority = -1
         };
 
         args.Verbs.Add(verb);
     }
-}
 
-/// <summary>
-/// Локальное серверное событие открытия панели взаимодействий при нажатии на верб.
-/// </summary>
-public sealed class OpenInteractionsPanelServerEvent(EntityUid user, EntityUid target) : EntityEventArgs
-{
-    public readonly EntityUid User = user;
-    public readonly EntityUid Target = target;
+
+    /// <summary>
+    /// Локальное серверное событие открытия панели взаимодействий при нажатии на верб.
+    /// </summary>
+    protected virtual void OpenInteractionsPanel(EntityUid user, EntityUid target) {}
 }

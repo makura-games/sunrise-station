@@ -20,7 +20,8 @@ using Content.Shared.IdentityManagement;
 
 namespace Content.Server._Sunrise.InteractionsPanel;
 
-public partial class InteractionsPanel
+public sealed partial class InteractionsPanelSystem
+
 {
     [Dependency] private PlayerCacheManager _playerCacheManager = default!;
 
@@ -42,7 +43,7 @@ public partial class InteractionsPanel
         CommandBinds.Builder
             .Bind(ContentKeyFunctions.Interact, new PointerInputCmdHandler(HandleInteract))
             .Bind(ContentKeyFunctions.Interact, InputCmdHandler.FromDelegate(enabled: TryAutoInteraction))
-            .Register<InteractionsPanel>();
+            .Register<InteractionsComponent>();
     }
 
     private void TryAutoInteraction(ICommonSession? session)
