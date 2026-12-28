@@ -35,6 +35,7 @@ public sealed class SunriseSettingsLayout
                         },
                     });
                     break;
+
                 case OptionDropDown dropDown:
                     var name = PrepareTitle(dropDown);
                     name.Parent!.RemoveChild(name);
@@ -47,8 +48,10 @@ public sealed class SunriseSettingsLayout
                         selected.HorizontalExpand = true;
                         _selectedLabels.Add((dropDown.Button, selected));
                     }
+
                     dropDown.AddChild(new SettingsRow { Children = { name, dropDown.Button } });
                     break;
+
                 default:
                     Apply(child);
                     break;
@@ -73,6 +76,7 @@ public sealed class SunriseSettingsLayout
         title.MouseFilter = Control.MouseFilterMode.Pass;
         title.ToolTip = control.ToolTip ?? title.Text;
         title.VerticalAlignment = Control.VAlignment.Center;
+
         return title;
     }
 
@@ -82,9 +86,11 @@ public sealed class SunriseSettingsLayout
         {
             if (child is Label label)
                 return label;
+
             if (FindLabel(child) is { } nested)
                 return nested;
         }
+
         return null;
     }
 }

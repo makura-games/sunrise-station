@@ -55,6 +55,7 @@ public sealed partial class RadialConstructionSystem : EntitySystem
             if (!CanConstruct(user, recipe, quiet: true, out var failureReason))
             {
                 limitReached.Add(recipe.ID);
+
                 if (!string.IsNullOrEmpty(failureReason))
                     failureReasons[recipe.ID] = failureReason;
             }
@@ -163,6 +164,7 @@ public sealed partial class RadialConstructionSystem : EntitySystem
         failureReason = null;
         var attempt = new RadialConstructionAttemptEvent(user, recipe.ResultConstruction.Id, location, ownReservation, Recipe: recipe);
         RaiseLocalEvent(ref attempt);
+
         if (attempt.Cancelled)
         {
             if (attempt.Failure is { } failure)
@@ -173,6 +175,7 @@ public sealed partial class RadialConstructionSystem : EntitySystem
                 if (!quiet)
                     _popup.PopupEntity(failureReason, user, user);
             }
+
             return false;
         }
 
@@ -190,12 +193,14 @@ public sealed partial class RadialConstructionSystem : EntitySystem
         if (recipe.MaxCountPerMap <= count)
         {
             failureReason = LimitReached();
+
             return false;
         }
 
         var targetProtoId = ResolveResultPrototype(user, recipe);
         if (targetProtoId == null)
             return false;
+
         EnsureQuotaIndex();
 
         if (_quotaByMap.TryGetValue(mapId, out var entities))
@@ -210,9 +215,11 @@ public sealed partial class RadialConstructionSystem : EntitySystem
                     entry.ConstructionId == recipe.ResultConstruction.Id)
                 {
                     count++;
+
                     if (count >= recipe.MaxCountPerMap.Value)
                     {
                         failureReason = LimitReached();
+
                         return false;
                     }
                 }
@@ -237,14 +244,17 @@ public sealed partial class RadialConstructionSystem : EntitySystem
     {
         var mapId = _transform.ToMapCoordinates(location).MapId;
         reservation = default!;
+
         foreach (var recipe in GetRecipes(constructionId))
         {
             if (!CanConstructOnMap(user, recipe, location, false))
                 return false;
         }
+
         reservation = new ConstructionReservation(this, user, constructionId, mapId, location);
         _reservations.Add(reservation);
         _quotaMenusDirty = true;
+
         return true;
     }
 
@@ -258,6 +268,7 @@ public sealed partial class RadialConstructionSystem : EntitySystem
             if (!CanConstructOnMap(reservation.User, recipe, location, false, reservation))
                 return false;
         }
+
         return true;
     }
 

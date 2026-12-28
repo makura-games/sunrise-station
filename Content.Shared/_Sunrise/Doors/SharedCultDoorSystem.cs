@@ -30,6 +30,7 @@ public abstract partial class SharedCultDoorSystem : EntitySystem
         // Завершение закрытия проверяется без инициатора, в том числе у потайных стен.
         if (args.Partial && args.User == null)
             return;
+
         if (!IsAllowed((ent.Owner, ent.Comp), args.User))
             args.Cancel();
     }
@@ -39,17 +40,22 @@ public abstract partial class SharedCultDoorSystem : EntitySystem
     {
         if (!Resolve(ent, ref ent.Comp))
             return false;
+
         if (ent.Comp.AllowWhenOpen && _cultDoorQuery.TryComp(ent, out var door) && door.State == DoorState.Open)
             return true;
+
         if (user is not { } uid)
             return ent.Comp.AllowWithoutUser;
+
         if (ent.Comp.Whitelist is { } whitelist && _whitelist.IsValid(whitelist, uid))
             return true;
+
         foreach (var faction in ent.Comp.AllowedFactions)
         {
             if (_factions.IsMember(uid, faction))
                 return true;
         }
+
         return false;
     }
 }

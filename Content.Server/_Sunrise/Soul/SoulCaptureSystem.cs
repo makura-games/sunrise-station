@@ -93,6 +93,7 @@ public sealed partial class SoulCaptureSystem : EntitySystem
             BreakOnDamage = true,
             NeedHand = true,
         };
+
         if (!_doAfter.TryStartDoAfter(args))
             return false;
 
@@ -132,6 +133,7 @@ public sealed partial class SoulCaptureSystem : EntitySystem
 
         if (_mind.TryGetMind(vessel.Owner, out _, out _))
             return Reject(comp.FullPopup, vessel.Owner, user, quiet);
+
         if (HasComp<GhostTakeoverAvailableComponent>(vessel.Owner))
             return Reject(comp.SearchingPopup, vessel.Owner, user, quiet);
 
@@ -140,6 +142,7 @@ public sealed partial class SoulCaptureSystem : EntitySystem
         {
             if (!TryComp<MobStateComponent>(target, out var state))
                 return false;
+
             if (!_mobState.IsDead(target, state) && !(comp.AllowCritical && _mobState.IsCritical(target, state)))
                 return Reject(comp.TargetAlivePopup, target, user, quiet, PopupType.MediumCaution);
         }
@@ -164,6 +167,7 @@ public sealed partial class SoulCaptureSystem : EntitySystem
 
         var ev = new SoulCapturedEvent(user, target, mindId, isBrain, searching);
         RaiseLocalEvent(vessel.Owner, ref ev);
+
         if (searching && TryComp<SoulVesselComponent>(vessel.Owner, out var search) && search.StartSearchPopup is { } start)
             _popup.PopupEntity(Loc.GetString(start), vessel.Owner, user, PopupType.Medium);
         else if (vessel.Comp.SuccessPopup is { } popup)
@@ -209,6 +213,7 @@ public sealed partial class SoulCaptureSystem : EntitySystem
         // События переноса могут повторно запустить поглощение того же тела или заполнение сосуда.
         _consumingTargets.Add(target);
         _consumingTargets.Add(vessel);
+
         try
         {
             var hasMind = _mind.TryGetMind(target, out var mindId, out var mind);
@@ -223,6 +228,7 @@ public sealed partial class SoulCaptureSystem : EntitySystem
                 if (!consumeBody && hasMind)
                 {
                     _mind.TransferTo(mindId, null, ghostCheckOverride: settings.GhostCheckOverride);
+
                     if (_mind.TryGetMind(target, out _, out _))
                         return false;
                 }
@@ -232,6 +238,7 @@ public sealed partial class SoulCaptureSystem : EntitySystem
             else if (hasMind)
             {
                 _mind.TransferTo(mindId, vessel, ghostCheckOverride: settings.GhostCheckOverride);
+
                 if (!_mind.TryGetMind(vessel, out var transferredMind, out _) || transferredMind != mindId)
                     return false;
             }
@@ -258,6 +265,7 @@ public sealed partial class SoulCaptureSystem : EntitySystem
     internal void BeginSoulSearch(EntityUid vessel)
     {
         _ghostRole.ActivateGhostRole(vessel);
+
         if (TryComp<SoulVesselComponent>(vessel, out var vesselComp) &&
             vesselComp.SearchDuration is { } duration)
         {

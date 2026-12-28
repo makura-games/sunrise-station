@@ -76,9 +76,11 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
     {
         if (TerminatingOrDeleted(ent))
             return;
+
         RemCompDeferred<BorgAiParentComponent>(ent);
         UpdateAlbum(ent.Owner, disconnected: true);
         RemCompDeferred<BorgLockdownComponent>(ent);
+
         if (TryComp<StationAiVisionComponent>(ent, out var camera))
             _ai.SetVisionEnabled((ent.Owner, camera), false);
     }
@@ -86,6 +88,7 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+
         if (!_refresh && _timing.CurTime < _nextCheck)
             return;
 
@@ -100,6 +103,7 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
             var parent = ResolveParent(uid, out var assigned);
             ReleaseLostLock(uid, parent);
             _laws.RefreshBorgLaws(uid);
+
             if (!TryComp<BorgAiParentComponent>(uid, out var link))
                 continue;
 
@@ -110,6 +114,7 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
                     Notify(uid, "station-ai-link-lost", uid);
                     UpdateAlbum(uid);
                 }
+
                 link.WasConnected = false;
                 continue;
             }
@@ -185,6 +190,7 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
             Bind(borg, parent);
             assigned = true;
         }
+
         return closest;
     }
 
@@ -198,6 +204,7 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
             return false;
 
         parent = link.Parent;
+
         return true;
     }
 
@@ -205,6 +212,7 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
     {
         var ev = new BorgAiLinkBlockedEvent();
         RaiseLocalEvent(uid, ref ev);
+
         return ev.Blocked;
     }
 
@@ -326,6 +334,7 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
 
         Bind(borg, brain);
         Notify(user, "station-ai-link-assigned", brain);
+
         return true;
     }
 
@@ -338,6 +347,7 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
     {
         if (receiver == sender || _emag.CheckFlag(receiver, EmagType.Interaction))
             return false;
+
         var brain = TryComp<BorgAiParentComponent>(receiver, out var link) ? link.Parent : receiver;
         return (brain == receiver || IsLinked(receiver, brain)) && (brain == sender || IsLinked(sender, brain));
     }

@@ -34,6 +34,7 @@ public sealed partial class SunriseKeyRebindTab : BoxContainer
             ContentKeyFunctions.LookUp, ContentKeyFunctions.OpenMentorHelp,
             ContentKeyFunctions.OpenHelpChoice, ContentKeyFunctions.OpenMessenger,
         ];
+
         foreach (var function in functions)
         {
             var first = CreateBindingButton(function, 0, StyleClass.ButtonOpenRight);
@@ -83,6 +84,7 @@ public sealed partial class SunriseKeyRebindTab : BoxContainer
         {
             if (args.Function != EngineKeyFunctions.UIRightClick)
                 return;
+
             args.Handle();
             _pending = null;
             DeferSave(() =>
@@ -92,6 +94,7 @@ public sealed partial class SunriseKeyRebindTab : BoxContainer
                     _input.RemoveBinding(bindings[slot]);
             });
         };
+
         return button;
     }
 
@@ -135,6 +138,7 @@ public sealed partial class SunriseKeyRebindTab : BoxContainer
                     : slot < bindings.Count ? bindings[slot].GetKeyString() : Loc.GetString("ui-options-unbound");
                 button.Disabled = slot > bindings.Count;
             }
+
             row.Reset.Disabled = !_input.IsKeyFunctionModified(function);
         }
     }
@@ -143,7 +147,9 @@ public sealed partial class SunriseKeyRebindTab : BoxContainer
     {
         if (_pending is not { } pending || !VisibleInTree)
             return;
+
         args.Handle();
+
         if (type != KeyEventType.Up)
             return;
 
@@ -182,6 +188,7 @@ public sealed partial class SunriseKeyRebindTab : BoxContainer
             for (var index = bindings.Count - 1; index >= pending.Slot; index--)
                 _input.RemoveBinding(bindings[index]);
             _input.RegisterBinding(registration);
+
             foreach (var binding in following)
                 _input.RegisterBinding(binding);
         });
@@ -218,6 +225,7 @@ public sealed partial class SunriseKeyRebindTab : BoxContainer
     protected override void VisibilityChanged(bool newVisible)
     {
         base.VisibilityChanged(newVisible);
+
         if (!newVisible)
         {
             _pending = null;
@@ -228,6 +236,7 @@ public sealed partial class SunriseKeyRebindTab : BoxContainer
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
+
         while (_deferred.TryDequeue(out var action))
             action();
     }

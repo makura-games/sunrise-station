@@ -42,6 +42,7 @@ public sealed partial class RadialConstructionSystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+
         if (!_net.IsServer || _quotaMenus.Count == 0)
             return;
 
@@ -75,6 +76,7 @@ public sealed partial class RadialConstructionSystem
         _quotaPrototypes.Clear();
         _quotaConstructionIds.Clear();
         _quotaMenus.Clear();
+
         foreach (var uid in flagged)
         {
             if (!TerminatingOrDeleted(uid))
@@ -83,6 +85,7 @@ public sealed partial class RadialConstructionSystem
                 _metadata.RemoveFlag(uid, MetaDataFlags.ExtraTransformEvents);
             }
         }
+
         _quotaIndexInitialized = false;
         _quotaMenusDirty = false;
     }
@@ -109,11 +112,14 @@ public sealed partial class RadialConstructionSystem
             return;
 
         _quotaIndexInitialized = true;
+
         foreach (var recipe in _proto.EnumeratePrototypes<RadialStructureRecipePrototype>())
         {
             if (recipe.MaxCountPerMap == null)
                 continue;
+
             _quotaConstructionIds.Add(recipe.ResultConstruction.Id);
+
             if (recipe.ResultPrototype is { } prototype)
                 _quotaPrototypes.Add(prototype.Id);
         }
@@ -132,6 +138,7 @@ public sealed partial class RadialConstructionSystem
         _quotaPrototypes.Clear();
         _quotaConstructionIds.Clear();
         _quotaIndexInitialized = false;
+
         foreach (var uid in flagged)
         {
             if (!TerminatingOrDeleted(uid))
@@ -140,6 +147,7 @@ public sealed partial class RadialConstructionSystem
                 _metadata.RemoveFlag(uid, MetaDataFlags.ExtraTransformEvents);
             }
         }
+
         _quotaMenusDirty = true;
     }
 
@@ -197,6 +205,7 @@ public sealed partial class RadialConstructionSystem
             _quotaByMap.TryGetValue(oldEntry.Map, out var oldEntries))
         {
             oldEntries.Remove(uid);
+
             if (oldEntries.Count == 0)
                 _quotaByMap.Remove(oldEntry.Map);
         }
@@ -214,12 +223,15 @@ public sealed partial class RadialConstructionSystem
     {
         if (!_quotaEntries.Remove(uid, out var entry))
             return;
+
         if (_quotaByMap.TryGetValue(entry.Map, out var entries))
         {
             entries.Remove(uid);
+
             if (entries.Count == 0)
                 _quotaByMap.Remove(entry.Map);
         }
+
         _quotaMenusDirty = true;
         if (!TerminatingOrDeleted(uid))
         {

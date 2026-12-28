@@ -46,8 +46,10 @@ public sealed partial class MechConversionSystem : EntitySystem
         if (!Resolve(entity, ref entity.Comp, false) || TerminatingOrDeleted(entity) ||
             EntityManager.IsQueuedForDeletion(entity) || !_prototypes.TryIndex(profile, out var settings))
             return false;
+
         if (!_whitelist.IsWhitelistPass(settings.Blacklist, entity))
             return true;
+
         if (!quiet && settings.ProtectionPopup is { } message)
             _popup.PopupEntity(Loc.GetString(message), entity);
         return false;
@@ -58,37 +60,45 @@ public sealed partial class MechConversionSystem : EntitySystem
     {
         if (!CanConvert(entity, profile, quiet) || !_prototypes.TryIndex(profile, out var settings))
             return false;
+
         var mech = Comp<MechComponent>(entity);
         if (TryComp<ConvertedMechComponent>(entity, out var previous) && previous.Profile == profile)
         {
             Repair((entity.Owner, mech), settings.RepairFraction);
+
             return true;
         }
+
         if (_vehicles.TryGetOperator(entity.Owner, out var pilot) &&
             !_whitelist.IsWhitelistPassOrNull(settings.OperatorWhitelist, pilot.Value.Owner))
         {
             var occupant = pilot.Value.Owner;
             if (!_vehicles.TryExit(entity.Owner))
                 return false;
+
             var sleep = GetPilotSleep(entity.Owner, settings);
             if (sleep > TimeSpan.Zero)
                 _status.TryAddStatusEffectDuration(occupant, settings.PilotSleepEffect, sleep);
         }
+
         var converted = EnsureComp<ConvertedMechComponent>(entity);
         converted.Profile = profile;
         Dirty(entity, converted);
+
         if (settings.Emag)
         {
             var emagged = EnsureComp<EmaggedComponent>(entity);
             emagged.EmagType |= EmagType.All;
             Dirty(entity, emagged);
         }
+
         if (settings.UnlockEquipment)
             mech.EquipmentWhitelist = null;
         if (settings.ClearAccess && TryComp<AccessReaderComponent>(entity, out var reader))
             _access.TryClearAccesses((entity.Owner, reader));
         Dirty(entity.Owner, mech);
         EntityManager.AddComponents(entity, settings.Components, false);
+
         return true;
     }
 
@@ -136,16 +146,19 @@ public sealed partial class MechConversionSystem : EntitySystem
     {
         if (!TryComp<DamageableComponent>(entity, out var damageable))
             return;
+
         var remaining = entity.Comp.MaxIntegrity * Math.Clamp(fraction, 0, 1);
         var damage = _damage.GetPositiveDamage((entity.Owner, damageable));
         var types = new List<ProtoId<DamageTypePrototype>>(damage.DamageDict.Keys);
         types.Sort(static (left, right) => StringComparer.Ordinal.Compare(left.Id, right.Id));
+
         foreach (var type in types)
         {
             var healed = FixedPoint2.Min(FixedPoint2.Max(damage.DamageDict[type], FixedPoint2.Zero), remaining);
             damage.DamageDict[type] -= healed;
             remaining -= healed;
         }
+
         _damage.SetDamage((entity.Owner, damageable), damage);
         _mechs.SetIntegrity(entity.Owner, entity.Comp.MaxIntegrity - damage.GetTotal(), entity.Comp);
     }

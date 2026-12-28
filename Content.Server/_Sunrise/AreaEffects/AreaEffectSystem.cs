@@ -84,6 +84,7 @@ public sealed partial class AreaEffectSystem : EntitySystem
             return false;
 
         source.Comp.Pulsing = true;
+
         try
         {
             EntityEffect[] effects = effect is { } prototype ? [new NestedEffect { Proto = prototype }] : source.Comp.Effects;
@@ -95,6 +96,7 @@ public sealed partial class AreaEffectSystem : EntitySystem
             source.Comp.Targets.Clear();
             source.Comp.Pulsing = false;
         }
+
         return true;
     }
 
@@ -121,6 +123,7 @@ public sealed partial class AreaEffectSystem : EntitySystem
         {
             if (source is { } owner && (TerminatingOrDeleted(owner) || EntityManager.IsQueuedForDeletion(owner)))
                 break;
+
             if (TerminatingOrDeleted(target) || EntityManager.IsQueuedForDeletion(target) ||
                 (!targeting.IncludeSource && target == source) ||
                 !_whitelist.CheckBoth(target, targeting.Blacklist, targeting.Whitelist) ||
@@ -147,10 +150,13 @@ public sealed partial class AreaEffectSystem : EntitySystem
             CollectTargets(center, range, targets);
             return;
         }
+
         targets.Clear();
+
         if (!float.IsFinite(range) || range < 0 || range > 1024 ||
             _transform.GetGrid(center) is not { } gridUid || !TryComp<MapGridComponent>(gridUid, out var grid))
             return;
+
         var tile = _maps.CoordinatesToTile(gridUid, grid, center);
         var extent = (int) range;
         var bounds = new Box2((Vector2)(tile - new Vector2i(extent, extent)) * grid.TileSize,
@@ -165,6 +171,7 @@ public sealed partial class AreaEffectSystem : EntitySystem
                 ref (EntityLookupSystem Lookup, Box2Rotated Bounds, HashSet<EntityUid> Targets) state) =>
             {
                 state.Lookup.GetEntitiesIntersecting(uid, state.Bounds, state.Targets, LookupFlags.Uncontained);
+
                 return true;
             }, approx: true, includeMap: false);
         _lookup.GetEntitiesIntersecting(_maps.GetMapOrInvalid(xform.MapID), worldBounds, targets, LookupFlags.Uncontained);
@@ -175,16 +182,20 @@ public sealed partial class AreaEffectSystem : EntitySystem
     public void CollectTargets(EntityCoordinates center, float radius, HashSet<EntityUid> targets)
     {
         targets.Clear();
+
         if (!float.IsFinite(radius) || radius < 0)
             return;
+
         _lookup.GetEntitiesInRange(center, radius, targets);
         _outOfRangeTargets.Clear();
+
         foreach (var target in targets)
         {
             if (TerminatingOrDeleted(target) || EntityManager.IsQueuedForDeletion(target) ||
                 !_transform.InRange(center, Transform(target).Coordinates, radius))
                 _outOfRangeTargets.Add(target);
         }
+
         foreach (var target in _outOfRangeTargets)
             targets.Remove(target);
         _outOfRangeTargets.Clear();
