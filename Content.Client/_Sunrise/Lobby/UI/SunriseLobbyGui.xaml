@@ -86,7 +86,14 @@
                                     <info:LinkBanner
                                         HorizontalAlignment="Center"
                                         Margin="3,3,3,3"
-                                        Name="LinkBanner" />
+                                        Name="LinkBanner"
+                                        Orientation="Horizontal">
+                                        <Button
+                                            Access="Public"
+                                            Name="SurveysButton"
+                                            Text="{Loc 'sunrise-surveys-title'}"
+                                            Visible="False" />
+                                    </info:LinkBanner>
                                     <controls:StripeBack>
                                         <BoxContainer
                                             HorizontalAlignment="Stretch"
