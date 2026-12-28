@@ -139,8 +139,8 @@ public sealed partial class ExtraTab : Control
                 new((int)ParticleQualityLevel.High, _loc.GetString("ui-options-particles-high")),
             ]));
         Control.AddOptionCheckBox(SunriseCCVars.LightBloomEnabled, LightBloomEnabledCheckBox);
-        Control.AddOptionPercentSlider(SunriseCCVars.LightBloomStrength, LightBloomStrengthSlider);
-
+        Control.AddOptionPercentSlider(SunriseCCVars.LightBloomStrength, LightBloomStrengthSlider)
+            .CompareWithinSliderRange = true;
 
         Control.Initialize();
     }

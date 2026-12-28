@@ -1,12 +1,17 @@
 using Content.Shared._Sunrise.Weapons.Ranged;
 using Content.Shared.Electrocution;
 using Content.Shared.Inventory;
+using Content.Shared.Popups;
+using Robust.Shared.Network;
 using Content.Shared.Weapons.Ranged.Events;
 
 namespace Content.Shared._Sunrise.Electrocution;
 
 public sealed partial class InsulatedGunSystem : EntitySystem
 {
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
+
     public override void Initialize()
     {
         base.Initialize();
@@ -35,6 +40,17 @@ public sealed partial class InsulatedGunSystem : EntitySystem
             return;
 
         args.Cancel();
+        if (args.ServerTriggerGuardPopup)
+        {
+            if (_net.IsServer)
+                _popup.PopupEntity(Loc.GetString("gun-Insulated-gloves"), args.User, args.User);
+
+            return;
+        }
+
+        if (_net.IsServer)
+            return;
+
         var blocked = new TriggerGuardShotBlockedEvent(args.User, args.Used.Comp.UseKey);
         RaiseLocalEvent(ref blocked);
     }

@@ -2,6 +2,7 @@ using Content.Shared._Sunrise.Projectiles;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Humanoid;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Projectiles;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -13,6 +14,7 @@ public sealed partial class EmbeddedDamageSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private DamageableSystem _damage = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedProjectileSystem _projectile = default!;
 
     public override void Initialize()
@@ -50,6 +52,9 @@ public sealed partial class EmbeddedDamageSystem : EntitySystem
                 continue;
 
             timer.NextCheck = now + settings.Interval;
+            if (_mobState.IsDead(target))
+                continue;
+
             if (_random.Prob(settings.PainChance))
                 Hurt(target, uid, settings.PainDamage);
 

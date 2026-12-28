@@ -124,8 +124,16 @@ public sealed partial class StationAiNavigationSystem : EntitySystem
 
     private void OnTrackingShutdown(Entity<StationAiTrackingComponent> ent, ref ComponentShutdown args)
     {
-        if (!TerminatingOrDeleted(ent.Comp.Eye) && !TerminatingOrDeleted(ent.Comp.Target))
-            _followers.StopFollowingEntity(ent.Comp.Eye, ent.Comp.Target);
+        var eye = ent.Comp.Eye;
+        if (TerminatingOrDeleted(eye))
+            return;
+
+        if (!TerminatingOrDeleted(ent.Comp.Target))
+            _followers.StopFollowingEntity(eye, ent.Comp.Target);
+
+        // После смены карты отцепленный глаз остаётся на стороне цели.
+        if (TryGetEye(ent.Owner, out var core, out var current) && current == eye && !InScope(core, eye))
+            _transform.SetCoordinates(eye, Transform(core).Coordinates);
     }
 
     public override void Update(float frameTime)
@@ -189,17 +197,14 @@ public sealed partial class StationAiNavigationSystem : EntitySystem
         var borgs = EntityQueryEnumerator<BorgChassisComponent, BorgTransponderComponent>();
         while (borgs.MoveNext(out var borg, out var chassis, out var transmitter))
         {
-            if (InScope(core, borg) && _parents.IsLinked(borg, brain))
-                destinations.Add(new StationAiDestination(GetNetEntity(borg), Name(borg), true, _parents.GetTelemetry(borg, chassis, transmitter)));
+            if (!InScope(core, borg) || !_parents.IsLinked(borg, brain))
+                continue;
+
+            var canJump = CanJump((brain, null), borg, quiet: true);
+            var status = _parents.GetTelemetry(borg, chassis, transmitter, canJump, canJump && _parents.CanUseCamera(borg));
+            destinations.Add(new StationAiDestination(GetNetEntity(borg), Name(borg), true, status));
         }
 
-        return destinations;
-    }
-
-    public List<StationAiDestination> GetDestinations(EntityUid brain)
-    {
-        var destinations = GetBeacons(brain);
-        destinations.AddRange(GetBorgs(brain));
         return destinations;
     }
 

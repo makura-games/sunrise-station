@@ -165,35 +165,34 @@ public sealed partial class AlertLevelSystem : EntitySystem
             ("name", prototype.LocalizedName),
             ("announcement", AlertLevelAnnouncement(prototype)));
 
+        // Sunrise edit start - ставим тревогу перед вторичными объявлениями об изменении доступов
+        if (!_net.IsClient)
+        {
+            var signal = playSound ? prototype.Sound : null;
+            if (announce)
+            {
+                _chat.DispatchStationAnnouncement(
+                    station,
+                    announcementFull,
+                    sender: stationName,
+                    playDefault: playSound,
+                    announceVoice: prototype.AnnounceVoice,
+                    announcementSound: signal,
+                    colorOverride: prototype.Color);
+            }
+            else if (signal != null)
+            {
+                _audio.PlayGlobal(signal, _station.GetInOwningStation(station), true);
+            }
+        }
+        // Sunrise edit end
+
         var ev = new AlertLevelChangedEvent(station, level);
         RaiseLocalEvent(ref ev);
 
         // Sunrise added start - уведомляем Sunrise-системы с предыдущим уровнем тревоги
         RaiseSunriseAlertLevelChanged(station, level, previousLevel);
         // Sunrise added end
-
-        if (_net.IsClient)
-            return;
-
-        // Sunrise edit start - сигнал тревоги в общей очереди станционного анонса
-        var signal = playSound ? prototype.Sound : null;
-        if (announce)
-        {
-            _chat.DispatchStationAnnouncement(
-                station,
-                announcementFull,
-                sender: stationName,
-                playDefault: playSound,
-                announceVoice: prototype.AnnounceVoice,
-                announcementSound: signal,
-                colorOverride: prototype.Color);
-        }
-        else if (signal != null)
-        {
-            _audio.PlayGlobal(signal, _station.GetInOwningStation(station), true);
-        }
-        // Sunrise edit end
-
     }
 
     /// <summary>

@@ -19,7 +19,7 @@ public sealed partial class VentCrawSystem : EntitySystem
         if (!_timing.IsFirstTimePredicted)
             return;
 
-        var player = _player.LocalPlayer?.ControlledEntity;
+        var player = _player.LocalEntity;
 
         _subFloorHideSystem.ShowVentPipe = _ventCrawlerQuery.TryGetComponent(player, out var crawler)
             && crawler.InTube;

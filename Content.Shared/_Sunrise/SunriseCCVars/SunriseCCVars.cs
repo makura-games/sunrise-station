@@ -60,9 +60,6 @@ public sealed partial class SunriseCCVars : CVars
     public static readonly CVarDef<float> TTSRadioVolume =
         CVarDef.Create("tts.radio_volume", 0.50f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
-    /// <summary>
-    /// Клиентская громкость озвучки оповещений без изменения их звукового сигнала.
-    /// </summary>
     public static readonly CVarDef<float> TTSAnnounceVolume =
         CVarDef.Create("tts.announce_volume", 0.50f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
@@ -70,7 +67,7 @@ public sealed partial class SunriseCCVars : CVars
         CVarDef.Create("tts.radio_effect", "radio", CVar.SERVERONLY | CVar.ARCHIVE);
 
     public static readonly CVarDef<string> TTSAnnounceEffect =
-        CVarDef.Create("tts.announce_effect", "station_horn", CVar.SERVERONLY | CVar.ARCHIVE);
+        CVarDef.Create("tts.announce_effect", "tiny_room", CVar.SERVERONLY | CVar.ARCHIVE);
 
     /**
      * Вебхук банов
@@ -536,10 +533,11 @@ public sealed partial class SunriseCCVars : CVars
         CVarDef.Create("shuttle.arrivals_single_shuttle", true, CVar.SERVERONLY);
 
     /// <summary>
-    ///     Игнорировать выбранный игроком в профиле приоритет места спавна (например, криосон).
+    ///     Игнорировать выбор криосна в профиле при появлении в начале раунда и при позднем входе.
+    ///     Профессии со своей сущностью по-прежнему используют точки появления в контейнерах.
     /// </summary>
     public static readonly CVarDef<bool> ArrivalsIgnoreSpawnPriority =
-        CVarDef.Create("shuttle.arrivals_ignore_spawn_priority", true, CVar.SERVERONLY);
+        CVarDef.Create("shuttle.arrivals_ignore_spawn_priority", true, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
     ///     Карта для персонального arrivals shuttle.
@@ -552,6 +550,22 @@ public sealed partial class SunriseCCVars : CVars
     /// </summary>
     public static readonly CVarDef<float> FTLSpeed =
         CVarDef.Create("shuttle.ftl_speed", 100.0f, CVar.SERVERONLY);
+
+    /**
+     * Загрузка фотографий
+     */
+
+    /// <summary>
+    /// Включена ли загрузка изображений в PDA messenger и консоли новостей.
+    /// </summary>
+    public static readonly CVarDef<bool> PhotoUploadEnabled =
+        CVarDef.Create("photo.upload_enabled", false, CVar.SERVER | CVar.REPLICATED | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Включена ли съемка фотографий через PDA camera.
+    /// </summary>
+    public static readonly CVarDef<bool> PhotoCaptureEnabled =
+        CVarDef.Create("photo.capture_enabled", true, CVar.SERVER | CVar.REPLICATED | CVar.ARCHIVE);
 
     /// <summary>
     /// ID прототипа набора корпоративных законов для PDA-приложения.

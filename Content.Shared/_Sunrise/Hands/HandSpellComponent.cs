@@ -9,10 +9,13 @@ namespace Content.Shared._Sunrise.Hands;
 public sealed partial class HandSpellComponent : Component
 {
     /// <summary>
-    /// Разрешает техническое перекладывание между руками без смены родителя-владельца.
+    /// Разрешает системе заклинаний перекладывать предмет между руками владельца.
     /// </summary>
     [DataField]
     public bool PreserveOnReequip;
+
+    /// <summary>Действует только на время синхронного переноса в другую руку.</summary>
+    public bool Reequipping;
 
     /// <summary>
     /// Владелец, впервые взявший заклинание.

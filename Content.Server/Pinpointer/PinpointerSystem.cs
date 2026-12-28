@@ -76,6 +76,9 @@ public sealed partial class PinpointerSystem : SharedPinpointerSystem
     {
         var component = ent.Comp;
 
+        if (component.CoordinateTarget != null) // Sunrise added - автопоиск не заменяет заданную точку.
+            return;
+
         // try to find target from whitelist
         if (component.IsActive && component.Component != null)
         {
@@ -144,19 +147,7 @@ public sealed partial class PinpointerSystem : SharedPinpointerSystem
         if (!pinpointer.IsActive)
             return;
 
-        // Sunrise added start - поддержка цели по координатам
-        if (TryUpdateCoordinateTarget((ent.Owner, pinpointer)))
-            return;
-        // Sunrise added end
-
-        var target = pinpointer.Target;
-        if (target == null || !Exists(target.Value))
-        {
-            SetDistance(ent, Distance.Unknown);
-            return;
-        }
-
-        var dirVec = CalculateDirection(ent, target.Value);
+        var dirVec = GetTargetDirection((ent.Owner, pinpointer)); // Sunrise edit - единое обновление для сущности и точки.
         var oldDist = pinpointer.DistanceToTarget;
         if (dirVec != null)
         {

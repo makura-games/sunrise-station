@@ -3,7 +3,6 @@ using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Server.Administration;
-using Content.Shared._Sunrise.Audio; // Sunrise added - исключение музыки голосования из модификаторов слуха
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Chat.Managers;
@@ -245,13 +244,6 @@ namespace Content.Server.Voting.Managers
                 Filter.Broadcast().RemovePlayers(_ignoredMusicClients),
                 true,
                 AudioParams.Default.WithLoop(true).WithVolume(-10f))!.Value.Entity;
-            // Sunrise added start - помечаем OOC-музыку голосования как неигровой поток
-            if (_voteAudioStream is { } voteStream)
-            {
-                var ignore = _entityManager.EnsureComponent<IgnoreAudioModifiersComponent>(voteStream);
-                _entityManager.Dirty(voteStream, ignore);
-            }
-            // Sunrise added end
 
             // Sunrise-Start
             if (_entityManager.System<GameTicker>().RunLevel == GameRunLevel.PreRoundLobby)
@@ -419,8 +411,8 @@ namespace Content.Server.Voting.Managers
             if (voteType == StandardVoteType.Preset)
             {
                 // Sunrise edit start - проверка доступных пресетов из пула
-                var presets = GetGamePresetsSunrise(clearExcludedIfEmpty: false);
-                var ticker = _entityManager.EntitySysManager.GetEntitySystem<GameTicker>();
+                var ticker = _entityManager.System<GameTicker>();
+                var presets = ticker.GetPresetVoteOptions(_playerManager.PlayerCount, ticker.LastPresetId, clearExcludedIfEmpty: false);
                 if (presets.Count == 0 || (presets.Count == 1 && presets.Keys.First() == ticker.Preset?.ID))
                     return false;
                 // Sunrise edit end

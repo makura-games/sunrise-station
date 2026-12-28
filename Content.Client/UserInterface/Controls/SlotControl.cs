@@ -1,7 +1,6 @@
 using System.Numerics;
 using Content.Client.Cooldown;
 using Content.Client.UserInterface.Systems.Inventory.Controls;
-using Robust.Client.GameObjects;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Input;
@@ -10,7 +9,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Client.UserInterface.Controls
 {
-    public abstract partial class SlotControl : Control, IEntityControl // Sunrise edit - partial для [Dependency]
+    public abstract class SlotControl : Control, IEntityControl
     {
         public static int DefaultButtonSize = 64;
 
@@ -23,7 +22,7 @@ namespace Content.Client.UserInterface.Controls
         public CooldownGraphic CooldownDisplay { get; }
 
         private SpriteView SpriteView { get; }
-        private SlotPrototypeView ProtoView { get; } // Sunrise edit - событийный колбэк после спавна превью при входе в дерево
+        private EntityPrototypeView ProtoView { get; }
 
         public EntityUid? Entity => SpriteView.Entity;
 
@@ -145,14 +144,13 @@ namespace Content.Client.UserInterface.Controls
                 SetSize = new Vector2(DefaultButtonSize, DefaultButtonSize),
                 OverrideDirection = Direction.South
             });
-            AddChild(ProtoView = new SlotPrototypeView
+            AddChild(ProtoView = new EntityPrototypeView
             {
                 Visible = false,
                 Scale = new Vector2(2, 2),
                 SetSize = new Vector2(DefaultButtonSize, DefaultButtonSize),
                 OverrideDirection = Direction.South
             });
-            ProtoView.PrototypeUpdated += ApplyPrototypeFade; // Sunrise edit - применяем затемнение при спавне превью в EnteredTree
 
             AddChild(HoverSpriteView = new SpriteView
             {
@@ -249,17 +247,16 @@ namespace Content.Client.UserInterface.Controls
         /// </summary>
         public void SetPrototype(EntProtoId? proto, bool fade)
         {
-            _fadePrototype = fade; // Sunrise edit - сохраняем флаг затемнения до создания ProtoView.Entity
             ProtoView.SetPrototype(proto);
+            SpriteView.SetEntity(null); // Sunrise added - слот с заглушкой больше не связан с предыдущим предметом.
             SpriteView.Visible = false;
             ProtoView.Visible = true;
 
             UpdateButtonTexture();
 
-            ApplyPrototypeFade();
+            // Sunrise edit - затемняем само превью, поскольку его спрайт может появиться только при входе в дерево.
+            ProtoView.Modulate = fade ? Color.DarkGray.WithAlpha(0.65f) : Color.White;
         }
-
-
 
         private void UpdateButtonTexture()
         {

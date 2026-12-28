@@ -169,8 +169,7 @@ namespace Content.Client.Verbs
             // Sunrise edit end
 
             // Sunrise added start - скрываем сущности под закрытыми стенами от прокликивания ПКМ
-            if ((visibility & MenuVisibility.NoFov) == 0)
-                FilterOccludedWallTileEntities(targetPos, entities);
+            FilterOccludedWallTileEntities(entities, visibility);
             // Sunrise added end
 
             return entities.Count != 0;

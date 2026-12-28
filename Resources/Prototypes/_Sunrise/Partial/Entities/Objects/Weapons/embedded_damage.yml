@@ -1,0 +1,66 @@
+# Периодический урон и самопроизвольное выпадение застрявшего оружия по правилам SS13 (15% боль / 5% выпадение раз в 2 с).
+- type: !PartialOnly entity
+  id: Spear
+  components:
+  - type: EmbeddedDamage
+    painDamage:
+      types:
+        Piercing: 6
+    fallDamage:
+      types:
+        Piercing: 15
+
+- type: !PartialOnly entity
+  id: CombatKnife
+  components:
+  - type: EmbeddedDamage
+    painDamage:
+      types:
+        Piercing: 4
+    fallDamage:
+      types:
+        Piercing: 10
+
+- type: !PartialOnly entity
+  id: ThrowingKnife
+  components:
+  - type: EmbeddedDamage
+    painDamage:
+      types:
+        Piercing: 4
+    fallDamage:
+      types:
+        Piercing: 10
+
+- type: !PartialOnly entity
+  id: WeaponCrusherDagger
+  components:
+  - type: EmbeddedDamage
+    painDamage:
+      types:
+        Piercing: 4
+    fallDamage:
+      types:
+        Piercing: 10
+
+- type: !PartialOnly entity
+  id: ThrowingStar
+  components:
+  - type: EmbeddedDamage
+    painDamage:
+      types:
+        Piercing: 8
+    fallDamage:
+      types:
+        Piercing: 10
+
+- type: !PartialOnly entity
+  id: BaseArrow
+  components:
+  - type: EmbeddedDamage
+    painDamage:
+      types:
+        Piercing: 4
+    fallDamage:
+      types:
+        Piercing: 10

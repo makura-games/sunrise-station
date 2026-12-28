@@ -46,7 +46,8 @@ public sealed partial class BorgCard : PanelContainer
         Metrics.FontColorOverride = mode == "station-ai-online" && data.Health > 30 && data.Charge > 15 ? Color.LightGreen : Color.Orange;
         _locked = data.Locked;
         Track.Text = Loc.GetString(tracking ? "station-ai-track-stop" : "station-ai-track");
-        Track.Disabled = !data.Camera;
+        Jump.Disabled = !data.CanJump;
+        Track.Disabled = !data.CanTrack;
         Lock.Text = Loc.GetString(_locked ? "station-ai-unlock" : "station-ai-lock");
         Lock.Disabled = !data.CanControl;
 

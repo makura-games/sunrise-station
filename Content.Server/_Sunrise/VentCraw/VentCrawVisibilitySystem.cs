@@ -22,6 +22,9 @@ public sealed partial class VentCrawVisibilitySystem : EntitySystem
 
     public void SetInTube(Entity<VentCrawlerComponent> ent, bool inTube)
     {
+        if (ent.Comp.InTube == inTube)
+            return;
+
         ent.Comp.InTube = inTube;
         Dirty(ent);
         _eye.RefreshVisibilityMask(ent.Owner);
@@ -40,7 +43,7 @@ public sealed partial class VentCrawVisibilitySystem : EntitySystem
 
     private void OnHolderRemoved(Entity<VentCrawHolderComponent> ent, ref EntRemovedFromContainerMessage args)
     {
-        if (TryComp<VentCrawlerComponent>(args.Entity, out var crawler))
+        if (args.Container == ent.Comp.Container && TryComp<VentCrawlerComponent>(args.Entity, out var crawler))
             SetInTube((args.Entity, crawler), false);
     }
 

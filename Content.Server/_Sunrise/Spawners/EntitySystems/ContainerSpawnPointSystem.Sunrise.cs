@@ -1,4 +1,5 @@
 using Content.Shared._Sunrise.SunriseCCVars;
+using Content.Shared.Preferences;
 using Robust.Shared.Configuration;
 
 // ReSharper disable once CheckNamespace
@@ -8,10 +9,9 @@ public sealed partial class ContainerSpawnPointSystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
 
-    private bool _ignoreSpawnPriority;
-
-    private void InitializeSunrise()
+    private bool PrefersCryosleep(HumanoidCharacterProfile? profile)
     {
-        Subs.CVar(_cfg, SunriseCCVars.ArrivalsIgnoreSpawnPriority, value => _ignoreSpawnPriority = value, true);
+        return profile?.SpawnPriority == SpawnPriorityPreference.Cryosleep &&
+            !_cfg.GetCVar(SunriseCCVars.ArrivalsIgnoreSpawnPriority);
     }
 }

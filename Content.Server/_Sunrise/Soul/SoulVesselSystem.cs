@@ -76,7 +76,7 @@ public sealed partial class SoulVesselSystem : EntitySystem
 
     private void OnUseInHand(Entity<SoulVesselComponent> ent, ref UseInHandEvent args)
     {
-        if (args.Handled)
+        if (args.Handled || !HasComp<ToggleableGhostRoleComponent>(ent))
             return;
 
         TryActivateVessel(ent.AsNullable(), args.User);
@@ -117,6 +117,7 @@ public sealed partial class SoulVesselSystem : EntitySystem
                 {
                     if (TryComp<SoulVesselComponent>(stopUid, out var vesselComp))
                         vesselComp.SearchUntil = TimeSpan.Zero;
+                    _roles.CancelSoulSearch(stopUid);
                     stopAction?.Invoke();
                 }
             };
@@ -178,8 +179,17 @@ public sealed partial class SoulVesselSystem : EntitySystem
         if (!CanActivateVessel(vessel, user) || !Resolve(vessel, ref vessel.Comp))
             return false;
 
-        vessel.Comp.SearchUntil = TimeSpan.Zero;
         _ghostRole.ActivateGhostRole(vessel.Owner);
+        if (vessel.Comp.SearchDuration is { } duration)
+        {
+            vessel.Comp.SearchUntil = _timing.CurTime + duration;
+            _roles.BeginSoulSearch(vessel.Owner, duration);
+        }
+        else
+        {
+            vessel.Comp.SearchUntil = TimeSpan.Zero;
+        }
+
         _appearance.SetData(vessel.Owner, ToggleableGhostRoleVisuals.Status, ToggleableGhostRoleStatus.Searching);
         Popup(vessel.Comp.StartSearchPopup, vessel, user);
         return true;
@@ -249,6 +259,7 @@ public sealed partial class SoulVesselSystem : EntitySystem
         if (!_mind.TryGetMind(vessel, out var mindId, out _))
         {
             vessel.Comp.SearchUntil = TimeSpan.Zero;
+            _roles.CancelSoulSearch(vessel);
             _ghostRole.Wipe(vessel);
             Popup(vessel.Comp.ReleaseSearchStoppedPopup, vessel, user, PopupType.Medium);
             return true;

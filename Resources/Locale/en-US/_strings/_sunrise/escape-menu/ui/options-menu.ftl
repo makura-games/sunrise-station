@@ -37,3 +37,5 @@ ui-options-particles-off = Off
 ui-options-particles-low = Low
 ui-options-particles-medium = Medium
 ui-options-particles-high = High
+ui-options-function-open-mentor-help = Open mentor help
+ui-options-function-open-help-choice = Choose a help channel
