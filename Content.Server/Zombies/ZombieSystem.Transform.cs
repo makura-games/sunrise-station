@@ -59,6 +59,7 @@ namespace Content.Server.Zombies;
 /// </remarks>
 public sealed partial class ZombieSystem
 {
+    [Dependency] private SharedCollectiveMindSystem _collectiveMind = default!; // Sunrise added - общий API изменения каналов
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private IBanManager _ban = default!;
     [Dependency] private IChatManager _chatMan = default!;
@@ -192,15 +193,7 @@ public sealed partial class ZombieSystem
 
         // Sunrise-Start
         RemComp<CuffableComponent>(target);
-
-        var collectiveMindComponent = EnsureComp<CollectiveMindComponent>(target);
-        foreach (var collectiveMind in collectiveMindComponent.Minds.ToArray())
-        {
-            collectiveMindComponent.Minds.Remove(collectiveMind);
-        }
-
-        if (!collectiveMindComponent.Minds.Contains("Zombie"))
-            collectiveMindComponent.Minds.Add("Zombie");
+        _collectiveMind.SetMinds(target, ["Zombie"]);
         // Sunrise-End
 
         if (mobState.CurrentState == MobState.Alive)
