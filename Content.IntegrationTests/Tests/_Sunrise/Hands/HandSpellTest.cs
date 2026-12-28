@@ -162,7 +162,7 @@ public sealed class HandSpellTest
     public async Task TwoClientsNeverReceiveSpellOutsideOriginalHand(bool transfer)
     {
         await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, Dirty = true });
-        await using var observerPair = await PoolManager.GetServerClient(new PoolSettings { Dirty = true });
+        await using var observerPair = await PoolManager.GetServerClient(new PoolSettings { Destructive = true });
         var observer = observerPair.Client;
         var server = pair.Server;
         var em = server.EntMan;
