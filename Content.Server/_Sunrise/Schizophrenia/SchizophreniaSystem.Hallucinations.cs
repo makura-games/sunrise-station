@@ -788,7 +788,7 @@ public sealed partial class SchizophreniaSystem
 
         return false;
     }
-        /// <summary>
+    /// <summary>
     /// Спавнит вокруг спящего игрока фантомных культистов, один из которых медленно приближается к нему по прямой.
     /// </summary>
     /// <returns>True, если заспавнен хотя бы один культист.</returns>
@@ -831,6 +831,7 @@ public sealed partial class SchizophreniaSystem
         }
 
         comp.CultistAbductionEndTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
+        _status.TryAddStatusEffectDuration(target, SleepingSystem.StatusEffectForcedSleeping, TimeSpan.FromSeconds(duration));
 
         if (TryComp<SleepingComponent>(target, out var sleeping))
         {

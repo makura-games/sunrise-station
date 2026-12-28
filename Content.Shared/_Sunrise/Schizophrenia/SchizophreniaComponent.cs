@@ -674,6 +674,18 @@ public sealed partial class SchizophreniaComponent : Component
     #region Похищение культистами во сне
 
     /// <summary>
+    /// Кулдаун между проверками галлюцинации с культистами при засыпании, если шанс не сработал (в секундах). По умолчанию 300 секунд (5 минут).
+    /// </summary>
+    [DataField]
+    public float CultistAbductionCooldown = 300f;
+
+    /// <summary>
+    /// Время следующей доступной проверки галлюцинации с культистами при засыпании.
+    /// </summary>
+    [DataField, AutoPausedField]
+    public TimeSpan NextCultistAbductionCheckTime;
+
+    /// <summary>
     /// Минимальная стадия шизофрении, с которой при засыпании может начаться галлюцинация с культистами.
     /// </summary>
     [DataField]
