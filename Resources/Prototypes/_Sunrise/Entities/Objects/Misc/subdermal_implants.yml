@@ -190,7 +190,6 @@
       - ReagentId: Saline
         Quantity: 4
 
-
 - type: entity
   parent: DeathRattleImplant
   id: DeathRattleImplantERT
