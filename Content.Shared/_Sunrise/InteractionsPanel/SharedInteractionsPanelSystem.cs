@@ -21,6 +21,7 @@ public sealed partial class SharedInteractionsPanelSystem : EntitySystem
     private void AddInteractionsVerb(Entity<InteractionsComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
     {
         if (!HasComp<UserInterfaceComponent>(args.User))
+        if (!_ui.HasUi(args.User, InteractionWindowUiKey.Key))
             return;
 
         if (_mobState.IsIncapacitated(args.Target) || _mobState.IsIncapacitated(args.User))
