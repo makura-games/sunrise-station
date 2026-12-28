@@ -2,8 +2,6 @@ using Content.Shared._Sunrise.InteractionsPanel.Data.Components;
 using Content.Shared._Sunrise.InteractionsPanel.Data.UI;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Verbs;
-using Robust.Shared.Network;
-using Robust.Shared.Utility;
 
 namespace Content.Shared._Sunrise.InteractionsPanel;
 
@@ -12,7 +10,6 @@ namespace Content.Shared._Sunrise.InteractionsPanel;
 /// </summary>
 public abstract partial class SharedInteractionsPanelSystem : EntitySystem
 {
-    [Dependency] private INetManager _net = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
 
@@ -20,9 +17,8 @@ public abstract partial class SharedInteractionsPanelSystem : EntitySystem
     [SubscribeLocalEvent]
     private void AddInteractionsVerb(Entity<InteractionsComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
     {
-        if (!HasComp<UserInterfaceComponent>(args.User))
-            if (!_ui.HasUi(args.User, InteractionWindowUiKey.Key))
-                return;
+        if (!_ui.HasUi(args.User, InteractionWindowUiKey.Key))
+            return;
 
         if (_mobState.IsIncapacitated(args.Target) || _mobState.IsIncapacitated(args.User))
             return;
