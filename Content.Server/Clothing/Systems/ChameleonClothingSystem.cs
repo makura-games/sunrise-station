@@ -59,6 +59,7 @@ public sealed partial class ChameleonClothingSystem : SharedChameleonClothingSys
 
         UpdateIdentityBlocker(uid, component, proto);
         UpdateVisuals(uid, component);
+        UpdateHolidayVisuals(uid, proto); // Sunrise added - синхронизируем праздничные визуалы хамелеона
         UpdateUi(uid, component);
         Dirty(uid, component);
     }
