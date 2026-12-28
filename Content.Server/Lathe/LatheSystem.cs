@@ -257,7 +257,11 @@ namespace Content.Server.Lathe
 
             var batch = component.Queue.First();
             // Sunrise added start - перенос резерва одной единицы из очереди в текущую печать
-            component.CurrentReservedPower = Math.Min(batch.UnitPowerCost, batch.ReservedPower);
+            // Распределяем остаток между оставшимися изделиями, включая последнее.
+            var remainingItems = batch.ItemsRequested - batch.ItemsPrinted;
+            component.CurrentReservedPower = remainingItems > 1
+                ? batch.ReservedPower / remainingItems
+                : batch.ReservedPower;
             batch.ReservedPower -= component.CurrentReservedPower;
             // Sunrise added end
             batch.ItemsPrinted++;
