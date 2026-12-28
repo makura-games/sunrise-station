@@ -53,9 +53,9 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
         if (state is LobbyState &&
             _jobRequirements.FetchOverallPlaytime() < TimeSpan.FromMinutes(PlaytimeOpenGuidebook))
         {
-            OpenGuidebook();
-            _guideWindow.RecenterWindow(new(0.5f, 0.5f));
-            _guideWindow.SetPositionFirst();
+            // Sunrise edit start - ставим автооткрытие справочника новичков в общую очередь входных окон
+            SunriseEnqueueNewPlayerGuidebook();
+            // Sunrise edit end
         }
 
         // setup keybinding
@@ -149,6 +149,8 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
 
     private void OnWindowOpen()
     {
+        SunriseOnGuidebookOpened(); // Sunrise added - отменяем отложенный автопоказ при ручном открытии
+
         if (GuidebookButton != null)
             GuidebookButton.Pressed = true;
     }

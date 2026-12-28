@@ -1,6 +1,5 @@
 using Content.Client._Sunrise.Roadmap;
 using Content.Client.Changelog;
-using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Systems.EscapeMenu;
 using Content.Client.UserInterface.Systems.Guidebook;
 using Content.Shared.CCVar;
@@ -16,6 +15,11 @@ namespace Content.Client.Info
         private readonly IConfigurationManager _cfg;
 
         private ValueList<(CVarDef<string> cVar, Button button)> _infoLinks;
+
+        // Sunrise added start
+        public Button ExperimentalBuildButton { get; } = new() { Visible = false };
+        public Button RoadmapButton { get; } = new();
+        // Sunrise added end
 
         public LinkBanner()
         {
@@ -46,16 +50,13 @@ namespace Content.Client.Info
             var changelogButton = new ChangelogButton();
             changelogButton.OnPressed += args => UserInterfaceManager.GetUIController<ChangelogUIController>().ToggleWindow();
             buttons.AddChild(changelogButton);
+            buttons.AddChild(ExperimentalBuildButton); // Sunrise added
 
-            // Sunrise-Start
-            var roadmapButton = new Button
-            {
-                Text = Loc.GetString("server-info-roadmap-button"),
-                StyleClasses = { StyleClass.Negative },
-            };
-            roadmapButton.OnPressed += _ => UserInterfaceManager.GetUIController<RoadmapUIController>().ToggleRoadmap();
-            buttons.AddChild(roadmapButton);
-            // Sunrise-End
+            // Sunrise added start
+            RoadmapButton.Text = Loc.GetString("server-info-roadmap-button");
+            RoadmapButton.OnPressed += _ => UserInterfaceManager.GetUIController<RoadmapUIController>().ToggleRoadmap();
+            buttons.AddChild(RoadmapButton);
+            // Sunrise added end
 
             void AddInfoButton(string loc, CVarDef<string> cVar)
             {
