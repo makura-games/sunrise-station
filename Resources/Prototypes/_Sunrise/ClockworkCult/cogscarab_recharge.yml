@@ -22,7 +22,7 @@
 - type: waypointer
   parent: BaseWaypointer
   id: SunriseCogscarabRechargeWaypointer
-  name: Cogscarab recharge waypointer
+  name: clockwork-cogscarab-recharge-waypointer
   trackedComponents:
   - type: HeraldsBeacon
   color: "#FFD166"
