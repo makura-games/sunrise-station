@@ -55,24 +55,25 @@ public partial class InteractionsPanel
         ent.Comp.CurrentTarget = null;
         Dirty(ent);
     }
-    
+
     private void OpenUI(Entity<UserInterfaceComponent?> user, EntityUid target)
     {
-        if (TryComp<InteractionsComponent>(user, out var interactions))
-        {
-            interactions.CurrentTarget = target;
-            Dirty(user, interactions);
-        }
+        if (!TryComp<InteractionsComponent>(user, out var interactions))
+            return;
+
+        if (!_ui.TryOpenUi(user, InteractionWindowUiKey.Key, user))
+            return;
+
+        interactions.CurrentTarget = target;
+        Dirty(user, interactions);
 
         var state = PrepareUIState(user, target);
-
-        if (_ui.TryOpenUi(user, InteractionWindowUiKey.Key, user))
-            _ui.SetUiState(user, InteractionWindowUiKey.Key, state);
+        _ui.SetUiState(user, InteractionWindowUiKey.Key, state);
 
         _log.Add(LogType.Interactions, LogImpact.Low,
             $"[InteractionsPanel] {ToPretty(user)} открыл панель взаимодействий с {ToPretty(target)}");
     }
-    
+
     private void OnOpenInteractionsPanelServer(OpenInteractionsPanelServerEvent ev)
     {
         if (!TryComp<UserInterfaceComponent>(ev.User, out var uiComp))

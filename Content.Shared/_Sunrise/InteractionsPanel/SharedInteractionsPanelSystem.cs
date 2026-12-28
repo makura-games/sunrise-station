@@ -1,4 +1,5 @@
 using Content.Shared._Sunrise.InteractionsPanel.Data.Components;
+using Content.Shared._Sunrise.InteractionsPanel.Data.UI;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Verbs;
 using Robust.Shared.Network;
@@ -13,16 +14,15 @@ public sealed partial class SharedInteractionsPanelSystem : EntitySystem
 {
     [Dependency] private INetManager _net = default!;
     [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
 
-    private static readonly SpriteSpecifier VerbIcon =
-        new SpriteSpecifier.Rsi(new ResPath("_Sunrise/Objects/Fun/Cards/poker_cards_classic.rsi"), "heart");
 
     [SubscribeLocalEvent]
     private void AddInteractionsVerb(Entity<InteractionsComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
     {
         if (!HasComp<UserInterfaceComponent>(args.User))
-        if (!_ui.HasUi(args.User, InteractionWindowUiKey.Key))
-            return;
+            if (!_ui.HasUi(args.User, InteractionWindowUiKey.Key))
+                return;
 
         if (_mobState.IsIncapacitated(args.Target) || _mobState.IsIncapacitated(args.User))
             return;
@@ -37,7 +37,6 @@ public sealed partial class SharedInteractionsPanelSystem : EntitySystem
         {
             ExecutionEventArgs = new OpenInteractionsPanelServerEvent(user, target),
             Text = Loc.GetString("verb-interactions-open"),
-            Icon = VerbIcon,
             Priority = -1
         };
 
@@ -48,4 +47,8 @@ public sealed partial class SharedInteractionsPanelSystem : EntitySystem
 /// <summary>
 /// Локальное серверное событие открытия панели взаимодействий при нажатии на верб.
 /// </summary>
-public readonly record struct OpenInteractionsPanelEvent(EntityUid User, EntityUid Target);
+public sealed class OpenInteractionsPanelServerEvent(EntityUid user, EntityUid target) : EntityEventArgs
+{
+    public readonly EntityUid User = user;
+    public readonly EntityUid Target = target;
+}
