@@ -56,3 +56,4 @@ statsentry-total-captain-card-interacted = Карта капитана побы�
 statsentry-total-electrocuted-count = Игроки были шокированы [color=white]{ $count }[/color] раз.
 statsentry-bank-balance-total = Общий баланс станции: [color=white]{ $balance }[/color] кредитов.
 statsentry-bank-balance-account = Баланс аккаунта [color=white]{ $account }[/color]: [color=white]{ $balance }[/color] кредитов.
+statsentry-unknown-character = Неизвестный персонаж

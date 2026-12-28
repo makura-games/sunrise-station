@@ -25,7 +25,7 @@ using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
 using Robust.Shared.Utility;
-using Content.Server.StatsBoard;
+using Content.Server._Sunrise.StatsBoard;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Server._Sunrise.Storyteller.Systems; // Sunrise-Edit
 using Content.Shared._Sunrise.Storyteller; // Sunrise-Edit
@@ -624,8 +624,7 @@ namespace Content.Server.GameTicking
 
             // Sunrise-Start
             var roundStats = _statsBoardSystem.GetRoundStats();
-            var statisticEntries = _statsBoardSystem.GetStatisticEntries();
-            var sharedEntries = statisticEntries.Select(entry => _statsBoardSystem.ConvertToSharedStatisticEntry(entry)).ToArray();
+            var sharedEntries = _statsBoardSystem.GetSharedStatisticEntries();
             var storytellerHistorySys = EntityManager.System<StorytellerHistorySystem>();
             var storytellerName = storytellerHistorySys.GetActiveStorytellerName();
             var storytellerHistory = storytellerHistorySys.GetHistory();
