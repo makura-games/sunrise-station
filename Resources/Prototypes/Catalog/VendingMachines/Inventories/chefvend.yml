@@ -5,6 +5,10 @@
     ReagentContainerCornmeal: 2
     ReagentContainerSugar: 2
     ReagentContainerRice: 2
+    # Sunrise Start
+    FoodCondimentBottleSoySauce: 2
+    FoodShakerSalt: 2
+    # Sunrise End
     FoodCondimentPacketSalt: 4
     FoodCondimentBottleEnzyme: 2
     FoodCondimentBottleHotsauce: 1
