@@ -8,23 +8,66 @@ namespace Content.Client._Sunrise.Popups;
 /// </summary>
 internal sealed class SunrisePopupPlacement
 {
-    private readonly List<UIBox2> _occupied = new();
+    private const int RowHeight = 32;
+    private readonly Dictionary<int, List<UIBox2>> _rows = new();
+    private readonly Stack<List<UIBox2>> _spareRows = new();
     public bool AvoidOverlap { get; set; } = true;
     private readonly Dictionary<Vector2, (UIBox2 Bounds, float Gap)> _columns = new();
 
     public void Clear()
     {
-        _occupied.Clear();
+        foreach (var row in _rows.Values)
+        {
+            row.Clear();
+            _spareRows.Push(row);
+        }
+        _rows.Clear();
         _columns.Clear();
     }
 
+    private static int Row(float y) => (int) MathF.Floor(y / RowHeight);
+
     public void Reserve(UIBox2 bounds)
     {
-        // Сортировка по верхней границе позволяет искать место в обе стороны за один проход.
-        var index = _occupied.Count;
-        while (index > 0 && _occupied[index - 1].Top > bounds.Top)
-            index--;
-        _occupied.Insert(index, bounds);
+        // Отдельные полосы экрана позволяют обходиться без сортировки всех плашек.
+        var last = Row(bounds.Bottom);
+        for (var i = Row(bounds.Top); i <= last; i++)
+        {
+            if (!_rows.TryGetValue(i, out var row))
+                _rows.Add(i, row = _spareRows.TryPop(out var spare) ? spare : new List<UIBox2>());
+            row.Add(bounds);
+        }
+    }
+
+    private float FindSpace(float edge, float height, float left, float right, float spacing, float limit, bool above)
+    {
+        // После сдвига проверяем новое место. Каждый шаг проходит за границу препятствия.
+        while (above ? edge >= limit : edge <= limit)
+        {
+            var top = above ? edge - height : edge;
+            var bottom = above ? edge : edge + height;
+            var next = edge;
+            var last = Row(bottom);
+            for (var i = Row(top); i <= last; i++)
+            {
+                if (!_rows.TryGetValue(i, out var row))
+                    continue;
+
+                foreach (var other in row)
+                {
+                    if (other.Top > bottom || other.Bottom < top ||
+                        other.Right + spacing <= left || other.Left >= right + spacing)
+                        continue;
+
+                    next = above ? MathF.Min(next, other.Top - spacing) : MathF.Max(next, other.Bottom + spacing);
+                }
+            }
+
+            if (next == edge)
+                break;
+            edge = next;
+        }
+        return edge;
     }
 
     public bool TryPlace(Vector2 anchor, UIBox2 screen, Vector2 size, float gap, float scale,
@@ -45,20 +88,13 @@ internal sealed class SunrisePopupPlacement
         var below = follows && previous.Bounds.Top >= anchor.Y;
         if (follows && !below)
             bottom = MathF.Min(bottom, previous.Bounds.Top - spacing);
-        for (var i = _occupied.Count - 1; i >= 0; i--)
+        var limit = 120f * scale;
+        if (!below)
         {
-            var other = _occupied[i];
-            // Во время анимации группа уже видна при зазоре в один пиксель.
-            // Сохраняем этот зазор, чтобы соседняя строка не перескакивала через всю группу.
-            if (other.Top > bottom || other.Bottom < bottom - size.Y ||
-                other.Right + spacing <= left || other.Left >= right + spacing)
-                continue;
-
-            bottom = other.Top - spacing;
+            var min = numeric ? MathF.Max(screen.Top + size.Y, preferred - limit) : screen.Top + size.Y;
+            bottom = FindSpace(bottom, size.Y, left, right, spacing, min, true);
         }
 
-        // Не вытесняем второстепенные числа далеко от цели при переполнении столбца.
-        var limit = 120f * scale;
         if (!below && numeric && preferred - bottom > limit)
             return false;
 
@@ -69,15 +105,8 @@ internal sealed class SunrisePopupPlacement
             var initial = top;
             if (below)
                 top = MathF.Max(top, previous.Bounds.Bottom + spacing);
-            foreach (var other in _occupied)
-            {
-                if (other.Top > top + size.Y)
-                    break;
-                if (other.Bottom < top || other.Right + spacing <= left || other.Left >= right + spacing)
-                    continue;
-
-                top = other.Bottom + spacing;
-            }
+            var max = numeric ? MathF.Min(screen.Bottom - size.Y, initial + limit) : screen.Bottom - size.Y;
+            top = FindSpace(top, size.Y, left, right, spacing, max, false);
 
             if (top + size.Y > screen.Bottom || numeric && top - initial > limit)
                 return false;
