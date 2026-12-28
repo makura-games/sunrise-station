@@ -74,7 +74,7 @@ public sealed partial class HealingSystem : EntitySystem
 
         // Sunrise added start - за время действия цель могли уже вылечить, а стак израсходовать
         TryComp<StackComponent>(args.Used.Value, out var stackComp);
-        if (stackComp != null && (!HasRequiredStack((args.Used.Value, healing), target.Owner, args.User) ||
+        if (stackComp != null && (!HasRequiredStack((args.Used.Value, healing), stackComp, target.Owner, args.User) ||
                                   !HasDamage((args.Used.Value, healing), target)))
             return;
 
@@ -220,11 +220,6 @@ public sealed partial class HealingSystem : EntitySystem
         if (args.Handled)
             return;
 
-        // Sunrise added start - фильтрация пользователя и цели до перехвата использования в руке
-        if (!PassesWhitelists(healing.Comp, args.User, args.User))
-            return;
-        // Sunrise added end
-
         if (TryHeal(healing, args.User, args.User))
             args.Handled = true;
     }
@@ -233,11 +228,6 @@ public sealed partial class HealingSystem : EntitySystem
     {
         if (args.Handled || !args.CanReach || args.Target == null)
             return;
-
-        // Sunrise added start - фильтрация пользователя и цели до перехвата взаимодействия
-        if (!PassesWhitelists(healing.Comp, args.Target.Value, args.User))
-            return;
-        // Sunrise added end
 
         if (TryHeal(healing, args.Target.Value, args.User))
             args.Handled = true;
@@ -249,6 +239,7 @@ public sealed partial class HealingSystem : EntitySystem
         if (!PassesWhitelists(healing.Comp, target.Owner, user))
             return false;
         // Sunrise added end
+
         if (!Resolve(target, ref target.Comp, false))
             return false;
 
@@ -267,7 +258,7 @@ public sealed partial class HealingSystem : EntitySystem
 
         // Sunrise edit start - проверка требуемого числа единиц стака до запуска DoAfter
         // if (TryComp<StackComponent>(healing, out var stack) && stack.Count < 1)
-        if (!HasRequiredStack(healing, target.Owner, user))
+        if (TryComp<StackComponent>(healing, out var stack) && !HasRequiredStack(healing, stack, target.Owner, user))
         // Sunrise edit end
             return false;
 
