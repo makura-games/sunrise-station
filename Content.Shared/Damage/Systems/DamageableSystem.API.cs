@@ -156,7 +156,15 @@ public sealed partial class DamageableSystem
                 var max = 1f + PositiveVariance;
                 varianceMultiplier = _random.NextFloatForEntity(ent, min, max);
             }
-            damage *= varianceMultiplier;
+
+            var variedDamage = new DamageSpecifier();
+            foreach (var (type, amount) in damage.DamageDict)
+            {
+                variedDamage.DamageDict[type] = VarianceDamageBlacklist.Contains(type)
+                    ? amount
+                    : amount * varianceMultiplier;
+            }
+            damage = variedDamage;
         }
         // Sunrise-End
 

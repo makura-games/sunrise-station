@@ -43,6 +43,16 @@ public sealed partial class DamageableSystem : EntitySystem
     public float NegativeVariance; // Sunrise-Edit
     public float DamageModifier = 1f; // Sunrise-Edit
     public float HealModifier = 1f; // Sunrise-Edit
+    // Sunrise added start - чёрный список типов урона для случайного разброса
+    private static readonly HashSet<ProtoId<DamageTypePrototype>> VarianceDamageBlacklist =
+    [
+        "Asphyxiation",
+        "Bloodloss",
+        "Poison",
+        "Radiation",
+    ];
+    // Sunrise added end
+
 
     private Dictionary<ProtoId<DamageContainerPrototype>, HashSet<ProtoId<DamageTypePrototype>>> _supportedTypesByContainer = new();
 
