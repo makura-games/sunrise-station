@@ -175,7 +175,33 @@
     color: "#ffdd66"
 
 - type: entity
+  id: SunriseClockworkDisguisableMachine
+  abstract: true
   parent: [BaseStructure, BaseStructureHealth]
+  components:
+  - type: Disguisable
+    revealOnDamage: false
+    revealOnUnanchor: false
+    revealOnInteractUsing: false
+    disguisePrototypes:
+    - Rack
+    - Table
+    - TableWood
+    - LockerSteel
+    - Girder
+    - Bookshelf
+    disguiseLayers:
+      LockerSteel:
+      - sprite: Structures/Storage/closet.rsi
+        state: secure
+      - sprite: Structures/Storage/closet.rsi
+        state: secure_door
+      - sprite: Structures/Storage/closet.rsi
+        state: locked
+        shader: unshaded
+
+- type: entity
+  parent: SunriseClockworkDisguisableMachine
   id: SunriseRatvarWorkshop
   name: workshop of ratvar
   description: A divine forge and assembly station dedicated to the crafting of Ratvarian armaments and mechanisms.
@@ -263,17 +289,6 @@
   - type: FactionMember
     factions:
     - ClockworkCult
-  - type: Disguisable
-    revealOnDamage: false
-    revealOnUnanchor: false
-    revealOnInteractUsing: false
-    disguisePrototypes:
-    - Rack
-    - Table
-    - TableWood
-    - LockerSteel
-    - Girder
-    - Bookshelf
 
 - type: entity
   parent: [BaseStructure, BaseStructureHealth]
@@ -548,7 +563,7 @@
     igniteHostile: true
 
 - type: entity
-  parent: [BaseStructure, BaseStructureHealth]
+  parent: SunriseClockworkDisguisableMachine
   id: SunriseCogscarabFabricator
   name: cogscarab fabricator
   description: A whirring mechanical vat designed to forge and assemble cogscarab scout drones for the Ratvarian host.
@@ -616,17 +631,6 @@
   - type: FactionMember
     factions:
     - ClockworkCult
-  - type: Disguisable
-    revealOnDamage: false
-    revealOnUnanchor: false
-    revealOnInteractUsing: false
-    disguisePrototypes:
-    - Rack
-    - Table
-    - TableWood
-    - LockerSteel
-    - Girder
-    - Bookshelf
 
 - type: entity
   parent: [BaseStructureDynamic, BaseStructureHealth]

@@ -282,49 +282,41 @@ public sealed partial class SunriseExpandingWaveOverlay : Overlay
             return;
 
         var handle = args.WorldHandle;
-        try
+        handle.SetTransform(Matrix3x2.Identity);
+
+        var reducedMotionVal = _reducedMotion ? 1.0f : 0.0f;
+        var shaderSlot = 0;
+
+        for (var i = 0; i < _waves.Count; i++)
         {
-            handle.SetTransform(Matrix3x2.Identity);
+            var wave = _waves[i];
+            if (wave.MapId != args.MapId || wave.Managed && wave.Radius <= 0)
+                continue;
 
-            var reducedMotionVal = _reducedMotion ? 1.0f : 0.0f;
-            var shaderSlot = 0;
+            var outerRadius = wave.Radius + wave.OuterGlow;
+            var waveBox = Box2.CenteredAround(wave.Epicenter, new Vector2(outerRadius * 2f, outerRadius * 2f));
+            if (!waveBox.Intersects(args.WorldAABB))
+                continue;
 
-            for (var i = 0; i < _waves.Count; i++)
-            {
-                var wave = _waves[i];
-                if (wave.MapId != args.MapId || wave.Managed && wave.Radius <= 0)
-                    continue;
+            var waveShader = GetOrCreateShader(shaderSlot++);
+            if (waveShader == null)
+                break;
 
-                var outerRadius = wave.Radius + wave.OuterGlow;
-                var waveBox = Box2.CenteredAround(wave.Epicenter, new Vector2(outerRadius * 2f, outerRadius * 2f));
-                if (!waveBox.Intersects(args.WorldAABB))
-                    continue;
+            handle.UseShader(waveShader);
+            waveShader.SetParameter("quadHalfSize", outerRadius);
+            waveShader.SetParameter("waveRadius", wave.Radius);
+            waveShader.SetParameter("maxRadius", wave.MaxRadius);
+            waveShader.SetParameter("trailWidth", wave.TrailWidth);
+            waveShader.SetParameter("outerGlow", wave.OuterGlow);
+            waveShader.SetParameter("fadeStartRatio", wave.FadeStartRatio);
+            waveShader.SetParameter("coreColor", wave.CoreColor);
+            waveShader.SetParameter("crestColor", wave.CrestColor);
+            waveShader.SetParameter("trailColor", wave.TrailColor);
+            waveShader.SetParameter("opacity", wave.Opacity);
+            waveShader.SetParameter("shimmerStrength", wave.ShimmerStrength);
+            waveShader.SetParameter("reducedMotion", reducedMotionVal);
 
-                var waveShader = GetOrCreateShader(shaderSlot++);
-                if (waveShader == null)
-                    break;
-
-                handle.UseShader(waveShader);
-                waveShader.SetParameter("quadHalfSize", outerRadius);
-                waveShader.SetParameter("waveRadius", wave.Radius);
-                waveShader.SetParameter("maxRadius", wave.MaxRadius);
-                waveShader.SetParameter("trailWidth", wave.TrailWidth);
-                waveShader.SetParameter("outerGlow", wave.OuterGlow);
-                waveShader.SetParameter("fadeStartRatio", wave.FadeStartRatio);
-                waveShader.SetParameter("coreColor", wave.CoreColor);
-                waveShader.SetParameter("crestColor", wave.CrestColor);
-                waveShader.SetParameter("trailColor", wave.TrailColor);
-                waveShader.SetParameter("opacity", wave.Opacity);
-                waveShader.SetParameter("shimmerStrength", wave.ShimmerStrength);
-                waveShader.SetParameter("reducedMotion", reducedMotionVal);
-
-                handle.DrawRect(waveBox, Color.White);
-            }
-        }
-        finally
-        {
-            handle.UseShader(null);
-            handle.SetTransform(Matrix3x2.Identity);
+            handle.DrawRect(waveBox, Color.White);
         }
     }
 }
