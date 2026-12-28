@@ -1,8 +1,7 @@
-using Content.Shared._Sunrise.RadialSelector;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Verbs;
 using Content.Shared.Whitelist;
-using Robust.Shared.Player;
+using Robust.Shared.Network;
 
 namespace Content.Shared._Sunrise.RadialSelector;
 
@@ -11,6 +10,7 @@ namespace Content.Shared._Sunrise.RadialSelector;
 /// </summary>
 public sealed partial class RadialSelectorSystem : EntitySystem
 {
+    [Dependency] private INetManager _net = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
 
@@ -25,7 +25,7 @@ public sealed partial class RadialSelectorSystem : EntitySystem
 
     private void OnUiClosed(BoundUIClosedEvent args)
     {
-        if (!_ui.TryGetUiState<RadialSelectorBuiState>(args.Entity, args.UiKey, out var state))
+        if (_net.IsClient || !_ui.TryGetUiState<RadialSelectorBuiState>(args.Entity, args.UiKey, out var state))
             return;
         var entries = new Dictionary<NetEntity, List<RadialSelectorEntry>>(state.PersonalEntries);
         if (entries.Remove(GetNetEntity(args.Actor)))
