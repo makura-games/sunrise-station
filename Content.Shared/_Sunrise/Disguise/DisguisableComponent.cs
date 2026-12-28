@@ -14,6 +14,10 @@ public sealed partial class DisguisableComponent : Component
     [DataField, AutoNetworkedField]
     public SoundSpecifier SparkSound = new SoundCollectionSpecifier("sparks");
 
+    /// <summary>Видимые слои маскировки для прототипов, которым недостаточно одной иконки.</summary>
+    [DataField]
+    public Dictionary<EntProtoId, List<PrototypeLayerData>> DisguiseLayers = new();
+
     /// <summary>Явные иконки исключений для прототипов маскировки.</summary>
     [DataField, AutoNetworkedField]
     public Dictionary<EntProtoId, SpriteSpecifier> DisguiseIcons = new();

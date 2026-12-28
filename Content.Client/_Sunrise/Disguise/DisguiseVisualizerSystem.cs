@@ -1,11 +1,7 @@
 using System.Linq;
-using Content.Client.Storage.Visualizers;
-using Content.Shared.Lock;
-using Content.Shared.Storage;
 using Content.Shared._Sunrise.Disguise;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
-using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
 namespace Content.Client._Sunrise.Disguise;
@@ -24,27 +20,18 @@ public sealed partial class DisguiseVisualizerSystem : VisualizerSystem<Disguisa
     }
 
     private readonly Dictionary<EntityUid, Mask> _masks = new();
-    private readonly Dictionary<string, List<PrototypeLayerData>> _closedStorage = new();
 
     public override void Initialize()
     {
         base.Initialize();
 
         SubscribeLocalEvent<DisguisableComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
-    }
-
-    private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
-    {
-        if (args.WasModified<EntityPrototype>())
-            _closedStorage.Clear();
     }
 
     public override void Shutdown()
     {
         base.Shutdown();
         _masks.Clear();
-        _closedStorage.Clear();
     }
 
     private void OnShutdown(Entity<DisguisableComponent> ent, ref ComponentShutdown args)
@@ -90,19 +77,21 @@ public sealed partial class DisguiseVisualizerSystem : VisualizerSystem<Disguisa
             _masks.Add(uid, mask);
 
             if (component.DisguiseIcons.TryGetValue(protoId, out var icon))
-                mask.Layers.Add(sprite[SpriteSystem.AddLayer((uid, sprite), icon)]);
-            else if (prototype.TryComp(out EntityStorageVisualsComponent? _, Factory))
             {
-                foreach (var data in GetClosedStorageLayers(prototype))
-                    mask.Layers.Add(sprite[SpriteSystem.AddLayer((uid, sprite), data, null)]);
+                mask.Layers.Add(sprite[SpriteSystem.AddLayer((uid, sprite), icon)]);
             }
-
-            if (mask.Layers.Count == 0)
+            else if (component.DisguiseLayers.TryGetValue(protoId, out var layers) && layers.Count > 0)
+            {
+                foreach (var layer in layers)
+                    mask.Layers.Add(sprite[SpriteSystem.AddLayer((uid, sprite), layer, null)]);
+            }
+            else
             {
                 var texture = SpriteSystem.GetPrototypeIcon(prototype);
                 var index = texture is RSI.State state
                     ? SpriteSystem.AddRsiLayer((uid, sprite), state.StateId, state.RSI)
                     : SpriteSystem.AddTextureLayer((uid, sprite), texture.Default);
+
                 mask.Layers.Add(sprite[index]);
             }
         }
@@ -110,42 +99,6 @@ public sealed partial class DisguiseVisualizerSystem : VisualizerSystem<Disguisa
         var count = sprite.AllLayers.Count();
         for (var i = 0; i < count; i++)
             SpriteSystem.LayerSetVisible((uid, sprite), i, mask.Layers.Contains(sprite[i]));
-    }
-
-    // Дверцу и индикатор замка настраивают визуализаторы. Один раз собираем закрытый
-    // вид каждого прототипа без привязки к карте и сохраняем только данные видимых слоёв.
-    private List<PrototypeLayerData> GetClosedStorageLayers(EntityPrototype prototype)
-    {
-        if (_closedStorage.TryGetValue(prototype.ID, out var layers))
-            return layers;
-
-        layers = new List<PrototypeLayerData>();
-        var preview = Spawn(prototype.ID, MapCoordinates.Nullspace);
-        try
-        {
-            if (!TryComp<SpriteComponent>(preview, out var sprite))
-                return _closedStorage[prototype.ID] = layers;
-
-            AppearanceSystem.SetData(preview, StorageVisuals.Open, false);
-            AppearanceSystem.SetData(preview, LockVisuals.Locked, true);
-            AppearanceSystem.OnChangeData(preview, sprite);
-            foreach (var layer in sprite.AllLayers.OfType<SpriteComponent.Layer>())
-            {
-                if (!layer.Visible || layer.ActualRsi == null)
-                    continue;
-
-                var data = layer.ToPrototypeData();
-                data.RsiPath = layer.ActualRsi.Path.CanonPath;
-                data.Offset = layer.Offset;
-                layers.Add(data);
-            }
-        }
-        finally
-        {
-            Del(preview);
-        }
-
-        return _closedStorage[prototype.ID] = layers;
     }
 
     private void RemoveDisguise(EntityUid uid, SpriteComponent sprite)
