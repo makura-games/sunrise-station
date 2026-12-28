@@ -209,19 +209,6 @@ public sealed partial class OptionsTabControlRow : Control
         UpdateButtonState();
     }
 
-    // Sunrise added start - разрешаем обновления UI без признака пользовательского изменения
-    /// <summary>
-    /// <see cref="RefreshButtonState"/> updates the options buttons without implying user-driven edits.
-    /// </summary>
-    /// <remarks>
-    /// Unlike <see cref="ValueChanged"/>, <see cref="RefreshButtonState"/> only re-evaluates the current button state.
-    /// </remarks>
-    public void RefreshButtonState()
-    {
-        UpdateButtonState();
-    }
-    // Sunrise added end
-
     private void UpdateButtonState()
     {
         var anyModified = _options.Any(option => option.IsModified());
@@ -230,6 +217,7 @@ public sealed partial class OptionsTabControlRow : Control
         DefaultButton.Disabled = !anyModifiedFromDefault;
         ApplyButton.Disabled = !anyModified;
         ResetButton.Disabled = !anyModified;
+        OptionsUpdated?.Invoke(); // Sunrise added - обновляем зависимые поля после изменения и сброса
     }
 
     private void ApplyButtonPressed(BaseButton.ButtonEventArgs obj)
@@ -472,7 +460,7 @@ public sealed class OptionCheckboxCVar : BaseOptionCVar<bool>
 /// Implementation of a CVar option that simply corresponds with a floating-point <see cref="OptionSlider"/>.
 /// </summary>
 /// <seealso cref="OptionsTabControlRow"/>
-public sealed class OptionSliderFloatCVar : BaseOptionCVar<float>
+public sealed partial class OptionSliderFloatCVar : BaseOptionCVar<float> // Sunrise edit - сравнение с учётом границ ползунка
 {
     /// <summary>
     /// Scale with which to multiply slider values when mapped to the backing CVar.

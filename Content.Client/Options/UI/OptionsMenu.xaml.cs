@@ -15,17 +15,22 @@ namespace Content.Client.Options.UI
             RobustXamlLoader.Load(this);
             IoCManager.InjectDependencies(this);
 
-            // Sunrise-Start
-            SetTabsName();
-            // Sunrise-End
+            Tabs.SetTabTitle(0, Loc.GetString("ui-options-tab-misc"));
+            Tabs.SetTabTitle(1, Loc.GetString("ui-options-tab-graphics"));
+            Tabs.SetTabTitle(2, Loc.GetString("ui-options-tab-controls"));
+            Tabs.SetTabTitle(3, Loc.GetString("ui-options-tab-audio"));
+            Tabs.SetTabTitle(4, Loc.GetString("ui-options-tab-accessibility"));
+            Tabs.SetTabTitle(5, Loc.GetString("ui-options-tab-admin"));
 
+            InitializeNavigation(); // Sunrise added - общая навигация настроек
             UpdateTabs();
         }
 
         public void UpdateTabs()
         {
             var isAdmin = _adminManager.IsAdmin(true);
-            Tabs.SetTabVisible(6, isAdmin);
+            Tabs.SetTabVisible(5, isAdmin);
+            RefreshNavigation(isAdmin); // Sunrise added - доступные разделы и настройки форка
 
             GraphicsTab.Control.ReloadValues();
             MiscTab.Control.ReloadValues();

@@ -33,6 +33,8 @@ public sealed partial class ExtraTab : Control
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
+        _layout.Apply(this);
+        InitializeSections();
 
         _sawmill = _log.GetSawmill("options.extra");
 
@@ -59,20 +61,7 @@ public sealed partial class ExtraTab : Control
         Control.AddOptionCheckBox(SunriseCCVars.VoteMusicDisable, VoteMusicDisableCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.RoundEndMusicEnabled, RoundEndMusicCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.MuteGhostRoleNotification, MuteGhostRoleNotificationCheckBox);
-        Control.AddOptionCheckBox(SunriseCCVars.EnhancedPopups, EnhancedPopups);
-        Control.AddOptionCheckBox(SunriseCCVars.EnhancedEmotePopups, EnhancedEmotePopups);
-        Control.AddOptionDropDown(SunriseCCVars.PopupTheme, PopupTheme,
-        [
-            new("pixel", _loc.GetString("sunrise-popup-settings-pixel")),
-            new("minimal", _loc.GetString("sunrise-popup-settings-minimal")),
-        ]);
-        Control.AddOptionPercentSlider(SunriseCCVars.PopupScale, PopupScale, min: 0.75f, max: 1.5f);
-        Control.AddOptionPercentSlider(SunriseCCVars.PopupTextOpacity, PopupOpacity);
-        Control.AddOptionPercentSlider(SunriseCCVars.PopupDuration, PopupDuration, min: 0.5f, max: 2f);
-        Control.AddOptionCheckBox(SunriseCCVars.PopupAnimations, PopupAnimations);
-        Control.AddOptionCheckBox(SunriseCCVars.PopupAvoidOverlap, PopupAvoidOverlap);
-
-        Control.AddOptionCheckBox(SunriseCCVars.TracesEnabled, TracesCheckBox);
+        Control.AddOptionCheckBox(SunriseCCVars.HoldLookUp, HoldLookUpCheckBox);
 
         Control.AddOptionCheckBox(SunriseCCVars.PlayHeartBeatSound, PlayHeartbeatSound);
 
@@ -105,21 +94,32 @@ public sealed partial class ExtraTab : Control
 
         Control.AddOptionPercentSlider(SunriseCCVars.LobbyOpacity, LobbyOpacitySlider);
         Control.AddOptionCheckBox(SunriseCCVars.LobbyUnloadResources, LobbyUnloadResourcesCheckBox);
+        Control.AddOptionCheckBox(SunriseCCVars.EnhancedPopups, EnhancedPopups);
         Control.AddOptionCheckBox(SunriseCCVars.EnhancedDamagePopups, EnhancedDamagePopups);
+        Control.AddOptionCheckBox(SunriseCCVars.EnhancedEmotePopups, EnhancedEmotePopups);
+        Control.AddOptionDropDown(SunriseCCVars.PopupTheme, PopupTheme,
+        [
+            new("pixel", _loc.GetString("sunrise-popup-settings-pixel")),
+            new("minimal", _loc.GetString("sunrise-popup-settings-minimal")),
+        ]);
         Control.AddOptionDropDown(SunriseCCVars.DamageTheme, DamageTheme,
         [
             new("pixel", _loc.GetString("sunrise-popup-settings-pixel")),
             new("minimal", _loc.GetString("sunrise-popup-settings-minimal")),
         ]);
+        Control.AddOptionPercentSlider(SunriseCCVars.PopupScale, PopupScale, min: 0.75f, max: 1.5f);
         Control.AddOptionPercentSlider(SunriseCCVars.PopupNumberScale, PopupNumberScale, min: 0.75f, max: 2f);
+        Control.AddOptionPercentSlider(SunriseCCVars.PopupTextOpacity, PopupOpacity);
         Control.AddOptionPercentSlider(SunriseCCVars.DamagePopupsBackgroundOpacity, DamageOpacity);
         Control.AddOptionPercentSlider(SunriseCCVars.DamageDuration, DamageDuration, min: 0.5f, max: 2f);
         Control.AddOptionCheckBox(SunriseCCVars.DamageAnimations, DamageAnimations);
         Control.AddOptionCheckBox(SunriseCCVars.DamageAvoidOverlap, DamageAvoidOverlap);
+        Control.AddOptionPercentSlider(SunriseCCVars.PopupDuration, PopupDuration, min: 0.5f, max: 2f);
         Control.AddOptionCheckBox(SunriseCCVars.PopupIcons, PopupIcons);
+        Control.AddOptionCheckBox(SunriseCCVars.PopupAnimations, PopupAnimations);
+        Control.AddOptionCheckBox(SunriseCCVars.PopupAvoidOverlap, PopupAvoidOverlap);
         Control.AddOptionCheckBox(SunriseCCVars.PopupFractions, PopupFractions);
         Control.AddOptionCheckBox(SunriseCCVars.PopupHealing, PopupHealing);
-
         Control.AddOptionCheckBox(SunriseCCVars.DamageOverlayEnable, DamageOverlayEnableCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.DamageOverlaySelf, DamageOverlaySelfCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.DamageOverlayStructures, DamageOverlayStructuresCheckBox);
@@ -139,25 +139,16 @@ public sealed partial class ExtraTab : Control
                 new((int)ParticleQualityLevel.High, _loc.GetString("ui-options-particles-high")),
             ]));
         Control.AddOptionCheckBox(SunriseCCVars.LightBloomEnabled, LightBloomEnabledCheckBox);
-        Control.AddOptionPercentSlider(SunriseCCVars.LightBloomStrength, LightBloomStrengthSlider, max: 2f);
-
-        LightBloomEnabledCheckBox.OnToggled += _ => UpdateLightBloomOptionsVisibility();
+        Control.AddOptionPercentSlider(SunriseCCVars.LightBloomStrength, LightBloomStrengthSlider)
+            .CompareWithinSliderRange = true;
 
         Control.Initialize();
-        UpdateLightBloomOptionsVisibility();
-    }
-
-    private void UpdateLightBloomOptionsVisibility()
-    {
-        var enabled = LightBloomEnabledCheckBox.Pressed;
-        LightBloomStrengthSlider.Visible = enabled;
     }
 
     protected override void EnteredTree()
     {
         base.EnteredTree();
 
-        _cfg.OnValueChanged(SunriseCCVars.LobbyBackgroundType, OnLobbyBackgroundTypeChanged, true);
         _cfg.OnValueChanged(SunriseCCVars.LobbyBackgroundPreset, OnLobbyBackgroundPresetChanged, true);
     }
 
@@ -165,7 +156,6 @@ public sealed partial class ExtraTab : Control
     {
         base.ExitedTree();
 
-        _cfg.UnsubValueChanged(SunriseCCVars.LobbyBackgroundType, OnLobbyBackgroundTypeChanged);
         _cfg.UnsubValueChanged(SunriseCCVars.LobbyBackgroundPreset, OnLobbyBackgroundPresetChanged);
     }
 
@@ -200,7 +190,7 @@ public sealed partial class ExtraTab : Control
         _lobbyAnimationOption.ReplaceOptions(BuildLobbyAnimationOptions(lobbyBackgroundOptions.Animations));
         _lobbyParallaxOption.ReplaceOptions(BuildLobbyParallaxOptions(lobbyBackgroundOptions.Parallaxes));
 
-        OnLobbyBackgroundTypeChanged((string?) DropDownLobbyBackgroundType.Button.SelectedMetadata ?? LobbyBackgroundRandom);
+        _visibleBackgroundType = null;
 
         Control.RefreshButtonState();
     }
