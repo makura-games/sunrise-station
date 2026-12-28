@@ -5,6 +5,8 @@ using Content.IntegrationTests.Fixtures.Attributes;
 using Content.Server._Sunrise.Particles;
 using Content.Shared._Sunrise.Mech;
 using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles.Components;
+using Content.Shared._Sunrise.Particles.Prototypes;
 using Content.Shared.Damage.Components;
 using Content.Shared.Materials;
 using Robust.Shared.Prototypes;

@@ -1,7 +1,8 @@
 using System.Numerics;
-using Content.Shared._Sunrise.Particles;
-using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles.Prototypes;
+using Content.Shared._Sunrise.SunriseCCVars;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
@@ -27,7 +28,6 @@ public sealed partial class ParticleSystem : EntitySystem
     [Dependency] private IEyeManager _eye = default!;
     [Dependency] private IResourceCache _resourceCache = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private SpriteSystem _spriteSystem = default!;
     [Dependency] private ParticleVisualAnchorSystem _anchors = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedContainerSystem _container = default!;
@@ -35,11 +35,11 @@ public sealed partial class ParticleSystem : EntitySystem
     [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
     [Dependency] private EntityQuery<SpriteComponent> _spriteQuery = default!;
 
-    /// <summary>Предел вложенности дочерних эмиттеров, защищает от бесконечной рекурсии.</summary>
-    public const int MaxSubEmitterDepth = 3;
-
     /// <summary>Запас за границей экрана, в пределах которого эмиттеры ещё симулируются и рисуются.</summary>
     internal const float EmitterCullMargin = 4f;
+
+    /// <summary>Квадрат минимальной длины вектора, задающего направление эмиссии.</summary>
+    internal const float MinDirectionLengthSquared = 0.0001f;
 
     // Вся симуляция идёт на CPU в одном потоке с игрой. В изолированном тесте FPS проседал около 26 000 частиц,
     // в настоящем раунде запас гораздо меньше, поэтому предел намеренно держится далеко от этой цифры.
@@ -52,7 +52,7 @@ public sealed partial class ParticleSystem : EntitySystem
     /// <summary>Бюджет, который остаётся критичным эффектам при выключенной косметике.</summary>
     private const int CriticalMinimumBudget = 512;
 
-    /// <summary>Предел одновременных критичных эмиттеров при выключенных частицах.</summary>
+    /// <summary>Резерв слотов для критичных эмиттеров и их предел при выключенных частицах.</summary>
     private const int MaxCriticalEmittersWhenOff = 8;
 
     private const float MaxIntensity = 8f;
@@ -74,6 +74,11 @@ public sealed partial class ParticleSystem : EntitySystem
     private readonly Dictionary<string, (Texture[] Frames, float[] Delays)> _frameCache = new();
     private readonly Dictionary<string, CompiledParticleEffect> _compiledEffects = new();
     private readonly HashSet<string> _frameResolveFailures = new();
+    // Ошибка о неподходящем дочернем эффекте пишется один раз, а не на каждую частицу.
+    private readonly HashSet<ProtoId<ParticleEffectPrototype>> _rejectedSubEmitters = new();
+
+    // Сначала основная камера, затем вьюпорты, нарисованные за прошлый кадр.
+    private readonly List<ParticleView> _views = new();
 
     private ParticleOverlay _overlay = default!;
     private int _liveParticleCount;
@@ -85,10 +90,13 @@ public sealed partial class ParticleSystem : EntitySystem
     {
         base.Initialize();
 
+        // Иначе частицы отстают на кадр от сущностей и поворота камеры.
+        UpdatesAfter.Add(typeof(TransformSystem));
+        UpdatesAfter.Add(typeof(EyeSystem));
+        UpdatesAfter.Add(typeof(ParticleOrchestraSystem));
+
         _overlay = new ParticleOverlay(this);
         _overlayManager.AddOverlay(_overlay);
-
-        SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
 
         Subs.CVar(_cfg, SunriseCCVars.ParticleQuality, OnQualityChanged, true);
         Subs.CVar(_cfg, SunriseCCVars.ParticleGlobalBudget, OnGlobalBudgetChanged, true);
@@ -105,15 +113,18 @@ public sealed partial class ParticleSystem : EntitySystem
         _frameCache.Clear();
         _compiledEffects.Clear();
         _frameResolveFailures.Clear();
+        _rejectedSubEmitters.Clear();
+        _views.Clear();
         _liveParticleCount = 0;
     }
 
     public override void FrameUpdate(float frameTime)
     {
+        base.FrameUpdate(frameTime);
+
         var eye = _eye.CurrentEye;
-        var eyeAngle = (float) eye.Rotation;
-        var viewBounds = _eye.GetWorldViewport().Enlarged(EmitterCullMargin);
-        var currentMapId = eye.Position.MapId;
+        var mainBounds = new Box2Rotated(_eye.GetWorldViewport().Enlarged(EmitterCullMargin));
+        _views.Insert(0, new ParticleView(eye.Position.MapId, mainBounds, (float)eye.Rotation));
 
         for (var i = _emitters.Count - 1; i >= 0; i--)
         {
@@ -122,12 +133,8 @@ public sealed partial class ParticleSystem : EntitySystem
             // Позиция и скорость привязанного эмиттера обновляются и вне экрана.
             UpdateEmitterTransform(emitter, frameTime);
 
-            var simulate = !emitter.Suppressed
-                           && emitter.MapCoords.MapId == currentMapId
-                           && viewBounds.Contains(emitter.MapCoords.Position);
-
-            if (simulate)
-                TickEmitter(emitter, frameTime, eyeAngle);
+            if (!emitter.Suppressed && TryGetView(emitter.MapCoords, out var view))
+                TickEmitter(emitter, frameTime, view.EyeAngle);
             else
                 AgeIdleEmitter(emitter, frameTime);
 
@@ -135,11 +142,13 @@ public sealed partial class ParticleSystem : EntitySystem
                 RecycleEmitterAt(i);
         }
 
+        _views.Clear();
+
         // Запуск дочернего эмиттера может добавить новые записи в список, поэтому обход идёт по индексу.
         for (var index = 0; index < _pendingSubEmitters.Count; index++)
         {
             var (id, coords, depth) = _pendingSubEmitters[index];
-            SpawnEffect(id, coords, depth);
+            SpawnEffect(id, coords, new ParticleSpawnSettings { SubEmitterDepth = depth });
         }
 
         _pendingSubEmitters.Clear();
@@ -147,8 +156,16 @@ public sealed partial class ParticleSystem : EntitySystem
 
     private void OnQualityChanged(int quality)
     {
+        var clamped = Math.Clamp(quality, (int)ParticleQualityLevel.Off, (int)ParticleQualityLevel.High);
+        // Иначе выпадающий список в настройках показывает значение, которого нет среди вариантов.
+        if (clamped != quality)
+        {
+            _cfg.SetCVar(SunriseCCVars.ParticleQuality, clamped);
+            return;
+        }
+
         var oldQuality = _quality;
-        _quality = (ParticleQualityLevel) Math.Clamp(quality, (int) ParticleQualityLevel.Off, (int) ParticleQualityLevel.High);
+        _quality = (ParticleQualityLevel)clamped;
         RecalculateGlobalBudget();
 
         if (oldQuality != ParticleQualityLevel.Off && _quality == ParticleQualityLevel.Off)
@@ -161,14 +178,12 @@ public sealed partial class ParticleSystem : EntitySystem
         RecalculateGlobalBudget();
     }
 
-    // Пользовательский бюджет действует только на высоком качестве: пресеты ниже не должны им перекрываться.
     private void RecalculateGlobalBudget()
     {
-        _globalBudget = _quality == ParticleQualityLevel.High
-            ? _configuredGlobalBudget
-            : Math.Min(_configuredGlobalBudget, QualityBudgets[(int) _quality]);
+        _globalBudget = Math.Min(_configuredGlobalBudget, QualityBudgets[(int)_quality]);
     }
 
+    [SubscribeLocalEvent]
     private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
     {
         _overlay.ClearShaderCache();
@@ -179,6 +194,7 @@ public sealed partial class ParticleSystem : EntitySystem
         _frameCache.Clear();
         _compiledEffects.Clear();
         _frameResolveFailures.Clear();
+        _rejectedSubEmitters.Clear();
 
         foreach (var emitter in _emitters)
         {
@@ -202,6 +218,29 @@ public sealed partial class ParticleSystem : EntitySystem
         }
     }
 
+    /// <summary>
+    /// Запоминает нарисованный вьюпорт: эмиттеры в его границах симулируются и вне основного экрана.
+    /// </summary>
+    public void AddDrawnView(in ParticleView view)
+    {
+        _views.Add(view);
+    }
+
+    private bool TryGetView(MapCoordinates coords, out ParticleView view)
+    {
+        foreach (var candidate in _views)
+        {
+            if (candidate.MapId != coords.MapId || !candidate.Bounds.Contains(coords.Position))
+                continue;
+
+            view = candidate;
+            return true;
+        }
+
+        view = default;
+        return false;
+    }
+
     private ActiveEmitter CreateEmitter(ParticleEffectPrototype proto, MapCoordinates coords, EntityUid? attached)
     {
         var emitter = new ActiveEmitter
@@ -210,8 +249,7 @@ public sealed partial class ParticleSystem : EntitySystem
             Compiled = GetCompiledEffect(proto),
             MapCoords = coords,
             AttachedEntity = attached,
-            SpawnOffset = proto.SpawnOffset,
-            EffectiveEmitAngle = (float) proto.EmitAngle.Theta,
+            EffectiveEmitAngle = (float)proto.EmitAngle.Theta,
         };
         ResolveFrames(emitter);
         ResetFiredBursts(emitter);
@@ -235,4 +273,7 @@ public sealed partial class ParticleSystem : EntitySystem
         _compiledEffects.Add(proto.ID, compiled);
         return compiled;
     }
+
+    /// <summary>Видимая область карты с запасом на край и поворот её камеры.</summary>
+    public readonly record struct ParticleView(MapId MapId, Box2Rotated Bounds, float EyeAngle);
 }

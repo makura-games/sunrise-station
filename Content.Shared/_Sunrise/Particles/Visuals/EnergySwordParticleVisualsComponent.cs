@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Particles.Prototypes;
 using Content.Shared.Whitelist;
 using Robust.Shared.Prototypes;
 

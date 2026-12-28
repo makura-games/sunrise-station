@@ -1,7 +1,7 @@
 using Content.Shared.Trigger.Components.Effects;
 using Robust.Shared.GameStates;
 
-namespace Content.Shared._Sunrise.Particles;
+namespace Content.Shared._Sunrise.Particles.Components;
 
 /// <summary>
 /// Проигрывает одноразовые оркестры частиц, когда сущность получает подходящий триггер.
@@ -9,6 +9,7 @@ namespace Content.Shared._Sunrise.Particles;
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class ParticleOnTriggerComponent : BaseXOnTriggerComponent
 {
+    /// <summary>Оркестры, проигрываемые при срабатывании; каждый обязан завершаться сам.</summary>
     [DataField(required: true), AutoNetworkedField]
     public List<ParticleOrchestraSpecifier> Orchestras = [];
 }

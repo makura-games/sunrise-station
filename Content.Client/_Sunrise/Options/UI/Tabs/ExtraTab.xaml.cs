@@ -2,6 +2,7 @@ using Content.Client.Audio;
 using Content.Client.Options.UI;
 using Content.Client._Sunrise.Shaders.PostProcess;
 using Content.Shared._Sunrise.Lobby;
+using Content.Shared._Sunrise.Particles;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared.GameTicking;
 using System.Linq;
@@ -142,17 +143,16 @@ public sealed partial class ExtraTab : Control
 
         Control.AddOptionCheckBox(SunriseCCVars.ChatIconsEnabled, ChatIconsEnableCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.ChatPointingVisualsEnabled, ChatPointingVisualsEnableCheckBox);
-
         Control.AddOption(new SunriseOptionDropDownCVar<int>(
             Control,
             _cfg,
             SunriseCCVars.ParticleQuality,
             DropDownParticleQuality,
             [
-                new(0, Loc.GetString("ui-options-particles-off")),
-                new(1, Loc.GetString("ui-options-particles-low")),
-                new(2, Loc.GetString("ui-options-particles-medium")),
-                new(3, Loc.GetString("ui-options-particles-high")),
+                new((int)ParticleQualityLevel.Off, _loc.GetString("ui-options-particles-off")),
+                new((int)ParticleQualityLevel.Low, _loc.GetString("ui-options-particles-low")),
+                new((int)ParticleQualityLevel.Medium, _loc.GetString("ui-options-particles-medium")),
+                new((int)ParticleQualityLevel.High, _loc.GetString("ui-options-particles-high")),
             ]));
         Control.AddOptionCheckBox(SunriseCCVars.LightBloomEnabled, LightBloomEnabledCheckBox);
         Control.AddOptionPercentSlider(SunriseCCVars.LightBloomStrength,

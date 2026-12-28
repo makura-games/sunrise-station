@@ -35,7 +35,6 @@ public sealed partial class SunriseCCVars
     /// </summary>
     public static readonly CVarDef<int> ParticleGlobalBudget =
         CVarDef.Create("particles.global_budget", 8000, CVar.CLIENTONLY | CVar.ARCHIVE);
-
     /// <summary>
     /// Насколько пиксель должен быть ярче падающего на него света, чтобы светиться, от 0 до 1.
     /// </summary>

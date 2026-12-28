@@ -1,4 +1,4 @@
-using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles.Prototypes;
 using Content.Shared.Atmos.Rotting;
 using Robust.Shared.Prototypes;
 

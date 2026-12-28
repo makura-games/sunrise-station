@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._Sunrise.Particles.Systems;
 using Content.Shared.Item.ItemToggle;
 using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Whitelist;
@@ -36,10 +37,12 @@ public sealed partial class EnergySwordHeatMarkSystem : EntitySystem
                 continue;
 
             _orchestra.PlayPredicted(
-                ent.Comp.HeatMarkOrchestra,
+                new ParticleOrchestraSpecifier(ent.Comp.HeatMarkOrchestra)
+                {
+                    SpawnOffset = GetContactOffset(target, args.User, ent.Comp.HeatMarkEdgeInset),
+                },
                 target,
-                args.User,
-                spawnOffset: GetContactOffset(target, args.User, ent.Comp.HeatMarkEdgeInset));
+                args.User);
         }
     }
 

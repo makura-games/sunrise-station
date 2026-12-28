@@ -1,4 +1,6 @@
 using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles.Prototypes;
+using Content.Shared._Sunrise.Particles.Systems;
 using Content.Shared.Chemistry.Components;
 using Robust.Shared.Prototypes;
 
@@ -17,9 +19,11 @@ public abstract partial class SharedPuddleSystem
     private void PlayFootstepParticles(EntityUid user, Solution solution)
     {
         _particleOrchestra.PlayPredicted(
-            PuddleFootstepOrchestra,
+            new ParticleOrchestraSpecifier(PuddleFootstepOrchestra)
+            {
+                ColorOverride = solution.GetColor(ProtoMan),
+            },
             user,
-            user,
-            colorOverride: solution.GetColor(ProtoMan));
+            user);
     }
 }

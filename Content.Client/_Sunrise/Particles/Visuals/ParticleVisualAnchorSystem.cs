@@ -5,7 +5,6 @@ using Robust.Client.Graphics;
 using Robust.Client.Utility;
 using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Map;
-using Robust.Shared.Maths;
 
 namespace Content.Client._Sunrise.Particles;
 
@@ -23,6 +22,7 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
     private const float FallbackHeight = 1f;
     private const float MinimumUsableWidth = 0.05f;
     private const float MinimumUsableHeight = 0.05f;
+    private const float MinimumAxisMagnitude = 0.0001f;
 
     // Сдвиг точки привязки в сторону взгляда, в долях ширины спрайта.
     private const float HeadForwardFactor = 0.05f;
@@ -62,8 +62,8 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
 
         // Частицы симулируются в экранных координатах, поэтому учитывается и поворот камеры.
         var screenRotation = bounds.Rotation + _eye.CurrentEye.Rotation;
-        var cos = MathF.Abs(MathF.Cos((float) screenRotation));
-        var sin = MathF.Abs(MathF.Sin((float) screenRotation));
+        var cos = MathF.Abs(MathF.Cos((float)screenRotation));
+        var sin = MathF.Abs(MathF.Sin((float)screenRotation));
         screenHalfExtents = new Vector2(
             cos * halfSize.X + sin * halfSize.Y,
             sin * halfSize.X + cos * halfSize.Y);
@@ -83,32 +83,20 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
             + (-bounds.Rotation).RotateVec(towardWorldPosition - bounds.Origin);
         var localCenter = bounds.Box.Center;
         var direction = localToward - localCenter;
-        if (direction.LengthSquared() < 0.0001f)
+        if (direction.LengthSquared() < ParticleSystem.MinDirectionLengthSquared)
             direction = Vector2.UnitY;
 
         var halfSize = new Vector2(bounds.Box.Width, bounds.Box.Height) * 0.5f;
-        var scaleX = MathF.Abs(direction.X) > 0.0001f
+        var scaleX = MathF.Abs(direction.X) > MinimumAxisMagnitude
             ? halfSize.X / MathF.Abs(direction.X)
             : float.PositiveInfinity;
-        var scaleY = MathF.Abs(direction.Y) > 0.0001f
+        var scaleY = MathF.Abs(direction.Y) > MinimumAxisMagnitude
             ? halfSize.Y / MathF.Abs(direction.Y)
             : float.PositiveInfinity;
         var edgeScale = MathF.Min(scaleX, scaleY) * Math.Clamp(inset, 0f, 1f);
         var localPoint = localCenter + direction * edgeScale;
         var worldPoint = bounds.Origin + bounds.Rotation.RotateVec(localPoint - bounds.Origin);
         return worldPoint - coordinates.Position;
-    }
-
-    /// <summary>
-    /// Переводит мировое направление в угол эмиссии, где ноль направлен вверх по экрану.
-    /// </summary>
-    public Angle GetEmitAngle(Vector2 worldDirection)
-    {
-        if (worldDirection.LengthSquared() < 0.0001f)
-            return Angle.Zero;
-
-        var screenDirection = _eye.CurrentEye.Rotation.RotateVec(worldDirection);
-        return new Angle(MathF.Atan2(screenDirection.X, screenDirection.Y));
     }
 
     /// <summary>
@@ -208,9 +196,14 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
 
         // SpriteComponent.Rotation поворачивает, например, лежащего персонажа.
         var spriteOffset = sprite.Offset + sprite.Rotation.RotateVec(localOffset);
-        var rotation = sprite.NoRotation
-            ? -_eye.CurrentEye.Rotation
-            : _transform.GetWorldRotation(source);
+        if (sprite.NoRotation)
+            return (-_eye.CurrentEye.Rotation).RotateVec(spriteOffset);
+
+        var rotation = _transform.GetWorldRotation(source);
+        // Повторяет SpriteSystem.Render: такой спрайт рисуется повёрнутым к ближайшей стороне света экрана.
+        if (sprite.SnapCardinals)
+            rotation -= (rotation + _eye.CurrentEye.Rotation).Reduced().FlipPositive().RoundToCardinalAngle();
+
         return rotation.RotateVec(spriteOffset);
     }
 
@@ -232,7 +225,9 @@ public sealed partial class ParticleVisualAnchorSystem : EntitySystem
     /// Возвращает направление вверх по экрану в мировых координатах.
     /// </summary>
     public Vector2 GetScreenUpWorldDirection()
-        => (-_eye.CurrentEye.Rotation).RotateVec(Vector2.UnitY);
+    {
+        return (-_eye.CurrentEye.Rotation).RotateVec(Vector2.UnitY);
+    }
 
     private Direction GetFacingDirection(EntityUid source, SpriteComponent? sprite)
     {

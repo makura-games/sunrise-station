@@ -1,4 +1,6 @@
 using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles.Prototypes;
+using Content.Shared._Sunrise.Particles.Systems;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Nutrition.Components;
 using Robust.Shared.Prototypes;
@@ -21,11 +23,13 @@ public sealed partial class IngestionSystem
             return;
 
         _particleOrchestra.PlayPredicted(
-            IngestionCrumbsOrchestra,
+            new ParticleOrchestraSpecifier(IngestionCrumbsOrchestra)
+            {
+                ColorSource = ParticleVisualColorSource.TargetSpriteDominant,
+                FallbackColor = eaten.GetColor(ProtoMan),
+            },
             eater,
             user,
-            food,
-            colorSource: ParticleVisualColorSource.TargetSpriteDominant,
-            fallbackColor: eaten.GetColor(ProtoMan));
+            food);
     }
 }

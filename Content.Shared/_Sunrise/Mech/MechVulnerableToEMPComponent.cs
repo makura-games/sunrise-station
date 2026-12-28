@@ -1,5 +1,5 @@
 using Content.Shared.Damage;
-using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles.Prototypes;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 

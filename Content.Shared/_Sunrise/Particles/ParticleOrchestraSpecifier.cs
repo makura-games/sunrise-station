@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._Sunrise.Particles.Prototypes;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
@@ -21,6 +22,16 @@ public enum ParticleVisualColorSource : byte
 [DataDefinition, Serializable, NetSerializable]
 public sealed partial class ParticleOrchestraSpecifier
 {
+    public ParticleOrchestraSpecifier()
+    {
+    }
+
+    public ParticleOrchestraSpecifier(ProtoId<ParticleOrchestraPrototype> orchestra)
+    {
+        Orchestra = orchestra;
+    }
+
+    /// <summary>Оркестр, который нужно запустить.</summary>
     [DataField(required: true)]
     public ProtoId<ParticleOrchestraPrototype> Orchestra;
 
@@ -28,6 +39,7 @@ public sealed partial class ParticleOrchestraSpecifier
     [DataField]
     public Color? ColorOverride;
 
+    /// <summary>Свойство сущности, из которого берётся оттенок оркестра.</summary>
     [DataField]
     public ParticleVisualColorSource ColorSource;
 

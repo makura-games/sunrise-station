@@ -1,7 +1,7 @@
 // ReSharper disable once CheckNamespace
 namespace Content.Server.Wires;
 using Content.Server._Sunrise.Particles;
-using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles.Prototypes;
 using Content.Shared.Doors.Components;
 using Robust.Shared.Prototypes;
 

@@ -1,4 +1,5 @@
 using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles.Prototypes;
 using Content.Shared.DoAfter;
 using Content.Shared.Tools;
 using Content.Shared.Tools.Components;

@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Particles.Prototypes;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.Particles;

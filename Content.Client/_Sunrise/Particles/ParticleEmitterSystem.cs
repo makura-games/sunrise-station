@@ -1,5 +1,5 @@
 using System.Numerics;
-using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles.Components;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 
@@ -16,14 +16,6 @@ public sealed partial class ParticleEmitterSystem : EntitySystem
 
     private readonly Dictionary<EntityUid, List<ActiveParticleOrchestra>> _active = [];
 
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<ParticleEmitterComponent, ComponentStartup>(OnStartup);
-        SubscribeLocalEvent<ParticleEmitterComponent, ComponentShutdown>(OnShutdown);
-    }
-
     public override void Shutdown()
     {
         base.Shutdown();
@@ -37,6 +29,7 @@ public sealed partial class ParticleEmitterSystem : EntitySystem
         _active.Clear();
     }
 
+    [SubscribeLocalEvent]
     private void OnStartup(Entity<ParticleEmitterComponent> ent, ref ComponentStartup args)
     {
         StopOrchestras(ent);
@@ -60,9 +53,16 @@ public sealed partial class ParticleEmitterSystem : EntitySystem
             _active[ent] = active;
     }
 
+    [SubscribeLocalEvent]
     private void OnShutdown(Entity<ParticleEmitterComponent> ent, ref ComponentShutdown args)
     {
         StopOrchestras(ent);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnParticlePanic(ref ParticlePanicEvent args)
+    {
+        _active.Clear();
     }
 
     private void StopOrchestras(EntityUid uid)
