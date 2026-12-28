@@ -25,19 +25,24 @@ public sealed partial class DestructibleDismantleSystem : EntitySystem
             !HasComp<DamageableComponent>(entity) || GetDismantleThreshold(entity.Comp) == null ||
             !_destructible.CanDestroy(entity))
             return false;
+
         if (settings.RequireStructuralBarrier &&
             (!Transform(entity).Anchored || !TryComp<Robust.Shared.Physics.Components.PhysicsComponent>(entity, out var body) ||
              !body.CanCollide || !SunriseDismantle.IsStructuralBarrier(body.CollisionLayer)))
             return false;
+
         if (!settings.RequireBlocking)
             return true;
+
         if (!TryComp<FixturesComponent>(entity, out var fixtures))
             return false;
+
         foreach (var fixture in fixtures.Fixtures.Values)
         {
             if (fixture.Hard && fixture.CollisionLayer != 0)
                 return true;
         }
+
         return false;
     }
 
@@ -46,6 +51,7 @@ public sealed partial class DestructibleDismantleSystem : EntitySystem
     {
         if (!CanDismantle(entity, settings) || !Resolve(entity, ref entity.Comp))
             return false;
+
         var threshold = GetDismantleThreshold(entity.Comp)!;
         var nodeChanged = false;
         if (settings.SuppressExplosions)
@@ -56,20 +62,24 @@ public sealed partial class DestructibleDismantleSystem : EntitySystem
         {
             threshold.Triggered = true;
             threshold.OldTriggered = true;
+
             foreach (var behavior in threshold.Behaviors)
             {
                 if (TerminatingOrDeleted(entity) || EntityManager.IsQueuedForDeletion(entity))
                     break;
+
                 if (!IsDropBehavior(behavior))
                     continue;
 
                 TryComp<ConstructionComponent>(entity, out var construction);
                 var oldNode = construction?.Node;
                 behavior.Execute(entity, _destructible, user);
+
                 if (behavior is ChangeConstructionNodeBehavior && construction?.Node != oldNode)
                     nodeChanged = true;
             }
         }
+
         if (!nodeChanged && !TerminatingOrDeleted(entity) && !EntityManager.IsQueuedForDeletion(entity))
         {
             if (settings.EmptyContainersBeforeDestruction && TryComp<ContainerManagerComponent>(entity, out var containers))
@@ -80,12 +90,15 @@ public sealed partial class DestructibleDismantleSystem : EntitySystem
                 {
                     if (TerminatingOrDeleted(entity) || EntityManager.IsQueuedForDeletion(entity))
                         break;
+
                     _containers.EmptyContainer(container, force: true, destination: destination);
                 }
             }
+
             if (!TerminatingOrDeleted(entity) && !EntityManager.IsQueuedForDeletion(entity))
                 _destructible.DestroyEntity(entity);
         }
+
         return nodeChanged || TerminatingOrDeleted(entity) || EntityManager.IsQueuedForDeletion(entity);
     }
 
@@ -97,6 +110,7 @@ public sealed partial class DestructibleDismantleSystem : EntitySystem
         {
             if (threshold.Trigger is not DamageTrigger)
                 continue;
+
             var priority = int.MaxValue;
             foreach (var behavior in threshold.Behaviors)
             {
