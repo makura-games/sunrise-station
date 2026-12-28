@@ -5612,3 +5612,10 @@
     description: image
   - url: https://github.com/user-attachments/assets/99bb3244-2a02-4bd8-8721-0815de0dcafa
     description: image
+- author: NekutGit
+  time: '2026-12-28T07:25:11.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлен канал сервиса для гарнитуры гк.
+  id: 2101
+  url: https://github.com/makura-games/sunrise-station/pull/5002
