@@ -149,7 +149,7 @@ public sealed class StationAiBorgParentTest
             Assert.That(laws.GetLaws(borg).Laws.Single().LawString, Is.EqualTo("Integration test"));
             Assert.That(laws.GetLaws(borg).Laws, Is.Not.SameAs(laws.GetLaws(brain).Laws));
             Assert.That(laws.GetLaws(other).Laws[0].LawString, Is.Not.EqualTo("Integration test"));
-            Assert.That(nav.GetDestinations(brain).Single(d => d.IsBorg).Status!.Value.Charge, Is.Positive);
+            Assert.That(nav.GetBorgs(brain).Single().Status!.Value.Charge, Is.Positive);
             Assert.That(nav.CanTrack((second, null), borg, true), Is.False);
             var blocker = server.System<ActionBlockerSystem>();
             Assert.That(blocker.CanMove(borg), Is.True);

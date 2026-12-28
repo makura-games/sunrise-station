@@ -1,6 +1,7 @@
 using Content.Server._Sunrise.CryoTeleport;
 using Content.Server._Sunrise.Particles;
 using Content.Shared._Sunrise.Mech;
+using Content.Shared._Sunrise.Particles;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Emp;
 using Content.Shared.Mech.Components;
@@ -49,7 +50,7 @@ public sealed partial class SunriseMechSystem : EntitySystem
 
             emp.NextEffectTime = curTime + emp.EffectInterval;
 
-            _orchestra.Play(comp.EmpParticleOrchestra, uid);
+            _orchestra.Play(new ParticleOrchestraSpecifier(comp.EmpParticleOrchestra), uid);
 
             if (curTime > comp.NextPulseTime)
                 RemComp<MechOnEMPPulseComponent>(uid);

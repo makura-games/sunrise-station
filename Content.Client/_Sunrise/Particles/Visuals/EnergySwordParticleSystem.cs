@@ -109,12 +109,14 @@ public sealed partial class EnergySwordParticleSystem : EntitySystem
                 ? offset
                 : _anchors.GetFacingWorldDirection(source);
             _orchestra.PlayAt(
-                weapon.Comp.IgnitionOrchestra,
+                new ParticleOrchestraSpecifier(weapon.Comp.IgnitionOrchestra)
+                {
+                    ColorOverride = tint,
+                    SpawnOffset = offset,
+                },
                 sourceCoordinates,
                 source,
-                movement: direction,
-                colorOverride: tint,
-                spawnOffset: offset);
+                movement: direction);
         }
     }
 

@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Particles;
 using Content.Shared._Sunrise.Particles.Prototypes;
 using Content.Shared.Body.Components;
 using Content.Shared.Chemistry.Reagent;
@@ -29,6 +30,11 @@ public sealed partial class GibMistParticleSystem : EntitySystem
         if (contents.Count > 0 && _proto.TryIndex(contents[0].Reagent.Prototype, out ReagentPrototype? reagent))
             color = reagent.SubstanceColor;
 
-        _orchestra.Play(GibOrchestra, ent, colorOverride: color);
+        _orchestra.Play(
+            new ParticleOrchestraSpecifier(GibOrchestra)
+            {
+                ColorOverride = color,
+            },
+            ent);
     }
 }

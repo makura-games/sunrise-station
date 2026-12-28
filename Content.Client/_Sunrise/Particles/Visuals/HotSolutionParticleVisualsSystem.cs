@@ -99,7 +99,12 @@ public sealed partial class HotSolutionParticleVisualsSystem : EntitySystem
             return;
         }
 
-        if (_orchestra.Start(ent.Comp.Orchestra, ent, intensity: intensity) is { } orchestra)
+        if (_orchestra.Start(
+                new ParticleOrchestraSpecifier(ent.Comp.Orchestra)
+                {
+                    Intensity = intensity,
+                },
+                ent) is { } orchestra)
             _active.Add(ent, orchestra);
     }
 

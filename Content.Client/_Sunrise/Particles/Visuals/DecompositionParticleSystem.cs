@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Particles;
 using Content.Shared._Sunrise.Particles.Prototypes;
 using Content.Shared.Atmos.Rotting;
 using Robust.Shared.Prototypes;
@@ -39,7 +40,7 @@ public sealed partial class DecompositionParticleSystem : EntitySystem
         if (_active.ContainsKey(ent))
             return;
 
-        if (_orchestra.Start(DecompositionOrchestra, ent) is { } orchestra)
+        if (_orchestra.Start(new ParticleOrchestraSpecifier(DecompositionOrchestra), ent) is { } orchestra)
             _active.Add(ent, orchestra);
     }
 

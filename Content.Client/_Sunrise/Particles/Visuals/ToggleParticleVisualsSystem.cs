@@ -189,7 +189,12 @@ public sealed partial class ToggleParticleVisualsSystem : EntitySystem
             Stop(uid);
         }
 
-        if (_orchestra.Start(component.Orchestra, source, spawnOffset: spawnOffset) is { } orchestra)
+        if (_orchestra.Start(
+                new ParticleOrchestraSpecifier(component.Orchestra)
+                {
+                    SpawnOffset = spawnOffset,
+                },
+                source) is { } orchestra)
             _active.Add(uid, orchestra);
     }
 

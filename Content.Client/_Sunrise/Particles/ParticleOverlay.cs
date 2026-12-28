@@ -14,7 +14,8 @@ public sealed partial class ParticleOverlay : Overlay
 
     private const float MinSpeedForAlignment = 0.001f;
 
-    private readonly ParticleSystem _system;
+    private readonly ParticleSystem? _system;
+    private readonly IReadOnlyList<ActiveEmitter> _emitters;
 
     private readonly Dictionary<string, ShaderInstance?> _shaderCache = new();
 
@@ -27,6 +28,13 @@ public sealed partial class ParticleOverlay : Overlay
     {
         IoCManager.InjectDependencies(this);
         _system = system;
+        _emitters = system.Emitters;
+    }
+
+    internal ParticleOverlay(IReadOnlyList<ActiveEmitter> emitters)
+    {
+        IoCManager.InjectDependencies(this);
+        _emitters = emitters;
     }
 
     protected override void Draw(in OverlayDrawArgs args)
@@ -38,10 +46,10 @@ public sealed partial class ParticleOverlay : Overlay
         var cosR = MathF.Cos(-eyeAngle);
         var sinR = MathF.Sin(-eyeAngle);
         var particleBounds = args.WorldBounds.Enlarged(ParticleSystem.EmitterCullMargin);
-        _system.AddDrawnView(new ParticleSystem.ParticleView(mapId, particleBounds, eyeAngle));
+        _system?.AddDrawnView(new ParticleSystem.ParticleView(mapId, particleBounds, eyeAngle));
 
         _sortBuffer.Clear();
-        foreach (var emitter in _system.Emitters)
+        foreach (var emitter in _emitters)
         {
             if (emitter.Suppressed ||
                 emitter.Particles.Count == 0 ||

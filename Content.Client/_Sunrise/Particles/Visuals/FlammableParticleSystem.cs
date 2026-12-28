@@ -118,7 +118,7 @@ public sealed partial class FlammableParticleSystem : EntitySystem
 
         _visualsQuery.TryComp(uid, out var visuals);
         state = new FireState(
-            _orchestra.Start(visuals?.Orchestra ?? DefaultOrchestra, uid),
+            _orchestra.Start(new ParticleOrchestraSpecifier(visuals?.Orchestra ?? DefaultOrchestra), uid),
             visuals?.Offset ?? Vector2.Zero,
             visuals?.FillSprite ?? true);
         _active[uid] = state;

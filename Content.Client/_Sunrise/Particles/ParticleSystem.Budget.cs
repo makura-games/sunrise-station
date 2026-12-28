@@ -53,6 +53,9 @@ public sealed partial class ParticleSystem
 
     private float GetQualityMultiplier(ActiveEmitter emitter)
     {
+        if (emitter.PreviewQuality is { } quality)
+            return QualityMultipliers[(int)quality];
+
         if (emitter.Proto.Priority == ParticleEffectPriority.Critical)
             return 1f;
 
@@ -64,8 +67,9 @@ public sealed partial class ParticleSystem
     private bool TryEmitParticle(ActiveEmitter emitter, float eyeAngle, int globalBudget)
     {
         // При нулевом бюджете вытеснение освободило бы место, которого у приоритета нет вовсе.
-        if (globalBudget <= 0 ||
-            _liveParticleCount >= globalBudget && !TryEvictLowerPriorityParticle(emitter.Proto.Priority))
+        if (emitter.PreviewQuality == null &&
+            (globalBudget <= 0 ||
+             _liveParticleCount >= globalBudget && !TryEvictLowerPriorityParticle(emitter.Proto.Priority)))
             return false;
 
         EmitParticle(emitter, eyeAngle);
@@ -145,7 +149,8 @@ public sealed partial class ParticleSystem
     {
         var particle = emitter.Particles.RemoveSwap(particleIndex);
         ReturnToPool(particle);
-        _liveParticleCount--;
+        if (emitter.PreviewQuality == null)
+            _liveParticleCount--;
     }
 
     private void ReleaseEmitterParticles(ActiveEmitter emitter)

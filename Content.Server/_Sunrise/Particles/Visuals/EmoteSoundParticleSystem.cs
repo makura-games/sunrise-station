@@ -32,7 +32,7 @@ public sealed partial class EmoteSoundParticleSystem : EntitySystem
             return;
         }
 
-        _orchestra.Play(orchestra, args.Source);
+        _orchestra.Play(new ParticleOrchestraSpecifier(orchestra), args.Source);
     }
 
     private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
