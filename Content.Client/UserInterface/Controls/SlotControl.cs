@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Client.Cooldown;
 using Content.Client.UserInterface.Systems.Inventory.Controls;
+using Robust.Client.GameObjects;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Input;
@@ -248,14 +249,16 @@ namespace Content.Client.UserInterface.Controls
         public void SetPrototype(EntProtoId? proto, bool fade)
         {
             ProtoView.SetPrototype(proto);
-            SpriteView.SetEntity(null); // Sunrise added - слот с заглушкой больше не связан с предыдущим предметом.
             SpriteView.Visible = false;
             ProtoView.Visible = true;
 
             UpdateButtonTexture();
 
-            // Sunrise edit - затемняем само превью, поскольку его спрайт может появиться только при входе в дерево.
-            ProtoView.Modulate = fade ? Color.DarkGray.WithAlpha(0.65f) : Color.White;
+            if (ProtoView.Entity is not { } ent || !fade)
+                return;
+
+            var sprites = IoCManager.Resolve<IEntitySystemManager>().GetEntitySystem<SpriteSystem>();
+            sprites.SetColor((ent.Owner, ent.Comp1), Color.DarkGray.WithAlpha(0.65f));
         }
 
         private void UpdateButtonTexture()

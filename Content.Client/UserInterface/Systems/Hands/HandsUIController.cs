@@ -163,7 +163,10 @@ public sealed partial class HandsUIController : UIController, IOnStateEntered<Ga
 
     private void SetRepresentative(HandButton handButton, EntProtoId prototype)
     {
-        handButton.SetPrototype(prototype, true);
+        // Sunrise edit start - сохраняем затемнение пустой руки при перестроении панели
+        // handButton.SetPrototype(prototype, true);
+        _handSlotPreview.ShowPreview(handButton, prototype);
+        // Sunrise edit end
     }
 
     private void HandBlocked(string handName)
