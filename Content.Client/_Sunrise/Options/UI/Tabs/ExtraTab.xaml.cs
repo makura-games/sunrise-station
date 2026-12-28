@@ -1,9 +1,3 @@
-using Content.Client._Sunrise.TTS;
-using Content.Client.Lobby;
-using Content.Client.Options.UI;
-using Content.Shared._Sunrise.TTS;
-using Content.Shared.Preferences;
-using Robust.Client.UserInterface.Controls;
 using Content.Client.Audio;
 using Content.Shared._Sunrise.Lobby;
 using Content.Shared._Sunrise.Particles;
@@ -27,13 +21,6 @@ public sealed partial class ExtraTab : Control
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private ILogManager _log = default!;
     [Dependency] private ILocalizationManager _loc = default!;
-
-    [Dependency] private IEntityManager _entities = default!;
-    [Dependency] private IClientPreferencesManager _preferences = default!;
-
-    private TTSSystem? _ttsPreview;
-    private Slider? _sampleSlider;
-    private readonly List<(TtsSampleButton Test, Slider Volume)> _sampleControls = new();
 
     private readonly ISawmill _sawmill;
 
@@ -64,10 +51,6 @@ public sealed partial class ExtraTab : Control
             SliderTtsAnnounce,
             scale: ContentAudioSystem.TtsMultiplier);
 
-        TtsClientCheckBox.OnToggled += _ => RefreshSamples();
-        AddSampleButton(SliderTts, TtsSampleSource.Voice);
-        AddSampleButton(SliderTtsRadio, TtsSampleSource.Radio);
-        AddSampleButton(SliderTtsAnnounce, TtsSampleSource.Announcement);
         Control.AddOptionCheckBox(SunriseCCVars.TTSClientEnabled, TtsClientCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.TTSClientQueueEnabled, TtsClientCheckBoxQueue);
         Control.AddOptionCheckBox(SunriseCCVars.TTSRadioGhostEnabled, TtsRadioGhostCheckBox);
@@ -145,22 +128,12 @@ public sealed partial class ExtraTab : Control
     protected override void EnteredTree()
     {
         base.EnteredTree();
-        if (_entities.TrySystem<TTSSystem>(out var tts))
-        {
-            _ttsPreview = tts;
-            foreach (var (test, _) in _sampleControls)
-                test.Visible = true;
-            RefreshSamples();
-        }
-
         _cfg.OnValueChanged(SunriseCCVars.LobbyBackgroundType, OnLobbyBackgroundTypeChanged, true);
         _cfg.OnValueChanged(SunriseCCVars.LobbyBackgroundPreset, OnLobbyBackgroundPresetChanged, true);
     }
 
     protected override void ExitedTree()
     {
-        StopSample();
-        _ttsPreview = null;
         base.ExitedTree();
 
         _cfg.UnsubValueChanged(SunriseCCVars.LobbyBackgroundType, OnLobbyBackgroundTypeChanged);
@@ -367,60 +340,5 @@ public sealed partial class ExtraTab : Control
             return preset;
 
         return null;
-    }
-
-    private void AddSampleButton(OptionSlider option, TtsSampleSource source)
-    {
-        var test = new TtsSampleButton
-        {
-            Name = $"Tts{source}Test",
-            MinWidth = 160,
-            Text = Loc.GetString("sunrise-settings-preview"),
-            Visible = false,
-        };
-        option.Slider.OnValueChanged += _ => RefreshSamples();
-        test.OnPressed += _ => PlaySample(source, option.Slider);
-        option.ValueLabel.Parent!.AddChild(test);
-        _sampleControls.Add((test, option.Slider));
-    }
-
-    private void PlaySample(TtsSampleSource source, Slider slider)
-    {
-        if (_ttsPreview == null || _ttsPreview.SampleCooldownSeconds > 0 || !TtsClientCheckBox.Pressed || slider.Value <= 0)
-            return;
-
-        _ttsPreview.StopSample();
-        _sampleSlider = slider;
-        var profile = _preferences.Preferences?.SelectedCharacter as HumanoidCharacterProfile;
-        TtsSampleStatus.Visible = false;
-        _ttsPreview.RequestSample(source, profile?.TtsVoice.Id ?? "Hanson", slider.Value * ContentAudioSystem.TtsMultiplier, success =>
-        {
-            TtsSampleStatus.Visible = !success;
-            if (!success)
-                TtsSampleStatus.Text = Loc.GetString("sunrise-settings-tts-unavailable");
-        }, () => _sampleSlider = null);
-    }
-
-    private void RefreshSamples()
-    {
-        var enabled = TtsClientCheckBox.Pressed;
-        foreach (var (test, volume) in _sampleControls)
-            test.Available = enabled && volume.Value > 0;
-
-        if (_sampleSlider == null)
-            return;
-
-        if (!enabled || _sampleSlider.Value <= 0)
-            StopSample();
-        else
-            _ttsPreview?.SetSampleGain(_sampleSlider.Value * ContentAudioSystem.TtsMultiplier);
-    }
-
-    private void StopSample()
-    {
-        if (_sampleSlider != null)
-            _ttsPreview?.StopSample();
-        _sampleSlider = null;
-        TtsSampleStatus.Visible = false;
     }
 }

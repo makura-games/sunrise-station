@@ -15,5 +15,3 @@ humanoid-profile-editor-tts-voice-label = Голос TTS:
 humanoid-profile-editor-voice-play = ▶
 
 sunrise-settings-tts-speaking = Озвучиваем ({ $seconds } с)
-sunrise-settings-tts-unavailable = Не удалось воспроизвести пример. Проверьте доступность TTS на сервере.
-sunrise-settings-preview = Проверить
