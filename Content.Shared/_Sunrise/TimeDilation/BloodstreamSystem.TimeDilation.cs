@@ -6,22 +6,16 @@ namespace Content.Shared.Body.Systems;
 
 public sealed partial class BloodstreamSystem
 {
-    [Dependency] private SharedTimeDilationSystem _timeDilation = default!;
-
     public override void Initialize()
     {
         base.Initialize();
         UpdatesAfter.Add(typeof(SharedTimeDilationSystem));
+        SubscribeLocalEvent<BloodstreamComponent, TimeDilationTimerTickEvent>(OnBloodstreamTimeTick);
     }
 
-    private bool DelayBloodstreamUpdate(EntityUid uid, BloodstreamComponent bloodstream)
+    private void OnBloodstreamTimeTick(Entity<BloodstreamComponent> ent, ref TimeDilationTimerTickEvent args)
     {
-        var speed = _timeDilation.GetTimerSpeed(uid);
-        if (speed == 1f)
-            return false;
-
-        bloodstream.NextUpdate += _timing.TickPeriod * (1f - speed);
-        DirtyField(uid, bloodstream, nameof(BloodstreamComponent.NextUpdate));
-        return speed == 0f;
+        ent.Comp.NextUpdate += _timing.TickPeriod * (1f - args.Speed);
+        DirtyField(ent.Owner, ent.Comp, nameof(BloodstreamComponent.NextUpdate));
     }
 }

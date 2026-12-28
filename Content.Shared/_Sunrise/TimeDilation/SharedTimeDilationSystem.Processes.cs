@@ -1,4 +1,3 @@
-using Content.Shared._Sunrise.Throwing;
 using Content.Shared.Actions.Components;
 using Content.Shared.Anomaly.Components;
 using Content.Shared.Atmos.Components;
@@ -10,17 +9,12 @@ using Content.Shared.Metabolism;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Components;
 using Content.Shared.Nutrition.Components;
-using Content.Shared.Projectiles;
 using Content.Shared.StatusEffect;
 using Content.Shared.StatusEffectNew.Components;
-using Content.Shared.Throwing;
-using Content.Shared.Trigger.Components;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
-using Robust.Shared.Map;
 using Robust.Shared.Player;
-using Robust.Shared.Spawners;
 
 namespace Content.Shared._Sunrise.TimeDilation;
 
@@ -79,57 +73,4 @@ public sealed partial class SharedTimeDilationSystem
         _processFireQuery.TryComp(uid, out var fire) && (fire.OnFire || fire.FireStacks != 0f) ||
         // Установленные органы используют вклад тела, включая его иммунитет к полю.
         _metabolizerQuery.HasComp(uid) && (!_organQuery.TryComp(uid, out var organ) || organ.Body == null);
-
-    private void CollectFieldCandidates(MapId map, bool affectsProjectiles, bool affectsProcesses)
-    {
-        if (affectsProjectiles)
-        {
-            AddFieldCandidates<ProjectileComponent>(map);
-            AddFieldCandidates<ThrownItemComponent>(map);
-            AddFieldCandidates<SlidingThrownItemComponent>(map);
-            AddFieldCandidates<ActiveTimerTriggerComponent>(map);
-            AddFieldCandidates<TimedDespawnComponent>(map);
-        }
-
-        if (!affectsProcesses)
-            return;
-
-        AddFieldCandidates<AnomalyComponent>(map);
-        AddFieldCandidates<BodyComponent>(map);
-        AddFieldCandidates<ActorComponent>(map);
-        AddFieldCandidates<MovementSpeedModifierComponent>(map);
-        AddFieldCandidates<MobStateComponent>(map);
-        AddFieldCandidates<DoAfterComponent>(map);
-        AddFieldCandidates<BloodstreamComponent>(map);
-        AddFieldCandidates<StaminaComponent>(map);
-        AddFieldCandidates<PassiveDamageComponent>(map);
-        AddFieldCandidates<SatiationComponent>(map);
-        AddFieldCandidates<SatiationDamageComponent>(map);
-        AddFieldCandidates<ActiveStatusEffectsComponent>(map);
-        AddFieldCandidates<StatusEffectContainerComponent>(map);
-        AddFieldCandidates<ActionsComponent>(map);
-        AddFieldCandidates<MetabolizerComponent>(map);
-        AddFieldCandidates<GunComponent>(map);
-        AddFieldCandidates<RechargeBasicEntityAmmoComponent>(map);
-        AddFieldCandidates<BallisticAmmoSelfRefillerComponent>(map);
-        AddFieldCandidates<BatteryAmmoProviderComponent>(map);
-
-        var burning = AllEntityQuery<FlammableComponent, TransformComponent>();
-        while (burning.MoveNext(out var uid, out var fire, out var transform))
-        {
-            if (transform.MapID == map && (fire.OnFire || fire.FireStacks != 0f))
-                _fieldEntities.Add(uid);
-        }
-    }
-
-    private void AddFieldCandidates<T>(MapId map) where T : Component
-    {
-        // Запрос включает и предметы внутри контейнеров. Их мировая позиция учитывает владельца.
-        var query = AllEntityQuery<T, TransformComponent>();
-        while (query.MoveNext(out var uid, out _, out var transform))
-        {
-            if (transform.MapID == map)
-                _fieldEntities.Add(uid);
-        }
-    }
 }

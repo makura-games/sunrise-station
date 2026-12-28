@@ -1,9 +1,7 @@
 using System.Numerics;
 using Content.Shared._Sunrise.Throwing;
 using Content.Shared.Ghost.Components;
-using Content.Shared.Movement.Components;
 using Content.Shared.NPC.Systems;
-
 using Content.Shared.Whitelist;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
@@ -73,7 +71,7 @@ public sealed partial class SharedTimeDilationSystem
             RemoveSource(target, uid);
 
         field.AffectedTargets.Clear();
-        field.LastMovementRadius = 0f;
+        field.NextUpdate = TimeSpan.Zero;
     }
 
     private void UpdateFields()
@@ -90,39 +88,33 @@ public sealed partial class SharedTimeDilationSystem
                 continue;
             }
 
-            var refreshMovement = now >= field.NextUpdate || radius != field.LastMovementRadius;
+            var refresh = now >= field.NextUpdate;
+            if (!refresh && field.ProjectileSpeedMultiplier == 1f)
+                continue;
+
             var center = _fieldTransform.GetMapCoordinates(uid, transform);
             var targets = field.CurrentTargets;
             targets.Clear();
-            var movement = new TimeDilationModifiers(field.MovementSpeedMultiplier, field.AttackRateMultiplier, 1f);
-
-
-            if (refreshMovement)
-            {
+            if (refresh)
                 field.NextUpdate = now + field.UpdateInterval;
-                field.LastMovementRadius = radius;
-                if (movement != TimeDilationModifiers.Normal)
-                {
-                    foreach (var ent in _fieldLookup.GetEntitiesInRange<MovementSpeedModifierComponent>(center, radius))
-                    {
-                        if ((!field.UseComponentLookup || IsInsideField(ent, center, radius * radius)) &&
-                            !_ghostQuery.HasComp(ent.Owner) &&
-                            !IsFieldImmune(ent.Owner, field.MovementImmunity))
-                            targets[ent.Owner] = movement;
-                    }
-                }
-            }
             else
             {
-                foreach (var (target, modifiers) in field.AffectedTargets)
+                // Между полными проверками обновляем только полёт. Остановленный снаряд
+                // временно статичен и будет проверен при следующем полном обходе.
+                foreach (var (target, previous) in field.AffectedTargets)
                 {
-                    if (modifiers.Movement != 1f || modifiers.MeleeAttackRate != 1f)
-                        targets[target] = movement;
+                    if (TerminatingOrDeleted(target))
+                        continue;
+
+                    var retained = previous.ProjectileSpeed == 0f
+                        ? previous
+                        : previous with { ProjectileSpeed = 1f };
+                    if (retained != TimeDilationModifiers.Normal)
+                        targets[target] = retained;
                 }
             }
 
-            if (field.ProjectileSpeedMultiplier != 1f || field.ProcessSpeedMultiplier != 1f)
-                CollectProjectilesTimersAndProcesses((uid, field), center, radius);
+            CollectFieldTargets((uid, field), center, radius, refresh);
 
             if (field.ImmuneEntity is { } immune)
                 targets.Remove(immune);
@@ -156,15 +148,17 @@ public sealed partial class SharedTimeDilationSystem
         Dirty(ent, ent.Comp);
     }
 
-    private void CollectProjectilesTimersAndProcesses(Entity<TimeDilationFieldComponent> field, MapCoordinates center, float radius)
+    private void CollectFieldTargets(Entity<TimeDilationFieldComponent> field, MapCoordinates center, float radius, bool refresh)
     {
         _fieldEntities.Clear();
-        var useComponents = field.Comp.UseComponentLookup && radius >= 10f;
-        if (useComponents)
-            CollectFieldCandidates(center.MapId, field.Comp.ProjectileSpeedMultiplier != 1f, field.Comp.ProcessSpeedMultiplier != 1f);
-        else
-            _fieldLookup.GetEntitiesInRange(center.MapId, center.Position, radius, _fieldEntities, LookupFlags.All);
+        // Быстрые снаряды проверяем каждый тик. Закреплённые устройства, таймеры
+        // и содержимое инвентарей ищем только в пределах поля по его интервалу.
+        var flags = LookupFlags.Dynamic | LookupFlags.Sundries | LookupFlags.Sensors;
+        if (refresh)
+            flags |= LookupFlags.Static | LookupFlags.Contained;
+        _fieldLookup.GetEntitiesInRange(center.MapId, center.Position, radius, _fieldEntities, flags);
 
+        var movement = new TimeDilationModifiers(field.Comp.MovementSpeedMultiplier, field.Comp.AttackRateMultiplier, 1f);
         var projectile = new TimeDilationModifiers(1f, 1f, field.Comp.ProjectileSpeedMultiplier);
         var timer = new TimeDilationModifiers(1f, 1f, 1f, field.Comp.ProjectileSpeedMultiplier);
         var process = new TimeDilationModifiers(1f, 1f, 1f, field.Comp.ProcessSpeedMultiplier);
@@ -172,23 +166,26 @@ public sealed partial class SharedTimeDilationSystem
 
         foreach (var target in _fieldEntities)
         {
-            if (target == field.Owner ||
-                _ghostQuery.HasComp(target) ||
-                (field.Comp.UseComponentLookup && !IsInsideField(target, center, radius * radius)))
+            var isProjectile = projectile != TimeDilationModifiers.Normal &&
+                (_projectileQuery.HasComp(target) || _slidingThrowQuery.HasComp(target) ||
+                 _thrownQuery.TryComp(target, out var thrown) && (!thrown.Landed || thrown.ThrownTime != null));
+            if ((!refresh && !isProjectile) || target == field.Owner || _ghostQuery.HasComp(target))
                 continue;
 
             var contribution = TimeDilationModifiers.Normal;
-            if (process != TimeDilationModifiers.Normal && CanDilateProcess(target, field.Comp.MovementImmunity))
+            if (refresh && movement != TimeDilationModifiers.Normal && _processMovementQuery.HasComp(target) &&
+                !IsFieldImmune(target, field.Comp.MovementImmunity))
+                contribution = movement;
+
+            if (refresh && process != TimeDilationModifiers.Normal && CanDilateProcess(target, field.Comp.MovementImmunity))
             {
-                contribution = process;
+                contribution = contribution.Min(process);
             }
 
             if (projectile != TimeDilationModifiers.Normal)
             {
-                var isProjectile = _projectileQuery.HasComp(target) || _slidingThrowQuery.HasComp(target) ||
-                    (_thrownQuery.TryComp(target, out var thrown) && (!thrown.Landed || thrown.ThrownTime != null));
-                var hasTimer = _activeTimerQuery.HasComp(target) ||
-                    (_despawnQuery.HasComp(target) && !_fieldQuery.HasComp(target) && !_audioQuery.HasComp(target));
+                var hasTimer = refresh && (_activeTimerQuery.HasComp(target) ||
+                    _despawnQuery.HasComp(target) && !_fieldQuery.HasComp(target) && !_audioQuery.HasComp(target));
 
                 if ((isProjectile || hasTimer) &&
                     !IsFieldImmune(target, field.Comp.MovementImmunity) &&
@@ -196,7 +193,8 @@ public sealed partial class SharedTimeDilationSystem
                     contribution = contribution.Min(isProjectile ? projectile : timer);
             }
 
-            if (contribution == TimeDilationModifiers.Normal)
+            if (contribution == TimeDilationModifiers.Normal ||
+                field.Comp.UseComponentLookup && !IsInsideField(target, center, radius * radius))
                 continue;
 
             targets[target] = targets.TryGetValue(target, out var modifiers)

@@ -20,7 +20,7 @@ public sealed partial class SharedTimeDilationSystem
 
     /// <summary>Возвращает действующую скорость таймеров и автономных процессов сущности.</summary>
     public float GetTimerSpeed(EntityUid uid) =>
-        _dilationQuery.TryComp(uid, out var dilation) && IsActive(uid, dilation) ? dilation.TimerSpeed : 1f;
+        _activeClocks > 0 && _dilationQuery.TryComp(uid, out var dilation) && IsActive(uid, dilation) ? dilation.TimerSpeed : 1f;
 
     private void RaiseTimerSpeedChanged(EntityUid uid)
     {

@@ -57,11 +57,11 @@ public sealed partial class TimeDilationFieldComponent : Component
     /// <summary>Сущность, с которой поле снимает вклад в движение, атаки, снаряды и процессы.</summary>
     public EntityUid? ImmuneEntity;
 
-    /// <summary>Проверять круг по координатам целей и на больших радиусах искать их по компонентам.</summary>
+    /// <summary>Дополнительно проверять расстояние до центра каждой цели.</summary>
     [DataField]
     public bool UseComponentLookup;
 
-    /// <summary>Интервал поиска целей с модификатором передвижения.</summary>
+    /// <summary>Интервал проверки целей, кроме летящих снарядов.</summary>
     [DataField]
     public TimeSpan UpdateInterval = TimeSpan.FromSeconds(0.05);
 
@@ -105,12 +105,9 @@ public sealed partial class TimeDilationFieldComponent : Component
     [AutoNetworkedField, AutoPausedField]
     internal TimeSpan? RadiusChangeEnd;
 
-    /// <summary>Следующее плановое обновление целей передвижения.</summary>
+    /// <summary>Следующее полное обновление целей.</summary>
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
     internal TimeSpan NextUpdate;
-
-    /// <summary>Радиус при последнем поиске целей передвижения. Изменение радиуса запускает поиск досрочно.</summary>
-    internal float LastMovementRadius;
 
     /// <summary>Вклады, применённые по итогам предыдущего обновления.</summary>
     internal Dictionary<EntityUid, TimeDilationModifiers> AffectedTargets = new();

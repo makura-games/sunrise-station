@@ -62,9 +62,11 @@ public sealed partial class SharedTimeDilationSystem
         if (previous == 0f)
             _physics.SetBodyType(uid, dilated.BodyType, body: physics);
 
-        _physics.SetLinearVelocity(uid, linear * multiplier, body: physics);
-        _physics.SetAngularVelocity(uid, angular * multiplier, body: physics);
-        _physics.WakeBody(uid, body: physics);
+        // Нулевой импульс не должен будить уснувшее тело.
+        if (linear != System.Numerics.Vector2.Zero)
+            _physics.SetLinearVelocity(uid, linear * multiplier, body: physics);
+        if (angular != 0f)
+            _physics.SetAngularVelocity(uid, angular * multiplier, body: physics);
     }
 
     private void OnPhysicsShutdown(Entity<TimeDilatedPhysicsComponent> ent, ref ComponentShutdown args)
@@ -79,16 +81,6 @@ public sealed partial class SharedTimeDilationSystem
     {
         if (_thrownQuery.TryComp(uid, out var thrown))
             _throwing.SetFlightTimeScale((uid, thrown), multiplier);
-
-        if (multiplier > 0f && _physicsQuery.TryComp(uid, out var physics))
-        {
-            if (!physics.Awake)
-                _physics.WakeBody(uid, body: physics);
-
-            // Малая скорость в поле не означает, что бросок закончился.
-            if (thrown != null && !thrown.Landed)
-                _physics.SetSleepTime(physics, 0f);
-        }
 
         if (_projectileQuery.TryComp(uid, out var projectile) && projectile.WhenToStopIgnoringShooter > _timing.CurTime)
         {

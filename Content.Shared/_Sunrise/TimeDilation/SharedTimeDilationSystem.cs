@@ -25,9 +25,12 @@ public sealed partial class SharedTimeDilationSystem : EntitySystem
     [Dependency] private EntityQuery<TimeDilatedPhysicsComponent> _dilatedPhysicsQuery = default!;
     [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
 
+    private int _activeClocks;
+
     public override void Initialize()
     {
         UpdatesBefore.Add(typeof(ThrownItemSystem));
+        SubscribeLocalEvent<TimeDilationComponent, ComponentStartup>(OnClockStartup);
         SubscribeLocalEvent<TimeDilationComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<TimeDilationComponent, TileFrictionEvent>(OnTileFriction);
         SubscribeLocalEvent<TimeDilationComponent, AfterAutoHandleStateEvent>(OnAfterState);
@@ -135,8 +138,14 @@ public sealed partial class SharedTimeDilationSystem : EntitySystem
             _physics.SetLinearVelocity(uid, Vector2.Zero, body: physics);
     }
 
+    private void OnClockStartup(Entity<TimeDilationComponent> ent, ref ComponentStartup args)
+    {
+        _activeClocks++;
+    }
+
     private void OnShutdown(Entity<TimeDilationComponent> ent, ref ComponentShutdown args)
     {
+        _activeClocks--;
         if (TerminatingOrDeleted(ent.Owner))
             return;
 
@@ -199,6 +208,8 @@ public sealed partial class SharedTimeDilationSystem : EntitySystem
         }
 
         UpdateAudioDilation(frameTime);
+        if (_activeClocks == 0)
+            return;
 
         var query = EntityQueryEnumerator<TimeDilationComponent>();
         while (query.MoveNext(out var uid, out var comp))
