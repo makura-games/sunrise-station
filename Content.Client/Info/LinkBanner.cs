@@ -43,11 +43,10 @@ namespace Content.Client.Info
             };
             buttons.AddChild(guidebookButton);
 
-            buttons.AddChild(new Content.Client._Sunrise.JoinNotices.ExperimentalBuildButton()); // Sunrise added - окно тестового билда
-
             var changelogButton = new ChangelogButton();
             changelogButton.OnPressed += args => UserInterfaceManager.GetUIController<ChangelogUIController>().ToggleWindow();
             buttons.AddChild(changelogButton);
+            buttons.AddChild(new Content.Client._Sunrise.JoinNotices.ExperimentalBuildButton()); // Sunrise added - окно тестового билда
 
             // Sunrise-Start
             var roadmapButton = new Button
