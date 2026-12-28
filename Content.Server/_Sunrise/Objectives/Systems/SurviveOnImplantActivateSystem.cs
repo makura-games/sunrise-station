@@ -1,5 +1,4 @@
 using Content.Server._Sunrise.Objectives.Components;
-using Content.Shared._Sunrise.Objectives;
 using Content.Shared.Implants.Components;
 using Content.Shared.Mind;
 using Content.Shared.Trigger.Systems;
@@ -7,11 +6,11 @@ using Content.Shared.Trigger.Systems;
 namespace Content.Server._Sunrise.Objectives.Systems;
 
 /// <summary>
-/// Засчитывает цель «выжить», когда игрок сам активирует имплантат, удаляющий владельца (например, редспейс-имплант).
+/// Засчитывает цель «выжить», когда игрок сам активирует имплант, удаляющий владельца (например, редспейс-имплант).
 /// </summary>
 public sealed partial class SurviveOnImplantActivateSystem : EntitySystem
 {
-    // Серверная часть: отслеживает ручную активацию имплантата и помечает разум как выживший.
+    // Серверная часть: отслеживает ручную активацию импланта и помечает разум как выживший.
     [Dependency] private SharedMindSystem _mind = default!;
 
     /// <inheritdoc/>
@@ -19,18 +18,20 @@ public sealed partial class SurviveOnImplantActivateSystem : EntitySystem
     {
         base.Initialize();
 
-        // Разум нужно пометить раньше триггера имплантата: тот удаляет владельца.
+        // Подписываемся после триггера импланта: тот ставит владельца в очередь на удаление (PredictedQueueDel),
+        // поэтому тело живо до конца тика и мы можем убедиться, что срабатывание не было заблокировано.
         SubscribeLocalEvent<SurviveOnImplantActivateComponent, ActivateImplantEvent>(
             OnActivateImplant,
-            before: [typeof(TriggerOnActivateImplantSystem)]);
+            after: [typeof(TriggerOnActivateImplantSystem)]);
     }
 
     /// <summary>
-    /// Помечает разум игрока, активировавшего имплантат.
+    /// Помечает разум игрока, активировавшего имплант.
     /// </summary>
     private void OnActivateImplant(Entity<SurviveOnImplantActivateComponent> ent, ref ActivateImplantEvent args)
     {
-        if (!_mind.TryGetMind(args.Performer, out var mindId, out _))
+        if (!EntityManager.IsQueuedForDeletion(args.Performer) ||
+            !_mind.TryGetMind(args.Performer, out var mindId, out _))
             return;
 
         EnsureComp<ImplantSurvivedMindComponent>(mindId);
