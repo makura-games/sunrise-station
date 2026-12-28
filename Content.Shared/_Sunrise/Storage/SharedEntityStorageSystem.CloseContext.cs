@@ -12,8 +12,12 @@ public abstract partial class SharedEntityStorageSystem
     /// <summary>Возвращает инициатора текущей вставки при закрытии указанного хранилища.</summary>
     public bool TryGetClosingUser(EntityUid storage, out EntityUid? user)
     {
-        user = _closingContents?.User;
-        return _closingContents?.Storage == storage;
+        user = null;
+        if (_closingContents is not { } close || close.Storage != storage)
+            return false;
+
+        user = close.User;
+        return true;
     }
 
     /// <summary>Задаёт одно предупреждение для игрока, закрывающего хранилище.</summary>
