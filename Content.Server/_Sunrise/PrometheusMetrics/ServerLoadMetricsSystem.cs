@@ -15,11 +15,11 @@ public sealed partial class ServerLoadMetricsSystem : EntitySystem
 
     private static readonly Gauge AwakeBodies = Metrics.CreateGauge(
         "physics_awake_body_count",
-        "Число неспящих физических тел.");
+        "Число неспящих физических тел, для которых симуляция не приостановлена.");
 
     private static readonly Gauge AwakeBodyContacts = Metrics.CreateGauge(
         "physics_awake_body_contact_count",
-        "Сумма контактов неспящих тел. Контакт двух неспящих тел учитывается дважды.");
+        "Сумма контактов неспящих тел, включая тела на паузе. Контакт двух неспящих тел учитывается дважды.");
 
     private static readonly Gauge ActiveTiles = Metrics.CreateGauge(
         "atmos_active_tile_count",
@@ -61,10 +61,17 @@ public sealed partial class ServerLoadMetricsSystem : EntitySystem
     /// </summary>
     public ServerLoad GetLoad()
     {
+        var awakeBodies = 0;
         var contacts = 0;
         foreach (var body in _physics.AwakeBodies)
         {
+            // CollideContacts проверяет контакты и на паузе. Ограничение по паузе применяется позже, в Step.
             contacts += body.Comp1.ContactCount;
+
+            if (Paused(body.Owner) && !body.Comp1.IgnorePaused)
+                continue;
+
+            awakeBodies++;
         }
 
         var activeTiles = 0;
@@ -79,7 +86,7 @@ public sealed partial class ServerLoadMetricsSystem : EntitySystem
             excitedGroups += atmosphere.ExcitedGroupCount;
         }
 
-        return new ServerLoad(_physics.AwakeBodies.Count, contacts, activeTiles, hotspotTiles, excitedGroups);
+        return new ServerLoad(awakeBodies, contacts, activeTiles, hotspotTiles, excitedGroups);
     }
 }
 
