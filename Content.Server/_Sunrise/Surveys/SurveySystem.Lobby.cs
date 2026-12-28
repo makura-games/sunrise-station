@@ -17,6 +17,8 @@ public sealed partial class SurveySystem
         public Guid Id => Session.UserId.UserId;
         public TimeSpan Deadline = deadline;
         public TimeSpan NextRequest;
+        public TimeSpan NextLibrary;
+        public TimeSpan NextPetitionList;
         public long HttpBefore;
         public TimeSpan Started;
         public TimeSpan NextSubmit;
@@ -157,8 +159,10 @@ public sealed partial class SurveySystem
             return;
 
         var state = visit.State;
-        if (visit.Library is { } msg)
+        // Быстрые переходы объединяем, оставляя последний запрос игрока.
+        if (visit.Library is { } msg && Now >= visit.NextLibrary)
         {
+            visit.NextLibrary = Now + TimeSpan.FromMilliseconds(300);
             visit.Library = null;
             var library = state?.Libraries.GetValueOrDefault(msg.Locale == "en-US" ? "en-US" : "ru-RU");
             var result = msg.Id is { } id
@@ -167,8 +171,9 @@ public sealed partial class SurveySystem
             Send(result, visit.Session);
         }
 
-        if (visit.PetitionPage is { } page)
+        if (visit.PetitionPage is { } page && Now >= visit.NextPetitionList)
         {
+            visit.NextPetitionList = Now + TimeSpan.FromMilliseconds(300);
             visit.PetitionPage = null;
             SendPetitions(visit, page);
         }
