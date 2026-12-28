@@ -40,7 +40,6 @@ public sealed partial class TTSSystem : EntitySystem
 
     private float _volume;
     private float _radioVolume;
-    private float _announceVolume;
     private int _fileIdx;
     private bool _isQueueEnabled;
     private bool _ghostRadioEnabled;
@@ -68,7 +67,6 @@ public sealed partial class TTSSystem : EntitySystem
         _res.AddRoot(Prefix, ContentRoot);
         _cfg.OnValueChanged(SunriseCCVars.TTSVolume, OnTtsVolumeChanged, true);
         _cfg.OnValueChanged(SunriseCCVars.TTSRadioVolume, OnTtsRadioVolumeChanged, true);
-        _cfg.OnValueChanged(SunriseCCVars.TTSAnnounceVolume, OnTtsAnnounceVolumeChanged, true);
         _cfg.OnValueChanged(SunriseCCVars.TTSClientEnabled, OnTtsClientEnabledChanged, true);
         _cfg.OnValueChanged(SunriseCCVars.TTSClientQueueEnabled, OnTTSQueueOptionChanged, true);
         _cfg.OnValueChanged(SunriseCCVars.TTSRadioGhostEnabled, OnTtsRadioGhostChanged, true);
@@ -85,7 +83,6 @@ public sealed partial class TTSSystem : EntitySystem
         base.Shutdown();
         _cfg.UnsubValueChanged(SunriseCCVars.TTSVolume, OnTtsVolumeChanged);
         _cfg.UnsubValueChanged(SunriseCCVars.TTSRadioVolume, OnTtsRadioVolumeChanged);
-        _cfg.UnsubValueChanged(SunriseCCVars.TTSAnnounceVolume, OnTtsAnnounceVolumeChanged);
         _cfg.UnsubValueChanged(SunriseCCVars.TTSClientEnabled, OnTtsClientEnabledChanged);
         _cfg.UnsubValueChanged(SunriseCCVars.TTSClientQueueEnabled, OnTTSQueueOptionChanged);
         _cfg.UnsubValueChanged(SunriseCCVars.TTSRadioGhostEnabled, OnTtsRadioGhostChanged);
@@ -179,11 +176,6 @@ public sealed partial class TTSSystem : EntitySystem
     private void OnTtsRadioVolumeChanged(float volume)
     {
         _radioVolume = volume;
-    }
-
-    private void OnTtsAnnounceVolumeChanged(float volume)
-    {
-        _announceVolume = volume;
     }
 
     private void OnTTSQueueOptionChanged(bool option)
@@ -351,7 +343,7 @@ public sealed partial class TTSSystem : EntitySystem
 
     private void OnPlayMultiSpeakerTTS(PlayMultiSpeakerTTSEvent ev)
     {
-        if (_announceVolume == 0)
+        if (_volume == 0)
             return;
 
         var audioRes = AddTtsAudioResource(ev.SoundData);
@@ -375,7 +367,7 @@ public sealed partial class TTSSystem : EntitySystem
                 continue;
 
             var audioParams = AudioParams.Default
-                .WithVolume(SharedAudioSystem.GainToVolume(_announceVolume * volumeModifier))
+                .WithVolume(SharedAudioSystem.GainToVolume(_volume * volumeModifier))
                 .WithMaxDistance(ev.MaxDistance ?? speaker.MaxDistance);
 
             PlayTTSResourceAtCoordinates(audioRes.Value.Resource, coordinates, audioParams);
