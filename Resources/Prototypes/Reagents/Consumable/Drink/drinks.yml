@@ -464,6 +464,13 @@
         damage:
           types:
             Heat: 3
+    # Sunrise edit start
+    Bloodstream:
+      effects:
+      - !type:Satiate
+        satiationType: Thirst
+        factor: 4
+    # Sunrise edit end
 
 - type: reagent
   id: Ice

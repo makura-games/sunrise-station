@@ -186,9 +186,11 @@
       - ReagentId: Vitamin
         Quantity: 4
       - ReagentId: Nutriment
-        Quantity: 25 # восстановление голода
+        Quantity: 25 # восстановление голода 1:1
       - ReagentId: Saline
-        Quantity: 13 # проценты жажды * 2, т.к. saline метаболизируется по 0.5 в секунду
+        Quantity: 4
+      - ReagentId: Water
+        Quantity: 15 # восстановление жажды 1:1.85-95 (15/25)
 
 
 - type: entity
