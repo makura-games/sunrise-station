@@ -28,6 +28,13 @@ public sealed partial class ExtraTab : Control
     [Dependency] private ILogManager _log = default!;
     [Dependency] private ILocalizationManager _loc = default!;
 
+    [Dependency] private IEntityManager _entities = default!;
+    [Dependency] private IClientPreferencesManager _preferences = default!;
+
+    private TTSSystem? _ttsPreview;
+    private Slider? _sampleSlider;
+    private readonly List<(TtsSampleButton Test, Slider Volume)> _sampleControls = new();
+
     private readonly ISawmill _sawmill;
 
     private readonly SunriseOptionDropDownCVar<string> _lobbyBackgroundTypeOption;
@@ -57,6 +64,7 @@ public sealed partial class ExtraTab : Control
             SliderTtsAnnounce,
             scale: ContentAudioSystem.TtsMultiplier);
 
+        TtsClientCheckBox.OnToggled += _ => RefreshSamples();
         AddSampleButton(SliderTts, TtsSampleSource.Voice);
         AddSampleButton(SliderTtsRadio, TtsSampleSource.Radio);
         AddSampleButton(SliderTtsAnnounce, TtsSampleSource.Announcement);
@@ -360,12 +368,6 @@ public sealed partial class ExtraTab : Control
 
         return null;
     }
-    [Dependency] private IEntityManager _entities = default!;
-    [Dependency] private IClientPreferencesManager _preferences = default!;
-
-    private TTSSystem? _ttsPreview;
-    private Slider? _sampleSlider;
-    private readonly List<(TtsSampleButton Test, Slider Volume)> _sampleControls = new();
 
     private void AddSampleButton(OptionSlider option, TtsSampleSource source)
     {
@@ -376,6 +378,7 @@ public sealed partial class ExtraTab : Control
             Text = Loc.GetString("sunrise-settings-preview"),
             Visible = false,
         };
+        option.Slider.OnValueChanged += _ => RefreshSamples();
         test.OnPressed += _ => PlaySample(source, option.Slider);
         option.ValueLabel.Parent!.AddChild(test);
         _sampleControls.Add((test, option.Slider));
@@ -386,6 +389,7 @@ public sealed partial class ExtraTab : Control
         if (_ttsPreview == null || _ttsPreview.SampleCooldownSeconds > 0 || !TtsClientCheckBox.Pressed || slider.Value <= 0)
             return;
 
+        _ttsPreview.StopSample();
         _sampleSlider = slider;
         var profile = _preferences.Preferences?.SelectedCharacter as HumanoidCharacterProfile;
         TtsSampleStatus.Visible = false;
@@ -394,7 +398,7 @@ public sealed partial class ExtraTab : Control
             TtsSampleStatus.Visible = !success;
             if (!success)
                 TtsSampleStatus.Text = Loc.GetString("sunrise-settings-tts-unavailable");
-        });
+        }, () => _sampleSlider = null);
     }
 
     private void RefreshSamples()
@@ -414,15 +418,9 @@ public sealed partial class ExtraTab : Control
 
     private void StopSample()
     {
-        _ttsPreview?.StopSample();
+        if (_sampleSlider != null)
+            _ttsPreview?.StopSample();
         _sampleSlider = null;
         TtsSampleStatus.Visible = false;
-    }
-
-    protected override void FrameUpdate(Robust.Shared.Timing.FrameEventArgs args)
-    {
-        base.FrameUpdate(args);
-        if (_ttsPreview != null)
-            RefreshSamples();
     }
 }

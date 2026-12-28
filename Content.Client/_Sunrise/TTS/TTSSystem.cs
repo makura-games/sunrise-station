@@ -105,11 +105,12 @@ public sealed partial class TTSSystem : EntitySystem
 
     private uint _sampleId;
     private Action<bool>? _sampleReady;
+    private Action? _sampleEnded;
     private TimeSpan _sampleTimeoutAt;
     private float _sampleVolume;
     private EntityUid? _sampleEntity;
 
-    public void RequestSample(TtsSampleSource source, string voice, float gain, Action<bool> ready)
+    public void RequestSample(TtsSampleSource source, string voice, float gain, Action<bool> ready, Action? ended = null)
     {
         var now = _timing.RealTime;
         if (now < _nextSampleAt)
@@ -118,6 +119,7 @@ public sealed partial class TTSSystem : EntitySystem
         _nextSampleAt = now + TimeSpan.FromSeconds(RequestTtsSampleEvent.CooldownSeconds);
         StopSample();
         _sampleReady = ready;
+        _sampleEnded = ended;
         _sampleTimeoutAt = now + TimeSpan.FromSeconds(15);
         SetSampleGain(gain);
         RaiseNetworkEvent(new RequestTtsSampleEvent(++_sampleId, source, voice));
@@ -136,6 +138,9 @@ public sealed partial class TTSSystem : EntitySystem
         if (_sampleEntity is { } uid && Exists(uid))
             _audio.Stop(uid);
         _sampleEntity = null;
+        var ended = _sampleEnded;
+        _sampleEnded = null;
+        ended?.Invoke();
     }
 
     private void OnTtsSample(TtsSampleEvent ev)
@@ -153,6 +158,8 @@ public sealed partial class TTSSystem : EntitySystem
     {
         var ready = _sampleReady;
         _sampleReady = null;
+        if (!success)
+            StopSample();
         ready?.Invoke(success);
     }
 
@@ -408,7 +415,8 @@ public sealed partial class TTSSystem : EntitySystem
         base.Update(frameTime);
         if (_sampleReady != null && _timing.RealTime >= _sampleTimeoutAt)
             FinishSampleRequest(false);
-
+        else if (_sampleEntity is { } sample && !Exists(sample))
+            StopSample();
 
         if (_currentPlaying.HasValue)
         {
