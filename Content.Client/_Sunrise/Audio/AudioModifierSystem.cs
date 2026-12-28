@@ -60,7 +60,6 @@ public sealed partial class AudioModifierSystem : EntitySystem
     private float _maxRayLength;
     private bool _hasDynamicOrExpiringModifiers;
     private bool _listenerNeedsPerFrameUpdate;
-    private bool _suppressIgnoreReprocess;
 
     /// <summary>
     /// Текущий агрегированный снимок модификаторов.
@@ -83,7 +82,7 @@ public sealed partial class AudioModifierSystem : EntitySystem
 
         SubscribeLocalEvent<IgnoreAudioModifiersComponent, ComponentStartup>(OnIgnoreChanged);
         SubscribeLocalEvent<IgnoreAudioModifiersComponent, ComponentShutdown>(OnIgnoreChanged);
-        SubscribeLocalEvent<IgnoreAudioModifiersComponent, AfterAutoHandleStateEvent>(OnIgnoreAfterState);
+        SubscribeLocalEvent<IgnoreAudioModifiersComponent, AfterAutoHandleStateEvent>(OnIgnoreChanged);
         SubscribeLocalEvent<LocalPlayerAttachedEvent>(OnLocalPlayerAttached);
         SubscribeLocalEvent<LocalPlayerDetachedEvent>(OnLocalPlayerDetached);
         SubscribeNetworkEvent<RoundRestartCleanupEvent>(OnRoundRestart);
@@ -196,17 +195,12 @@ public sealed partial class AudioModifierSystem : EntitySystem
         if (stream is not { } uid || !Exists(uid))
             return;
 
-        _suppressIgnoreReprocess = true;
-        try
-        {
-            var ignore = EnsureComp<IgnoreAudioModifiersComponent>(uid);
-            ignore.IgnoredScopes = scopes;
-        }
-        finally
-        {
-            _suppressIgnoreReprocess = false;
-        }
+        // При добавлении компонента поток уже обработан в ComponentStartup.
+        var ignore = EnsureComp<IgnoreAudioModifiersComponent>(uid);
+        if (ignore.IgnoredScopes == scopes)
+            return;
 
+        ignore.IgnoredScopes = scopes;
         ReprocessIgnoredStream(uid);
     }
 
@@ -521,14 +515,6 @@ public sealed partial class AudioModifierSystem : EntitySystem
     }
 
     private void OnIgnoreChanged<TEvent>(Entity<IgnoreAudioModifiersComponent> entity, ref TEvent args)
-    {
-        if (_suppressIgnoreReprocess)
-            return;
-
-        ReprocessIgnoredStream(entity.Owner);
-    }
-
-    private void OnIgnoreAfterState(Entity<IgnoreAudioModifiersComponent> entity, ref AfterAutoHandleStateEvent args)
     {
         ReprocessIgnoredStream(entity.Owner);
     }
