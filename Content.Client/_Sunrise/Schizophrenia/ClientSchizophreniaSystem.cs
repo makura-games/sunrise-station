@@ -2,17 +2,20 @@ using System.Numerics;
 using Content.Client._Sunrise.Chat;
 using Content.Client._Sunrise.Schizophrenia.UI;
 using Content.Client.Actions.UI;
+using Content.Client.Interaction;
 using Content.Client.UserInterface.Systems.Actions.Controls;
 using Content.Client.UserInterface.Systems.Alerts.Controls;
 using Content.Client.UserInterface.Systems.Chat;
 using Content.Shared._Sunrise.Schizophrenia;
 using Content.Shared.Chat;
 using Content.Shared.Doors.Components;
+using Content.Shared.DragDrop;
 using Content.Shared.Examine;
 using Content.Shared.Humanoid;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Polymorph.Components;
 using Content.Shared.Stealth.Components;
 using Robust.Client.Audio;
@@ -67,25 +70,15 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
     #region Состояние визуальных оверлеев и звука
 
-    private EyeUiVignetteOverlay? _eyeVignetteOverlay;
-    private TimeSpan _eyeUiStartTime;
-    private TimeSpan _eyeUiEndTime;
-    private TimeSpan _eyeUiFadeOutEndTime;
+    private VignetteState _eyeVignette;
     private SpriteSpecifier? _activeEyeSprite;
     private string? _activeEyeCustomText;
     private int _eyeUiPhraseCount = 6;
     private EntityUid? _eyeDroneStream;
     private readonly Dictionary<ActionButton, TooltipSupplier?> _savedActionTooltips = new();
 
-    private SuicideVignetteOverlay? _suicideVignetteOverlay;
-    private TimeSpan _suicideVignetteStartTime;
-    private TimeSpan _suicideVignetteEndTime;
-    private TimeSpan _suicideVignetteFadeOutEndTime;
-
-    private CorpsesVignetteOverlay? _corpsesVignetteOverlay;
-    private TimeSpan _corpsesVignetteStartTime;
-    private TimeSpan _corpsesVignetteEndTime;
-    private TimeSpan _corpsesVignetteFadeOutEndTime;
+    private VignetteState _suicideVignette;
+    private VignetteState _corpsesVignette;
     private EntityUid? _bloodyCorpsesStream;
 
     private SpaceHallucinationOverlay? _spaceOverlay;
@@ -118,7 +111,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     /// <summary>
     /// Возвращает true, если у игрока сейчас активна галлюцинация подмены иконок интерфейса на глаз.
     /// </summary>
-    public bool IsEyeUiActive => _activeEyeSprite != null && _timing.CurTime < _eyeUiEndTime;
+    public bool IsEyeUiActive => _activeEyeSprite != null && _timing.CurTime < _eyeVignette.End;
 
     /// <summary>
     /// Текущий спрайт глаза для подмены иконок интерфейса.
@@ -140,116 +133,51 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         SubscribeNetworkEvent<SchizophreniaClearEffectsEvent>(_ => ClearAllClientEffects());
     }
 
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        var now = _timing.CurTime;
+
+        if (_suicideVignette.Overlay != null && now >= _suicideVignette.FadeEnd)
+            EndVignette(ref _suicideVignette);
+
+        if (_corpsesVignette.Overlay != null && now >= _corpsesVignette.FadeEnd)
+            EndVignette(ref _corpsesVignette);
+
+        if (_brainTickleOverlay != null && now >= _brainTickleOverlay.EndTime)
+            EndBrainTickleIllusion();
+
+        if (_spaceOverlay != null && now >= _spaceOverlayEndTime)
+            EndSpaceIllusion();
+
+        if (_teslaOverlay != null)
+            UpdateTeslaIllusion(frameTime);
+
+        if (_hideLivingEndTime != TimeSpan.Zero)
+        {
+            if (now >= _hideLivingEndTime)
+                EndHideLivingIllusion();
+            else
+                UpdateHideLivingIllusion();
+        }
+
+        UpdatePendingWallSteps(now);
+        UpdateEyeUiIllusion(now);
+    }
 
     public override void Shutdown()
     {
         base.Shutdown();
         ClearAllClientEffects();
     }
+    #region Обработчики событий
 
-    public override void Update(float frameTime)
+    [SubscribeLocalEvent(after: [typeof(DragDropSystem)])]
+    private void OnHallucinationCanDrag(Entity<HallucinationEntityComponent> ent, ref CanDragEvent args)
     {
-        base.Update(frameTime);
-
-        if (_suicideVignetteOverlay != null && _timing.CurTime >= _suicideVignetteFadeOutEndTime)
-            EndSuicideVignette();
-
-        if (_brainTickleOverlay != null && _timing.CurTime >= _brainTickleOverlay.EndTime)
-            EndBrainTickleIllusion();
-
-        for (var i = _pendingWallSteps.Count - 1; i >= 0; i--)
-        {
-            var (coords, playTime, sound) = _pendingWallSteps[i];
-            if (_timing.CurTime < playTime)
-                continue;
-
-            _pendingWallSteps.RemoveAt(i);
-
-            var dist = 5f;
-            if (_playerManager.LocalEntity is { } localEnt && Exists(localEnt))
-            {
-                var playerPos = _transform.GetMapCoordinates(localEnt).Position;
-                dist = (coords.Position - playerPos).Length();
-            }
-
-            var wallVolume = MathHelper.Lerp(6f, -2f, Math.Clamp(dist / 12f, 0f, 1f));
-
-            _audio.PlayGlobal(
-                sound,
-                Filter.Local(),
-                recordReplay: false,
-                AudioParams.Default.WithVolume(wallVolume).WithPitchScale(0.92f));
-        }
-
-        if (_eyeVignetteOverlay != null)
-        {
-            var now = _timing.CurTime;
-
-            if (now < _eyeUiEndTime)
-            {
-                SetHudEyeState(true);
-                if (_eyeDroneStream != null)
-                {
-                    var total = (_eyeUiEndTime - _eyeUiStartTime).TotalSeconds;
-                    var progress = total > 0
-                        ? Math.Clamp((float)((now - _eyeUiStartTime).TotalSeconds / total), 0f, 1f)
-                        : 1f;
-                    var eased = progress * progress * (3f - 2f * progress);
-                    _audio.SetVolume(_eyeDroneStream, MathHelper.Lerp(-24f, 2f, eased));
-                }
-            }
-            else if (now < _eyeUiFadeOutEndTime)
-            {
-                ClearHudEyeOnly();
-
-                if (_eyeDroneStream != null)
-                {
-                    var fadeTotal = (_eyeUiFadeOutEndTime - _eyeUiEndTime).TotalSeconds;
-                    var fadeProgress = fadeTotal > 0
-                        ? Math.Clamp((float)((now - _eyeUiEndTime).TotalSeconds / fadeTotal), 0f, 1f)
-                        : 1f;
-                    _audio.SetVolume(_eyeDroneStream, MathHelper.Lerp(2f, -45f, fadeProgress));
-                }
-            }
-            else
-            {
-                EndEyeUiIllusion();
-            }
-        }
-
-        if (_teslaOverlay != null)
-            UpdateTeslaIllusion(frameTime);
-
-        if (_spaceOverlay != null && _timing.CurTime >= _spaceOverlayEndTime)
-            EndSpaceIllusion();
-
-        if (_hideLivingEndTime != TimeSpan.Zero)
-        {
-            if (_timing.CurTime >= _hideLivingEndTime)
-                EndHideLivingIllusion();
-            else
-                UpdateHideLivingIllusion();
-        }
-
-        if (_corpsesVignetteOverlay != null && _timing.CurTime >= _corpsesVignetteFadeOutEndTime)
-            EndCorpsesVignette();
+        args.Handled = false;
     }
-
-    private void ClearAllClientEffects()
-    {
-        EndSuicideVignette();
-        EndSpaceIllusion();
-        EndEyeUiIllusion();
-        EndTeslaIllusion();
-        EndBrainTickleIllusion();
-        EndHideLivingIllusion();
-        EndCorpsesVignette();
-
-        _speechReplaceEndTime = TimeSpan.Zero;
-        _speechReplaceCustomText = null;
-        _pendingWallSteps.Clear();
-    }
-
     private void OnHallucination(SchizophreniaHallucinationEvent ev)
     {
         var player = GetEntity(ev.Target);
@@ -288,33 +216,19 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                 break;
 
             case HallucinationType.SpeechReplace:
-                var replaceDuration = ev.Duration > 0f
-                    ? ev.Duration
-                    : comp.SpeechReplaceDuration;
-                TriggerSpeechReplace(comp, replaceDuration, ev.CustomText);
+                TriggerSpeechReplace(comp, ev.Duration > 0f ? ev.Duration : comp.SpeechReplaceDuration, ev.CustomText);
                 break;
 
             case HallucinationType.BrainTickle:
                 var variant = ev.Variant is >= 1 and <= 4 ? ev.Variant : _random.Next(1, 5);
-                switch (variant)
+                var (sound, defaultDur) = variant switch
                 {
-                    case 1:
-                        var dur1 = ev.Duration > 0f ? ev.Duration : comp.BrainTickle1Duration;
-                        TriggerBrainTickle(comp.BrainTickle1Sound, dur1, mode: 0);
-                        break;
-                    case 2:
-                        var dur2 = ev.Duration > 0f ? ev.Duration : comp.BrainTickle2Duration;
-                        TriggerBrainTickle(comp.BrainTickle2Sound, dur2, mode: 1);
-                        break;
-                    case 3:
-                        var dur3 = ev.Duration > 0f ? ev.Duration : comp.BrainTickle3Duration;
-                        TriggerBrainTickle(comp.BrainTickle3Sound, dur3, mode: 2);
-                        break;
-                    default:
-                        var dur4 = ev.Duration > 0f ? ev.Duration : comp.BrainTickle4Duration;
-                        TriggerBrainTickle(comp.BrainTickle4Sound, dur4, mode: 3);
-                        break;
-                }
+                    1 => (comp.BrainTickle1Sound, comp.BrainTickle1Duration),
+                    2 => (comp.BrainTickle2Sound, comp.BrainTickle2Duration),
+                    3 => (comp.BrainTickle3Sound, comp.BrainTickle3Duration),
+                    _ => (comp.BrainTickle4Sound, comp.BrainTickle4Duration),
+                };
+                TriggerBrainTickle(sound, ev.Duration > 0f ? ev.Duration : defaultDur, variant - 1);
                 break;
 
             case HallucinationType.BloodyCorpses:
@@ -323,14 +237,15 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                     : _random.NextFloat(comp.MinCorpsesDuration, comp.MaxCorpsesDuration);
                 TriggerHideLivingIllusion(comp, corpseDur);
                 break;
+
             case HallucinationType.FakeSuicide:
                 var shockDur = ev.Duration > 0f ? ev.Duration : comp.FakeSuicideVignetteDuration;
-                TriggerSuicideVignette(comp.FakeSuicideVignetteInDuration, shockDur);
+                EndVignette(ref _suicideVignette);
+                StartVignette(ref _suicideVignette, comp.FakeSuicideVignetteInDuration, shockDur, staticEdges: false);
                 break;
-
-
         }
     }
+
     private void OnOpenAdminUi(SchizophreniaOpenAdminUiEvent ev)
     {
         _adminWindow?.Close();
@@ -340,6 +255,157 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             RaiseNetworkEvent(new SchizophreniaAdminActionEvent(ev.Target, action, type, customText));
         };
         _adminWindow.OpenCentered();
+    }
+
+    private void StartVignette(ref VignetteState state, float inDuration, float fadeOutDuration, bool staticEdges)
+    {
+        var now = _timing.CurTime;
+        state.Start = now;
+        state.End = now + TimeSpan.FromSeconds(inDuration);
+        state.FadeEnd = state.End + TimeSpan.FromSeconds(fadeOutDuration);
+
+        if (state.Overlay == null)
+        {
+            var box = new VignetteTimeBox();
+            state.TimeBox = box;
+            state.Overlay = new SchizophreniaVignetteOverlay(_timing, _protoManager, box, staticEdges);
+            _overlayManager.AddOverlay(state.Overlay);
+        }
+
+        if (state.TimeBox != null)
+        {
+            state.TimeBox.Start = state.Start;
+            state.TimeBox.End = state.End;
+            state.TimeBox.FadeEnd = state.FadeEnd;
+        }
+    }
+
+    private void EndVignette(ref VignetteState state)
+    {
+        RemoveOverlay(state.Overlay);
+        state.Overlay = null;
+        state.TimeBox = null;
+        state.Start = TimeSpan.Zero;
+        state.End = TimeSpan.Zero;
+        state.FadeEnd = TimeSpan.Zero;
+    }
+    private void OnChatModify(SunriseChatModifyEvent ev)
+    {
+        if (ev.Message.Channel != ChatChannel.Local && ev.Message.Channel != ChatChannel.Whisper)
+            return;
+
+        var localPlayer = _playerManager.LocalEntity;
+        if (localPlayer == null || !Exists(localPlayer.Value))
+            return;
+
+        var sender = GetEntity(ev.Message.SenderEntity);
+        if (!Exists(sender) || sender == localPlayer.Value || !HasComp<MobStateComponent>(sender))
+            return;
+
+        var now = _timing.CurTime;
+        var hasSchizo = TryComp<SchizophreniaComponent>(localPlayer.Value, out var existingComp);
+        var comp = existingComp ?? new SchizophreniaComponent();
+
+        if (now >= _speechReplaceEndTime)
+        {
+            if (!hasSchizo ||
+                comp.SuppressionEndTime > now ||
+                _nextSpeechReplaceAvailableTime > now ||
+                HasActiveClientHallucination())
+            {
+                return;
+            }
+
+            if (!_random.Prob(comp.SpeechReplaceChance))
+                return;
+
+            TriggerSpeechReplace(comp, comp.SpeechReplaceDuration);
+        }
+
+        var playerName = MetaData(localPlayer.Value).EntityName;
+        var speakerName = Identity.Name(sender, EntityManager);
+        var replacedText = !string.IsNullOrWhiteSpace(_speechReplaceCustomText)
+            ? _speechReplaceCustomText
+            : Loc.GetString($"schizophrenia-replace-{_speechReplaceListId}-{_random.Next(1, comp.SpeechReplacePhrasesPerList + 1)}", ("name", playerName));
+
+        var isWhisper = ev.Message.Channel == ChatChannel.Whisper;
+        ev.Message.Message = replacedText;
+        ev.Message.WrappedMessage = FormatWrappedChat(
+            speakerName,
+            replacedText,
+            isWhisper ? "chat-speech-verb-whisper" : "chat-speech-verb-default",
+            isWhisper ? 10 : 12);
+    }
+
+    private void ClearAllClientEffects()
+    {
+        EndVignette(ref _suicideVignette);
+        EndVignette(ref _corpsesVignette);
+        EndSpaceIllusion();
+        EndEyeUiIllusion();
+        EndTeslaIllusion();
+        EndBrainTickleIllusion();
+        EndHideLivingIllusion();
+
+        _speechReplaceEndTime = TimeSpan.Zero;
+        _speechReplaceCustomText = null;
+        _pendingWallSteps.Clear();
+    }
+
+    private bool HasActiveClientHallucination()
+    {
+        return _spaceOverlay != null ||
+               _eyeVignette.Overlay != null ||
+               _brainTickleOverlay != null ||
+               _teslaOverlay != null ||
+               _corpsesVignette.Overlay != null ||
+               _suicideVignette.Overlay != null ||
+               _hideLivingEndTime != TimeSpan.Zero;
+    }
+
+    private void RemoveOverlay(Overlay? overlay)
+    {
+        if (overlay != null)
+            _overlayManager.RemoveOverlay(overlay);
+    }
+
+    private bool TryPickNearbyMob(EntityUid player, float radius, bool requireHumanoid, out EntityUid chosen)
+    {
+        chosen = EntityUid.Invalid;
+        var coords = _transform.GetMapCoordinates(player);
+        var candidates = new List<EntityUid>();
+
+        foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(coords, radius))
+        {
+            var uid = mob.Owner;
+            if (uid == player)
+                continue;
+
+            if (requireHumanoid && (HasComp<HallucinationEntityComponent>(uid) || !HasComp<HumanoidProfileComponent>(uid)))
+                continue;
+
+            if (!_examine.InRangeUnOccluded(player, uid, radius))
+                continue;
+
+            candidates.Add(uid);
+        }
+
+        if (candidates.Count == 0)
+            return false;
+
+        chosen = _random.Pick(candidates);
+        return true;
+    }
+
+    private string FormatWrappedChat(string speakerName, string message, string verbKey = "chat-speech-verb-default", int fontSize = 12)
+    {
+        return Loc.GetString(
+            "chat-manager-entity-say-wrap-message",
+            ("entityName", speakerName),
+            ("verb", Loc.GetString(verbKey)),
+            ("fontType", "Default"),
+            ("fontSize", fontSize),
+            ("message", FormattedMessage.EscapeText(message)));
     }
 
     private void TriggerFakeSpeech(EntityUid player, SchizophreniaComponent comp, string? customText = null)
@@ -362,29 +428,11 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             }
         }
 
-        var coords = _transform.GetMapCoordinates(player);
-        var candidates = new List<EntityUid>();
-
-        foreach (var ent in _lookup.GetEntitiesInRange<MobStateComponent>(coords, comp.FakeSpeechRadius))
-        {
-            if (ent.Owner == player)
-                continue;
-
-            if (!_examine.InRangeUnOccluded(player, ent.Owner, comp.FakeSpeechRadius))
-                continue;
-
-            candidates.Add(ent.Owner);
-        }
-
-        if (candidates.Count == 0)
+        if (!TryPickNearbyMob(player, comp.FakeSpeechRadius, requireHumanoid: false, out var speaker))
         {
             TriggerVoiceInHead(player, comp, customText);
             return;
         }
-
-        var speaker = _random.Pick(candidates);
-        var playerName = MetaData(player).EntityName;
-        var speakerName = MetaData(speaker).EntityName;
 
         string fakeSpeech;
         if (hasCustom)
@@ -396,21 +444,13 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             var listIdx = _random.Next(_unusedSpeechIndices.Count);
             var phraseId = _unusedSpeechIndices[listIdx];
             _unusedSpeechIndices.RemoveAt(listIdx);
-            fakeSpeech = Loc.GetString($"schizophrenia-heard-{phraseId}", ("name", playerName));
+            fakeSpeech = Loc.GetString($"schizophrenia-heard-{phraseId}", ("name", MetaData(player).EntityName));
         }
 
-        var wrapped = Loc.GetString(
-            "chat-manager-entity-say-wrap-message",
-            ("entityName", speakerName),
-            ("verb", Loc.GetString("chat-speech-verb-default")),
-            ("fontType", "Default"),
-            ("fontSize", 12),
-            ("message", FormattedMessage.EscapeText(fakeSpeech)));
-
+        var wrapped = FormatWrappedChat(MetaData(speaker).EntityName, fakeSpeech);
         var chatController = _uiManager.GetUIController<ChatUIController>();
         chatController.ProcessChatMessage(new ChatMessage(ChatChannel.Local, fakeSpeech, wrapped, GetNetEntity(speaker), null));
     }
-
 
     private void TriggerVoiceInHead(EntityUid player, SchizophreniaComponent comp, string? customText = null)
     {
@@ -420,14 +460,13 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             text = customText;
         }
         else if (_random.Prob(comp.VoiceKillTargetChance) &&
-                 TryGetNearbyLivingName(player, comp.FakeSpeechRadius, out var targetName))
+                 TryPickNearbyMob(player, comp.FakeSpeechRadius, requireHumanoid: true, out var target))
         {
-            var playerName = MetaData(player).EntityName;
             var phraseId = _random.Next(1, comp.VoiceKillPhraseCount + 1);
             text = Loc.GetString(
                 $"schizophrenia-voice-kill-{phraseId}",
-                ("player", playerName),
-                ("target", targetName));
+                ("player", MetaData(player).EntityName),
+                ("target", MetaData(target).EntityName));
         }
         else
         {
@@ -440,32 +479,13 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         if (comp.WhisperSound != null)
             _audio.PlayGlobal(comp.WhisperSound, Filter.Local(), false);
     }
-    private bool TryGetNearbyLivingName(EntityUid player, float radius, out string targetName)
+
+    private void TriggerSpeechReplace(SchizophreniaComponent comp, float duration, string? customText = null)
     {
-        targetName = string.Empty;
-        var coords = _transform.GetMapCoordinates(player);
-        var candidates = new List<EntityUid>();
-
-        foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(coords, radius))
-        {
-            if (mob.Owner == player || HasComp<HallucinationEntityComponent>(mob.Owner))
-                continue;
-
-            if (!HasComp<HumanoidProfileComponent>(mob.Owner))
-                continue;
-
-            if (!_examine.InRangeUnOccluded(player, mob.Owner, radius))
-                continue;
-
-            candidates.Add(mob.Owner);
-        }
-
-        if (candidates.Count == 0)
-            return false;
-
-        var chosen = _random.Pick(candidates);
-        targetName = MetaData(chosen).EntityName;
-        return true;
+        _speechReplaceEndTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
+        _nextSpeechReplaceAvailableTime = _timing.CurTime + TimeSpan.FromSeconds(comp.SpeechReplaceCooldown);
+        _speechReplaceListId = _random.Next(1, comp.SpeechReplaceListCount + 1);
+        _speechReplaceCustomText = customText;
     }
 
     private void TriggerSpaceIllusion(EntityUid player, float duration)
@@ -487,11 +507,8 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
     private void EndSpaceIllusion()
     {
-        if (_spaceOverlay != null)
-        {
-            _overlayManager.RemoveOverlay(_spaceOverlay);
-            _spaceOverlay = null;
-        }
+        RemoveOverlay(_spaceOverlay);
+        _spaceOverlay = null;
 
         if (_previousMasterGain != null)
         {
@@ -499,12 +516,8 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             _previousMasterGain = null;
         }
     }
-
     private void TriggerEyeUiIllusion(SchizophreniaComponent comp, float duration, string? customText = null)
     {
-        _eyeUiStartTime = _timing.CurTime;
-        _eyeUiEndTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
-        _eyeUiFadeOutEndTime = _eyeUiEndTime + TimeSpan.FromSeconds(comp.EyeUiFadeOutDuration);
         _activeEyeSprite = comp.EyeUiSprite;
         _activeEyeCustomText = customText;
         _eyeUiPhraseCount = comp.EyeUiPhraseCount;
@@ -516,18 +529,43 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             recordReplay: false,
             AudioParams.Default.WithLoop(true).WithVolume(-24f))?.Entity;
 
-        if (_eyeVignetteOverlay == null)
-        {
-            _eyeVignetteOverlay = new EyeUiVignetteOverlay(
-                _timing,
-                _protoManager,
-                () => (_eyeUiStartTime, _eyeUiEndTime, _eyeUiFadeOutEndTime));
-            _overlayManager.AddOverlay(_eyeVignetteOverlay);
-        }
-
+        StartVignette(ref _eyeVignette, duration, comp.EyeUiFadeOutDuration, staticEdges: false);
         _savedActionTooltips.Clear();
         SetHudEyeState(true);
     }
+
+    private void UpdateEyeUiIllusion(TimeSpan now)
+    {
+        if (_eyeVignette.Overlay == null)
+            return;
+
+        if (now < _eyeVignette.End)
+        {
+            SetHudEyeState(true);
+            if (_eyeDroneStream != null)
+            {
+                var total = (_eyeVignette.End - _eyeVignette.Start).TotalSeconds;
+                var progress = total > 0 ? Math.Clamp((float)((now - _eyeVignette.Start).TotalSeconds / total), 0f, 1f) : 1f;
+                var eased = progress * progress * (3f - 2f * progress);
+                _audio.SetVolume(_eyeDroneStream, MathHelper.Lerp(-24f, 2f, eased));
+            }
+        }
+        else if (now < _eyeVignette.FadeEnd)
+        {
+            ClearHudEyeOnly();
+            if (_eyeDroneStream != null)
+            {
+                var fadeTotal = (_eyeVignette.FadeEnd - _eyeVignette.End).TotalSeconds;
+                var fadeProgress = fadeTotal > 0 ? Math.Clamp((float)((now - _eyeVignette.End).TotalSeconds / fadeTotal), 0f, 1f) : 1f;
+                _audio.SetVolume(_eyeDroneStream, MathHelper.Lerp(2f, -45f, fadeProgress));
+            }
+        }
+        else
+        {
+            EndEyeUiIllusion();
+        }
+    }
+
     private void ClearHudEyeOnly()
     {
         if (_activeEyeSprite == null)
@@ -543,24 +581,23 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     {
         ClearHudEyeOnly();
         _eyeDroneStream = _audio.Stop(_eyeDroneStream);
+        EndVignette(ref _eyeVignette);
+    }
 
-        if (_eyeVignetteOverlay != null)
-        {
-            _overlayManager.RemoveOverlay(_eyeVignetteOverlay);
-            _eyeVignetteOverlay = null;
-        }
-
-        _eyeUiStartTime = TimeSpan.Zero;
-        _eyeUiEndTime = TimeSpan.Zero;
-        _eyeUiFadeOutEndTime = TimeSpan.Zero;
+    private (string Title, string Desc) GetRandomEyeText()
+    {
+        var idx = _random.Next(1, _eyeUiPhraseCount + 1);
+        var title = Loc.GetString($"schizophrenia-eye-ui-name-{idx}");
+        var desc = !string.IsNullOrWhiteSpace(_activeEyeCustomText)
+            ? _activeEyeCustomText
+            : Loc.GetString($"schizophrenia-eye-ui-desc-{idx}");
+        return (title, desc);
     }
 
     private void SetHudEyeState(bool active)
     {
-        if (_uiManager.ActiveScreen == null)
-            return;
-
-        ApplyEyeRecursive(_uiManager.ActiveScreen, active);
+        if (_uiManager.ActiveScreen != null)
+            ApplyEyeRecursive(_uiManager.ActiveScreen, active);
     }
 
     private void ApplyEyeRecursive(Control control, bool active)
@@ -571,12 +608,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             {
                 if (!alert.HasSunriseOverride)
                 {
-                    var idx = _random.Next(1, _eyeUiPhraseCount + 1);
-                    var title = Loc.GetString($"schizophrenia-eye-ui-name-{idx}");
-                    var desc = !string.IsNullOrWhiteSpace(_activeEyeCustomText)
-                        ? _activeEyeCustomText
-                        : Loc.GetString($"schizophrenia-eye-ui-desc-{idx}");
-
+                    var (title, desc) = GetRandomEyeText();
                     alert.SetSunriseAlertOverride(_activeEyeSprite, title, desc);
                 }
             }
@@ -603,24 +635,15 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                 if (button.Action == null && !_savedActionTooltips.ContainsKey(button))
                     return;
 
-                var isFirstApply = _savedActionTooltips.TryAdd(button, button.TooltipSupplier);
-
-                if (isFirstApply)
+                if (_savedActionTooltips.TryAdd(button, button.TooltipSupplier))
                 {
-                    var idx = _random.Next(1, _eyeUiPhraseCount + 1);
-                    var title = Loc.GetString($"schizophrenia-eye-ui-name-{idx}");
-                    var desc = !string.IsNullOrWhiteSpace(_activeEyeCustomText)
-                        ? _activeEyeCustomText
-                        : Loc.GetString($"schizophrenia-eye-ui-desc-{idx}");
-
+                    var (title, desc) = GetRandomEyeText();
                     button.TooltipSupplier = _ => new ActionAlertTooltip(
                         FormattedMessage.FromMarkupPermissive(title),
                         FormattedMessage.FromMarkupPermissive(desc));
-
                     button.HideTooltip();
                 }
 
-                // Всегда прячем штатные SpriteView, так как ActionButton.UpdateData() мог заново их включить
                 HideSpriteViewsRecursive(button);
 
                 if (existingOverlay == null)
@@ -648,6 +671,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         foreach (var child in control.Children)
             ApplyEyeRecursive(child, active);
     }
+
     private static void HideSpriteViewsRecursive(Control control)
     {
         if (control is SpriteView spriteView)
@@ -656,119 +680,6 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         foreach (var child in control.Children)
             HideSpriteViewsRecursive(child);
     }
-    private abstract class BaseVignetteOverlay : Overlay
-    {
-        private readonly IGameTiming _timing;
-        private readonly Func<(TimeSpan Start, TimeSpan End, TimeSpan FadeEnd)> _timeProvider;
-        private readonly ShaderInstance _shader;
-        private readonly bool _staticEdges;
-
-        public override OverlaySpace Space => OverlaySpace.ScreenSpace;
-
-        protected BaseVignetteOverlay(
-            IGameTiming timing,
-            IPrototypeManager protoManager,
-            Func<(TimeSpan Start, TimeSpan End, TimeSpan FadeEnd)> timeProvider,
-            bool staticEdges = false)
-        {
-            _timing = timing;
-            _timeProvider = timeProvider;
-            _shader = protoManager.Index(VignetteShader).InstanceUnique();
-            _staticEdges = staticEdges;
-        }
-
-        protected override void Draw(in OverlayDrawArgs args)
-        {
-            var (start, end, fadeEnd) = _timeProvider();
-            var now = _timing.CurTime;
-            if (now >= fadeEnd || end <= start)
-                return;
-
-            var handle = args.ScreenHandle;
-            var bounds = args.ViewportBounds;
-
-            var maxPixelRadius = MathF.Sqrt(bounds.Size.LengthSquared) * 0.5f;
-            var minSide = MathF.Min(bounds.Width, bounds.Height);
-
-            float innerRadius;
-            float outerRadius;
-
-            if (_staticEdges)
-            {
-                var fadeIn = Math.Clamp((float)((now - start).TotalSeconds / 0.8), 0f, 1f);
-                var fadeOut = now > end && fadeEnd > end
-                    ? 1f - Math.Clamp((float)((now - end).TotalSeconds / (fadeEnd - end).TotalSeconds), 0f, 1f)
-                    : 1f;
-                var alpha = MathF.Min(fadeIn, fadeOut);
-
-                innerRadius = minSide * 0.42f;
-                outerRadius = maxPixelRadius * 1.05f;
-
-                _shader.SetParameter("color", Vector3.Zero);
-                _shader.SetParameter("time", 0.0f);
-                _shader.SetParameter("innerCircleRadius", innerRadius);
-                _shader.SetParameter("innerCircleMaxRadius", innerRadius);
-                _shader.SetParameter("outerCircleRadius", outerRadius);
-                _shader.SetParameter("outerCircleMaxRadius", outerRadius);
-                _shader.SetParameter("darknessAlphaOuter", 0.85f * alpha);
-
-                handle.UseShader(_shader);
-                handle.DrawRect(bounds, Color.Black);
-                handle.UseShader(null);
-                return;
-            }
-
-            if (now < end)
-            {
-                var progress = Math.Clamp((float)((now - start).TotalSeconds / (end - start).TotalSeconds), 0f, 1f);
-                var eased = progress * progress * (3f - 2f * progress);
-
-                innerRadius = MathHelper.Lerp(maxPixelRadius * 0.85f, minSide * 0.10f, eased);
-                outerRadius = MathHelper.Lerp(maxPixelRadius * 1.25f, minSide * 0.42f, eased);
-            }
-            else
-            {
-                var fadeTotal = (fadeEnd - end).TotalSeconds;
-                var fadeProgress = fadeTotal > 0
-                    ? Math.Clamp((float)((now - end).TotalSeconds / fadeTotal), 0f, 1f)
-                    : 1f;
-                var fadeEased = fadeProgress * fadeProgress;
-
-                innerRadius = MathHelper.Lerp(minSide * 0.10f, maxPixelRadius * 1.15f, fadeEased);
-                outerRadius = MathHelper.Lerp(minSide * 0.42f, maxPixelRadius * 1.55f, fadeEased);
-            }
-
-            _shader.SetParameter("color", Vector3.Zero);
-            _shader.SetParameter("time", 0.0f);
-            _shader.SetParameter("innerCircleRadius", innerRadius);
-            _shader.SetParameter("innerCircleMaxRadius", innerRadius);
-            _shader.SetParameter("outerCircleRadius", outerRadius);
-            _shader.SetParameter("outerCircleMaxRadius", outerRadius);
-            _shader.SetParameter("darknessAlphaOuter", 1.0f);
-
-            handle.UseShader(_shader);
-            handle.DrawRect(bounds, Color.Black);
-            handle.UseShader(null);
-        }
-    }
-
-    private sealed class EyeUiVignetteOverlay(
-        IGameTiming timing,
-        IPrototypeManager protoManager,
-        Func<(TimeSpan Start, TimeSpan End, TimeSpan FadeEnd)> timeProvider)
-        : BaseVignetteOverlay(timing, protoManager, timeProvider);
-
-    private sealed class SuicideVignetteOverlay(
-        IGameTiming timing,
-        IPrototypeManager protoManager,
-        Func<(TimeSpan Start, TimeSpan End, TimeSpan FadeEnd)> timeProvider)
-        : BaseVignetteOverlay(timing, protoManager, timeProvider);
-
-    private sealed class CorpsesVignetteOverlay(
-        IGameTiming timing,
-        IPrototypeManager protoManager,
-        Func<(TimeSpan Start, TimeSpan End, TimeSpan FadeEnd)> timeProvider)
-        : BaseVignetteOverlay(timing, protoManager, timeProvider, staticEdges: true);
     private void TriggerPhantomAirlockSteps(EntityUid player, SchizophreniaComponent comp)
     {
         var playerCoords = _transform.GetMapCoordinates(player);
@@ -805,26 +716,48 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         {
             var progress = Math.Min(i * 0.55f, Math.Max(0f, distToPlayer - 2.5f));
             var stepPos = startCoords.Position + stepDir * progress;
-            var stepCoords = new MapCoordinates(stepPos, startCoords.MapId);
             var playTime = _timing.CurTime + TimeSpan.FromSeconds(0.45f + i * comp.PhantomStepInterval);
 
-            _pendingWallSteps.Add((stepCoords, playTime, comp.PhantomFootstepSound));
+            _pendingWallSteps.Add((new MapCoordinates(stepPos, startCoords.MapId), playTime, comp.PhantomFootstepSound));
         }
     }
 
+    private void UpdatePendingWallSteps(TimeSpan now)
+    {
+        for (var i = _pendingWallSteps.Count - 1; i >= 0; i--)
+        {
+            var (coords, playTime, sound) = _pendingWallSteps[i];
+            if (playTime > now)
+                continue;
+
+            _pendingWallSteps.RemoveAt(i);
+
+            var dist = 5f;
+            if (_playerManager.LocalEntity is { } localEnt && Exists(localEnt))
+            {
+                var playerPos = _transform.GetMapCoordinates(localEnt).Position;
+                dist = (coords.Position - playerPos).Length();
+            }
+
+            var wallVolume = MathHelper.Lerp(6f, -2f, Math.Clamp(dist / 12f, 0f, 1f));
+            _audio.PlayGlobal(
+                sound,
+                Filter.Local(),
+                recordReplay: false,
+                AudioParams.Default.WithVolume(wallVolume).WithPitchScale(0.92f));
+        }
+    }
 
     private bool TryFindOccludedWallSource(EntityUid player, out MapCoordinates result)
     {
         var origin = _transform.GetMapCoordinates(player);
         result = origin;
 
-        // 1. Приоритет: ищем реальный шлюз/дверь в радиусе 3.5..11 тайлов, скрытую за стеной
         var hiddenDoors = new List<MapCoordinates>();
         foreach (var door in _lookup.GetEntitiesInRange<DoorComponent>(origin, 11f))
         {
             var doorCoords = _transform.GetMapCoordinates(door.Owner);
-            var dist = (doorCoords.Position - origin.Position).Length();
-            if (dist < 3.5f)
+            if (3.5f > (doorCoords.Position - origin.Position).Length())
                 continue;
 
             if (!_examine.InRangeUnOccluded(player, door.Owner, 12f))
@@ -837,7 +770,6 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             return true;
         }
 
-        // 2. Запасной вариант: любая точка пола на станции в 4..9 тайлах за стеной
         if (!_map.TryFindGridAt(origin, out var gridUid, out var grid))
             return false;
 
@@ -859,81 +791,6 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         }
 
         return false;
-    }
-    private void TriggerSpeechReplace(SchizophreniaComponent comp, float duration, string? customText = null)
-    {
-        _speechReplaceEndTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
-        _nextSpeechReplaceAvailableTime = _timing.CurTime + TimeSpan.FromSeconds(comp.SpeechReplaceCooldown);
-        _speechReplaceListId = _random.Next(1, comp.SpeechReplaceListCount + 1);
-        _speechReplaceCustomText = customText;
-    }
-    private bool HasActiveClientHallucination()
-    {
-        return _spaceOverlay != null ||
-               _eyeVignetteOverlay != null ||
-               _brainTickleOverlay != null ||
-               _teslaOverlay != null ||
-               _corpsesVignetteOverlay != null ||
-               _suicideVignetteOverlay != null ||
-               _hideLivingEndTime != TimeSpan.Zero;
-    }
-
-    private void OnChatModify(SunriseChatModifyEvent ev)
-    {
-        if (ev.Message.Channel != ChatChannel.Local && ev.Message.Channel != ChatChannel.Whisper)
-            return;
-
-        var localPlayer = _playerManager.LocalEntity;
-        if (localPlayer == null || !Exists(localPlayer.Value))
-            return;
-
-        var sender = GetEntity(ev.Message.SenderEntity);
-        if (!Exists(sender) || sender == localPlayer.Value || !HasComp<MobStateComponent>(sender))
-            return;
-
-        var now = _timing.CurTime;
-        var hasSchizo = TryComp<SchizophreniaComponent>(localPlayer.Value, out var existingComp);
-        var comp = existingComp ?? new SchizophreniaComponent();
-
-        if (now >= _speechReplaceEndTime)
-        {
-            if (!hasSchizo || now < comp.SuppressionEndTime || now < _nextSpeechReplaceAvailableTime || HasActiveClientHallucination())
-                return;
-
-            if (!_random.Prob(comp.SpeechReplaceChance))
-                return;
-
-            TriggerSpeechReplace(comp, comp.SpeechReplaceDuration);
-        }
-
-        var playerName = MetaData(localPlayer.Value).EntityName;
-        var speakerName = Identity.Name(sender, EntityManager);
-
-        string replacedText;
-        if (!string.IsNullOrWhiteSpace(_speechReplaceCustomText))
-        {
-            replacedText = _speechReplaceCustomText;
-        }
-        else
-        {
-            var phraseId = _random.Next(1, comp.SpeechReplacePhrasesPerList + 1);
-            replacedText = Loc.GetString($"schizophrenia-replace-{_speechReplaceListId}-{phraseId}", ("name", playerName));
-        }
-
-        var verbKey = ev.Message.Channel == ChatChannel.Whisper
-            ? "chat-speech-verb-whisper"
-            : "chat-speech-verb-default";
-
-        var wrapped = Loc.GetString(
-            "chat-manager-entity-say-wrap-message",
-            ("entityName", speakerName),
-            ("verb", Loc.GetString(verbKey)),
-            ("fontType", "Default"),
-            ("fontSize", ev.Message.Channel == ChatChannel.Whisper ? 10 : 12),
-            ("message", FormattedMessage.EscapeText(replacedText)));
-
-        ev.Message.Message = replacedText;
-        ev.Message.WrappedMessage = wrapped;
     }
 
     private void TriggerBrainTickle(SoundSpecifier sound, float duration, int mode)
@@ -960,100 +817,14 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     private void EndBrainTickleIllusion()
     {
         _brainTickleStream = _audio.Stop(_brainTickleStream);
-
-        if (_brainTickleOverlay != null)
-        {
-            _overlayManager.RemoveOverlay(_brainTickleOverlay);
-            _brainTickleOverlay = null;
-        }
+        RemoveOverlay(_brainTickleOverlay);
+        _brainTickleOverlay = null;
     }
 
-    private sealed class BrainTickleOverlay : Overlay
-    {
-        private readonly IGameTiming _timing;
-        private readonly ShaderInstance _shader;
-        private readonly TimeSpan _startTime;
-        public readonly TimeSpan EndTime;
-        private readonly int _mode;
-
-        public override OverlaySpace Space => OverlaySpace.WorldSpace;
-        public override bool RequestScreenTexture => true;
-
-        public BrainTickleOverlay(
-            IGameTiming timing,
-            IPrototypeManager protoManager,
-            TimeSpan startTime,
-            TimeSpan endTime,
-            int mode)
-        {
-            _timing = timing;
-            _shader = protoManager.Index(BrainTickleShader).InstanceUnique();
-            _startTime = startTime;
-            EndTime = endTime;
-            _mode = mode;
-        }
-
-        protected override void Draw(in OverlayDrawArgs args)
-        {
-            if (ScreenTexture == null)
-                return;
-
-            var now = _timing.CurTime;
-            var total = (EndTime - _startTime).TotalSeconds;
-            if (now >= EndTime || total <= 0)
-                return;
-
-            var elapsed = (now - _startTime).TotalSeconds;
-            var remaining = (EndTime - now).TotalSeconds;
-
-            // Плавный вход (0.6 сек) и плавный выход (1.0 сек)
-            var fadeIn = Math.Clamp((float)(elapsed / 0.6), 0f, 1f);
-            var fadeOut = Math.Clamp((float)(remaining / 1.0), 0f, 1f);
-            var intensity = MathF.Min(fadeIn, fadeOut);
-
-            var handle = args.WorldHandle;
-            _shader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
-            _shader.SetParameter("time", (float)elapsed);
-            _shader.SetParameter("intensity", intensity);
-            _shader.SetParameter("mode", (float)_mode);
-
-            handle.UseShader(_shader);
-            handle.DrawRect(args.WorldBounds, Color.White);
-            handle.UseShader(null);
-        }
-    }
-    private void TriggerSuicideVignette(float inDuration, float outDuration)
-    {
-        EndSuicideVignette();
-
-        var now = _timing.CurTime;
-        _suicideVignetteStartTime = now;
-        _suicideVignetteEndTime = now + TimeSpan.FromSeconds(inDuration);
-        _suicideVignetteFadeOutEndTime = _suicideVignetteEndTime + TimeSpan.FromSeconds(outDuration);
-
-        _suicideVignetteOverlay = new SuicideVignetteOverlay(
-            _timing,
-            _protoManager,
-            () => (_suicideVignetteStartTime, _suicideVignetteEndTime, _suicideVignetteFadeOutEndTime));
-        _overlayManager.AddOverlay(_suicideVignetteOverlay);
-    }
-
-    private void EndSuicideVignette()
-    {
-        if (_suicideVignetteOverlay != null)
-        {
-            _overlayManager.RemoveOverlay(_suicideVignetteOverlay);
-            _suicideVignetteOverlay = null;
-        }
-
-        _suicideVignetteStartTime = TimeSpan.Zero;
-        _suicideVignetteEndTime = TimeSpan.Zero;
-        _suicideVignetteFadeOutEndTime = TimeSpan.Zero;
-    }
     private void TriggerHideLivingIllusion(SchizophreniaComponent comp, float duration)
     {
         EndHideLivingIllusion();
-        EndCorpsesVignette();
+        EndVignette(ref _corpsesVignette);
 
         if (comp.BloodyCorpsesSound != null)
         {
@@ -1064,21 +835,11 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                 AudioParams.Default.WithVolume(2f))?.Entity;
         }
 
-        _corpsesVignetteStartTime = _timing.CurTime;
-        _corpsesVignetteEndTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
-        _corpsesVignetteFadeOutEndTime = _corpsesVignetteEndTime + TimeSpan.FromSeconds(comp.CorpsesFadeOutDuration);
-
-        _corpsesVignetteOverlay = new CorpsesVignetteOverlay(
-            _timing,
-            _protoManager,
-            () => (_corpsesVignetteStartTime, _corpsesVignetteEndTime, _corpsesVignetteFadeOutEndTime));
-        _overlayManager.AddOverlay(_corpsesVignetteOverlay);
-
+        StartVignette(ref _corpsesVignette, duration, comp.CorpsesFadeOutDuration, staticEdges: true);
         _hideLivingRadius = comp.HideLivingRadius;
-        _hideLivingEndTime = _corpsesVignetteEndTime;
+        _hideLivingEndTime = _corpsesVignette.End;
         UpdateHideLivingIllusion();
     }
-
     private void UpdateHideLivingIllusion()
     {
         var localPlayer = _playerManager.LocalEntity;
@@ -1092,10 +853,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             if (uid == localPlayer.Value || HasComp<HallucinationEntityComponent>(uid) || HasComp<StealthComponent>(uid))
                 continue;
 
-            if (mob.Comp.CurrentState == MobState.Dead)
-                continue;
-
-            if (!TryComp<SpriteComponent>(uid, out var sprite) || !sprite.Visible)
+            if (mob.Comp.CurrentState == MobState.Dead || !TryComp<SpriteComponent>(uid, out var sprite) || !sprite.Visible)
                 continue;
 
             _hiddenLivingEntities.Add(uid);
@@ -1109,29 +867,12 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
         foreach (var uid in _hiddenLivingEntities)
         {
-            if (!Exists(uid) || !TryComp<SpriteComponent>(uid, out var sprite))
-                continue;
-
-            if (HasComp<ChameleonDisguisedComponent>(uid))
-                continue;
-
-            _sprite.SetVisible((uid, sprite), true);
+            if (Exists(uid) && TryComp<SpriteComponent>(uid, out var sprite) && !HasComp<ChameleonDisguisedComponent>(uid))
+                _sprite.SetVisible((uid, sprite), true);
         }
 
         _hiddenLivingEntities.Clear();
         _hideLivingEndTime = TimeSpan.Zero;
-    }
-    private void EndCorpsesVignette()
-    {
-        if (_corpsesVignetteOverlay != null)
-        {
-            _overlayManager.RemoveOverlay(_corpsesVignetteOverlay);
-            _corpsesVignetteOverlay = null;
-        }
-
-        _corpsesVignetteStartTime = TimeSpan.Zero;
-        _corpsesVignetteEndTime = TimeSpan.Zero;
-        _corpsesVignetteFadeOutEndTime = TimeSpan.Zero;
     }
 
     private void TriggerTeslaIllusion(EntityUid player, SchizophreniaComponent comp)
@@ -1143,18 +884,11 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         var dist = _random.NextFloat(comp.MinTeslaSpawnRadius, comp.MaxTeslaSpawnRadius);
         var startPos = origin.Position + angle.ToVec() * dist;
 
-        Texture[] frames;
-        if (comp.PhantomTeslaSprite is SpriteSpecifier.Rsi rsi &&
-            _resCache.TryGetResource<RSIResource>(SpriteSystem.TextureRoot / rsi.RsiPath, out var rsiRes) &&
-            rsiRes.RSI.TryGetState(rsi.RsiState, out var state))
-        {
-            frames = state.GetFrames(RsiDirection.South);
-
-        }
-        else
-        {
-            frames = [_sprite.Frame0(comp.PhantomTeslaSprite)];
-        }
+        var frames = comp.PhantomTeslaSprite is SpriteSpecifier.Rsi rsi &&
+                     _resCache.TryGetResource<RSIResource>(SpriteSystem.TextureRoot / rsi.RsiPath, out var rsiRes) &&
+                     rsiRes.RSI.TryGetState(rsi.RsiState, out var state)
+            ? state.GetFrames(RsiDirection.South)
+            : [_sprite.Frame0(comp.PhantomTeslaSprite)];
 
         _teslaOverlay = new TeslaApproachOverlay(
             _timing,
@@ -1198,62 +932,169 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             return;
         }
 
-        var dir = diff / dist;
-        _teslaOverlay.WorldPos += dir * (_teslaOverlay.Speed * frameTime);
+        _teslaOverlay.WorldPos += (diff / dist) * (_teslaOverlay.Speed * frameTime);
     }
 
     private void EndTeslaIllusion()
     {
-        if (_teslaOverlay != null)
-        {
-            _overlayManager.RemoveOverlay(_teslaOverlay);
-            _teslaOverlay = null;
-        }
+        RemoveOverlay(_teslaOverlay);
+        _teslaOverlay = null;
     }
 
-    private sealed class TeslaApproachOverlay : Overlay
+    #endregion
+
+    #region Оверлеи
+
+    private sealed class VignetteTimeBox
     {
-        private readonly IGameTiming _timing;
-        private readonly ShaderInstance _unshadedShader;
-        private readonly Texture[] _frames;
-        public readonly MapId MapId;
-        public Vector2 WorldPos;
-        public readonly EntityUid Target;
-        public readonly float Speed;
-        public readonly TimeSpan EndTime;
-        public readonly SoundSpecifier ImpactSound;
+        public TimeSpan Start;
+        public TimeSpan End;
+        public TimeSpan FadeEnd;
+    }
 
-        public override OverlaySpace Space => OverlaySpace.WorldSpace;
+    private struct VignetteState
+    {
+        public SchizophreniaVignetteOverlay? Overlay;
+        public VignetteTimeBox? TimeBox;
+        public TimeSpan Start;
+        public TimeSpan End;
+        public TimeSpan FadeEnd;
+    }
 
-        public TeslaApproachOverlay(
-            IGameTiming timing,
-            IPrototypeManager protoManager,
-            Texture[] frames,
-            MapId mapId,
-            Vector2 startPos,
-            EntityUid target,
-            float speed,
-            TimeSpan endTime,
-            SoundSpecifier impactSound)
-        {
-            _timing = timing;
-            _unshadedShader = protoManager.Index(UnshadedShader).Instance();
-            _frames = frames;
-            MapId = mapId;
-            WorldPos = startPos;
-            Target = target;
-            Speed = speed;
-            EndTime = endTime;
-            ImpactSound = impactSound;
-        }
+    private sealed class SchizophreniaVignetteOverlay(
+        IGameTiming timing,
+        IPrototypeManager protoManager,
+        VignetteTimeBox timeBox,
+        bool staticEdges) : Overlay
+    {
+        private readonly ShaderInstance _shader = protoManager.Index(VignetteShader).InstanceUnique();
+
+        public override OverlaySpace Space => OverlaySpace.ScreenSpace;
 
         protected override void Draw(in OverlayDrawArgs args)
         {
-            if (args.MapId != MapId || _frames.Length == 0)
+            var now = timing.CurTime;
+            if (now >= timeBox.FadeEnd || timeBox.End <= timeBox.Start)
                 return;
 
-            var frameIdx = (int)(_timing.CurTime.TotalSeconds / 0.08) % _frames.Length;
-            var texture = _frames[frameIdx];
+            var handle = args.ScreenHandle;
+            var bounds = args.ViewportBounds;
+            var maxPixelRadius = MathF.Sqrt(bounds.Size.LengthSquared) * 0.5f;
+            var minSide = MathF.Min(bounds.Width, bounds.Height);
+
+            float innerRadius;
+            float outerRadius;
+            float alpha = 1.0f;
+
+            if (staticEdges)
+            {
+                var fadeIn = Math.Clamp((float)((now - timeBox.Start).TotalSeconds / 0.8), 0f, 1f);
+                var fadeOut = now > timeBox.End && timeBox.FadeEnd > timeBox.End
+                    ? 1f - Math.Clamp((float)((now - timeBox.End).TotalSeconds / (timeBox.FadeEnd - timeBox.End).TotalSeconds), 0f, 1f)
+                    : 1f;
+                alpha = MathF.Min(fadeIn, fadeOut);
+                innerRadius = minSide * 0.42f;
+                outerRadius = maxPixelRadius * 1.05f;
+            }
+            else if (timeBox.End > now)
+            {
+                var progress = Math.Clamp((float)((now - timeBox.Start).TotalSeconds / (timeBox.End - timeBox.Start).TotalSeconds), 0f, 1f);
+                var eased = progress * progress * (3f - 2f * progress);
+                innerRadius = MathHelper.Lerp(maxPixelRadius * 0.85f, minSide * 0.10f, eased);
+                outerRadius = MathHelper.Lerp(maxPixelRadius * 1.25f, minSide * 0.42f, eased);
+            }
+            else
+            {
+                var fadeTotal = (timeBox.FadeEnd - timeBox.End).TotalSeconds;
+                var fadeProgress = fadeTotal > 0 ? Math.Clamp((float)((now - timeBox.End).TotalSeconds / fadeTotal), 0f, 1f) : 1f;
+                var fadeEased = fadeProgress * fadeProgress;
+                innerRadius = MathHelper.Lerp(minSide * 0.10f, maxPixelRadius * 1.15f, fadeEased);
+                outerRadius = MathHelper.Lerp(minSide * 0.42f, maxPixelRadius * 1.55f, fadeEased);
+            }
+
+            _shader.SetParameter("color", Vector3.Zero);
+            _shader.SetParameter("time", 0.0f);
+            _shader.SetParameter("innerCircleRadius", innerRadius);
+            _shader.SetParameter("innerCircleMaxRadius", innerRadius);
+            _shader.SetParameter("outerCircleRadius", outerRadius);
+            _shader.SetParameter("outerCircleMaxRadius", outerRadius);
+            _shader.SetParameter("darknessAlphaOuter", staticEdges ? 0.85f * alpha : 1.0f);
+
+            handle.UseShader(_shader);
+            handle.DrawRect(bounds, Color.Black);
+            handle.UseShader(null);
+        }
+    }
+    private sealed class BrainTickleOverlay(
+        IGameTiming timing,
+        IPrototypeManager protoManager,
+        TimeSpan startTime,
+        TimeSpan endTime,
+        int mode) : Overlay
+    {
+        private readonly ShaderInstance _shader = protoManager.Index(BrainTickleShader).InstanceUnique();
+
+        public readonly TimeSpan EndTime = endTime;
+        public override OverlaySpace Space => OverlaySpace.WorldSpace;
+        public override bool RequestScreenTexture => true;
+
+        protected override void Draw(in OverlayDrawArgs args)
+        {
+            if (ScreenTexture == null)
+                return;
+
+            var now = timing.CurTime;
+            var total = (EndTime - startTime).TotalSeconds;
+            if (now >= EndTime || total <= 0)
+                return;
+
+            var elapsed = (now - startTime).TotalSeconds;
+            var remaining = (EndTime - now).TotalSeconds;
+            var intensity = MathF.Min(
+                Math.Clamp((float)(elapsed / 0.6), 0f, 1f),
+                Math.Clamp((float)(remaining / 1.0), 0f, 1f));
+
+            var handle = args.WorldHandle;
+            _shader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
+            _shader.SetParameter("time", (float)elapsed);
+            _shader.SetParameter("intensity", intensity);
+            _shader.SetParameter("mode", (float)mode);
+
+            handle.UseShader(_shader);
+            handle.DrawRect(args.WorldBounds, Color.White);
+            handle.UseShader(null);
+        }
+    }
+
+    private sealed class TeslaApproachOverlay(
+        IGameTiming timing,
+        IPrototypeManager protoManager,
+        Texture[] frames,
+        MapId mapId,
+        Vector2 startPos,
+        EntityUid target,
+        float speed,
+        TimeSpan endTime,
+        SoundSpecifier impactSound) : Overlay
+    {
+        private readonly ShaderInstance _unshadedShader = protoManager.Index(UnshadedShader).Instance();
+
+        public readonly MapId MapId = mapId;
+        public Vector2 WorldPos = startPos;
+        public readonly EntityUid Target = target;
+        public readonly float Speed = speed;
+        public readonly TimeSpan EndTime = endTime;
+        public readonly SoundSpecifier ImpactSound = impactSound;
+
+        public override OverlaySpace Space => OverlaySpace.WorldSpace;
+
+        protected override void Draw(in OverlayDrawArgs args)
+        {
+            if (args.MapId != MapId || frames.Length == 0)
+                return;
+
+            var frameIdx = (int)(timing.CurTime.TotalSeconds / 0.08) % frames.Length;
+            var texture = frames[frameIdx];
 
             var halfSize = texture.Size / (2f * EyeManager.PixelsPerMeter);
             var box = new Box2(WorldPos - halfSize, WorldPos + halfSize);
@@ -1263,5 +1104,6 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             args.WorldHandle.UseShader(null);
         }
     }
+    #endregion
 }
 

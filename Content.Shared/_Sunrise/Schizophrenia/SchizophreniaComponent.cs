@@ -1,10 +1,12 @@
 using Content.Shared.Alert;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Chemistry.Reagent;
+using Content.Shared.Nutrition;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
+using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
 namespace Content.Shared._Sunrise.Schizophrenia;
@@ -32,7 +34,7 @@ public sealed partial class SchizophreniaComponent : Component
     /// <summary>
     /// Текущая стадия тяжести симптомов (от 0 до 4).
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public short SeverityStage;
 
     /// <summary>
@@ -846,6 +848,50 @@ public sealed partial class SchizophreniaComponent : Component
         "FoodMeatHuman"
     };
 
+    #endregion
+
+    #region Вкусы
+
+    /// <summary>
+    /// Заранее выбранный сервером галлюцинаторный вкус для следующего приёма пищи (для синхронного предсказания).
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public ProtoId<FlavorPrototype>? NextHallucinationFlavor;
+
+    /// <summary>
+    /// Вероятность подмены вкуса еды и напитков на галлюцинаторный (при стадии тяжести от <see cref="MinFlavorHallucinationStage"/> и выше).
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public float FlavorHallucinationChance = 1f;
+
+    /// <summary>
+    /// Минимальная стадия тяжести симптомов, начиная с которой возможна подмена вкуса еды.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public short MinFlavorHallucinationStage = 1;
+
+    /// <summary>
+    /// Тик последнего обновления <see cref="NextHallucinationFlavor"/> для защиты от повторного срабатывания за один укус.
+    /// </summary>
+    public GameTick LastFlavorRollTick;
+
+    /// <summary>
+    /// Список прототипов вкусов, которыми подменяется нормальный вкус еды при галлюцинации.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public List<ProtoId<FlavorPrototype>> HallucinationFlavors = new()
+    {
+        "SchizoMaggots",
+        "SchizoRottenMeat",
+        "SchizoAshAndBlood",
+        "SchizoRustAndBile",
+        "SchizoSpoiledPus",
+        "SchizoWarmBlood",
+        "SchizoStagnantCorpseWater",
+        "SchizoLiquidPus",
+        "SchizoBileAndAcid",
+        "SchizoRottenSlime",
+    };
     #endregion
 }
 

@@ -16,6 +16,20 @@ alerts-schizophrenia-desc-3 = Наблюдаются сильные галлюц
 alerts-schizophrenia-name-4 = ГДЕ МОЁ ЛЕКАРСТВО!?
 alerts-schizophrenia-desc-4 = ОНО НУЖНО МНЕ СЕЙЧАС!!
 
+flavor-complex-schizo-maggots = как шевелящиеся опарыши
+flavor-complex-schizo-rotten-meat = как протухшая плоть
+flavor-complex-schizo-ash-and-blood = как холодный пепел и свернувшаяся кровь
+flavor-complex-schizo-rust-and-bile = как ржавое железо с горькой желчью
+flavor-complex-schizo-spoiled-pus = как гной
+
+flavor-complex-schizo-warm-blood = как тёплая густая кровь
+flavor-complex-schizo-stagnant-corpse-water = как трупная вода из болота
+flavor-complex-schizo-liquid-pus = как жидкий гной с привкусом меди
+flavor-complex-schizo-bile-and-acid = как едкая желудочная желчь
+flavor-complex-schizo-rotten-slime = как протухшая слизь
+
+
+
 schizophrenia-heard-1 = Убей себя, {$name}.
 schizophrenia-heard-2 = {$name}, у тебя есть гаечный ключ?
 schizophrenia-heard-3 = {$name} — агент Синдиката!
@@ -32,11 +46,11 @@ schizophrenia-heard-13 = {$name}, твоя ID-карта не настоящая
 schizophrenia-heard-14 = Все смотрят на тебя, {$name}.
 schizophrenia-heard-15 = {$name}, это всё не по-настоящему, проснись.
 
-schizophrenia-cultist-popup-1 = Тебя прямо сейчас забирают в ад!
-schizophrenia-cultist-popup-2 = Они заживо режут твою плоть!
+schizophrenia-cultist-popup-1 = Тебя забирают в ад!
+schizophrenia-cultist-popup-2 = Тебя превратят в монстра!
 schizophrenia-cultist-popup-3 = Твою душу вырывают из тела!
 schizophrenia-cultist-popup-4 = Они утаскивают тебя во тьму!
-schizophrenia-cultist-popup-5 = Тебя приносят в жертву — ты бессилен!
+schizophrenia-cultist-popup-5 = Тебя приносят в жертву!
 
 
 schizophrenia-voice-kill-1 = Голос нашёптывает: "{$player}, убей {$target}."

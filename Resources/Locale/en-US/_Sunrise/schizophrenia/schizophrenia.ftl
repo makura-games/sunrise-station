@@ -13,6 +13,18 @@ alerts-schizophrenia-desc-3 = Strong hallucinations are occurring. Take your med
 alerts-schizophrenia-name-4 = WHERE IS MY MEDICATION!?
 alerts-schizophrenia-desc-4 = I NEED IT RIGHT NOW!!
 
+flavor-complex-schizo-maggots = like squirming maggots
+flavor-complex-schizo-rotten-meat = like rotting flesh
+flavor-complex-schizo-ash-and-blood = like cold ash and clotted blood
+flavor-complex-schizo-rust-and-bile = like rusted iron and bitter bile
+flavor-complex-schizo-spoiled-pus = like festering pus
+
+flavor-complex-schizo-warm-blood = like warm thick blood
+flavor-complex-schizo-stagnant-corpse-water = like stagnant corpse water
+flavor-complex-schizo-liquid-pus = like liquid pus with a hint of copper
+flavor-complex-schizo-bile-and-acid = like acrid stomach bile
+flavor-complex-schizo-rotten-slime = like rotten slime
+
 
 schizophrenia-heard-1 = Kill yourself, {$name}.
 schizophrenia-heard-2 = {$name}, do you have a wrench?

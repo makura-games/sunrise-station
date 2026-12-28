@@ -14,6 +14,8 @@ using Content.Shared.Medical;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Nutrition;
+using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Pointing;
 using Content.Shared.Popups;
 using Content.Shared.StatusEffectNew;
@@ -115,6 +117,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         ent.Comp.NextHeavyEpisodeTime = now + TimeSpan.FromSeconds(ent.Comp.HeavyEpisodeInterval);
 
         ScheduleNextStageIncrease(ent.Comp, now);
+        RollNextHallucinationFlavor(ent);
         UpdateSeverityAlert(ent.Owner, ent.Comp);
         ResetToStageZero(ent, _timing.CurTime);
     }
@@ -128,6 +131,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         if (TryComp<ActorComponent>(ent.Owner, out var actor))
             RaiseNetworkEvent(new SchizophreniaClearEffectsEvent(), actor.PlayerSession);
     }
+
     [SubscribeLocalEvent]
     private void OnSleepStateChanged(Entity<SchizophreniaComponent> ent, ref SleepStateChangedEvent args)
     {
@@ -244,6 +248,29 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             sleeping.WakeThreshold = FixedPoint2.New(20);
             Dirty(ent.Owner, sleeping);
         }
+    }
+
+    [SubscribeLocalEvent]
+    private void OnTargetIngested(Entity<SchizophreniaComponent> ent, ref IngestedEvent args)
+    {
+        RollNextHallucinationFlavor(ent);
+    }
+    /// <summary>
+    /// Выбирает случайный галлюцинаторный вкус из списка <see cref="SchizophreniaComponent.HallucinationFlavors"/> с вероятностью <see cref="SchizophreniaComponent.FlavorHallucinationChance"/>.
+    /// </summary>
+    public void RollNextHallucinationFlavor(Entity<SchizophreniaComponent> ent)
+    {
+        var comp = ent.Comp;
+        if (comp.HallucinationFlavors.Count == 0 || !_random.Prob(comp.FlavorHallucinationChance))
+        {
+            comp.NextHallucinationFlavor = null;
+        }
+        else
+        {
+            comp.NextHallucinationFlavor = _random.Pick(comp.HallucinationFlavors);
+        }
+
+        Dirty(ent);
     }
     private void OnPlayerDetached(PlayerDetachedEvent args)
     {
