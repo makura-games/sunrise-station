@@ -36,12 +36,12 @@ public sealed partial class ShipyardSystem
     {
         var balance = 0;
         var stationUid = _station.GetOwningStation(ent);
-        if (stationUid is { } station &&
-            TryComp<StationBankAccountComponent>(station, out var bank))
+        if (stationUid is { } station)
         {
-            balance = ent.Comp.UseTickets
-                ? GetTicketBalance(station)
-                : _cargo.GetBalanceFromAccount((station, bank), ent.Comp.Account);
+            if (ent.Comp.CurrencyStackType is { } currency)
+                balance = GetStackCurrencyBalance(station, currency);
+            else if (TryComp<StationBankAccountComponent>(station, out var bank))
+                balance = _cargo.GetBalanceFromAccount((station, bank), ent.Comp.Account);
         }
 
         var currentSellValue = 0;
@@ -62,7 +62,9 @@ public sealed partial class ShipyardSystem
             if (vessel.Group != ent.Comp.VesselGroup || !added.Add(vessel.ID))
                 continue;
 
-            vessels.Add(new ShipyardVesselData(vessel, GetPurchasePrice(ent.Comp, vessel.Price)));
+            var price = GetPurchasePrice(ent.Comp, vessel.Price);
+            if (price > 0)
+                vessels.Add(new ShipyardVesselData(vessel, price));
         }
 
         foreach (var vesselId in ent.Comp.Vessels)
@@ -70,13 +72,15 @@ public sealed partial class ShipyardSystem
             if (!_prototype.TryIndex(vesselId, out ShipyardVesselPrototype? vessel) || !added.Add(vessel.ID))
                 continue;
 
-            vessels.Add(new ShipyardVesselData(vessel, GetPurchasePrice(ent.Comp, vessel.Price)));
+            var price = GetPurchasePrice(ent.Comp, vessel.Price);
+            if (price > 0)
+                vessels.Add(new ShipyardVesselData(vessel, price));
         }
 
         _ui.SetUiState(ent.Owner, ShipyardConsoleUiKey.Key, new ShipyardConsoleInterfaceState(
             ent.Comp.Account,
             balance,
-            ent.Comp.UseTickets,
+            ent.Comp.CurrencyStackType,
             ent.Comp.CurrentShuttleVessel,
             currentSellValue,
             HasPendingAction(ent.Owner),

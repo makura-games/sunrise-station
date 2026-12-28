@@ -130,7 +130,8 @@
   - type: ShipyardConsole
     account: Cargo
     vesselGroup: salvage
-    useTickets: true
+    currencyStackType: SalvageTicket
+    currencyPriceMultiplier: 0.5
     priorityTag: DockMining
     announcementChannel: Supply
   - type: AccessReader

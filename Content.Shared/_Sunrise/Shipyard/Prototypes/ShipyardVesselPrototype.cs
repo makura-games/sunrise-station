@@ -37,7 +37,7 @@ public sealed partial class ShipyardVesselPrototype : IPrototype, IInheritingPro
     public LocId? Description { get; private set; }
 
     /// <summary>
-    /// Number of credits charged when the vessel is purchased.
+    /// Стоимость судна в валюте, настроенной на консоли верфи.
     /// </summary>
     [DataField(required: true)]
     public int Price { get; private set; }

@@ -1,6 +1,7 @@
 using Content.Shared.Cargo.Prototypes;
 using Content.Shared.Radio;
 using Content.Shared._Sunrise.Shipyard.Prototypes;
+using Content.Shared.Stacks;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -20,10 +21,25 @@ public sealed partial class ShipyardConsoleComponent : Component
     public ProtoId<CargoAccountPrototype> Account = "Cargo";
 
     /// <summary>
-    /// Whether purchases use the station's shipyard ticket balance.
+    /// Прототип стопки валюты верфи; null означает оплату кредитами станции.
     /// </summary>
     [DataField]
-    public bool UseTickets;
+    public ProtoId<StackPrototype>? CurrencyStackType;
+
+    /// <summary>
+    /// Совместимый runtime-псевдоним; в прототипах нужно указывать CurrencyStackType.
+    /// </summary>
+    public bool UseTickets
+    {
+        get => CurrencyStackType == "SalvageTicket";
+        set => CurrencyStackType = value ? "SalvageTicket" : null;
+    }
+
+    /// <summary>
+    /// Множитель стоимости судов при оплате стековой валютой.
+    /// </summary>
+    [DataField]
+    public float CurrencyPriceMultiplier = 0.5f;
 
     /// <summary>
     /// Group of vessel prototypes displayed by this console.

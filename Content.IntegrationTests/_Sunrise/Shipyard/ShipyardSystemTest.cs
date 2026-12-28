@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Numerics;
 
 using Content.Server._Sunrise.Shipyard;
@@ -10,6 +11,7 @@ using Content.Shared._Sunrise.Shipyard;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Prototypes;
 using Content.Shared.Interaction;
+using Content.Shared.Stacks;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
@@ -67,14 +69,16 @@ public sealed class ShipyardSystemTest
             Assert.That(shipyard.TryDepositTicket((console, null), ticket, actor), Is.True);
             Assert.That(cargo.TryGetAccount((station, bank), CargoAccount, out var balance), Is.True);
             Assert.That(balance, Is.EqualTo(123));
-            Assert.That(entities.GetComponent<ShipyardTicketAccountComponent>(station).Balance, Is.EqualTo(10));
+            Assert.That(entities.GetComponent<ShipyardCurrencyAccountComponent>(station).Balances["SalvageTicket"], Is.EqualTo(10));
         });
 
         await pair.CleanReturnAsync();
     }
 
-    [Test]
-    public async Task TicketPurchaseAndSaleLeaveCargoAccountUntouched()
+    [TestCase("SalvageTicket", 0.5f, 500, 750)]
+    [TestCase("Steel", 1f, 1000, 500)]
+    public async Task StackCurrencyPurchaseAndSaleLeaveCargoAccountUntouched(
+        string currency, float multiplier, int expectedPrice, int expectedBalance)
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -93,9 +97,10 @@ public sealed class ShipyardSystemTest
             actor = entities.SpawnEntity("MobHuman", testMap.GridCoords);
             var bank = entities.GetComponent<StationBankAccountComponent>(station);
             Assert.That(cargo.TrySetBankAccount((station, bank), CargoAccount, 123), Is.True);
-            entities.AddComponent<ShipyardTicketAccountComponent>(station).Balance = 1000;
+            entities.AddComponent<ShipyardCurrencyAccountComponent>(station).Balances[currency] = 1000;
             var component = entities.GetComponent<ShipyardConsoleComponent>(console);
-            component.UseTickets = true;
+            component.CurrencyStackType = currency;
+            component.CurrencyPriceMultiplier = multiplier;
             component.PurchaseDelay = TimeSpan.Zero;
             component.SaleDelay = TimeSpan.Zero;
             entities.EventBus.RaiseLocalEvent(console, new ShipyardConsolePurchaseMessage(TestVesselId)
@@ -103,7 +108,7 @@ public sealed class ShipyardSystemTest
                 Actor = actor,
                 UiKey = ShipyardConsoleUiKey.Key,
             });
-            Assert.That(entities.GetComponent<ShipyardTicketAccountComponent>(station).Balance, Is.EqualTo(500));
+            Assert.That(entities.GetComponent<ShipyardCurrencyAccountComponent>(station).Balances[currency], Is.EqualTo(1000 - expectedPrice));
         });
 
         await server.WaitRunTicks(1);
@@ -111,7 +116,7 @@ public sealed class ShipyardSystemTest
         {
             var component = entities.GetComponent<ShipyardConsoleComponent>(console);
             Assert.That(component.CurrentShuttle, Is.Not.Null);
-            Assert.That(component.CurrentShuttlePrice, Is.EqualTo(500));
+            Assert.That(component.CurrentShuttlePrice, Is.EqualTo(expectedPrice));
             entities.EventBus.RaiseLocalEvent(console, new ShipyardConsoleSellMessage
             {
                 Actor = actor,
@@ -124,13 +129,201 @@ public sealed class ShipyardSystemTest
             var bank = entities.GetComponent<StationBankAccountComponent>(station);
             Assert.That(cargo.TryGetAccount((station, bank), CargoAccount, out var balance), Is.True);
             Assert.That(balance, Is.EqualTo(123));
-            Assert.That(entities.GetComponent<ShipyardTicketAccountComponent>(station).Balance, Is.EqualTo(750));
+            Assert.That(entities.GetComponent<ShipyardCurrencyAccountComponent>(station).Balances[currency], Is.EqualTo(expectedBalance));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task StackCurrencyBalancesAreSeparatedAndStacksAreConsumedOnce()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entities = server.ResolveDependency<IEntityManager>();
+        var shipyard = entities.System<ShipyardSystem>();
+        EntityUid station = default;
+        var ticketAccepted = false;
+        var steelAccepted = false;
+        var duplicateAccepted = false;
+        var canDeposit = false;
+        var accountCreatedByCheck = false;
+
+        await server.WaitPost(() =>
+        {
+            station = entities.SpawnEntity("ShipyardTestStation", MapCoordinates.Nullspace);
+            entities.System<StationSystem>().AddGridToStation(station, map.Grid);
+            var ticketConsole = entities.SpawnEntity("ShipyardTestConsole", map.GridCoords);
+            var steelConsole = entities.SpawnEntity("ShipyardTestConsole", map.GridCoords);
+            var actor = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var ticket = entities.SpawnEntity("SalvageTicket10", map.GridCoords);
+            var steel = entities.SpawnEntity("SheetSteel10", map.GridCoords);
+            entities.GetComponent<ShipyardConsoleComponent>(ticketConsole).CurrencyStackType = "SalvageTicket";
+            entities.GetComponent<ShipyardConsoleComponent>(steelConsole).CurrencyStackType = "Steel";
+
+            canDeposit = shipyard.CanDepositStackCurrency((ticketConsole, null), ticket, actor);
+            accountCreatedByCheck = entities.HasComponent<ShipyardCurrencyAccountComponent>(station);
+            ticketAccepted = shipyard.TryDepositStackCurrency((ticketConsole, null), ticket, actor);
+            duplicateAccepted = shipyard.TryDepositStackCurrency((ticketConsole, null), ticket, actor);
+            steelAccepted = shipyard.TryDepositStackCurrency((steelConsole, null), steel, actor);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var account = entities.GetComponent<ShipyardCurrencyAccountComponent>(station);
+            Assert.Multiple(() =>
+            {
+                Assert.That(canDeposit, Is.True);
+                Assert.That(accountCreatedByCheck, Is.False);
+                Assert.That(ticketAccepted, Is.True);
+                Assert.That(steelAccepted, Is.True);
+                Assert.That(duplicateAccepted, Is.False);
+                Assert.That(account.Balances["SalvageTicket"], Is.EqualTo(10));
+                Assert.That(account.Balances["Steel"], Is.EqualTo(10));
+            });
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase("Steel", false, 0)]
+    [TestCase("SalvageTicket", true, 0)]
+    [TestCase("SalvageTicket", false, int.MaxValue)]
+    public async Task InvalidStackCurrencyDepositPreservesStackAndBalance(string currency, bool unlimited, int balance)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entities = server.ResolveDependency<IEntityManager>();
+        var shipyard = entities.System<ShipyardSystem>();
+        EntityUid station = default;
+        EntityUid stack = default;
+        var accepted = true;
+
+        await server.WaitPost(() =>
+        {
+            station = entities.SpawnEntity("ShipyardTestStation", MapCoordinates.Nullspace);
+            entities.System<StationSystem>().AddGridToStation(station, map.Grid);
+            var console = entities.SpawnEntity("ShipyardTestConsole", map.GridCoords);
+            var actor = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var stackPrototype = currency == "Steel" ? "SheetSteel10" :
+                unlimited ? "SunriseShipyardTestUnlimitedTickets" : "SalvageTicket10";
+            stack = entities.SpawnEntity(stackPrototype, map.GridCoords);
+            entities.GetComponent<ShipyardConsoleComponent>(console).CurrencyStackType = "SalvageTicket";
+            entities.AddComponent<ShipyardCurrencyAccountComponent>(station).Balances["SalvageTicket"] = balance;
+            accepted = shipyard.TryDepositStackCurrency((console, null), stack, actor);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(accepted, Is.False);
+                Assert.That(entities.EntityExists(stack), Is.True);
+                Assert.That(entities.GetComponent<StackComponent>(stack).Count, Is.EqualTo(10));
+                Assert.That(entities.GetComponent<ShipyardCurrencyAccountComponent>(station).Balances["SalvageTicket"], Is.EqualTo(balance));
+            });
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CancelledPurchaseRefundsOriginalCurrency()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entities = server.ResolveDependency<IEntityManager>();
+        EntityUid station = default;
+        EntityUid console = default;
+        var reservedBalance = -1;
+
+        await server.WaitPost(() =>
+        {
+            station = entities.SpawnEntity("ShipyardTestStation", MapCoordinates.Nullspace);
+            entities.System<StationSystem>().AddGridToStation(station, map.Grid);
+            console = entities.SpawnEntity("ShipyardTestConsole", map.GridCoords);
+            var actor = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var account = entities.AddComponent<ShipyardCurrencyAccountComponent>(station);
+            account.Balances["Steel"] = VesselPrice;
+            var component = entities.GetComponent<ShipyardConsoleComponent>(console);
+            component.CurrencyStackType = "Steel";
+            component.CurrencyPriceMultiplier = 1;
+            component.PurchaseDelay = TimeSpan.Zero;
+            entities.EventBus.RaiseLocalEvent(console, new ShipyardConsolePurchaseMessage(TestVesselId)
+            {
+                Actor = actor,
+                UiKey = ShipyardConsoleUiKey.Key,
+            });
+            reservedBalance = account.Balances["Steel"];
+            component.CurrencyStackType = "SalvageTicket";
+        });
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            var account = entities.GetComponent<ShipyardCurrencyAccountComponent>(station);
+            Assert.Multiple(() =>
+            {
+                Assert.That(reservedBalance, Is.Zero);
+                Assert.That(account.Balances["Steel"], Is.EqualTo(VesselPrice));
+                Assert.That(account.Balances.GetValueOrDefault("SalvageTicket"), Is.Zero);
+                Assert.That(entities.GetComponent<ShipyardConsoleComponent>(console).CurrentShuttle, Is.Null);
+            });
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [TestCase(-1f)]
+    [TestCase(float.NaN)]
+    [TestCase(float.MaxValue)]
+    public async Task InvalidCurrencyPriceDoesNotChargeAccount(float multiplier)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entities = server.ResolveDependency<IEntityManager>();
+        EntityUid station = default;
+        EntityUid console = default;
+
+        await server.WaitPost(() =>
+        {
+            station = entities.SpawnEntity("ShipyardTestStation", MapCoordinates.Nullspace);
+            entities.System<StationSystem>().AddGridToStation(station, map.Grid);
+            console = entities.SpawnEntity("ShipyardTestConsole", map.GridCoords);
+            var actor = entities.SpawnEntity("MobHuman", map.GridCoords);
+            entities.AddComponent<ShipyardCurrencyAccountComponent>(station).Balances["Steel"] = VesselPrice;
+            var component = entities.GetComponent<ShipyardConsoleComponent>(console);
+            component.CurrencyStackType = "Steel";
+            component.CurrencyPriceMultiplier = multiplier;
+            component.PurchaseDelay = TimeSpan.Zero;
+            entities.EventBus.RaiseLocalEvent(console, new ShipyardConsolePurchaseMessage(TestVesselId)
+            {
+                Actor = actor,
+                UiKey = ShipyardConsoleUiKey.Key,
+            });
+        });
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(entities.GetComponent<ShipyardCurrencyAccountComponent>(station).Balances["Steel"], Is.EqualTo(VesselPrice));
+                Assert.That(entities.GetComponent<ShipyardConsoleComponent>(console).CurrentShuttle, Is.Null);
+            });
         });
         await pair.CleanReturnAsync();
     }
 
     [TestPrototypes]
     private const string TestPrototypes = """
+        - type: entity
+          id: SunriseShipyardTestUnlimitedTickets
+          parent: SalvageTicket10
+          components:
+          - type: Stack
+            unlimited: true
+
         - type: entity
           id: ShipyardTestStation
           parent:

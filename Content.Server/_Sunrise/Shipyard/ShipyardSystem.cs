@@ -34,8 +34,6 @@ namespace Content.Server._Sunrise.Shipyard;
 /// </summary>
 public sealed partial class ShipyardSystem : EntitySystem
 {
-    private const string InvalidVesselMessage = "shipyard-console-invalid-vessel";
-
     [Dependency] private AccessReaderSystem _access = default!;
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
@@ -56,15 +54,14 @@ public sealed partial class ShipyardSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
 
+    private const string InvalidVesselMessage = "shipyard-console-invalid-vessel";
+
     private readonly List<PendingShipyardAction> _pendingActions = new();
     private readonly List<PendingShipyardPurchase> _pendingPurchases = new();
-    private EntityQuery<ShipyardConsoleComponent> _consoleQuery;
 
     public override void Initialize()
     {
         base.Initialize();
-
-        _consoleQuery = GetEntityQuery<ShipyardConsoleComponent>();
 
         Subs.BuiEvents<ShipyardConsoleComponent>(ShipyardConsoleUiKey.Key, subs =>
         {
@@ -94,7 +91,7 @@ public sealed partial class ShipyardSystem : EntitySystem
                 continue;
 
             _pendingActions.RemoveAt(i);
-            if (!_consoleQuery.TryComp(action.Console, out var console))
+            if (!TryComp<ShipyardConsoleComponent>(action.Console, out var console))
                 continue;
 
             CompleteSale((action.Console, console), action);
@@ -126,9 +123,9 @@ public sealed partial class ShipyardSystem : EntitySystem
         if (args.Handled)
             return;
 
-        if (ent.Comp.UseTickets)
+        if (ent.Comp.CurrencyStackType != null)
         {
-            args.Handled = TryDepositTicket(ent.AsNullable(), args.Used, args.User);
+            args.Handled = TryDepositStackCurrency(ent.AsNullable(), args.Used, args.User);
             return;
         }
 
@@ -179,7 +176,7 @@ public sealed partial class ShipyardSystem : EntitySystem
             return false;
         }
 
-        if (ent.Comp.UseTickets)
+        if (ent.Comp.CurrencyStackType != null)
         {
             reason = "shipyard-console-invalid-cash";
             return false;

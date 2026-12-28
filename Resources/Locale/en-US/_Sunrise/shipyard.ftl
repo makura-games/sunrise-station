@@ -77,3 +77,13 @@ shipyard-vessel-security-shitcurity-name = Shitcurity
 shipyard-vessel-security-shitcurity-description = A large security shuttle carrying multiple guns and a rocket launcher.
 shipyard-vessel-security-stargaze-name = Stargaze
 shipyard-vessel-security-stargaze-description = A large patrol shuttle with a shuttle cannon and energy turrets.
+
+shipyard-console-currency-account = Shipyard {$currency}
+shipyard-console-currency-balance-label = {$currency}:
+shipyard-console-currency-amount = {$amount} {$currency}
+shipyard-console-currency-price = {$value} {$currency}
+shipyard-console-currency-sell-value = Return: {$value} {$currency}
+shipyard-console-currency-deposit = Deposited {$amount} {$currency} into the shipyard account.
+shipyard-console-currency-insufficient = Insufficient {$currency}. Required: {$cost}.
+shipyard-console-currency-purchase-announcement = Shuttle purchase: {$ship} for {$cost} {$currency}.
+shipyard-console-currency-sale-announcement = Shuttle sale: {$ship} returned {$refund} {$currency}.

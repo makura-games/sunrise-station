@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Content.Server.Shuttles;
 using Content.Server.Shuttles.Components;
 using Content.Shared._Sunrise.Shipyard.Components;
@@ -8,6 +9,7 @@ using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Prototypes;
 using Content.Shared.Database;
 using Content.Shared.Station.Components;
+using Content.Shared.Stacks;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 
@@ -21,102 +23,133 @@ public sealed partial class ShipyardSystem
 
     private void OnPurchase(Entity<ShipyardConsoleComponent> ent, ref ShipyardConsolePurchaseMessage args)
     {
-        if (!_access.IsAllowed(args.Actor, ent))
-        {
-            Deny(ent, args.Actor, "shipyard-console-access-denied");
+        if (!args.Actor.IsValid())
             return;
+
+        TryPurchase(ent.AsNullable(), args.Actor, args.VesselId);
+    }
+
+    /// <summary>
+    /// Проверяет возможность покупки и резервирует средства до доставки выбранного судна.
+    /// </summary>
+    public bool TryPurchase(Entity<ShipyardConsoleComponent?> ent, EntityUid user, ProtoId<ShipyardVesselPrototype> vesselId)
+    {
+        if (!Resolve(ent, ref ent.Comp, false))
+            return false;
+
+        Entity<ShipyardConsoleComponent> console = (ent.Owner, ent.Comp);
+        if (!CanPurchase(console, user, vesselId, out var context, out var reason))
+        {
+            var currency = context.CurrencyStackType is { } currencyType
+                ? Loc.GetString(_prototype.Index(currencyType).Name) : string.Empty;
+            Deny(console, user, reason, ("cost", context.Price), ("currency", currency));
+            return false;
         }
 
-        if (IsConsoleBroken(ent))
+        return DoPurchase(console, user, context);
+    }
+
+    private bool CanPurchase(
+        Entity<ShipyardConsoleComponent> ent,
+        EntityUid user,
+        ProtoId<ShipyardVesselPrototype> vesselId,
+        out PurchaseContext context,
+        [NotNullWhen(false)] out string? reason)
+    {
+        context = default;
+        reason = null;
+
+        if (!Exists(user) || !_interaction.InRangeAndAccessible((user, null), (ent.Owner, null)))
+            reason = "interaction-system-user-interaction-cannot-reach";
+        else if (!_access.IsAllowed(user, ent))
+            reason = "shipyard-console-access-denied";
+        else if (IsConsoleBroken(ent))
+            reason = "shipyard-console-broken";
+        else if (HasPendingAction(ent.Owner))
+            reason = "shipyard-console-action-pending";
+        else if (ent.Comp.CurrentShuttle is { } current && Exists(current))
+            reason = "shipyard-console-sell-first";
+
+        if (reason != null)
+            return false;
+
+        if (!TryGetVessel(ent.Comp, vesselId, out var vessel))
         {
-            Deny(ent, args.Actor, "shipyard-console-broken");
-            return;
+            reason = InvalidVesselMessage;
+            return false;
         }
 
-        if (HasPendingAction(ent.Owner))
+        if (_station.GetOwningStation(ent) is not { } station)
         {
-            Deny(ent, args.Actor, "shipyard-console-action-pending");
-            return;
+            reason = "shipyard-console-station-not-found";
+            return false;
         }
 
-        if (ent.Comp.CurrentShuttle is { } current && Exists(current))
+        var currency = ent.Comp.CurrencyStackType;
+        var balance = currency is { } stackCurrency ? GetStackCurrencyBalance(station, stackCurrency) : 0;
+        TryComp<StationBankAccountComponent>(station, out var bank);
+        if (currency == null && (bank == null || !_cargo.TryGetAccount((station, bank), ent.Comp.Account, out balance)))
         {
-            Deny(ent, args.Actor, "shipyard-console-sell-first");
-            return;
-        }
-
-        if (!TryGetVessel(ent.Comp, args.VesselId, out var vessel))
-        {
-            Deny(ent, args.Actor, InvalidVesselMessage);
-            return;
-        }
-
-        var stationUid = _station.GetOwningStation(ent);
-        if (stationUid is not { } station ||
-            !TryComp<StationBankAccountComponent>(station, out var bank))
-        {
-            Deny(ent, args.Actor, "shipyard-console-station-not-found");
-            return;
-        }
-
-        var balance = GetTicketBalance(station);
-        if (!ent.Comp.UseTickets && !_cargo.TryGetAccount((station, bank), ent.Comp.Account, out balance))
-        {
-            Deny(ent, args.Actor, "shipyard-console-account-not-found");
-            return;
-        }
-
-        if (vessel.Price <= 0)
-        {
-            Deny(ent, args.Actor, InvalidVesselMessage);
-            return;
+            reason = "shipyard-console-account-not-found";
+            return false;
         }
 
         var price = GetPurchasePrice(ent.Comp, vessel.Price);
-        if (balance < price)
+        if (vessel.Price <= 0 || price <= 0)
         {
-            Deny(ent, args.Actor, ent.Comp.UseTickets ? "shipyard-console-insufficient-tickets" : "shipyard-console-insufficient-funds", ("cost", price));
-            return;
+            reason = InvalidVesselMessage;
+            return false;
         }
 
+        context = new PurchaseContext(station, bank, currency, vessel, price);
+        if (balance >= price)
+            return true;
+
+        reason = currency != null ? "shipyard-console-currency-insufficient" : "shipyard-console-insufficient-funds";
+        return false;
+    }
+
+    private bool DoPurchase(Entity<ShipyardConsoleComponent> ent, EntityUid user, PurchaseContext context)
+    {
         _map.CreateMap(out var stagingMapId);
         var purchaseQueued = false;
         try
         {
-            if (!_mapLoader.TryLoadGrid(stagingMapId, vessel.GridPath, out var shuttleGrid, rot: vessel.Rotation))
+            if (!_mapLoader.TryLoadGrid(stagingMapId, context.Vessel.GridPath, out var shuttleGrid, rot: context.Vessel.Rotation))
             {
-                Deny(ent, args.Actor, "shipyard-console-load-failed");
-                return;
+                Deny(ent, user, "shipyard-console-load-failed");
+                return false;
             }
 
             var shuttleUid = shuttleGrid.Value.Owner;
-            if (!TryGetPurchasedShuttleDestination(shuttleUid, station, ent.Comp.PriorityTag, out _))
+            if (!TryGetPurchasedShuttleDestination(shuttleUid, context.Station, ent.Comp.PriorityTag, out _))
             {
-                Deny(ent, args.Actor, "shipyard-console-docking-failed");
-                return;
+                Deny(ent, user, "shipyard-console-docking-failed");
+                return false;
             }
 
-            if (!(ent.Comp.UseTickets
-                    ? TryAdjustTicketBalance(station, -price)
-                    : TryAdjustBankAccount((station, bank), ent.Comp.Account, -price)))
+            if (!(context.CurrencyStackType is { } currency
+                    ? TryAdjustStackCurrencyBalance(context.Station, currency, -context.Price)
+                    : TryAdjustBankAccount((context.Station, context.Bank!), ent.Comp.Account, -context.Price)))
             {
-                Deny(ent, args.Actor, "shipyard-console-transaction-failed");
-                return;
+                Deny(ent, user, "shipyard-console-transaction-failed");
+                return false;
             }
 
             _pendingPurchases.Add(new PendingShipyardPurchase(
                 ent.Owner,
-                args.Actor,
-                station,
+                user,
+                context.Station,
                 _timing.CurTime + ent.Comp.PurchaseDelay,
                 stagingMapId,
                 shuttleUid,
-                vessel,
-                price,
+                context.Vessel,
+                context.Price,
                 ent.Comp.Account,
-                ent.Comp.UseTickets));
+                context.CurrencyStackType));
             purchaseQueued = true;
             UpdateUi(ent);
+            return true;
         }
         finally
         {
@@ -134,7 +167,7 @@ public sealed partial class ShipyardSystem
                 continue;
 
             _pendingPurchases.RemoveAt(i);
-            if (!_consoleQuery.TryComp(purchase.Console, out var console))
+            if (!TryComp<ShipyardConsoleComponent>(purchase.Console, out var console))
             {
                 RefundPendingPurchase(purchase);
                 CleanupPendingPurchase(purchase);
@@ -160,9 +193,15 @@ public sealed partial class ShipyardSystem
         }
 
         if (_station.GetOwningStation(ent) != purchase.Station ||
-            !TryComp<StationBankAccountComponent>(purchase.Station, out _))
+            purchase.CurrencyStackType == null && !HasComp<StationBankAccountComponent>(purchase.Station))
         {
             CancelPendingPurchase(ent, purchase, "shipyard-console-station-not-found");
+            return;
+        }
+
+        if (ent.Comp.CurrencyStackType != purchase.CurrencyStackType)
+        {
+            CancelPendingPurchase(ent, purchase, "shipyard-console-transaction-failed");
             return;
         }
 
@@ -219,13 +258,15 @@ public sealed partial class ShipyardSystem
             LogType.StorePurchase,
             LogImpact.Medium,
             $"{ToPrettyString(purchase.Actor):player} purchased shuttle {ToPrettyString(purchase.Shuttle):shuttle} "
-            + $"({purchase.Vessel.ID}) for {purchase.Price} {(purchase.UseTickets ? "tickets" : "credits")} from {purchase.Account} using "
+            + $"({purchase.Vessel.ID}) for {purchase.Price} {(purchase.CurrencyStackType?.ToString() ?? "credits")} from {purchase.Account} using "
             + $"{ToPrettyString(ent):console}.");
         _audio.PlayPvs(ent.Comp.ConfirmSound, ent);
         if (Exists(purchase.Actor))
             _popup.PopupEntity(Loc.GetString("shipyard-console-purchase-success"), ent, purchase.Actor);
-        Announce(ent, purchase.UseTickets ? "shipyard-console-ticket-purchase-announcement" : "shipyard-console-purchase-announcement",
-            ("ship", Loc.GetString(purchase.Vessel.Name)), ("cost", purchase.Price));
+        Announce(ent, ent.Comp.CurrencyStackType != null
+                ? "shipyard-console-currency-purchase-announcement" : "shipyard-console-purchase-announcement",
+            ("ship", Loc.GetString(purchase.Vessel.Name)), ("cost", purchase.Price),
+            ("currency", ent.Comp.CurrencyStackType is { } currencyType ? Loc.GetString(_prototype.Index(currencyType).Name) : string.Empty));
         UpdateUi(ent);
     }
 
@@ -244,8 +285,8 @@ public sealed partial class ShipyardSystem
 
     private bool RefundPendingPurchase(PendingShipyardPurchase purchase)
     {
-        var refunded = purchase.UseTickets
-            ? TryAdjustTicketBalance(purchase.Station, purchase.Price)
+        var refunded = purchase.CurrencyStackType is { } currency
+            ? TryAdjustStackCurrencyBalance(purchase.Station, currency, purchase.Price)
             : TryComp<StationBankAccountComponent>(purchase.Station, out var bank) &&
               TryAdjustBankAccount((purchase.Station, bank), purchase.Account, purchase.Price);
         if (!refunded)
@@ -258,7 +299,7 @@ public sealed partial class ShipyardSystem
             _adminLogger.Add(
                 LogType.StoreRefund,
                 LogImpact.High,
-                $"Failed to refund {purchase.Price} {(purchase.UseTickets ? "tickets" : "credits")} to {purchase.Account} for cancelled shipyard purchase "
+                $"Failed to refund {purchase.Price} {(purchase.CurrencyStackType?.ToString() ?? "credits")} to {purchase.Account} for cancelled shipyard purchase "
                 + $"{purchase.Vessel.ID} by {ToPrettyString(purchase.Actor):player}.");
             return false;
         }
@@ -266,7 +307,7 @@ public sealed partial class ShipyardSystem
         _adminLogger.Add(
             LogType.StoreRefund,
             LogImpact.Medium,
-            $"Refunded {purchase.Price} {(purchase.UseTickets ? "tickets" : "credits")} to {purchase.Account} for cancelled shipyard purchase "
+            $"Refunded {purchase.Price} {(purchase.CurrencyStackType?.ToString() ?? "credits")} to {purchase.Account} for cancelled shipyard purchase "
             + $"{purchase.Vessel.ID} by {ToPrettyString(purchase.Actor):player}.");
         return true;
     }
@@ -372,6 +413,13 @@ public sealed partial class ShipyardSystem
         _shuttle.TryFTLDock(shuttleUid, destination.Shuttle, destination.FallbackGrid!.Value);
     }
 
+    private readonly record struct PurchaseContext(
+        EntityUid Station,
+        StationBankAccountComponent? Bank,
+        ProtoId<StackPrototype>? CurrencyStackType,
+        ShipyardVesselPrototype Vessel,
+        int Price);
+
     private readonly record struct PurchasedShuttleDestination(
         ShuttleComponent Shuttle,
         DockingConfig? Config,
@@ -387,5 +435,5 @@ public sealed partial class ShipyardSystem
         ShipyardVesselPrototype Vessel,
         int Price,
         ProtoId<CargoAccountPrototype> Account,
-        bool UseTickets);
+        ProtoId<StackPrototype>? CurrencyStackType);
 }
