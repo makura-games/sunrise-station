@@ -30,7 +30,7 @@ public sealed partial class PopupSystem : SharedPopupSystem
     public IReadOnlyCollection<WorldPopupLabel> WorldLabels => _aliveWorldLabels.Values;
     public IReadOnlyCollection<CursorPopupLabel> CursorLabels => _aliveCursorLabels.Values;
 
-    // Sunrise added start - общий вывод текста и чисел
+    // Sunrise added start - оформление уведомлений
     internal _Sunrise.Popups.SunrisePopupPresenter? Presenter { get; set; }
     // Sunrise added end
 
@@ -92,7 +92,7 @@ public sealed partial class PopupSystem : SharedPopupSystem
         EntityUid? entity,
         bool recordReplay,
         EntityUid? origin = null,
-        bool legacyDamage = false) // Sunrise added - выбор старого оформления урона
+        bool useDefaultStyle = false) // Sunrise added - принудительно использовать исходный стиль
     {
         if (message == null)
             return;
@@ -110,7 +110,7 @@ public sealed partial class PopupSystem : SharedPopupSystem
                 _replayRecording.RecordClientMessage(new PopupCoordinatesEvent(message, type, Timing.CurTick, GetNetCoordinates(coordinates), 0));
         }
 
-        var popupData = new WorldPopupData(message, type, coordinates, entity, legacyDamage); // Sunrise edit - не объединяем урон с текстом
+        var popupData = new WorldPopupData(message, type, coordinates, entity, useDefaultStyle); // Sunrise edit - учитываем стиль при объединении
         if (_aliveWorldLabels.TryGetValue(popupData, out var existingLabel))
         {
             WrapAndRepeatPopup(existingLabel, popupData.Message);
@@ -119,7 +119,7 @@ public sealed partial class PopupSystem : SharedPopupSystem
 
         var label = new WorldPopupLabel(coordinates)
         {
-            LegacyDamage = legacyDamage, // Sunrise added - отдельное оформление урона
+            UseDefaultStyle = useDefaultStyle, // Sunrise added - выбор стиля
             Source = entity, // Sunrise added - сохраняем цель для размещения над спрайтом
             Text = message,
             Type = type,
@@ -329,7 +329,7 @@ public sealed partial class PopupSystem : SharedPopupSystem
         if (_aliveWorldLabels.Count == 0 && _aliveCursorLabels.Count == 0)
             return;
 
-        var originalFrameTime = frameTime; // Sunrise added - длительность старого урона не зависит от плашек
+        var originalFrameTime = frameTime; // Sunrise added - исходная длительность сообщений
         frameTime /= Presenter?.Duration ?? 1f; // Sunrise added - длительность мировых и курсорных сообщений
 
         if (_aliveWorldLabels.Count > 0)
@@ -337,8 +337,8 @@ public sealed partial class PopupSystem : SharedPopupSystem
             var aliveWorldToRemove = new ValueList<WorldPopupData>();
             foreach (var (data, label) in _aliveWorldLabels)
             {
-                // Sunrise edit start - сохраняем исходную длительность старых чисел
-                label.TotalTime += label.LegacyDamage
+                // Sunrise edit start - учитываем выбранный стиль
+                label.TotalTime += label.UseDefaultStyle
                     ? originalFrameTime : frameTime;
                 // Sunrise edit end
                 if (label.TotalTime > GetPopupLifetime(label) || Deleted(label.InitialPos.EntityId))
@@ -372,6 +372,8 @@ public sealed partial class PopupSystem : SharedPopupSystem
 
     public abstract class PopupLabel
     {
+        internal _Sunrise.Popups.SunriseTextLayout? TextLayout; // Sunrise added - переносы до изменения текста или масштаба
+
         public PopupType Type = PopupType.Small;
         public string Text { get; set; } = string.Empty;
         public float TotalTime { get; set; }
@@ -380,7 +382,7 @@ public sealed partial class PopupSystem : SharedPopupSystem
 
     public sealed class WorldPopupLabel(EntityCoordinates coordinates) : PopupLabel
     {
-        internal bool LegacyDamage { get; init; } // Sunrise added - ванильные числа
+        internal bool UseDefaultStyle { get; init; } // Sunrise added - исходное оформление
         public EntityUid? Source { get; init; } // Sunrise added - у сообщений по координатам цель отсутствует
 
         /// <summary>
@@ -400,7 +402,7 @@ public sealed partial class PopupSystem : SharedPopupSystem
         PopupType Type,
         EntityCoordinates Coordinates,
         EntityUid? Entity,
-        bool LegacyDamage); // Sunrise added - разделяем ключи урона и уведомлений
+        bool UseDefaultStyle); // Sunrise added - разделяем стили
 
     [UsedImplicitly]
     private record struct CursorPopupData(

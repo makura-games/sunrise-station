@@ -1,3 +1,6 @@
+using Robust.Client.ResourceManagement;
+using Robust.Client.UserInterface;
+using Robust.Shared.Configuration;
 using System.Numerics;
 using Content.Client.Popups;
 using Content.Client.UserInterface.Systems.Chat;
@@ -7,11 +10,40 @@ using Robust.Shared.Utility;
 
 namespace Content.Client._Sunrise.Popups;
 
-public sealed partial class SunriseFloatingPopupSystem
+public sealed partial class SunriseActionPopupSystem : EntitySystem
 {
+    [Dependency] private SunrisePopupSystem _world = default!;
+    [Dependency] private PopupSystem _popups = default!;
+    [Dependency] private IResourceCache _resources = default!;
+    [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private IUserInterfaceManager _ui = default!;
+
+    private SunrisePopupPresenter _presenter = default!;
+    private const int GroupLimit = 128;
+    internal const float AppearanceTime = 0.14f;
     internal const float ActionLifetime = 4f;
     private readonly List<PopupSystem.WorldPopupLabel> _actions = new();
     internal IReadOnlyList<PopupSystem.WorldPopupLabel> Actions => _actions;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        InitializeSettings();
+        SubscribeNetworkEvent<SunriseEmotePopupEvent>(OnEmotePopup);
+        _presenter = new SunrisePopupPresenter(this, _world, _popups, _resources);
+        _world.Register(_presenter);
+        _popups.Presenter = Settings.EnhancedText ? _presenter : null;
+    }
+
+    public override void Shutdown()
+    {
+        _popups.Presenter = null;
+        _world.Layers.Remove(_presenter);
+        ClearActions();
+        base.Shutdown();
+    }
+
+    internal void ClearActions() => _actions.Clear();
 
     private void OnEmotePopup(SunriseEmotePopupEvent message)
     {
@@ -53,8 +85,9 @@ public sealed partial class SunriseFloatingPopupSystem
         return true;
     }
 
-    private void UpdateActions(float frameTime)
+    public override void FrameUpdate(float frameTime)
     {
+        base.FrameUpdate(frameTime);
         for (var i = _actions.Count - 1; i >= 0; i--)
         {
             var action = _actions[i];

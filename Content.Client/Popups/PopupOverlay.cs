@@ -87,8 +87,8 @@ public sealed class PopupOverlay : Overlay
 
         foreach (var popup in _popup.WorldLabels)
         {
-            // Sunrise added start - старые числа рисуем независимо от оформления обычных уведомлений
-            if (_popup.Presenter != null && !popup.LegacyDamage)
+            // Sunrise added start - пропускаем сообщения, переданные новому слою
+            if (_popup.Presenter != null && !popup.UseDefaultStyle)
                 continue;
             // Sunrise added end
 

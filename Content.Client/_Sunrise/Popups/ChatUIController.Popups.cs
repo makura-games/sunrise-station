@@ -12,7 +12,7 @@ public sealed partial class ChatUIController
         if (message.Channel != ChatChannel.Emotes)
             return false;
 
-        return _ent.System<SunriseFloatingPopupSystem>().TryAddAction(sender, message.WrappedMessage, SpeechBubbleCap);
+        return _ent.System<SunriseActionPopupSystem>().TryAddAction(sender, message.WrappedMessage, SpeechBubbleCap);
     }
 
     /// <summary>
@@ -31,18 +31,5 @@ public sealed partial class ChatUIController
             null);
 
         EnqueueSpeechBubble(sender, chatMsg, SpeechBubble.SpeechType.Emote);
-    }
-
-    // Речь, шёпот и LOOC остаются в чате. Учитываем их фактические границы над персонажем.
-    internal void ReserveSpeechBubbles(SunrisePopupPlacement placement)
-    {
-        foreach (var bubbles in _activeSpeechBubbles.Values)
-        {
-            foreach (var bubble in bubbles)
-            {
-                if (bubble.VisibleInTree && bubble.Modulate.A > 0 && bubble.PixelHeight > 0)
-                    placement.Reserve((UIBox2)bubble.GlobalPixelRect);
-            }
-        }
     }
 }
