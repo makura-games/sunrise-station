@@ -66,9 +66,13 @@ public partial class InteractionsPanel
         if (!TryComp<UserInterfaceComponent>(ev.User, out var uiComp))
             return;
 
-        if (!Exists(ev.Target) || !HasComp<InteractionsComponent>(ev.Target) ||
-            _mobState.IsIncapacitated(ev.User) || _mobState.IsIncapacitated(ev.Target) ||
-            !_actionBlocker.CanInteract(ev.User, ev.Target))
+        if (!Exists(ev.Target) || !HasComp<InteractionsComponent>(ev.Target))
+            return;
+
+        if (_mobState.IsIncapacitated(ev.User) || _mobState.IsIncapacitated(ev.Target))
+            return;
+
+        if (!_actionBlocker.CanInteract(ev.User, ev.Target))
             return;
 
         OpenUI((ev.User, uiComp), ev.Target);
