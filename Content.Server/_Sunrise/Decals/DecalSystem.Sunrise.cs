@@ -16,11 +16,13 @@ public sealed partial class DecalSystem
             return 0;
 
         var removed = 0;
-        foreach (var id in decalIds)
+        for (var i = 0; i < decalIds.Count; i++)
         {
+            var id = decalIds[i];
+        
             if (!decals.Decals.Remove(id))
                 continue;
-
+        
             FreeDecalId(decals, id);
             removed++;
         }
