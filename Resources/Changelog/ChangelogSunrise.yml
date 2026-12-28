@@ -5589,3 +5589,10 @@
     message: Исправлена задержка реакции икры королевы карпов на изменение объёма жидкости под ней.
   id: 2098
   url: https://github.com/makura-games/sunrise-station/pull/5049
+- author: Kaiten
+  time: '2026-12-28T07:11:17.0000000+00:00'
+  changes:
+  - type: Fix
+    message: В КПК ДО и из обучения больше нельзя класть любые предметы.
+  id: 2099
+  url: https://github.com/makura-games/sunrise-station/pull/5058
