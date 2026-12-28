@@ -19,8 +19,9 @@ public sealed partial class HumanoidProfileEditor
 
     protected override void ExitedTree()
     {
-        _cfgManager.UnsubValueChanged(SunriseCCVars.ArrivalsIgnoreSpawnPriority, OnIgnoreSpawnPriorityChanged);
         base.ExitedTree();
+
+        _cfgManager.UnsubValueChanged(SunriseCCVars.ArrivalsIgnoreSpawnPriority, OnIgnoreSpawnPriorityChanged);
     }
 
     private void OnIgnoreSpawnPriorityChanged(bool ignore)
