@@ -17,7 +17,6 @@ namespace Content.Client.Info
         private ValueList<(CVarDef<string> cVar, Button button)> _infoLinks;
 
         // Sunrise added start
-        public Button ExperimentalBuildButton { get; } = new() { Visible = false };
         public Button RoadmapButton { get; } = new();
         // Sunrise added end
 
@@ -50,7 +49,6 @@ namespace Content.Client.Info
             var changelogButton = new ChangelogButton();
             changelogButton.OnPressed += args => UserInterfaceManager.GetUIController<ChangelogUIController>().ToggleWindow();
             buttons.AddChild(changelogButton);
-            buttons.AddChild(ExperimentalBuildButton); // Sunrise added
 
             // Sunrise added start
             RoadmapButton.Text = Loc.GetString("server-info-roadmap-button");

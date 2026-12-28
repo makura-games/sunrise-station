@@ -1,5 +1,4 @@
-﻿using Content.Client._Sunrise.JoinNotices;
-using Content.Client._Sunrise.Roadmap;
+﻿using Content.Client._Sunrise.Roadmap;
 using Content.Client.Stylesheets;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared.CCVar;
@@ -19,11 +18,6 @@ public sealed partial class SunriseLobbyGui
 
     private void SetupButtonsBinding()
     {
-        LinkBanner.ExperimentalBuildButton.Text = _loc.GetString("sunrise-experimental-build-button");
-        LinkBanner.ExperimentalBuildButton.ToolTip = _loc.GetString("sunrise-experimental-build-window-title");
-        LinkBanner.ExperimentalBuildButton.OnPressed += _ =>
-            UserInterfaceManager.GetUIController<ExperimentalBuildNoticeUIController>().ToggleWindow();
-
         TutorialButton.OnPressed += _ =>
             UserInterfaceManager.GetUIController<TutorialUIController>().ToggleTutorial();
 
@@ -158,13 +152,6 @@ public sealed partial class SunriseLobbyGui
         base.Dispose(disposing);
     }
 
-    private void OnExperimentalBuildChanged(string _)
-    {
-        var controller = UserInterfaceManager.GetUIController<ExperimentalBuildNoticeUIController>();
-        LinkBanner.ExperimentalBuildButton.Visible = controller.HasConfiguredNotice;
-        SetUnreadStyle(LinkBanner.ExperimentalBuildButton, controller.HasUnreadFeatures);
-    }
-
     private void OnRoadmapChanged(string _)
     {
         var controller = UserInterfaceManager.GetUIController<RoadmapUIController>();
@@ -185,8 +172,6 @@ public sealed partial class SunriseLobbyGui
             return;
 
         _cfgHandlersSubscribed = true;
-        _cfg.OnValueChanged(SunriseCCVars.ExperimentalBuildNoticeId, OnExperimentalBuildChanged, true);
-        _cfg.OnValueChanged(SunriseCCVars.ExperimentalBuildReadFeatures, OnExperimentalBuildChanged);
         _cfg.OnValueChanged(SunriseCCVars.RoadmapId, OnRoadmapChanged, true);
         _cfg.OnValueChanged(SunriseCCVars.RoadmapLastSeenHash, OnRoadmapChanged);
 
@@ -207,8 +192,6 @@ public sealed partial class SunriseLobbyGui
             return;
 
         _cfgHandlersSubscribed = false;
-        _cfg.UnsubValueChanged(SunriseCCVars.ExperimentalBuildNoticeId, OnExperimentalBuildChanged);
-        _cfg.UnsubValueChanged(SunriseCCVars.ExperimentalBuildReadFeatures, OnExperimentalBuildChanged);
         _cfg.UnsubValueChanged(SunriseCCVars.RoadmapId, OnRoadmapChanged);
         _cfg.UnsubValueChanged(SunriseCCVars.RoadmapLastSeenHash, OnRoadmapChanged);
 
