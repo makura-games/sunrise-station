@@ -62,17 +62,19 @@ public sealed partial class SharedTimeDilationSystem
         if (!found)
             return;
 
-        var payload = Spawn(null, MapCoordinates.Nullspace);
-        foreach (var component in AllComps(args.Hitscan))
-        {
-            // Копию выстрела удаляет импульс после попадания или продолжения луча.
-            if (component is not MetaDataComponent and not TransformComponent and not TimedDespawnComponent)
-                CopyComp(args.Hitscan, payload, component);
-        }
-
         var position = new MapCoordinates(origin.Position + direction * closest, origin.MapId);
         var uid = Spawn(HitscanPulse, position);
         var pulse = Comp<TimeDilatedHitscanComponent>(uid);
+        var payload = args.Hitscan;
+        if (!TryComp<TimeDilatedHitscanPayloadComponent>(payload, out var owner))
+        {
+            owner = AddComp<TimeDilatedHitscanPayloadComponent>(payload);
+            RemComp<TimedDespawnComponent>(payload);
+            _fieldTransform.DetachEntity(payload, Transform(payload));
+        }
+
+        // При отражении или входе в следующее поле выстрел переходит к новому импульсу.
+        owner.Pulse = uid;
         pulse.Payload = payload;
         pulse.Gun = args.Gun;
         pulse.Shooter = args.Shooter;
@@ -179,7 +181,8 @@ public sealed partial class SharedTimeDilationSystem
 
     private void OnHitscanPulseShutdown(Entity<TimeDilatedHitscanComponent> ent, ref ComponentShutdown args)
     {
-        if (ent.Comp.Payload.IsValid())
+        if (TryComp<TimeDilatedHitscanPayloadComponent>(ent.Comp.Payload, out var owner) &&
+            owner.Pulse == ent.Owner)
             QueueDel(ent.Comp.Payload);
     }
 

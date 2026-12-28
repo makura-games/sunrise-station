@@ -16,8 +16,6 @@
   id: SunriseMechHitscanIgnitionRedLaser
   parent: [ IgnitionRedLaser, BaseSunriseMechHitscan ]
   categories: [ HideSpawnMenu ]
-  components:
-  - type: HitscanIgnite
 
 - type: entity
   id: SunriseMechHitscanRedHeavyLaser

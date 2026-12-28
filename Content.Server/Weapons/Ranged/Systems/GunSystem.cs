@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Server.Cargo.Systems;
+using Content.Shared._Sunrise.TimeDilation; // Sunrise added
 using Content.Server.Weapons.Ranged.Components;
 using Content.Shared.Cargo;
 using Content.Shared.Damage;
@@ -147,7 +148,10 @@ public sealed partial class GunSystem : SharedGunSystem
                     };
                     RaiseLocalEvent(ent.Value, ref hitscanEv);
 
-                    Del(ent);
+                    // Sunrise edit start - перехваченный выстрел удалит последний импульс
+                    if (!HasComp<TimeDilatedHitscanPayloadComponent>(ent.Value))
+                        Del(ent);
+                    // Sunrise edit end
 
                     Audio.PlayPredicted(gun.Comp.SoundGunshotModified, gun, user);
                     break;
