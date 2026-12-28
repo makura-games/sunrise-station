@@ -5643,3 +5643,10 @@
   media:
   - url: https://github.com/user-attachments/assets/29cb7e88-7593-465a-bce6-48e855ab2e4e
     description: image
+- author: VigersRay
+  time: '2026-12-28T16:13:48.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Ставни теперь не блокируются стеклом находящимся под ними.
+  id: 2105
+  url: https://github.com/makura-games/sunrise-station/pull/5059
