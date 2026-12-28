@@ -302,7 +302,7 @@ public sealed partial class StatsBoardSystem
 
     private static string FormatTime(TimeSpan time) => time.ToString(@"hh\:mm\:ss");
 
-    private static void AppendLoc(StringBuilder sb, string key, params (string, object)[] args)
+    private void AppendLoc(StringBuilder sb, string key, params (string, object)[] args)
     {
         sb.Append(args.Length == 0 ? Loc.GetString(key) : Loc.GetString(key, args));
         sb.Append('\n');
