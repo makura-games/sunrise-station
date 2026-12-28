@@ -1,4 +1,6 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using Runtime = System.Runtime.CompilerServices;
+using Robust.Shared.Timing;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading.Tasks;
 using Content.Server._Sunrise.AnnouncementSpeaker;
@@ -24,6 +26,9 @@ namespace Content.Server._Sunrise.TTS;
 // ReSharper disable once InconsistentNaming
 public sealed partial class TTSSystem : EntitySystem
 {
+    [Dependency] private IGameTiming _timing = default!;
+    private readonly Runtime.ConditionalWeakTable<ICommonSession, Runtime.StrongBox<TimeSpan>> _sampleCooldowns = new();
+
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private TTSManager _ttsManager = default!;
     [Dependency] private SharedTransformSystem _xforms = default!;
@@ -71,7 +76,7 @@ public sealed partial class TTSSystem : EntitySystem
         SubscribeLocalEvent<CollectiveMindSpokeEvent>(OnCollectiveMindSpokeEvent);
         SubscribeLocalEvent<AnnouncementSpeakerEvent>(OnAnnouncementSpeaker);
 
-        SubscribeNetworkEvent<RequestPreviewTTSEvent>(OnRequestPreviewTTS);
+        SubscribeNetworkEvent<RequestTtsSampleEvent>(OnRequestTtsSample);
         SubscribeNetworkEvent<ClientOptionTTSEvent>(OnClientOptionTTS);
     }
 
@@ -80,18 +85,38 @@ public sealed partial class TTSSystem : EntitySystem
         _radioEffect = value;
     }
 
-    private async void OnRequestPreviewTTS(RequestPreviewTTSEvent ev, EntitySessionEventArgs args)
+    private async void OnRequestTtsSample(RequestTtsSampleEvent ev, EntitySessionEventArgs args)
     {
-        if (!_isEnabled ||
-            !ProtoMan.TryIndex<TTSVoicePrototype>(ev.VoiceId, out var protoVoice))
+        if (!Enum.IsDefined(ev.Source))
             return;
 
-        var previewText = _rng.Pick(_sampleText);
-        var soundData = await GenerateTTS(previewText, protoVoice);
-        if (soundData is null)
+        var session = args.SenderSession;
+        var next = _sampleCooldowns.GetOrCreateValue(session);
+        var now = _timing.RealTime;
+        if (now < next.Value)
+        {
+            RaiseNetworkEvent(new TtsSampleEvent(ev.Id, []), session);
             return;
+        }
 
-        RaiseNetworkEvent(new PlayTTSEvent(soundData), Filter.SinglePlayer(args.SenderSession));
+        next.Value = now + TimeSpan.FromSeconds(RequestTtsSampleEvent.CooldownSeconds);
+        var voice = ev.Source == TtsSampleSource.Announcement ? _defaultAnnounceVoice : ev.VoiceId;
+        byte[]? data = null;
+        if (_isEnabled && GetVoicePrototype(voice, out var prototype))
+        {
+            var effect = ev.Source switch
+            {
+                TtsSampleSource.Radio => _radioEffect,
+                TtsSampleSource.Announcement => _cfg.GetCVar(SunriseCCVars.TTSAnnounceEffect),
+                _ => null,
+            };
+            // При подборе голоса меняем реплики, при сравнении громкости оставляем одну фразу.
+            var text = ev.Source == TtsSampleSource.Character ? _rng.Pick(_sampleText) : _sampleText[0];
+            data = await GenerateTTS(text, prototype, effect);
+        }
+
+        if (session.Status != Robust.Shared.Enums.SessionStatus.Disconnected)
+            RaiseNetworkEvent(new TtsSampleEvent(ev.Id, data ?? []), Filter.SinglePlayer(session));
     }
 
     private async void OnClientOptionTTS(ClientOptionTTSEvent ev, EntitySessionEventArgs args)

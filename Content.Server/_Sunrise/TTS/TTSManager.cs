@@ -120,7 +120,7 @@ public sealed partial class TTSManager
         query["rate"] = body.Rate;
         query["file"] = "1";
         query["ext"] = "ogg";
-        if (body.Effect != null)
+        if (!string.IsNullOrWhiteSpace(body.Effect))
             query["effect"] = body.Effect;
 
         uriBuilder.Query = query.ToString();
