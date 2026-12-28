@@ -1,9 +1,6 @@
-﻿using Content.Client._Sunrise.Roadmap;
-using Content.Client.Stylesheets;
-using Content.Shared._Sunrise.SunriseCCVars;
+﻿using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared.CCVar;
 using Robust.Client.UserInterface;
-using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Input;
 
 using TutorialUIController = Content.Client._Sunrise.Tutorial.TutorialWindow.TutorialUIController;
@@ -152,28 +149,12 @@ public sealed partial class SunriseLobbyGui
         base.Dispose(disposing);
     }
 
-    private void OnRoadmapChanged(string _)
-    {
-        var controller = UserInterfaceManager.GetUIController<RoadmapUIController>();
-        SetUnreadStyle(LinkBanner.RoadmapButton, controller.HasUnreadChanges);
-    }
-
-    private static void SetUnreadStyle(Button button, bool unread)
-    {
-        if (unread)
-            button.AddStyleClass(StyleClass.Negative);
-        else
-            button.RemoveStyleClass(StyleClass.Negative);
-    }
-
     private void SubscribeCfgHandlers()
     {
         if (_cfgHandlersSubscribed)
             return;
 
         _cfgHandlersSubscribed = true;
-        _cfg.OnValueChanged(SunriseCCVars.RoadmapId, OnRoadmapChanged, true);
-        _cfg.OnValueChanged(SunriseCCVars.RoadmapLastSeenHash, OnRoadmapChanged);
 
         _cfg.OnValueChanged(SunriseCCVars.LobbyOpacity, OnLobbyOpacityChanged, true);
         _cfg.OnValueChanged(SunriseCCVars.ServersHubEnable, OnServersHubEnableChanged, true);
@@ -192,8 +173,6 @@ public sealed partial class SunriseLobbyGui
             return;
 
         _cfgHandlersSubscribed = false;
-        _cfg.UnsubValueChanged(SunriseCCVars.RoadmapId, OnRoadmapChanged);
-        _cfg.UnsubValueChanged(SunriseCCVars.RoadmapLastSeenHash, OnRoadmapChanged);
 
         _cfg.UnsubValueChanged(SunriseCCVars.LobbyOpacity, OnLobbyOpacityChanged);
         _cfg.UnsubValueChanged(SunriseCCVars.ServersHubEnable, OnServersHubEnableChanged);

@@ -16,10 +16,6 @@ namespace Content.Client.Info
 
         private ValueList<(CVarDef<string> cVar, Button button)> _infoLinks;
 
-        // Sunrise added start
-        public Button RoadmapButton { get; } = new();
-        // Sunrise added end
-
         public LinkBanner()
         {
             var buttons = new BoxContainer
@@ -50,10 +46,8 @@ namespace Content.Client.Info
             changelogButton.OnPressed += args => UserInterfaceManager.GetUIController<ChangelogUIController>().ToggleWindow();
             buttons.AddChild(changelogButton);
 
-            // Sunrise added start
-            RoadmapButton.Text = Loc.GetString("server-info-roadmap-button");
-            RoadmapButton.OnPressed += _ => UserInterfaceManager.GetUIController<RoadmapUIController>().ToggleRoadmap();
-            buttons.AddChild(RoadmapButton);
+            // Sunrise added start - дорожная карта
+            buttons.AddChild(new RoadmapButton(_cfg));
             // Sunrise added end
 
             void AddInfoButton(string loc, CVarDef<string> cVar)
