@@ -89,7 +89,9 @@ public sealed partial class JoinNoticeUIController : UIController,
 
     private BaseWindow? TryOpenQueuedNotice(JoinNoticePrototype proto, string hash)
     {
-        if (_openWindows.ContainsKey(proto.ID) || !ShouldShow(proto, out var currentHash))
+        // Пока открыты правила, сервер мог снять объявление.
+        if (!JoinNoticeStorage.ParseIds(_cfg.GetCVar(SunriseCCVars.JoinNoticesIds)).Contains(proto.ID) ||
+            _openWindows.ContainsKey(proto.ID) || !ShouldShow(proto, out var currentHash))
             return null;
 
         if (currentHash != hash)

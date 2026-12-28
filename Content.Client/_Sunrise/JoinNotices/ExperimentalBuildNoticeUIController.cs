@@ -37,7 +37,14 @@ public sealed partial class ExperimentalBuildNoticeUIController : UIController,
     {
         base.Initialize();
 
-        _cfg.OnValueChanged(SunriseCCVars.ExperimentalBuildNoticeId, _ => TryEnqueueNotice());
+        _cfg.OnValueChanged(SunriseCCVars.ExperimentalBuildNoticeId, _ =>
+        {
+            if (_window != null)
+                return;
+
+            _joinWindowQueue.Cancel(JoinWindowId);
+            TryEnqueueNotice();
+        });
         _netManager.Disconnect += OnDisconnected;
     }
 
@@ -126,7 +133,8 @@ public sealed partial class ExperimentalBuildNoticeUIController : UIController,
 
     private BaseWindow? TryOpenQueuedNotice(ExperimentalBuildNoticePrototype proto, string currentHash)
     {
-        if (_window != null || !ShouldShow(proto, currentHash))
+        if (_window != null || _cfg.GetCVar(SunriseCCVars.ExperimentalBuildNoticeId) != proto.ID ||
+            !ShouldShow(proto, currentHash))
             return null;
 
         var window = OpenWindowInternal(proto, requireUnread: true);
