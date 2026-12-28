@@ -21,6 +21,21 @@
                 <CheckBox Name="DamageOverlayEnableCheckBox" Text="{Loc 'ui-options-damage-overlay-enable'}" />
                 <CheckBox Name="DamageOverlaySelfCheckBox" Text="{Loc 'ui-options-damage-overlay-self'}" />
                 <CheckBox Name="DamageOverlayStructuresCheckBox" Text="{Loc 'ui-options-damage-overlay-structures'}" />
+                <CheckBox Name="PopupHealing" Text="{Loc 'sunrise-popup-settings-healing'}" />
+                <CheckBox Name="PopupFractions" Text="{Loc 'sunrise-popup-settings-fractions'}"
+                          ToolTip="{Loc 'sunrise-popup-settings-fractions-hint'}" />
+                <Label Text="{Loc 'sunrise-popup-settings-appearance'}" StyleClasses="LabelKeyText" Margin="0 8 0 0" />
+                <CheckBox Name="EnhancedDamagePopups" Text="{Loc 'sunrise-popup-settings-enhanced-damage'}"
+                          ToolTip="{Loc 'sunrise-popup-settings-enhanced-damage-hint'}" />
+                <ui:OptionDropDown Name="DamageTheme" Title="{Loc 'sunrise-popup-settings-theme'}" />
+                <ui:OptionSlider Name="PopupNumberScale" Title="{Loc 'sunrise-popup-settings-number-scale'}" />
+                <ui:OptionSlider Name="DamageOpacity" Title="{Loc 'sunrise-popup-settings-opacity'}" />
+                <ui:OptionSlider Name="DamageDuration" Title="{Loc 'sunrise-popup-settings-duration'}" />
+                <CheckBox Name="DamageAnimations" Text="{Loc 'sunrise-popup-settings-animations'}" />
+                <CheckBox Name="DamageAvoidOverlap" Text="{Loc 'sunrise-popup-settings-avoid-overlap'}" />
+                <CheckBox Name="PopupIcons" Text="{Loc 'sunrise-popup-settings-icons'}"
+                          ToolTip="{Loc 'sunrise-popup-settings-icons-hint'}" />
+
                 <CheckBox Name="TracesCheckBox"
                           Text="{Loc 'ui-options-trace'}"
                           ToolTip="{Loc 'ui-options-trace-tooltip'}" />
