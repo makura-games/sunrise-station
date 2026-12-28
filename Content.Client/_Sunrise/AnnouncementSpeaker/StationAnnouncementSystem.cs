@@ -78,8 +78,10 @@ public sealed partial class StationAnnouncementSystem : EntitySystem
                 if (!Deleted(entity))
                     Del(entity);
             }
+
             buffer.Stream.Dispose();
         }
+
         _retiredBuffers.Clear();
 
         foreach (var stream in _cachedMonoSignals.Values)
@@ -120,6 +122,7 @@ public sealed partial class StationAnnouncementSystem : EntitySystem
                     playback.SignalTrack.Speakers = ev.Speakers;
                     playback.SignalTrack.NextSelection = TimeSpan.Zero;
                 }
+
                 if (playback.SpeechTrack != null)
                 {
                     playback.SpeechTrack.Speakers = ev.Speakers;
@@ -147,9 +150,11 @@ public sealed partial class StationAnnouncementSystem : EntitySystem
         DisposeRetiredBuffers();
 
         _idlePlaybacks.Clear();
+
         foreach (var (station, playback) in _playbacks)
         {
             UpdatePlayback(playback, frameTime);
+
             if (playback.Current == null && playback.Queue.Count == 0 && playback.BackgroundSignal == null)
                 _idlePlaybacks.Add(station);
         }
@@ -350,8 +355,10 @@ public sealed partial class StationAnnouncementSystem : EntitySystem
             playback.SpeechDuration = speechDuration;
             playback.Started = now;
             playback.Phase = AnnouncementPhase.Finished;
+
             return true;
         }
+
         return false;
     }
 
@@ -376,6 +383,7 @@ public sealed partial class StationAnnouncementSystem : EntitySystem
                     var (samples, sampleRate) = StationAnnouncementWave.DecodeMono(data);
                     var mono = _audioManager.LoadAudioRaw(samples, 1, sampleRate, path);
                     _cachedMonoSignals[resPath] = mono;
+
                     return (mono, true);
                 }
             }
@@ -395,6 +403,7 @@ public sealed partial class StationAnnouncementSystem : EntitySystem
             stream.Dispose();
             throw new InvalidDataException("Station announcement audio must be mono.");
         }
+
         return new OwnedBuffer(stream);
     }
 
@@ -405,6 +414,7 @@ public sealed partial class StationAnnouncementSystem : EntitySystem
             _xformQuery.TryGetComponent(speaker.Value, out var speakerTransform) && speakerTransform.MapID != MapId.Nullspace)
         {
             coordinates = new EntityCoordinates(speaker.Value, Vector2.Zero);
+
             return true;
         }
 
@@ -412,10 +422,12 @@ public sealed partial class StationAnnouncementSystem : EntitySystem
             _xformQuery.TryGetComponent(grid.Value, out var gridTransform) && gridTransform.MapID != MapId.Nullspace)
         {
             coordinates = new EntityCoordinates(grid.Value, source.Coordinates.Position);
+
             return true;
         }
 
         coordinates = default;
+
         return false;
     }
 
@@ -427,6 +439,7 @@ public sealed partial class StationAnnouncementSystem : EntitySystem
             if (stream.Speaker.Speaker == track.Selected && !TerminatingOrDeleted(stream.Audio))
                 selectedExists = true;
         }
+
         if (!selectedExists)
             track.Selected = null;
 
@@ -438,9 +451,11 @@ public sealed partial class StationAnnouncementSystem : EntitySystem
         {
             if (source.VolumeModifier <= 0f || source.Range <= 0f || !TryGetCoordinates(source, out var coordinates))
                 continue;
+
             var map = _xforms.ToMapCoordinates(coordinates);
             if (map.MapId != listener.MapId)
                 continue;
+
             var delta = map.Position - listener.Position;
             var distance = delta.Length();
             if (distance > source.Range)
@@ -496,10 +511,12 @@ public sealed partial class StationAnnouncementSystem : EntitySystem
                 break;
             }
         }
+
         if (offset >= track.Stream.Length.TotalSeconds)
             return;
 
         (EntityUid Entity, AudioComponent Component)? playing;
+
         if (track.IsPositional)
         {
             playing = _audio.PlayStatic(track.Stream, target, null, track.Params
@@ -620,6 +637,7 @@ public sealed partial class StationAnnouncementSystem : EntitySystem
             if (!TerminatingOrDeleted(stream.Audio) && stream.Audio.Comp.Playing)
                 return true;
         }
+
         return false;
     }
 
@@ -698,6 +716,7 @@ public sealed partial class StationAnnouncementSystem : EntitySystem
             FinishCurrent(playback);
             playback.Queue.Clear();
         }
+
         _playbacks.Clear();
         _idlePlaybacks.Clear();
     }
@@ -716,8 +735,10 @@ public sealed partial class StationAnnouncementSystem : EntitySystem
                     break;
                 }
             }
+
             if (!deleted)
                 continue;
+
             buffer.Stream.Dispose();
             _retiredBuffers.RemoveAt(i);
         }
