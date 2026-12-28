@@ -36,7 +36,13 @@ public partial class ChatBox : UIWidget
 
     public ChatSelectChannel SelectedChannel => ChatInput.ChannelSelector.SelectedChannel;
 
-    public ChatBox()
+    // Sunrise edit start - превью работает без получения сообщений игрового чата.
+    public ChatBox() : this(true)
+    {
+    }
+
+    protected ChatBox(bool register)
+    // Sunrise edit end
     {
         RobustXamlLoader.Load(this);
         _sawmill = _log.GetSawmill("chat");
@@ -51,6 +57,10 @@ public partial class ChatBox : UIWidget
         ChatInput.FilterButton.Popup.OnChannelFilter += OnChannelFilter;
         ChatInput.FilterButton.Popup.OnNewHighlights += OnNewHighlights;
         _controller = UserInterfaceManager.GetUIController<ChatUIController>();
+        // Sunrise added start - пример в настройках не участвует в обмене сообщениями раунда
+        if (!register)
+            return;
+        // Sunrise added end
         _controller.MessageAdded += OnMessageAdded;
         _controller.HighlightsUpdated += OnHighlightsUpdated;
         _controller.RegisterChat(this);

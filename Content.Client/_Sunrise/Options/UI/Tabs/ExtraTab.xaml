@@ -24,6 +24,7 @@
                 </ScrollContainer>
                 <ScrollContainer Name="PopupPage" HScrollEnabled="False">
                     <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="4">
+                        <settings:SettingsPreviewPanel Name="PopupSlot" Margin="0 0 0 12" />
                         <Label Text="{Loc 'sunrise-popup-settings-heading'}" StyleClasses="LabelKeyText" />
                         <CheckBox Name="EnhancedPopups" Text="{Loc 'sunrise-popup-settings-enhanced'}"
                                   ToolTip="{Loc 'sunrise-popup-settings-enhanced-hint'}" />
@@ -44,6 +45,7 @@
                 </ScrollContainer>
                 <ScrollContainer Name="DamagePage" HScrollEnabled="False">
                     <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="4">
+                        <settings:SettingsPreviewPanel Name="DamageSlot" Margin="0 0 0 12" />
                         <Label Text="{Loc 'sunrise-popup-settings-numbers'}" StyleClasses="LabelKeyText" />
                         <CheckBox Name="DamageOverlayEnableCheckBox" Text="{Loc 'ui-options-damage-overlay-enable'}" />
                         <CheckBox Name="DamageOverlaySelfCheckBox" Text="{Loc 'ui-options-damage-overlay-self'}" />
@@ -97,9 +99,11 @@
                                          ToolTip="{Loc 'ui-options-tts-radio-volume-tooltip'}" />
                         <ui:OptionSlider Name="SliderTtsAnnounce" Title="{Loc 'ui-options-tts-speaker-volume'}"
                                          ToolTip="{Loc 'ui-options-tts-announce-volume-tooltip'}" />
+                        <Label Name="TtsSampleStatus" Visible="False" />
                     </BoxContainer>
                 </ScrollContainer>
                 <BoxContainer Name="GraphicsPage" Orientation="Vertical">
+                    <settings:SettingsPreviewPanel Name="GraphicsSlot" Margin="8 8 8 0" />
                     <ScrollContainer HScrollEnabled="False" VerticalExpand="True">
                         <BoxContainer Orientation="Vertical" Margin="8">
                             <!-- Графика -->
@@ -116,6 +120,7 @@
                 </BoxContainer>
                 <ScrollContainer Name="ChatPage" HScrollEnabled="False">
                     <BoxContainer Orientation="Vertical" Margin="8">
+                        <settings:SettingsPreviewPanel Name="ChatSlot" Margin="0 0 0 12" />
                         <Label Text="{Loc 'sunrise-settings-chat'}" StyleClasses="LabelKeyText" />
                         <CheckBox Name="ChatIconsEnableCheckBox" Text="{Loc 'ui-options-chat-icons-enable'}" />
                         <CheckBox Name="ChatPointingVisualsEnableCheckBox"

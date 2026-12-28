@@ -148,12 +148,14 @@ public sealed partial class ExtraTab : Control
     protected override void EnteredTree()
     {
         base.EnteredTree();
+        UpdatePreviewPage();
 
         _cfg.OnValueChanged(SunriseCCVars.LobbyBackgroundPreset, OnLobbyBackgroundPresetChanged, true);
     }
 
     protected override void ExitedTree()
     {
+        ClearPreview();
         base.ExitedTree();
 
         _cfg.UnsubValueChanged(SunriseCCVars.LobbyBackgroundPreset, OnLobbyBackgroundPresetChanged);

@@ -18,6 +18,8 @@ public sealed partial class ExtraTab
             "sunrise-settings-chat",
             "ui-options-tab-controls");
 
+        InitializePreviews();
+
         _dependencies.Add(() => TtsClientCheckBox.Pressed,
             TtsClientCheckBoxQueue,
             TtsRadioGhostCheckBox,
@@ -61,6 +63,7 @@ public sealed partial class ExtraTab
     private void UpdateDependencies()
     {
         _dependencies.Update();
+        _refreshPreview?.Invoke();
         _layout.UpdateToolTips();
         var type = (string?) DropDownLobbyBackgroundType.Button.SelectedMetadata ?? LobbyBackgroundRandom;
         if (_visibleBackgroundType == type)
