@@ -559,7 +559,9 @@ namespace Content.Server.Construction
             }
 
             // Sunrise added start - резервируем квоту на карте строительства до ожидания
-            if (!_radialConstruction.TryReserveConstruction(user, ev.PrototypeName, location, out var quotaReservation))
+            RadialConstructionSystem.ConstructionReservation? quotaReservation = null;
+            if (_radialConstruction.GetRecipes(ev.PrototypeName).Any() &&
+                !_radialConstruction.TryReserveConstruction(user, ev.PrototypeName, location, out quotaReservation))
             {
                 Cleanup();
                 return;
