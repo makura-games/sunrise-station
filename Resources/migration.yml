@@ -1354,6 +1354,19 @@ SyndieBreachingHammer: null
 SecBreachingHammer: null
 WeaponEnergyShotgun: SpawnPointWardenWeapon
 CargoTelepad: SunriseCargoTelepadInactive # TODO: Убрать 18.05.2027
+MagazineGrenadeEmptyExtended: MagazineGrenadeEmpty
+MagazineGrenadeFragExtended: MagazineGrenadeFrag
+MagazineGrenadeEMPExtended: MagazineGrenadeEMP
+MagazineGrenadeFlashExtended: MagazineGrenadeFlash
+MagazineGrenadeBlastExtended: MagazineGrenadeBlast
+MagazineGrenadeBatonExtended: MagazineGrenadeBaton
+MagazineAK570_90mmHE: SunriseMagazineAK570
+MagazineDravon75mmHE: MagazineGrenadeFrag
+CartridgeDravon75mmHE: ShellFragArtillery
+Cartridge90mmAutoHE: ShellFragArtillery
+SunriseCratePirateDravon75mmAmmo: null
+GrenadeEMPTarnyx: GrenadeEMP
+
 # region Sunrise-End
 
 # 2026-07-16
@@ -1650,22 +1663,3 @@ DrinkWaterJug: JugWater
 
 #2026-09-05
 AsimovCircuitBoard: CrewsimovCircuitBoard
-
-# Sunrise edit - замена удалённых артиллерийских боеприпасов на картах
-MagazineGrenadeEmptyExtended: MagazineGrenadeEmpty
-MagazineGrenadeFragExtended: MagazineGrenadeFrag
-MagazineGrenadeEMPExtended: MagazineGrenadeEMP
-MagazineGrenadeFlashExtended: MagazineGrenadeFlash
-MagazineGrenadeBlastExtended: MagazineGrenadeBlast
-MagazineGrenadeBatonExtended: MagazineGrenadeBaton
-MagazineAK570_90mmHE: SunriseMagazineAK570
-MagazineDravon75mmHE: MagazineGrenadeFrag
-CartridgeDravon75mmHE: ShellFragArtillery
-Cartridge90mmAutoHE: ShellFragArtillery
-BulletDravon75mmHE: SunriseBulletArtilleryFrag
-BulletAK57090mmHE: SunriseBulletArtilleryFrag
-BulletDravon75mmHESelfExplode: SunriseBulletArtilleryFragSelfExplode
-BulletAK57090mmHESelfExplode: SunriseBulletArtilleryFragSelfExplode
-BulletGrenadeFragArtillery: SunriseBulletArtilleryFrag
-BulletGrenadeFragArtillerySelfExplode: SunriseBulletArtilleryFragSelfExplode
-SunriseCratePirateDravon75mmAmmo: null

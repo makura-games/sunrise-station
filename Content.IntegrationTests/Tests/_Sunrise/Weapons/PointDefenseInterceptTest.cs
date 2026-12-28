@@ -13,6 +13,25 @@ public sealed class PointDefenseInterceptTest : GameTest
 {
     public override PoolSettings PoolSettings => new() { Connected = false };
 
+    [Test]
+    public async Task TarnyxShotDoesNotImmediatelyInterceptTarget()
+    {
+        var map = await Pair.CreateTestMap();
+        EntityUid target = default;
+        await Server.WaitPost(() =>
+        {
+            var turret = SEntMan.SpawnEntity("SunriseShuttleGunTarnyx", map.MapCoords);
+            target = SEntMan.SpawnEntity("BulletRocket120mmMetla", map.MapCoords);
+            var htn = SEntMan.GetComponent<HTNComponent>(turret);
+            htn.Blackboard.SetValue("Target", target);
+
+            var shot = new GunShotEvent(turret, []);
+            SEntMan.EventBus.RaiseLocalEvent(turret, ref shot);
+        });
+        await Server.WaitAssertion(() =>
+            Assert.That(SEntMan.EntityExists(target) && !SEntMan.IsQueuedForDeletion(target), Is.True));
+    }
+
     [TestCase("SunriseBulletArtilleryFrag", "BulletArtilleryShapnel", 16)]
     [TestCase("BulletRocket120mmMetla", "BulletArtilleryShapnel", 16)]
     [TestCase("BulletGrenade120mmBlast", "BulletArtilleryShapnelShort", 28)]

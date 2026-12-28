@@ -76,6 +76,7 @@
   - type: Machine
     board: SunriseWeaponTurretPointDefenseMachineCircuitboard
   - type: SunrisePointDefense
+  - type: SunrisePoweredTurret
   - type: HTN
     rootTask:
       task: SunrisePDTurretCompound

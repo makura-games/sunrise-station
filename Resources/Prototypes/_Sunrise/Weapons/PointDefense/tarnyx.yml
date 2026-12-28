@@ -1,8 +1,8 @@
 - type: entity
   id: SunriseShuttleGunTarnyx
-  parent: ShuttleGunBase
-  name: SSG-TARNYX EMP Grenade Cannon
-  description: A heavy-duty electromagnetic grenade lobber. Fires EMP grenades in a wide arc, designed to saturate an area with electromagnetic pulses and disable enemy ship systems. Holds 4 rounds. Does not cause structural damage.
+  parent: [BaseWeaponTurret, BaseMachineDestructible]
+  name: SSG-TARNYX 75mm EMP defense cannon
+  description: An automatic EMP variant of the Dravon cannon. Intercepts point defense targets with electromagnetic shells and slowly replenishes its internal ammunition reserve.
   components:
   - type: Sprite
     sprite: _Starlight/Objects/Weapons/Guns/Shuttleguns/tarnyx.rsi
@@ -12,22 +12,8 @@
       state: support
       renderingStrategy: NoRotation
     - state: space_artillery
-  - type: ContainerContainer
-    containers:
-      ballistic-ammo: !type:Container
   - type: Physics
     bodyType: Static
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape:
-          !type:PhysShapeAabb
-          bounds: "-0.4,-0.4,0.4,0.4"
-        density: 500
-        mask:
-        - MachineMask
-        layer:
-        - MachineLayer
   - type: Anchorable
     delay: 90
   - type: Pullable
@@ -35,49 +21,61 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 300
+        damage: 600
       behaviors:
-        - !type:ChangeConstructionNodeBehavior
-          node: machineFrame
-        - !type:DoActsBehavior
-          acts: ["Destruction"]
+      - !type:ChangeConstructionNodeBehavior
+        node: machineFrame
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
   - type: Gun
-    projectileSpeed: 35
-    fireRate: 0.5
+    projectileSpeed: 100
+    fireRate: 0.9
     selectedMode: FullAuto
     angleDecay: 30
     minAngle: 0
-    maxAngle: 20
+    maxAngle: 0
     availableModes:
     - FullAuto
     soundGunshot:
-      path: /Audio/Weapons/Guns/Gunshots/ship_friendship.ogg
+      path: /Audio/_Starlight/Weapons/Shuttleguns/120mm_mortar.ogg
       params:
-        pitch: 0.7
-        volume: 4
-    soundEmpty:
-      path: /Audio/Weapons/Guns/Empty/empty.ogg
-  - type: BallisticAmmoProvider
-    whitelist:
-      tags:
-        - Grenade
-    capacity: 4
-    soundInsert:
-      path: /Audio/Weapons/Guns/MagIn/batrifle_magin.ogg
-  - type: Appearance
-  - type: RadarBlip
-    color: "#FFEE00"
-    scale: 1.0
-    shape: Square
-    requireInSpace: false
+        variation: 0.05
+        volume: 5
+  - type: BatteryAmmoProvider
+    proto: BulletGrenadeEMPTarnyx
+    fireCost: 10000
+  - type: Battery
+    maxCharge: 150000
+    startingCharge: 150000
+    netsync: false
+  - type: ApcPowerReceiverBattery
+    idleLoad: 100
+    batteryRechargeRate: 2000
+    batteryRechargeEfficiency: 1
+  - type: ApcPowerReceiver
+    powerLoad: 100
+  - type: ExtensionCableReceiver
   - type: GunneryTrackable
     category: Ballistic
+  - type: SunrisePointDefense
+    interceptOnShot: false
+  - type: SunrisePoweredTurret
+  - type: HTN
+    rootTask:
+      task: SunrisePDTurretCompound
+    blackboard:
+      RotateSpeed: !type:Single
+        5
+      RangedRange: !type:Single
+        80
+      VisionRadius: !type:Single
+        80
+      AggroVisionRadius: !type:Single
+        80
+  - type: RadarBlip
+    color: "#4488FF"
+    scale: 1
+    shape: Square
+    requireInSpace: true
   - type: StaticPrice
-    price: 5500
-  - type: AutoLoader
-    container: ballistic-ammo
-    whitelist:
-      tags:
-      - Grenade
-
-# ADMP-27 VESPERA 50mm Rapid-Fire Missile Rack
+    price: 7500

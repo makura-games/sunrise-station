@@ -88,6 +88,9 @@
   abstract: true
   components:
   - type: SunrisePDTarget
+  - type: Tag
+    tags:
+    - SunriseMissile
   - type: Projectile
     damage:
       types:

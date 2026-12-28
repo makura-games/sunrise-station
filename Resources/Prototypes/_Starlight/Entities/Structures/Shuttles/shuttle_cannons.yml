@@ -518,7 +518,7 @@
 
 - type: entity
   id: ShuttleGunAutocannon
-  parent: [ ShuttleGunBase, BaseMachineDestructible ]
+  parent: [ ShuttleGunBase, BaseWeaponTurretIndestructible, BaseMachineDestructible ] # Sunrise edit - компоненты автоматической турели
   name: L85 20mm autocannon
   description: A light 20mm ballistic autocannon designed for rapid fire and suppressing smaller targets at close range. Cheap, light.
   components:
@@ -588,6 +588,21 @@
     batteryRechargeEfficiency: 0.0
   - type: ApcPowerReceiver
     powerLoad: 100
+  # Sunrise added start - автоматическое ПВО работает при внешнем питании
+  - type: SunrisePoweredTurret
+  - type: HTN
+    rootTask:
+      task: SunrisePDTurretCompound
+    blackboard:
+      RotateSpeed: !type:Single
+        15
+      RangedRange: !type:Single
+        32
+      VisionRadius: !type:Single
+        32
+      AggroVisionRadius: !type:Single
+        32
+  # Sunrise added end
   - type: ExtensionCableReceiver
   - type: RadarBlip
     color: "#88BBFF"
@@ -600,7 +615,7 @@
     category: Ballistic
 - type: entity
   id: ShuttleGunDravon
-  parent: [ ShuttleGunBase, BaseMachineDestructible ]
+  parent: [ ShuttleGunBase, BaseWeaponTurretIndestructible, BaseMachineDestructible ] # Sunrise edit - компоненты автоматической турели
   name: Dravon 75mm Artillery Cannon
   description: A full-automatic 75mm artillery cannon with a slowly recharging ammunition reserve.
   components:
@@ -652,19 +667,36 @@
         volume: 5
     soundEmpty:
       path: /Audio/Weapons/Guns/Empty/empty.ogg
+  # Sunrise edit start - восстановление боезапаса потребляет энергию сети
   - type: BatteryAmmoProvider
     proto: SunriseBulletArtilleryFrag
-    fireCost: 1
+    fireCost: 10000
   - type: Battery
-    maxCharge: 15
-    startingCharge: 15
+    maxCharge: 150000
+    startingCharge: 150000
     netsync: false
   - type: ApcPowerReceiverBattery
     idleLoad: 100
-    batteryRechargeRate: 0.2
-    batteryRechargeEfficiency: 0.0
+    batteryRechargeRate: 2000
+    batteryRechargeEfficiency: 1
   - type: ApcPowerReceiver
     powerLoad: 100
+  # Sunrise edit end
+  # Sunrise added start - автоматическое наведение на цели ПВО
+  - type: SunrisePoweredTurret
+  - type: HTN
+    rootTask:
+      task: SunrisePDTurretCompound
+    blackboard:
+      RotateSpeed: !type:Single
+        5
+      RangedRange: !type:Single
+        80
+      VisionRadius: !type:Single
+        80
+      AggroVisionRadius: !type:Single
+        80
+  # Sunrise added end
   - type: ExtensionCableReceiver
   - type: RadarBlip
     color: "#FFB300"

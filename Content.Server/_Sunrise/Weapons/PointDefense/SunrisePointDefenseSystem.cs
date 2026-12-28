@@ -21,7 +21,7 @@ public sealed partial class SunrisePointDefenseSystem : EntitySystem
 
     private void OnGunShot(Entity<SunrisePointDefenseComponent> ent, ref GunShotEvent args)
     {
-        if (!TryComp<HTNComponent>(ent, out var htn)
+        if (!ent.Comp.InterceptOnShot || !TryComp<HTNComponent>(ent, out var htn)
             || !htn.Blackboard.TryGetValue<EntityUid>(ent.Comp.TargetKey, out var target, EntityManager))
             return;
 

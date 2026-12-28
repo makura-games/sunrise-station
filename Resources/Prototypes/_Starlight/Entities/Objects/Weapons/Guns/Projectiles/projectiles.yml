@@ -176,6 +176,9 @@
   components:
   # Sunrise added start - перехват целей ПВО
   - type: SunrisePDTarget
+  - type: Tag
+    tags:
+    - SunriseMissile
   - type: RadarBlip
     color: "#44FFAA"
     scale: 1

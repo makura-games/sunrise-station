@@ -38,7 +38,72 @@ public sealed class PointDefenseProximityTest : GameTest
   - type: SunriseProximityIntercept
     centerChance: 0
     edgeChance: 0
+
+- type: entity
+  id: TestTarnyxMissile
+  parent: TestProximityTarget
+  components:
+  - type: Tag
+    tags:
+    - SunriseMissile
+
+- type: entity
+  id: TestTarnyxPriority
+  parent: BulletGrenadeEMPTarnyx
+  components:
+  - type: SunriseProximityIntercept
+    centerChance: 0
+    edgeChance: 0
+    priorityChance: 1
+
+- type: entity
+  id: TestTarnyxGeneral
+  parent: TestTarnyxPriority
+  components:
+  - type: SunriseProximityIntercept
+    centerChance: 1
+    edgeChance: 1
+    priorityChance: 0
 ";
+
+    [TestCase("TestTarnyxPriority", true, false)]
+    [TestCase("TestTarnyxGeneral", false, false)]
+    [TestCase("TestTarnyxPriority", true, true)]
+    [TestCase("TestTarnyxGeneral", false, true)]
+    public async Task AreaInterceptUsesMissileTag(string prototype, bool missilesDestroyed, bool directTrigger)
+    {
+        var map = await Pair.CreateTestMap();
+        EntityUid missileA = default;
+        EntityUid missileB = default;
+        EntityUid ordinary = default;
+        EntityUid outside = default;
+        EntityUid interceptor = default;
+        await Server.WaitPost(() =>
+        {
+            MapCoordinates At(float x, float y) =>
+                new(map.MapCoords.Position + new Vector2(x, y), map.MapCoords.MapId);
+
+            missileA = SEntMan.SpawnEntity("TestTarnyxMissile", At(-3, 0));
+            missileB = SEntMan.SpawnEntity("TestTarnyxMissile", At(3, 0));
+            ordinary = SEntMan.SpawnEntity("TestProximityTarget", At(0, 3));
+            outside = SEntMan.SpawnEntity("TestTarnyxMissile", At(7, 0));
+            interceptor = SEntMan.SpawnEntity(prototype, map.MapCoords);
+
+            if (directTrigger)
+                SEntMan.System<SunrisePointDefenseSystem>().DetonateInterceptor(interceptor);
+            else
+                SEntMan.System<SunriseProximityInterceptSystem>().Update(0.1f);
+        });
+        await Server.WaitAssertion(() =>
+        {
+            bool Removed(EntityUid uid) => !SEntMan.EntityExists(uid) || SEntMan.IsQueuedForDeletion(uid);
+            Assert.That(Removed(interceptor), Is.True);
+            Assert.That(Removed(missileA), Is.EqualTo(missilesDestroyed));
+            Assert.That(Removed(missileB), Is.EqualTo(missilesDestroyed));
+            Assert.That(Removed(ordinary), Is.EqualTo(!missilesDestroyed));
+            Assert.That(Removed(outside), Is.False);
+        });
+    }
 
     [TestCase("TestProximityHit", true)]
     [TestCase("TestProximityMiss", false)]
