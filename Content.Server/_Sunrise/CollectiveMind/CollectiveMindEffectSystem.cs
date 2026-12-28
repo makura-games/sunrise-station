@@ -83,6 +83,8 @@ public sealed partial class CollectiveMindEffectSystem : EntitySystem
             var ev = new CollectiveMindTransformWhisperEvent(accent, text);
             RaiseLocalEvent(ref ev);
             text = ev.Message;
+            if (string.IsNullOrWhiteSpace(text))
+                return;
         }
 
         _chat.SendCollectiveMindWhisper(
