@@ -48,4 +48,4 @@ public sealed partial class SharedInteractionsPanelSystem : EntitySystem
 /// <summary>
 /// Локальное серверное событие открытия панели взаимодействий при нажатии на верб.
 /// </summary>
-public readonly record struct OpenInteractionsPanelServerEvent(EntityUid User, EntityUid Target);
+public readonly record struct OpenInteractionsPanelEvent(EntityUid User, EntityUid Target);
