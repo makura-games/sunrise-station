@@ -90,6 +90,7 @@ public sealed partial class TurretControlSystem : EntitySystem
         _accumulator -= frameTime;
         if (_accumulator > 0)
             return;
+
         _accumulator = 0.5f;
         RefreshControl();
     }
@@ -99,6 +100,7 @@ public sealed partial class TurretControlSystem : EntitySystem
         var station = _station.GetOwningStation(turret);
         var map = Transform(turret).MapID;
         ControllerScope? selected = null;
+
         foreach (var controller in _controllers)
         {
             if (controller.Station != null ? controller.Station != station : controller.Map != map)
@@ -109,6 +111,7 @@ public sealed partial class TurretControlSystem : EntitySystem
                 controller.Profile.Priority == selected.Value.Profile.Priority && controller.Core == current)
                 selected = controller;
         }
+
         return selected;
     }
 
@@ -138,6 +141,7 @@ public sealed partial class TurretControlSystem : EntitySystem
             {
                 if (modes.FireModes[i].Prototype != fireMode)
                     continue;
+
                 if (modes.CurrentFireMode != i)
                     _fireModes.TrySetFireMode((uid, modes), i);
                 break;
@@ -145,6 +149,7 @@ public sealed partial class TurretControlSystem : EntitySystem
         }
 
         _turrets.TrySetState((uid, turret), true);
+
         if (changed && turret.Enabled)
             RestartTargeting(uid, true, turret);
     }
@@ -156,6 +161,7 @@ public sealed partial class TurretControlSystem : EntitySystem
         _fireModes.TrySetFireMode((ent.Owner, modes), ent.Comp.PreviousFireMode);
         RestartTargeting(ent, false, turret);
         _turrets.TrySetState((ent.Owner, turret), ent.Comp.PreviousEnabled);
+
         if (turret.Enabled)
             RestartTargeting(ent, true, turret);
     }
