@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._Sunrise.Audio; // Sunrise added - исключение звука AFK-проверки из модификаторов слуха
 using Content.Client.Eui;
 using Content.Shared.Afk;
 using Content.Shared.CCVar;
@@ -47,6 +48,10 @@ public sealed partial class AfkConfirmEui : BaseEui
     {
         _clyde.RequestWindowAttention();
         _confirmSoundStream = _audio.PlayGlobal(_confirmSound, Filter.Local(), false)?.Entity;
+        // Sunrise added start - помечаем OOC-звук AFK-проверки как неигровой для модификаторов слуха
+        if (_confirmSoundStream is { } stream)
+            _entManager.EnsureComponent<IgnoreAudioModifiersComponent>(stream);
+        // Sunrise added end
 
         var screenSize = _clyde.ScreenSize;
         var screenSizeVector = new Vector2(screenSize.X, screenSize.Y);
