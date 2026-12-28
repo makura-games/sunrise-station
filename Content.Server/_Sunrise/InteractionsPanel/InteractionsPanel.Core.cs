@@ -33,6 +33,7 @@ public partial class InteractionsPanel : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+
         InitializeInteractions();
         InitializeUI();
     }
