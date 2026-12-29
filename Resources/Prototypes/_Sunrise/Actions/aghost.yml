@@ -6,6 +6,8 @@
   description: Blocks picking up, using and dropping objects so you don't accidentally interfere with the round.
   categories: [ HideSpawnMenu ]
   components:
+  - type: Action
+    useDelay: 3
   - type: Sprite # Иконки action-сущностей задаются через Sprite: базовый слой и слой включённого состояния.
     layers:
     - texture: Interface/VerbIcons/pickup.svg.192dpi.png

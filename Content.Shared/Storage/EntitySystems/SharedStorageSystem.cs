@@ -1928,7 +1928,7 @@ public abstract partial class SharedStorageSystem : EntitySystem
 
     private bool CanInteract(EntityUid user, Entity<StorageComponent> storage, bool canInteract = true, bool silent = true)
     {
-        if (HasComp<BypassInteractionChecksComponent>(user))
+        if (HasComp<BypassInteractionChecksComponent>(user) && ActionBlocker.CanInteract(user, storage)) // Sunrise edit - учитываем самозапрет на взаимодействие
             return true;
 
         if (!canInteract)

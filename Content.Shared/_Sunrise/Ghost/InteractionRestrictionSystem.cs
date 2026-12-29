@@ -6,7 +6,6 @@ using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Popups;
 using Content.Shared.UserInterface;
-using Robust.Shared.Network;
 
 namespace Content.Shared._Sunrise.Ghost;
 
@@ -20,7 +19,6 @@ public sealed partial class InteractionRestrictionSystem : EntitySystem
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private PullingSystem _pulling = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private INetManager _net = default!;
     [Dependency] private EntityQuery<ActivatableUIComponent> _activatableUiQuery = default!;
 
     [SubscribeLocalEvent]
@@ -46,10 +44,6 @@ public sealed partial class InteractionRestrictionSystem : EntitySystem
 
         if (!TryToggleInteraction(ent))
             return;
-
-        // Кулдаун кнопки после нажатия: следующее нажатие доступно только через несколько секунд.
-        // Задаём именно задержку использования, потому что сам кулдаун действия снимается сразу после выполнения.
-        _actions.SetUseDelay(ent.Comp.InteractionToggleActionEntity, ent.Comp.ToggleCooldown);
 
         args.Handled = true;
     }
@@ -158,10 +152,6 @@ public sealed partial class InteractionRestrictionSystem : EntitySystem
         Dirty(ent.Owner, ent.Comp);
 
         _actions.SetToggled(ent.Comp.InteractionToggleActionEntity, value);
-
-        // Всплывающее сообщение только на сервере, иначе оно задвоится при предсказании на клиенте.
-        if (!_net.IsServer)
-            return;
 
         var message = Loc.GetString(value
             ? "admin-ghost-interaction-restricted-on"

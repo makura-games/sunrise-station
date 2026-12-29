@@ -1,8 +1,10 @@
 #nullable enable
+using System;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.Administration.Managers;
 using Content.Shared._Sunrise.Ghost;
+using Content.Shared.Access.Systems;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Hands;
@@ -13,10 +15,11 @@ using Content.Shared.Mind.Components;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.UserInterface;
+using Content.Shared.Verbs;
 using Robust.Server.Console;
 using Robust.Server.Player;
 using Robust.Shared.GameObjects;
-using Robust.Shared.Map;
+using Robust.Shared.Localization;
 
 namespace Content.IntegrationTests.Tests._Sunrise.Ghost;
 
@@ -66,13 +69,16 @@ public sealed class AdminGhostTests : GameTest
 
         await pair.RunUntilSynced();
 
-        await server.WaitAssertion(() =>
+        var hasAdminData = false;
+        await server.WaitPost(() =>
         {
             // Должность админа должна попасть в имя призрака (AGhostCommand.ApplyAdminTitle).
             var adminData = adminMan.GetAdminData(player);
-            Assert.That(adminData, Is.Not.Null);
+            if (adminData == null)
+                return;
 
-            var oldTitle = adminData!.Title;
+            hasAdminData = true;
+            var oldTitle = adminData.Title;
             try
             {
                 adminData.Title = AdminTitle;
@@ -90,15 +96,27 @@ public sealed class AdminGhostTests : GameTest
         EntityUid item = default;
         EntityUid singleUserUi = default;
 
+        await server.WaitPost(() =>
+        {
+            if (player.AttachedEntity is { } attached)
+                ghost = attached;
+
+            item = entMan.SpawnEntity("ClothingBackpack", testMap.GridCoords);
+            singleUserUi = entMan.SpawnEntity("ComputerAlert", testMap.GridCoords);
+        });
+
+        var openStorageText = Loc.GetString("comp-storage-verb-open-storage");
+
         await server.WaitAssertion(() =>
         {
+            Assert.That(hasAdminData, Is.True);
             Assert.That(player.AttachedEntity, Is.Not.Null);
-            ghost = player.AttachedEntity!.Value;
-            item = entMan.SpawnEntity("ClothingBackpack", MapCoordinates.Nullspace);
-            singleUserUi = entMan.SpawnEntity("ComputerAlert", testMap.GridCoords);
 
-            // Имя агоста подписано должностью администратора.
+            // Имя агоста подписано должностью администратора, а его ID-карта сохраняет обычное имя.
             Assert.That(entMan.GetComponent<MetaDataComponent>(ghost).EntityName, Does.Contain(AdminTitle));
+            var idCardSystem = entMan.System<SharedIdCardSystem>();
+            Assert.That(idCardSystem.TryFindIdCard(ghost, out var idCard), Is.True);
+            Assert.That(idCard.Comp.FullName, Does.Not.Contain(AdminTitle));
 
             var comp = entMan.GetComponent<InteractionRestrictionComponent>(ghost);
 
@@ -110,11 +128,10 @@ public sealed class AdminGhostTests : GameTest
 
             var action = entMan.GetComponent<ActionComponent>(actionUid!.Value);
 
-            // Кнопка сразу отображается во включённом состоянии.
+            // Кнопка сразу отображается во включённом состоянии и задаёт кулдаун через useDelay.
             Assert.That(action.Toggled, Is.True);
-
-            // Кнопка должна работать даже при включённом запрете, иначе его нельзя снять.
             Assert.That(action.CheckCanInteract, Is.False);
+            Assert.That(action.UseDelay, Is.EqualTo(TimeSpan.FromSeconds(3)));
         });
 
         await server.WaitAssertion(() =>
@@ -159,10 +176,15 @@ public sealed class AdminGhostTests : GameTest
             var selfOpenAttempt = new UserOpenActivatableUIAttemptEvent(ghost, ghost, silent: true);
             entMan.EventBus.RaiseLocalEvent(ghost, selfOpenAttempt);
             Assert.That(selfOpenAttempt.Cancelled, Is.False);
+
+            // Под самозапретом агост не должен получать верб открытия чужого хранилища (рюкзака/ящика).
+            var verbSystem = entMan.System<SharedVerbSystem>();
+            var restrictedVerbs = verbSystem.GetLocalVerbs(item, ghost, typeof(ActivationVerb));
+            Assert.That(restrictedVerbs.Any(v => v.Text == openStorageText), Is.False);
         });
 
         // Нажатие переключает состояние сразу, но кнопка уходит в кулдаун.
-        await server.WaitAssertion(() =>
+        await server.WaitPost(() =>
         {
             var comp = entMan.GetComponent<InteractionRestrictionComponent>(ghost);
             var actionUid = comp.InteractionToggleActionEntity!.Value;
@@ -170,16 +192,19 @@ public sealed class AdminGhostTests : GameTest
             var performer = new Entity<ActionsComponent?>(ghost, entMan.GetComponent<ActionsComponent>(ghost));
 
             entMan.System<SharedActionsSystem>().PerformAction(performer, action);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var comp = entMan.GetComponent<InteractionRestrictionComponent>(ghost);
+            var actionUid = comp.InteractionToggleActionEntity!.Value;
 
             // Состояние изменилось сразу, без задержки.
             Assert.That(comp.InteractionRestricted, Is.False);
 
             // Кнопка ушла в кулдаун на несколько секунд после нажатия.
             Assert.That(entMan.GetComponent<ActionComponent>(actionUid).Cooldown, Is.Not.Null);
-        });
 
-        await server.WaitAssertion(() =>
-        {
             // После снятия запрета те же события больше не должны отменяться.
             var interactionAttempt = new InteractionAttemptEvent(ghost, item);
             entMan.EventBus.RaiseLocalEvent(ghost, ref interactionAttempt);
@@ -209,15 +234,39 @@ public sealed class AdminGhostTests : GameTest
             entMan.EventBus.RaiseLocalEvent(ghost, singleUserOpenAllowed);
             Assert.That(singleUserOpenAllowed.Cancelled, Is.False);
 
-            // При выключенном самозапрете можно начать перетаскивание, а его включение должно остановить тягу.
-            var pullingSystem = entMan.System<PullingSystem>();
-            var crate = entMan.SpawnEntity("CrateGenericSteel", testMap.GridCoords);
-            Assert.That(pullingSystem.TryStartPull(ghost, crate), Is.True);
-            Assert.That(entMan.GetComponent<PullerComponent>(ghost).Pulling, Is.EqualTo(crate));
+            // После снятия самозапрета верб открытия хранилища появляется снова.
+            var verbSystem = entMan.System<SharedVerbSystem>();
+            var allowedVerbs = verbSystem.GetLocalVerbs(item, ghost, typeof(ActivationVerb));
+            Assert.That(allowedVerbs.Any(v => v.Text == openStorageText), Is.True);
+        });
 
+        EntityUid crate = default;
+        var pullStarted = false;
+        await server.WaitPost(() =>
+        {
+            var pullingSystem = entMan.System<PullingSystem>();
+            crate = entMan.SpawnEntity("CrateGenericSteel", testMap.GridCoords);
+            pullStarted = pullingSystem.TryStartPull(ghost, crate);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(pullStarted, Is.True);
+            Assert.That(entMan.GetComponent<PullerComponent>(ghost).Pulling, Is.EqualTo(crate));
+        });
+
+        var reRestricted = false;
+        await server.WaitPost(() =>
+        {
             var restrictionSystem = entMan.System<InteractionRestrictionSystem>();
             var comp = entMan.GetComponent<InteractionRestrictionComponent>(ghost);
-            Assert.That(restrictionSystem.TrySetInteractionRestricted((ghost, comp), true), Is.True);
+            reRestricted = restrictionSystem.TrySetInteractionRestricted((ghost, comp), true);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var comp = entMan.GetComponent<InteractionRestrictionComponent>(ghost);
+            Assert.That(reRestricted, Is.True);
             Assert.That(comp.InteractionRestricted, Is.True);
             Assert.That(entMan.GetComponent<PullerComponent>(ghost).Pulling, Is.Null);
         });

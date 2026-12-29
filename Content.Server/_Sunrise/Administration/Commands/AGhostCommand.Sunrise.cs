@@ -28,6 +28,7 @@ public sealed partial class AGhostCommand
             Loc.GetString(
                 "admin-ghost-name-with-title",
                 ("title", adminTitle),
-                ("name", ghostName)));
+                ("name", ghostName)),
+            raiseEvents: false);
     }
 }
