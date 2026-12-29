@@ -1,2 +1,2 @@
-recipe-EngineeringConstructionBlueprint = инженерный чертёж
+recipe-SunriseEngineeringConstructionBlueprint = инженерный чертёж
     .desc = Многоразовый чертёж, способный запоминать ближайшие призраки конструкций и проецировать их для других инженеров.

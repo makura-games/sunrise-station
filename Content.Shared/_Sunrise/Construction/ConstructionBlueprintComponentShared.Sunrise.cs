@@ -1,3 +1,5 @@
+using System.Numerics;
+using Content.Shared.Construction.Prototypes;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -5,7 +7,7 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._Sunrise.Construction;
 
 /// <summary>
-/// Компонент инженерного чертежа, хранящего относительные координаты призраков строительства.
+/// Компонент инженерного чертежа, хранящего координаты призраков строительства на сетке станции.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class ConstructionBlueprintComponent : Component
@@ -25,7 +27,7 @@ public sealed partial class ConstructionBlueprintComponent : Component
     /// <summary>
     /// Список сохранённых записей о призраках строительства.
     /// </summary>
-    [DataField, AutoNetworkedField]
+    [AutoNetworkedField]
     public List<BlueprintGhostEntry> Entries = new();
 }
 
@@ -39,13 +41,13 @@ public partial struct BlueprintGhostEntry
     /// Идентификатор прототипа конструкции.
     /// </summary>
     [DataField]
-    public ProtoId<Content.Shared.Construction.Prototypes.ConstructionPrototype> Prototype;
+    public ProtoId<ConstructionPrototype> Prototype;
 
     /// <summary>
-    /// Смещение в тайлах относительно точки отсчёта.
+    /// Локальная позиция призрака на сетке станции.
     /// </summary>
     [DataField]
-    public Vector2i Offset;
+    public Vector2 Position;
 
     /// <summary>
     /// Направление поворота призрака.

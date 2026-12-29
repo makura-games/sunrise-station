@@ -4,5 +4,5 @@ construction-blueprint-deployed = Спроецировано призраков:
 construction-blueprint-cleared = Чертёж очищен
 construction-blueprint-verb-clear = Очистить чертёж
 construction-blueprint-step-paper = лист бумаги
-recipe-EngineeringConstructionBlueprint-name = инженерный чертёж
-recipe-EngineeringConstructionBlueprint-description = Многоразовый чертёж, способный запоминать ближайшие призраки конструкций и проецировать их для других инженеров.
+recipe-SunriseEngineeringConstructionBlueprint-name = инженерный чертёж
+recipe-SunriseEngineeringConstructionBlueprint-description = Многоразовый чертёж, способный запоминать ближайшие призраки конструкций и проецировать их для других инженеров.

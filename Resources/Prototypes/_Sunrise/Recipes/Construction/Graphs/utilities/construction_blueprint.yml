@@ -13,4 +13,4 @@
         name: construction-blueprint-step-paper
         doAfter: 1
   - node: blueprint
-    entity: EngineeringConstructionBlueprint
+    entity: SunriseEngineeringConstructionBlueprint
