@@ -4,6 +4,7 @@ using Content.Shared._Sunrise.Combat.MartialArts.Events;
 using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
 using Content.Shared._Sunrise.Combat.MartialArts.Systems;
 using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Robust.Shared.Prototypes;
 
@@ -53,7 +54,7 @@ public sealed partial class MartialGrantSystem : EntitySystem
     internal bool TryGrant(EntityUid user, Entity<SunriseGrantMartialArtComponent> source, string? slot = null)
     {
         if (source.Comp.Recipient == user || TerminatingOrDeleted(source.Owner) || TerminatingOrDeleted(user)
-            || !_mobs.IsAlive(user))
+            || !TryComp<MobStateComponent>(user, out var mobState) || mobState.CurrentState == MobState.Invalid)
             return false;
 
         Revoke(source);

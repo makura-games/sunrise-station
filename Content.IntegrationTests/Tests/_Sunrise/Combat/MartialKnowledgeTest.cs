@@ -80,6 +80,31 @@ public sealed class MartialKnowledgeTest : InteractionTest
         });
     }
 
+    [Test]
+    public async Task RoleAddedToDeadBodyActivatesAfterRevival()
+    {
+        var body = await SpawnEntity("MobHuman", ToServer(TargetCoords));
+        var minds = SEntMan.System<MindSystem>();
+        EntityUid mind = default;
+        await Server.WaitPost(() =>
+        {
+            mind = minds.CreateMind(null).Owner;
+            minds.TransferTo(mind, body);
+            SEntMan.System<MobStateSystem>().ChangeMobState(body, MobState.Dead);
+            SEntMan.System<RoleSystem>().MindAddRole(mind, "SunriseTestMartialRole", silent: true);
+        });
+        await Server.WaitAssertion(() =>
+        {
+            var knowledge = SEntMan.GetComponent<MartialKnowledgeComponent>(body);
+            Assert.That(knowledge.Grants, Has.Count.EqualTo(1));
+            Assert.That(knowledge.Active, Is.Null);
+        });
+
+        await Server.WaitPost(() => SEntMan.System<MobStateSystem>().ChangeMobState(body, MobState.Alive));
+        await Server.WaitAssertion(() => Assert.That(
+            SEntMan.GetComponent<MartialKnowledgeComponent>(body).Active?.Id, Is.EqualTo("SunriseKravMaga")));
+    }
+
     [TestCase("SunriseManualJudo", "SunriseJudo")]
     [TestCase("SunriseManualKravMaga", "SunriseKravMaga")]
     public async Task ManualGrantsPermanentStyle(string manual, string style)
@@ -99,6 +124,7 @@ public sealed class MartialKnowledgeTest : InteractionTest
 
         var other = ToServer(await PlaceInHands("SunriseManualBoxing"));
         await UseInHand();
+        await AwaitDoAfters();
         await Server.WaitAssertion(() =>
         {
             Assert.That(SEntMan.GetComponent<SunriseTeachMartialArtComponent>(other).Uses, Is.EqualTo(1));

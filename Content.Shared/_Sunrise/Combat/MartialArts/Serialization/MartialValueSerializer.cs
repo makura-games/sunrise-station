@@ -18,7 +18,7 @@ public sealed class MartialValueSerializer : ITypeReader<MartialValue, ValueData
     public MartialValue Read(ISerializationManager manager, ValueDataNode node, IDependencyCollection dependencies,
         SerializationHookContext hookCtx, ISerializationContext? context = null,
         ISerializationManager.InstantiationDelegate<MartialValue>? instanceProvider = null)
-        => Parse(node) ?? throw new FormatException($"Invalid MartialValue '{node.Value}'");
+        => Parse(node) ?? throw new ArgumentException($"Invalid MartialValue '{node.Value}'", nameof(node));
 
     private static MartialValue? Parse(ValueDataNode node)
         => float.TryParse(node.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && float.IsFinite(number)

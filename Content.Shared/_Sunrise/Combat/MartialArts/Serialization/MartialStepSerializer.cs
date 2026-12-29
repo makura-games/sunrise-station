@@ -17,7 +17,7 @@ public sealed class MartialStepSerializer : ITypeReader<MartialStep, ValueDataNo
     public MartialStep Read(ISerializationManager manager, ValueDataNode node, IDependencyCollection dependencies,
         SerializationHookContext hookCtx, ISerializationContext? context = null,
         ISerializationManager.InstantiationDelegate<MartialStep>? instanceProvider = null)
-        => Parse(node) ?? throw new FormatException($"Invalid MartialStep '{node.Value}'");
+        => Parse(node) ?? throw new ArgumentException($"Invalid MartialStep '{node.Value}'", nameof(node));
 
     private static MartialStep? Parse(ValueDataNode node)
         => Enum.TryParse<MartialInput>(node.Value, out var input) && Enum.IsDefined(input)

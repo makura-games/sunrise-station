@@ -37,8 +37,8 @@ namespace Content.IntegrationTests.Tests._Sunrise.Combat;
 
 public sealed class GrabTest : InteractionTest
 {
-    private sealed class CombatListener : TestListenerSystem<SunriseCombatResolvedEvent>;
-    private sealed class DamageListener : TestListenerSystem<SunriseBeforeMeleeDamageEvent>;
+    private sealed class CombatListenerSystem : TestListenerSystem<SunriseCombatResolvedEvent>;
+    private sealed class DamageListenerSystem : TestListenerSystem<SunriseBeforeMeleeDamageEvent>;
 
     [Test]
     public async Task OnlyDirectWeaponHitCountsAsAnAttack()

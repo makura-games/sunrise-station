@@ -7,7 +7,14 @@ namespace Content.Server._Sunrise.Combat.MartialArts.Components;
 [RegisterComponent]
 public sealed partial class MartialReaderComponent : Component
 {
+    /// <summary>
+    /// Книги, которые хранят отдельный прогресс этого читателя в режиме ReaderAndBook.
+    /// </summary>
     public readonly HashSet<EntityUid> Books = [];
+
+    /// <summary>
+    /// Прогресс обучения режима Reader, принадлежащий телу читателя.
+    /// </summary>
     public readonly Dictionary<MartialCourse, MartialProgress> Courses = [];
 }
 

@@ -48,6 +48,7 @@ public abstract partial class SharedMeleeWeaponSystem
         }
 
         TryComp<StaminaComponent>(target, out var stamina);
+        var wasCritical = stamina?.Critical == true;
         if (stamina is { Critical: false })
             _stamina.TakeStaminaDamage(target, fraction * stamina.CritThreshold, stamina, source: user);
 
@@ -56,7 +57,7 @@ public abstract partial class SharedMeleeWeaponSystem
         {
             Handled = true,
             PopupPrefix = "disarm-action-shove-",
-            IsStunned = stamina?.Critical == true,
+            IsStunned = !wasCritical && stamina?.Critical == true,
         };
     }
 }

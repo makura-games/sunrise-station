@@ -8,7 +8,111 @@ namespace Content.Server._Sunrise.Combat.MartialArts.Systems;
 
 public sealed partial class MartialTeachingSystem
 {
+    // Обработчики и вспомогательные методы управления прогрессом обучения.
     private readonly Dictionary<string, HashSet<string>> _courseGroupsByPrototype = new();
+
+    private void OnReaderShutdown(Entity<MartialReaderComponent> reader, ref ComponentShutdown args)
+    {
+        foreach (var bookUid in reader.Comp.Books.ToArray())
+        {
+            if (TryComp<SunriseTeachMartialArtComponent>(bookUid, out var book))
+                book.Readers.Remove(reader.Owner);
+        }
+    }
+
+    private void OnBookShutdown(Entity<SunriseTeachMartialArtComponent> book, ref ComponentShutdown args)
+    {
+        foreach (var readerUid in book.Comp.Readers.Keys.ToArray())
+        {
+            if (TryComp<MartialReaderComponent>(readerUid, out var reader))
+            {
+                reader.Books.Remove(book.Owner);
+                PruneReader(readerUid);
+            }
+        }
+    }
+
+    private void OnReaderUnpaused(Entity<MartialReaderComponent> reader, ref EntityUnpausedEvent args)
+    {
+        foreach (var (course, progress) in reader.Comp.Courses.ToArray())
+            reader.Comp.Courses[course] = ShiftProgress(progress, args.PausedTime);
+    }
+
+    private void OnBookUnpaused(Entity<SunriseTeachMartialArtComponent> book, ref EntityUnpausedEvent args)
+    {
+        if (book.Comp.ProgressScope == MartialProgressScope.Book && book.Comp.SharedProgress.Steps > 0)
+        {
+            var progress = book.Comp.SharedProgress;
+            book.Comp.SharedProgress = ShiftProgress(progress, args.PausedTime);
+        }
+
+        if (book.Comp.ProgressScope != MartialProgressScope.ReaderAndBook)
+            return;
+
+        foreach (var (reader, progress) in book.Comp.Readers.ToArray())
+            book.Comp.Readers[reader] = ShiftProgress(progress, args.PausedTime);
+    }
+
+    private void OnProgressPrototypesReloaded(PrototypesReloadedEventArgs args)
+    {
+        if (args.WasModified<EntityPrototype>() && args.TryGetModified<EntityPrototype>(out var modifiedBooks))
+        {
+            var affectedGroups = new HashSet<string>(modifiedBooks);
+            foreach (var id in modifiedBooks)
+            {
+                if (_courseGroupsByPrototype.Remove(id, out var previousGroups))
+                    affectedGroups.UnionWith(previousGroups);
+
+                if (!_prototypes.TryIndex<EntityPrototype>(id, out var prototype)
+                    || !prototype.TryGetComponent<SunriseTeachMartialArtComponent>(out var data))
+                    continue;
+
+                var group = data.ProgressGroup ?? id;
+                affectedGroups.Add(group);
+                if (!_courseGroupsByPrototype.TryGetValue(id, out var groups))
+                    _courseGroupsByPrototype[id] = groups = new();
+                groups.Add(group);
+            }
+
+            var books = EntityQueryEnumerator<SunriseTeachMartialArtComponent>();
+            while (books.MoveNext(out var uid, out var book))
+            {
+                if (MetaData(uid).EntityPrototype?.ID is not { } id || !modifiedBooks.Contains(id))
+                    continue;
+
+                if (book.ProgressGroup is { } group)
+                    affectedGroups.Add(group);
+                ResetBookProgress(uid, book);
+            }
+
+            var readerQuery = EntityQueryEnumerator<MartialReaderComponent>();
+            while (readerQuery.MoveNext(out var reader, out var student))
+            {
+                foreach (var course in student.Courses.Keys.Where(course => affectedGroups.Contains(course.Group)).ToArray())
+                    student.Courses.Remove(course);
+                PruneReader(reader);
+            }
+        }
+
+        if (args.TryGetModified<MartialArtPrototype>(out var styles))
+        {
+            var readerQuery = EntityQueryEnumerator<MartialReaderComponent>();
+            while (readerQuery.MoveNext(out var reader, out var student))
+            {
+                foreach (var course in student.Courses.Keys.Where(course => styles.Contains(course.Style.Id)).ToArray())
+                    student.Courses.Remove(course);
+                PruneReader(reader);
+            }
+
+            var bookQuery = EntityQueryEnumerator<SunriseTeachMartialArtComponent>();
+            while (bookQuery.MoveNext(out var uid, out var book))
+            {
+                if (!styles.Contains(book.Style.Id))
+                    continue;
+                ResetBookProgress(uid, book);
+            }
+        }
+    }
 
     private MartialCourse GetCourse(Entity<SunriseTeachMartialArtComponent> book)
     {
@@ -107,120 +211,14 @@ public sealed partial class MartialTeachingSystem
         PruneReader(reader);
     }
 
+    private static MartialProgress ShiftProgress(MartialProgress progress, TimeSpan pausedTime)
+        => progress with { ReadyAt = progress.ReadyAt + pausedTime };
+
     private void PruneReader(EntityUid reader)
     {
         if (TryComp<MartialReaderComponent>(reader, out var student)
             && student.Books.Count == 0 && student.Courses.Count == 0)
             RemCompDeferred<MartialReaderComponent>(reader);
-    }
-
-    private void OnReaderShutdown(Entity<MartialReaderComponent> reader, ref ComponentShutdown args)
-    {
-        foreach (var bookUid in reader.Comp.Books.ToArray())
-        {
-            if (TryComp<SunriseTeachMartialArtComponent>(bookUid, out var book))
-                book.Readers.Remove(reader.Owner);
-        }
-    }
-
-    private void OnBookShutdown(Entity<SunriseTeachMartialArtComponent> book, ref ComponentShutdown args)
-    {
-        foreach (var readerUid in book.Comp.Readers.Keys.ToArray())
-        {
-            if (TryComp<MartialReaderComponent>(readerUid, out var reader))
-            {
-                reader.Books.Remove(book.Owner);
-                PruneReader(readerUid);
-            }
-        }
-    }
-
-    private void OnReaderUnpaused(Entity<MartialReaderComponent> reader, ref EntityUnpausedEvent args)
-    {
-        foreach (var (course, progress) in reader.Comp.Courses.ToArray())
-            reader.Comp.Courses[course] = ShiftProgress(progress, args.PausedTime);
-    }
-
-    private void OnBookUnpaused(Entity<SunriseTeachMartialArtComponent> book, ref EntityUnpausedEvent args)
-    {
-        if (book.Comp.ProgressScope == MartialProgressScope.Book && book.Comp.SharedProgress.Steps > 0)
-        {
-            var progress = book.Comp.SharedProgress;
-            book.Comp.SharedProgress = ShiftProgress(progress, args.PausedTime);
-        }
-
-        if (book.Comp.ProgressScope != MartialProgressScope.ReaderAndBook)
-            return;
-
-        foreach (var (reader, progress) in book.Comp.Readers.ToArray())
-            book.Comp.Readers[reader] = ShiftProgress(progress, args.PausedTime);
-    }
-
-    private static MartialProgress ShiftProgress(MartialProgress progress, TimeSpan pausedTime)
-        => progress with { ReadyAt = progress.ReadyAt + pausedTime };
-
-    private void OnProgressPrototypesReloaded(PrototypesReloadedEventArgs args)
-    {
-        if (args.WasModified<EntityPrototype>())
-        {
-            if (args.TryGetModified<EntityPrototype>(out var modifiedBooks))
-            {
-                var affectedGroups = new HashSet<string>(modifiedBooks);
-                foreach (var id in modifiedBooks)
-                {
-                    if (_courseGroupsByPrototype.Remove(id, out var previousGroups))
-                        affectedGroups.UnionWith(previousGroups);
-
-                    if (_prototypes.TryIndex<EntityPrototype>(id, out var prototype)
-                        && prototype.TryGetComponent<SunriseTeachMartialArtComponent>(out var data))
-                    {
-                        var group = data.ProgressGroup ?? id;
-                        affectedGroups.Add(group);
-                        if (!_courseGroupsByPrototype.TryGetValue(id, out var groups))
-                            _courseGroupsByPrototype[id] = groups = new();
-                        groups.Add(group);
-                    }
-                }
-
-                var books = EntityQueryEnumerator<SunriseTeachMartialArtComponent>();
-                while (books.MoveNext(out var uid, out var book))
-                {
-                    if (MetaData(uid).EntityPrototype?.ID is not { } id || !modifiedBooks.Contains(id))
-                        continue;
-
-                    if (book.ProgressGroup is { } group)
-                        affectedGroups.Add(group);
-                    ResetBookProgress(uid, book);
-                }
-
-                var readerQuery = EntityQueryEnumerator<MartialReaderComponent>();
-                while (readerQuery.MoveNext(out var reader, out var student))
-                {
-                    foreach (var course in student.Courses.Keys.Where(course => affectedGroups.Contains(course.Group)).ToArray())
-                        student.Courses.Remove(course);
-                    PruneReader(reader);
-                }
-            }
-        }
-
-        if (args.TryGetModified<MartialArtPrototype>(out var styles))
-        {
-            var readerQuery = EntityQueryEnumerator<MartialReaderComponent>();
-            while (readerQuery.MoveNext(out var reader, out var student))
-            {
-                foreach (var course in student.Courses.Keys.Where(course => styles.Contains(course.Style.Id)).ToArray())
-                    student.Courses.Remove(course);
-                PruneReader(reader);
-            }
-
-            var bookQuery = EntityQueryEnumerator<SunriseTeachMartialArtComponent>();
-            while (bookQuery.MoveNext(out var uid, out var book))
-            {
-                if (!styles.Contains(book.Style.Id))
-                    continue;
-                ResetBookProgress(uid, book);
-            }
-        }
     }
 
     private void ResetBookProgress(EntityUid uid, SunriseTeachMartialArtComponent book)

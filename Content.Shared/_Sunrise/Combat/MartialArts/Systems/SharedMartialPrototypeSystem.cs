@@ -33,6 +33,7 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
             Validate(changedEntityPrototypes: modifiedEntities);
     }
 
+    /// <summary>Возвращает настройки школы, предпочитая явно заданные значения школы значениям из Rules.</summary>
     public MartialSettings ResolveSettings(ProtoId<MartialArtPrototype> id)
     {
         var art = _prototypes.Index(id);
@@ -41,9 +42,14 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
             art.HistorySize ?? rules.HistorySize, art.Consume ?? rules.Consume, art.ResetOn ?? rules.ResetOn);
     }
 
+    /// <summary>Пытается получить прототип боевого искусства по его идентификатору.</summary>
     public bool TryGetArt(ProtoId<MartialArtPrototype> id, [NotNullWhen(true)] out MartialArtPrototype? art)
         => _prototypes.TryIndex(id, out art);
 
+    /// <summary>
+    /// Проверяет, входит ли приём в активную школу и разрешён ли он при ограниченном знании.
+    /// Не проверяет условия выполнения самого приёма.
+    /// </summary>
     public bool CanUseMove(EntityUid user, ProtoId<MartialMovePrototype> move)
         => TryComp<MartialKnowledgeComponent>(user, out var knowledge) && knowledge.Active is { } style
             && _prototypes.TryIndex(style, out var art)
@@ -51,6 +57,10 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
             && _prototypes.HasIndex(move)
             && (!knowledge.Restricted || !_prototypes.Index(move).FullOnly);
 
+    /// <summary>
+    /// Проверяет, входит ли пассивная способность в активную школу и разрешена ли она при ограниченном знании.
+    /// Не проверяет условия срабатывания способности.
+    /// </summary>
     public bool CanUsePassive(EntityUid user, ProtoId<MartialPassivePrototype> passive)
         => TryComp<MartialKnowledgeComponent>(user, out var knowledge) && knowledge.Active is { } style
             && _prototypes.TryIndex(style, out var art)
@@ -63,7 +73,7 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
     {
         var visiting = new HashSet<string>();
         var effectPath = new List<string>();
-        var checkedSets = new Dictionary<string, int>();
+        var checkedSets = new Dictionary<string, (int Count, int Depth)>();
         if (validateMartialPrototypes)
         {
             foreach (var rules in _prototypes.EnumeratePrototypes<MartialRulesPrototype>())
@@ -105,7 +115,7 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
             }
 
             foreach (var set in _prototypes.EnumeratePrototypes<MartialEffectSetPrototype>())
-                Visit(set);
+                Visit(set, out _);
 
             var moves = _prototypes.EnumeratePrototypes<MartialMovePrototype>().ToArray();
             foreach (var move in moves)
@@ -122,14 +132,14 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
                     Check(!step.RequireDamage || step.Kind is MartialInput.Harm or MartialInput.WeaponHit,
                         move.ID, "damage requirement needs a damaging input");
                 }
-                ValidateEffects(move.ID, move.Effects);
+                ValidateEffects(move.ID, move.Effects, out _);
             }
 
             foreach (var passive in _prototypes.EnumeratePrototypes<MartialPassivePrototype>())
             {
                 Check(passive.Trigger.Length > 0 && passive.Chance is >= 0 and <= 1 && NonNegative(passive.Cooldown),
                     passive.ID, "invalid trigger, chance or cooldown");
-                ValidateEffects(passive.ID, passive.Effects);
+                ValidateEffects(passive.ID, passive.Effects, out _);
             }
         }
 
@@ -168,32 +178,38 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
             }
         }
 
-        int Visit(MartialEffectSetPrototype set)
+        int Visit(MartialEffectSetPrototype set, out int depth)
         {
-            if (checkedSets.TryGetValue(set.ID, out var count))
-                return count;
+            if (checkedSets.TryGetValue(set.ID, out var cached))
+            {
+                Check(effectPath.Count + cached.Depth <= 16, set.ID, "effect set nesting exceeds 16");
+                depth = cached.Depth;
+                return cached.Count;
+            }
             if (!visiting.Add(set.ID))
                 throw new InvalidOperationException($"Martial arts prototype cycle: {string.Join(" -> ", effectPath)} -> {set.ID}");
             Check(effectPath.Count < 16, set.ID, "effect set nesting exceeds 16");
             effectPath.Add(set.ID);
-            count = ValidateEffects(set.ID, set.Effects);
+            var count = ValidateEffects(set.ID, set.Effects, out depth);
             effectPath.RemoveAt(effectPath.Count - 1);
             visiting.Remove(set.ID);
-            checkedSets.Add(set.ID, count);
+            checkedSets.Add(set.ID, (count, depth));
             return count;
         }
 
-        int ValidateEffects(string id, MartialEffect[] effects)
+        int ValidateEffects(string id, MartialEffect[] effects, out int maxDepth)
         {
             Check(effects.Length > 0, id, "effect list cannot be empty");
             var count = 0;
+            maxDepth = 1;
             foreach (var effect in effects)
             {
                 count++;
                 switch (effect)
                 {
                     case MartialRunSet run:
-                        count += Visit(_prototypes.Index(run.Set));
+                        count += Visit(_prototypes.Index(run.Set), out var nestedDepth);
+                        maxDepth = Math.Max(maxDepth, nestedDepth + 1);
                         break;
                     case MartialApplyModifier apply:
                         _prototypes.Index(apply.Modifier);
