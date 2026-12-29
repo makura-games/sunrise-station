@@ -61,6 +61,8 @@
   - type: Sprite
     sprite: _Sunrise/Interface/Misc/smiles.rsi
     state: telephone
+    scale: 0.6, 0.6
+    offset: 0, 1
     drawdepth: Effects
     noRot: true
   - type: Tag

@@ -127,7 +127,7 @@ public sealed partial class ShipyardSystem
 
     private void DoStartEmergencyCall(Entity<ShipyardEmergencyPhoneComponent> ent, EntityUid user, EntityUid consoleUid, EntityUid shuttle)
     {
-        var effect = Spawn(PhoneCallEffect, new EntityCoordinates(user, 0, 1.3f));
+        var effect = Spawn(PhoneCallEffect, new EntityCoordinates(user, 0, 0));
         EnsureComp<ShipyardEmergencyCallComponent>(user);
         ent.Comp.Caller = user;
         _pendingEmergencyCalls.Add(new PendingEmergencyCall(ent.Owner, user, consoleUid, shuttle, effect,

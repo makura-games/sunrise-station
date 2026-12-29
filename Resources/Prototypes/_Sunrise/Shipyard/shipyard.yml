@@ -11,7 +11,7 @@
   parent: SunriseBaseSalvageShip
   name: shipyard-vessel-salvage-shittle-name
   description: shipyard-vessel-salvage-shittle-description
-  price: 777
+  price: 666
   gridPath: /Maps/Shuttles/shittle.yml
 
 - type: shipyardVessel
