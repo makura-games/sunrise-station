@@ -3,6 +3,6 @@
   id: SunriseEngineeringConstructionBlueprint
   name: recipe-SunriseEngineeringConstructionBlueprint-name
   description: recipe-SunriseEngineeringConstructionBlueprint-description
-  graph: EngineeringConstructionBlueprintGraph
+  graph: SunriseEngineeringConstructionBlueprintGraph
   targetNode: blueprint
 

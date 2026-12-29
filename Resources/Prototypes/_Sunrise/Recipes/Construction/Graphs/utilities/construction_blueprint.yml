@@ -1,5 +1,5 @@
 - type: constructionGraph
-  id: EngineeringConstructionBlueprintGraph
+  id: SunriseEngineeringConstructionBlueprintGraph
   start: start
   graph:
   - node: start
