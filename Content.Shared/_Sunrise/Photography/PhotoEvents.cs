@@ -2,6 +2,11 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared._Sunrise.Photography;
 
+public static class PhotoLimits
+{
+    public static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(4);
+}
+
 /// <summary>
 /// Идентификатор кадра и отдельный идентификатор конкретной ссылки на него.
 /// Владелец и правила доступа остаются на сервере.
@@ -20,9 +25,19 @@ public sealed class RequestPhotoEvent(PhotoLink link, bool cached) : EntityEvent
 }
 
 [Serializable, NetSerializable]
-public sealed class PhotoReplyEvent(PhotoLink link, bool allowed, PhotoSnapshot? snapshot) : EntityEventArgs
+public sealed class PhotoReplyEvent(PhotoLink link, bool allowed, byte[]? data) : EntityEventArgs
 {
     public readonly PhotoLink Link = link;
     public readonly bool Allowed = allowed;
-    public readonly PhotoSnapshot? Snapshot = snapshot;
+    public readonly byte[]? Data = data;
+}
+
+/// <summary>
+/// Сервер сообщает автору, какую ссылку открыть после съёмки.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class PhotoPreviewEvent(PhotoLink link, bool reload = false) : EntityEventArgs
+{
+    public readonly PhotoLink Link = link;
+    public readonly bool Reload = reload;
 }

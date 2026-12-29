@@ -1,9 +1,7 @@
 using System.Numerics;
-using Robust.Client.Graphics;
 using Robust.Client.UserInterface.CustomControls;
 using Content.Shared._Sunrise.Photography;
 using Content.Shared.GameTicking;
-using Robust.Client.UserInterface.Controls;
 using Content.Client._Sunrise.UserInterface.CustomControls;
 using Robust.Shared.Timing;
 
@@ -14,46 +12,29 @@ namespace Content.Client._Sunrise.Photography;
 /// </summary>
 public sealed partial class PhotoPreviewSystem : EntitySystem
 {
-    private const int CacheSize = 16;
+    private const int MaxPending = 32;
     [Dependency] private IGameTiming _timing = default!;
 
-    private readonly Dictionary<Guid, PhotoSnapshot> _cache = new();
-    private readonly Queue<Guid> _order = new();
-    private readonly Dictionary<PhotoLink, (TimeSpan Until, PhotoSnapshot? Cached, Action<PhotoSnapshot?> Callback)> _pending = new();
+    private readonly PhotoTextureCache _cache = new();
+    private readonly Dictionary<PhotoLink, PendingRequest> _pending = new();
+
+    private sealed class PendingRequest(TimeSpan until, PhotoFrame? cached, Action<PhotoFrame?> callback)
+    {
+        public TimeSpan Until = until;
+        public readonly PhotoFrame? Cached = cached;
+        public Action<PhotoFrame?> Callback = callback;
+        public bool Retried;
+    }
+
     private PhotoPreviewWindow? _preview;
     private readonly HashSet<DefaultWindow> _windows = new();
 
     internal void OpenImage(PhotoLink link)
     {
-        var window = new DefaultWindow
-        {
-            Title = Loc.GetString("photo-snapshot-view"),
-            MinSize = new Vector2(600),
-        };
-        window.Contents.AddChild(new PhotoView(link, 288, immediate: true)
-        {
-            HorizontalExpand = true,
-            VerticalExpand = true,
-        });
+        var window = new PhotoPreviewWindow(link) { MinSize = new Vector2(600) };
         _windows.Add(window);
         window.OnClose += () => _windows.Remove(window);
         window.OpenCentered();
-    }
-    internal PhotoReplayControl? CurrentScene => _preview?.Contents.GetChild(0) is PhotoView view &&
-        view.ChildCount > 0 ? view.GetChild(0) as PhotoReplayControl : null;
-
-    private void Evict(PhotoLink link)
-    {
-        if (_cache.Remove(link.Id))
-        {
-            var count = _order.Count;
-            while (count-- > 0)
-            {
-                var id = _order.Dequeue();
-                if (id != link.Id)
-                    _order.Enqueue(id);
-            }
-        }
     }
 
     public override void Initialize()
@@ -62,7 +43,7 @@ public sealed partial class PhotoPreviewSystem : EntitySystem
         SubscribeNetworkEvent<PhotoPreviewEvent>(args =>
         {
             if (args.Reload)
-                Evict(args.Link);
+                _cache.Remove(args.Link.Id);
             Open(args.Link);
         });
         SubscribeNetworkEvent<PhotoReplyEvent>(OnReply);
@@ -77,9 +58,10 @@ public sealed partial class PhotoPreviewSystem : EntitySystem
         _preview?.Close();
         _preview = null;
         _nextThumbnail = TimeSpan.Zero;
+        foreach (var request in _pending.Values)
+            request.Cached?.Release();
         _pending.Clear();
         _cache.Clear();
-        _order.Clear();
     }
 
     private void Open(PhotoLink link)
@@ -91,7 +73,7 @@ public sealed partial class PhotoPreviewSystem : EntitySystem
 
     private TimeSpan _nextThumbnail;
 
-    internal bool TryRequestThumbnail(PhotoLink link, Action<PhotoSnapshot?> callback)
+    internal bool TryRequestThumbnail(PhotoLink link, Action<PhotoFrame?> callback)
     {
         if (_pending.Count >= 4 || _timing.RealTime < _nextThumbnail)
             return false;
@@ -101,23 +83,22 @@ public sealed partial class PhotoPreviewSystem : EntitySystem
         return true;
     }
 
-    internal void Request(PhotoLink link, Action<PhotoSnapshot?> callback)
+    internal void Request(PhotoLink link, Action<PhotoFrame?> callback)
     {
         if (_pending.TryGetValue(link, out var request))
         {
             request.Callback += callback;
-            _pending[link] = request;
             return;
         }
 
-        if (_pending.Count >= 32)
+        if (_pending.Count >= MaxPending)
         {
             callback(null);
             return;
         }
 
-        _cache.TryGetValue(link.Id, out var cached);
-        _pending.Add(link, (_timing.RealTime + TimeSpan.FromSeconds(4), cached, callback));
+        var cached = _cache.Get(link.Id)?.Retain();
+        _pending.Add(link, new PendingRequest(_timing.RealTime + PhotoLimits.RequestTimeout, cached, callback));
         RaiseNetworkEvent(new RequestPhotoEvent(link, cached != null));
     }
 
@@ -126,33 +107,45 @@ public sealed partial class PhotoPreviewSystem : EntitySystem
         if (!_pending.Remove(args.Link, out var pending))
             return;
 
-        var scene = args.Snapshot ?? pending.Cached;
-        if (!args.Allowed || scene is not { Version: PhotoSnapshot.CurrentVersion, Size: PhotoSnapshot.Side })
+        try
         {
-            pending.Callback(null);
-            return;
-        }
+            if (!args.Allowed)
+            {
+                pending.Callback(null);
+                return;
+            }
 
-        if (_cache.TryAdd(args.Link.Id, scene))
+            var frame = pending.Cached ?? _cache.Get(args.Link.Id);
+            if (frame == null && args.Data is { Length: > 0 and <= PhotoSnapshot.MaxBytes } data)
+                frame = _cache.Add(args.Link.Id, data);
+
+            pending.Callback(frame);
+        }
+        finally
         {
-            _order.Enqueue(args.Link.Id);
-            if (_order.Count > CacheSize)
-                _cache.Remove(_order.Dequeue());
+            pending.Cached?.Release();
         }
-
-        pending.Callback(scene);
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-        List<Action<PhotoSnapshot?>>? expired = null;
+        List<Action<PhotoFrame?>>? expired = null;
         foreach (var (link, request) in _pending)
         {
             if (_timing.RealTime < request.Until)
                 continue;
 
+            if (!request.Retried)
+            {
+                request.Retried = true;
+                request.Until = _timing.RealTime + PhotoLimits.RequestTimeout;
+                RaiseNetworkEvent(new RequestPhotoEvent(link, request.Cached != null));
+                continue;
+            }
+
             _pending.Remove(link);
+            request.Cached?.Release();
             (expired ??= []).Add(request.Callback);
         }
 
@@ -167,180 +160,5 @@ public sealed partial class PhotoPreviewSystem : EntitySystem
     {
         Clear();
         base.Shutdown();
-    }
-}
-
-internal sealed class PhotoThumbnail : ContainerButton
-{
-    public readonly PhotoLink Link;
-
-    public PhotoThumbnail(PhotoLink link, int size)
-    {
-        Link = link;
-        Margin = new Thickness(0, 4);
-        HorizontalAlignment = HAlignment.Center;
-        DefaultCursorShape = CursorShape.Hand;
-        var border = new PanelContainer
-        {
-            HorizontalExpand = true,
-            PanelOverride = new StyleBoxFlat
-            {
-                BackgroundColor = Color.Transparent,
-                BorderColor = Color.Transparent,
-                BorderThickness = new Thickness(2)
-            }
-        };
-
-        var textureRect = new PhotoView(link, size)
-        {
-            HorizontalExpand = true,
-        };
-
-        border.AddChild(textureRect);
-        AddChild(border);
-
-        OnPressed += _ => IoCManager.Resolve<IEntityManager>().System<PhotoPreviewSystem>().OpenImage(Link);
-
-        OnMouseEntered += _ =>
-        {
-            if (border.PanelOverride is StyleBoxFlat style)
-            {
-                style.BorderColor = Color.White.WithAlpha(0.4f);
-            }
-        };
-
-        OnMouseExited += _ =>
-        {
-            if (border.PanelOverride is StyleBoxFlat style)
-            {
-                style.BorderColor = Color.Transparent;
-            }
-        };
-    }
-}
-
-internal sealed class PhotoView : PanelContainer
-{
-    private readonly PhotoLink _link;
-    private readonly Label _status = new() { Align = Label.AlignMode.Center };
-
-    private readonly bool _immediate;
-    private readonly PhotoPreviewSystem _photos = IoCManager.Resolve<IEntityManager>().System<PhotoPreviewSystem>();
-    private bool _drawn;
-    private bool _requested;
-    private float _hidden;
-    private int _generation;
-
-    public PhotoView(PhotoLink link, int size, bool immediate = false)
-    {
-        _link = link;
-        _immediate = immediate;
-        MinSize = new System.Numerics.Vector2(size);
-        _status.ClipText = true;
-    }
-
-    private void ResetPreview()
-    {
-        _generation++;
-        _requested = false;
-        _drawn = false;
-        RemoveAllChildren();
-        _status.Text = Loc.GetString("photo-snapshot-loading");
-        AddChild(_status);
-    }
-
-    protected override void EnteredTree()
-    {
-        base.EnteredTree();
-        ResetPreview();
-        if (_immediate && VisibleInTree)
-            RequestFullImage();
-    }
-
-    private void RequestFullImage()
-    {
-        var generation = _generation;
-        _requested = true;
-        _photos.Request(_link, scene =>
-        {
-            if (_generation == generation)
-                ShowScene(scene);
-        });
-    }
-
-    protected override void VisibilityChanged(bool newVisible)
-    {
-        base.VisibilityChanged(newVisible);
-        if (!IsInsideTree)
-            return;
-
-        if (!VisibleInTree)
-            ResetPreview();
-        else if (_immediate && !_requested)
-            RequestFullImage();
-    }
-
-    protected override void ExitedTree()
-    {
-        // Дочерний контрол должен получить ExitedTree и освободить карту и видеобуфер.
-        _generation++;
-        base.ExitedTree();
-    }
-
-    protected override void Draw(IRenderHandle handle)
-    {
-        base.Draw(handle);
-        _drawn = true;
-    }
-
-    protected override void FrameUpdate(FrameEventArgs args)
-    {
-        base.FrameUpdate(args);
-        if (_immediate || !VisibleInTree)
-            return;
-
-        // При сворачивании Clyde пропускает отрисовку всего окна. Сохраняем состояние
-        // последнего кадра, чтобы не выгружать превью и не запрашивать их заново.
-        if (Window is { IsMinimized: true } or { Size.X: 0 } or { Size.Y: 0 })
-            return;
-
-        // Прокрутка отсекает невидимые элементы при отрисовке. Не создаём для них карты реплеев.
-        if (!_drawn)
-        {
-            if (!_requested)
-                return;
-
-            _hidden += args.DeltaSeconds;
-            if (_hidden > 1f)
-                ResetPreview();
-            return;
-        }
-
-        _hidden = 0;
-        _drawn = false;
-        if (_requested)
-            return;
-
-        var generation = _generation;
-        _requested = _photos.TryRequestThumbnail(_link, scene =>
-        {
-            if (_generation == generation)
-                ShowScene(scene);
-        });
-    }
-
-    private void ShowScene(PhotoSnapshot? scene)
-    {
-        if (!IsInsideTree || !VisibleInTree)
-            return;
-
-        if (scene == null)
-        {
-            _status.Text = Loc.GetString("photo-snapshot-unavailable");
-            return;
-        }
-
-        RemoveAllChildren();
-        AddChild(new PhotoReplayControl(scene) { MinSize = MinSize });
     }
 }

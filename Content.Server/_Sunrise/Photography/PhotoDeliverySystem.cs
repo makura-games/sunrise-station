@@ -97,7 +97,7 @@ public sealed partial class PhotoDeliverySystem : EntitySystem
             return false;
 
         var key = (session, link);
-        var expires = _timing.RealTime + TimeSpan.FromSeconds(4);
+        var expires = _timing.RealTime + PhotoLimits.RequestTimeout;
         if (_queue.TryGetValue(key, out var pending))
         {
             pending.User = user;
@@ -136,7 +136,7 @@ public sealed partial class PhotoDeliverySystem : EntitySystem
             // Проверяем права при выдаче, даже если у клиента уже есть копия.
             var result = _store.Read(pending.User, link);
             var usage = GetUsage(session);
-            var bytes = pending.Cached || result == null ? 128 : result.Value.Bytes + 64;
+            var bytes = pending.Cached || result == null ? 128 : result.Length + 64;
             if (usage.Bytes + bytes > _cfg.GetCVar(SunriseCCVars.PhotoSessionBytes) ||
                 _sent + bytes > _cfg.GetCVar(SunriseCCVars.PhotoServerBytes))
             {
@@ -147,7 +147,7 @@ public sealed partial class PhotoDeliverySystem : EntitySystem
             _queue.Remove(key);
             usage.Bytes += bytes;
             _sent += bytes;
-            RaiseNetworkEvent(new PhotoReplyEvent(link, result != null, pending.Cached ? null : result?.Scene), session);
+            RaiseNetworkEvent(new PhotoReplyEvent(link, result != null, pending.Cached ? null : result), session);
         }
     }
 }

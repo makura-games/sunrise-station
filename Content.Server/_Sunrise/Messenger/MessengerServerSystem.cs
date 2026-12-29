@@ -51,6 +51,7 @@ public sealed partial class MessengerServerSystem : EntitySystem
     }
 
     [Dependency] private Content.Server._Sunrise.Photography.PhotoStoreSystem _photoStore = default!;
+    [Dependency] private Content.Server._Sunrise.Photography.PhotoGallerySystem _photoGallery = default!;
 
     public override void Initialize()
     {
@@ -59,6 +60,7 @@ public sealed partial class MessengerServerSystem : EntitySystem
         Sawmill = _logManager.GetSawmill("messenger.server");
 
         SubscribeLocalEvent<MessengerServerComponent, DeviceNetworkPacketEvent>(OnPacketReceived);
+        SubscribeLocalEvent<MessengerServerComponent, Content.Server._Sunrise.Photography.PhotoCanAddEvent>(OnCanAddPhoto);
         SubscribeLocalEvent<MessengerServerComponent, Content.Server._Sunrise.Photography.PhotoAccessEvent>(OnPhotoAccess);
         SubscribeLocalEvent<MessengerServerComponent, DeviceNetServerConnectedEvent>(OnServerConnected);
         SubscribeLocalEvent<MessengerServerComponent, DeviceNetServerDisconnectedEvent>(OnServerDisconnected);

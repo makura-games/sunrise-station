@@ -9,6 +9,7 @@ public sealed partial class PhotoCartridgeSystem : EntitySystem
     [Dependency] private PhotoCaptureSystem _capture = default!;
     [Dependency] private CartridgeLoaderSystem _cartridgeLoader = default!;
     [Dependency] private PhotoStoreSystem _store = default!;
+    [Dependency] private PhotoGallerySystem _photoGallery = default!;
 
     public override void Initialize()
     {
@@ -24,7 +25,7 @@ public sealed partial class PhotoCartridgeSystem : EntitySystem
             return;
 
         var loaderUid = GetEntity(args.LoaderUid);
-        if (loaderUid == EntityUid.Invalid || !_store.CanUseGallery(args.User, uid, loaderUid))
+        if (loaderUid == EntityUid.Invalid || !_photoGallery.CanUseGallery(args.User, uid, loaderUid))
             return;
 
         switch (photoMessage.Action)
@@ -64,7 +65,7 @@ public sealed partial class PhotoCartridgeSystem : EntitySystem
         if (!Guid.TryParse(photoId, out var reference))
             return;
 
-        var entry = _store.Gallery(uid).Find(photo => photo.Link.Reference == reference);
+        var entry = _photoGallery.Gallery(uid).Find(photo => photo.Link.Reference == reference);
         if (entry == default)
             return;
 
@@ -82,9 +83,9 @@ public sealed partial class PhotoCartridgeSystem : EntitySystem
     private void UpdateUiState(EntityUid uid, EntityUid loaderUid, PhotoCartridgeComponent component, string? errorMessage = null)
     {
         var state = new PhotoUiState(
-            photos: _store.Gallery(uid),
-            capacity: _store.GallerySize,
-            cameraReady: _capture.CaptureEnabled && _store.Count(uid) < _store.GallerySize,
+            photos: _photoGallery.Gallery(uid),
+            capacity: _photoGallery.Capacity,
+            cameraReady: _capture.CaptureEnabled && _store.Count(uid) < _photoGallery.Capacity,
             flashEnabled: component.FlashEnabled,
             errorMessage: errorMessage
         );

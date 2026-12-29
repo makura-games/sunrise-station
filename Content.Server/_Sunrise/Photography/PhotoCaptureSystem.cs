@@ -22,6 +22,7 @@ public sealed partial class PhotoCaptureSystem : EntitySystem
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private PhotoStoreSystem _store = default!;
+    [Dependency] private PhotoGallerySystem _photoGallery = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private PhotoFraming _framing = default!;
@@ -70,8 +71,7 @@ public sealed partial class PhotoCaptureSystem : EntitySystem
 
     internal void NotifyFailure(EntityUid user)
     {
-        if (!IsCoolingDown(user))
-            _popup.PopupEntity(Loc.GetString("photo-scene-capture-failed"), user, user);
+        _popup.PopupEntity(Loc.GetString("photo-scene-capture-failed"), user, user);
     }
 
     internal bool CanStartCapture(EntityUid user) =>
@@ -88,7 +88,7 @@ public sealed partial class PhotoCaptureSystem : EntitySystem
     public bool CanCapture(EntityUid device, EntityUid user, EntityUid program)
     {
         return CaptureEnabled && CanUseCamera(user) && Exists(device) && Transform(device).ParentUid == user &&
-               _store.CanUseGallery(user, program, device) && _store.Count(program) < _store.GallerySize;
+               _photoGallery.CanUseGallery(user, program, device) && _store.Count(program) < _photoGallery.Capacity;
     }
 
     public bool TryCapture(EntityUid device, EntityUid user, EntityUid program, PhotoAim? aim = null)

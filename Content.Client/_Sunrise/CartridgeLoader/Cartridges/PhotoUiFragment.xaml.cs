@@ -138,7 +138,7 @@ public sealed partial class PhotoUiFragment : BoxContainer
             CameraPreview.RenderScaleMode = ScalingViewportRenderScaleMode.Fixed;
             CameraPreview.FixedRenderScale = 1;
 
-            _previewEye.Zoom = new Vector2(PhotoSnapshot.Side * 32f / CameraPreview.ViewportSize.X);
+            _previewEye.Zoom = new Vector2(PhotoSnapshot.Side * (float) EyeManager.PixelsPerMeter / CameraPreview.ViewportSize.X);
         }
     }
 

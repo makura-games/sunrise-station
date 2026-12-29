@@ -28,7 +28,7 @@ public sealed partial class MessengerCartridgeSystem
             case MessengerUiAction.SendMessage:
                 if (message.Content != null && HasMessagePayload(message.Content, message.Photo))
                 {
-                    if (message.Photo is { } link && !_photoStore.CanAttach(args.User, link, loaderUid))
+                    if (message.Photo is { } link && !_photoGallery.CanAttach(args.User, link, loaderUid))
                         return;
 
                     RaiseMessengerMessageSent(message.Actor, loaderUid, message.RecipientId, message.GroupId);
@@ -82,12 +82,12 @@ public sealed partial class MessengerCartridgeSystem
                     TogglePin(uid, component, message.ChatId);
                 break;
             case MessengerUiAction.RequestPhotos:
-                UpdateUiState(uid, loaderUid, component, _photoStore.AttachmentGallery(args.User, loaderUid));
+                UpdateUiState(uid, loaderUid, component, _photoGallery.AttachmentGallery(args.User, loaderUid));
                 break;
         }
     }
 
-    [Dependency] private Content.Server._Sunrise.Photography.PhotoStoreSystem _photoStore = default!;
+    [Dependency] private Content.Server._Sunrise.Photography.PhotoGallerySystem _photoGallery = default!;
 
     private void SendMessage(EntityUid uid, MessengerCartridgeComponent component, EntityUid loaderUid, DeviceNetworkComponent deviceNetwork, string? recipientId, string? groupId, string content, PhotoLink? photo = null)
     {

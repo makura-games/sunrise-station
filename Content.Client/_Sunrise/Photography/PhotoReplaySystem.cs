@@ -1,8 +1,3 @@
-using System.Linq;
-using Content.Client.Decals.Overlays;
-using Content.Client.Light;
-using Content.Client.Parallax;
-using Robust.Shared.Enums;
 using System.Numerics;
 using Content.Shared._Sunrise.Photography;
 using Content.Shared.Decals;
@@ -10,9 +5,7 @@ using Content.Shared.Parallax;
 using Content.Shared.Light.Components;
 using Content.Shared.Light.EntitySystems;
 using Robust.Client.GameObjects;
-using Robust.Client.Graphics;
 using Robust.Client.Timing;
-using Robust.Client.UserInterface;
 using Robust.Shared.ComponentTrees;
 using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
@@ -27,7 +20,6 @@ namespace Content.Client._Sunrise.Photography;
 /// </summary>
 public sealed partial class PhotoReplaySystem : EntitySystem
 {
-    [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private SharedRoofSystem _roofs = default!;
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private ITileDefinitionManager _tiles = default!;
@@ -39,36 +31,8 @@ public sealed partial class PhotoReplaySystem : EntitySystem
     [Dependency] private SharedLightTreeSystem _lights = default!;
     [Dependency] private OccluderSystem _occluders = default!;
 
-    // У Clyde общий список для всех видов. Рисуем только сохранённый мир, без слоёв
-    // наблюдателя. Декали, фон и освещение движок тоже проводит через Overlay.
-    internal void RenderFrame(Action render)
+    internal EntityUid? Restore(PhotoSnapshot snapshot, out MapId mapId)
     {
-        const OverlaySpace screen = OverlaySpace.ScreenSpace | OverlaySpace.ScreenSpaceBelowWorld;
-        var hidden = _overlays.AllOverlays.Where(overlay =>
-            (overlay.Space & ~screen) != 0 &&
-            overlay is not (DecalOverlay or ParallaxOverlay or RoofOverlay or TileEmissionOverlay
-                or BeforeLightTargetOverlay or LightBlurOverlay or AfterLightTargetOverlay)).ToArray();
-        try
-        {
-            foreach (var overlay in hidden)
-                _overlays.RemoveOverlay(overlay);
-            render();
-        }
-        finally
-        {
-            foreach (var overlay in hidden)
-                _overlays.AddOverlay(overlay);
-        }
-    }
-
-    internal EntityUid? Restore(PhotoSnapshot snapshot, out MapId mapId, out int layerCount)
-    {
-        layerCount = 0;
-        mapId = default;
-        if (snapshot.Frame == null || snapshot.Version != PhotoSnapshot.CurrentVersion ||
-            snapshot.Frame.EntityStates.Value.Count > PhotoSnapshot.MaxLayers)
-            return null;
-
         var map = _maps.CreateMap(out mapId);
         try
         {
@@ -97,7 +61,7 @@ public sealed partial class PhotoReplaySystem : EntitySystem
 
                 var grid = grids[tile.Grid];
                 ref var roof = ref roofs[tile.Grid];
-                var cell = new Vector2i((int) tile.Position.X, 2 - (int) tile.Position.Y);
+                var cell = tile.Cell;
                 _maps.SetTile(grid.Owner, grid.Comp, cell,
                     new Tile(definition.TileId, variant: tile.Variant, rotationMirroring: tile.RotationMirroring));
                 if (snapshot.LightingEnabled && tile.Roof is { } color)
@@ -116,22 +80,19 @@ public sealed partial class PhotoReplaySystem : EntitySystem
                         EnsureComp<IsRoofComponent>(marker).Color = color;
                     }
                 }
-                layerCount++;
             }
 
             foreach (var (index, decal) in snapshot.Decals)
             {
-                if (_decals.TryAddDecal(decal, new EntityCoordinates(grids[index].Owner, decal.Coordinates + new Vector2(0.5f)), out _))
-                    layerCount++;
+                _decals.TryAddDecal(decal, new EntityCoordinates(grids[index].Owner, decal.Coordinates + new Vector2(0.5f)), out _);
             }
 
-            var entities = new List<(EntityUid Uid, PhotoLayer Pose, EntityState State)>();
-            foreach (var (pose, state) in snapshot.ReplayLayers())
+            var entities = new List<(EntityUid Uid, PhotoLayer Pose, ComponentChange[] State)>();
+            foreach (var (pose, state) in snapshot.Entities)
             {
-                var position = new Vector2(pose.Position.X + 0.5f, 2.5f - pose.Position.Y);
                 var parent = pose.Grid < 0 ? map : grids[pose.Grid].Owner;
                 var uid = EntityManager.CreateEntityUninitialized(pose.Prototype,
-                    new EntityCoordinates(parent, position), rotation: new Angle(pose.Rotation));
+                    new EntityCoordinates(parent, pose.Position), rotation: new Angle(pose.Rotation));
                 // Локальные копии персонажей не подключены к сессиям и иначе получают значок SSD.
                 RemComp<Content.Shared.SSDIndicator.SSDIndicatorComponent>(uid);
                 entities.Add((uid, pose, state));
@@ -148,8 +109,7 @@ public sealed partial class PhotoReplaySystem : EntitySystem
                 EntityManager.InitializeAndStartEntity(uid, doMapInit: false);
                 if (pose.Anchored && !Transform(uid).Anchored)
                     _transform.AnchorEntity((uid, Transform(uid)), grids[pose.Grid], new Vector2i(
-                        (int) MathF.Floor(pose.Position.X + 0.5f), (int) MathF.Floor(2.5f - pose.Position.Y)));
-                layerCount++;
+                        (int) MathF.Floor(pose.Position.X), (int) MathF.Floor(pose.Position.Y)));
             }
 
             // Вставка вызывает штатные события тела, инвентаря и рук. Внешность,
@@ -174,7 +134,6 @@ public sealed partial class PhotoReplaySystem : EntitySystem
                 }
 
                 QueueDel(uid);
-                layerCount--;
             }
 
             _lights.UpdateTreePositions();
@@ -189,12 +148,11 @@ public sealed partial class PhotoReplaySystem : EntitySystem
         }
     }
 
-    private void ApplyState(EntityUid uid, EntityState state)
+    private void ApplyState(EntityUid uid, ComponentChange[] state)
     {
-        foreach (var change in state.ComponentChanges.Value)
+        foreach (var change in state)
         {
-            // Прототип уже применён при создании. Метаданные кадра не содержат локального NetEntity.
-            if (change.State is MetaDataComponentState or null)
+            if (change.State == null)
                 continue;
 
             var registration = _factory.GetRegistration(change.NetID);
@@ -207,98 +165,5 @@ public sealed partial class PhotoReplaySystem : EntitySystem
             var handle = new ComponentHandleState(change.State, null);
             EntityManager.EventBus.RaiseComponentEvent(uid, component, ref handle);
         }
-    }
-}
-
-internal sealed class PhotoReplayControl(PhotoSnapshot scene) : Control
-{
-    private readonly IEntityManager _entities = IoCManager.Resolve<IEntityManager>();
-    private EntityUid? _map;
-    private MapId _mapId;
-    internal MapId SceneMap => _mapId;
-    private IRenderTexture? _frame;
-    internal int LayerCount { get; private set; }
-
-    protected override void EnteredTree()
-    {
-        base.EnteredTree();
-        RemoveAllChildren();
-        _map = _entities.System<PhotoReplaySystem>().Restore(scene, out _mapId, out var count);
-        LayerCount = count;
-        if (_map == null)
-            AddChild(new Robust.Client.UserInterface.Controls.Label { Text = Loc.GetString("photo-snapshot-unavailable") });
-    }
-
-    private const int FrameSize = PhotoSnapshot.Side * 32;
-
-    internal static Robust.Shared.Graphics.Eye CreateEye(PhotoSnapshot snapshot, MapId mapId)
-    {
-        return new Robust.Shared.Graphics.Eye
-        {
-            Position = new MapCoordinates(new Vector2(PhotoSnapshot.Side / 2f) + snapshot.ViewerOffset, mapId),
-            Offset = -snapshot.ViewerOffset,
-            Zoom = Vector2.One,
-            DrawFov = true,
-            DrawLight = true,
-        };
-    }
-
-    protected override void Draw(IRenderHandle handle)
-    {
-        if (_frame == null)
-        {
-            if (_map == null)
-            {
-                base.Draw(handle);
-                return;
-            }
-
-            // В область расчёта теней включаем наблюдателя, на фото выводим только центральные 3×3.
-            var offset = Vector2.Min(Vector2.Abs(scene.ViewerOffset), new Vector2(PhotoAim.MaxDistance)) * 32;
-            var padding = new Vector2i((int) MathF.Ceiling(offset.X), (int) MathF.Ceiling(offset.Y));
-            var size = new Vector2i(FrameSize, FrameSize) + padding * 2;
-            using var viewport = IoCManager.Resolve<IClyde>().CreateViewport(size, "PhotoReplay");
-            viewport.AutomaticRender = false;
-            viewport.ClearColor = Color.Black;
-            viewport.Eye = CreateEye(scene, _mapId);
-            try
-            {
-                _entities.System<PhotoReplaySystem>().RenderFrame(viewport.Render);
-                _frame = IoCManager.Resolve<IClyde>().CreateRenderTarget(new Vector2i(FrameSize, FrameSize),
-                    new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8Srgb, false), name: "PhotoFrame");
-                handle.RenderInRenderTarget(_frame, () =>
-                {
-                    handle.SetScissor(null);
-                    var screen = handle.DrawingHandleScreen;
-                    screen.SetTransform(Matrix3x2.Identity);
-                    screen.DrawTextureRectRegion(viewport.RenderTarget.Texture,
-                        UIBox2.FromDimensions(Vector2.Zero, new Vector2(FrameSize)),
-                        UIBox2.FromDimensions((Vector2) padding, new Vector2(FrameSize)));
-                }, Color.Black);
-            }
-            finally
-            {
-                ReleaseScene();
-            }
-        }
-
-        var extent = new Vector2(Math.Min(PixelSize.X, PixelSize.Y));
-        var origin = Vector2.Round(((Vector2) PixelSize - extent) / 2);
-        handle.DrawingHandleScreen.DrawTextureRect(_frame.Texture, UIBox2.FromDimensions(origin, extent));
-    }
-
-    private void ReleaseScene()
-    {
-        if (_map is { } map && _entities.EntityExists(map))
-            _entities.QueueDeleteEntity(map);
-        _map = null;
-    }
-
-    protected override void ExitedTree()
-    {
-        ReleaseScene();
-        _frame?.Dispose();
-        _frame = null;
-        base.ExitedTree();
     }
 }

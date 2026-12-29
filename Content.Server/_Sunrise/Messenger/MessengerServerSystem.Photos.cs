@@ -8,6 +8,12 @@ namespace Content.Server._Sunrise.Messenger;
 
 public sealed partial class MessengerServerSystem
 {
+    private void OnCanAddPhoto(Entity<MessengerServerComponent> ent, ref PhotoCanAddEvent args)
+    {
+        if (args.Source == PhotoSource.Message)
+            args.Allowed = true;
+    }
+
     private void OnPhotoAccess(Entity<MessengerServerComponent> ent, ref PhotoAccessEvent args)
     {
         if (args.Forward || args.Source != PhotoSource.Message || !TryComp<DeviceNetworkComponent>(ent, out var network))
@@ -15,7 +21,7 @@ public sealed partial class MessengerServerSystem
 
         var user = args.User;
         var link = args.Link;
-        foreach (var device in _photoStore.EnumeratePdas(user))
+        foreach (var device in _photoGallery.EnumeratePdas(user))
         {
             if (!HasAccess(device))
                 continue;

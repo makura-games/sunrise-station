@@ -9,6 +9,10 @@ public sealed class PhotoPreviewWindow : DefaultWindow
     public PhotoPreviewWindow(PhotoLink link)
     {
         Title = Loc.GetString("photo-snapshot-preview-title");
-        Contents.AddChild(new PhotoView(link, 288, immediate: true));
+        Contents.AddChild(new PhotoView(link, 288, immediate: true)
+        {
+            HorizontalExpand = true,
+            VerticalExpand = true,
+        });
     }
 }

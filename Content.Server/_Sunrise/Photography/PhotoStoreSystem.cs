@@ -1,16 +1,8 @@
 using System.IO;
 using System.Linq;
-using Content.Shared._Sunrise.CartridgeLoader.Cartridges;
 using Content.Shared._Sunrise.Photography;
 using Content.Shared._Sunrise.SunriseCCVars;
-using Content.Shared.CartridgeLoader;
 using Content.Shared.GameTicking;
-using Content.Shared.Hands.EntitySystems;
-using Content.Shared.Inventory;
-using Content.Shared.PDA;
-using Content.Shared.MassMedia.Components;
-using Content.Server._Sunrise.CartridgeLoader.Cartridges;
-using Robust.Server.GameObjects;
 using Robust.Shared.Configuration;
 using Robust.Shared.Serialization;
 using Robust.Shared.Timing;
@@ -32,11 +24,17 @@ public sealed partial class PhotoLinksComponent : Component
 }
 
 /// <summary>
-/// Владелец сообщения или статьи подтверждает доступ к конкретному вложению.
+/// Владелец ссылки подтверждает доступ к конкретному вложению.
 /// Без подтверждения ссылка закрыта, в том числе для черновиков.
 /// </summary>
 [ByRefEvent]
 public record struct PhotoAccessEvent(EntityUid User, PhotoLink Link, PhotoSource Source, bool Forward)
+{
+    public bool Allowed;
+}
+
+[ByRefEvent]
+public record struct PhotoCanAddEvent(PhotoSource Source)
 {
     public bool Allowed;
 }
@@ -46,14 +44,12 @@ public sealed partial class PhotoStoreSystem : EntitySystem
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IRobustSerializer _serializer = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private UserInterfaceSystem _ui = default!;
-    [Dependency] private SharedHandsSystem _hands = default!;
-    [Dependency] private InventorySystem _inventory = default!;
+    private const int MaxFrames = 65536;
+    private const int MaxLinks = 131072;
 
-    private sealed class Frame(PhotoSnapshot scene, int bytes, TimeSpan timestamp)
+    private sealed class Frame(byte[] data, TimeSpan timestamp)
     {
-        public readonly PhotoSnapshot Scene = scene;
-        public readonly int Bytes = bytes;
+        public readonly byte[] Data = data;
         public readonly TimeSpan Timestamp = timestamp;
         public int References;
     }
@@ -64,7 +60,6 @@ public sealed partial class PhotoStoreSystem : EntitySystem
     private readonly Dictionary<Guid, Frame> _frames = new();
     private readonly Dictionary<PhotoLink, (EntityUid Owner, PhotoSource Source)> _links = new();
     public long StoredBytes { get; private set; }
-    public int GallerySize => Math.Clamp(_cfg.GetCVar(SunriseCCVars.PhotoGallerySize), 0, 256);
 
     public override void Initialize()
     {
@@ -94,7 +89,7 @@ public sealed partial class PhotoStoreSystem : EntitySystem
     public bool TryStore(EntityUid owner, PhotoSource source, PhotoSnapshot scene, out PhotoLink link)
     {
         link = default;
-        if (!CanAdd(owner, source) || _frames.Count >= 65536)
+        if (!CanAdd(owner, source) || _frames.Count >= MaxFrames)
             return false;
 
         var limit = Math.Clamp(_cfg.GetCVar(SunriseCCVars.PhotoFrameBytes), 0, _buffer.Length);
@@ -104,12 +99,8 @@ public sealed partial class PhotoStoreSystem : EntitySystem
         {
             using var stream = new MemoryStream(_buffer, 0, limit, true);
             stream.SetLength(0);
-            _serializer.Serialize(stream, new PhotoReplyEvent(candidate, true, scene));
+            _serializer.Serialize(stream, scene);
             bytes = checked((int) stream.Length);
-            // Состояния компонентов могут содержать изменяемые коллекции сущностей раунда.
-            stream.Position = 0;
-            var frozen = _serializer.Deserialize<PhotoReplyEvent>(stream);
-            scene = frozen.Snapshot!;
         }
         catch (NotSupportedException)
         {
@@ -125,7 +116,7 @@ public sealed partial class PhotoStoreSystem : EntitySystem
         if (StoredBytes + bytes > _cfg.GetCVar(SunriseCCVars.PhotoRoundBytes))
             return false;
 
-        var frame = new Frame(scene, bytes, _timing.CurTime);
+        var frame = new Frame(_buffer.AsSpan(0, bytes).ToArray(), _timing.CurTime);
         Register(owner, source, candidate, frame);
         _frames.Add(candidate.Id, frame);
         StoredBytes += bytes;
@@ -135,17 +126,15 @@ public sealed partial class PhotoStoreSystem : EntitySystem
 
     private bool CanAdd(EntityUid owner, PhotoSource source)
     {
-        if (TerminatingOrDeleted(owner) || _links.Count >= 131072)
+        if (TerminatingOrDeleted(owner) || _links.Count >= MaxLinks)
             return false;
 
-        return source switch
-        {
-            PhotoSource.Debug => true,
-            PhotoSource.Gallery => HasComp<PhotoCartridgeComponent>(owner) && Count(owner) < GallerySize,
-            PhotoSource.Article => HasComp<StationNewsComponent>(owner),
-            PhotoSource.Message => HasComp<Content.Server._Sunrise.Messenger.MessengerServerComponent>(owner),
-            _ => false,
-        };
+        if (source == PhotoSource.Debug)
+            return true;
+
+        var ev = new PhotoCanAddEvent(source);
+        RaiseLocalEvent(owner, ref ev);
+        return ev.Allowed;
     }
 
     private void Register(EntityUid owner, PhotoSource source, PhotoLink link, Frame frame)
@@ -159,7 +148,7 @@ public sealed partial class PhotoStoreSystem : EntitySystem
     /// Создаёт дополнительную ссылку на существующий снимок.
     /// Пользовательская пересылка требует отдельной проверки CanForward.
     /// </summary>
-    internal bool TryLink(PhotoLink original, EntityUid owner, PhotoSource source, out PhotoLink link)
+    private bool TryLink(PhotoLink original, EntityUid owner, PhotoSource source, out PhotoLink link)
     {
         link = default;
         if (!_links.ContainsKey(original) || !_frames.TryGetValue(original.Id, out var frame) || !CanAdd(owner, source))
@@ -183,7 +172,7 @@ public sealed partial class PhotoStoreSystem : EntitySystem
             return;
 
         _frames.Remove(link.Id);
-        StoredBytes -= frame.Bytes;
+        StoredBytes -= frame.Data.Length;
     }
 
     internal PhotoLink? DebugPhoto(EntityUid user)
@@ -202,7 +191,7 @@ public sealed partial class PhotoStoreSystem : EntitySystem
 
     public int Count(EntityUid owner) => TryComp<PhotoLinksComponent>(owner, out var links) ? links.Links.Count : 0;
 
-    public List<PhotoEntry> Gallery(EntityUid program)
+    internal List<PhotoEntry> Entries(EntityUid program, PhotoSource source)
     {
         var entries = new List<PhotoEntry>();
         if (!TryComp<PhotoLinksComponent>(program, out var links))
@@ -210,7 +199,7 @@ public sealed partial class PhotoStoreSystem : EntitySystem
 
         foreach (var link in links.Links)
         {
-            if (_links[link].Source == PhotoSource.Gallery)
+            if (_links[link].Source == source)
                 entries.Add(new PhotoEntry(link, _frames[link.Id].Timestamp));
         }
 
@@ -218,105 +207,8 @@ public sealed partial class PhotoStoreSystem : EntitySystem
         return entries;
     }
 
-    private static readonly string[] PdaSlots = ["id", "belt"];
-
-    public IEnumerable<EntityUid> EnumeratePdas(EntityUid user)
-    {
-        foreach (var held in _hands.EnumerateHeld(user))
-        {
-            if (IsPda(held))
-                yield return held;
-        }
-
-        foreach (var slot in PdaSlots)
-        {
-            if (_inventory.TryGetSlotEntity(user, slot, out var item) && IsPda(item.Value))
-                yield return item.Value;
-        }
-
-        bool IsPda(EntityUid device) => HasComp<PdaComponent>(device) && Transform(device).ParentUid == user;
-    }
-
-    private bool HasPda(EntityUid user, EntityUid device) => EnumeratePdas(user).Contains(device);
-
-    public List<PhotoEntry> AttachmentGallery(EntityUid user, EntityUid? device = null)
-    {
-        var entries = new List<PhotoEntry>();
-        if (!_cfg.GetCVar(SunriseCCVars.PhotoUploadEnabled))
-            return entries;
-
-        if (device is { } pda)
-            Add(pda);
-        else
-        {
-            foreach (var owned in EnumeratePdas(user))
-                Add(owned);
-        }
-
-        return entries;
-
-        void Add(EntityUid source)
-        {
-            if (!HasPda(user, source) || !TryComp<CartridgeLoaderComponent>(source, out var loader))
-                return;
-
-            var program = EntityManager.System<CartridgeLoaderSystem>().TryGetProgram<PhotoCartridgeComponent>((source, loader));
-            if (program is { } photo)
-                entries.AddRange(Gallery(photo.Owner));
-        }
-    }
-
-    public bool TryPublish(EntityUid user, EntityUid station, List<PhotoLink> originals, out List<PhotoLink> published)
-    {
-        published = new List<PhotoLink>();
-        if (originals.Count > 10 || originals.Distinct().Count() != originals.Count)
-            return false;
-
-        foreach (var original in originals)
-        {
-            if (CanAttach(user, original) && TryForward(user, original, station, PhotoSource.Article, out var copy))
-            {
-                published.Add(copy);
-                continue;
-            }
-
-            foreach (var link in published)
-                Release(link);
-            published.Clear();
-            return false;
-        }
-
-        return true;
-    }
-
-    public bool CanAttach(EntityUid user, PhotoLink link, EntityUid? device = null)
-    {
-        return _cfg.GetCVar(SunriseCCVars.PhotoUploadEnabled) &&
-               _links.TryGetValue(link, out var binding) && binding.Source == PhotoSource.Gallery &&
-               TryComp<CartridgeComponent>(binding.Owner, out var cart) && cart.LoaderUid is { } loader &&
-               (device == null || device == loader) && HasPda(user, loader);
-    }
-
-    private bool CanPreviewAttachment(EntityUid user, PhotoLink link, EntityUid device)
-    {
-        if (!CanAttach(user, link, device))
-            return false;
-
-        if (TryComp<CartridgeLoaderComponent>(device, out var loader) &&
-            loader.ActiveProgram is { } active && HasComp<MessengerCartridgeComponent>(active) &&
-            _ui.IsUiOpen(device, loader.UiKey, user))
-            return true;
-
-        return _ui.GetActorUis(user).Any(ui => ui.Key is NewsWriterUiKey.Key);
-    }
-
-    public bool CanUseGallery(EntityUid user, EntityUid program, EntityUid device)
-    {
-        return HasPda(user, device) &&
-               TryComp<CartridgeLoaderComponent>(device, out var loader) && loader.ActiveProgram == program &&
-               TryComp<CartridgeComponent>(program, out var cart) && cart.LoaderUid == device &&
-               HasComp<PhotoCartridgeComponent>(program) && _ui.IsUiOpen(device, loader.UiKey, user);
-    }
+    internal bool TryGetBinding(PhotoLink link, out (EntityUid Owner, PhotoSource Source) binding) =>
+        _links.TryGetValue(link, out binding);
 
     public bool TryForward(EntityUid user, PhotoLink original, EntityUid owner, PhotoSource destination, out PhotoLink link)
     {
@@ -337,33 +229,19 @@ public sealed partial class PhotoStoreSystem : EntitySystem
         if (!_links.TryGetValue(link, out var binding) || TerminatingOrDeleted(binding.Owner) || TerminatingOrDeleted(user))
             return false;
 
-        var owner = binding.Owner;
-        switch (binding.Source)
-        {
-            case PhotoSource.Debug:
-                return !forward && owner == user;
-            case PhotoSource.Gallery:
-                if (forward)
-                    return CanAttach(user, link);
-                return TryComp<CartridgeComponent>(owner, out var cart) && cart.LoaderUid is { } device &&
-                       (CanUseGallery(user, owner, device) || CanPreviewAttachment(user, link, device));
-            case PhotoSource.Article:
-                return TryComp<StationNewsComponent>(owner, out var news) &&
-                       news.Articles.Any(article => article.Photos?.Contains(link) == true);
-            case PhotoSource.Message:
-                var ev = new PhotoAccessEvent(user, link, binding.Source, forward);
-                RaiseLocalEvent(owner, ref ev);
-                return ev.Allowed;
-            default:
-                return false;
-        }
+        if (binding.Source == PhotoSource.Debug)
+            return !forward && binding.Owner == user;
+
+        var ev = new PhotoAccessEvent(user, link, binding.Source, forward);
+        RaiseLocalEvent(binding.Owner, ref ev);
+        return ev.Allowed;
     }
 
-    internal (PhotoSnapshot Scene, int Bytes)? Read(EntityUid user, PhotoLink link)
+    internal byte[]? Read(EntityUid user, PhotoLink link)
     {
         if (!CanRead(user, link) || !_frames.TryGetValue(link.Id, out var frame))
             return null;
 
-        return (frame.Scene, frame.Bytes);
+        return frame.Data;
     }
 }

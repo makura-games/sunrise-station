@@ -55,7 +55,7 @@ public sealed partial class MessengerServerSystem
         {
             var device = args.Sender.Owner;
             var user = Transform(device).ParentUid;
-            if (!_photoStore.CanAttach(user, original, device) ||
+            if (!_photoGallery.CanAttach(user, original, device) ||
                 !_photoStore.TryForward(user, original, uid, PhotoSource.Message, out var copy))
                 return;
             photo = copy;

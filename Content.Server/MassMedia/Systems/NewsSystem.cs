@@ -92,6 +92,8 @@ public sealed partial class NewsSystem : SharedNewsSystem
         });
 
         // News reader
+        SubscribeLocalEvent<StationNewsComponent, PhotoCanAddEvent>(OnCanAddPhoto); // Sunrise added - проверка владельца вложений
+        SubscribeLocalEvent<StationNewsComponent, PhotoAccessEvent>(OnPhotoAccess); // Sunrise added - проверка опубликованных вложений
         SubscribeLocalEvent<NewsReaderCartridgeComponent, NewsArticlePublishedEvent>(OnArticlePublished);
         SubscribeLocalEvent<NewsReaderCartridgeComponent, NewsArticleDeletedEvent>(OnArticleDeleted);
         SubscribeLocalEvent<NewsReaderCartridgeComponent, CartridgeMessageEvent>(OnReaderUiMessage);
@@ -224,7 +226,7 @@ public sealed partial class NewsSystem : SharedNewsSystem
         List<PhotoLink>? published = null;
         if (photos is { Count: > 0 } &&
             (actor is not { } user || _station.GetOwningStation(uid) is not { } station ||
-             !_photoStore.TryPublish(user, station, photos, out published)))
+             !TryPublishPhotos(user, station, photos, out published)))
         {
             article = null;
             return false;
@@ -420,7 +422,7 @@ public sealed partial class NewsSystem : SharedNewsSystem
             return;
 
         var user = args.Actor;
-        var photos = args.DraftPhotos?.Take(10).Distinct().Where(link => _photoStore.CanAttach(user, link)).ToList();
+        var photos = args.DraftPhotos?.Take(10).Distinct().Where(link => _photoGallery.CanAttach(user, link)).ToList();
         // Sunrise added end
         ent.Comp.DraftTitle = args.DraftTitle;
         ent.Comp.DraftContent = args.DraftContent;
@@ -437,7 +439,7 @@ public sealed partial class NewsSystem : SharedNewsSystem
         var photos = new List<PhotoEntry>(); // Sunrise edit - список доступных снимков
 
         if (CanUse(msg.Actor, ent))
-            photos = _photoStore.AttachmentGallery(msg.Actor); // Sunrise edit - только доступные КПК
+            photos = _photoGallery.AttachmentGallery(msg.Actor); // Sunrise edit - только доступные КПК
 
         var photosMsg = new NewsWriterPhotosMessage(photos);
         _ui.ServerSendUiMessage(ent.Owner, NewsWriterUiKey.Key, photosMsg, msg.Actor);

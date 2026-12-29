@@ -1,3 +1,22 @@
+using Content.Shared._Sunrise.Humanoid;
+using Content.Shared.Sprite;
+using Content.Shared.Silicons.Borgs.Components;
+using Robust.Shared.ComponentTrees;
+using Robust.Server.GameObjects;
+using Content.Shared.Body;
+using Content.Shared.Damage.Components;
+using Content.Shared.Hands.Components;
+using Content.Shared.Item;
+using Content.Shared.Standing;
+using Robust.Shared.GameStates;
+using Robust.Shared.Timing;
+using Content.Shared.Stacks;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Clothing.Components;
+using Content.Shared.Doors.Components;
+using Content.Shared.Humanoid;
+using Content.Shared.Inventory;
+using Content.Shared.Wall;
 using Content.Shared._Sunrise.Footprints;
 using Content.Shared.AlertLevel;
 using Content.Shared.Atmos;
@@ -26,8 +45,81 @@ using System.Numerics;
 
 namespace Content.Server._Sunrise.Photography;
 
-public sealed partial class PhotoSceneBuilder
+public sealed partial class PhotoAppearanceSystem : EntitySystem
 {
+    [Dependency] private IComponentFactory _factory = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+
+    internal ComponentChange[] CaptureState(EntityUid uid, string? prototype, GameTick tick)
+    {
+        var changes = new List<ComponentChange>();
+        void Capture<T>() where T : Component, new()
+        {
+            if (!TryComp<T>(uid, out var component) || !component.NetSyncEnabled)
+                return;
+
+            var state = EntityManager.GetComponentState(EntityManager.EventBus, component, null, GameTick.Zero);
+            if (state == null)
+                return;
+
+            if (state is HumanoidProfileComponent.HumanoidProfileComponent_AutoState profile)
+            {
+                profile.Voice = Content.Shared.Preferences.HumanoidCharacterProfile.DefaultVoice;
+                profile.Age = 18;
+            }
+
+            if (state is SunriseHumanoidProfileComponent.SunriseHumanoidProfileComponent_AutoState sunrise)
+                sunrise.TtsVoice = SunriseHumanoidProfileDefaults.DefaultVoice;
+
+            // Ссылка на действие выбора шасси относится к живому миру и не нужна для спрайта.
+            if (state is BorgSwitchableTypeComponent.BorgSwitchableTypeComponent_AutoState chassis)
+                chassis.SelectTypeAction = null;
+
+            // В произвольном Appearance могут быть ссылки на другие сущности, имена и содержимое интерфейсов.
+            if (state is AppearanceComponentState appearance)
+                state = CaptureAppearance(appearance);
+
+            if (state is DamageableComponentState damage)
+            {
+                if (prototype == null || CaptureDamageVisuals(prototype, damage.Damage) is not { } visual)
+                    return;
+                state = new DamageableComponentState(visual, null, damage.Displacement);
+            }
+
+            changes.Add(new ComponentChange(_factory.GetRegistration<T>().NetID!.Value, state, tick));
+        }
+
+        Capture<PointLightComponent>();
+        Capture<OccluderComponent>();
+        if (prototype != null && prototype == MetaData(uid).EntityPrototype?.ID)
+        {
+            // Полные состояния без дельт. Контейнеры и родители восстанавливаются отдельно,
+            // чтобы обработчики реплея никогда не разрешали ссылки в сетевом мире раунда.
+            Capture<AppearanceComponent>();
+            Capture<DamageableComponent>();
+            Capture<BorgSwitchableTypeComponent>();
+            Capture<WallMountComponent>();
+            Capture<HumanoidProfileComponent>();
+            Capture<SunriseHumanoidProfileComponent>();
+            Capture<SunriseHumanoidBaseLayersComponent>();
+            Capture<ScaleVisualsComponent>();
+            Capture<VisualOrganComponent>();
+            Capture<VisualOrganMarkingsComponent>();
+            Capture<HideableHumanoidLayersComponent>();
+            Capture<InventoryComponent>();
+            Capture<HandsComponent>();
+            Capture<ClothingComponent>();
+            Capture<ItemComponent>();
+            Capture<StandingStateComponent>();
+            Capture<MobStateComponent>();
+            Capture<StackComponent>();
+            if (TryComp<DoorComponent>(uid, out var door) && door.CurrentlyCrushing.Count == 0)
+                Capture<DoorComponent>();
+        }
+
+        return changes.ToArray();
+    }
+
     // Снимок живёт дольше исходной сущности. Сохраняем значения визуальных ключей
     // и отделяем изменяемые коллекции от состояния раунда.
     internal static AppearanceComponentState CaptureAppearance(AppearanceComponentState source)

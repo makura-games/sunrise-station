@@ -49,10 +49,4 @@ public sealed partial class PhotoFraming : EntitySystem
 
         return position + direction * distance;
     }
-
-    public Vector2i TileAt(EntityUid grid, Vector2 world)
-    {
-        var local = Vector2.Transform(world, _transform.GetInvWorldMatrix(grid));
-        return new Vector2i((int) MathF.Floor(local.X), (int) MathF.Floor(local.Y));
-    }
 }
