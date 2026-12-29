@@ -12,6 +12,7 @@ using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Prototypes;
 using Content.Shared.Interaction;
 using Content.Shared.Stacks;
+using Content.Shared.Station.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
@@ -115,6 +116,7 @@ public sealed partial class ShipyardSystemTest
             var component = entities.GetComponent<ShipyardConsoleComponent>(console);
             Assert.That(component.CurrentShuttle, Is.Not.Null);
             Assert.That(component.CurrentShuttlePrice, Is.EqualTo(VesselPrice));
+            Assert.That(entities.System<StationSystem>().GetOwningStation(component.CurrentShuttle.Value), Is.EqualTo(station));
             entities.EventBus.RaiseLocalEvent(console, new ShipyardConsoleSellMessage
             {
                 Actor = actor,
@@ -265,6 +267,7 @@ public sealed partial class ShipyardSystemTest
                 Assert.That(account.Balances["Steel"], Is.EqualTo(VesselPrice));
                 Assert.That(account.Balances.GetValueOrDefault("SalvageTicket"), Is.Zero);
                 Assert.That(entities.GetComponent<ShipyardConsoleComponent>(console).CurrentShuttle, Is.Null);
+                Assert.That(entities.GetComponent<StationDataComponent>(station).Grids, Is.EquivalentTo(new[] { map.Grid.Owner }));
             });
         });
         await pair.CleanReturnAsync();
@@ -433,6 +436,8 @@ public sealed partial class ShipyardSystemTest
             Assert.Multiple(() =>
             {
                 Assert.That(entities.EntityExists(shuttle), Is.True);
+                Assert.That(stationSystem.GetOwningStation(shuttle), Is.EqualTo(station));
+                Assert.That(entities.GetComponent<StationDataComponent>(station).Grids, Does.Contain(shuttle));
                 Assert.That(consoleComponent.CurrentShuttlePrice, Is.EqualTo(VesselPrice));
                 Assert.That(consoleComponent.CurrentShuttleVessel, Is.EqualTo(testVessel));
                 Assert.That(consoleComponent.InitialShuttleAppraisal, Is.GreaterThan(0));
@@ -459,6 +464,7 @@ public sealed partial class ShipyardSystemTest
             {
                 Assert.That(balance, Is.EqualTo(InitialBalance - VesselPrice + expectedSaleValue));
                 Assert.That(entities.EntityExists(shuttle), Is.False);
+                Assert.That(entities.GetComponent<StationDataComponent>(station).Grids, Does.Not.Contain(shuttle));
                 Assert.That(consoleComponent.CurrentShuttle, Is.Null);
                 Assert.That(consoleComponent.CurrentShuttlePrice, Is.Zero);
                 Assert.That(consoleComponent.CurrentShuttleVessel, Is.Null);

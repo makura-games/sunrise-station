@@ -278,6 +278,7 @@ public sealed partial class ShipyardSystem
             return;
         }
 
+        _station.AddGridToStation(purchase.Station, purchase.Shuttle);
         ent.Comp.CurrentShuttle = purchase.Shuttle;
         ent.Comp.CurrentShuttlePrice = purchase.Price;
         ent.Comp.InitialShuttleAppraisal = _pricing.AppraiseGrid(purchase.Shuttle);
