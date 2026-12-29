@@ -920,11 +920,13 @@
       - type: Stealth
         hadOutline: true
         examineThreshold: 0.9
-        minVisibility: 0.01
-        lastVisibility: 0.01
+        lastVisibility: 0
+        minVisibility: 0
+        maxVisibility: 1.5
+        shimmerFrequency: 0.85
       - type: StealthOnMove
-        passiveVisibilityRate: -1.5
-        movementVisibilityRate: 0.05
+        passiveVisibilityRate: -1
+        movementVisibilityRate: 0.02
   - type: PowerCellDraw
     drawRate: 7 # 500 seconds on PowerCellSyndicate
   - type: ToggleCellDraw
