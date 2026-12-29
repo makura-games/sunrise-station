@@ -185,9 +185,9 @@
       reagents:
       - ReagentId: Vitamin
         Quantity: 4
-      - ReagentId: Nutriment
-        Quantity: 15 # восстановление голода 1:1
       - ReagentId: Saline
+        Quantity: 3
+      - ReagentId: Protein
         Quantity: 4
 
 - type: entity
