@@ -33,6 +33,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private VomitSystem _vomit = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
+    [Dependency] private SleepingSystem _sleeping = default!;
 
     private readonly Dictionary<EntityUid, SchizophreniaComponent> _tempAbductions = new();
 
@@ -210,6 +211,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
 
         comp.SavedWakeThreshold = null;
         _status.TryRemoveStatusEffect(uid, SleepingSystem.StatusEffectForcedSleeping);
+        _sleeping.TryWaking(uid);
         RemCompDeferred<SleepingComponent>(uid);
 
         if (screamOnWake)
