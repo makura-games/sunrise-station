@@ -319,6 +319,7 @@ public sealed partial class SharedGrabSystem : EntitySystem
             return false;
 
         thrown.SunriseCombatImpact = true;
+        Dirty(target, thrown);
         thrown.SunriseGrabContacts = [];
         return true;
     }

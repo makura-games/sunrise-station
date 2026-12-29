@@ -91,6 +91,7 @@ public sealed partial class CombatImpactSystem : EntitySystem
     private void DoStopThrow(Entity<ThrownItemComponent> ent)
     {
         ent.Comp.SunriseCombatImpact = false;
+        Dirty(ent);
         ApplyGrabDamage(ent);
         _stun.TryKnockdown(ent.Owner, TimeSpan.FromSeconds(2), drop: false, force: true);
     }
@@ -128,7 +129,10 @@ public sealed partial class CombatImpactSystem : EntitySystem
         if (hitMob)
             ent.Comp.SunriseGrabContacts!.Add(obstacle);
         else
+        {
             ent.Comp.SunriseCombatImpact = false;
+            Dirty(ent);
+        }
 
         var source = ent.Comp.Thrower;
         if (firstGrabImpact)

@@ -1,5 +1,8 @@
 using System.Numerics;
 using Content.Shared.Damage;
+using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Inventory.VirtualItem;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Standing;
 using Robust.Shared.Map;
@@ -21,7 +24,8 @@ public enum SunriseCombatAction
     Hug,
 }
 
-public readonly record struct CombatParticipant(MapCoordinates Position, Vector2 Velocity, bool Down)
+public readonly record struct CombatParticipant(MapCoordinates Position, Vector2 Velocity, bool Down,
+    bool Alive = false, bool Unarmed = false, EntityUid? HeldTarget = null)
 {
     public float Speed => Velocity.Length();
 }
@@ -66,6 +70,8 @@ public sealed partial class SharedCombatActionSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private StandingStateSystem _standing = default!;
+    [Dependency] private MobStateSystem _mobs = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
 
     private long _nextId;
 
@@ -73,13 +79,25 @@ public sealed partial class SharedCombatActionSystem : EntitySystem
 
     internal CombatSnapshot Capture(EntityUid user, EntityUid? target)
     {
-        var stage = TryComp<PullerComponent>(user, out var puller) && puller.Pulling == target
+        var actor = Sample(user);
+        var stage = actor.HeldTarget == target && target != null
             && TryComp<SunriseGrabbedComponent>(target, out var grab) ? grab.Stage : (SunriseGrabStage?) null;
-        return new(Sample(user), target is { } uid && !Deleted(uid) ? Sample(uid) : null, stage);
+        return new(actor, target is { } uid && !Deleted(uid) ? Sample(uid) : null, stage);
     }
 
+    /// <summary>Проверяет обе стороны захвата, исключая обычное перетаскивание.</summary>
+    public EntityUid? HeldTarget(EntityUid uid)
+        => TryComp<PullerComponent>(uid, out var puller) && puller.Pulling is { } target
+            && HasComp<SunriseGrabbedComponent>(target) && TryComp<PullableComponent>(target, out var pulled)
+            && pulled.Puller == uid ? target : null;
+
+    /// <summary>Свободная рука и виртуальный предмет захвата допускают безоружный ввод.</summary>
+    public bool IsUnarmed(EntityUid uid)
+        => !_hands.TryGetActiveItem(uid, out var item) || HasComp<VirtualItemComponent>(item);
+
     private CombatParticipant Sample(EntityUid uid)
-        => new(_transform.GetMapCoordinates(uid), _physics.GetMapLinearVelocity(uid), _standing.IsDown(uid));
+        => new(_transform.GetMapCoordinates(uid), _physics.GetMapLinearVelocity(uid), _standing.IsDown(uid),
+            _mobs.IsAlive(uid), IsUnarmed(uid), HeldTarget(uid));
 
     internal void ResolveAction(SunriseCombatResolvedEvent result)
     {

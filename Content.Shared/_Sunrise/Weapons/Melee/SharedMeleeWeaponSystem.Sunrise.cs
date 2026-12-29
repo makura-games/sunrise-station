@@ -62,7 +62,10 @@ public abstract partial class SharedMeleeWeaponSystem
             if (_shoveThrowing.TryThrow(target, direction.Normalized() * (0.65f * advantage), 4f, user,
                     pushbackRatio: 0f, compensateFriction: true, recoil: false, animated: false, playSound: false, doSpin: false)
                 && TryComp<ThrownItemComponent>(target, out var thrown))
+            {
                 thrown.SunriseCombatImpact = true;
+                Dirty(target, thrown);
+            }
         }
 
         TryComp<StaminaComponent>(target, out var stamina);

@@ -101,10 +101,12 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
                 {
                     var first = _prototypes.Index(art.Moves[i]);
                     var second = _prototypes.Index(art.Moves[j]);
-                    Check(first.Priority != second.Priority || first.MaxGap != second.MaxGap
+                    Check(first.Priority != second.Priority || first.TargetPolicy != second.TargetPolicy || first.MaxGap != second.MaxGap
                         || first.MaxDuration != second.MaxDuration || !SameSequence(first.Sequence, second.Sequence)
                         || !SameConditions(first.Conditions, second.Conditions), first.ID,
                         $"ambiguous sequence with {second.ID}");
+                    WarnUnreachablePrefix(art, first, second, settings.Consume);
+                    WarnUnreachablePrefix(art, second, first, settings.Consume);
                 }
             }
 
@@ -122,6 +124,14 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
             {
                 Check(move.Sequence.Length > 0 && NonNegative(move.Cooldown) && OptionalTime(move.MaxGap)
                     && OptionalTime(move.MaxDuration), move.ID, "invalid sequence or timing");
+                Check(Enum.IsDefined(move.TargetPolicy) && (move.Consume == null || Enum.IsDefined(move.Consume.Value)),
+                    move.ID, "invalid target or consumption policy");
+                Check(Enum.IsDefined(move.MatchMode) && NonNegative(move.WaitTime)
+                    && (move.MatchMode != MartialMatchMode.WaitForLonger || move.WaitTime > 0),
+                    move.ID, "WaitForLonger requires positive waitTime");
+                Check(OptionalTime(move.GroupCooldown) && (move.CooldownGroup == null
+                    ? move.GroupCooldown == null : !string.IsNullOrWhiteSpace(move.CooldownGroup)),
+                    move.ID, "invalid cooldownGroup or groupCooldown");
                 foreach (var step in move.Sequence)
                 {
                     Check(OptionalTime(step.MinGap) && OptionalTime(step.MaxGap) && !(step.MinGap > step.MaxGap)
@@ -247,6 +257,29 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
         }
 
         return true;
+    }
+
+    private void WarnUnreachablePrefix(MartialArtPrototype art, MartialMovePrototype shorter,
+        MartialMovePrototype longer, MartialConsume defaultConsume)
+    {
+        if (shorter.Sequence.Length >= longer.Sequence.Length || shorter.MatchMode != MartialMatchMode.Immediate
+            || shorter.FullOnly || longer.FullOnly || shorter.Conditions.Length != 0 || longer.Conditions.Length != 0
+            || shorter.TargetPolicy != longer.TargetPolicy || shorter.Cooldown > 0 || shorter.CooldownGroup != null
+            || (shorter.Consume ?? defaultConsume) == MartialConsume.None)
+            return;
+
+        for (var i = 0; i < shorter.Sequence.Length; i++)
+        {
+            var first = shorter.Sequence[i];
+            var second = longer.Sequence[i];
+            if (first.Kind != second.Kind || first.MinStage != second.MinStage || first.MaxStage != second.MaxStage
+                || first.StageChanged != second.StageChanged || first.MinGap != second.MinGap
+                || first.MaxGap != second.MaxGap || first.RequireDamage != second.RequireDamage)
+                return;
+        }
+
+        Log.Warning("Martial art {Art} move {ShortMove} consumes the prefix of {LongMove} before it can match",
+            art.ID, shorter.ID, longer.ID);
     }
 
     private static bool SameConditions(MartialCondition[] left, MartialCondition[] right)

@@ -13,6 +13,8 @@ using Content.Shared.CombatMode;
 using Content.Shared.Execution;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
+using Content.Shared.Pulling.Events;
+using Content.Shared.Throwing;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Client.GameObjects;
@@ -41,14 +43,61 @@ public sealed class CombatActionTest : InteractionTest
     [Test]
     public async Task SelfDisarmRequiresNewPress()
     {
-        await Client.WaitAssertion(() =>
+        var presses = new bool[4];
+        await Client.WaitPost(() =>
         {
             var melee = CEntMan.System<MeleeWeaponSystem>();
-            Assert.That(melee.UpdateSecondaryPress(BoundKeyState.Down), Is.True);
-            Assert.That(melee.UpdateSecondaryPress(BoundKeyState.Down), Is.False);
-            Assert.That(melee.UpdateSecondaryPress(BoundKeyState.Up), Is.False);
-            Assert.That(melee.UpdateSecondaryPress(BoundKeyState.Down), Is.True);
+            presses[0] = melee.UpdateSecondaryPress(BoundKeyState.Down);
+            presses[1] = melee.UpdateSecondaryPress(BoundKeyState.Down);
+            presses[2] = melee.UpdateSecondaryPress(BoundKeyState.Up);
+            presses[3] = melee.UpdateSecondaryPress(BoundKeyState.Down);
             melee.UpdateSecondaryPress(BoundKeyState.Up);
+        });
+        await Client.WaitAssertion(() => Assert.That(presses, Is.EqualTo(new[] { true, false, false, true })));
+    }
+
+    [Test]
+    public async Task CombatImpactFlagReplicatesForPullPrediction()
+    {
+        var thrown = await SpawnEntity("ShardGlass", ToServer(TargetCoords));
+        var netThrown = default(NetEntity);
+        var throwSucceeded = false;
+        var serverCancelled = false;
+        var clientCancelled = false;
+        var clientImpact = false;
+        await Server.WaitPost(() =>
+        {
+            throwSucceeded = SEntMan.System<ThrowingSystem>().TryThrow(thrown, Vector2.UnitX, 8f, SPlayer,
+                pushbackRatio: 0f);
+            if (!throwSucceeded)
+                return;
+
+            var component = SEntMan.GetComponent<ThrownItemComponent>(thrown);
+            component.SunriseCombatImpact = true;
+            SEntMan.Dirty(thrown, component);
+            netThrown = SEntMan.GetNetEntity(thrown);
+            var attempt = new BeingPulledAttemptEvent(SPlayer, thrown);
+            SEntMan.EventBus.RaiseLocalEvent(thrown, attempt, true);
+            serverCancelled = attempt.Cancelled;
+        });
+        await RunTicks(5);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(throwSucceeded, Is.True);
+            Assert.That(serverCancelled, Is.True);
+        });
+        await Client.WaitPost(() =>
+        {
+            var clientThrown = CEntMan.GetEntity(netThrown);
+            clientImpact = CEntMan.GetComponent<ThrownItemComponent>(clientThrown).SunriseCombatImpact;
+            var attempt = new BeingPulledAttemptEvent(CEntMan.GetEntity(Player), clientThrown);
+            CEntMan.EventBus.RaiseLocalEvent(clientThrown, attempt, true);
+            clientCancelled = attempt.Cancelled;
+        });
+        await Client.WaitAssertion(() =>
+        {
+            Assert.That(clientImpact, Is.True);
+            Assert.That(clientCancelled, Is.True);
         });
     }
 
@@ -61,14 +110,17 @@ public sealed class CombatActionTest : InteractionTest
         {
             SEntMan.EnsureComponent<TestListenerComponent>(SPlayer);
             HandSys.TryPickupAnyHand(SPlayer, held);
-            Assert.That(HandSys.GetActiveItem(SPlayer), Is.EqualTo(held));
         });
+        await Server.WaitAssertion(() => Assert.That(HandSys.GetActiveItem(SPlayer), Is.EqualTo(held)));
         await SetCombatMode(true);
+        await RunTicks(5);
+        await Client.WaitAssertion(() => Assert.That(
+            CEntMan.System<SharedHandsSystem>().GetActiveItem(CEntMan.GetEntity(Player)), Is.Not.Null));
         await Client.WaitPost(() =>
         {
-            var heldItem = CEntMan.System<SharedHandsSystem>().GetActiveItem(CEntMan.GetEntity(Player));
-            Assert.That(heldItem, Is.Not.Null);
-            CEntMan.RaisePredictiveEvent(new DisarmAttackEvent(Player, TargetCoords, CEntMan.GetNetEntity(heldItem!.Value)));
+            var clientHeld = CEntMan.System<SharedHandsSystem>().GetActiveItem(CEntMan.GetEntity(Player));
+            CEntMan.RaisePredictiveEvent(
+                new DisarmAttackEvent(Player, TargetCoords, CEntMan.GetNetEntity(clientHeld!.Value)));
         });
         await RunTicks(5);
         await Server.WaitAssertion(() =>
@@ -91,17 +143,21 @@ public sealed class CombatActionTest : InteractionTest
             SEntMan.EventBus.RaiseLocalEvent(target, new InteractHandEvent(SPlayer, target));
             SEntMan.EventBus.RaiseLocalEvent(target, new InteractHandEvent(SPlayer, target));
         });
+        await Server.WaitAssertion(() => Assert.That(HandSys.GetActiveItem(SPlayer), Is.EqualTo(held)));
         await SetCombatMode(true);
+        await RunTicks(5);
         var hug = default(SunriseCombatResolvedEvent);
         await Server.WaitPost(() =>
         {
             hug = GetEvents<SunriseCombatResolvedEvent>(SPlayer).Single();
         });
+        await Client.WaitAssertion(() => Assert.That(
+            CEntMan.System<SharedHandsSystem>().GetActiveItem(CEntMan.GetEntity(Player)), Is.Not.Null));
         await Client.WaitPost(() =>
         {
-            var heldItem = CEntMan.System<SharedHandsSystem>().GetActiveItem(CEntMan.GetEntity(Player));
-            Assert.That(heldItem, Is.Not.Null);
-            CEntMan.RaisePredictiveEvent(new DisarmAttackEvent(Player, TargetCoords, CEntMan.GetNetEntity(heldItem!.Value)));
+            var clientHeld = CEntMan.System<SharedHandsSystem>().GetActiveItem(CEntMan.GetEntity(Player));
+            CEntMan.RaisePredictiveEvent(
+                new DisarmAttackEvent(Player, TargetCoords, CEntMan.GetNetEntity(clientHeld!.Value)));
         });
         await RunTicks(5);
         await Server.WaitPost(() =>

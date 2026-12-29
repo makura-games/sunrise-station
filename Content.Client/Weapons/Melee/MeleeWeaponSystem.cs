@@ -118,6 +118,9 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         // If the gun has AltFireComponent, it can be used to attack.
         if (TryComp<GunComponent>(weaponUid, out var gun) && gun.UseKey)
         {
+            if (TrySelfDisarm(entity, mousePos, secondaryPressed)) // Sunrise added - саморазоружение при альтернативном огне
+                return;
+
             if (!TryComp<AltFireMeleeComponent>(weaponUid, out var altFireComponent) || meleeGunAttack != BoundKeyState.Down) // Sunrise-Edit
                 return;
 

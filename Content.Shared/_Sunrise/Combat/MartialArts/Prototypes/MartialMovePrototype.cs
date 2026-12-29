@@ -20,6 +20,10 @@ public sealed partial class MartialMovePrototype : IPrototype, IInheritingProtot
     [DataField(required: true)] public MartialStep[] Sequence = default!;
     /// <summary>Приоритет выбора при совпадении последовательностей.</summary>
     [DataField] public int Priority;
+    /// <summary>Сразу выбрать приём или дать время на продолжение серии.</summary>
+    [DataField] public MartialMatchMode MatchMode;
+    /// <summary>Время ожидания следующего шага в секундах для WaitForLonger.</summary>
+    [DataField] public float WaitTime;
     /// <summary>Запрещает выполнение приёма при ограниченном знании боевого искусства.</summary>
     [DataField] public bool FullOnly;
     /// <summary>Максимальный промежуток между действиями последовательности, в секундах.</summary>
@@ -28,6 +32,10 @@ public sealed partial class MartialMovePrototype : IPrototype, IInheritingProtot
     [DataField] public float? MaxDuration;
     /// <summary>Время до повторного выполнения приёма, в секундах.</summary>
     [DataField] public float Cooldown;
+    /// <summary>Общий ключ отката для нескольких приёмов одного персонажа.</summary>
+    [DataField] public string? CooldownGroup;
+    /// <summary>Длительность общего отката в секундах. По умолчанию совпадает с личным откатом.</summary>
+    [DataField] public float? GroupCooldown;
     /// <summary>Правило расходования действий для этого приёма, если оно задано.</summary>
     [DataField] public MartialConsume? Consume;
     /// <summary>Определяет, должен ли приём применяться к той же цели или может выбрать другую.</summary>

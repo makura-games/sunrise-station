@@ -4,14 +4,14 @@ using Robust.Shared.Serialization;
 namespace Content.Shared.Weapons.Melee.Events;
 
 [Serializable, NetSerializable]
-public sealed class DisarmAttackEvent : AttackEvent
+public sealed partial class DisarmAttackEvent : AttackEvent // Sunrise edit - данные саморазоружения вынесены в partial-класс
 {
     public NetEntity? Target;
-    public NetEntity? ExpectedItem;
 
-    public DisarmAttackEvent(NetEntity? target, NetCoordinates coordinates, NetEntity? expectedItem = null) : base(coordinates)
+    public DisarmAttackEvent(NetEntity? target, NetCoordinates coordinates,
+        NetEntity? expectedItem = null) : base(coordinates) // Sunrise edit - проверяем ожидаемый предмет саморазоружения
     {
         Target = target;
-        ExpectedItem = expectedItem;
+        ExpectedItem = expectedItem; // Sunrise added - сверяем предмет в активной руке
     }
 }
