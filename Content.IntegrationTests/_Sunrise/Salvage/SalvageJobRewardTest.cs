@@ -4,7 +4,9 @@ using System.Numerics;
 using Content.Server.Cargo.Systems;
 using Content.Server.Salvage.JobBoard;
 using Content.Server.Station.Systems;
+using Content.Shared.Cargo;
 using Content.Shared.Cargo.Components;
+using Content.Shared.Cargo.Prototypes;
 using Content.Shared.Labels.EntitySystems;
 using Content.Shared.Salvage.JobBoard;
 using Content.Shared.Stacks;
@@ -185,6 +187,8 @@ public sealed class SalvageJobRewardTest
             var label = entities.SpawnEntity("PaperSalvageJobLabel", map.GridCoords);
             entities.GetComponent<JobBoardLabelComponent>(label).JobId = jobId;
             labelled = containers.Insert(label, containers.GetContainer(crate, LabelSystem.ContainerName));
+            foreach (var reward in server.ProtoMan.Index<CargoBountyPrototype>(jobId).ItemRewards)
+                entities.System<SharedCargoSystem>().GetItemRewardText(reward);
         });
         await server.WaitAssertion(() =>
         {
