@@ -122,6 +122,7 @@ public sealed partial class MartialComboSystem : EntitySystem
         var history = runtime.History;
         var window = TimeSpan.FromSeconds(settings.ComboWindow);
         TryComp<MartialPendingComponent>(user, out var pendingComponent);
+        var targetChanged = history.Count > 0 && history[^1].Target != input.Target;
 
         if (input.Kind == MartialInput.WeaponHit && settings.ResetOn.Contains(MartialReset.WeaponHit)
             || input.Kind == MartialInput.Miss && settings.ResetOn.Contains(MartialReset.Miss))
@@ -133,13 +134,6 @@ public sealed partial class MartialComboSystem : EntitySystem
         if (input.Kind == MartialInput.Miss && !art.Moves.Any(id =>
                 _prototypes.Index(id).Sequence.Any(step => step.Kind == MartialInput.Miss)))
             return;
-
-        if (history.Count > 0 && history[^1].Target != input.Target
-            && (pendingComponent != null || settings.ResetOn.Contains(MartialReset.TargetChange)))
-        {
-            Reset(user, runtime);
-            pendingComponent = null;
-        }
 
         if (pendingComponent is { } pending && pending.Pending.Deadline <= input.Time)
         {
@@ -166,6 +160,20 @@ public sealed partial class MartialComboSystem : EntitySystem
         history.Add(input);
         var revalidateRange = pendingComponent != null;
         var candidates = GetCandidates(runtime, art, window, revalidateRange);
+        if (targetChanged && settings.ResetOn.Contains(MartialReset.TargetChange))
+        {
+            var canContinueWithAnyTarget = pendingComponent is { } targetPending
+                && CanKeepPendingOnTargetChange(runtime, targetPending.Pending, candidates, window);
+            if (!canContinueWithAnyTarget)
+            {
+                Reset(user, runtime);
+                history.Add(input);
+                pendingComponent = null;
+                revalidateRange = false;
+                candidates = GetCandidates(runtime, art, window, requireRange: false);
+            }
+        }
+
         if (MartialMatcher.Best(candidates) is { } best)
         {
             Select(user, runtime, art, best, window);
@@ -189,6 +197,32 @@ public sealed partial class MartialComboSystem : EntitySystem
         candidates = GetCandidates(runtime, art, window, revalidateRange);
         if (MartialMatcher.Best(candidates) is { } afterPending)
             Select(user, runtime, art, afterPending, window);
+    }
+
+    private bool CanKeepPendingOnTargetChange(MartialRuntimeComponent runtime, PendingMartialMove pending,
+        List<MartialMatchCandidate> candidates, TimeSpan window)
+    {
+        var pendingLength = pending.End - pending.Start;
+        if (pendingLength <= 0 || !TryGetPendingInput(runtime, pending, out _)
+            || !_prototypes.TryIndex(pending.Move, out var waitingMove))
+            return false;
+
+        var latest = runtime.History[^1];
+        if (!TargetIsUsable(latest.User, latest.Target, requireRange: true))
+            return false;
+
+        foreach (var candidate in candidates)
+        {
+            if (candidate.Start != pending.Start || candidate.End - candidate.Start <= pendingLength
+                || candidate.Move.TargetPolicy != MartialTargetPolicy.Any || candidate.UnavailableReason != null)
+                continue;
+
+            if (candidate.Complete
+                || MartialMatcher.CanContinue(candidate, runtime.History, window, waitingMove.WaitTime))
+                return true;
+        }
+
+        return false;
     }
 
     private List<MartialMatchCandidate> GetCandidates(MartialRuntimeComponent runtime, MartialArtPrototype art,

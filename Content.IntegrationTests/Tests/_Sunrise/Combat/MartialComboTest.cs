@@ -11,16 +11,16 @@ using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Robust.Shared.GameObjects;
-using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._Sunrise.Combat;
 
 public sealed class MartialComboTest : InteractionTest
 {
-    private static readonly ProtoId<MartialMovePrototype> WaitPairMove = "SunriseReviewWaitPair";
-    private static readonly ProtoId<MartialMovePrototype> LongMove = "SunriseReviewLong";
-    private static readonly ProtoId<MartialMovePrototype> OverlapMove = "SunriseReviewOverlap";
-    private static readonly ProtoId<MartialMovePrototype> DoubleDisarmMove = "SunriseReviewDoubleDisarm";
+    private const string WaitPairMove = "SunriseReviewWaitPair";
+    private const string LongMove = "SunriseReviewLong";
+    private const string OverlapMove = "SunriseReviewOverlap";
+    private const string DoubleDisarmMove = "SunriseReviewDoubleDisarm";
+    private const string TargetChangeArt = "SunriseReviewTargetChangeArt";
 
     private sealed class MartialMoveListenerSystem : TestListenerSystem<MartialMoveMatchedEvent>
     {
@@ -98,6 +98,28 @@ public sealed class MartialComboTest : InteractionTest
           rules: SunriseBaseRules
           name: sunrise-martial-judo
           moves: [SunriseReviewImmediate]
+
+        - type: sunriseMartialMove
+          id: SunriseReviewTargetChangePair
+          sequence: [Disarm, Harm]
+          targetPolicy: Any
+          matchMode: WaitForLonger
+          waitTime: 5
+          priority: 10
+          effects: [!type:MartialKnockdown { duration: 1 }]
+
+        - type: sunriseMartialMove
+          id: SunriseReviewTargetChangeLong
+          sequence: [Disarm, Harm, Harm]
+          targetPolicy: Any
+          priority: 20
+          effects: [!type:MartialKnockdown { duration: 1 }]
+
+        - type: sunriseMartialArt
+          id: SunriseReviewTargetChangeArt
+          rules: SunriseBaseRules
+          name: sunrise-martial-judo
+          moves: [SunriseReviewTargetChangePair, SunriseReviewTargetChangeLong]
         """;
 
     protected override string PlayerPrototype => "MobHuman";
@@ -186,6 +208,34 @@ public sealed class MartialComboTest : InteractionTest
         {
             Assert.That(GetEvents<MartialMoveMatchedEvent>(SPlayer).Select(ev => ev.Move.ID),
                 Is.EqualTo(new[] { "SunriseReviewOverlap" }));
+            Assert.That(SEntMan.HasComponent<MartialPendingComponent>(SPlayer), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task WaitForLongerAnyContinuationAllowsTargetChange()
+    {
+        var firstTarget = ToServer(await SpawnTarget("MobHuman"));
+        var secondTargetCoords = SEntMan.GetNetCoordinates(Transform.WithEntityId(
+            MapData.GridCoords.Offset(new System.Numerics.Vector2(0.5f, 1.5f)), MapData.MapUid));
+        var secondTarget = ToServer(await SpawnTarget("MobHuman", secondTargetCoords));
+        var startTime = TimeSpan.Zero;
+        await Server.WaitPost(() =>
+        {
+            SEntMan.System<MartialGrantSystem>().GrantPermanent(SPlayer, TargetChangeArt, false);
+            SEntMan.EnsureComponent<TestListenerComponent>(SPlayer);
+            startTime = SGameTiming.CurTime;
+            RaiseInput(1, firstTarget, MartialInput.Disarm, startTime);
+            RaiseInput(2, firstTarget, MartialInput.Harm, startTime + TimeSpan.FromMilliseconds(100));
+        });
+        await Server.WaitAssertion(() => Assert.That(SEntMan.HasComponent<MartialPendingComponent>(SPlayer), Is.True));
+
+        await Server.WaitPost(() => RaiseInput(3, secondTarget, MartialInput.Harm,
+            startTime + TimeSpan.FromMilliseconds(200)));
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(GetEvents<MartialMoveMatchedEvent>(SPlayer).Select(ev => ev.Move.ID),
+                Is.EqualTo(new[] { "SunriseReviewTargetChangeLong" }));
             Assert.That(SEntMan.HasComponent<MartialPendingComponent>(SPlayer), Is.False);
         });
     }

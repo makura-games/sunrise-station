@@ -105,8 +105,8 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
                         || first.MaxDuration != second.MaxDuration || !SameSequence(first.Sequence, second.Sequence)
                         || !SameConditions(first.Conditions, second.Conditions), first.ID,
                         $"ambiguous sequence with {second.ID}");
-                    WarnUnreachablePrefix(art, first, second, settings.Consume);
-                    WarnUnreachablePrefix(art, second, first, settings.Consume);
+                    WarnUnreachablePrefix(art, first, second, settings);
+                    WarnUnreachablePrefix(art, second, first, settings);
                 }
             }
 
@@ -260,12 +260,13 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
     }
 
     private void WarnUnreachablePrefix(MartialArtPrototype art, MartialMovePrototype shorter,
-        MartialMovePrototype longer, MartialConsume defaultConsume)
+        MartialMovePrototype longer, MartialSettings settings)
     {
         if (shorter.Sequence.Length >= longer.Sequence.Length || shorter.MatchMode != MartialMatchMode.Immediate
             || shorter.FullOnly || longer.FullOnly || shorter.Conditions.Length != 0 || longer.Conditions.Length != 0
             || shorter.TargetPolicy != longer.TargetPolicy || shorter.Cooldown > 0 || shorter.CooldownGroup != null
-            || (shorter.Consume ?? defaultConsume) == MartialConsume.None)
+            || (shorter.Consume ?? settings.Consume) == MartialConsume.None
+            || !ShorterCoversLongerTiming(shorter, longer, settings.ComboWindow))
             return;
 
         for (var i = 0; i < shorter.Sequence.Length; i++)
@@ -280,6 +281,20 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
 
         Log.Warning("Martial art {Art} move {ShortMove} consumes the prefix of {LongMove} before it can match",
             art.ID, shorter.ID, longer.ID);
+    }
+
+    private static bool ShorterCoversLongerTiming(MartialMovePrototype shorter, MartialMovePrototype longer,
+        float comboWindow)
+    {
+        var shorterMaxGap = Math.Min(shorter.MaxGap ?? comboWindow, comboWindow);
+        var longerMaxGap = Math.Min(longer.MaxGap ?? comboWindow, comboWindow);
+        if (shorterMaxGap < longerMaxGap)
+            return false;
+
+        var maximumPrefixDuration = (shorter.Sequence.Length - 1) * comboWindow;
+        var shorterMaxDuration = Math.Min(shorter.MaxDuration ?? maximumPrefixDuration, maximumPrefixDuration);
+        var longerMaxDuration = Math.Min(longer.MaxDuration ?? maximumPrefixDuration, maximumPrefixDuration);
+        return shorterMaxDuration >= longerMaxDuration;
     }
 
     private static bool SameConditions(MartialCondition[] left, MartialCondition[] right)
