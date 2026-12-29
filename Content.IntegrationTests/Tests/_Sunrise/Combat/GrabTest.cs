@@ -4,10 +4,13 @@ using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Tests.Helpers;
 using Content.IntegrationTests.Tests.Interaction;
+using Content.Server._Sunrise.Combat.MartialArts.Components;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Server.Zombies;
 using Content.Shared._Sunrise.Combat;
+using Content.Shared._Sunrise.Combat.MartialArts.Conditions;
+using Content.Shared._Sunrise.Combat.MartialArts.Events;
 using Content.Shared._Sunrise.Movement.Carrying;
 using Content.Shared._Sunrise.Movement.Pulling;
 using Content.Shared.ActionBlocker;
@@ -63,6 +66,10 @@ public sealed class GrabTest : InteractionTest
             var result = GetEvents<SunriseCombatResolvedEvent>(user).Single();
             Assert.That(result.Action, Is.EqualTo(SunriseCombatAction.WeaponHit));
             Assert.That(result.Weapon, Is.EqualTo(weapon));
+            var input = GetEvents<MartialInputEvent>(user).Single().Context;
+            Assert.That(input.Source, Is.EqualTo(weapon));
+            Assert.That(input.Kind, Is.EqualTo(MartialInput.WeaponHit));
+            Assert.That(input.DealtDamage, Is.True);
             AssertEvent<SunriseBeforeMeleeDamageEvent>(user);
         });
     }
@@ -102,6 +109,17 @@ public sealed class GrabTest : InteractionTest
                 SunriseCombatAction.GrabRepeat, SunriseCombatAction.UnarmedHit,
             }));
             Assert.That(events.Select(e => e.ActionId), Is.Unique);
+            var inputs = GetEvents<MartialInputEvent>(holder).Select(e => e.Context).ToArray();
+            Assert.That(inputs.Select(i => i.ActionId), Is.EqualTo(events.Select(e => e.ActionId)));
+            Assert.That(inputs.Select(i => i.Stage), Is.EqualTo(new[]
+            {
+                SunriseGrabStage.Soft, SunriseGrabStage.Hard, SunriseGrabStage.Suffocate,
+                SunriseGrabStage.Suffocate, SunriseGrabStage.Suffocate,
+            }));
+            Assert.That(inputs.Select(i => i.StageChanged), Is.EqualTo(new[] { true, true, true, false, false }));
+            Assert.That(inputs[3].Kind, Is.EqualTo(MartialInput.GrabRepeat));
+            var history = SEntMan.GetComponent<MartialInputComponent>(holder).History;
+            Assert.That(history, Is.EqualTo(inputs.TakeLast(4)));
             Assert.That(events[0].PreviousStage, Is.Null);
             Assert.That(events[2].PreviousStage, Is.EqualTo(SunriseGrabStage.Hard));
             Assert.That(events[2].Stage, Is.EqualTo(SunriseGrabStage.Suffocate));
@@ -144,6 +162,7 @@ public sealed class GrabTest : InteractionTest
             var events = GetEvents<SunriseCombatResolvedEvent>(holder).ToArray();
             Assert.That(events, Has.Length.EqualTo(2));
             Assert.That(events[1].Internal, Is.True);
+            Assert.That(GetEvents<MartialInputEvent>(holder).Single().Context.Stage, Is.EqualTo(SunriseGrabStage.Soft));
             Assert.That(events[1].PreviousStage, Is.EqualTo(SunriseGrabStage.Soft));
             Assert.That(events[1].Stage, Is.EqualTo(SunriseGrabStage.Suffocate));
         });
@@ -169,6 +188,8 @@ public sealed class GrabTest : InteractionTest
         {
             Assert.That(GetEvents<SunriseCombatResolvedEvent>(user).Select(e => e.Action),
                 Is.EqualTo(new[] { SunriseCombatAction.Miss, SunriseCombatAction.Disarm }));
+            Assert.That(GetEvents<MartialInputEvent>(user).Select(e => e.Context.Kind),
+                Is.EqualTo(new[] { MartialInput.Miss, MartialInput.Disarm }));
             AssertEvent<SunriseBeforeMeleeDamageEvent>(user, count: 0);
         });
     }
@@ -333,6 +354,7 @@ public sealed class GrabTest : InteractionTest
             Assert.That(stillGrabbed, Is.True);
             AssertEvent<SunriseBeforeMeleeDamageEvent>(holder, count: 0);
             Assert.That(GetEvents<SunriseCombatResolvedEvent>(holder).Single().Action, Is.EqualTo(SunriseCombatAction.Finisher));
+            AssertEvent<MartialInputEvent>(holder, count: 0);
             Assert.That(hitTarget, Is.True);
             Assert.That(SEntMan.System<DamageableSystem>().GetTotalDamage(target).Float(), Is.Positive);
             Assert.That(HandSys.IsHolding(holder, spear), Is.True);
@@ -754,6 +776,7 @@ public sealed class GrabTest : InteractionTest
         await Server.WaitPost(() =>
         {
             SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(user, true);
+            SEntMan.EnsureComponent<TestListenerComponent>(user);
             if (shove)
             {
                 var melee = SEntMan.GetComponent<MeleeWeaponComponent>(user);
@@ -775,6 +798,7 @@ public sealed class GrabTest : InteractionTest
         await Server.WaitAssertion(() =>
         {
             var staminaDamage = SEntMan.GetComponent<StaminaComponent>(target).StaminaDamage;
+            AssertEvent<MartialInputEvent>(user, count: shove ? 1 : 2);
             if (shove)
                 Assert.That(staminaDamage, Is.GreaterThan(initialDamage));
             else

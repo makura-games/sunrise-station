@@ -63,8 +63,15 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
 
         var entity = entityNull.Value;
 
+        var altDown = _inputSystem.CmdStates.GetState(EngineKeyFunctions.UseSecondary);
+        var secondaryPressed = UpdateSecondaryPress(altDown); // Sunrise added - одно разоружение на нажатие
         if (!TryGetWeapon(entity, out var weaponUid, out var weapon))
+        {
+            // Sunrise added - предмет без атаки ближнего боя
+            if (secondaryPressed && CombatMode.IsInCombatMode(entity) && Blocker.CanAttack(entity))
+                TrySelfDisarm(entity, _eyeManager.PixelToMap(_inputManager.MouseScreenPosition), secondaryPressed);
             return;
+        }
 
         if (!CombatMode.IsInCombatMode(entity) || !Blocker.CanAttack(entity, weapon: (weaponUid, weapon)))
         {
@@ -73,7 +80,6 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         }
 
         var useDown = _inputSystem.CmdStates.GetState(EngineKeyFunctions.Use);
-        var altDown = _inputSystem.CmdStates.GetState(EngineKeyFunctions.UseSecondary);
         var meleeGunAttack = _inputSystem.CmdStates.GetState(ContentKeyFunctions.MeleeGunAttack); // Sunrise-Edit
 
         if (weapon.AutoAttack || useDown != BoundKeyState.Down && altDown != BoundKeyState.Down || _cfg.GetCVar(CCVars.ControlHoldToAttackMelee))
@@ -136,6 +142,9 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         // Heavy attack.
         if (altDown == BoundKeyState.Down)
         {
+            if (TrySelfDisarm(entity, mousePos, secondaryPressed)) // Sunrise added - ПКМ по себе
+                return;
+
             // If it's an unarmed attack then do a disarm
             if (weapon.AltDisarm && weaponUid == entity)
             {

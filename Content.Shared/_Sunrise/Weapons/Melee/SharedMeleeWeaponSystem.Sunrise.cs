@@ -3,9 +3,11 @@ using Content.Shared._Sunrise.Combat;
 using Content.Shared.Buckle.Components;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage.Components;
+using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Throwing;
+using Content.Shared.Weapons.Ranged.Components;
 
 // ReSharper disable once CheckNamespace
 namespace Content.Shared.Weapons.Melee;
@@ -16,9 +18,25 @@ public abstract partial class SharedMeleeWeaponSystem
     [Dependency] private PullingSystem _shovePulling = default!;
     [Dependency] private ThrowingSystem _shoveThrowing = default!;
 
-    private void ResolveSunriseShove(EntityUid user, EntityUid target)
+    protected bool CanSelfDisarm(EntityUid user)
+        => _hands.GetActiveItem(user) is { } held && !HasComp<VirtualItemComponent>(held)
+            && (!TryComp<GunComponent>(held, out var gun) || gun.UseKey);
+
+    private bool DoSelfDisarm(EntityUid user, EntityUid source, EntityUid? held)
     {
-        _combatActions.ResolveAction(new(_combatActions.NextId(), user, target, SunriseCombatAction.Disarm));
+        if (held is not { } item || HasComp<VirtualItemComponent>(item) || !_hands.TryDrop(user, item))
+            return false;
+
+        if (_netMan.IsServer)
+            _combatActions.ResolveAction(new(_combatActions.NextId(), user, user, SunriseCombatAction.SelfDisarm, source));
+
+        return true;
+    }
+
+    private void ResolveSunriseShove(EntityUid user, EntityUid target, EntityUid source, CombatSnapshot snapshot)
+    {
+        _combatActions.ResolveAction(new(_combatActions.NextId(), user, target, SunriseCombatAction.Disarm, source,
+            Snapshot: snapshot));
     }
 
     private DisarmedEvent DoSunriseShove(EntityUid user, EntityUid target, EntityUid? held)

@@ -501,5 +501,6 @@
       task: HugBotCompound
   - type: InteractionPopup
     interactSuccessString: hugging-success-generic
+    countsAsHug: true # Sunrise added - связываем успешное объятие с боевым вводом
     interactSuccessSound: /Audio/Effects/thudswoosh.ogg
     messagePerceivedByOthers: hugging-success-generic-others

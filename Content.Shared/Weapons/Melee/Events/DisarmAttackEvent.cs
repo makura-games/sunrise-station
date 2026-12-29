@@ -7,9 +7,11 @@ namespace Content.Shared.Weapons.Melee.Events;
 public sealed class DisarmAttackEvent : AttackEvent
 {
     public NetEntity? Target;
+    public NetEntity? ExpectedItem;
 
-    public DisarmAttackEvent(NetEntity? target, NetCoordinates coordinates) : base(coordinates)
+    public DisarmAttackEvent(NetEntity? target, NetCoordinates coordinates, NetEntity? expectedItem = null) : base(coordinates)
     {
         Target = target;
+        ExpectedItem = expectedItem;
     }
 }

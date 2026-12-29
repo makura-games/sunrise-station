@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
+using Content.Shared._Sunrise.Combat;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions.Events;
 using Content.Shared.Administration.Components;
@@ -248,6 +249,17 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
     {
         if (args.SenderSession.AttachedEntity is not {} user)
             return;
+
+        // Sunrise added start - проверяем предмет до расходования задержки атаки
+        if (msg.Target is { } target && GetEntity(target) == user)
+        {
+            if (msg.ExpectedItem is { } expected && TryGetEntity(expected, out var expectedItem)
+                && _hands.GetActiveItem(user) == expectedItem && CanSelfDisarm(user)
+                && TryComp<MeleeWeaponComponent>(user, out var selfMelee))
+                AttemptAttack(user, user, selfMelee, msg, args.SenderSession);
+            return;
+        }
+        // Sunrise added end
 
         if (TryGetWeapon(user, out var weaponUid, out var weapon))
             AttemptAttack(user, weaponUid, weapon, msg, args.SenderSession);
@@ -530,12 +542,16 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             }
             var missEvent = new MeleeHitEvent(new List<EntityUid>(), user, meleeUid, damage, null);
             RaiseLocalEvent(meleeUid, missEvent);
-            FinishCombatHit(missEvent); // Sunrise added - одиночный промах
+            FinishCombatHit(missEvent, missedTarget: target); // Sunrise added - сохраняем цель промаха
             _meleeSound.PlaySwingSound(user, meleeUid, component);
             return;
         }
 
         // Sawmill.Debug($"Melee damage is {damage.Total} out of {component.Damage.Total}");
+
+        // Sunrise added start - сохраняем состояние до побочных эффектов попадания
+        var combatHit = new CombatHit { Snapshot = _netMan.IsServer ? _combatActions.Capture(user, target) : null };
+        // Sunrise added end
 
         // Raise event before doing damage so we can cancel damage if the event is handled
         var hitEvent = new MeleeHitEvent(new List<EntityUid> { target.Value }, user, meleeUid, damage, null);
@@ -567,12 +583,12 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
         var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
         // Sunrise added start - учитываем попадание до сопротивлений брони
-        var combatHit = new CombatHit();
         BeforeCombatDamage(hitEvent, target.Value, ref combatHit, ref modifiedDamage);
         // Sunrise added end
 
         if (Damageable.TryChangeDamage(target.Value, modifiedDamage, out var damageResult, origin:user, ignoreResistances:resistanceBypass))
         {
+            combatHit.DealtDamage = damageResult.GetTotal() > FixedPoint2.Zero; // Sunrise added - прямой урон
             // If the target has stamina and is taking blunt damage, they should also take stamina damage based on their blunt to stamina factor
             if (damageResult.DamageDict.TryGetValue("Blunt", out var bluntDamage))
             {
@@ -707,6 +723,16 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
         // Sawmill.Debug($"Melee damage is {damage.Total} out of {component.Damage.Total}");
 
+        // Sunrise added start - сохраняем состояние целей до эффектов попадания
+        var combatHit = new CombatHit();
+        if (_netMan.IsServer)
+        {
+            combatHit.Snapshots = new List<(EntityUid, CombatSnapshot)>(targets.Count);
+            foreach (var candidate in targets)
+                combatHit.Snapshots.Add((candidate, _combatActions.Capture(user, candidate)));
+        }
+        // Sunrise added end
+
         // Raise event before doing damage so we can cancel damage if the event is handled
         var hitEvent = new MeleeHitEvent(targets, user, meleeUid, damage, direction);
         RaiseLocalEvent(meleeUid, hitEvent);
@@ -715,7 +741,6 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             return true;
 
         // Sunrise added start - не считаем отменённые и удалённые цели промахом
-        var combatHit = new CombatHit();
         if (targets.Count == 0)
             FinishCombatHit(hitEvent);
         // Sunrise added end
@@ -757,6 +782,8 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
             if (damageResult.GetTotal() > FixedPoint2.Zero)
             {
+                if (combatHit.Target == entity) // Sunrise added - учитываем урон только выбранной цели
+                    combatHit.DealtDamage = true;
                 // If the target has stamina and is taking blunt damage, they should also take stamina damage based on their blunt to stamina factor
                 if (damageResult.DamageDict.TryGetValue("Blunt", out var bluntDamage))
                 {
@@ -905,8 +932,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
     {
         var target = GetEntity(ev.Target);
 
-        if (Deleted(target) ||
-            user == target)
+        if (Deleted(target)) // Sunrise edit - разоружение себя проверяем отдельно
         {
             return false;
         }
@@ -961,6 +987,9 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         if (attemptEvent.Cancelled)
             return false;
 
+        if (user == target) // Sunrise added - действие по себе без толчка
+            return DoSelfDisarm(user, meleeUid, inTargetHand);
+
         // var chance = CalculateDisarmChance(user, target.Value, inTargetHand, combatMode); // Sunrise edit - обычный толчок всегда проходит
 
         // At this point we diverge
@@ -975,6 +1004,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         // if (_random.Prob(chance))
         //     return false;
         // var eventArgs = new DisarmedEvent(target.Value, user, 1 - chance);
+        var snapshot = _combatActions.Capture(user, target);
         var eventArgs = DoSunriseShove(user, target.Value, inTargetHand);
         // Sunrise edit end
         RaiseLocalEvent(target.Value, ref eventArgs);
@@ -1014,7 +1044,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             AdminLogger.Add(LogType.DisarmedKnockdown, LogImpact.Medium, $"{ToPrettyString(user):user} knocked down {ToPrettyString(target):target}");
         }
 
-        ResolveSunriseShove(user, target.Value); // Sunrise added - успешный толчок даже без перемещения
+        ResolveSunriseShove(user, target.Value, meleeUid, snapshot); // Sunrise added - успешный толчок даже без перемещения
         return true;
     }
 
