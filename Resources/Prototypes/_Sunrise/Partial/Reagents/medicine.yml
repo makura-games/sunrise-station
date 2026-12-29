@@ -1,10 +1,20 @@
 - type: !PartialOnly reagent
   id: Mannitol
   metabolisms:
-    Medicine:
+    Bloodstream:
       effects:
+      - !type:PopupMessage
+        conditions:
+        - !type:ReagentCondition
+          reagent: Mannitol
+          min: 15
+        type: Local
+        visualType: Medium
+        messages: [ "mannitol-effect-enlightened" ]
+        probability: 0.2
       - !type:StatusEffect
         key: StatusEffectSchizophreniaSuppression
         component: Schizophrenia
         type: Add
         time: 60
+        showInGuidebook: false

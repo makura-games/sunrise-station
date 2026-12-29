@@ -25,33 +25,32 @@ public sealed partial class FlavorProfileSystem : EntitySystem
 
         if (Resolve(entity, ref entity.Comp, false))
         {
-            flavors = entity.Comp.Flavors;
+            flavors = new HashSet<ProtoId<FlavorPrototype>>(entity.Comp.Flavors); // Sunrise edit - копируем набор вкусов, чтобы не мутировать компонент еды
             ignore = entity.Comp.IgnoreReagents;
         }
-
 
         if (solution != null)
             flavors.UnionWith(GetFlavorsFromReagents(solution, FlavorLimit - flavors.Count, ignore));
 
-        var ev = new FlavorProfileModificationEvent(user, new HashSet<ProtoId<FlavorPrototype>>(flavors)); // Sunrise edit - передаём копию набора вкусов, чтобы не мутировать компонент еды
+        var ev = new FlavorProfileModificationEvent(user, flavors);
 
         RaiseLocalEvent(ev);
         RaiseLocalEvent(entity, ev);
         RaiseLocalEvent(user, ev);
 
-        if (flavors.Count == 0)
+        if (ev.Flavors.Count == 0) // Sunrise edit - используем изменённый событиями набор вкусов
             return Loc.GetString(BackupFlavorMessage);
 
-        return FlavorsToFlavorMessage(flavors);
+        return FlavorsToFlavorMessage(ev.Flavors); // Sunrise edit - строим сообщение из ev.Flavors
     }
 
     public string GetLocalizedFlavorsMessage(EntityUid user, Solution solution)
     {
         var flavors = GetFlavorsFromReagents(solution, FlavorLimit);
-        var ev = new FlavorProfileModificationEvent(user, new HashSet<ProtoId<FlavorPrototype>>(flavors)); // Sunrise edit - передаём копию набора вкусов, чтобы не мутировать компонент еды
+        var ev = new FlavorProfileModificationEvent(user, flavors);
         RaiseLocalEvent(user, ev, true);
 
-        return FlavorsToFlavorMessage(flavors);
+        return FlavorsToFlavorMessage(ev.Flavors); // Sunrise edit - используем изменённый событиями набор вкусов
     }
 
     private string FlavorsToFlavorMessage(HashSet<ProtoId<FlavorPrototype>> flavorSet)

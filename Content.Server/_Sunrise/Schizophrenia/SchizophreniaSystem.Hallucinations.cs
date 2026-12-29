@@ -110,7 +110,7 @@ public sealed partial class SchizophreniaSystem
     }
 
     [SubscribeLocalEvent]
-    private void OnPhantomCleanedUp(Entity<SchizophreniaComponent> ent, ref PhantomCleanedUpEvent args)
+    private void OnPhantomCleanedUp(Entity<MetaDataComponent> ent, ref PhantomCleanedUpEvent args)
     {
         ReleaseViewerVisibilityIfEmpty(ent.Owner, args.DeletingUid);
     }
@@ -600,6 +600,7 @@ public sealed partial class SchizophreniaSystem
                 schizo.FakeSuicideShotDelay + schizo.FakeSuicidePostShotDuration + 2f);
 
             _sharedSchizo.SyncPhantomEquipmentDespawn(uid, comp.DespawnTime);
+            Dirty(uid, comp);
 
             if (_random.Prob(schizo.FakeSuicideSpeakChance) &&
                 _examine.InRangeUnOccluded(comp.Viewer, uid, schizo.FakeSuicideSpeakRadius) &&
@@ -680,6 +681,7 @@ public sealed partial class SchizophreniaSystem
         RemComp<GhostRoleComponent>(uid);
         RemComp<GhostTakeoverAvailableComponent>(uid);
         RemComp<ButcherableComponent>(uid);
+        RemComp<BloodstreamComponent>(uid);
         _sharedSchizo.PrepareCommonPhantomComponents(uid);
     }
 
@@ -758,7 +760,7 @@ public sealed partial class SchizophreniaSystem
         var query = EntityQueryEnumerator<HallucinationEntityComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
-            if (uid == deletingUid || TerminatingOrDeleted(uid))
+            if (uid == deletingUid || TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))
                 continue;
 
             if (comp.Viewer == viewer)

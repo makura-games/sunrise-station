@@ -42,6 +42,7 @@ public sealed partial class SchizophreniaComponent : Component
     /// <summary>
     /// Предыдущее время окончания статус-эффекта защиты (для расчёта прироста на 4-й стадии).
     /// </summary>
+    [AutoPausedField]
     public TimeSpan LastSuppressionEndTime;
 
     /// <summary>

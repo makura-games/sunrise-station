@@ -32,7 +32,6 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     [Dependency] private SharedStunSystem _stun = default!;
     [Dependency] private VomitSystem _vomit = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
-    [Dependency] private SleepingSystem _sleeping = default!;
 
     private readonly Dictionary<EntityUid, SchizophreniaComponent> _tempAbductions = new();
 
