@@ -1,2 +1,2 @@
-recipe-EngineeringConstructionBlueprint-name = инженерный чертёж
+ent-EngineeringConstructionBlueprint = инженерный чертёж
     .desc = Многоразовый чертёж, способный запоминать ближайшие призраки конструкций и проецировать их для других инженеров.
