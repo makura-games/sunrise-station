@@ -133,7 +133,9 @@ public sealed partial class ShipyardSystem
             ent.Owner,
             user,
             _timing.CurTime + ent.Comp.SaleDelay,
-            soldName));
+            soldName,
+            ent.Comp.CurrentShuttle!.Value,
+            _station.GetOwningStation(ent)!.Value));
         _audio.PlayPvs(ent.Comp.ConfirmSound, ent);
         _popup.PopupEntity(Loc.GetString("shipyard-console-sale-queued",
             ("delay", ent.Comp.SaleDelay.TotalSeconds), ("ship", soldName)), ent, user);
@@ -163,7 +165,7 @@ public sealed partial class ShipyardSystem
 
     private void CompleteSale(Entity<ShipyardConsoleComponent> ent, PendingShipyardAction action)
     {
-        if (IsConsoleBroken(ent))
+        if (!action.Emergency && IsConsoleBroken(ent))
         {
             CancelAction(ent, action, "shipyard-console-broken");
             return;
@@ -176,14 +178,26 @@ public sealed partial class ShipyardSystem
             return;
         }
 
+        if (shuttleUid != action.Shuttle)
+        {
+            CancelAction(ent, action, "shipyard-console-no-shuttle");
+            return;
+        }
+
         var stationUid = _station.GetOwningStation(ent);
-        if (stationUid is not { } station)
+        if (stationUid is not { } station || station != action.Station)
         {
             CancelAction(ent, action, "shipyard-console-station-not-found");
             return;
         }
 
-        if (!IsShuttleNearStation(shuttleUid, station, ent.Comp.MaxSellDistance))
+        if (action.Emergency && !IsShuttleInEmergencyRange(shuttleUid, station))
+        {
+            CancelAction(ent, action, "shipyard-emergency-phone-invalid-position");
+            return;
+        }
+
+        if (!action.Emergency && !IsShuttleNearStation(shuttleUid, station, ent.Comp.MaxSellDistance))
         {
             CancelAction(ent, action, "shipyard-console-shuttle-too-far", ("distance", ent.Comp.MaxSellDistance));
             return;
@@ -196,7 +210,7 @@ public sealed partial class ShipyardSystem
             return;
         }
 
-        var refund = GetCurrentSellValue(ent.Comp, shuttleUid);
+        var refund = action.Emergency ? GetEmergencySellValue(ent.Comp) : GetCurrentSellValue(ent.Comp, shuttleUid);
         if (!(ent.Comp.CurrencyStackType is { } currency
                 ? TryAdjustStackCurrencyBalance(station, currency, refund)
                 : TryComp<StationBankAccountComponent>(station, out var bank) &&
@@ -210,7 +224,7 @@ public sealed partial class ShipyardSystem
             LogType.StoreRefund,
             LogImpact.Medium,
             $"{ToPrettyString(action.Actor):player} sold shuttle {ToPrettyString(shuttleUid):shuttle} "
-            + $"for {refund} {(ent.Comp.CurrencyStackType != null ? "stack currency" : "credits")} to {ent.Comp.Account} using {ToPrettyString(ent):console}.");
+            + $"for {refund} {(ent.Comp.CurrencyStackType != null ? "stack currency" : "credits")} to {ent.Comp.Account} using {ToPrettyString(ent):console} (emergency: {action.Emergency}).");
         QueueDel(shuttleUid);
         ClearShuttle(ent);
         _audio.PlayPvs(ent.Comp.ConfirmSound, ent);
@@ -393,5 +407,8 @@ public sealed partial class ShipyardSystem
         EntityUid Console,
         EntityUid Actor,
         TimeSpan CompleteAt,
-        string? ShipName);
+        string? ShipName,
+        EntityUid Shuttle,
+        EntityUid Station,
+        bool Emergency = false);
 }

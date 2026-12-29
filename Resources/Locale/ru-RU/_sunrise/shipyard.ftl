@@ -1,4 +1,14 @@
 shipyard-console-title = Верфь
+shipyard-emergency-phone-option = {$ship}: экстренная продажа за {$refund} {$currency} (15%)
+shipyard-emergency-phone-no-shuttles = Для этого телефона нет доступных купленных шаттлов.
+shipyard-emergency-phone-hold = Возьмите телефон в активную руку.
+shipyard-emergency-phone-no-station = Для вызова эвакуатора нужно находиться на своей станции или её шаттле.
+shipyard-emergency-phone-wrong-shipyard = Этот телефон не обслуживает выбранную верфь.
+shipyard-emergency-phone-invalid-position = Для вызова эвакуатора шаттл должен находиться дальше 128 метров от станции и на той же карте.
+shipyard-emergency-phone-occupied = Перед вызовом эвакуатора выведите всех людей из шаттла.
+shipyard-emergency-phone-credits = кредитов
+shipyard-emergency-phone-called = Эвакуатор вызван для шаттла «{$ship}». Прибытие через {$delay} секунд. Возврат: {$refund} {$currency} (15% цены покупки). Шаттл должен оставаться пустым.
+shipyard-emergency-phone-call-success = Эвакуатор вызван. Прибытие через 30 секунд.
 shipyard-console-account-label = Счёт:
 shipyard-console-account-name-format = [bold][color={$color}]{$name}[/color][/bold]
 shipyard-console-balance-label = Кредиты:

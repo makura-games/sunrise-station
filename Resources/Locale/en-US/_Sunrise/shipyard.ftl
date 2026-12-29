@@ -1,4 +1,14 @@
 shipyard-console-title = Shipyard
+shipyard-emergency-phone-option = {$ship}: emergency sale for {$refund} {$currency} (15%)
+shipyard-emergency-phone-no-shuttles = No purchased shuttles are available for this phone.
+shipyard-emergency-phone-hold = Hold the phone in your active hand.
+shipyard-emergency-phone-no-station = You must be on your station or one of its shuttles to call a tug.
+shipyard-emergency-phone-wrong-shipyard = This phone cannot manage the selected shipyard.
+shipyard-emergency-phone-invalid-position = The shuttle must be more than 128 meters from the station and on the same map to call a tug.
+shipyard-emergency-phone-occupied = Evacuate everyone from the shuttle before calling a tug.
+shipyard-emergency-phone-credits = credits
+shipyard-emergency-phone-called = A tug has been dispatched for {$ship}. Arrival in {$delay} seconds. Refund: {$refund} {$currency} (15% of the purchase price). The shuttle must remain empty.
+shipyard-emergency-phone-call-success = Tug requested. Arrival in 30 seconds.
 shipyard-console-account-label = Account:
 shipyard-console-account-name-format = [bold][color={$color}]{$name}[/color][/bold]
 shipyard-console-balance-label = Credits:

@@ -118,6 +118,10 @@ public sealed class DoAfterOverlay : Overlay
 
             foreach (var doAfter in comp.DoAfters.Values)
             {
+                // Sunrise added - механический индикатор разговора отображается отдельным оверлеем.
+                if (doAfter.Args.Event is Content.Shared._Sunrise.Shipyard.Events.ShipyardEmergencyCallDoAfterEvent)
+                    continue;
+
                 // Hide some DoAfters from other players for stealthy actions (ie: thieving gloves)
                 var maxAlpha = 1f;
                 if (doAfter.Args.Hidden || isInContainer)

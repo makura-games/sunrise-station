@@ -78,6 +78,7 @@ public sealed partial class ShipyardSystem : EntitySystem
         SubscribeLocalEvent<ShipyardConsoleComponent, ComponentShutdown>(OnConsoleShutdown);
         SubscribeLocalEvent<ShipyardConsoleComponent, RepairedEvent>(OnRepaired);
         SubscribeLocalEvent<StationBankAccountComponent, BankBalanceUpdatedEvent>(OnBankBalanceUpdated);
+        InitializeEmergencyPhone();
     }
 
     public override void Update(float frameTime)

@@ -1,0 +1,49 @@
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: SunriseShipyardEmergencyPhone
+  name: shipyard emergency phone
+  description: Calls a tug to retrieve a purchased shuttle more than 128 meters from the station on the same map. Returns 15% of the purchase price after 30 seconds; the shuttle must be empty.
+  components:
+  - type: Sprite
+    sprite: Objects/Fun/Instruments/otherinstruments.rsi
+    state: red_phone
+  - type: Item
+    size: Small
+    storedRotation: -90
+  - type: ActivatableUI
+    key: enum.ShipyardEmergencyPhoneUiKey.Key
+    inHandsOnly: true
+    singleUser: true
+  - type: UserInterface
+    interfaces:
+      enum.ShipyardEmergencyPhoneUiKey.Key:
+        type: ShipyardEmergencyPhoneBoundUserInterface
+  - type: EmitSoundOnLand
+    sound:
+      path: /Audio/Items/ring.ogg
+
+- type: entity
+  parent: SunriseShipyardEmergencyPhone
+  id: SunriseShipyardEmergencyPhoneQuartermaster
+  name: quartermaster's shipyard emergency phone
+  components:
+  - type: Sprite
+    color: "#A67548"
+    layers:
+    - state: red_phone
+      shader: Greyscale
+  - type: ShipyardEmergencyPhone
+    vesselGroup: salvage
+  - type: AccessReader
+    access: [[ Quartermaster ]]
+
+- type: entity
+  parent: SunriseShipyardEmergencyPhone
+  id: SunriseShipyardEmergencyPhoneHeadOfSecurity
+  name: head of security's shipyard emergency phone
+  components:
+  - type: ShipyardEmergencyPhone
+    vesselGroup: security
+  - type: AccessReader
+    access: [[ HeadOfSecurity ]]
