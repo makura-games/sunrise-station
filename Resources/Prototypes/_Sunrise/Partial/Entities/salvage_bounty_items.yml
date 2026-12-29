@@ -74,13 +74,6 @@
   components:
   - type: Sprite
     layers:
-    - state: nuclearbomb_base
-    - state: nukefestive
-      map: ["christmas"]
-      visible: false
-    - state: nuclearbomb_gay
-      map: ["pride"]
-      visible: false
     - sprite: Structures/Storage/Crates/labels.rsi
       state: paper
       visible: false
