@@ -1,9 +1,0 @@
-- type: !PartialOnly entity
-  id: PenExploding
-  components:
-  - type: Explosive
-    explosionType: Default
-    maxIntensity: 10
-    intensitySlope: 7
-    totalIntensity: 27
-    canCreateVacuum: false
