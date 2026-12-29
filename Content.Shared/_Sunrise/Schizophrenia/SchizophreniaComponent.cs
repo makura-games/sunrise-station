@@ -25,7 +25,7 @@ public sealed partial class SchizophreniaComponent : Component
     /// Идентификатор кумулятивного статус-эффекта, подавляющего симптомы шизофрении.
     /// </summary>
     [DataField, AutoNetworkedField]
-    public EntProtoId SuppressionStatusEffect = "StatusEffectSchizophreniaSuppression";
+    public EntProtoId SuppressionStatusEffect = "SunriseStatusEffectSchizophreniaSuppression";
 
     /// <summary>
     /// Максимальное время накопления защиты от лекарства (в секундах).

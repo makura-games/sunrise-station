@@ -1,6 +1,6 @@
 - type: entity
   parent: MobStatusEffectBase
-  id: StatusEffectSchizophreniaSuppression
+  id: SunriseStatusEffectSchizophreniaSuppression
   name: hallucination suppression
   components:
   - type: StatusEffect

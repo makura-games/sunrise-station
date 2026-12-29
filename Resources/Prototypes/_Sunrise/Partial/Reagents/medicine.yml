@@ -13,6 +13,6 @@
         messages: [ "mannitol-effect-enlightened" ]
         probability: 0.2
       - !type:ModifyStatusEffect
-        effectProto: StatusEffectSchizophreniaSuppression
+        effectProto: SunriseStatusEffectSchizophreniaSuppression
         time: 60
         type: Add

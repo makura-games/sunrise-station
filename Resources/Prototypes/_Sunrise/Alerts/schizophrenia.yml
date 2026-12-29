@@ -1,5 +1,5 @@
 - type: statusEffect
-  id: SchizophreniaSuppression
+  id: SunriseSchizophreniaSuppression
 - type: alert
   id: SchizophreniaSeverity
   icons:
