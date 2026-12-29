@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Weapons.Ranged;
 using Content.Shared.Electrocution;
 using Content.Shared.Inventory;
 using Content.Shared.Popups;
@@ -18,20 +19,33 @@ public sealed partial class InsulatedGunSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<InsulatedComponent, InventoryRelayedEvent<ShotAttemptedEvent>>(OnShootAttempted);
+        SubscribeLocalEvent<ThickFingersComponent, ShotAttemptedEvent>(OnThickFingersShootAttempted);
     }
 
     private void OnShootAttempted(
         Entity<InsulatedComponent> ent,
         ref InventoryRelayedEvent<ShotAttemptedEvent> args)
     {
-        if (args.Args.Cancelled || !ent.Comp.PreventOperatingGuns || args.Args.Used.Comp.BigTrigger)
+        if (ent.Comp.PreventOperatingGuns)
+            BlockStandardTrigger(ref args.Args, ref ent.Comp.NextGunPopup);
+    }
+
+    private void OnThickFingersShootAttempted(Entity<ThickFingersComponent> ent, ref ShotAttemptedEvent args)
+    {
+        if (ent.Owner == args.User)
+            BlockStandardTrigger(ref args, ref ent.Comp.NextGunPopup);
+    }
+
+    private void BlockStandardTrigger(ref ShotAttemptedEvent args, ref TimeSpan nextPopup)
+    {
+        if (args.Cancelled || args.Used.Comp.BigTrigger)
             return;
 
-        args.Args.Cancel();
-        if (!_timing.IsFirstTimePredicted || _timing.CurTime < ent.Comp.NextGunPopup)
+        args.Cancel();
+        if (!_timing.IsFirstTimePredicted || _timing.CurTime < nextPopup)
             return;
 
-        ent.Comp.NextGunPopup = _timing.CurTime + PopupCooldown;
-        _popup.PopupEntity(Loc.GetString("gun-insulated-gloves"), args.Args.User, args.Args.User);
+        nextPopup = _timing.CurTime + PopupCooldown;
+        _popup.PopupEntity(Loc.GetString("gun-trigger-guard-too-small"), args.User, args.User);
     }
 }

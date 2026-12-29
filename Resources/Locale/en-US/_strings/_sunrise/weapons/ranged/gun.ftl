@@ -1,1 +1,1 @@
-gun-insulated-gloves = These gloves are too thick to pull the trigger!
+gun-trigger-guard-too-small = Your finger doesn't fit inside the trigger guard!
