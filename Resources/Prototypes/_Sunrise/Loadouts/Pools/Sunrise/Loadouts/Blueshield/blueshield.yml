@@ -151,9 +151,9 @@
     proto: MisterBlueShit
 
 - type: loadout
-  id: BlueshieldAsh13
+  id: BlueshieldAsh12
   inhand:
-  - Ash13Box
+  - SunriseAsh13Box
   effects:
   - !type:GroupLoadoutEffect
     proto: MisterBlueShit50

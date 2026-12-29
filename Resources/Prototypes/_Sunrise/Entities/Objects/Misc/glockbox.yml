@@ -109,7 +109,7 @@
 
 - type: entity
   parent: BaseItem
-  id: Ash13Box
+  id: SunriseAsh13Box
   name: ASH-13
   categories: [ HideSpawnMenu ]
   components:
@@ -123,17 +123,17 @@
     - 0,0,4,2
   - type: SpawnItemsOnUse
     items:
-      - id: WeaponRifleAsh13
-      - id: MagazineAsh13
+      - id: SunriseWeaponRifleAsh13
+      - id: SunriseMagazineAsh13
       - id: SunriseBlueprintAmmo13mm
     sound:
       path: /Audio/Effects/unwrap.ogg
 
 - type: entity
   parent: GlockBox
-  id: MatebaNewBox
-  name: mateba new box
-  description: It contains a Mateba revolver and a 13mm ammunition blueprint.
+  id: SunriseMatebaNewBox
+  name: requiem box
+  description: It contains a Requiem revolver and a 13 mm ammunition blueprint.
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
