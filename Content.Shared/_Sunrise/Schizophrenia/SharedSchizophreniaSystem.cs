@@ -1,4 +1,5 @@
 using Content.Shared.Nutrition.EntitySystems;
+using Content.Shared.StatusEffectNew;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._Sunrise.Schizophrenia;
@@ -9,6 +10,13 @@ namespace Content.Shared._Sunrise.Schizophrenia;
 public sealed partial class SharedSchizophreniaSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private StatusEffectsSystem _status = default!;
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+        UpdateHallucinations(frameTime);
+    }
 
     [SubscribeLocalEvent]
     private void OnFlavorProfileModify(Entity<SchizophreniaComponent> ent, ref FlavorProfileModificationEvent args)
@@ -19,7 +27,7 @@ public sealed partial class SharedSchizophreniaSystem : EntitySystem
         var comp = ent.Comp;
         if (comp.SeverityStage < comp.MinFlavorHallucinationStage ||
             comp.SeverityStage > comp.MaxSeverityStage ||
-            _timing.CurTime < comp.SuppressionEndTime)
+            _status.HasStatusEffect(ent.Owner, comp.SuppressionStatusEffect))
         {
             return;
         }

@@ -57,7 +57,7 @@ schizophrenia-voice-kill-1 = Голос нашёптывает: "{$player}, уб
 schizophrenia-voice-kill-2 = Голос нашёптывает: "{$player}, убей {$target}, пока не поздно."
 schizophrenia-voice-kill-3 = Голос нашёптывает: "{$target} следит за тобой, {$player}... Убей его."
 
-schizophrenia-examine-critical = [color=red]Зрачки {$target} сильно расширены, взгляд расфокусирован, а речь сбивчива. Обычные препараты почти не купируют приступы — требуется электросудорожная терапия дефибриллятором во сне.[/color]
+schizophrenia-examine-critical = [color=red]Зрачки {$target} сильно расширены, взгляд расфокусирован, а речь сбивчива.[/color]
 schizophrenia-ect-progress = Проведён разряд электросудорожной терапии ({$current}/{$required}).
 schizophrenia-ect-complete = Курс электросудорожной терапии завершён: состояние {$target} стабилизировано!
 

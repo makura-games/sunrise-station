@@ -15,8 +15,8 @@ using Content.Shared.Humanoid;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
-using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Polymorph.Components;
+using Content.Shared.StatusEffectNew;
 using Content.Shared.Stealth.Components;
 using Robust.Client.Audio;
 using Robust.Client.GameObjects;
@@ -60,6 +60,8 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private TransformSystem _transform = default!;
+    [Dependency] private SharedSchizophreniaSystem _sharedSchizo = default!;
+    [Dependency] private StatusEffectsSystem _status = default!;
 
     private static readonly ProtoId<ShaderPrototype> BrainTickleShader = "BrainTickleAcid";
     private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
@@ -173,11 +175,6 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     }
     #region Обработчики событий
 
-    [SubscribeLocalEvent(after: [typeof(DragDropSystem)])]
-    private void OnHallucinationCanDrag(Entity<HallucinationEntityComponent> ent, ref CanDragEvent args)
-    {
-        args.Handled = false;
-    }
     private void OnHallucination(SchizophreniaHallucinationEvent ev)
     {
         var player = GetEntity(ev.Target);
@@ -309,7 +306,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         if (now >= _speechReplaceEndTime)
         {
             if (!hasSchizo ||
-                comp.SuppressionEndTime > now ||
+                _status.HasStatusEffect(localPlayer.Value, comp.SuppressionStatusEffect) ||
                 _nextSpeechReplaceAvailableTime > now ||
                 HasActiveClientHallucination())
             {
@@ -369,34 +366,6 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             _overlayManager.RemoveOverlay(overlay);
     }
 
-    private bool TryPickNearbyMob(EntityUid player, float radius, bool requireHumanoid, out EntityUid chosen)
-    {
-        chosen = EntityUid.Invalid;
-        var coords = _transform.GetMapCoordinates(player);
-        var candidates = new List<EntityUid>();
-
-        foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(coords, radius))
-        {
-            var uid = mob.Owner;
-            if (uid == player)
-                continue;
-
-            if (requireHumanoid && (HasComp<HallucinationEntityComponent>(uid) || !HasComp<HumanoidProfileComponent>(uid)))
-                continue;
-
-            if (!_examine.InRangeUnOccluded(player, uid, radius))
-                continue;
-
-            candidates.Add(uid);
-        }
-
-        if (candidates.Count == 0)
-            return false;
-
-        chosen = _random.Pick(candidates);
-        return true;
-    }
-
     private string FormatWrappedChat(string speakerName, string message, string verbKey = "chat-speech-verb-default", int fontSize = 12)
     {
         return Loc.GetString(
@@ -428,7 +397,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             }
         }
 
-        if (!TryPickNearbyMob(player, comp.FakeSpeechRadius, requireHumanoid: false, out var speaker))
+        if (!_sharedSchizo.TryPickNearbyMob(player, comp.FakeSpeechRadius, requireHumanoid: false, out var speaker))
         {
             TriggerVoiceInHead(player, comp, customText);
             return;
@@ -460,7 +429,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             text = customText;
         }
         else if (_random.Prob(comp.VoiceKillTargetChance) &&
-                 TryPickNearbyMob(player, comp.FakeSpeechRadius, requireHumanoid: true, out var target))
+                _sharedSchizo.TryPickNearbyMob(player, comp.FakeSpeechRadius, requireHumanoid: true, out var target))
         {
             var phraseId = _random.Next(1, comp.VoiceKillPhraseCount + 1);
             text = Loc.GetString(
@@ -671,6 +640,11 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         foreach (var child in control.Children)
             ApplyEyeRecursive(child, active);
     }
+    [SubscribeLocalEvent(after: [typeof(DragDropSystem)])]
+    private void OnHallucinationCanDrag(Entity<HallucinationEntityComponent> ent, ref CanDragEvent args)
+    {
+        args.Handled = false;
+    }
 
     private static void HideSpriteViewsRecursive(Control control)
     {
@@ -683,7 +657,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     private void TriggerPhantomAirlockSteps(EntityUid player, SchizophreniaComponent comp)
     {
         var playerCoords = _transform.GetMapCoordinates(player);
-        var hasOccludedSource = TryFindOccludedWallSource(player, out var startCoords);
+        var hasOccludedSource = _sharedSchizo.TryFindOccludedWallSource(player, out var startCoords);
 
         if (!hasOccludedSource)
         {
@@ -746,51 +720,6 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                 recordReplay: false,
                 AudioParams.Default.WithVolume(wallVolume).WithPitchScale(0.92f));
         }
-    }
-
-    private bool TryFindOccludedWallSource(EntityUid player, out MapCoordinates result)
-    {
-        var origin = _transform.GetMapCoordinates(player);
-        result = origin;
-
-        var hiddenDoors = new List<MapCoordinates>();
-        foreach (var door in _lookup.GetEntitiesInRange<DoorComponent>(origin, 11f))
-        {
-            var doorCoords = _transform.GetMapCoordinates(door.Owner);
-            if (3.5f > (doorCoords.Position - origin.Position).Length())
-                continue;
-
-            if (!_examine.InRangeUnOccluded(player, door.Owner, 12f))
-                hiddenDoors.Add(doorCoords);
-        }
-
-        if (hiddenDoors.Count > 0)
-        {
-            result = _random.Pick(hiddenDoors);
-            return true;
-        }
-
-        if (!_map.TryFindGridAt(origin, out var gridUid, out var grid))
-            return false;
-
-        for (var i = 0; i < 30; i++)
-        {
-            var angle = _random.NextAngle();
-            var dist = _random.NextFloat(4f, 9f);
-            var candidate = new MapCoordinates(origin.Position + angle.ToVec() * dist, origin.MapId);
-
-            var tileIndices = _map.WorldToTile(gridUid, grid, candidate.Position);
-            if (!_map.TryGetTileRef(gridUid, grid, tileIndices, out var tileRef) || tileRef.Tile.IsEmpty)
-                continue;
-
-            if (!_examine.InRangeUnOccluded(player, _transform.ToCoordinates(candidate), 12f))
-            {
-                result = candidate;
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private void TriggerBrainTickle(SoundSpecifier sound, float duration, int mode)

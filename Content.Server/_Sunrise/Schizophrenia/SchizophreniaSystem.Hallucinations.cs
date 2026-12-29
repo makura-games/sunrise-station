@@ -84,6 +84,7 @@ public sealed partial class SchizophreniaSystem
     [Dependency] private SharedVisualBodySystem _visualBody = default!;
     [Dependency] private StandingStateSystem _standing = default!;
     [Dependency] private VisibilitySystem _visibility = default!;
+    [Dependency] private SharedSchizophreniaSystem _sharedSchizo = default!;
 
     private static readonly ushort[] VisibilityLayerPool =
     [
@@ -100,135 +101,19 @@ public sealed partial class SchizophreniaSystem
     private static readonly ProtoId<HTNCompoundPrototype> HostileCritterTask = "SimpleHostileCompound";
     private static readonly ProtoId<NpcFactionPrototype> HostileFaction = "SimpleHostile";
 
-    private void UpdateHallucinations(float frameTime)
-    {
-        var query = EntityQueryEnumerator<HallucinationEntityComponent>();
-        while (query.MoveNext(out var uid, out var comp))
-        {
-            if (_timing.CurTime >= comp.DespawnTime)
-            {
-                CleanupHallucination(uid);
-                continue;
-            }
-
-            if (comp.IsRusher)
-            {
-                var baseSprint = TryComp<MovementSpeedModifierComponent>(uid, out var moveMod) ? moveMod.BaseSprintSpeed : 4.5f;
-                var multiplier = TryComp<SchizophreniaComponent>(comp.Viewer, out var viewerSchizo) ? viewerSchizo.RusherSpeedMultiplier : 2.7f;
-
-                if (!TryMovePhantomToViewer(uid, comp, baseSprint * multiplier, 0.85f, frameTime))
-                    continue;
-
-                if (_timing.CurTime >= comp.NextFootstepTime)
-                {
-                    comp.NextFootstepTime = _timing.CurTime + TimeSpan.FromSeconds(0.14);
-                    PlayRusherStepSound(uid, comp.Viewer, _transform.GetMapCoordinates(uid));
-                }
-
-                continue;
-            }
-
-            if (comp.IsCultistApproacher)
-            {
-                var speed = TryComp<SchizophreniaComponent>(comp.Viewer, out var viewerSchizo) ? viewerSchizo.CultistApproachSpeed : 0.32f;
-                TryMovePhantomToViewer(uid, comp, speed, 0f, frameTime);
-                continue;
-            }
-
-            if (!comp.IsSuicideClone || comp.HasShot || !Exists(comp.Viewer))
-                continue;
-
-            UpdateSuicideClone(uid, comp);
-        }
-    }
-    #region Обработчики событий
-
-    [SubscribeLocalEvent]
-    private void OnHallucinationMeleeHit(Entity<HallucinationEntityComponent> ent, ref MeleeHitEvent args)
-    {
-        args.Handled = true;
-        if (args.HitEntities.Count == 0 || !Exists(ent.Comp.Viewer))
-            return;
-
-        if (TryComp<MeleeWeaponComponent>(ent.Owner, out var melee) && melee.HitSound != null)
-            _audio.PlayEntity(melee.HitSound, Filter.Entities(ent.Comp.Viewer), args.HitEntities[0], false);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnHallucinationUnequippedHand(Entity<HallucinationEntityComponent> ent, ref GotUnequippedHandEvent args)
-    {
-        if (TryComp<HallucinationEntityComponent>(args.User, out var ownerHallu) && ownerHallu.HasShot)
-            return;
-
-        QueueDel(ent.Owner);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnHallucinationInteract(Entity<HallucinationEntityComponent> ent, ref InteractHandEvent args)
-    {
-        if (HasComp<ItemComponent>(ent.Owner))
-        {
-            args.Handled = true;
-            QueueDel(ent.Owner);
-            return;
-        }
-
-        if (ent.Comp.DespawnOnInteract)
-        {
-            args.Handled = true;
-            CleanupHallucination(ent.Owner);
-        }
-    }
-
-    [SubscribeLocalEvent]
-    private void OnHallucinationBeforeEquipHand(Entity<HallucinationEntityComponent> ent, ref BeforeGettingEquippedHandEvent args)
-    {
-        if (HasComp<HallucinationEntityComponent>(args.User))
-            return;
-
-        args.Cancelled = true;
-        QueueDel(ent.Owner);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnHallucinationAttemptShoot(Entity<HallucinationEntityComponent> ent, ref AttemptShootEvent args)
-    {
-        args.Cancelled = true;
-    }
-
-    [SubscribeLocalEvent]
-    private void OnHallucinationAttacked(Entity<HallucinationEntityComponent> ent, ref AttackedEvent args)
-    {
-        TryDespawnOnHit(ent);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnHallucinationDisarmed(Entity<HallucinationEntityComponent> ent, ref DisarmedEvent args)
-    {
-        TryDespawnOnHit(ent);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnHallucinationThrowHit(Entity<HallucinationEntityComponent> ent, ref ThrowDoHitEvent args)
-    {
-        TryDespawnOnHit(ent);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnHallucinationProjectileHit(Entity<HallucinationEntityComponent> ent, ref ProjectileHitEvent args)
-    {
-        TryDespawnOnHit(ent);
-    }
-
-    [SubscribeLocalEvent]
-    private void OnHallucinationExplosion(Entity<HallucinationEntityComponent> ent, ref GetExplosionResistanceEvent args)
-    {
-        TryDespawnOnHit(ent);
-    }
-
-    #endregion
-
     #region Публичные методы
+
+    [SubscribeLocalEvent]
+    private void OnUpdateSuicideClone(Entity<HallucinationEntityComponent> ent, ref UpdateSuicideCloneEvent args)
+    {
+        UpdateSuicideClone(ent.Owner, args.Component);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnPhantomCleanedUp(Entity<SchizophreniaComponent> ent, ref PhantomCleanedUpEvent args)
+    {
+        ReleaseViewerVisibilityIfEmpty(ent.Owner, args.DeletingUid);
+    }
 
     /// <summary>
     /// Пытается заспавнить агрессивного фантома рядом с целью.
@@ -251,8 +136,9 @@ public sealed partial class SchizophreniaSystem
         if (list.Count == 0 || !CanAssignPersonalLayer(target))
             return false;
 
-        return TryFindFreeSpawnCoords(target, comp.MinAttackerSpawnRadius, comp.MaxAttackerSpawnRadius, out spawnCoords);
+        return _sharedSchizo.TryFindFreeSpawnCoords(target, comp.MinAttackerSpawnRadius, comp.MaxAttackerSpawnRadius, out spawnCoords);
     }
+
 
     /// <summary>
     /// Спавнит фантомного врага, существо или агрессивного двойника случайного живого игрока с ИИ, видимого только владельцу и наносящего 0 урона.
@@ -297,13 +183,9 @@ public sealed partial class SchizophreniaSystem
         _npc.WakeNPC(mob, htn);
         return true;
     }
-    /// <summary>
-    /// Спавнит стремительного молчаливого фантома за пределами экрана, который бежит к игроку с ускоренными шагами и исчезает при контакте.
-    /// </summary>
-    /// <returns>True, если бегун успешно заспавнен.</returns>
     public bool SpawnRusherPhantom(EntityUid target, SchizophreniaComponent comp)
     {
-        if (!TryFindFreeSpawnCoords(target, comp.MinSuicideSpawnRadius, comp.MaxSuicideSpawnRadius, out var spawnCoords, requireReachablePath: true) ||
+        if (!_sharedSchizo.TryFindFreeSpawnCoords(target, comp.MinSuicideSpawnRadius, comp.MaxSuicideSpawnRadius, out var spawnCoords, requireReachablePath: true) ||
             !TryGetOrAssignPersonalLayer(target, out _))
             return false;
 
@@ -312,6 +194,7 @@ public sealed partial class SchizophreniaSystem
         if (TryComp<HallucinationEntityComponent>(phantom, out var hallu))
         {
             hallu.IsRusher = true;
+            Dirty(phantom, hallu);
             hallu.NextFootstepTime = _timing.CurTime;
         }
 
@@ -322,7 +205,7 @@ public sealed partial class SchizophreniaSystem
                 _physics.SetHard(phantom, fixture, false, fixtures);
         }
 
-        FacePhantomToTarget(phantom, spawnCoords, target);
+        _sharedSchizo.FacePhantomToTarget(phantom, spawnCoords, target);
         return true;
     }
 
@@ -357,7 +240,7 @@ public sealed partial class SchizophreniaSystem
                 }
             }
 
-            if (!hasCoords && !TryFindFreeSpawnCoords(target, 1.5f, comp.CorpseSpawnRadius, out spawnCoords, requireReachablePath: true))
+            if (!hasCoords && !_sharedSchizo.TryFindFreeSpawnCoords(target, 1.5f, comp.CorpseSpawnRadius, out spawnCoords, requireReachablePath: true))
                 continue;
 
             if (!TryGetOrAssignPersonalLayer(target, out _))
@@ -365,7 +248,7 @@ public sealed partial class SchizophreniaSystem
 
             var corpse = SpawnPlayerCloneFromTemplate(target, template, spawnCoords, duration, despawnOnHit: true, despawnOnInteract: true);
             _physics.SetCanCollide(corpse, false);
-            KillPhantomBody(corpse, "Slash", 250);
+            _sharedSchizo.KillPhantomBody(corpse, "Slash", 250);
             spawnedAny = true;
         }
 
@@ -374,7 +257,7 @@ public sealed partial class SchizophreniaSystem
             var organCount = _random.Next(comp.MinOrganCount, comp.MaxOrganCount + 1);
             for (var i = 0; i < organCount; i++)
             {
-                if (!TryFindFreeSpawnCoords(target, 1.0f, comp.CorpseSpawnRadius, out var organCoords, requireReachablePath: true))
+                if (!_sharedSchizo.TryFindFreeSpawnCoords(target, 1.0f, comp.CorpseSpawnRadius, out var organCoords, requireReachablePath: true))
                     continue;
 
                 if (!TryGetOrAssignPersonalLayer(target, out _))
@@ -408,7 +291,7 @@ public sealed partial class SchizophreniaSystem
                 return false;
         }
 
-        if (!TryFindFreeSpawnCoords(target, comp.MinSuicideSpawnRadius, comp.MaxSuicideSpawnRadius, out var spawnCoords, requireReachablePath: true) ||
+        if (!_sharedSchizo.TryFindFreeSpawnCoords(target, comp.MinSuicideSpawnRadius, comp.MaxSuicideSpawnRadius, out var spawnCoords, requireReachablePath: true) ||
             !TryGetOrAssignPersonalLayer(target, out _))
             return false;
 
@@ -416,7 +299,10 @@ public sealed partial class SchizophreniaSystem
         var clone = SpawnRandomPlayerClone(target, spawnCoords, waitDuration, despawnOnHit: true, despawnOnInteract: true);
 
         if (TryComp<HallucinationEntityComponent>(clone, out var cloneHallu))
+        {
             cloneHallu.IsSuicideClone = true;
+            Dirty(clone, cloneHallu);
+        }
 
         if (TryComp<FixturesComponent>(clone, out var fixtures))
         {
@@ -451,7 +337,7 @@ public sealed partial class SchizophreniaSystem
         var spawnPositions = new List<MapCoordinates>(comp.CultistCount);
         for (var i = 0; i < comp.CultistCount; i++)
         {
-            if (TryFindFreeSpawnCoords(target, comp.MinCultistSpawnRadius, comp.MaxCultistSpawnRadius, out var coords, requireReachablePath: true))
+            if (_sharedSchizo.TryFindFreeSpawnCoords(target, comp.MinCultistSpawnRadius, comp.MaxCultistSpawnRadius, out var coords, requireReachablePath: true))
                 spawnPositions.Add(coords);
         }
 
@@ -467,13 +353,18 @@ public sealed partial class SchizophreniaSystem
             var cultist = SpawnRandomPlayerClone(target, coords, duration + 0.5f, despawnOnHit: false, despawnOnInteract: false);
             _physics.SetCanCollide(cultist, false);
             EquipCultistOutfit(cultist, target, comp, duration + 0.5f);
-            FacePhantomToTarget(cultist, coords, target);
+            _sharedSchizo.FacePhantomToTarget(cultist, coords, target);
 
             if (i == approacherIdx && TryComp<HallucinationEntityComponent>(cultist, out var hallu))
+            {
                 hallu.IsCultistApproacher = true;
+                Dirty(cultist, hallu);
+            }
         }
 
         comp.CultistAbductionEndTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
+        Dirty(target, comp);
+
         _status.TryAddStatusEffectDuration(target, SleepingSystem.StatusEffectForcedSleeping, TimeSpan.FromSeconds(duration));
 
         if (TryComp<SleepingComponent>(target, out var sleeping))
@@ -644,128 +535,6 @@ public sealed partial class SchizophreniaSystem
                 QueueDel(fakeItem);
         }
     }
-    private bool TryFindFreeSpawnCoords(
-        EntityUid origin,
-        float minRadius,
-        float maxRadius,
-        out MapCoordinates result,
-        bool requireReachablePath = false)
-    {
-        var originCoords = _transform.GetMapCoordinates(origin);
-        result = originCoords;
-
-        if (!_map.TryFindGridAt(originCoords, out var gridUid, out var grid))
-            return false;
-
-        if (requireReachablePath)
-            return TryFindReachableTileCoords(origin, originCoords, gridUid, grid, minRadius, maxRadius, out result);
-
-        for (var i = 0; i < 30; i++)
-        {
-            var angle = _random.NextAngle();
-            var dist = _random.NextFloat(minRadius, maxRadius);
-            var candidate = new MapCoordinates(originCoords.Position + angle.ToVec() * dist, originCoords.MapId);
-
-            if (!_map.TryFindGridAt(candidate, out var candGridUid, out var candGrid) || candGridUid != gridUid)
-                continue;
-
-            var tileIndices = _map.WorldToTile(gridUid, grid, candidate.Position);
-            if (!IsTileWalkableForPlayer(origin, gridUid, grid, tileIndices))
-                continue;
-
-            result = candidate;
-            return true;
-        }
-
-        return false;
-    }
-    private bool TryFindReachableTileCoords(
-        EntityUid origin,
-        MapCoordinates originCoords,
-        EntityUid gridUid,
-        MapGridComponent grid,
-        float minRadius,
-        float maxRadius,
-        out MapCoordinates result)
-    {
-        result = originCoords;
-
-        var startTile = _map.WorldToTile(gridUid, grid, originCoords.Position);
-        var maxTileRadius = (int)MathF.Ceiling(maxRadius);
-        var minDistSq = minRadius * minRadius;
-        var maxDistSq = maxRadius * maxRadius;
-
-        var visited = new HashSet<Vector2i> { startTile };
-        var queue = new Queue<Vector2i>();
-        var validCandidates = new List<MapCoordinates>();
-
-        queue.Enqueue(startTile);
-
-        ReadOnlySpan<Vector2i> dirs =
-        [
-            new Vector2i(1, 0),
-            new Vector2i(-1, 0),
-            new Vector2i(0, 1),
-            new Vector2i(0, -1),
-        ];
-
-        while (queue.Count > 0)
-        {
-            var current = queue.Dequeue();
-
-            foreach (var dir in dirs)
-            {
-                var next = current + dir;
-                if (Math.Abs(next.X - startTile.X) > maxTileRadius ||
-                    Math.Abs(next.Y - startTile.Y) > maxTileRadius ||
-                    !visited.Add(next) ||
-                    !IsTileWalkableForPlayer(origin, gridUid, grid, next))
-                    continue;
-
-                queue.Enqueue(next);
-
-                var worldCoords = _map.GridTileToWorld(gridUid, grid, next);
-                var distSq = (worldCoords.Position - originCoords.Position).LengthSquared();
-                if (distSq >= minDistSq && distSq <= maxDistSq)
-                    validCandidates.Add(worldCoords);
-            }
-        }
-
-        if (validCandidates.Count == 0)
-            return false;
-
-        result = _random.Pick(validCandidates);
-        return true;
-    }
-
-    private bool IsTileWalkableForPlayer(EntityUid origin, EntityUid gridUid, MapGridComponent grid, Vector2i tileIndices)
-    {
-        if (!_map.TryGetTileRef(gridUid, grid, tileIndices, out var tileRef) || tileRef.Tile.IsEmpty)
-            return false;
-
-        const int blockingMask = (int)(
-            CollisionGroup.Impassable |
-            CollisionGroup.MidImpassable |
-            CollisionGroup.HighImpassable |
-            CollisionGroup.LowImpassable |
-            CollisionGroup.MobLayer |
-            CollisionGroup.AirlockLayer);
-
-        var tileCenter = _map.GridTileToWorld(gridUid, grid, tileIndices);
-        foreach (var ent in _lookup.GetEntitiesInRange(tileCenter, 0.42f))
-        {
-            if (ent == gridUid || ent == origin || !TryComp<FixturesComponent>(ent, out var fixtures))
-                continue;
-
-            foreach (var fixture in fixtures.Fixtures.Values)
-            {
-                if (fixture.Hard && (fixture.CollisionLayer & blockingMask) != 0)
-                    return false;
-            }
-        }
-
-        return true;
-    }
 
     private void TryDespawnOnHit(Entity<HallucinationEntityComponent> ent)
     {
@@ -773,42 +542,6 @@ public sealed partial class SchizophreniaSystem
             CleanupHallucination(ent.Owner);
     }
 
-    private bool TryMovePhantomToViewer(EntityUid uid, HallucinationEntityComponent comp, float speed, float stopDistance, float frameTime)
-    {
-        if (!Exists(comp.Viewer))
-        {
-            CleanupHallucination(uid);
-            return false;
-        }
-
-        var viewerMap = _transform.GetMapCoordinates(comp.Viewer);
-        var phantomMap = _transform.GetMapCoordinates(uid);
-        var toViewer = viewerMap.Position - phantomMap.Position;
-        var dist = toViewer.Length();
-
-        if (viewerMap.MapId != phantomMap.MapId || (stopDistance > 0f && dist <= stopDistance))
-        {
-            CleanupHallucination(uid);
-            return false;
-        }
-
-        if (dist > 0.05f)
-        {
-            var dir = toViewer / dist;
-            var step = MathF.Min(dist, speed * frameTime);
-            _transform.SetWorldPosition(uid, phantomMap.Position + dir * step);
-            _transform.SetWorldRotation(uid, dir.ToWorldAngle());
-        }
-
-        return true;
-    }
-
-    private void FacePhantomToTarget(EntityUid phantom, MapCoordinates spawnCoords, EntityUid target)
-    {
-        var toViewer = _transform.GetMapCoordinates(target).Position - spawnCoords.Position;
-        if (toViewer.LengthSquared() > 0.001f)
-            _transform.SetWorldRotation(phantom, toViewer.ToWorldAngle());
-    }
 
     private void StartPhantomSteering(EntityUid uid, EntityUid target, float stopDistance)
     {
@@ -822,14 +555,6 @@ public sealed partial class SchizophreniaSystem
     {
         RemComp<NPCSteeringComponent>(uid);
         RemComp<ActiveNPCComponent>(uid);
-    }
-
-    private void KillPhantomBody(EntityUid uid, string damageType, int amount)
-    {
-        var lethal = new DamageSpecifier();
-        lethal.DamageDict.Add(damageType, FixedPoint2.New(amount));
-        _damageable.TryChangeDamage(uid, lethal, ignoreResistances: true);
-        _standing.Down(uid, playSound: false, dropHeldItems: false);
     }
 
     private void UpdateSuicideClone(EntityUid uid, HallucinationEntityComponent comp)
@@ -862,7 +587,7 @@ public sealed partial class SchizophreniaSystem
             comp.DespawnTime = _timing.CurTime + TimeSpan.FromSeconds(
                 schizo.FakeSuicideShotDelay + schizo.FakeSuicidePostShotDuration + 2f);
 
-            SyncPhantomEquipmentDespawn(uid, comp.DespawnTime);
+            _sharedSchizo.SyncPhantomEquipmentDespawn(uid, comp.DespawnTime);
 
             if (_random.Prob(schizo.FakeSuicideSpeakChance) &&
                 _examine.InRangeUnOccluded(comp.Viewer, uid, schizo.FakeSuicideSpeakRadius) &&
@@ -915,7 +640,9 @@ public sealed partial class SchizophreniaSystem
         }
 
         comp.DespawnTime = _timing.CurTime + TimeSpan.FromSeconds(schizo.FakeSuicidePostShotDuration);
-        SyncPhantomEquipmentDespawn(clone, comp.DespawnTime);
+        Dirty(clone, comp);
+
+        _sharedSchizo.SyncPhantomEquipmentDespawn(clone, comp.DespawnTime);
         if (TryComp<SchizophreniaComponent>(comp.Viewer, out var activeSchizo))
             activeSchizo.ActiveHallucinationEndTime = comp.DespawnTime;
 
@@ -925,28 +652,23 @@ public sealed partial class SchizophreniaSystem
             {
                 _hands.TryDrop((clone, hands), held);
                 if (TryComp<HallucinationEntityComponent>(held, out var gunHallu))
+                {
                     gunHallu.DespawnTime = comp.DespawnTime;
+                    Dirty(held, gunHallu);
+                }
             }
         }
 
-        KillPhantomBody(clone, "Piercing", 300);
+        _sharedSchizo.KillPhantomBody(clone, "Piercing", 300);
     }
+
+
     private void PreparePhantomComponents(EntityUid uid)
     {
         RemComp<GhostRoleComponent>(uid);
         RemComp<GhostTakeoverAvailableComponent>(uid);
-        RemComp<MindContainerComponent>(uid);
         RemComp<ButcherableComponent>(uid);
-        RemComp<BloodstreamComponent>(uid);
-        RemComp<SSDIndicatorComponent>(uid);
-        RemComp<MeleeChemicalInjectorComponent>(uid);
-        RemComp<SolutionRegenerationComponent>(uid);
-        RemComp<DeathgaspComponent>(uid);
-        RemComp<EmotingComponent>(uid);
-        RemComp<VocalComponent>(uid);
-
-        if (_solution.TryGetSolution(uid, "melee", out var meleeSol))
-            _solution.RemoveAllSolution(meleeSol.Value);
+        _sharedSchizo.PrepareCommonPhantomComponents(uid);
     }
 
     private bool TryFindPersonalLayer(EntityUid viewer, out ushort layer)
@@ -992,37 +714,11 @@ public sealed partial class SchizophreniaSystem
         return true;
     }
 
-    private void ForEachPhantomGear(EntityUid mob, Action<EntityUid> action)
-    {
-        if (_inventory.TryGetSlots(mob, out var slots))
-        {
-            foreach (var slot in slots)
-            {
-                if (_inventory.TryGetSlotEntity(mob, slot.Name, out var item))
-                    action(item.Value);
-            }
-        }
-
-        if (TryComp<HandsComponent>(mob, out var hands))
-        {
-            foreach (var held in _hands.EnumerateHeld((mob, hands)))
-                action(held);
-        }
-    }
-
-    private void SyncPhantomEquipmentDespawn(EntityUid phantom, TimeSpan despawnTime)
-    {
-        ForEachPhantomGear(phantom, item =>
-        {
-            if (TryComp<HallucinationEntityComponent>(item, out var hallu))
-                hallu.DespawnTime = despawnTime;
-        });
-    }
     private void CleanupHallucination(EntityUid uid)
     {
         EntityUid? viewer = TryComp<HallucinationEntityComponent>(uid, out var hallu) ? hallu.Viewer : null;
 
-        ForEachPhantomGear(uid, item => QueueDel(item));
+        _sharedSchizo.ForEachPhantomGear(uid, item => QueueDel(item));
         QueueDel(uid);
 
         if (viewer != null && Exists(viewer.Value))
@@ -1093,6 +789,8 @@ public sealed partial class SchizophreniaSystem
         comp.DespawnOnHit = despawnOnHit;
         comp.DespawnOnInteract = despawnOnInteract;
 
+        Dirty(phantom, comp);
+
         var vis = EnsureComp<VisibilityComponent>(phantom);
         _visibility.SetLayer((phantom, vis), layer);
 
@@ -1102,7 +800,7 @@ public sealed partial class SchizophreniaSystem
 
     private void MarkStartingGearAsPhantom(EntityUid mob, EntityUid viewer, float duration)
     {
-        ForEachPhantomGear(mob, item => MarkEntityTreeAsPhantom(item, viewer, duration));
+        _sharedSchizo.ForEachPhantomGear(mob, item => MarkEntityTreeAsPhantom(item, viewer, duration));
     }
 
     private void MarkEntityTreeAsPhantom(EntityUid root, EntityUid viewer, float duration)
@@ -1118,26 +816,6 @@ public sealed partial class SchizophreniaSystem
             foreach (var contained in container.ContainedEntities)
                 MarkEntityTreeAsPhantom(contained, viewer, duration);
         }
-    }
-
-    private void PlayRusherStepSound(EntityUid phantom, EntityUid viewer, MapCoordinates coords)
-    {
-        if (!_map.TryFindGridAt(coords, out var gridUid, out var grid))
-            return;
-
-        var tileIndices = _map.WorldToTile(gridUid, grid, coords.Position);
-        if (!_map.TryGetTileRef(gridUid, grid, tileIndices, out var tileRef) || tileRef.Tile.IsEmpty)
-            return;
-
-        if (_tileDefManager[tileRef.Tile.TypeId] is not ContentTileDefinition tileDef || tileDef.FootstepSounds == null)
-            return;
-
-        _audio.PlayEntity(
-            tileDef.FootstepSounds,
-            Filter.Entities(viewer),
-            phantom,
-            false,
-            AudioParams.Default.WithVolume(6f).WithPitchScale(1.65f));
     }
 
     #endregion

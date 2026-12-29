@@ -3,72 +3,74 @@ using Robust.Shared.GameStates;
 namespace Content.Shared._Sunrise.Schizophrenia;
 
 /// <summary>
-/// Маркер серверной сущности-галлюцинации, видимой только одному игроку и не способной наносить реальный урон.
+/// Маркер сущности-галлюцинации, видимой только одному игроку и не способной наносить реальный урон.
 /// </summary>
-[RegisterComponent, NetworkedComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class HallucinationEntityComponent : Component
 {
     /// <summary>
     /// Время следующего звука шага для бегущего фантома.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public TimeSpan NextFootstepTime;
 
     /// <summary>
     /// Является ли фантом стремительным бегуном, который исчезает при контакте с игроком.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public bool IsRusher;
+
     /// <summary>
     /// Единственный игрок, который видит эту галлюцинацию.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public EntityUid Viewer;
 
     /// <summary>
     /// Время автоматического исчезновения фантома.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public TimeSpan DespawnTime;
 
     /// <summary>
     /// Исчезать ли при получении удара от игрока.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public bool DespawnOnHit = true;
 
     /// <summary>
     /// Является ли сущность двойником-самоубийцей, ожидающим обнаружения игроком.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public bool IsSuicideClone;
 
     /// <summary>
     /// Обнаружил ли уже игрок двойника-самоубийцу.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public bool SuicideTriggered;
 
     /// <summary>
     /// Исчезать ли при взаимодействии рукой (осмотр/обыск).
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public bool DespawnOnInteract = true;
 
     /// <summary>
     /// Время срабатывания выстрела при фейковом самоубийстве (если не равно TimeSpan.Zero).
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public TimeSpan SuicideShotTime;
 
     /// <summary>
     /// Совершил ли уже двойник выстрел.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public bool HasShot;
+
     /// <summary>
     /// Является ли фантом ведущим культистом, медленно приближающимся к спящему игроку.
     /// </summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public bool IsCultistApproacher;
 }

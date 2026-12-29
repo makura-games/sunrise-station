@@ -84,7 +84,7 @@ schizophrenia-voice-kill-1 = A voice whispers: "{$player}, kill {$target}."
 schizophrenia-voice-kill-2 = A voice whispers: "{$player}, kill {$target} before it's too late."
 schizophrenia-voice-kill-3 = A voice whispers: "{$target} is watching you, {$player}... Kill them."
 
-schizophrenia-examine-critical = [color=red]{$target}'s pupils are heavily dilated, their gaze is unfocused, and they mutter incoherently. Standard medication barely suppresses the episodes — electroconvulsive therapy with a defibrillator while asleep is required.[/color]
+schizophrenia-examine-critical = [color=red]{$target}'s pupils are heavily dilated, their gaze is unfocused, and they mutter incoherently.[/color]
 schizophrenia-ect-progress = Electroconvulsive therapy shock administered ({$current}/{$required}).
 schizophrenia-ect-complete = Electroconvulsive therapy complete: {$target}'s condition has stabilized!
 

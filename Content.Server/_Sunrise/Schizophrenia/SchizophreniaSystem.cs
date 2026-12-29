@@ -1,7 +1,6 @@
 using Content.Server.Chat.Systems;
 using Content.Server.Popups;
 using Content.Shared._Sunrise.Schizophrenia;
-using Content.Shared.Actions;
 using Content.Shared.Alert;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Body.Components;
@@ -15,7 +14,6 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Nutrition;
-using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Pointing;
 using Content.Shared.Popups;
 using Content.Shared.StatusEffectNew;
@@ -94,7 +92,6 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-        UpdateHallucinations(frameTime);
 
         var now = _timing.CurTime;
         var query = EntityQueryEnumerator<SchizophreniaComponent, ActorComponent>();
@@ -105,7 +102,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                 comp.NeedsFlavorReroll = false;
                 RollNextHallucinationFlavor((uid, comp));
             }
-            UpdateSeverityAndTreatment((uid, comp), now);
+            UpdateSeverityAndTreatment((uid, comp), now, frameTime);
             ProcessTierTimers((uid, comp), actor.PlayerSession, now);
             UpdateCultistAbduction((uid, comp), now);
         }
@@ -148,7 +145,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         if (comp.SeverityStage < comp.CultistAbductionMinStage)
             return;
 
-        if (now < comp.NextCultistAbductionCheckTime || now < comp.SuppressionEndTime || HasActiveHallucination(ent.Owner, comp, now))
+        if (now < comp.NextCultistAbductionCheckTime || _status.HasStatusEffect(ent.Owner, comp.SuppressionStatusEffect) || _sharedSchizo.HasActiveHallucination(ent.Owner, comp, now))
             return;
 
         if (!TryComp<ActorComponent>(ent.Owner, out var actor))
@@ -160,34 +157,6 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             return;
 
         TriggerHallucinationByType(ent.Owner, comp, actor.PlayerSession, HallucinationType.CultistAbduction);
-    }
-
-    [SubscribeLocalEvent(before: [typeof(SleepingSystem)])]
-    private void OnWakeActionAttempt(Entity<SchizophreniaComponent> ent, ref WakeActionEvent args)
-    {
-        if (_timing.CurTime < ent.Comp.CultistAbductionEndTime)
-            args.Handled = true;
-    }
-
-    [SubscribeLocalEvent]
-    private void OnDamageModify(Entity<DamageableComponent> ent, ref DamageModifyEvent args)
-    {
-        if (args.Origin == null)
-            return;
-
-        var origin = args.Origin.Value;
-        if (HasComp<HallucinationEntityComponent>(origin) ||
-            HasComp<HallucinationEntityComponent>(Transform(origin).ParentUid))
-        {
-            args.Damage = new();
-        }
-    }
-
-    [SubscribeLocalEvent]
-    private void OnHallucinationPointed(Entity<HallucinationEntityComponent> ent, ref PointingAttemptEvent args)
-    {
-        if (ent.Comp.DespawnOnHit)
-            CleanupHallucination(ent.Owner);
     }
 
     [SubscribeLocalEvent]
@@ -232,17 +201,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
 
         ResetToStageZero(ent, _timing.CurTime);
     }
-    [SubscribeLocalEvent]
-    private void OnExamined(Entity<SchizophreniaComponent> ent, ref ExaminedEvent args)
-    {
-        if (!args.IsInDetailsRange)
-            return;
 
-        if (ent.Comp.SeverityStage != ent.Comp.MaxSeverityStage)
-            return;
-
-        args.PushMarkup(Loc.GetString("schizophrenia-examine-critical", ("target", Identity.Entity(ent.Owner, EntityManager))));
-    }
     [SubscribeLocalEvent]
     private void OnBeforeDefibrillatorZaps(Entity<SchizophreniaComponent> ent, ref TargetBeforeDefibrillatorZapsEvent args)
     {
@@ -282,10 +241,6 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         RaiseNetworkEvent(new SchizophreniaClearEffectsEvent(), args.Player);
     }
 
-    private bool CanTriggerEpisode(Entity<SchizophreniaComponent> ent)
-    {
-        return !_mobState.IsIncapacitated(ent.Owner);
-    }
     /// <summary>
     /// Маршрутизирует запуск конкретной галлюцинации на сервере или клиенте и блокирует наложение новых ивентов на время её действия.
     /// </summary>
@@ -406,7 +361,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             return;
 
         // Пока действует лекарство — галлюцинации и социальные попапы заглушены
-        if (now < comp.SuppressionEndTime)
+        if (_status.HasStatusEffect(ent.Owner, comp.SuppressionStatusEffect))
             return;
 
         // Социальные попапы для окружающих на 4-й стадии
@@ -416,7 +371,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         {
             ScheduleNextSocialSymptom(comp, now);
 
-            if (CanTriggerEpisode(ent) && !HasActiveHallucination(ent.Owner, comp, now) && comp.SocialSymptomPhraseCount > 0)
+            if (_sharedSchizo.CanTriggerEpisode(ent) && !_sharedSchizo.HasActiveHallucination(ent.Owner, comp, now) && comp.SocialSymptomPhraseCount > 0)
             {
                 var idx = _random.Next(1, comp.SocialSymptomPhraseCount + 1);
                 _popup.PopupEntity(
@@ -433,7 +388,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         if (!heavyReady && !mediumReady && !lightReady)
             return;
 
-        if (!CanTriggerEpisode(ent) || HasActiveHallucination(ent.Owner, comp, now))
+        if (!_sharedSchizo.CanTriggerEpisode(ent) || _sharedSchizo.HasActiveHallucination(ent.Owner, comp, now))
         {
             var retry = now + TimeSpan.FromSeconds(comp.OverlapRetryDelay);
             if (heavyReady)
@@ -487,39 +442,40 @@ public sealed partial class SchizophreniaSystem : EntitySystem
 
         UpdateSeverityAlert(args.Entity, comp);
     }
-    private void UpdateSeverityAndTreatment(Entity<SchizophreniaComponent> ent, TimeSpan now)
+    private void UpdateSeverityAndTreatment(Entity<SchizophreniaComponent> ent, TimeSpan now, float frameTime)
     {
         var comp = ent.Comp;
         if (!_alerts.IsShowingAlert(ent.Owner, comp.SeverityAlert))
             UpdateSeverityAlert(ent.Owner, comp);
 
-        if (now < comp.NextBloodstreamCheckTime)
-            return;
-
-        comp.NextBloodstreamCheckTime = now + TimeSpan.FromSeconds(1f);
-
-        if (HasTreatmentReagentInBlood(ent.Owner, comp))
+        var isSuppressed = _status.TryGetTime(ent.Owner, comp.SuppressionStatusEffect, out var timeSpan);
+        if (_status.TryGetTime(ent.Owner, comp.SuppressionStatusEffect, out var effectData) &&
+         effectData.EndEffectTime != null)
         {
-            var wasSuppressed = now < comp.SuppressionEndTime;
-            var suppressDur = comp.SeverityStage >= comp.MaxSeverityStage
-                ? comp.Stage4SuppressionDuration
-                : comp.NormalSuppressionDuration;
+            var remaining = effectData.EndEffectTime.Value - now;
 
-            comp.SuppressionEndTime = now + TimeSpan.FromSeconds(suppressDur);
-            Dirty(ent.Owner, comp);
-
-            if (!wasSuppressed)
+            // Ограничиваем максимальное накопление защиты от большой дозы
+            var maxDuration = TimeSpan.FromSeconds(comp.MaxSuppressionDuration);
+            if (remaining > maxDuration)
             {
-                if (comp.SeverityStage <= 1)
-                {
-                    // На 0–1 стадиях лекарство полностью перезапускает таймер текущей стадии
-                    ScheduleNextStageIncrease(comp, now);
-                }
-                else if (comp.SeverityStage < comp.MaxSeverityStage)
-                {
-                    // На 2–3 стадиях лекарство замедляет прогрессию болезни
-                    comp.NextStageIncreaseTime += TimeSpan.FromSeconds(comp.LateStageProgressionDelay);
-                }
+                _status.TrySetTime(ent.Owner, comp.SuppressionStatusEffect, now + maxDuration);
+                remaining = maxDuration;
+            }
+
+            // На 4-й стадии защита сгорает быстрее
+            if (comp.SeverityStage >= comp.MaxSeverityStage && comp.Stage4SuppressionDrainMultiplier > 1f)
+            {
+                var extraDrain = TimeSpan.FromSeconds(frameTime * (comp.Stage4SuppressionDrainMultiplier - 1f));
+                if (remaining > extraDrain)
+                    _status.TrySetTime(ent.Owner, comp.SuppressionStatusEffect, now + remaining - extraDrain);
+            }
+
+            // Пока лекарство активно, болезнь не прогрессирует:
+            // на 0–1 стадиях таймер следующей стадии полностью удерживается, на 2–3 — замедляется в 2 раза
+            if (comp.NextStageIncreaseTime != TimeSpan.Zero)
+            {
+                var delay = comp.SeverityStage <= 1 ? frameTime : frameTime * 0.5f;
+                comp.NextStageIncreaseTime += TimeSpan.FromSeconds(delay);
             }
         }
 
@@ -542,11 +498,11 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         var comp = ent.Comp;
         comp.SeverityStage = 0;
         comp.EctShocksApplied = 0;
-        comp.SuppressionEndTime = TimeSpan.Zero;
         comp.NextSocialSymptomTime = TimeSpan.Zero;
         comp.NextLightEpisodeTime = now + TimeSpan.FromSeconds(comp.InitialGracePeriod);
         comp.NextMediumEpisodeTime = now + TimeSpan.FromSeconds(comp.MediumEpisodeInterval);
         comp.NextHeavyEpisodeTime = now + TimeSpan.FromSeconds(comp.HeavyEpisodeInterval);
+        _status.TryRemoveStatusEffect(ent.Owner, comp.SuppressionStatusEffect);
 
         Dirty(ent.Owner, comp);
         ScheduleNextStageIncrease(comp, now);
@@ -557,17 +513,6 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     {
         var delay = _random.NextFloat(comp.MinSocialSymptomInterval, comp.MaxSocialSymptomInterval);
         comp.NextSocialSymptomTime = now + TimeSpan.FromSeconds(delay);
-    }
-
-    private bool HasTreatmentReagentInBlood(EntityUid uid, SchizophreniaComponent comp)
-    {
-        if (!TryComp<BloodstreamComponent>(uid, out var bloodstream))
-            return false;
-
-        if (!_solution.TryGetSolution(uid, bloodstream.BloodSolutionName, out _, out var bloodSol))
-            return false;
-
-        return bloodSol.GetTotalPrototypeQuantity(comp.TreatmentReagent.Id) > FixedPoint2.Zero;
     }
 
     private void ScheduleNextStageIncrease(SchizophreniaComponent comp, TimeSpan now)
@@ -587,20 +532,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         _alerts.ShowAlert(uid, comp.SeverityAlert, comp.SeverityStage);
     }
 
-    private bool HasActiveHallucination(EntityUid viewer, SchizophreniaComponent comp, TimeSpan now)
-    {
-        if (now < comp.ActiveHallucinationEndTime)
-            return true;
 
-        var query = EntityQueryEnumerator<HallucinationEntityComponent>();
-        while (query.MoveNext(out _, out var hallu))
-        {
-            if (hallu.Viewer == viewer)
-                return true;
-        }
-
-        return false;
-    }
     private void UpdateCultistAbduction(Entity<SchizophreniaComponent> ent, TimeSpan now)
     {
         var comp = ent.Comp;
@@ -608,6 +540,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             return;
 
         comp.CultistAbductionEndTime = TimeSpan.Zero;
+        Dirty(ent);
         CleanupAllHallucinationsForViewer(ent.Owner);
 
         _status.TryRemoveStatusEffect(ent.Owner, SleepingSystem.StatusEffectForcedSleeping);
@@ -664,7 +597,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             if (type == HallucinationType.BrainTickle && comp.UsedBrainTickleVariants.Count >= 4)
                 continue;
 
-            if (type == HallucinationType.PhantomAirlockSteps && HasOtherPlayersNearby(viewer, comp.EmptyAreaRadius))
+            if (type == HallucinationType.PhantomAirlockSteps && _sharedSchizo.HasOtherPlayersNearby(viewer, comp.EmptyAreaRadius))
                 continue;
 
             if (type == HallucinationType.SpaceTeleport && !_random.Prob(comp.SpaceHallucinationWeightChance))
@@ -695,18 +628,4 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         return picked;
     }
 
-    private bool HasOtherPlayersNearby(EntityUid player, float radius)
-    {
-        var coords = _transform.GetMapCoordinates(player);
-        foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(coords, radius))
-        {
-            if (mob.Owner == player)
-                continue;
-
-            if (HasComp<ActorComponent>(mob.Owner) && !_mobState.IsDead(mob.Owner, mob.Comp))
-                return true;
-        }
-
-        return false;
-    }
 }

@@ -2,6 +2,7 @@ using Content.Shared.Alert;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Chemistry.Reagent;
 using Content.Shared.Nutrition;
+using Content.Shared.StatusEffect;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
@@ -20,16 +21,28 @@ public sealed partial class SchizophreniaComponent : Component
     #region Стадии тяжести и лечение (Маннитол)
 
     /// <summary>
+    /// Идентификатор кумулятивного статус-эффекта, подавляющего симптомы шизофрении.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public EntProtoId SuppressionStatusEffect = "StatusEffectSchizophreniaSuppression";
+
+    /// <summary>
+    /// Максимальное время накопления защиты от лекарства (в секундах).
+    /// </summary>
+    [DataField]
+    public float MaxSuppressionDuration = 2400f;
+
+    /// <summary>
+    /// Коэффициент расхода времени защиты на 4-й стадии (например, 3.0 = защита сгорает в 3 раза быстрее).
+    /// </summary>
+    [DataField]
+    public float Stage4SuppressionDrainMultiplier = 3f;
+
+    /// <summary>
     /// Прототип индикатора (Alert) в интерфейсе, отображающий текущую стадию шизофрении.
     /// </summary>
     [DataField]
     public ProtoId<AlertPrototype> SeverityAlert = "SchizophreniaSeverity";
-
-    /// <summary>
-    /// Идентификатор реагента, который снижает стадию шизофрении при наличии в организме.
-    /// </summary>
-    [DataField]
-    public ProtoId<ReagentPrototype> TreatmentReagent = "Mannitol";
 
     /// <summary>
     /// Текущая стадия тяжести симптомов (от 0 до 4).
@@ -55,17 +68,7 @@ public sealed partial class SchizophreniaComponent : Component
         2100f  // 3 -> 4 (35 минут)
     };
 
-    /// <summary>
-    /// Длительность подавления галлюцинаций при приёме лекарства на 0–3 стадиях (в секундах). По умолчанию 20 минут.
-    /// </summary>
-    [DataField]
-    public float NormalSuppressionDuration = 1200f;
 
-    /// <summary>
-    /// Длительность подавления галлюцинаций при приёме лекарства на 4-й стадии (в секундах). По умолчанию 5 минут.
-    /// </summary>
-    [DataField]
-    public float Stage4SuppressionDuration = 300f;
 
     /// <summary>
     /// Дополнительная отсрочка перехода на следующую стадию при приёме лекарства на 2–3 стадиях (в секундах). По умолчанию 20 минут.
@@ -115,17 +118,6 @@ public sealed partial class SchizophreniaComponent : Component
     [DataField, AutoPausedField]
     public TimeSpan NextStageIncreaseTime;
 
-    /// <summary>
-    /// Время окончания действия лекарства, подавляющего галлюцинации.
-    /// </summary>
-    [DataField, AutoPausedField, AutoNetworkedField]
-    public TimeSpan SuppressionEndTime;
-
-    /// <summary>
-    /// Время следующей проверки кровотока на наличие лекарства.
-    /// </summary>
-    [DataField, AutoPausedField]
-    public TimeSpan NextBloodstreamCheckTime;
 
     /// <summary>
     /// Время следующего случайного попапа для окружающих на 4-й стадии.
@@ -768,7 +760,7 @@ public sealed partial class SchizophreniaComponent : Component
     /// <summary>
     /// Время завершения текущей галлюцинации с культистами во сне.
     /// </summary>
-    [DataField, AutoPausedField]
+    [DataField, AutoPausedField, AutoNetworkedField]
     public TimeSpan CultistAbductionEndTime;
 
     #endregion
