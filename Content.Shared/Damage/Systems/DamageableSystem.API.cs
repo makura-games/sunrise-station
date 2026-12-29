@@ -146,27 +146,7 @@ public sealed partial class DamageableSystem
         if (before.Cancelled)
             return damageDone;
 
-        // Sunrise-Start
-        if (!ignoreVariance)
-        {
-            var varianceMultiplier = 1f;
-            if (damage.GetTotal() != FixedPoint2.Zero)
-            {
-                var min = 1f - NegativeVariance;
-                var max = 1f + PositiveVariance;
-                varianceMultiplier = _random.NextFloatForEntity(ent, min, max);
-            }
-
-            var variedDamage = new DamageSpecifier();
-            foreach (var (type, amount) in damage.DamageDict)
-            {
-                variedDamage.DamageDict[type] = VarianceDamageBlacklist.Contains(type)
-                    ? amount
-                    : amount * varianceMultiplier;
-            }
-            damage = variedDamage;
-        }
-        // Sunrise-End
+        damage = ApplyDamageVariance(ent, damage, ignoreVariance); // Sunrise edit - применение случайного разброса урона с учётом чёрного списка
 
         // Apply resistances
         if (!ignoreResistances)
