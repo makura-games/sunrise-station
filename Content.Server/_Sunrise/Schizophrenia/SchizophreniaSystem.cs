@@ -154,13 +154,12 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     }
 
     [SubscribeLocalEvent]
-    private void OnSuppressionEffectStartup(Entity<StatusEffectComponent> ent, ref ComponentStartup args)
+    private void OnSuppressionEffectApplied(Entity<StatusEffectComponent> ent, ref StatusEffectAppliedEvent args)
     {
         if (MetaData(ent.Owner).EntityPrototype?.ID != "SunriseStatusEffectSchizophreniaSuppression")
             return;
 
-        var target = ent.Comp.AppliedTo;
-        if (target == null || !HasComp<SchizophreniaComponent>(target.Value))
+        if (!HasComp<SchizophreniaComponent>(args.Target))
             QueueDel(ent.Owner);
     }
 

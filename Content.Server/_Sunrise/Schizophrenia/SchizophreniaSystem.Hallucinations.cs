@@ -331,7 +331,7 @@ public sealed partial class SchizophreniaSystem
     /// <returns>True, если заспавнен хотя бы один культист.</returns>
     public bool SpawnCultistAbduction(EntityUid target, SchizophreniaComponent comp)
     {
-        if (!CanAssignPersonalLayer(target) || !TryGetOrAssignPersonalLayer(target, out _))
+        if (!CanAssignPersonalLayer(target))
             return false;
 
         var duration = comp.CultistAbductionDuration;
