@@ -11,20 +11,17 @@ namespace Content.Client.Stealth;
 public sealed partial class StealthSystem : SharedStealthSystem
 {
     private static readonly ProtoId<ShaderPrototype> Shader = "Stealth";
-    private static readonly ProtoId<ShaderPrototype> NoMirageShader = "NoMirageStealth";
 
     [Dependency] private SharedTransformSystem _transformSystem = default!;
     [Dependency] private SpriteSystem _sprite = default!;
 
     private ShaderInstance _shader = default!;
-    private ShaderInstance _noMirageShader = default!; // Sunrise-Edit
 
     public override void Initialize()
     {
         base.Initialize();
 
         _shader = ProtoMan.Index(Shader).InstanceUnique();
-        _noMirageShader = ProtoMan.Index(NoMirageShader).InstanceUnique(); // Sunrise-Edit
 
         SubscribeLocalEvent<StealthComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<StealthComponent, ComponentStartup>(OnStartup);
@@ -48,7 +45,6 @@ public sealed partial class StealthSystem : SharedStealthSystem
         _sprite.SetColor((uid, sprite), Color.White);
         if (enabled)
         {
-            var shader = component.Mirage ? _shader : _noMirageShader; // Sunrise-Edit - сохраняем вариант невидимости без миража
             _sprite.SetPostShader((uid, sprite), new SpriteComponent.PostShaderArgs(ContentPostShaderIds.Stealth, shader)
             {
                 GetScreenTexture = true,
@@ -101,12 +97,10 @@ public sealed partial class StealthSystem : SharedStealthSystem
 
         // actual visual visibility effect is limited to +/- 1.
         visibility = Math.Clamp(visibility, -1f, 1f);
-        // Sunrise start
-        var shaderToUse = component.Mirage ? _shader : _noMirageShader;
-        shaderToUse.SetParameter("reference", reference);
-        shaderToUse.SetParameter("visibility", visibility);
-        shaderToUse.SetParameter("shimmer_frequency", component.ShimmerFrequency);
-        // Sunrise end
+
+        shader.SetParameter("reference", reference);
+        shader.SetParameter("visibility", visibility);
+        shader.SetParameter("shimmer_frequency", component.ShimmerFrequency);
 
         visibility = MathF.Max(0, visibility);
         _sprite.SetColor((uid, args.Sprite), new Color(visibility, visibility, 1, 1));

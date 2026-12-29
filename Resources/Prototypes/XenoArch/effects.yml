@@ -775,8 +775,6 @@
   - type: XAEApplyComponents
     components:
     - type: Stealth
-      mirage: false # Sunrise-Edit
-      examineThreshold: 0.9 # Sunrise-Edit
       hadOutline: true
     - type: StealthOnMove
       passiveVisibilityRate: -0.10

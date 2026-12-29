@@ -7,11 +7,6 @@
     noise_amount: 0.5
 
 - type: shader
-  id: NoMirageStealth
-  kind: source
-  path: "/Textures/_Sunrise/Shaders/no_mirage_stealth.swsl"
-
-- type: shader
   id: ThermalVisionScreenShader
   kind: source
   path: "/Textures/_Sunrise/Shaders/thermal_screen.swsl"

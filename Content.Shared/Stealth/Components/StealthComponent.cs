@@ -20,11 +20,6 @@ public sealed partial class StealthComponent : Component
     [DataField]
     public bool Enabled = true;
 
-    // Sunrise-Start
-    [DataField("mirage")]
-    public bool Mirage;
-    // Sunrise-End
-
     /// <summary>
     /// The creature will continue invisible at death.
     /// </summary>
@@ -92,5 +87,4 @@ public sealed class StealthComponentState(float stealthLevel, TimeSpan? lastUpda
     public readonly TimeSpan? LastUpdated = lastUpdated;
     public readonly bool Enabled = enabled;
     public readonly float ShimmerFrequency = shimmerFrequency;
-    public readonly bool Mirage = mirage;
 }
