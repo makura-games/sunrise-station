@@ -105,8 +105,6 @@ public sealed class AdminGhostTests : GameTest
             singleUserUi = entMan.SpawnEntity("ComputerAlert", testMap.GridCoords);
         });
 
-        var openStorageText = Loc.GetString("comp-storage-verb-open-storage");
-
         await server.WaitAssertion(() =>
         {
             Assert.That(hasAdminData, Is.True);
@@ -178,6 +176,7 @@ public sealed class AdminGhostTests : GameTest
             Assert.That(selfOpenAttempt.Cancelled, Is.False);
 
             // Под самозапретом агост не должен получать верб открытия чужого хранилища (рюкзака/ящика).
+            var openStorageText = Loc.GetString("comp-storage-verb-open-storage");
             var verbSystem = entMan.System<SharedVerbSystem>();
             var restrictedVerbs = verbSystem.GetLocalVerbs(item, ghost, typeof(ActivationVerb));
             Assert.That(restrictedVerbs.Any(v => v.Text == openStorageText), Is.False);
@@ -235,6 +234,7 @@ public sealed class AdminGhostTests : GameTest
             Assert.That(singleUserOpenAllowed.Cancelled, Is.False);
 
             // После снятия самозапрета верб открытия хранилища появляется снова.
+            var openStorageText = Loc.GetString("comp-storage-verb-open-storage");
             var verbSystem = entMan.System<SharedVerbSystem>();
             var allowedVerbs = verbSystem.GetLocalVerbs(item, ghost, typeof(ActivationVerb));
             Assert.That(allowedVerbs.Any(v => v.Text == openStorageText), Is.True);
