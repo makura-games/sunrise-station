@@ -9,6 +9,7 @@
             <Label Name="BalanceTitle" Text="{Loc 'shipyard-console-balance-label'}" StyleClasses="LabelKeyText" Margin="0 0 4 0" />
             <Label Name="BalanceLabel" Text="0" />
         </BoxContainer>
+        <Label Name="SaleCommissionLabel" Text="" StyleClasses="LabelSubText" />
         <BoxContainer Name="CurrencyWithdrawalRow" Orientation="Horizontal" Visible="False">
             <Control HorizontalExpand="True" />
             <Button Name="WithdrawButton" Text="{Loc 'shipyard-console-withdraw-button'}"
@@ -21,7 +22,6 @@
             <Label Name="SellValueLabel" Text="" />
             <Button Name="SellButton" Text="{Loc 'shipyard-console-sell-button'}" MinWidth="125" />
         </BoxContainer>
-        <Label Name="SaleCommissionLabel" Text="" Visible="False" StyleClasses="LabelSubText" />
         <Control MinHeight="8" />
         <Label Text="{Loc 'shipyard-console-vessels-label'}" StyleClasses="LabelKeyText" />
         <ScrollContainer VerticalExpand="True" HorizontalExpand="True">

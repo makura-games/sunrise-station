@@ -69,9 +69,12 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
                 ("value", state.CurrentShuttleSellValue), ("amount", state.CurrentShuttleSellValue),
                 ("currency", currency ?? string.Empty), ("currencyId", state.CurrencyStackType?.Id ?? string.Empty));
         SellButton.Disabled = currentShuttleName == null || state.TransactionPending;
-        SaleCommissionLabel.Visible = currentShuttleName != null;
-        SaleCommissionLabel.Text = Loc.GetString("shipyard-console-sale-commission",
-            ("percent", Math.Round((1d - state.CurrentShuttleSellRate) * 100d)));
+        var minimumCommission = Math.Round((1d - state.MaximumSellRate) * 100d);
+        var maximumCommission = Math.Round((1d - state.MinimumSellRate) * 100d);
+        SaleCommissionLabel.Text = minimumCommission == maximumCommission
+            ? Loc.GetString("shipyard-console-sale-commission", ("percent", minimumCommission))
+            : Loc.GetString("shipyard-console-sale-commission-range",
+                ("minimum", minimumCommission), ("maximum", maximumCommission));
         SaleCommissionLabel.ToolTip = Loc.GetString("shipyard-console-sale-commission-tooltip");
 
         Vessels.Children.Clear();
@@ -104,29 +107,13 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
                 SeparationOverride = 8,
             };
 
-            var details = new BoxContainer
-            {
-                Orientation = BoxContainer.LayoutOrientation.Vertical,
-                HorizontalExpand = true,
-                VerticalAlignment = VAlignment.Center,
-            };
-            details.AddChild(new Label
+            row.AddChild(new Label
             {
                 Text = vesselName,
                 ToolTip = vesselDescription,
                 HorizontalExpand = true,
                 VerticalAlignment = VAlignment.Center,
             });
-            var commission = new Label
-            {
-                Text = Loc.GetString("shipyard-console-sale-commission",
-                    ("percent", Math.Round((1d - vessel.SellRate) * 100d))),
-                ToolTip = Loc.GetString("shipyard-console-sale-commission-tooltip"),
-            };
-            commission.StyleClasses.Add("LabelSubText");
-            details.AddChild(commission);
-            row.AddChild(details);
-
             var pricing = new BoxContainer
             {
                 Orientation = BoxContainer.LayoutOrientation.Vertical,

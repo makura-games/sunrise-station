@@ -55,6 +55,18 @@ public sealed partial class ShipyardSystem
         }
 
         var vessels = GetAvailableVessels(ent.AsNullable());
+        var minimumSellRate = GetSellRate(ent.Comp, ent.Comp.CurrentShuttleVessel);
+        var maximumSellRate = minimumSellRate;
+        if (ent.Comp.CurrentShuttle == null && vessels.Count > 0)
+        {
+            minimumSellRate = 1f;
+            maximumSellRate = 0f;
+            foreach (var vessel in vessels)
+            {
+                minimumSellRate = Math.Min(minimumSellRate, vessel.SellRate);
+                maximumSellRate = Math.Max(maximumSellRate, vessel.SellRate);
+            }
+        }
 
         _ui.SetUiState(ent.Owner, ShipyardConsoleUiKey.Key, new ShipyardConsoleInterfaceState(
             ent.Comp.Account,
@@ -63,7 +75,8 @@ public sealed partial class ShipyardSystem
             ent.Comp.AllowCurrencyWithdrawal && ent.Comp.CurrencyStackType != null,
             ent.Comp.CurrentShuttleVessel,
             currentSellValue,
-            GetSellRate(ent.Comp, ent.Comp.CurrentShuttleVessel),
+            minimumSellRate,
+            maximumSellRate,
             HasPendingAction(ent.Owner),
             vessels));
     }

@@ -18,7 +18,8 @@ public sealed class ShipyardConsoleInterfaceState : BoundUserInterfaceState
     public readonly bool AllowCurrencyWithdrawal;
     public readonly ProtoId<ShipyardVesselPrototype>? CurrentShuttle;
     public readonly int CurrentShuttleSellValue;
-    public readonly float CurrentShuttleSellRate;
+    public readonly float MinimumSellRate;
+    public readonly float MaximumSellRate;
     public readonly bool TransactionPending;
     public readonly List<ShipyardVesselData> Vessels;
 
@@ -29,7 +30,8 @@ public sealed class ShipyardConsoleInterfaceState : BoundUserInterfaceState
         bool allowCurrencyWithdrawal,
         ProtoId<ShipyardVesselPrototype>? currentShuttle,
         int currentShuttleSellValue,
-        float currentShuttleSellRate,
+        float minimumSellRate,
+        float maximumSellRate,
         bool transactionPending,
         List<ShipyardVesselData> vessels)
     {
@@ -39,7 +41,8 @@ public sealed class ShipyardConsoleInterfaceState : BoundUserInterfaceState
         AllowCurrencyWithdrawal = allowCurrencyWithdrawal;
         CurrentShuttle = currentShuttle;
         CurrentShuttleSellValue = currentShuttleSellValue;
-        CurrentShuttleSellRate = currentShuttleSellRate;
+        MinimumSellRate = minimumSellRate;
+        MaximumSellRate = maximumSellRate;
         TransactionPending = transactionPending;
         Vessels = vessels;
     }
