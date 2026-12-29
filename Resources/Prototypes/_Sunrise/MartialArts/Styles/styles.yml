@@ -1,0 +1,53 @@
+- type: sunriseMartialArt
+  id: SunriseBaseMartialArt
+  abstract: true
+  rules: SunriseBaseRules
+
+- type: sunriseMartialArt
+  parent: SunriseBaseMartialArt
+  id: SunrisePTSR
+  name: sunrise-martial-ptsr
+
+- type: sunriseMartialArt
+  parent: SunriseBaseMartialArt
+  id: SunriseJudo
+  name: sunrise-martial-judo
+  moves: [SunriseJudoThrow, SunriseJudoDiscombobulate]
+  passives: [SunriseJudoStrike]
+
+- type: sunriseMartialArt
+  parent: SunriseBaseMartialArt
+  id: SunriseKravMaga
+  name: sunrise-martial-krav-maga
+  moves: [SunriseKravLegSweep]
+
+- type: sunriseMartialArt
+  parent: SunriseBaseMartialArt
+  id: SunriseSleepingCarp
+  name: sunrise-martial-carp
+
+- type: sunriseMartialArt
+  parent: SunriseBaseMartialArt
+  id: SunriseCqc
+  name: sunrise-martial-cqc
+
+- type: sunriseMartialArt
+  parent: SunriseBaseMartialArt
+  id: SunriseCapoeira
+  name: sunrise-martial-capoeira
+
+- type: sunriseMartialArt
+  parent: SunriseBaseMartialArt
+  id: SunriseDragon
+  name: sunrise-martial-dragon
+
+- type: sunriseMartialArt
+  parent: SunriseBaseMartialArt
+  id: SunriseNinjutsu
+  name: sunrise-martial-ninjutsu
+
+- type: sunriseMartialArt
+  parent: SunriseBaseMartialArt
+  id: SunriseBoxing
+  name: sunrise-martial-boxing
+  comboWindow: 2

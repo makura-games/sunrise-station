@@ -1,0 +1,13 @@
+- type: sunriseMartialRules
+  id: SunriseBaseRules
+  comboWindow: 5
+  historySize: 4
+  resetOn: [TargetChange, WeaponHit, LeaveCombat, Death]
+  consume: All
+  exclusiveGroup: SunriseMartialArts
+  limits:
+    AttackRate: { min: 0.5, max: 4 }
+    Damage: { min: 0.5, max: 3 }
+    MovementSpeed: { min: 0.2, max: 1.5 }
+    ExtraDamage: { min: -20, max: 20 }
+    ExtraAttackRate: { min: -4, max: 4 }

@@ -10,9 +10,9 @@
   - type: Tag
     tags:
     - Book
-  - type: SpawnItemsOnUse
-    items:
-    - id: Ash
+  - type: SunriseTeachMartialArt
+    style: SunrisePTSR
+    remains: Ash
 
 - type: entity
   parent: BaseItem
@@ -26,9 +26,9 @@
   - type: Tag
     tags:
     - Book
-  - type: SpawnItemsOnUse
-    items:
-    - id: Ash
+  - type: SunriseTeachMartialArt
+    style: SunriseJudo
+    remains: Ash
 
 - type: entity
   parent: BaseItem
@@ -42,9 +42,9 @@
   - type: Tag
     tags:
     - Book
-  - type: SpawnItemsOnUse
-    items:
-    - id: Ash
+  - type: SunriseTeachMartialArt
+    style: SunriseKravMaga
+    remains: Ash
 
 - type: entity
   parent: BaseItem
@@ -58,9 +58,14 @@
   - type: Tag
     tags:
     - Book
-  - type: SpawnItemsOnUse
-    items:
-    - id: Ash
+  - type: SunriseTeachMartialArt
+    style: SunriseSleepingCarp
+    progressScope: ReaderAndBook
+    popup: sunrise-martial-scroll-learned
+    remains: Ash
+    learningSteps: 3
+    stepDelayMin: 30
+    stepDelayMax: 89
 
 - type: entity
   parent: BaseItem
@@ -74,9 +79,9 @@
   - type: Tag
     tags:
     - Book
-  - type: SpawnItemsOnUse
-    items:
-    - id: Ash
+  - type: SunriseTeachMartialArt
+    style: SunriseCqc
+    remains: Ash
 
 - type: entity
   parent: BaseItem
@@ -90,9 +95,9 @@
   - type: Tag
     tags:
     - Book
-  - type: SpawnItemsOnUse
-    items:
-    - id: Ash
+  - type: SunriseTeachMartialArt
+    style: SunriseCapoeira
+    remains: Ash
 
 - type: entity
   parent: BaseItem
@@ -106,9 +111,9 @@
   - type: Tag
     tags:
     - Book
-  - type: SpawnItemsOnUse
-    items:
-    - id: Ash
+  - type: SunriseTeachMartialArt
+    style: SunriseDragon
+    remains: Ash
 
 - type: entity
   parent: BaseItem
@@ -122,9 +127,9 @@
   - type: Tag
     tags:
     - Book
-  - type: SpawnItemsOnUse
-    items:
-    - id: Ash
+  - type: SunriseTeachMartialArt
+    style: SunriseNinjutsu
+    remains: Ash
 
 - type: entity
   parent: BaseItem
@@ -154,6 +159,6 @@
   - type: Tag
     tags:
     - Book
-  - type: SpawnItemsOnUse
-    items:
-    - id: Ash
+  - type: SunriseTeachMartialArt
+    style: SunriseBoxing
+    remains: Ash

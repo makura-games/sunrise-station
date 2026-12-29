@@ -1,0 +1,7 @@
+- type: sunriseMartialModifier
+  id: SunriseJudoSlow
+  stat: MovementSpeed
+  operation: Multiply
+  value: { constant: 0.5 }
+  duration: 5
+  stacking: Refresh
