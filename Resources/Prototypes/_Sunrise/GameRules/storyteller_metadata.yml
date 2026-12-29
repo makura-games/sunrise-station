@@ -427,6 +427,8 @@
   minStationStrength: 15
   maxStress: 80
   weightModifier: 1.2
+  reoccurrenceDelayMinutes: 90
+  allowRepeatWhileActive: false
 
 - type: storytellerMetadata
   id: Traitor
@@ -467,14 +469,6 @@
   minStationStrength: 30
   maxStress: 75
   weightModifier: 0.2
-
-- type: storytellerMetadata
-  id: Wizard
-  threatType: MajorAntag
-  threatCost: 140
-  minStationStrength: 25
-  maxStress: 75
-  weightModifier: 0.8
 
 - type: storytellerMetadata
   id: PirateMedium

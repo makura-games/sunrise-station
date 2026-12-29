@@ -1,7 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Server._Sunrise.StationMetrics;
 using Content.Server._Sunrise.Storyteller.Components;
+using Content.Server.GameTicking;
 using Content.Server.GameTicking.Rules;
+using Content.Server.GameTicking.Rules.Components;
 using Content.Server.RoundEnd;
 using Content.Server.StationEvents;
 using Content.Server.StationEvents.Components;
@@ -109,7 +111,10 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
 
         component.StateTransitionTime = GetRelaxationEnd(typeProto);
 
-        if (component.RoundstartSecretChance > 0f && _random.Prob(component.RoundstartSecretChance))
+        if (GameTicker.RunLevel == GameRunLevel.PreRoundLobby &&
+            !GameTicker.IsGameRuleAdded<SecretRuleComponent>() &&
+            component.RoundstartSecretChance > 0f &&
+            _random.Prob(component.RoundstartSecretChance))
         {
             GameTicker.AddGameRule(component.RoundstartSecretRule);
         }
