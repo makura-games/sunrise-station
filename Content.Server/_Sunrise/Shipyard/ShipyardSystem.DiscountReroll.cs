@@ -38,7 +38,7 @@ public sealed partial class ShipyardSystem
         if (_station.GetOwningStation(ent) is not { } owningStation)
             reason = "shipyard-console-station-not-found";
         else if (ent.Comp.DiscountCount <= 0 || !float.IsFinite(ent.Comp.DiscountChance) || ent.Comp.DiscountChance <= 0)
-            reason = "cmd-shipyarddisountreroll-disabled";
+            reason = "cmd-shipyarddiscountreroll-disabled";
         else
         {
             station = owningStation;

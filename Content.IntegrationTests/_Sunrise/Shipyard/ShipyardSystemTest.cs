@@ -3,6 +3,8 @@ using System.Numerics;
 
 using Content.Server._Sunrise.Shipyard;
 using Content.Server.Cargo.Systems;
+using Content.Server.Shuttles.Components;
+using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Systems;
 using Content.Shared._Sunrise.Shipyard.Components;
 using Content.Shared._Sunrise.Shipyard.Events;
@@ -14,6 +16,7 @@ using Content.Shared.Interaction;
 using Content.Shared.Station.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests._Sunrise.Shipyard;
@@ -25,7 +28,7 @@ public sealed partial class ShipyardSystemTest
     private const int InitialBalance = 10_000;
     private const int VesselPrice = 1_000;
     private const int ExpectedSaleValue = 500;
-    private const string TestVesselId = "ShipyardTestVessel";
+    private const string TestVesselId = "SunriseShipyardTestVessel";
 
     private static readonly ProtoId<CargoAccountPrototype> CargoAccount = "Cargo";
 
@@ -42,11 +45,11 @@ public sealed partial class ShipyardSystemTest
         EntityUid console = default;
         EntityUid actor = default;
 
-        await server.WaitAssertion(() =>
+        await server.WaitPost(() =>
         {
-            station = entities.SpawnEntity("ShipyardTestStation", MapCoordinates.Nullspace);
+            station = entities.SpawnEntity("SunriseShipyardTestStation", MapCoordinates.Nullspace);
             entities.System<StationSystem>().AddGridToStation(station, testMap.Grid);
-            console = entities.SpawnEntity("ShipyardTestConsole", testMap.GridCoords);
+            console = entities.SpawnEntity("SunriseShipyardTestConsole", testMap.GridCoords);
             actor = entities.SpawnEntity("MobHuman", testMap.GridCoords);
             var bank = entities.GetComponent<StationBankAccountComponent>(station);
             Assert.That(cargo.TrySetBankAccount((station, bank), CargoAccount, 123), Is.True);
@@ -70,6 +73,9 @@ public sealed partial class ShipyardSystemTest
             Assert.That(component.CurrentShuttle, Is.Not.Null);
             Assert.That(component.CurrentShuttlePrice, Is.EqualTo(VesselPrice));
             Assert.That(entities.System<StationSystem>().GetOwningStation(component.CurrentShuttle.Value), Is.EqualTo(station));
+        });
+        await server.WaitPost(() =>
+        {
             entities.EventBus.RaiseLocalEvent(console, new ShipyardConsoleSellMessage
             {
                 Actor = actor,
@@ -100,9 +106,9 @@ public sealed partial class ShipyardSystemTest
 
         await server.WaitPost(() =>
         {
-            station = entities.SpawnEntity("ShipyardTestStation", MapCoordinates.Nullspace);
+            station = entities.SpawnEntity("SunriseShipyardTestStation", MapCoordinates.Nullspace);
             entities.System<StationSystem>().AddGridToStation(station, map.Grid);
-            console = entities.SpawnEntity("ShipyardTestConsole", map.GridCoords);
+            console = entities.SpawnEntity("SunriseShipyardTestConsole", map.GridCoords);
             var actor = entities.SpawnEntity("MobHuman", map.GridCoords);
             var account = entities.AddComponent<ShipyardCurrencyAccountComponent>(station);
             account.Balances["Steel"] = VesselPrice;
@@ -137,13 +143,13 @@ public sealed partial class ShipyardSystemTest
     [TestPrototypes]
     private const string TestPrototypes = """
         - type: entity
-          id: ShipyardTestStation
+          id: SunriseShipyardTestStation
           parent:
           - BaseStation
           - BaseStationCargo
 
         - type: entity
-          id: ShipyardTestConsole
+          id: SunriseShipyardTestConsole
           parent: BaseComputerShipyard
           components:
           - type: ShipyardConsole
@@ -153,12 +159,17 @@ public sealed partial class ShipyardSystemTest
             maxSellDistance: 10000
 
         - type: shipyardVessel
-          id: ShipyardTestVessel
+          id: SunriseShipyardTestVessel
           name: shipyard-vessel-salvage-mining-name
           description: shipyard-vessel-salvage-mining-description
           price: 1000
           group: test
           gridPath: /Maps/Shuttles/shittle.yml
+
+        - type: shipyardVessel
+          id: SunriseShipyardDockTestVessel
+          parent: SunriseShipyardTestVessel
+          gridPath: /Maps/Shuttles/mining.yml
         """;
 
     [Test]
@@ -171,19 +182,24 @@ public sealed partial class ShipyardSystemTest
         var entities = server.ResolveDependency<IEntityManager>();
         var cargo = entities.System<CargoSystem>();
         var stationSystem = entities.System<StationSystem>();
-        ProtoId<ShipyardVesselPrototype> testVessel = TestVesselId;
+        ProtoId<ShipyardVesselPrototype> testVessel = "SunriseShipyardDockTestVessel";
 
         EntityUid station = default;
         EntityUid console = default;
         EntityUid actor = default;
         EntityUid shuttle = default;
+        EntityUid protectedDock = default;
 
-        await server.WaitAssertion(() =>
+        await server.WaitPost(() =>
         {
-            station = entities.SpawnEntity("ShipyardTestStation", MapCoordinates.Nullspace);
+            station = entities.SpawnEntity("SunriseShipyardTestStation", MapCoordinates.Nullspace);
             stationSystem.AddGridToStation(station, testMap.Grid);
 
-            console = entities.SpawnEntity("ShipyardTestConsole", testMap.GridCoords);
+            entities.System<SharedMapSystem>().SetTile(testMap.Grid, new Vector2i(30, 0), new Tile(1));
+            protectedDock = entities.SpawnEntity("AirlockShuttle", new EntityCoordinates(testMap.Grid, new Vector2(30.5f, 0.5f)));
+            entities.AddComponent<PriorityDockComponent>(protectedDock).Tag = "DockEmergency";
+
+            console = entities.SpawnEntity("SunriseShipyardTestConsole", testMap.GridCoords);
             actor = entities.SpawnEntity("MobHuman", testMap.GridCoords);
 
             var bank = entities.GetComponent<StationBankAccountComponent>(station);
@@ -222,8 +238,13 @@ public sealed partial class ShipyardSystemTest
                 Assert.That(consoleComponent.CurrentShuttlePrice, Is.EqualTo(VesselPrice));
                 Assert.That(consoleComponent.CurrentShuttleVessel, Is.EqualTo(testVessel));
                 Assert.That(consoleComponent.InitialShuttleAppraisal, Is.GreaterThan(0));
+                Assert.That(entities.GetComponent<DockingComponent>(protectedDock).Docked, Is.False);
             });
+            Assert.That(entities.System<DockingSystem>().GetDockingConfig(shuttle, testMap.Grid, "DockEmergency"), Is.Not.Null);
 
+        });
+        await server.WaitPost(() =>
+        {
             var sale = new ShipyardConsoleSellMessage
             {
                 Actor = actor,
@@ -277,10 +298,10 @@ public sealed partial class ShipyardSystemTest
 
         await server.WaitPost(() =>
         {
-            station = entities.SpawnEntity("ShipyardTestStation", MapCoordinates.Nullspace);
+            station = entities.SpawnEntity("SunriseShipyardTestStation", MapCoordinates.Nullspace);
             stationSystem.AddGridToStation(station, testMap.Grid);
 
-            console = entities.SpawnEntity("ShipyardTestConsole", testMap.GridCoords);
+            console = entities.SpawnEntity("SunriseShipyardTestConsole", testMap.GridCoords);
             actor = entities.SpawnEntity("MobHuman", testMap.GridCoords);
             shuttle = entities.SpawnEntity(null, testMap.GridCoords);
 

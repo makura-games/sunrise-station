@@ -9,13 +9,13 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._Sunrise.Shipyard.Components;
 
 /// <summary>
-/// Stores the configuration and the shuttle linked to a shipyard console.
+/// Хранит настройки консоли верфи и связанный с ней шаттл.
 /// </summary>
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class ShipyardConsoleComponent : Component
 {
     /// <summary>
-    /// Account charged for purchases and credited after a sale.
+    /// Счёт оплаты покупок и зачисления средств после продажи.
     /// </summary>
     [DataField]
     public ProtoId<CargoAccountPrototype> Account = "Cargo";
@@ -33,28 +33,19 @@ public sealed partial class ShipyardConsoleComponent : Component
     public bool AllowCurrencyWithdrawal;
 
     /// <summary>
-    /// Совместимый runtime-псевдоним; в прототипах нужно указывать CurrencyStackType.
-    /// </summary>
-    public bool UseTickets
-    {
-        get => CurrencyStackType == "SalvageTicket";
-        set => CurrencyStackType = value ? "SalvageTicket" : null;
-    }
-
-    /// <summary>
-    /// Group of vessel prototypes displayed by this console.
+    /// Группа прототипов шаттлов в каталоге этой консоли.
     /// </summary>
     [DataField]
     public string VesselGroup = "station";
 
     /// <summary>
-    /// Priority docking port tag used when selecting a vessel's docking location.
+    /// Тег приоритетного дока при выборе места доставки шаттла.
     /// </summary>
     [DataField]
     public string? PriorityTag;
 
     /// <summary>
-    /// Explicit vessel prototypes added to this console in addition to its group.
+    /// Дополнительные прототипы шаттлов сверх каталога выбранной группы.
     /// </summary>
     [DataField]
     public List<ProtoId<ShipyardVesselPrototype>> Vessels = new();
@@ -72,61 +63,67 @@ public sealed partial class ShipyardConsoleComponent : Component
     public float DiscountChance;
 
     /// <summary>
-    /// Fraction of the purchase price returned when the shuttle is sold.
+    /// Доля цены покупки, возвращаемая при продаже шаттла.
     /// </summary>
     [DataField]
     public float SellRate = 0.7f;
 
     /// <summary>
-    /// Maximum distance from the station at which the linked shuttle can be sold.
+    /// Максимальное расстояние от края станции для обычной продажи шаттла.
     /// </summary>
     [DataField]
     public float MaxSellDistance = 300f;
 
     /// <summary>
-    /// Delay between reserving funds and deploying a purchased shuttle.
+    /// Задержка между резервированием средств и доставкой купленного шаттла.
     /// </summary>
     [DataField]
     public TimeSpan PurchaseDelay = TimeSpan.FromSeconds(5);
 
     /// <summary>
-    /// Delay before a queued shuttle sale is completed.
+    /// Задержка до завершения поставленной в очередь продажи.
     /// </summary>
     [DataField]
     public TimeSpan SaleDelay = TimeSpan.FromSeconds(30);
 
     /// <summary>
-    /// Radio channel used for purchase and sale announcements.
+    /// Канал рации для объявлений о покупке и продаже.
     /// </summary>
     [DataField]
     public ProtoId<RadioChannelPrototype> AnnouncementChannel = "Supply";
 
+    /// <summary>
+    /// Звук подтверждения успешной операции.
+    /// </summary>
     [DataField]
     public SoundSpecifier ConfirmSound = new SoundPathSpecifier("/Audio/Effects/Cargo/ping.ogg");
 
+    /// <summary>
+    /// Звук отказа при недоступности операции.
+    /// </summary>
     [DataField]
     public SoundSpecifier ErrorSound = new SoundPathSpecifier("/Audio/Effects/Cargo/buzz_sigh.ogg");
 
     /// <summary>
-    /// Shuttle currently owned by this console.
+    /// Шаттл, связанный с этой консолью.
     /// </summary>
     [AutoNetworkedField]
     public EntityUid? CurrentShuttle;
 
     /// <summary>
-    /// Price paid for the linked shuttle.
+    /// Фактически уплаченная цена связанного шаттла.
     /// </summary>
     [AutoNetworkedField]
     public int CurrentShuttlePrice;
 
     /// <summary>
-    /// Appraised value of the shuttle immediately after purchase.
-    /// Used to reduce the refund when equipment is removed from the shuttle.
+    /// Оценочная стоимость шаттла сразу после покупки.
+    /// Используется для уменьшения возврата после демонтажа оборудования.
     /// </summary>
     public double InitialShuttleAppraisal;
 
     /// <summary>
-    /// Prototype of the shuttle currently linked to the console.
+    /// Прототип связанного с консолью шаттла.
     /// </summary>
     [AutoNetworkedField]
     public ProtoId<ShipyardVesselPrototype>? CurrentShuttleVessel;

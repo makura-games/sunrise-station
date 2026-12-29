@@ -7,7 +7,7 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._Sunrise.Shipyard.BUI;
 
 /// <summary>
-/// Server-authoritative state displayed by a shipyard console.
+/// Состояние консоли верфи, рассчитанное сервером.
 /// </summary>
 [Serializable, NetSerializable]
 public sealed class ShipyardConsoleInterfaceState : BoundUserInterfaceState

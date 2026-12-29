@@ -20,6 +20,7 @@
   parent: MarkerBase
   id: SunriseMiningTicketShipyardSpawner
   name: mining ticket machine and shipyard flatpack spawner
+  categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     layers:

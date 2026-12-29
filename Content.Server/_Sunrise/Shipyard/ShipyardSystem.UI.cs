@@ -8,7 +8,7 @@ namespace Content.Server._Sunrise.Shipyard;
 public sealed partial class ShipyardSystem
 {
     /*
-     * Server-side BUI state construction and bank updates.
+     * Подготовка состояния интерфейса и обновление банковского счёта.
      */
 
     private void OnUiOpened(Entity<ShipyardConsoleComponent> ent, ref BoundUIOpenedEvent args)

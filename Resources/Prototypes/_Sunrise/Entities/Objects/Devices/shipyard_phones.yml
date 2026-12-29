@@ -3,8 +3,12 @@
   parent: BaseItem
   id: SunriseShipyardEmergencyPhone
   name: shipyard emergency phone
-  description: Calls a tug to retrieve a purchased shuttle more than 128 meters from the station on the same map. Returns 15% of the purchase price after 30 seconds; the shuttle must be empty.
+  description: Calls a tug to retrieve an empty purchased shuttle. Examine the phone for the service terms.
   components:
+  - type: ShipyardEmergencyPhone
+    minimumDistance: 128
+    sellRate: 0.15
+    saleDelay: 30
   - type: Sprite
     sprite: Objects/Fun/Instruments/otherinstruments.rsi
     state: red_phone
@@ -47,3 +51,17 @@
     vesselGroup: security
   - type: AccessReader
     access: [[ HeadOfSecurity ]]
+
+- type: entity
+  id: SunriseShipyardPhoneCallEffect
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    noRot: true
+  - type: Sprite
+    sprite: _Sunrise/Interface/Misc/smiles.rsi
+    state: telephone
+    drawdepth: Effects
+    noRot: true
+  - type: Tag
+    tags: [ HideContextMenu ]

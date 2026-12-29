@@ -32,7 +32,8 @@ public sealed class ShipyardEmergencyPhoneBoundUserInterface(EntityUid owner, En
                 IconSpecifier = RadialMenuIconSpecifier.With(new SpriteSpecifier.Rsi(
                     new ResPath("/Textures/Objects/Fun/Instruments/otherinstruments.rsi"), "red_phone")),
                 ToolTip = Loc.GetString("shipyard-emergency-phone-option",
-                    ("ship", shuttle.Name), ("refund", shuttle.Refund), ("currency", shuttle.Currency)),
+                    ("ship", shuttle.Name), ("refund", shuttle.Refund), ("currency", shuttle.Currency),
+                    ("percent", phoneState.RefundPercent)),
             });
         }
         _menu.SetButtons(buttons);

@@ -160,7 +160,7 @@
 
 - type: entity
   parent: BaseComputerShipyard
-  id: ComputerShipyardSecurity
+  id: SunriseComputerShipyardSecurity
   name: security shipyard console
   description: Used to purchase and sell security shuttles.
   components:
@@ -174,7 +174,7 @@
   - type: AccessReader
     access: [[ HeadOfSecurity ]]
   - type: Computer
-    board: ShipyardSecurityComputerCircuitboard
+    board: SunriseShipyardSecurityComputerCircuitboard
   - type: Sprite
     layers:
     - map: ["computerLayerBody"]

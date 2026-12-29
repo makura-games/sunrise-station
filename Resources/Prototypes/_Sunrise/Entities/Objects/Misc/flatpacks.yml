@@ -45,7 +45,7 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Flatpack
-    entity: ComputerShipyardSecurity
+    entity: SunriseComputerShipyardSecurity
 
 - type: entity
   parent: BaseFlatpack

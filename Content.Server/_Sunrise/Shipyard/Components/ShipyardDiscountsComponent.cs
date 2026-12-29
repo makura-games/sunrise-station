@@ -11,6 +11,9 @@ namespace Content.Server._Sunrise.Shipyard.Components;
 [RegisterComponent]
 public sealed partial class ShipyardDiscountsComponent : Component
 {
+    /// <summary>
+    /// Наборы скидок по типу верфи и источнику оплаты.
+    /// </summary>
     public readonly Dictionary<ShipyardDiscountPoolKey, Dictionary<ProtoId<ShipyardVesselPrototype>, ShipyardDiscountOffer>> Pools = new();
 }
 
@@ -27,7 +30,18 @@ public readonly record struct ShipyardDiscountPoolKey(
 /// </summary>
 public sealed class ShipyardDiscountOffer
 {
+    /// <summary>
+    /// Размер скидки в процентах от исходной цены.
+    /// </summary>
     public int Percent;
+
+    /// <summary>
+    /// Консоль, зарезервировавшая предложение на время доставки шаттла.
+    /// </summary>
     public EntityUid? ReservedBy;
+
+    /// <summary>
+    /// Предложение уже использовано для успешной покупки.
+    /// </summary>
     public bool Used;
 }

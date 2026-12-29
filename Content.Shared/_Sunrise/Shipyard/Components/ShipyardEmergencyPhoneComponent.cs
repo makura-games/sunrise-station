@@ -19,4 +19,27 @@ public sealed partial class ShipyardEmergencyPhoneComponent : Component
     /// </summary>
     [DataField]
     public TimeSpan CallDuration = TimeSpan.FromSeconds(21);
+
+    /// <summary>
+    /// Минимальное расстояние от края основного грида станции для вызова эвакуатора.
+    /// </summary>
+    [DataField(required: true)]
+    public float MinimumDistance;
+
+    /// <summary>
+    /// Доля уплаченной цены, возвращаемая при аварийной продаже.
+    /// </summary>
+    [DataField(required: true)]
+    public float SellRate;
+
+    /// <summary>
+    /// Время прибытия эвакуатора после завершения разговора.
+    /// </summary>
+    [DataField(required: true)]
+    public TimeSpan SaleDelay;
+
+    /// <summary>
+    /// Текущий собеседник диспетчера; используется сервером для блокировки повторного вызова.
+    /// </summary>
+    public EntityUid? Caller;
 }

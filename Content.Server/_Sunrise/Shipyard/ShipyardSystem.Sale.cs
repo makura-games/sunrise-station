@@ -18,7 +18,7 @@ namespace Content.Server._Sunrise.Shipyard;
 public sealed partial class ShipyardSystem
 {
     /*
-     * Delayed sale validation and shuttle appraisal logic.
+     * Проверки отложенной продажи и оценка стоимости шаттла.
      */
 
     private void OnSell(Entity<ShipyardConsoleComponent> ent, ref ShipyardConsoleSellMessage args)
@@ -30,7 +30,7 @@ public sealed partial class ShipyardSystem
     }
 
     /// <summary>
-    /// Attempts to queue the shuttle linked to a shipyard console for sale.
+    /// Проверяет условия и ставит связанный с консолью шаттл в очередь продажи.
     /// </summary>
     public bool TrySell(Entity<ShipyardConsoleComponent?> ent, EntityUid user)
     {
@@ -50,7 +50,7 @@ public sealed partial class ShipyardSystem
     }
 
     /// <summary>
-    /// Checks whether the user can queue the shuttle linked to a shipyard console for sale.
+    /// Проверяет возможность продажи связанного с консолью шаттла без изменения состояния.
     /// </summary>
     public bool CanSell(
         Entity<ShipyardConsoleComponent?> ent,
@@ -191,9 +191,9 @@ public sealed partial class ShipyardSystem
             return;
         }
 
-        if (action.Emergency && !IsShuttleInEmergencyRange(shuttleUid, station))
+        if (action.Emergency && !IsShuttleInEmergencyRange(shuttleUid, station, action.MinimumDistance))
         {
-            CancelAction(ent, action, "shipyard-emergency-phone-invalid-position");
+            CancelAction(ent, action, "shipyard-emergency-phone-invalid-position", ("distance", action.MinimumDistance));
             return;
         }
 
@@ -210,7 +210,7 @@ public sealed partial class ShipyardSystem
             return;
         }
 
-        var refund = action.Emergency ? GetEmergencySellValue(ent.Comp) : GetCurrentSellValue(ent.Comp, shuttleUid);
+        var refund = action.Emergency ? action.Refund : GetCurrentSellValue(ent.Comp, shuttleUid);
         if (!(ent.Comp.CurrencyStackType is { } currency
                 ? TryAdjustStackCurrencyBalance(station, currency, refund)
                 : TryComp<StationBankAccountComponent>(station, out var bank) &&
@@ -279,26 +279,7 @@ public sealed partial class ShipyardSystem
 
     private bool IsShuttleNearStation(EntityUid shuttleUid, EntityUid stationUid, float maxDistance)
     {
-        if (!TryComp<StationDataComponent>(stationUid, out var stationData))
-            return false;
-
-        var shuttleTransform = Transform(shuttleUid);
-        var shuttlePosition = _transform.GetWorldPosition(shuttleUid);
-        var maxDistanceSquared = maxDistance * maxDistance;
-        foreach (var gridUid in stationData.Grids)
-        {
-            if (gridUid == shuttleUid || !Exists(gridUid))
-                continue;
-
-            var gridTransform = Transform(gridUid);
-            if (gridTransform.MapID != shuttleTransform.MapID)
-                continue;
-
-            if ((_transform.GetWorldPosition(gridUid) - shuttlePosition).LengthSquared() <= maxDistanceSquared)
-                return true;
-        }
-
-        return false;
+        return TryGetShuttleStationDistance(shuttleUid, stationUid, out var distance) && distance <= maxDistance;
     }
 
     private int GetShuttleOccupantCount(EntityUid shuttleUid)
@@ -377,8 +358,8 @@ public sealed partial class ShipyardSystem
             : Loc.GetString("shipyard-console-unknown-shuttle");
     }
 
-    // The refund is reduced proportionally to how much the vessel's valuation has decreased
-    // relative to the valuation at the time of purchase (for example, due to equipment removal).
+    // Возврат уменьшается пропорционально снижению оценочной стоимости шаттла
+    // относительно оценки при покупке, например после демонтажа оборудования.
     private int GetCurrentSellValue(ShipyardConsoleComponent component, EntityUid shuttleUid)
     {
         var sellRate = GetSellRate(component, component.CurrentShuttleVessel);
@@ -410,5 +391,7 @@ public sealed partial class ShipyardSystem
         string? ShipName,
         EntityUid Shuttle,
         EntityUid Station,
-        bool Emergency = false);
+        bool Emergency = false,
+        float MinimumDistance = 0,
+        int Refund = 0);
 }

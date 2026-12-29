@@ -31,7 +31,7 @@ using Robust.Shared.Timing;
 namespace Content.Server._Sunrise.Shipyard;
 
 /// <summary>
-/// Handles shipyard console transactions and shuttle ownership.
+/// Обрабатывает операции верфи и принадлежность купленных шаттлов.
 /// </summary>
 public sealed partial class ShipyardSystem : EntitySystem
 {
@@ -86,6 +86,7 @@ public sealed partial class ShipyardSystem : EntitySystem
         base.Update(frameTime);
 
         UpdatePendingPurchases();
+        UpdateEmergencyCalls();
 
         for (var i = _pendingActions.Count - 1; i >= 0; i--)
         {
@@ -141,6 +142,9 @@ public sealed partial class ShipyardSystem : EntitySystem
             args.User);
     }
 
+    /// <summary>
+    /// Вносит наличные на счёт верфи, сообщая пользователю причину отказа.
+    /// </summary>
     public bool TryDepositCash(Entity<ShipyardConsoleComponent?> ent, EntityUid cash, EntityUid user)
     {
         if (!Resolve(ent, ref ent.Comp, false))
@@ -165,6 +169,9 @@ public sealed partial class ShipyardSystem : EntitySystem
         return true;
     }
 
+    /// <summary>
+    /// Проверяет доступ, исправность консоли и возможность зачисления наличных без изменения счёта.
+    /// </summary>
     public bool CanDepositCash(
         Entity<ShipyardConsoleComponent?> ent,
         EntityUid cash,

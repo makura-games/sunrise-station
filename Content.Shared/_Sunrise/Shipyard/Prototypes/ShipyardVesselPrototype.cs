@@ -5,7 +5,7 @@ using Robust.Shared.Utility;
 namespace Content.Shared._Sunrise.Shipyard.Prototypes;
 
 /// <summary>
-/// Defines a shuttle that can be purchased through a shipyard console.
+/// Определяет шаттл, доступный для покупки через консоль верфи.
 /// </summary>
 [Prototype]
 public sealed partial class ShipyardVesselPrototype : IPrototype, IInheritingPrototype
@@ -19,19 +19,19 @@ public sealed partial class ShipyardVesselPrototype : IPrototype, IInheritingPro
     public bool Abstract { get; private set; }
 
     /// <summary>
-    /// Unique identifier of the vessel prototype.
+    /// Уникальный идентификатор прототипа шаттла.
     /// </summary>
     [IdDataField]
     public string ID { get; private set; } = default!;
 
     /// <summary>
-    /// Localization key for the vessel name displayed by shipyard consoles.
+    /// Ключ локализации названия шаттла в консоли верфи.
     /// </summary>
     [DataField(required: true)]
     public LocId Name { get; private set; } = default!;
 
     /// <summary>
-    /// Localization key for the vessel description displayed by shipyard consoles.
+    /// Ключ локализации описания шаттла в консоли верфи.
     /// </summary>
     [DataField]
     public LocId? Description { get; private set; }
@@ -50,26 +50,26 @@ public sealed partial class ShipyardVesselPrototype : IPrototype, IInheritingPro
     public float MaxDiscount { get; private set; }
 
     /// <summary>
-    /// Fraction of the purchase price returned on sale, before the condition adjustment.
-    /// If omitted, the console's sell rate is used.
+    /// Доля цены покупки, возвращаемая при продаже до учёта состояния шаттла.
+    /// Если не указана, используется доля возврата из настроек консоли.
     /// </summary>
     [DataField]
     public float? SellRate { get; private set; }
 
     /// <summary>
-    /// Resource path to the grid map loaded when the vessel is purchased.
+    /// Путь к карте грида, загружаемой при покупке шаттла.
     /// </summary>
     [DataField(required: true)]
     public ResPath GridPath { get; private set; } = default!;
 
     /// <summary>
-    /// Vessel group used to determine which shipyard consoles list this vessel.
+    /// Группа шаттла, определяющая каталог доступных верфей.
     /// </summary>
     [DataField]
     public string Group { get; private set; } = "station";
 
     /// <summary>
-    /// Rotation applied to the grid when the vessel map is loaded.
+    /// Поворот грида при загрузке карты шаттла.
     /// </summary>
     [DataField]
     public Angle Rotation { get; private set; } = Angle.Zero;

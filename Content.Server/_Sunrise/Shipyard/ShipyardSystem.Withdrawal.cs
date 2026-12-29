@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Content.Shared._Sunrise.Shipyard.Components;
 using Content.Shared._Sunrise.Shipyard.Events;
 using Content.Shared.Database;
@@ -24,11 +25,21 @@ public sealed partial class ShipyardSystem
     /// </summary>
     public bool TryWithdrawStackCurrency(Entity<ShipyardConsoleComponent?> ent, EntityUid user)
     {
-        if (!Resolve(ent, ref ent.Comp, false) ||
-            !CanWithdrawStackCurrency((ent.Owner, ent.Comp), user, out var context))
+        if (!Resolve(ent, ref ent.Comp, false))
             return false;
 
-        return DoWithdrawStackCurrency((ent.Owner, ent.Comp), user, context);
+        Entity<ShipyardConsoleComponent> console = (ent.Owner, ent.Comp);
+        if (!CanWithdrawStackCurrency(console, user, out var context, out var reason))
+        {
+            Deny(console, user, reason);
+            return false;
+        }
+
+        if (DoWithdrawStackCurrency(console, user, context))
+            return true;
+
+        Deny(console, user, "shipyard-console-transaction-failed");
+        return false;
     }
 
     /// <summary>
@@ -37,30 +48,51 @@ public sealed partial class ShipyardSystem
     public bool CanWithdrawStackCurrency(Entity<ShipyardConsoleComponent?> ent, EntityUid user)
     {
         return Resolve(ent, ref ent.Comp, false) &&
-               CanWithdrawStackCurrency((ent.Owner, ent.Comp), user, out _);
+               CanWithdrawStackCurrency((ent.Owner, ent.Comp), user, out _, out _);
     }
 
     private bool CanWithdrawStackCurrency(
         Entity<ShipyardConsoleComponent> ent,
         EntityUid user,
-        out WithdrawalContext context)
+        out WithdrawalContext context,
+        [NotNullWhen(false)] out string? reason)
     {
         context = default;
-        if (!ent.Comp.AllowCurrencyWithdrawal || ent.Comp.CurrencyStackType is not { } currency ||
-            !Exists(user) || !_interaction.InRangeAndAccessible((user, null), (ent.Owner, null)) ||
-            !_access.IsAllowed(user, ent) || IsConsoleBroken(ent) ||
-            _station.GetOwningStation(ent) is not { } station)
+        reason = null;
+        if (!Exists(user) || !_interaction.InRangeAndAccessible((user, null), (ent.Owner, null)))
+            reason = "interaction-system-user-interaction-cannot-reach";
+        else if (!_access.IsAllowed(user, ent))
+            reason = "shipyard-console-access-denied";
+        else if (IsConsoleBroken(ent))
+            reason = "shipyard-console-broken";
+        else if (!ent.Comp.AllowCurrencyWithdrawal || ent.Comp.CurrencyStackType == null)
+            reason = "shipyard-console-withdraw-disabled";
+
+        if (reason != null)
             return false;
+
+        var currency = ent.Comp.CurrencyStackType!.Value;
+        if (_station.GetOwningStation(ent) is not { } station)
+        {
+            reason = "shipyard-console-station-not-found";
+            return false;
+        }
 
         if (!_prototype.TryIndex(currency, out var prototype) ||
             !_prototype.TryIndex(prototype.Spawn, out var spawnPrototype) ||
             !spawnPrototype.TryComp<StackComponent>(out var stack, EntityManager.ComponentFactory) ||
             stack.StackTypeId != currency || stack.Unlimited)
+        {
+            reason = "shipyard-console-invalid-currency";
             return false;
+        }
 
         var amount = Math.Min(GetStackCurrencyBalance(station, currency), _stack.GetMaxCount(prototype.Spawn));
         if (amount <= 0)
+        {
+            reason = "shipyard-console-withdraw-empty";
             return false;
+        }
 
         context = new WithdrawalContext(station, prototype, amount);
         return true;

@@ -18,7 +18,7 @@ public sealed partial class ShipyardSystemTest
         - type: entity
           id: SunriseShipyardServicesTestStation
           parent:
-          - ShipyardTestStation
+          - SunriseShipyardTestStation
           - BaseStationExpeditions
           - BaseStationMagnet
           - BaseStationSalvageJobs

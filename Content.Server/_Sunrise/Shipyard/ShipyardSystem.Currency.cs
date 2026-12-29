@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Content.Shared._Sunrise.Shipyard;
 using Content.Shared._Sunrise.Shipyard.Components;
 using Content.Shared.Administration.Logs;
@@ -45,17 +46,44 @@ public sealed partial class ShipyardSystem
     /// </summary>
     public bool CanDepositStackCurrency(Entity<ShipyardConsoleComponent?> ent, EntityUid currencyStack, EntityUid user)
     {
-        if (!Resolve(ent, ref ent.Comp, false) || ent.Comp.CurrencyStackType is not { } currency ||
-            !TryComp<StackComponent>(currencyStack, out var stack) || stack.StackTypeId != currency || stack.Unlimited)
+        return CanDepositStackCurrency(ent, currencyStack, user, out _);
+    }
+
+    private bool CanDepositStackCurrency(Entity<ShipyardConsoleComponent?> ent, EntityUid currencyStack, EntityUid user,
+        [NotNullWhen(false)] out string? reason)
+    {
+        reason = null;
+        if (!Resolve(ent, ref ent.Comp, false))
+            reason = "shipyard-console-unavailable";
+        else if (!Exists(user) || !_interaction.InRangeAndAccessible((user, null), (ent.Owner, null)))
+            reason = "interaction-system-user-interaction-cannot-reach";
+        else if (!_access.IsAllowed(user, ent))
+            reason = "shipyard-console-access-denied";
+        else if (IsConsoleBroken(ent))
+            reason = "shipyard-console-broken";
+
+        if (reason != null)
             return false;
 
-        if (!Exists(user) || !_interaction.InRangeAndAccessible((user, null), (ent.Owner, null)) ||
-            !_access.IsAllowed(user, ent) || IsConsoleBroken(ent) ||
-            _station.GetOwningStation(ent) is not { } station)
+        if (ent.Comp!.CurrencyStackType is not { } currency ||
+            !TryComp<StackComponent>(currencyStack, out var stack) || stack.StackTypeId != currency || stack.Unlimited)
+        {
+            reason = "shipyard-console-invalid-currency";
             return false;
+        }
+
+        if (_station.GetOwningStation(ent) is not { } station)
+        {
+            reason = "shipyard-console-station-not-found";
+            return false;
+        }
 
         var amount = _stack.GetCount((currencyStack, stack));
-        return amount > 0 && (long) GetStackCurrencyBalance(station, currency) + amount <= int.MaxValue;
+        if (amount <= 0)
+            reason = "shipyard-console-invalid-currency";
+        else if ((long) GetStackCurrencyBalance(station, currency) + amount > int.MaxValue)
+            reason = "shipyard-console-account-limit-reached";
+        return reason == null;
     }
 
     /// <summary>
@@ -63,10 +91,21 @@ public sealed partial class ShipyardSystem
     /// </summary>
     public bool TryDepositStackCurrency(Entity<ShipyardConsoleComponent?> ent, EntityUid currencyStack, EntityUid user)
     {
-        if (!CanDepositStackCurrency(ent, currencyStack, user) || !Resolve(ent, ref ent.Comp, false))
+        if (!Resolve(ent, ref ent.Comp, false))
             return false;
 
-        return DoDepositStackCurrency((ent.Owner, ent.Comp), currencyStack, user);
+        Entity<ShipyardConsoleComponent> console = (ent.Owner, ent.Comp);
+        if (!CanDepositStackCurrency(ent, currencyStack, user, out var reason))
+        {
+            Deny(console, user, reason);
+            return false;
+        }
+
+        if (DoDepositStackCurrency(console, currencyStack, user))
+            return true;
+
+        Deny(console, user, "shipyard-console-transaction-failed");
+        return false;
     }
 
     private bool DoDepositStackCurrency(Entity<ShipyardConsoleComponent> ent, EntityUid currencyStack, EntityUid user)
@@ -91,12 +130,4 @@ public sealed partial class ShipyardSystem
         return true;
     }
 
-    /// <summary>
-    /// Сохраняет прежний вызов внесения утильских тикетов для существующих пользователей API.
-    /// </summary>
-    public bool TryDepositTicket(Entity<ShipyardConsoleComponent?> ent, EntityUid ticket, EntityUid user)
-    {
-        return Resolve(ent, ref ent.Comp, false) && ent.Comp.UseTickets &&
-               TryDepositStackCurrency(ent, ticket, user);
-    }
 }

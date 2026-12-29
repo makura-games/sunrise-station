@@ -1,27 +1,31 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Server._Sunrise.Shipyard.Components;
 using Content.Shared._Sunrise.Shipyard.BUI;
 using Content.Shared._Sunrise.Shipyard.Components;
-using Content.Shared._Sunrise.Shipyard.Events;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Cargo.Components;
-using Content.Shared.DoAfter;
+using Content.Shared.Damage.Systems;
+using Content.Shared.Examine;
 using Content.Shared.UserInterface;
-using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.Shipyard;
 
 public sealed partial class ShipyardSystem
 {
-    // Удалённая продажа сохраняет обычную очередь верфи и проверку пассажиров перед эвакуацией.
-    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    // Разговор с диспетчером показывается только смайликом; после него запускается обычная очередь продажи.
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
 
-    private const float EmergencySaleMinimumDistance = 128f;
-    private const double EmergencySellRate = 0.15;
-    private static readonly TimeSpan EmergencySaleDelay = TimeSpan.FromSeconds(30);
+    private static readonly EntProtoId PhoneCallEffect = "SunriseShipyardPhoneCallEffect";
+    private readonly List<PendingEmergencyCall> _pendingEmergencyCalls = new();
 
     private void InitializeEmergencyPhone()
     {
         SubscribeLocalEvent<ShipyardEmergencyPhoneComponent, ActivatableUIOpenAttemptEvent>(OnEmergencyPhoneOpenAttempt);
-        SubscribeLocalEvent<ShipyardEmergencyPhoneComponent, ShipyardEmergencyCallDoAfterEvent>(OnEmergencyCallFinished);
+        SubscribeLocalEvent<ShipyardEmergencyPhoneComponent, ExaminedEvent>(OnEmergencyPhoneExamined);
+        SubscribeLocalEvent<ShipyardEmergencyPhoneComponent, ComponentShutdown>(OnEmergencyPhoneShutdown);
+        SubscribeLocalEvent<ShipyardEmergencyCallComponent, DamageChangedEvent>(OnEmergencyCallDamage);
         Subs.BuiEvents<ShipyardEmergencyPhoneComponent>(ShipyardEmergencyPhoneUiKey.Key, subs =>
         {
             subs.Event<BoundUIOpenedEvent>(OnEmergencyPhoneOpened);
@@ -39,6 +43,37 @@ public sealed partial class ShipyardSystem
             _popup.PopupEntity(Loc.GetString(reason), ent, args.User);
     }
 
+    private void OnEmergencyPhoneExamined(Entity<ShipyardEmergencyPhoneComponent> ent, ref ExaminedEvent args)
+    {
+        args.PushMarkup(Loc.GetString("shipyard-emergency-phone-terms", ("distance", ent.Comp.MinimumDistance),
+            ("percent", GetEmergencyRefundPercent(ent.Comp)), ("delay", ent.Comp.SaleDelay.TotalSeconds)));
+    }
+
+    private void OnEmergencyPhoneShutdown(Entity<ShipyardEmergencyPhoneComponent> ent, ref ComponentShutdown args)
+    {
+        for (var i = _pendingEmergencyCalls.Count - 1; i >= 0; i--)
+        {
+            if (_pendingEmergencyCalls[i].Phone != ent.Owner)
+                continue;
+            ClearEmergencyCall(_pendingEmergencyCalls[i]);
+            _pendingEmergencyCalls.RemoveAt(i);
+        }
+    }
+
+    private void OnEmergencyCallDamage(Entity<ShipyardEmergencyCallComponent> ent, ref DamageChangedEvent args)
+    {
+        if (!args.InterruptsDoAfters || !args.DamageIncreased || args.DamageDelta == null || args.DamageDelta.GetTotal() < 1)
+            return;
+
+        for (var i = _pendingEmergencyCalls.Count - 1; i >= 0; i--)
+        {
+            if (_pendingEmergencyCalls[i].Actor != ent.Owner)
+                continue;
+            ClearEmergencyCall(_pendingEmergencyCalls[i]);
+            _pendingEmergencyCalls.RemoveAt(i);
+        }
+    }
+
     private void OnEmergencyPhoneOpened(Entity<ShipyardEmergencyPhoneComponent> ent, ref BoundUIOpenedEvent args)
     {
         if (!CanUseEmergencyPhone(ent, args.Actor, out _))
@@ -54,7 +89,7 @@ public sealed partial class ShipyardSystem
                 continue;
 
             shuttles.Add(new ShipyardEmergencyShuttle(GetNetEntity(uid), GetNetEntity(shuttle),
-                GetCurrentShuttleName(console), GetEmergencySellValue(console), GetEmergencyCurrencyName(console)));
+                GetCurrentShuttleName(console), GetEmergencySellValue(console, ent.Comp), GetEmergencyCurrencyName(console)));
         }
 
         if (shuttles.Count == 0)
@@ -63,68 +98,94 @@ public sealed partial class ShipyardSystem
             _ui.CloseUi(ent.Owner, ShipyardEmergencyPhoneUiKey.Key);
             return;
         }
-
-        _ui.SetUiState(ent.Owner, ShipyardEmergencyPhoneUiKey.Key, new ShipyardEmergencyPhoneInterfaceState(shuttles));
+        _ui.SetUiState(ent.Owner, ShipyardEmergencyPhoneUiKey.Key,
+            new ShipyardEmergencyPhoneInterfaceState(shuttles, GetEmergencyRefundPercent(ent.Comp)));
     }
 
     private void OnEmergencySell(Entity<ShipyardEmergencyPhoneComponent> ent, ref ShipyardEmergencySellMessage args)
     {
-        TryStartEmergencyCall(ent, args.Actor, GetEntity(args.Console), GetEntity(args.Shuttle));
+        if (args.Actor.IsValid())
+            TryStartEmergencyCall(ent, args.Actor, GetEntity(args.Console), GetEntity(args.Shuttle));
     }
 
     private bool TryStartEmergencyCall(Entity<ShipyardEmergencyPhoneComponent> ent, EntityUid user, EntityUid consoleUid, EntityUid shuttle)
     {
         if (!CanEmergencySell(ent, user, consoleUid, shuttle, out var reason))
         {
-            _popup.PopupEntity(Loc.GetString(reason), ent, user);
+            _popup.PopupEntity(Loc.GetString(reason, ("distance", ent.Comp.MinimumDistance)), ent, user);
             return false;
         }
 
-        return DoStartEmergencyCall(ent, user, consoleUid, shuttle);
-    }
-
-    private bool DoStartEmergencyCall(Entity<ShipyardEmergencyPhoneComponent> ent, EntityUid user, EntityUid consoleUid, EntityUid shuttle)
-    {
-        var args = new DoAfterArgs(EntityManager, user, ent.Comp.CallDuration,
-            new ShipyardEmergencyCallDoAfterEvent { Console = GetNetEntity(consoleUid), Shuttle = GetNetEntity(shuttle) }, ent.Owner, used: ent.Owner)
+        if (ent.Comp.Caller != null || _pendingEmergencyCalls.Exists(call => call.Actor == user))
         {
-            NeedHand = true,
-            BreakOnMove = true,
-            BreakOnDamage = true,
-            CancelDuplicate = false,
-        };
-        return _doAfter.TryStartDoAfter(args);
+            _popup.PopupEntity(Loc.GetString("shipyard-console-action-pending"), ent, user);
+            return false;
+        }
+        DoStartEmergencyCall(ent, user, consoleUid, shuttle);
+        return true;
     }
 
-    private void OnEmergencyCallFinished(Entity<ShipyardEmergencyPhoneComponent> ent, ref ShipyardEmergencyCallDoAfterEvent args)
+    private void DoStartEmergencyCall(Entity<ShipyardEmergencyPhoneComponent> ent, EntityUid user, EntityUid consoleUid, EntityUid shuttle)
     {
-        if (args.Handled || args.Cancelled)
-            return;
+        var effect = Spawn(PhoneCallEffect, new EntityCoordinates(user, 0, 1.3f));
+        EnsureComp<ShipyardEmergencyCallComponent>(user);
+        ent.Comp.Caller = user;
+        _pendingEmergencyCalls.Add(new PendingEmergencyCall(ent.Owner, user, consoleUid, shuttle, effect,
+            Transform(user).Coordinates, _timing.CurTime + ent.Comp.CallDuration));
+    }
 
-        args.Handled = true;
-        TryQueueEmergencySale(ent, args.User, GetEntity(args.Console), GetEntity(args.Shuttle));
+    private void UpdateEmergencyCalls()
+    {
+        for (var i = _pendingEmergencyCalls.Count - 1; i >= 0; i--)
+        {
+            var call = _pendingEmergencyCalls[i];
+            if (!TryComp<ShipyardEmergencyPhoneComponent>(call.Phone, out var phone) ||
+                !CanUseEmergencyPhone((call.Phone, phone), call.Actor, out _) ||
+                !_transform.InRange(Transform(call.Actor).Coordinates, call.StartPosition, 0.3f))
+            {
+                ClearEmergencyCall(call);
+                _pendingEmergencyCalls.RemoveAt(i);
+                continue;
+            }
+            if (_timing.CurTime < call.CompleteAt)
+                continue;
+
+            _pendingEmergencyCalls.RemoveAt(i);
+            ClearEmergencyCall(call);
+            TryQueueEmergencySale((call.Phone, phone), call.Actor, call.Console, call.Shuttle);
+        }
+    }
+
+    private void ClearEmergencyCall(PendingEmergencyCall call)
+    {
+        if (Exists(call.Actor))
+            RemComp<ShipyardEmergencyCallComponent>(call.Actor);
+        if (Exists(call.Effect))
+            QueueDel(call.Effect);
+        if (TryComp<ShipyardEmergencyPhoneComponent>(call.Phone, out var phone))
+            phone.Caller = null;
     }
 
     private bool TryQueueEmergencySale(Entity<ShipyardEmergencyPhoneComponent> ent, EntityUid user, EntityUid consoleUid, EntityUid shuttle)
     {
         if (!CanEmergencySell(ent, user, consoleUid, shuttle, out var reason))
         {
-            _popup.PopupEntity(Loc.GetString(reason), ent, user);
+            _popup.PopupEntity(Loc.GetString(reason, ("distance", ent.Comp.MinimumDistance)), ent, user);
             return false;
         }
-
-        DoQueueEmergencySale((consoleUid, Comp<ShipyardConsoleComponent>(consoleUid)), user, shuttle);
+        DoQueueEmergencySale((consoleUid, Comp<ShipyardConsoleComponent>(consoleUid)), ent.Comp, user, shuttle);
         return true;
     }
 
-    private void DoQueueEmergencySale(Entity<ShipyardConsoleComponent> ent, EntityUid user, EntityUid shuttle)
+    private void DoQueueEmergencySale(Entity<ShipyardConsoleComponent> ent, ShipyardEmergencyPhoneComponent phone, EntityUid user, EntityUid shuttle)
     {
         var name = GetCurrentShuttleName(ent.Comp);
-        _pendingActions.Add(new PendingShipyardAction(ent.Owner, user, _timing.CurTime + EmergencySaleDelay,
-            name, shuttle, _station.GetOwningStation(ent)!.Value, Emergency: true));
-        Announce(ent, "shipyard-emergency-phone-called", ("ship", name), ("delay", EmergencySaleDelay.TotalSeconds),
-            ("refund", GetEmergencySellValue(ent.Comp)), ("currency", GetEmergencyCurrencyName(ent.Comp)));
-        _popup.PopupEntity(Loc.GetString("shipyard-emergency-phone-call-success"), user, user);
+        var refund = GetEmergencySellValue(ent.Comp, phone);
+        _pendingActions.Add(new PendingShipyardAction(ent.Owner, user, _timing.CurTime + phone.SaleDelay,
+            name, shuttle, _station.GetOwningStation(ent)!.Value, Emergency: true, MinimumDistance: phone.MinimumDistance, Refund: refund));
+        Announce(ent, "shipyard-emergency-phone-called", ("ship", name), ("delay", phone.SaleDelay.TotalSeconds),
+            ("refund", refund), ("currency", GetEmergencyCurrencyName(ent.Comp)), ("percent", GetEmergencyRefundPercent(phone)));
+        _popup.PopupEntity(Loc.GetString("shipyard-emergency-phone-call-success", ("delay", phone.SaleDelay.TotalSeconds)), user, user);
         UpdateUi(ent);
     }
 
@@ -132,25 +193,13 @@ public sealed partial class ShipyardSystem
         [NotNullWhen(false)] out string? reason)
     {
         reason = null;
-        if (!Exists(user) || _hands.GetActiveItem(user) != ent.Owner)
-        {
+        if (!Exists(user) || _hands.GetActiveItem(user) != ent.Owner || !_actionBlocker.CanInteract(user, null))
             reason = "shipyard-emergency-phone-hold";
-            return false;
-        }
-
-        if (!_access.IsAllowed(user, ent))
-        {
-            reason = "shipyard-console-access-denied";
-            return false;
-        }
-
-        if (_station.GetOwningStation(user) == null)
-        {
+        else if (!_access.IsAllowed(user, ent))
+            reason = "shipyard-emergency-phone-access-denied";
+        else if (_station.GetOwningStation(user) == null)
             reason = "shipyard-emergency-phone-no-station";
-            return false;
-        }
-
-        return true;
+        return reason == null;
     }
 
     private bool CanEmergencySell(Entity<ShipyardEmergencyPhoneComponent> phone, EntityUid user,
@@ -162,58 +211,35 @@ public sealed partial class ShipyardSystem
         if (!TryComp<ShipyardConsoleComponent>(consoleUid, out var console) ||
             console.VesselGroup != phone.Comp.VesselGroup ||
             _station.GetOwningStation(user) is not { } station || _station.GetOwningStation(consoleUid) != station)
-        {
             reason = "shipyard-emergency-phone-wrong-shipyard";
-            return false;
-        }
-
-        if (console.CurrentShuttle != shuttle || !Exists(shuttle))
-        {
+        else if (console.CurrentShuttle != shuttle || !Exists(shuttle))
             reason = "shipyard-console-no-shuttle";
-            return false;
-        }
-
-        if (HasPendingAction(consoleUid))
-        {
+        else if (HasPendingAction(consoleUid))
             reason = "shipyard-console-action-pending";
-            return false;
-        }
-
-        if (!IsShuttleInEmergencyRange(shuttle, station))
-        {
+        else if (!IsShuttleInEmergencyRange(shuttle, station, phone.Comp.MinimumDistance))
             reason = "shipyard-emergency-phone-invalid-position";
-            return false;
-        }
-
-        if (GetShuttleOccupantCount(shuttle) > 0)
-        {
+        else if (GetShuttleOccupantCount(shuttle) > 0)
             reason = "shipyard-emergency-phone-occupied";
-            return false;
-        }
-
-        if (console.CurrencyStackType == null &&
-            (!TryComp<StationBankAccountComponent>(station, out var bank) ||
-             !_cargo.TryGetAccount((station, bank), console.Account, out _)))
-        {
+        else if (console.CurrencyStackType == null &&
+                 (!TryComp<StationBankAccountComponent>(station, out var bank) ||
+                  !_cargo.TryGetAccount((station, bank), console.Account, out _)))
             reason = "shipyard-console-account-not-found";
-            return false;
-        }
-
-        return true;
+        return reason == null;
     }
 
-    private bool IsShuttleInEmergencyRange(EntityUid shuttle, EntityUid station)
+    private bool IsShuttleInEmergencyRange(EntityUid shuttle, EntityUid station, float minimumDistance)
     {
-        // Расстояние измеряется от главного грида станции, а не от других купленных шаттлов.
-        return _station.GetLargestGrid(station) is { } grid && grid != shuttle &&
-               Transform(grid).MapID == Transform(shuttle).MapID &&
-               (_transform.GetWorldPosition(grid) - _transform.GetWorldPosition(shuttle)).LengthSquared()
-               > EmergencySaleMinimumDistance * EmergencySaleMinimumDistance;
+        return TryGetShuttleStationDistance(shuttle, station, out var distance) && distance > minimumDistance;
     }
 
-    private static int GetEmergencySellValue(ShipyardConsoleComponent console)
+    private static int GetEmergencySellValue(ShipyardConsoleComponent console, ShipyardEmergencyPhoneComponent phone)
     {
-        return (int) Math.Round(Math.Max(0, console.CurrentShuttlePrice) * EmergencySellRate);
+        return (int) Math.Round(Math.Max(0, console.CurrentShuttlePrice) * (double) Math.Clamp(phone.SellRate, 0f, 1f));
+    }
+
+    private static int GetEmergencyRefundPercent(ShipyardEmergencyPhoneComponent phone)
+    {
+        return (int) Math.Round(Math.Clamp(phone.SellRate, 0f, 1f) * 100);
     }
 
     private string GetEmergencyCurrencyName(ShipyardConsoleComponent console)
@@ -222,4 +248,7 @@ public sealed partial class ShipyardSystem
             ? Loc.GetString(_prototype.Index(currency).Name)
             : Loc.GetString("shipyard-emergency-phone-credits");
     }
+
+    private readonly record struct PendingEmergencyCall(EntityUid Phone, EntityUid Actor, EntityUid Console,
+        EntityUid Shuttle, EntityUid Effect, EntityCoordinates StartPosition, TimeSpan CompleteAt);
 }

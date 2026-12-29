@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using Content.Server.Shuttles;
 using Content.Server.Shuttles.Components;
 using Content.Server._Sunrise.Shipyard.Components;
@@ -18,9 +19,7 @@ namespace Content.Server._Sunrise.Shipyard;
 
 public sealed partial class ShipyardSystem
 {
-    /*
-     * Purchase, staging map, and deployment logic.
-     */
+    // Покупка, временная карта и доставка шаттла к станции.
 
     private void OnPurchase(Entity<ShipyardConsoleComponent> ent, ref ShipyardConsolePurchaseMessage args)
     {
@@ -253,7 +252,11 @@ public sealed partial class ShipyardSystem
 
         try
         {
-            DeployPurchasedShuttle(purchase.Shuttle, destination);
+            if (!TryDeployPurchasedShuttle(purchase.Shuttle, destination))
+            {
+                CancelPendingPurchase(ent, purchase, "shipyard-console-docking-failed");
+                return;
+            }
         }
         catch (Exception exception)
         {
@@ -382,7 +385,7 @@ public sealed partial class ShipyardSystem
         out PurchasedShuttleDestination destination)
     {
         destination = default;
-        if (!TryComp<ShuttleComponent>(shuttleUid, out var shuttle) ||
+        if (!HasComp<ShuttleComponent>(shuttleUid) ||
             !TryComp<StationDataComponent>(stationUid, out var stationData))
         {
             return false;
@@ -395,20 +398,22 @@ public sealed partial class ShipyardSystem
 
         if (bestConfig != null)
         {
-            destination = new PurchasedShuttleDestination(shuttle, bestConfig, null);
+            destination = new PurchasedShuttleDestination(bestConfig, null);
             return true;
         }
 
-        var fallbackGrid = _station.GetLargestGrid((stationUid, stationData));
-        if (fallbackGrid is not { } grid ||
-            !TryComp(grid, out TransformComponent? gridTransform) ||
+        if (!TryGetMainStationGrid(stationUid, shuttleUid, out var mainGrid))
+            return false;
+
+        var grid = mainGrid.Owner;
+        if (!TryComp(grid, out TransformComponent? gridTransform) ||
             gridTransform.MapUid is not { } mapUid ||
             !mapUid.IsValid())
         {
             return false;
         }
 
-        destination = new PurchasedShuttleDestination(shuttle, null, grid);
+        destination = new PurchasedShuttleDestination(null, grid);
         return true;
     }
 
@@ -419,31 +424,45 @@ public sealed partial class ShipyardSystem
         bool requirePriority)
     {
         DockingConfig? bestConfig = null;
+        var purchasedShuttles = GetPurchasedShuttleGrids();
+        var shuttleDocks = _docking.GetDocks(shuttleUid);
         foreach (var gridUid in stationData.Grids)
         {
-            if (gridUid == shuttleUid || !Exists(gridUid))
+            if (gridUid == shuttleUid || purchasedShuttles.Contains(gridUid) || !Exists(gridUid))
                 continue;
 
-            var config = _docking.GetDockingConfig(shuttleUid, gridUid, priorityTag);
-            if (config == null || requirePriority && !_docking.IsConfigPriority(config, priorityTag))
-                continue;
+            var gridDocks = _docking.GetDocks(gridUid)
+                .Where(dock => requirePriority
+                    ? TryComp<PriorityDockComponent>(dock, out var priority) && priority.Tag == priorityTag
+                    : !HasComp<PriorityDockComponent>(dock))
+                .ToList();
+            foreach (var config in _docking.GetDockingConfigs(shuttleUid, gridUid, shuttleDocks, gridDocks, priorityTag))
+            {
+                // Даже дополнительные совпавшие порты не должны занимать чужой приоритетный док.
+                if (config.Docks.Any(pair => TryComp<PriorityDockComponent>(pair.DockBUid, out var priority) &&
+                                            (!requirePriority || priority.Tag != priorityTag)))
+                    continue;
 
-            if (bestConfig == null || config.Docks.Count > bestConfig.Docks.Count)
-                bestConfig = config;
+                if (bestConfig == null || config.Docks.Count > bestConfig.Docks.Count)
+                {
+                    config.TargetGrid = gridUid;
+                    bestConfig = config;
+                }
+            }
         }
 
         return bestConfig;
     }
 
-    private void DeployPurchasedShuttle(EntityUid shuttleUid, PurchasedShuttleDestination destination)
+    private bool TryDeployPurchasedShuttle(EntityUid shuttleUid, PurchasedShuttleDestination destination)
     {
         if (destination.Config is { } config)
         {
             _shuttle.FTLDock((shuttleUid, Transform(shuttleUid)), config);
-            return;
+            return true;
         }
 
-        _shuttle.TryFTLDock(shuttleUid, destination.Shuttle, destination.FallbackGrid!.Value);
+        return _shuttle.TryFTLProximity(shuttleUid, destination.FallbackGrid!.Value);
     }
 
     private readonly record struct PurchaseContext(
@@ -455,7 +474,6 @@ public sealed partial class ShipyardSystem
         ShipyardDiscountOffer? Discount);
 
     private readonly record struct PurchasedShuttleDestination(
-        ShuttleComponent Shuttle,
         DockingConfig? Config,
         EntityUid? FallbackGrid);
 

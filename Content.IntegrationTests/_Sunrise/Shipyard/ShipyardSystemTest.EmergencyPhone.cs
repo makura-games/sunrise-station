@@ -6,7 +6,6 @@ using Content.Shared._Sunrise.Shipyard.BUI;
 using Content.Shared._Sunrise.Shipyard.Components;
 using Content.Shared.Access.Components;
 using Content.Shared.Cargo.Components;
-using Content.Shared.DoAfter;
 using Content.Shared.Damage.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.SSDIndicator;
@@ -37,7 +36,6 @@ public sealed partial class ShipyardSystemTest
         EntityUid phone = default;
         EntityUid actor = default;
         EntityUid shuttle = default;
-        DoAfter call = default!;
 
         void Call()
         {
@@ -49,13 +47,13 @@ public sealed partial class ShipyardSystemTest
             });
         }
 
-        await server.WaitAssertion(() =>
+        await server.WaitPost(() =>
         {
-            station = entities.SpawnEntity("ShipyardTestStation", MapCoordinates.Nullspace);
+            station = entities.SpawnEntity("SunriseShipyardTestStation", MapCoordinates.Nullspace);
             stationSystem.AddGridToStation(station, map.Grid);
             maps.SetTile(map.Grid, new Vector2i(32, 32), new Tile(1));
             maps.SetTile(map.Grid, new Vector2i(3, 0), new Tile(1));
-            console = entities.SpawnEntity("ShipyardTestConsole", new EntityCoordinates(map.Grid, new Vector2(3.5f, 0.5f)));
+            console = entities.SpawnEntity("SunriseShipyardTestConsole", new EntityCoordinates(map.Grid, new Vector2(3.5f, 0.5f)));
             actor = entities.SpawnEntity("MobHuman", new EntityCoordinates(map.Grid, new Vector2(0.5f, 0.5f)));
             entities.RemoveComponent<SSDIndicatorComponent>(actor);
             entities.EnsureComponent<GodmodeComponent>(actor);
@@ -82,30 +80,30 @@ public sealed partial class ShipyardSystemTest
             var otherMap = maps.CreateMap(out _);
             transform.SetCoordinates(shuttle, new EntityCoordinates(otherMap, new Vector2(2048, 0)));
             Call();
-            Assert.That(entities.GetComponent<DoAfterComponent>(actor).DoAfters, Is.Empty);
+            Assert.That(entities.GetComponent<ShipyardEmergencyPhoneComponent>(phone).Caller, Is.Null);
             transform.SetCoordinates(shuttle, new EntityCoordinates(map.MapUid, Vector2.Zero));
             entities.DeleteEntity(otherMap);
-            transform.SetWorldPosition(shuttle, transform.GetWorldPosition(map.Grid) + new Vector2(128, 0));
+            transform.SetWorldPosition(shuttle, transform.GetWorldPosition(map.Grid) + new Vector2(map.Grid.Comp.LocalAABB.Right + 128, 0));
             Call();
-            Assert.That(entities.GetComponent<DoAfterComponent>(actor).DoAfters, Is.Empty);
+            Assert.That(entities.GetComponent<ShipyardEmergencyPhoneComponent>(phone).Caller, Is.Null);
 
             transform.SetWorldPosition(shuttle, transform.GetWorldPosition(map.Grid) + new Vector2(2048, 0));
             Call();
-            Assert.That(entities.GetComponent<DoAfterComponent>(actor).DoAfters, Has.Count.EqualTo(1));
-            foreach (var activeCall in entities.GetComponent<DoAfterComponent>(actor).DoAfters.Values)
-                call = activeCall;
+            Assert.That(entities.GetComponent<ShipyardEmergencyPhoneComponent>(phone).Caller, Is.EqualTo(actor));
         });
 
         await server.WaitRunTicks(pair.SecondsToTicks(22));
         await server.WaitAssertion(() =>
         {
-            Assert.That(call.Cancelled, Is.False, $"Cancelled after {call.CancelledTime - call.StartTime}");
-            Assert.That(call.Completed, Is.True);
+            Assert.That(entities.GetComponent<ShipyardEmergencyPhoneComponent>(phone).Caller, Is.Null);
             Assert.That(entities.EntityExists(shuttle), Is.True);
             Assert.That(entities.GetComponent<ShipyardConsoleComponent>(console).CurrentShuttle, Is.EqualTo(shuttle));
             Assert.That(entities.System<UserInterfaceSystem>().TryGetUiState<ShipyardConsoleInterfaceState>(
                 console, Content.Shared._Sunrise.Shipyard.ShipyardConsoleUiKey.Key, out var state), Is.True);
             Assert.That(state!.TransactionPending, Is.True);
+        });
+        await server.WaitPost(() =>
+        {
             if (!passengerBoards)
                 return;
 

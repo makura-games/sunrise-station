@@ -13,7 +13,7 @@ public sealed partial class ShipyardDiscountRerollCommand : LocalizedCommands
 {
     [Dependency] private IEntityManager _entities = default!;
 
-    public override string Command => "shipyarddisountreroll";
+    public override string Command => "shipyarddiscountreroll";
 
     public override CompletionResult GetCompletion(IConsoleShell shell, string[] args)
     {
@@ -22,10 +22,10 @@ public sealed partial class ShipyardDiscountRerollCommand : LocalizedCommands
 
         var options = new List<CompletionOption>
         {
-            new("all", Loc.GetString("cmd-shipyarddisountreroll-hint-all")),
+            new("all", Loc.GetString("cmd-shipyarddiscountreroll-hint-all")),
         };
         options.AddRange(CompletionHelper.Components<ShipyardConsoleComponent>(args[0], _entities));
-        return CompletionResult.FromHintOptions(options, Loc.GetString("cmd-shipyarddisountreroll-hint"));
+        return CompletionResult.FromHintOptions(options, Loc.GetString("cmd-shipyarddiscountreroll-hint"));
     }
 
     public override void Execute(IConsoleShell shell, string argStr, string[] args)
@@ -40,13 +40,13 @@ public sealed partial class ShipyardDiscountRerollCommand : LocalizedCommands
         if (args.Length == 0 || args[0].Equals("all", StringComparison.OrdinalIgnoreCase))
         {
             var count = shipyard.RerollAllDiscounts(out var skipped);
-            shell.WriteLine(Loc.GetString("cmd-shipyarddisountreroll-all", ("count", count), ("skipped", skipped)));
+            shell.WriteLine(Loc.GetString("cmd-shipyarddiscountreroll-all", ("count", count), ("skipped", skipped)));
             return;
         }
 
         if (!_entities.TryParseNetEntity(args[0], out var uid) || !_entities.EntityExists(uid))
         {
-            shell.WriteError(Loc.GetString("cmd-shipyarddisountreroll-invalid-entity"));
+            shell.WriteError(Loc.GetString("cmd-shipyarddiscountreroll-invalid-entity"));
             return;
         }
 
@@ -56,6 +56,6 @@ public sealed partial class ShipyardDiscountRerollCommand : LocalizedCommands
             return;
         }
 
-        shell.WriteLine(Loc.GetString("cmd-shipyarddisountreroll-success", ("count", offers)));
+        shell.WriteLine(Loc.GetString("cmd-shipyarddiscountreroll-success", ("count", offers)));
     }
 }

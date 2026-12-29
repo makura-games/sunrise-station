@@ -9,9 +9,10 @@ public enum ShipyardEmergencyPhoneUiKey : byte
 }
 
 [Serializable, NetSerializable]
-public sealed class ShipyardEmergencyPhoneInterfaceState(List<ShipyardEmergencyShuttle> shuttles) : BoundUserInterfaceState
+public sealed class ShipyardEmergencyPhoneInterfaceState(List<ShipyardEmergencyShuttle> shuttles, int refundPercent) : BoundUserInterfaceState
 {
     public readonly List<ShipyardEmergencyShuttle> Shuttles = shuttles;
+    public readonly int RefundPercent = refundPercent;
 }
 
 [Serializable, NetSerializable]
