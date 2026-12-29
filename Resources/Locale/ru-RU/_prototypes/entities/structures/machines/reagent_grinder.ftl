@@ -3,3 +3,5 @@ ent-KitchenReagentGrinder = измельчитель реагентов
     .suffix = Измельчитель/соковыжималка
 ent-ReagentGrinderIndustrial = промышленный измельчитель реагентов
     .desc = Промышленный измельчитель реагентов.
+ent-ReagentGrinder = измельчитель реагентов
+    .desc = От компании BlenderTech. Измельчится ли это? Давайте выясним!
