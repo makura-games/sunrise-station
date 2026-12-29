@@ -15,7 +15,7 @@ public sealed partial class ShipyardSystemTest
 {
     [TestCase("ru-RU")]
     [TestCase("en-US")]
-    public async Task WindowFormatsPricesDiscountsAndCurrencyForms(string culture)
+    public async Task WindowShowsCurrencyOnceAndFormatsPricesAndDiscounts(string culture)
     {
         await using var pair = await PoolManager.GetServerClient();
         var client = pair.Client;
@@ -30,11 +30,7 @@ public sealed partial class ShipyardSystemTest
         });
         try
         {
-            var forms = culture == "ru-RU"
-                ? new[] { (0, "0 тикетов"), (1, "1 тикет"), (2, "2 тикета"), (5, "5 тикетов"), (21, "21 тикет") }
-                : new[] { (0, "0 tickets"), (1, "1 ticket"), (2, "2 tickets"), (5, "5 tickets"), (21, "21 tickets") };
-
-            foreach (var (amount, expected) in forms)
+            foreach (var amount in new[] { 0, 1, 2, 5, 21 })
             {
                 await client.WaitPost(() =>
                 {
@@ -44,14 +40,16 @@ public sealed partial class ShipyardSystemTest
                 });
                 await client.WaitAssertion(() =>
                 {
-                    Assert.That(menu.FindControl<Label>("BalanceLabel").Text, Is.EqualTo(expected));
+                    Assert.That(menu.FindControl<Label>("BalanceLabel").Text, Is.EqualTo(amount.ToString(CultureInfo.InvariantCulture)));
+                    Assert.That(menu.FindControl<Label>("BalanceTitle").Text, Is.EqualTo(culture == "ru-RU" ? "Тикеты:" : "Tickets:"));
                 });
             }
             await client.WaitAssertion(() =>
             {
                 var labels = EnumerateShipyardLabels(menu).Select(label => label.Text).ToArray();
-                Assert.That(labels, Does.Contain(culture == "ru-RU" ? "900 тикетов" : "900 tickets"));
-                Assert.That(labels, Does.Contain(culture == "ru-RU" ? "Возврат: 675 тикетов" : "Return: 675 tickets"));
+                Assert.That(labels, Does.Contain("900"));
+                Assert.That(labels, Does.Contain(culture == "ru-RU" ? "Возврат: 675" : "Return: 675"));
+                Assert.That(labels.Count(text => text == (culture == "ru-RU" ? "Тикеты:" : "Tickets:")), Is.EqualTo(1));
                 Assert.That(labels, Does.Contain(culture == "ru-RU" ? "Комиссия продажи: 25%" : "Sale commission: 25%"));
                 Assert.That(labels.Count(text => text == (culture == "ru-RU" ? "Комиссия продажи: 25%" : "Sale commission: 25%")), Is.EqualTo(1));
                 Assert.That(labels, Does.Contain(culture == "ru-RU" ? "(25% скидка!)" : "(25% off!)"));

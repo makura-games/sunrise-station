@@ -79,22 +79,14 @@ shipyard-vessel-security-stargaze-name = «Звездочет»
 shipyard-vessel-security-stargaze-description = Крупный патрульный шаттл с орудием шаттла и энергетическими турелями.
 
 shipyard-console-currency-account = Верфь
-shipyard-console-currency-balance-label = Баланс:
-shipyard-console-currency-amount = {$amount} { $currencyId ->
-    [SalvageTicket] { $amount ->
-        [one] тикет
-        [few] тикета
-        *[other] тикетов
+shipyard-console-currency-balance-label = { $currencyId ->
+    [SalvageTicket] Тикеты:
+    [Doubloon] Дублоны:
+    *[other] Баланс ({$currency}):
     }
-    [Doubloon] { $amount ->
-        [one] дублон
-        [few] дублона
-        *[other] дублонов
-    }
-    *[other] {$currency}
-    }
-shipyard-console-currency-price = { shipyard-console-currency-amount }
-shipyard-console-currency-sell-value = Возврат: { shipyard-console-currency-amount }
+shipyard-console-currency-amount = {$amount}
+shipyard-console-currency-price = {$value}
+shipyard-console-currency-sell-value = Возврат: {$value}
 shipyard-console-currency-deposit = На счёт верфи внесено {$amount} {$currency}.
 shipyard-console-currency-insufficient = Недостаточно: {$currency}. Требуется: {$cost}.
 shipyard-console-currency-purchase-announcement = Покупка шаттла: {$ship} за {$cost} {$currency}.

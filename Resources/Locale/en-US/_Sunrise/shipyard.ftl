@@ -79,20 +79,14 @@ shipyard-vessel-security-stargaze-name = Stargaze
 shipyard-vessel-security-stargaze-description = A large patrol shuttle with a shuttle cannon and energy turrets.
 
 shipyard-console-currency-account = Shipyard
-shipyard-console-currency-balance-label = Balance:
-shipyard-console-currency-amount = {$amount} { $currencyId ->
-    [SalvageTicket] { $amount ->
-        [one] ticket
-        *[other] tickets
+shipyard-console-currency-balance-label = { $currencyId ->
+    [SalvageTicket] Tickets:
+    [Doubloon] Doubloons:
+    *[other] Balance ({$currency}):
     }
-    [Doubloon] { $amount ->
-        [one] doubloon
-        *[other] doubloons
-    }
-    *[other] {$currency}
-    }
-shipyard-console-currency-price = { shipyard-console-currency-amount }
-shipyard-console-currency-sell-value = Return: { shipyard-console-currency-amount }
+shipyard-console-currency-amount = {$amount}
+shipyard-console-currency-price = {$value}
+shipyard-console-currency-sell-value = Return: {$value}
 shipyard-console-currency-deposit = Deposited {$amount} {$currency} into the shipyard account.
 shipyard-console-currency-insufficient = Insufficient {$currency}. Required: {$cost}.
 shipyard-console-currency-purchase-announcement = Shuttle purchase: {$ship} for {$cost} {$currency}.

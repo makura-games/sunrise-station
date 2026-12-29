@@ -52,11 +52,11 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
         }
 
         BalanceTitle.Text = Loc.GetString(state.CurrencyStackType != null
-            ? "shipyard-console-currency-balance-label" : "shipyard-console-balance-label");
+            ? "shipyard-console-currency-balance-label" : "shipyard-console-balance-label",
+            ("currency", currency ?? string.Empty), ("currencyId", state.CurrencyStackType?.Id ?? string.Empty));
         BalanceLabel.Text = Loc.GetString(state.CurrencyStackType != null
             ? "shipyard-console-currency-amount" : "shipyard-console-credits-amount",
-            ("amount", state.Balance), ("currency", currency ?? string.Empty),
-            ("currencyId", state.CurrencyStackType?.Id ?? string.Empty));
+            ("amount", state.Balance));
         var currentShuttleName = state.CurrentShuttle is { } currentShuttle &&
             _prototype.TryIndex(currentShuttle, out ShipyardVesselPrototype? currentPrototype)
                 ? Loc.GetString(currentPrototype.Name)
@@ -66,8 +66,7 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
             ? string.Empty
             : Loc.GetString(state.CurrencyStackType != null
                 ? "shipyard-console-currency-sell-value" : "shipyard-console-sell-value",
-                ("value", state.CurrentShuttleSellValue), ("amount", state.CurrentShuttleSellValue),
-                ("currency", currency ?? string.Empty), ("currencyId", state.CurrencyStackType?.Id ?? string.Empty));
+                ("value", state.CurrentShuttleSellValue));
         SellButton.Disabled = currentShuttleName == null || state.TransactionPending;
         var minimumCommission = Math.Round((1d - state.MaximumSellRate) * 100d);
         var maximumCommission = Math.Round((1d - state.MinimumSellRate) * 100d);
@@ -116,15 +115,15 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
             });
             var pricing = new BoxContainer
             {
-                Orientation = BoxContainer.LayoutOrientation.Vertical,
+                Orientation = BoxContainer.LayoutOrientation.Horizontal,
+                SeparationOverride = 4,
                 VerticalAlignment = VAlignment.Center,
             };
             pricing.AddChild(new Label
             {
                 Text = Loc.GetString(state.CurrencyStackType != null
                     ? "shipyard-console-currency-price" : "shipyard-console-price",
-                    ("value", vessel.Price), ("amount", vessel.Price), ("currency", currency ?? string.Empty),
-                    ("currencyId", state.CurrencyStackType?.Id ?? string.Empty)),
+                    ("value", vessel.Price)),
                 MinWidth = 105,
                 HorizontalAlignment = HAlignment.Right,
                 VerticalAlignment = VAlignment.Center,
