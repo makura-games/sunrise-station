@@ -1,60 +1,37 @@
-using Content.Shared._Sunrise.Weapons.Ranged;
 using Content.Shared.Electrocution;
 using Content.Shared.Inventory;
 using Content.Shared.Popups;
-using Robust.Shared.Network;
 using Content.Shared.Weapons.Ranged.Events;
+using Robust.Shared.Timing;
 
 namespace Content.Shared._Sunrise.Electrocution;
 
 public sealed partial class InsulatedGunSystem : EntitySystem
 {
-    [Dependency] private INetManager _net = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IGameTiming _timing = default!;
+
+    private static readonly TimeSpan PopupCooldown = TimeSpan.FromSeconds(1);
 
     public override void Initialize()
     {
         base.Initialize();
 
         SubscribeLocalEvent<InsulatedComponent, InventoryRelayedEvent<ShotAttemptedEvent>>(OnShootAttempted);
-        SubscribeLocalEvent<ThickFingersComponent, ShotAttemptedEvent>(OnThickFingersShootAttempted);
     }
 
     private void OnShootAttempted(
         Entity<InsulatedComponent> ent,
         ref InventoryRelayedEvent<ShotAttemptedEvent> args)
     {
-        if (ent.Comp.PreventOperatingGuns)
-            BlockStandardTrigger(ref args.Args);
-    }
-
-    private void OnThickFingersShootAttempted(Entity<ThickFingersComponent> ent, ref ShotAttemptedEvent args)
-    {
-        if (ent.Owner == args.User)
-            BlockStandardTrigger(ref args);
-    }
-
-    private void BlockStandardTrigger(ref ShotAttemptedEvent args)
-    {
-        if (args.Cancelled || args.Used.Comp.BigTrigger)
+        if (args.Args.Cancelled || !ent.Comp.PreventOperatingGuns || args.Args.Used.Comp.BigTrigger)
             return;
 
-        args.Cancel();
-        if (args.ServerTriggerGuardPopup)
-        {
-            if (_net.IsServer)
-                _popup.PopupEntity(Loc.GetString("gun-Insulated-gloves"), args.User, args.User);
-
-            return;
-        }
-
-        if (_net.IsServer)
+        args.Args.Cancel();
+        if (!_timing.IsFirstTimePredicted || _timing.CurTime < ent.Comp.NextGunPopup)
             return;
 
-        var blocked = new TriggerGuardShotBlockedEvent(args.User, args.Used.Comp.UseKey);
-        RaiseLocalEvent(ref blocked);
+        ent.Comp.NextGunPopup = _timing.CurTime + PopupCooldown;
+        _popup.PopupEntity(Loc.GetString("gun-insulated-gloves"), args.Args.User, args.Args.User);
     }
 }
-
-[ByRefEvent]
-public readonly record struct TriggerGuardShotBlockedEvent(EntityUid User, bool PrimaryFire);

@@ -232,7 +232,6 @@ public sealed partial class GunSystem : SharedGunSystem
             Coordinates = GetNetCoordinates(coordinates),
             Gun = GetNetEntity(gun),
             Continuous = _cfg.GetCVar(CCVars.ControlHoldToAttackRanged),
-            RequestTriggerGuardPopup = _triggerGuardPopup.RequestServerPopup(useKey), // Sunrise added - предупреждение без предикта
         });
     }
 

@@ -29,7 +29,4 @@ public sealed class RequestShootEvent : EntityEventArgs
     /// If true, the gun will continue firing until a stop event is sent from the client.
     /// </summary>
     public bool Continuous;
-
-    // Sunrise added - без предикта первое нажатие запрашивает предупреждение у сервера.
-    public bool RequestTriggerGuardPopup;
 }

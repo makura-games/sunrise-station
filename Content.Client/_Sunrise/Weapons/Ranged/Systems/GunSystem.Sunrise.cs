@@ -1,4 +1,3 @@
-using Content.Client._Sunrise.Weapons.Ranged;
 using Content.Client.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Client.GameObjects;
@@ -8,8 +7,6 @@ namespace Content.Client.Weapons.Ranged.Systems
 {
     public sealed partial class GunSystem
     {
-        [Dependency] private TriggerGuardPopupSystem _triggerGuardPopup = default!;
-
         // Sunrise-Edit start - restore SetMagState for BatteryWeaponFireModesVisualSystem
         public void SetMagState(EntityUid uid, string? magState, bool force = false, MagazineVisualsComponent? component = null)
         {
