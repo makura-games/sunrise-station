@@ -3,6 +3,7 @@ using System;
 using System.Linq;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.Administration.Managers;
+using Content.Server.Administration.Systems;
 using Content.Shared._Sunrise.Ghost;
 using Content.Shared.Access.Systems;
 using Content.Shared.Actions;
@@ -15,6 +16,7 @@ using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
+using Content.Shared.Solar;
 using Content.Shared.Throwing;
 using Content.Shared.UserInterface;
 using Content.Shared.Verbs;
@@ -114,8 +116,10 @@ public sealed class AdminGhostTests : GameTest
             Assert.That(hasAdminData, Is.True);
             Assert.That(player.AttachedEntity, Is.Not.Null);
 
-            // Имя агоста подписано должностью администратора, а его ID-карта сохраняет обычное имя.
+            // Имя агоста подписано должностью администратора и отражается в админском списке, а ID-карта сохраняет обычное имя.
             Assert.That(entMan.GetComponent<MetaDataComponent>(ghost).EntityName, Does.Contain(AdminTitle));
+            var adminSystem = entMan.System<AdminSystem>();
+            Assert.That(adminSystem.GetCachedPlayerInfo(player.UserId)?.CharacterName, Does.Contain(AdminTitle));
             var idCardSystem = entMan.System<SharedIdCardSystem>();
             Assert.That(idCardSystem.TryFindIdCard(ghost, out var idCard), Is.True);
             Assert.That(idCard.Comp.FullName, Does.Not.Contain(AdminTitle));
@@ -263,17 +267,31 @@ public sealed class AdminGhostTests : GameTest
 
         EntityUid crate = default;
         var pullStarted = false;
+        var externalUiOpened = false;
+        var selfUiOpened = false;
         await server.WaitPost(() =>
         {
             var pullingSystem = entMan.System<PullingSystem>();
+            var uiSystem = entMan.System<SharedUserInterfaceSystem>();
+            var activatableUiSystem = entMan.System<ActivatableUISystem>();
+            var aui = entMan.GetComponent<ActivatableUIComponent>(singleUserUi);
+
             crate = entMan.SpawnEntity("CrateGenericSteel", testMap.GridCoords);
             pullStarted = pullingSystem.TryStartPull(ghost, crate);
+
+            activatableUiSystem.SetCurrentSingleUser(singleUserUi, ghost, aui);
+            externalUiOpened = uiSystem.TryOpenUi(singleUserUi, aui.Key!, ghost);
+            selfUiOpened = uiSystem.TryOpenUi(ghost, SolarControlConsoleUiKey.Key, ghost);
         });
 
         await server.WaitAssertion(() =>
         {
+            var aui = entMan.GetComponent<ActivatableUIComponent>(singleUserUi);
             Assert.That(pullStarted, Is.True);
             Assert.That(entMan.GetComponent<PullerComponent>(ghost).Pulling, Is.EqualTo(crate));
+            Assert.That(externalUiOpened, Is.True);
+            Assert.That(aui.CurrentSingleUser, Is.EqualTo(ghost));
+            Assert.That(selfUiOpened, Is.True);
         });
 
         var reRestricted = false;
@@ -287,9 +305,15 @@ public sealed class AdminGhostTests : GameTest
         await server.WaitAssertion(() =>
         {
             var comp = entMan.GetComponent<InteractionRestrictionComponent>(ghost);
+            var uiSystem = entMan.System<SharedUserInterfaceSystem>();
+            var aui = entMan.GetComponent<ActivatableUIComponent>(singleUserUi);
             Assert.That(reRestricted, Is.True);
             Assert.That(comp.InteractionRestricted, Is.True);
             Assert.That(entMan.GetComponent<PullerComponent>(ghost).Pulling, Is.Null);
+            // При повторном включении самозапрета внешняя singleUser-консоль освобождается, а собственный BUI остаётся открыт.
+            Assert.That(uiSystem.IsUiOpen(singleUserUi, aui.Key!, ghost), Is.False);
+            Assert.That(aui.CurrentSingleUser, Is.Null);
+            Assert.That(uiSystem.IsUiOpen(ghost, SolarControlConsoleUiKey.Key, ghost), Is.True);
         });
     }
 }

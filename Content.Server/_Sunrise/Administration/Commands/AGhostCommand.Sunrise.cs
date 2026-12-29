@@ -1,4 +1,5 @@
 using Content.Server.Administration.Managers;
+using Content.Server.Administration.Systems;
 using Robust.Shared.Player;
 
 // ReSharper disable once CheckNamespace
@@ -30,5 +31,8 @@ public sealed partial class AGhostCommand
                 ("title", adminTitle),
                 ("name", ghostName)),
             raiseEvents: false);
+
+        // При raiseEvents: false не отправляется EntityRenamedEvent, поэтому обновляем список игроков вручную.
+        _entities.System<AdminSystem>().UpdatePlayerList(player);
     }
 }

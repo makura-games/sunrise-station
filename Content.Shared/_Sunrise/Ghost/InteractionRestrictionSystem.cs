@@ -21,7 +21,9 @@ public sealed partial class InteractionRestrictionSystem : EntitySystem
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private PullingSystem _pulling = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private EntityQuery<ActivatableUIComponent> _activatableUiQuery = default!;
+    [Dependency] private EntityQuery<UserInterfaceUserComponent> _uiUserQuery = default!;
 
     [SubscribeLocalEvent]
     private void OnMapInit(Entity<InteractionRestrictionComponent> ent, ref MapInitEvent args)
@@ -154,6 +156,9 @@ public sealed partial class InteractionRestrictionSystem : EntitySystem
             return false;
         }
 
+        if (value)
+            CloseExternalSingleUserUis(ent.Owner);
+
         SetInteractionRestricted(ent, value);
         return true;
     }
@@ -178,6 +183,36 @@ public sealed partial class InteractionRestrictionSystem : EntitySystem
             : "admin-ghost-interaction-restricted-off");
 
         _popup.PopupEntity(message, ent.Owner, ent.Owner);
+    }
+
+    private void CloseExternalSingleUserUis(EntityUid user)
+    {
+        if (!_uiUserQuery.TryComp(user, out var uiUser) || uiUser.OpenInterfaces.Count == 0)
+            return;
+
+        List<(EntityUid Target, Enum Key)>? toClose = null;
+        foreach (var (target, keys) in uiUser.OpenInterfaces)
+        {
+            if (target == user
+                || !_activatableUiQuery.TryComp(target, out var aui)
+                || !aui.SingleUser
+                || aui.Key == null
+                || !keys.Contains(aui.Key))
+            {
+                continue;
+            }
+
+            toClose ??= new List<(EntityUid, Enum)>();
+            toClose.Add((target, aui.Key));
+        }
+
+        if (toClose == null)
+            return;
+
+        foreach (var (target, key) in toClose)
+        {
+            _ui.CloseUi(target, key, user);
+        }
     }
 
     private void CancelIfRestricted(Entity<InteractionRestrictionComponent> ent, CancellableEntityEventArgs args)
