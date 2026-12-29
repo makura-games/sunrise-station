@@ -542,7 +542,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             }
             var missEvent = new MeleeHitEvent(new List<EntityUid>(), user, meleeUid, damage, null);
             RaiseLocalEvent(meleeUid, missEvent);
-            FinishCombatHit(missEvent, missedTarget: target); // Sunrise added - сохраняем цель промаха
+            FinishCombatHit(missEvent); // Sunrise added - промах не подтверждает цель удара
             _meleeSound.PlaySwingSound(user, meleeUid, component);
             return;
         }

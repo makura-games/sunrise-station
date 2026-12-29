@@ -25,7 +25,8 @@ public enum SunriseCombatAction
 }
 
 public readonly record struct CombatParticipant(MapCoordinates Position, Vector2 Velocity, bool Down,
-    bool Alive = false, bool Unarmed = false, EntityUid? HeldTarget = null)
+    bool Alive = false, bool Unarmed = false, EntityUid? HeldTarget = null,
+    bool Dead = false, bool Critical = false, Vector2 Facing = default, SunriseGrabStage? HeldStage = null)
 {
     public float Speed => Velocity.Length();
 }
@@ -80,8 +81,7 @@ public sealed partial class SharedCombatActionSystem : EntitySystem
     internal CombatSnapshot Capture(EntityUid user, EntityUid? target)
     {
         var actor = Sample(user);
-        var stage = actor.HeldTarget == target && target != null
-            && TryComp<SunriseGrabbedComponent>(target, out var grab) ? grab.Stage : (SunriseGrabStage?) null;
+        var stage = actor.HeldTarget == target ? actor.HeldStage : null;
         return new(actor, target is { } uid && !Deleted(uid) ? Sample(uid) : null, stage);
     }
 
@@ -96,8 +96,13 @@ public sealed partial class SharedCombatActionSystem : EntitySystem
         => !_hands.TryGetActiveItem(uid, out var item) || HasComp<VirtualItemComponent>(item);
 
     private CombatParticipant Sample(EntityUid uid)
-        => new(_transform.GetMapCoordinates(uid), _physics.GetMapLinearVelocity(uid), _standing.IsDown(uid),
-            _mobs.IsAlive(uid), IsUnarmed(uid), HeldTarget(uid));
+    {
+        var held = HeldTarget(uid);
+        return new(_transform.GetMapCoordinates(uid), _physics.GetMapLinearVelocity(uid), _standing.IsDown(uid),
+            _mobs.IsAlive(uid), IsUnarmed(uid), held, _mobs.IsDead(uid), _mobs.IsCritical(uid),
+            _transform.GetWorldRotation(uid).ToWorldVec(),
+            held is { } target ? Comp<SunriseGrabbedComponent>(target).Stage : null);
+    }
 
     internal void ResolveAction(SunriseCombatResolvedEvent result)
     {

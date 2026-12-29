@@ -188,8 +188,10 @@ public sealed class GrabTest : InteractionTest
         {
             Assert.That(GetEvents<SunriseCombatResolvedEvent>(user).Select(e => e.Action),
                 Is.EqualTo(new[] { SunriseCombatAction.Miss, SunriseCombatAction.Disarm }));
-            Assert.That(GetEvents<MartialInputEvent>(user).Select(e => e.Context.Kind),
+            var inputs = GetEvents<MartialInputEvent>(user).Select(e => e.Context).ToArray();
+            Assert.That(inputs.Select(input => input.Kind),
                 Is.EqualTo(new[] { MartialInput.Miss, MartialInput.Disarm }));
+            Assert.That(inputs[0].Target, Is.Null);
             AssertEvent<SunriseBeforeMeleeDamageEvent>(user, count: 0);
         });
     }

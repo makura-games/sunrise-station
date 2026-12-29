@@ -1,5 +1,6 @@
 using Content.Shared._Sunrise.Combat.MartialArts.Conditions;
 using Content.Shared._Sunrise.Combat.MartialArts.Effects;
+using Content.Shared._Sunrise.Combat.MartialArts.Modifiers;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Array;
 
@@ -42,6 +43,8 @@ public sealed partial class MartialMovePrototype : IPrototype, IInheritingProtot
     [DataField] public MartialTargetPolicy TargetPolicy;
     /// <summary>Дополнительные условия выполнения; заданный список заменяет унаследованный.</summary>
     [DataField] public MartialCondition[] Conditions = [];
+    /// <summary>Сила приёма, вычисляемая один раз перед событием выполнения. По умолчанию равна единице.</summary>
+    [DataField] public MartialValue? Power;
     /// <summary>Эффекты, применяемые при выполнении приёма; заданный список заменяет унаследованный.</summary>
     [DataField(required: true)] public MartialEffect[] Effects = default!;
 }

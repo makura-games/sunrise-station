@@ -53,20 +53,29 @@ internal static class MartialMatcher
         if (candidate.Complete || matched <= 0 || matched >= candidate.Move.Sequence.Length || waitTime <= 0)
             return false;
 
-        var next = candidate.Move.Sequence[matched];
-        var minimumGap = next.MinGap ?? 0;
-        var maximumGap = Math.Min(waitTime, comboWindow.TotalSeconds);
-        if (next.MaxGap is { } stepMaximum)
-            maximumGap = Math.Min(maximumGap, stepMaximum);
-        if (candidate.Move.MaxGap is { } moveMaximum)
-            maximumGap = Math.Min(maximumGap, moveMaximum);
-        if (candidate.Move.MaxDuration is { } duration)
+        var window = WaitWindow(comboWindow, waitTime);
+        var remaining = candidate.Move.MaxDuration is { } duration
+            ? TimeSpan.FromSeconds(duration) - (history[candidate.End - 1].Time - history[candidate.Start].Time)
+            : TimeSpan.MaxValue;
+        for (var i = matched; i < candidate.Move.Sequence.Length; i++)
         {
-            var elapsed = (history[candidate.End - 1].Time - history[candidate.Start].Time).TotalSeconds;
-            maximumGap = Math.Min(maximumGap, duration - elapsed);
+            var step = candidate.Move.Sequence[i];
+            var gap = TimeSpan.FromSeconds(step.MinGap ?? 0);
+            if (gap >= window || gap > remaining
+                || step.MaxGap is { } max && gap > TimeSpan.FromSeconds(max)
+                || candidate.Move.MaxGap is { } limit && gap > TimeSpan.FromSeconds(limit))
+                return false;
+
+            remaining -= gap;
         }
 
-        return minimumGap < waitTime && minimumGap < comboWindow.TotalSeconds && minimumGap <= maximumGap;
+        return true;
+    }
+
+    internal static TimeSpan WaitWindow(TimeSpan comboWindow, float waitTime)
+    {
+        var wait = TimeSpan.FromSeconds(waitTime);
+        return wait < comboWindow ? wait : comboWindow;
     }
 
     internal static bool Preferred(MartialMovePrototype move, MartialMovePrototype? best)

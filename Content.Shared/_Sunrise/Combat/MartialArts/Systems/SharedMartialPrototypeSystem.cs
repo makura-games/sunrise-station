@@ -6,6 +6,7 @@ using Content.Shared._Sunrise.Combat.MartialArts.Effects;
 using Content.Shared._Sunrise.Combat.MartialArts.Modifiers;
 using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
 using Robust.Shared.Prototypes;
+using Kind = Content.Shared._Sunrise.Combat.MartialArts.Conditions.MartialConditionKind;
 
 namespace Content.Shared._Sunrise.Combat.MartialArts.Systems;
 
@@ -142,6 +143,9 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
                     Check(!step.RequireDamage || step.Kind is MartialInput.Harm or MartialInput.WeaponHit,
                         move.ID, "damage requirement needs a damaging input");
                 }
+                ValidateConditions(move.ID, move.Conditions);
+                if (move.Power != null)
+                    ValidateValue(move.ID, move.Power);
                 ValidateEffects(move.ID, move.Effects, out _);
             }
 
@@ -149,6 +153,7 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
             {
                 Check(passive.Trigger.Length > 0 && passive.Chance is >= 0 and <= 1 && NonNegative(passive.Cooldown),
                     passive.ID, "invalid trigger, chance or cooldown");
+                ValidateConditions(passive.ID, passive.Conditions);
                 ValidateEffects(passive.ID, passive.Effects, out _);
             }
         }
@@ -309,8 +314,13 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
             for (var i = 0; i < right.Length; i++)
             {
                 var second = right[i];
-                if (matched[i] || first.Kind != second.Kind || first.Subject != second.Subject
-                    || first.Sample != second.Sample || first.Invert != second.Invert)
+                if (matched[i] || first.Kind != second.Kind || first.EffectiveSubject != second.EffectiveSubject
+                    || first.Sample.GetValueOrDefault() != second.Sample.GetValueOrDefault()
+                    || first.Scope.GetValueOrDefault() != second.Scope.GetValueOrDefault() || first.Invert != second.Invert
+                    || first.Min != second.Min || first.Max != second.Max || first.MinStage != second.MinStage
+                    || first.MaxStage != second.MaxStage || first.Slot != second.Slot || first.Tag != second.Tag
+                    || first.Status != second.Status || first.Counter != second.Counter || first.Radius != second.Radius
+                    || !SameConditions(first.Conditions, second.Conditions))
                     continue;
 
                 matched[i] = true;
@@ -325,11 +335,110 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
         return true;
     }
 
-    private static void ValidateValue(string id, MartialValue value)
+    /// <summary>Проверяет дерево условий при загрузке приёмов и пассивных способностей.</summary>
+    public void ValidateConditions(string id, MartialCondition[] conditions)
+        => ValidateConditions(id, conditions, 1);
+
+    private void ValidateConditions(string id, MartialCondition[] conditions, int depth)
     {
-        Check(value.Constant.HasValue != value.Source.HasValue && float.IsFinite(value.Constant ?? 0)
+        foreach (var c in conditions)
+        {
+            Check(depth <= 16 && Enum.IsDefined(c.Kind), id, "invalid condition or nesting exceeds 16");
+            ValidateParticipants(id, c);
+            ValidateBounds(id, c);
+            ValidateFields(id, c);
+            if (c.Conditions.Length > 0)
+                ValidateConditions(id, c.Conditions, depth + 1);
+        }
+    }
+
+    private static void ValidateParticipants(string id, MartialCondition c)
+    {
+        if (c.Kind is Kind.All or Kind.Any or Kind.Not)
+        {
+            Check(c.Subject == null && c.Sample == null, id, "logical groups cannot define subject or sample");
+            Check(c.Kind == Kind.Not ? c.Conditions.Length == 1 : c.Conditions.Length > 0,
+                id, "All/Any require children, Not requires one child");
+            return;
+        }
+
+        Check(c.Conditions.Length == 0, id, "only groups accept nested conditions");
+        Check(Enum.IsDefined(c.EffectiveSubject) && Enum.IsDefined(c.Sample.GetValueOrDefault()),
+            id, "invalid condition subject or sample");
+        if (c.Sample == MartialSample.Snapshot)
+            Check(c.Subject != MartialSubject.Weapon && c.Kind is Kind.Standing or Kind.Down or Kind.Alive
+                or Kind.Critical or Kind.Dead or Kind.Holding or Kind.Unarmed or Kind.Speed or Kind.Direction
+                or Kind.Distance or Kind.GrabStage or Kind.DifferentEntities, id, "condition has no snapshot data");
+    }
+
+    private static void ValidateBounds(string id, MartialCondition c)
+    {
+        var numeric = c.Kind is Kind.Stamina or Kind.FreeHands or Kind.Direction or Kind.Distance
+            or Kind.Speed or Kind.Counter;
+        var hasBounds = c.Min != null || c.Max != null;
+        Check(c.Kind == Kind.Status || numeric == hasBounds, id, $"invalid bounds for {c.Kind}");
+        Check(!(c.Min > c.Max) && ValidBound(c.Kind, c.Min) && ValidBound(c.Kind, c.Max),
+            id, $"invalid {c.Kind} range");
+
+        if (c.MinStage != null || c.MaxStage != null)
+            Check(c.Kind == Kind.GrabStage && !(c.MinStage > c.MaxStage)
+                && (c.MinStage == null || Enum.IsDefined(c.MinStage.Value))
+                && (c.MaxStage == null || Enum.IsDefined(c.MaxStage.Value)), id, "invalid grab stage range");
+    }
+
+    private static bool ValidBound(Kind kind, float? bound)
+    {
+        if (bound is not { } value)
+            return true;
+        if (!float.IsFinite(value))
+            return false;
+        return kind switch
+        {
+            Kind.Direction => value is >= 0 and <= 180,
+            Kind.FreeHands => value >= 0 && value == MathF.Truncate(value),
+            Kind.Counter => true,
+            _ => value >= 0,
+        };
+    }
+
+    private void ValidateFields(string id, MartialCondition c)
+    {
+        Check(c.Kind == Kind.Equipped ? !string.IsNullOrWhiteSpace(c.Slot) : c.Slot == null, id, "invalid slot");
+        ValidateCounter(id, c.Kind == Kind.Counter, c.Counter, c.Scope, c.EffectiveSubject);
+        Check(c.Kind == Kind.Status ? c.Status is { } status && _prototypes.HasIndex(status) : c.Status == null,
+            id, "invalid status");
+        Check(c.Kind == Kind.Territory ? c.Radius is { } radius && Positive(radius) : c.Radius == null,
+            id, "invalid territory radius");
+        if (c.Tag is { } tag)
+            Check(c.Kind is Kind.Weapon or Kind.Equipped or Kind.Tag or Kind.Territory && _prototypes.HasIndex(tag),
+                id, "invalid tag");
+        else
+            Check(c.Kind is not (Kind.Tag or Kind.Territory), id, "missing tag");
+    }
+
+    private static void ValidateCounter(string id, bool isCounter, string? name, MartialScope? scope, MartialSubject subject)
+    {
+        Check(isCounter ? !string.IsNullOrWhiteSpace(name) : name == null && scope == null, id, "invalid counter");
+        Check(Enum.IsDefined(scope.GetValueOrDefault()) && (scope != MartialScope.Pair || subject != MartialSubject.Weapon),
+            id, "pair counters require a user or target");
+    }
+
+    private void ValidateValue(string id, MartialValue value, int depth = 1)
+    {
+        ValidateCounter(id, value.Source == MartialSource.Counter, value.Counter, value.Scope, value.Subject);
+        Check(depth <= 16 && value.Constant.HasValue != value.Source.HasValue && float.IsFinite(value.Constant ?? 0)
             && float.IsFinite(value.Exponent) && float.IsFinite(value.Min ?? 0) && float.IsFinite(value.Max ?? 0)
-            && !(value.Min > value.Max), id, "invalid numeric value");
+            && float.IsFinite(value.Scale) && float.IsFinite(value.Offset) && !(value.Min > value.Max)
+            && Enum.IsDefined(value.Subject) && (value.Source == null || Enum.IsDefined(value.Source.Value))
+            && (value.Operation == null || Enum.IsDefined(value.Operation.Value))
+            && value.Operation.HasValue == (value.Operand != null)
+            && (value.Source == MartialSource.RemainingStatus) == value.Status.HasValue
+            && (value.Status is not { } status || _prototypes.HasIndex(status))
+            && (value.Source == MartialSource.RandomRange) == (value.Range != null)
+            && (value.Range is not { } range || float.IsFinite(range.Min) && float.IsFinite(range.Max)
+                && range.Min <= range.Max && float.IsFinite(range.Max - range.Min)), id, "invalid numeric value");
+        if (value.Operand != null)
+            ValidateValue(id, value.Operand, depth + 1);
     }
 
     private static bool Positive(float value) => float.IsFinite(value) && value > 0;

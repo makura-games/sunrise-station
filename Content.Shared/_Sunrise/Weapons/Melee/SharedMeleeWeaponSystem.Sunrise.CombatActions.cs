@@ -73,36 +73,24 @@ public abstract partial class SharedMeleeWeaponSystem
         if (candidateIsMob != currentIsMob)
             return candidateIsMob;
 
-        if (attack.Snapshots != null
-            && TryGetSnapshot(attack, candidate, out var candidateSnapshot)
-            && TryGetSnapshot(attack, current, out var currentSnapshot)
-            && candidateSnapshot.User.Position.MapId == candidateSnapshot.Target?.Position.MapId
-            && currentSnapshot.User.Position.MapId == currentSnapshot.Target?.Position.MapId)
+        var candidateSnapshot = GetSnapshot(attack, candidate);
+        var currentSnapshot = GetSnapshot(attack, current);
+        if (candidateSnapshot is { } candidateState && candidateState.Target is { } candidateTarget
+            && currentSnapshot is { } currentState && currentState.Target is { } currentTarget
+            && candidateState.User.Position.MapId == candidateTarget.Position.MapId
+            && currentState.User.Position.MapId == currentTarget.Position.MapId)
         {
-            var userPosition = candidateSnapshot.User.Position.Position;
-            return Vector2.DistanceSquared(userPosition, candidateSnapshot.Target.Value.Position.Position)
-                < Vector2.DistanceSquared(userPosition, currentSnapshot.Target!.Value.Position.Position);
+            var userPosition = candidateState.User.Position.Position;
+            var candidateDistance = Vector2.DistanceSquared(userPosition, candidateTarget.Position.Position);
+            var currentDistance = Vector2.DistanceSquared(userPosition, currentTarget.Position.Position);
+            if (candidateDistance != currentDistance)
+                return candidateDistance < currentDistance;
         }
 
-        return false;
+        return candidate.CompareTo(current) < 0;
     }
 
-    private static bool TryGetSnapshot(CombatHit attack, EntityUid target, out CombatSnapshot snapshot)
-    {
-        foreach (var (candidate, value) in attack.Snapshots ?? [])
-        {
-            if (candidate != target)
-                continue;
-
-            snapshot = value;
-            return true;
-        }
-
-        snapshot = default;
-        return false;
-    }
-
-    private void FinishCombatHit(MeleeHitEvent hit, CombatHit attack = default, EntityUid? missedTarget = null)
+    private void FinishCombatHit(MeleeHitEvent hit, CombatHit attack = default)
     {
         if (_netMan.IsClient || TryComp<ExecutionComponent>(hit.Weapon, out var execution) && execution.Executing)
             return;
@@ -121,7 +109,7 @@ public abstract partial class SharedMeleeWeaponSystem
             return;
 
         _combatActions.ResolveAction(new(attack.Id == 0 ? _combatActions.NextId() : attack.Id,
-            hit.User, target ?? missedTarget, action, hit.Weapon, hit.Direction != null,
+            hit.User, target, action, hit.Weapon, hit.Direction != null,
             Snapshot: attack.Snapshot, DealtDamage: attack.DealtDamage));
     }
 }
