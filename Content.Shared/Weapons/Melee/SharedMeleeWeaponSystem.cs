@@ -624,7 +624,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         var resistanceBypass = false; // Sunrise-edit ПКМ не пробивает броню
         var entities = GetEntityList(ev.Entities);
 
-        entities = entities.Where(e => !_tagSystem.HasTag(e, IgnoreMeleeTag)).ToList(); //Sunrise-edit
+        entities = entities.Distinct().Where(e => !_tagSystem.HasTag(e, IgnoreMeleeTag)).ToList(); // Sunrise edit - клиент мог прислать одну цель несколько раз и умножить урон (space-wizards #46299)
 
         if (entities.Count == 0)
         {
