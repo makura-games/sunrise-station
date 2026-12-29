@@ -27,5 +27,14 @@ ent-SunriseBoxSurvivalSyndicateNitrogen = { ent-BoxSurvivalSyndicate }
 ent-BoxSurvivalSyndicateWithoutGas = extended-capacity survival box
     .desc = It's a box with basic internals inside. This one is labelled to contain an extended-capacity tank.
     .suffix = Syndicate
+ent-SunriseBoxSurvivalMagistrat = { ent-BoxSurvival }
+    .desc = { ent-BoxSurvival.desc }
+    .suffix = Magistrate, O2
+ent-SunriseBoxSurvivalMagistratNitrogen = { ent-BoxSurvivalNitrogen }
+    .desc = { ent-BoxSurvivalNitrogen.desc }
+    .suffix = Magistrate, N2
+ent-SunriseBoxSurvivalMagistratWithoutGas = { ent-BoxSurvival }
+    .desc = { ent-BoxSurvival.desc }
+    .suffix = Magistrate, without gas
 
 label-box-survival-without-gas = without gas cylinder

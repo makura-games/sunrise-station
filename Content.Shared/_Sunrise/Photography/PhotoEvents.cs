@@ -41,3 +41,23 @@ public sealed class PhotoPreviewEvent(PhotoLink link, bool reload = false) : Ent
     public readonly PhotoLink Link = link;
     public readonly bool Reload = reload;
 }
+
+[Serializable, NetSerializable]
+public enum SunriseInstantCameraUiKey : byte
+{
+    Key,
+}
+
+[Serializable, NetSerializable]
+public sealed class SunriseTakePhotoMessage(PhotoAim aim, bool flash) : BoundUserInterfaceMessage
+{
+    public readonly PhotoAim Aim = aim;
+    public readonly bool Flash = flash;
+}
+
+[Serializable, NetSerializable]
+public sealed class SunriseInstantCameraState(int remaining, TimeSpan readyAt) : BoundUserInterfaceState
+{
+    public readonly int Remaining = remaining;
+    public readonly TimeSpan ReadyAt = readyAt;
+}

@@ -22,6 +22,7 @@ public sealed partial class PhotoUiFragment : BoxContainer
     public event Action? OnRequestGallery;
     public event Action<bool>? OnToggleFlash;
 
+    [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private IEntityManager _entityManager = default!;
 
@@ -29,6 +30,7 @@ public sealed partial class PhotoUiFragment : BoxContainer
     private int _remainingTenths;
     private string? _albumCount;
     private bool _serverCameraReady = true;
+    private TimeSpan? _printReadyAt;
 
     private readonly Robust.Shared.Graphics.Eye _previewEye;
 
@@ -81,7 +83,8 @@ public sealed partial class PhotoUiFragment : BoxContainer
     protected override void ExitedTree()
     {
         base.ExitedTree();
-        _entityManager.System<PhotoOverlaySystem>().SetOverlayEnabled(false);
+        if (CameraTabs.Visible || _printReadyAt != null)
+            _entityManager.System<PhotoOverlaySystem>().SetOverlayEnabled(false);
     }
 
     internal enum CameraTab
@@ -173,6 +176,8 @@ public sealed partial class PhotoUiFragment : BoxContainer
     private void UpdateShutter(PhotoOverlaySystem camera)
     {
         var remaining = camera.Remaining;
+        if (_printReadyAt is { } readyAt && readyAt - _gameTiming.CurTime > remaining)
+            remaining = readyAt - _gameTiming.CurTime;
         var tenths = (int) Math.Ceiling(Math.Max(0, remaining.TotalSeconds) * 10);
         CaptureButton.Disabled = !_serverCameraReady || tenths > 0;
         if (_remainingTenths == tenths)
@@ -182,6 +187,14 @@ public sealed partial class PhotoUiFragment : BoxContainer
         CaptureButton.Text = tenths == 0
             ? Loc.GetString("photo-cartridge-capture-button")
             : Loc.GetString("photo-cartridge-wait", ("time", (tenths / 10.0).ToString("F1")));
+    }
+
+    internal void UpdateInstantCamera(SunriseInstantCameraState state)
+    {
+        CameraTabs.Visible = false;
+        _printReadyAt = state.ReadyAt;
+        _serverCameraReady = state.Remaining > 0;
+        PhotoCountLabel.Text = Loc.GetString("sunrise-camera-remaining", ("count", state.Remaining));
     }
 
     public void UpdateState(PhotoUiState state)

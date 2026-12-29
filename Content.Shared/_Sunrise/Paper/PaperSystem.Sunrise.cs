@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Photography;
 using System.Numerics;
 using Content.Shared.Access.Systems;
 using Content.Shared.Administration.Logs;
@@ -23,6 +24,9 @@ public sealed partial class PaperSystem
 
     private bool TryValidateWriteTool(Entity<PaperComponent> paper, EntityUid user)
     {
+        if (paper.Comp.EditingDisabled)
+            return false;
+
         if (_hands.GetActiveItem(user) is not { } used)
         {
             _popupSystem.PopupEntity(Loc.GetString("paper-no-write-tool"), paper, user);
@@ -125,6 +129,15 @@ public sealed partial class PaperSystem
             $"{ToPrettyString(actor):player} has filled job on {ToPrettyString(entity):entity} with: {jobEscaped}");
     }
 
+    public void SetPhotoHeader(Entity<PaperComponent> entity, PhotoLink photo)
+    {
+        entity.Comp.PhotoHeader = photo;
+        entity.Comp.EditingDisabled = true;
+        entity.Comp.Mode = PaperComponent.PaperAction.Read;
+        Dirty(entity);
+        UpdateUserInterface(entity);
+    }
+
     public void SetImageContent(Entity<PaperComponent> entity, SpriteSpecifier content, Vector2? scale = null)
     {
         entity.Comp.ImageContent = content;
@@ -144,6 +157,7 @@ public sealed partial class PaperSystem
             entity.Comp.Mode,
             entity.Comp.ImageContent,
             entity.Comp.ImageScale,
-            templateFieldsEnabled);
+            templateFieldsEnabled,
+            entity.Comp.PhotoHeader);
     }
 }

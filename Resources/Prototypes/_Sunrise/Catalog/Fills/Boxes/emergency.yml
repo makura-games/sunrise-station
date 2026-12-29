@@ -292,3 +292,46 @@
         - id: Flare
         - id: FoodBreadCottonNutriBatard
         - id: DrinkWaterBottleFull
+
+- type: entity
+  parent: BoxSurvival
+  id: SunriseBoxSurvivalMagistrat
+  suffix: Магистрат, O2
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: ClothingMaskBreath
+        - id: EmergencyOxygenTankFilled
+        - id: EmergencyMedipen
+        - id: SunriseInstantCamera
+
+- type: entity
+  parent: BoxSurvivalNitrogen
+  id: SunriseBoxSurvivalMagistratNitrogen
+  suffix: Магистрат, N2
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: ClothingMaskBreath
+        - id: EmergencyNitrogenTankFilled
+        - id: EmergencyMedipen
+        - id: SunriseInstantCamera
+
+- type: entity
+  parent: BoxSurvivalWithoutGas
+  id: SunriseBoxSurvivalMagistratWithoutGas
+  suffix: Магистрат, без газа
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: EmergencyMedipen
+        - id: Flare
+        - id: FoodSnackNutribrick
+        - id: DrinkWaterBottleFull
+        - id: SunriseInstantCamera

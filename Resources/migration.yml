@@ -1650,3 +1650,5 @@ DrinkWaterJug: JugWater
 
 #2026-09-05
 AsimovCircuitBoard: CrewsimovCircuitBoard
+
+TravelCamera: SunriseInstantCamera # Sunrise added - замена камеры на старых картах

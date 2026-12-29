@@ -33,3 +33,9 @@
   storage:
     back:
       - ToyFigurineGreytider
+
+- type: loadout
+  id: SunriseLoadoutSunriseInstantCamera
+  storage:
+    back:
+    - SunriseInstantCamera
