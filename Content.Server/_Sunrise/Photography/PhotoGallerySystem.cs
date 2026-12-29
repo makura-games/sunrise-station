@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.CopyMachine;
 using System.Linq;
 using Content.Shared._Sunrise.CartridgeLoader.Cartridges;
 using Content.Shared._Sunrise.Photography;
@@ -76,11 +77,13 @@ public sealed partial class PhotoGallerySystem : EntitySystem
     private bool HasPda(EntityUid user, EntityUid device) => EnumeratePdas(user).Contains(device);
 
     public List<PhotoEntry> AttachmentGallery(EntityUid user, EntityUid? device = null)
+        => _cfg.GetCVar(SunriseCCVars.PhotoUploadEnabled) ? PdaGallery(user, device) : [];
+
+    public List<PhotoEntry> PrinterGallery(EntityUid user) => PdaGallery(user, null);
+
+    private List<PhotoEntry> PdaGallery(EntityUid user, EntityUid? device)
     {
         var entries = new List<PhotoEntry>();
-        if (!_cfg.GetCVar(SunriseCCVars.PhotoUploadEnabled))
-            return entries;
-
         if (device is { } pda)
             Add(pda);
         else
@@ -104,14 +107,23 @@ public sealed partial class PhotoGallerySystem : EntitySystem
 
     public bool CanAttach(EntityUid user, PhotoLink link, EntityUid? device = null)
     {
-        return _cfg.GetCVar(SunriseCCVars.PhotoUploadEnabled) &&
-               _store.TryGetBinding(link, out var binding) && binding.Source == PhotoSource.Gallery &&
+        return _cfg.GetCVar(SunriseCCVars.PhotoUploadEnabled) && OwnsPhoto(user, link, device);
+    }
+
+    public bool CanPrint(EntityUid user, PhotoLink link) => OwnsPhoto(user, link, null);
+
+    private bool OwnsPhoto(EntityUid user, PhotoLink link, EntityUid? device)
+    {
+        return _store.TryGetBinding(link, out var binding) && binding.Source == PhotoSource.Gallery &&
                TryComp<CartridgeComponent>(binding.Owner, out var cart) && cart.LoaderUid is { } loader &&
                (device == null || device == loader) && HasPda(user, loader);
     }
 
     private bool CanPreviewAttachment(EntityUid user, PhotoLink link, EntityUid device)
     {
+        if (_ui.GetActorUis(user).Any(ui => ui.Key is CopyMachineUiKey.Key) && OwnsPhoto(user, link, device))
+            return true;
+
         if (!CanAttach(user, link, device))
             return false;
 
