@@ -12,7 +12,7 @@ using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
 using Robust.Client.Player;
-using Robust.Shared.Input;
+using Robust.Shared.Input; 
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Localization;
 using Robust.Shared.Map;
