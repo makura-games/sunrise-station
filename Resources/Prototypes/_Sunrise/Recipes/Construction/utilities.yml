@@ -5,6 +5,4 @@
   description: recipe-EngineeringConstructionBlueprint-description
   graph: EngineeringConstructionBlueprintGraph
   targetNode: blueprint
-  icon:
-    sprite: _Sunrise/Objects/Tools/blueprints.rsi
-    state: icon-base
+

@@ -5,4 +5,6 @@ construction-blueprint-cleared = Blueprint cleared
 construction-blueprint-verb-clear = Clear blueprint
 construction-blueprint-step-paper = piece of paper
 recipe-EngineeringConstructionBlueprint-name = engineering construction blueprint
-recipe-EngineeringConstructionBlueprint-description = A reusable blueprint sheet capable of memorizing nearby construction ghosts and projecting them for other engineers.
+recipe-EngineeringConstructionBlueprint-name = engineering construction blueprint
+recipe-EngineeringConstructionBlueprint-description = A blueprint sheet used to record layouts of future structures.
+
