@@ -1,4 +1,3 @@
-using Robust.Shared.Configuration;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Client._Sunrise.Photography;
 using Content.Shared._Sunrise.Photography;
