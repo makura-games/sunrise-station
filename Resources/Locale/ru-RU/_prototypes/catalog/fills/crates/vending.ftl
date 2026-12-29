@@ -50,3 +50,5 @@ ent-CrateVendingMachineRestockDiscountDansFilled = ящик пополнения
     .desc = Содержит набор пополнения торгомата Дискаунт Дэнс.
 ent-CrateVendingMachineRestockDonutFilled = ящик пополнения донат
     .desc = Содержит набор пополнения торгомата Монкин Донатс.
+ent-CrateVendingMachineRestockDonkFilled = ящик пополнения донк на ходу
+    .desc = Содержит коробку пополнения для торгового автомата Донк на ходу.
