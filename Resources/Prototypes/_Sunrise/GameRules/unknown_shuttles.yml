@@ -1,41 +1,5 @@
 - type: entity
-  id: ERTShuttleSmallAmber
-  parent: BaseUnknownShuttleRule
-  components:
-  - type: StationEvent
-    startAnnouncement: null
-    startAudio: /Audio/_Sunrise/Announcements/sunrise_ert_accepted.ogg
-    duration: -0
-    endAudio: /Audio/_Sunrise/Announcements/sunrise_ert_accepted.ogg
-  - type: LoadMapRule
-    gridPath: "/Maps/_Sunrise/Shuttles/DSO/ERT/ERT-Small-Amber.yml"
-
-- type: entity
-  id: ERTShuttleInstaSquad
-  parent: BaseUnknownShuttleRule
-  components:
-  - type: StationEvent
-    startAnnouncement: null
-    startAudio: /Audio/_Sunrise/Announcements/sunrise_ert_accepted.ogg
-    duration: -0
-    endAudio: /Audio/_Sunrise/Announcements/sunrise_ert_accepted.ogg
-  - type: LoadMapRule
-    gridPath: "/Maps/_Sunrise/Shuttles/DSO/ERT/ERT-Small-Red.yml"
-
-- type: entity
-  id: ERTShuttleMediumRed
-  parent: BaseUnknownShuttleRule
-  components:
-  - type: StationEvent
-    startAnnouncement: null
-    startAudio: /Audio/_Sunrise/Announcements/sunrise_ert_accepted.ogg
-    duration: -0
-    endAudio: /Audio/_Sunrise/Announcements/sunrise_ert_accepted.ogg
-  - type: LoadMapRule
-    gridPath: "/Maps/_Sunrise/Shuttles/DSO/ERT/ERT-Medium-Red.yml"
-
-- type: entity
-  id: ERTShuttleCBURNSmall
+  id: ERTShuttleCBURN
   parent: BaseUnknownShuttleRule
   components:
   - type: StationEvent
@@ -44,19 +8,7 @@
     duration: -0
     endAudio: /Audio/_Sunrise/Announcements/sunrise_outbreak5.ogg
   - type: LoadMapRule
-    gridPath: "/Maps/_Sunrise/Shuttles/DSO/CBURN/ERT-Small-CBURN.yml"
-
-- type: entity
-  id: ERTShuttleAssaultAmber
-  parent: BaseUnknownShuttleRule
-  components:
-  - type: StationEvent
-    startAnnouncement: null
-    startAudio: /Audio/_Sunrise/Announcements/sunrise_ert_accepted.ogg
-    duration: -0
-    endAudio: /Audio/_Sunrise/Announcements/sunrise_ert_accepted.ogg
-  - type: LoadMapRule
-    gridPath: "/Maps/_Sunrise/Shuttles/DSO/ERT/ERT_Assault_Amber.yml"
+    gridPath: "/Maps/_Sunrise/Shuttles/DSO/CBURN/salvationCBURN.yml"
 
 - type: entity
   id: ERTShuttleAssaultRed
@@ -68,7 +20,55 @@
     duration: -0
     endAudio: /Audio/_Sunrise/Announcements/sunrise_ert_accepted.ogg
   - type: LoadMapRule
-    gridPath: "/Maps/_Sunrise/Shuttles/DSO/ERT/ERT_Assault_Red.yml"
+    gridPath: "/Maps/_Sunrise/Shuttles/DSO/ERT/stargazeR.yml"
+
+- type: entity
+  id: ERTShuttleInstaSquad
+  parent: BaseUnknownShuttleRule
+  components:
+  - type: StationEvent
+    startAnnouncement: null
+    startAudio: /Audio/_Sunrise/Announcements/sunrise_ert_accepted.ogg
+    duration: -0
+    endAudio: /Audio/_Sunrise/Announcements/sunrise_ert_accepted.ogg
+  - type: LoadMapRule
+    gridPath: "/Maps/_Sunrise/Shuttles/DSO/ERT/gunshipR.yml"
+
+- type: entity
+  id: ERTShuttleAssaultAmber
+  parent: BaseUnknownShuttleRule
+  components:
+  - type: StationEvent
+    startAnnouncement: null
+    startAudio: /Audio/_Sunrise/Announcements/sunrise_ert_accepted.ogg
+    duration: -0
+    endAudio: /Audio/_Sunrise/Announcements/sunrise_ert_accepted.ogg
+  - type: LoadMapRule
+    gridPath: "/Maps/_Sunrise/Shuttles/DSO/ERT/bugA.yml"
+
+- type: entity
+  id: ERTShuttleAssaultAmberEngineers
+  parent: BaseUnknownShuttleRule
+  components:
+  - type: StationEvent
+    startAnnouncement: null
+    startAudio: /Audio/_Sunrise/Announcements/sunrise_ert_accepted.ogg
+    duration: -0
+    endAudio: /Audio/_Sunrise/Announcements/sunrise_ert_accepted.ogg
+  - type: LoadMapRule
+    gridPath: "/Maps/_Sunrise/Shuttles/DSO/ERT/bugE.yml"
+
+- type: entity
+  id: ERTShuttleAssaultAmberJanitor
+  parent: BaseUnknownShuttleRule
+  components:
+  - type: StationEvent
+    startAnnouncement: null
+    startAudio: /Audio/_Sunrise/Announcements/sunrise_ert_accepted.ogg
+    duration: -0
+    endAudio: /Audio/_Sunrise/Announcements/sunrise_ert_accepted.ogg
+  - type: LoadMapRule
+    gridPath: "/Maps/_Sunrise/Shuttles/DSO/ERT/bugM.yml"
 
 - type: entity
   id: ERTShuttleAssaultGamma
@@ -80,7 +80,19 @@
     duration: -0
     endAudio: /Audio/_Sunrise/Announcements/sunrise_ert_accepted.ogg
   - type: LoadMapRule
-    gridPath: "/Maps/_Sunrise/Shuttles/DSO/ERT/ERT_Assault_Gamma.yml"
+    gridPath: "/Maps/_Sunrise/Shuttles/DSO/ERT/batG.yml"
+
+- type: entity
+  id: ERTShuttleAssaultGammaReinforced
+  parent: BaseUnknownShuttleRule
+  components:
+  - type: StationEvent
+    startAnnouncement: null
+    startAudio: /Audio/_Sunrise/Announcements/sunrise_ert_accepted.ogg
+    duration: -0
+    endAudio: /Audio/_Sunrise/Announcements/sunrise_ert_accepted.ogg
+  - type: LoadMapRule
+    gridPath: "/Maps/_Sunrise/Shuttles/DSO/ERT/gunshipGR.yml"
 
 - type: entity
   id: UnknownShuttlePirateSmall

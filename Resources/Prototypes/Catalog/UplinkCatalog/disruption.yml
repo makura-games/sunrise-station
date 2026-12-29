@@ -69,7 +69,7 @@
   id: UplinkDisposableTurret
   name: uplink-disposable-turret-name
   description: uplink-disposable-turret-desc
-  productEntity: ToolboxElectricalTurretFilled
+  productEntity: BoxWeaponTurretSyndicateDisposable # Sunrise-Edit
   discountCategory: usualDiscounts
   discountDownTo:
     Telecrystal: 2
@@ -241,7 +241,7 @@
   id: UplinkSingarityBeacon
   name: uplink-singularity-beacon-name
   description: uplink-singularity-beacon-desc
-  productEntity: SingularityBeacon
+  productEntity: BoxSingularityBeacon # Sunrise-Edit
   discountCategory: usualDiscounts
   discountDownTo:
     Telecrystal: 4

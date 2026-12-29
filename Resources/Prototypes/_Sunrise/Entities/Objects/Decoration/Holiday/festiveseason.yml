@@ -1,0 +1,211 @@
+﻿- type: entity
+  parent: BaseItem
+  id: SunriseFestiveBell
+  name: bell
+  suffix: New Year
+  description: A bell ding dong.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Decoration/festive.rsi
+    state: jinglebell
+    scale: 0.7,0.7
+  - type: UseDelay
+    delay: 2
+  - type: EmitSoundOnUse
+    sound: &ChurchBell
+      collection: ChurchBell
+      params:
+        variation: 0.246
+  - type: EmitSoundOnActivate
+    sound: *ChurchBell
+  - type: EmitSoundOnCollide
+    sound: *ChurchBell
+  - type: EmitSoundOnLand
+    sound: *ChurchBell
+  - type: EmitSoundOnTrigger
+    sound: *ChurchBell
+
+- type: entity
+  parent: BaseItem
+  id: SunriseFestiveSpruceBranch
+  name: spruce branch
+  suffix: New Year
+  description: A spruce branch
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Decoration/festive.rsi
+    state: sprucebranch
+
+- type: entity
+  parent: BaseItem
+  id: SunriseFestiveWreath
+  name: wreath
+  suffix: New Year
+  description: A wreath.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Decoration/festive.rsi
+    state: wreath
+    scale: 0.7,0.7
+
+- type: entity
+  parent: StructureHealthFurnitureStrong
+  id: SunriseFestiveSnowFoxRight
+  name: snow fox
+  suffix: New Year, Right
+  description: Yep, it's a fox.
+  components:
+  - type: SpriteFade
+  - type: Clickable
+  - type: Sprite
+    noRot: true
+    sprite: _Sunrise/Objects/Decoration/snowman64.rsi
+    drawdepth: Overdoors
+    offset: 0,0.2
+    state: snowfox_right
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.35,-0.45,0.10,-0.10"
+        density: 1000
+        layer:
+        - WallLayer
+  - type: MeleeSound
+    soundGroups:
+      Brute:
+        path: /Audio/Effects/Footsteps/snowstep4.ogg
+        params:
+          variation: 0.05
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 90
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/Footsteps/snowstep4.ogg
+          params:
+            volume: 5
+            variation: 0.05
+
+- type: entity
+  parent: SunriseFestiveSnowFoxRight
+  id: SunriseFestiveSnowFoxLeft
+  suffix: New Year, Left
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: _Sunrise/Objects/Decoration/snowman64.rsi
+    drawdepth: Overdoors
+    offset: 0,0.2
+    state: snowfox_left
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.10,-0.45,0.35,-0.10"
+        density: 1000
+        layer:
+        - WallLayer
+
+- type: entity
+  parent: SunriseFestiveSnowFoxRight
+  id: SunriseFestiveSnowKittyRight
+  name: snow kitty
+  description: Yep, it's a kitty.
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: _Sunrise/Objects/Decoration/snowman64.rsi
+    drawdepth: Overdoors
+    offset: 0,0.2
+    state: snowkitty_right
+
+- type: entity
+  parent: SunriseFestiveSnowFoxLeft
+  id: SunriseFestiveSnowKittyLeft
+  name: snow kitty
+  description: Yep, it's a kitty.
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: _Sunrise/Objects/Decoration/snowman64.rsi
+    drawdepth: Overdoors
+    offset: 0,0.2
+    state: snowkitty_left
+
+- type: entity
+  parent: SunriseFestiveSnowFoxRight
+  id: SunriseFestiveSnowFoxRightMini
+  suffix: New Year, Right, Mini
+  components:
+  - type: Sprite
+    scale: 0.7,0.7
+    offset: 0,0
+
+- type: entity
+  parent: SunriseFestiveSnowFoxLeft
+  id: SunriseFestiveSnowFoxLeftMini
+  suffix: New Year, Left, Mini
+  components:
+  - type: Sprite
+    scale: 0.7,0.7
+    offset: 0,0
+
+- type: entity
+  parent: SunriseFestiveSnowKittyRight
+  id: SunriseFestiveSnowKittyRightMini
+  suffix: New Year, Right, Mini
+  components:
+  - type: Sprite
+    scale: 0.7,0.7
+    offset: 0,0
+
+- type: entity
+  parent: SunriseFestiveSnowKittyLeft
+  id: SunriseFestiveSnowKittyLeftMini
+  suffix: New Year, Left, Mini
+  components:
+  - type: Sprite
+    scale: 0.7,0.7
+    offset: 0,0
+
+- type: entity
+  parent: SunriseFestiveSnowFoxRight
+  id: SunriseFestiveSnowman
+  name: snowman
+  suffix: New Year
+  description: Classic snowman.
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: _Sunrise/Objects/Decoration/snowman32.rsi
+    state: snowman
+    offset: 0,0
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        density: 1000
+        layer:
+        - WallLayer
+
+- type: entity
+  parent: SunriseFestiveSnowman
+  id: SunriseFestiveSnowmanBucket
+  suffix: New Year
+  name: snowman
+  description: Classic snowman.
+  components:
+  - type: Sprite
+    state: snowman_bucket

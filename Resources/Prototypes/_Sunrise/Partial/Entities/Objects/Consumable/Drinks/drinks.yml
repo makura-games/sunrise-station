@@ -1,0 +1,15 @@
+# TODO Ожидание спрайтов
+#- type: !PartialOnly entity
+#  id: DrinkChocolateGlass
+#  components:
+#  - type: HolidayVisuals
+#    holidays:
+#      festive:
+#      - FestiveSeason
+#  - type: GenericVisualizer
+#    visuals:
+#      enum.HolidayVisuals.Holiday:
+#        festive:
+#          festive:
+#            sprite: _Sunrise/Objects/Consumable/Drinks/festive_hotchocolate.rsi
+#            state: hotchocolate

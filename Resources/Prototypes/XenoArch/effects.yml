@@ -257,8 +257,21 @@
   - type: XAEApplyStatusEffect
     statusEffect: StatusEffectClumsyArtifact
   - type: XAEApplyComponents
+    applyIfAlreadyHave: true # заменяем пассивное восстановление при фазировании
+    refreshOnReactivate: true # удаляем и заново добавляем компонент при повторной активации
     components:
     - type: ArtifactFunnyTarget
+    - type: PassiveDamage
+      allowedStates:
+      - Alive
+      damage:
+        types:
+          Heat: -0.07
+          Blunt: -0.05
+          Piercing: -0.05
+          Slash: -0.05
+          Mangleness: -0.01
+          Cellular: 0.05
   # Sunrise-End
 
 - type: entity

@@ -29,6 +29,7 @@
       shader: unshaded
     color: "#d15b00"
   - type: Projectile
+    armorPenetration: -0.3
     damage:
       types:
         Piercing: 1.5

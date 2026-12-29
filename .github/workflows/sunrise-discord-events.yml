@@ -1,7 +1,7 @@
 name: Discord Event Capture
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, closed, reopened, ready_for_review, converted_to_draft]
   pull_request_review:
     types: [submitted]
@@ -31,7 +31,7 @@ jobs:
   capture:
     if: >-
       github.event.sender.type != 'Bot' ||
-      (github.event_name == 'pull_request_target' &&
+      (github.event_name == 'pull_request' &&
       github.event.action == 'closed' &&
       github.event.pull_request.merged == true)
     runs-on: ubuntu-latest
