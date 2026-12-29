@@ -1728,9 +1728,9 @@
 
 - type: listing
   id: UplinkPiratePowerSink
-  name: uplink-power-sink-name
-  description: uplink-power-sink-desc
-  productEntity: PowerSink
+  name: ent-PiratePowerSink
+  description: pirate-power-sink-description
+  productEntity: PiratePowerSink
   cost:
     Doubloon: 12
   categories:
