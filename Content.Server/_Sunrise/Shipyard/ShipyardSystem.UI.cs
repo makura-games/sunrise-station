@@ -1,7 +1,6 @@
 using Content.Shared._Sunrise.Shipyard;
 using Content.Shared._Sunrise.Shipyard.BUI;
 using Content.Shared._Sunrise.Shipyard.Components;
-using Content.Shared._Sunrise.Shipyard.Prototypes;
 using Content.Shared.Cargo.Components;
 
 namespace Content.Server._Sunrise.Shipyard;
@@ -55,27 +54,7 @@ public sealed partial class ShipyardSystem
             currentSellValue = GetCurrentSellValue(ent.Comp, shuttle);
         }
 
-        var vessels = new List<ShipyardVesselData>();
-        var added = new HashSet<string>();
-        foreach (var vessel in _prototype.EnumeratePrototypes<ShipyardVesselPrototype>())
-        {
-            if (vessel.Group != ent.Comp.VesselGroup || !added.Add(vessel.ID))
-                continue;
-
-            var price = vessel.Price;
-            if (price > 0)
-                vessels.Add(new ShipyardVesselData(vessel, price));
-        }
-
-        foreach (var vesselId in ent.Comp.Vessels)
-        {
-            if (!_prototype.TryIndex(vesselId, out ShipyardVesselPrototype? vessel) || !added.Add(vessel.ID))
-                continue;
-
-            var price = vessel.Price;
-            if (price > 0)
-                vessels.Add(new ShipyardVesselData(vessel, price));
-        }
+        var vessels = GetAvailableVessels(ent.AsNullable());
 
         _ui.SetUiState(ent.Owner, ShipyardConsoleUiKey.Key, new ShipyardConsoleInterfaceState(
             ent.Comp.Account,
@@ -84,6 +63,7 @@ public sealed partial class ShipyardSystem
             ent.Comp.AllowCurrencyWithdrawal && ent.Comp.CurrencyStackType != null,
             ent.Comp.CurrentShuttleVessel,
             currentSellValue,
+            GetSellRate(ent.Comp, ent.Comp.CurrentShuttleVessel),
             HasPendingAction(ent.Owner),
             vessels));
     }

@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Server.Shuttles;
 using Content.Server.Shuttles.Components;
+using Content.Server._Sunrise.Shipyard.Components;
 using Content.Shared._Sunrise.Shipyard.Components;
 using Content.Shared._Sunrise.Shipyard.Events;
 using Content.Shared._Sunrise.Shipyard.Prototypes;
@@ -26,19 +27,21 @@ public sealed partial class ShipyardSystem
         if (!args.Actor.IsValid())
             return;
 
-        TryPurchase(ent.AsNullable(), args.Actor, args.VesselId);
+        TryPurchase(ent.AsNullable(), args.Actor, args.VesselId, args.ExpectedPrice);
     }
 
     /// <summary>
     /// Проверяет возможность покупки и резервирует средства до доставки выбранного судна.
     /// </summary>
-    public bool TryPurchase(Entity<ShipyardConsoleComponent?> ent, EntityUid user, ProtoId<ShipyardVesselPrototype> vesselId)
+    public bool TryPurchase(Entity<ShipyardConsoleComponent?> ent, EntityUid user,
+        ProtoId<ShipyardVesselPrototype> vesselId, int? expectedPrice = null)
     {
         if (!Resolve(ent, ref ent.Comp, false))
             return false;
 
         Entity<ShipyardConsoleComponent> console = (ent.Owner, ent.Comp);
-        if (!CanPurchase(console, user, vesselId, out var context, out var reason))
+        EnsureDiscountPool(console);
+        if (!CanPurchase(console, user, vesselId, expectedPrice, out var context, out var reason))
         {
             var currency = context.CurrencyStackType is { } currencyType
                 ? Loc.GetString(_prototype.Index(currencyType).Name) : string.Empty;
@@ -53,6 +56,7 @@ public sealed partial class ShipyardSystem
         Entity<ShipyardConsoleComponent> ent,
         EntityUid user,
         ProtoId<ShipyardVesselPrototype> vesselId,
+        int? expectedPrice,
         out PurchaseContext context,
         [NotNullWhen(false)] out string? reason)
     {
@@ -94,14 +98,27 @@ public sealed partial class ShipyardSystem
             return false;
         }
 
-        var price = vessel.Price;
-        if (price <= 0)
+        if (vessel.Price <= 0)
         {
             reason = InvalidVesselMessage;
             return false;
         }
 
-        context = new PurchaseContext(station, bank, currency, vessel, price);
+        var discount = GetDiscountOffer(ent, vessel);
+        if (discount?.ReservedBy != null)
+        {
+            reason = "shipyard-console-discount-reserved";
+            return false;
+        }
+
+        var price = GetDiscountedPrice(vessel.Price, discount?.Percent ?? 0);
+        context = new PurchaseContext(station, bank, currency, vessel, price, discount);
+        if (expectedPrice is { } quotedPrice && quotedPrice != price)
+        {
+            reason = "shipyard-console-price-changed";
+            return false;
+        }
+
         if (balance >= price)
             return true;
 
@@ -115,6 +132,9 @@ public sealed partial class ShipyardSystem
         var purchaseQueued = false;
         try
         {
+            if (context.Discount is { } discount)
+                discount.ReservedBy = ent.Owner;
+
             if (!_mapLoader.TryLoadGrid(stagingMapId, context.Vessel.GridPath, out var shuttleGrid, rot: context.Vessel.Rotation))
             {
                 Deny(ent, user, "shipyard-console-load-failed");
@@ -146,15 +166,25 @@ public sealed partial class ShipyardSystem
                 context.Vessel,
                 context.Price,
                 ent.Comp.Account,
-                context.CurrencyStackType));
+                context.CurrencyStackType,
+                GetDiscountPoolKey(ent.Comp),
+                context.Discount));
             purchaseQueued = true;
+            UpdateDiscountPoolUis(context.Station, GetDiscountPoolKey(ent.Comp));
             UpdateUi(ent);
             return true;
         }
         finally
         {
             if (!purchaseQueued)
+            {
+                if (context.Discount is { } offer)
+                {
+                    offer.ReservedBy = null;
+                    UpdateDiscountPoolUis(context.Station, GetDiscountPoolKey(ent.Comp));
+                }
                 DeleteStagingMap(stagingMapId);
+            }
         }
     }
 
@@ -253,6 +283,7 @@ public sealed partial class ShipyardSystem
         ent.Comp.InitialShuttleAppraisal = _pricing.AppraiseGrid(purchase.Shuttle);
         ent.Comp.CurrentShuttleVessel = purchase.Vessel;
         Dirty(ent);
+        FinishDiscountReservation(purchase, true);
 
         _adminLogger.Add(
             LogType.StorePurchase,
@@ -285,6 +316,7 @@ public sealed partial class ShipyardSystem
 
     private bool RefundPendingPurchase(PendingShipyardPurchase purchase)
     {
+        FinishDiscountReservation(purchase, false);
         var refunded = purchase.CurrencyStackType is { } currency
             ? TryAdjustStackCurrencyBalance(purchase.Station, currency, purchase.Price)
             : TryComp<StationBankAccountComponent>(purchase.Station, out var bank) &&
@@ -418,7 +450,8 @@ public sealed partial class ShipyardSystem
         StationBankAccountComponent? Bank,
         ProtoId<StackPrototype>? CurrencyStackType,
         ShipyardVesselPrototype Vessel,
-        int Price);
+        int Price,
+        ShipyardDiscountOffer? Discount);
 
     private readonly record struct PurchasedShuttleDestination(
         ShuttleComponent Shuttle,
@@ -435,5 +468,7 @@ public sealed partial class ShipyardSystem
         ShipyardVesselPrototype Vessel,
         int Price,
         ProtoId<CargoAccountPrototype> Account,
-        ProtoId<StackPrototype>? CurrencyStackType);
+        ProtoId<StackPrototype>? CurrencyStackType,
+        ShipyardDiscountPoolKey DiscountPool,
+        ShipyardDiscountOffer? Discount);
 }

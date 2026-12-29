@@ -91,11 +91,16 @@ shipyard-console-currency-amount = {$amount} { $currencyId ->
     }
     *[other] {$currency}
     }
-shipyard-console-currency-price = {$value} {$currency}
-shipyard-console-currency-sell-value = Return: {$value} {$currency}
+shipyard-console-currency-price = { shipyard-console-currency-amount }
+shipyard-console-currency-sell-value = Return: { shipyard-console-currency-amount }
 shipyard-console-currency-deposit = Deposited {$amount} {$currency} into the shipyard account.
 shipyard-console-currency-insufficient = Insufficient {$currency}. Required: {$cost}.
 shipyard-console-currency-purchase-announcement = Shuttle purchase: {$ship} for {$cost} {$currency}.
 shipyard-console-currency-sale-announcement = Shuttle sale: {$ship} returned {$refund} {$currency}.
 shipyard-console-withdraw-button = Withdraw currency
 shipyard-console-withdraw-tooltip = Withdraw the available currency, up to one stack.
+shipyard-console-sale-commission = Sale commission: {$percent}%
+shipyard-console-sale-commission-tooltip = Returns are based on the amount paid, minus commission, and decrease if the shuttle's condition deteriorates.
+shipyard-console-discount-tooltip = Regular price: {$price}. This station-wide shipyard discount applies to one purchase.
+shipyard-console-discount-reserved = This offer is already reserved by another purchase.
+shipyard-console-price-changed = The price has changed. Check the updated offer and try again.

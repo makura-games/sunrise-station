@@ -21,6 +21,7 @@
             <Label Name="SellValueLabel" Text="" />
             <Button Name="SellButton" Text="{Loc 'shipyard-console-sell-button'}" MinWidth="125" />
         </BoxContainer>
+        <Label Name="SaleCommissionLabel" Text="" Visible="False" StyleClasses="LabelSubText" />
         <Control MinHeight="8" />
         <Label Text="{Loc 'shipyard-console-vessels-label'}" StyleClasses="LabelKeyText" />
         <ScrollContainer VerticalExpand="True" HorizontalExpand="True">

@@ -60,6 +60,18 @@ public sealed partial class ShipyardConsoleComponent : Component
     public List<ProtoId<ShipyardVesselPrototype>> Vessels = new();
 
     /// <summary>
+    /// Число попыток разыграть разовые скидки на разные суда один раз за раунд.
+    /// </summary>
+    [DataField]
+    public int DiscountCount;
+
+    /// <summary>
+    /// Вероятность каждой попытки розыгрыша скидки, от нуля до единицы.
+    /// </summary>
+    [DataField]
+    public float DiscountChance;
+
+    /// <summary>
     /// Fraction of the purchase price returned when the shuttle is sold.
     /// </summary>
     [DataField]

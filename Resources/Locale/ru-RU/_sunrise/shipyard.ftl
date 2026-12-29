@@ -93,11 +93,16 @@ shipyard-console-currency-amount = {$amount} { $currencyId ->
     }
     *[other] {$currency}
     }
-shipyard-console-currency-price = {$value} {$currency}
-shipyard-console-currency-sell-value = Возврат: {$value} {$currency}
+shipyard-console-currency-price = { shipyard-console-currency-amount }
+shipyard-console-currency-sell-value = Возврат: { shipyard-console-currency-amount }
 shipyard-console-currency-deposit = На счёт верфи внесено {$amount} {$currency}.
 shipyard-console-currency-insufficient = Недостаточно: {$currency}. Требуется: {$cost}.
 shipyard-console-currency-purchase-announcement = Покупка шаттла: {$ship} за {$cost} {$currency}.
 shipyard-console-currency-sale-announcement = Продажа шаттла: {$ship}, возвращено {$refund} {$currency}.
 shipyard-console-withdraw-button = Снять валюту
 shipyard-console-withdraw-tooltip = Снять доступный остаток валюты в пределах одной стопки.
+shipyard-console-sale-commission = Комиссия продажи: {$percent}%
+shipyard-console-sale-commission-tooltip = Возврат рассчитывается от уплаченной суммы за вычетом комиссии и снижается при ухудшении состояния шаттла.
+shipyard-console-discount-tooltip = Обычная цена: {$price}. Скидка действует на одну покупку и общая для консолей этой верфи на станции.
+shipyard-console-discount-reserved = Предложение уже зарезервировано другой покупкой.
+shipyard-console-price-changed = Цена изменилась. Проверьте обновлённое предложение и повторите покупку.

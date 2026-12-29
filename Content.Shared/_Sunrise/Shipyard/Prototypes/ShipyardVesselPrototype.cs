@@ -43,6 +43,13 @@ public sealed partial class ShipyardVesselPrototype : IPrototype, IInheritingPro
     public int Price { get; private set; }
 
     /// <summary>
+    /// Максимальная случайная скидка: 0.5 допускает снижение цены до 50%. Ноль отключает скидки.
+    /// Скидка разыгрывается с шагом в один процент и действует на одну успешную покупку.
+    /// </summary>
+    [DataField]
+    public float MaxDiscount { get; private set; }
+
+    /// <summary>
     /// Fraction of the purchase price returned on sale, before the condition adjustment.
     /// If omitted, the console's sell rate is used.
     /// </summary>

@@ -138,6 +138,8 @@
     vesselGroup: salvage
     currencyStackType: SalvageTicket
     allowCurrencyWithdrawal: true
+    discountCount: 3
+    discountChance: 0.33
     priorityTag: DockMining
     announcementChannel: Supply
   - type: AccessReader

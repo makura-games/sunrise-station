@@ -11,6 +11,7 @@ using Content.Shared.Mind.Components;
 using Content.Shared.SSDIndicator;
 using Content.Shared.Station.Components;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.Shipyard;
 
@@ -366,21 +367,26 @@ public sealed partial class ShipyardSystem
     // relative to the valuation at the time of purchase (for example, due to equipment removal).
     private int GetCurrentSellValue(ShipyardConsoleComponent component, EntityUid shuttleUid)
     {
-        var sellRate = component.SellRate;
-        if (component.CurrentShuttleVessel is { } vesselId &&
-            _prototype.TryIndex(vesselId, out ShipyardVesselPrototype? vessel) &&
-            vessel.SellRate is { } vesselSellRate)
-        {
-            sellRate = vesselSellRate;
-        }
-
-        var maximumRefund = component.CurrentShuttlePrice * Math.Clamp((double) sellRate, 0d, 1d);
+        var sellRate = GetSellRate(component, component.CurrentShuttleVessel);
+        var maximumRefund = component.CurrentShuttlePrice * (double) sellRate;
         if (component.InitialShuttleAppraisal <= 0)
             return (int) Math.Round(maximumRefund);
 
         var currentAppraisal = Math.Max(0, _pricing.AppraiseGrid(shuttleUid));
         var retainedValue = Math.Clamp(currentAppraisal / component.InitialShuttleAppraisal, 0d, 1d);
         return (int) Math.Round(maximumRefund * retainedValue);
+    }
+
+    private float GetSellRate(ShipyardConsoleComponent component, ProtoId<ShipyardVesselPrototype>? vesselId)
+    {
+        var sellRate = component.SellRate;
+        if (vesselId is { } id && _prototype.TryIndex(id, out ShipyardVesselPrototype? vessel) &&
+            vessel.SellRate is { } vesselSellRate)
+        {
+            sellRate = vesselSellRate;
+        }
+
+        return float.IsFinite(sellRate) ? Math.Clamp(sellRate, 0f, 1f) : 0f;
     }
 
     private readonly record struct PendingShipyardAction(

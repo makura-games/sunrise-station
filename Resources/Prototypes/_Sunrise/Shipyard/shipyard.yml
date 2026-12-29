@@ -3,6 +3,7 @@
   id: BaseSalvageShip
   abstract: true
   group: salvage
+  maxDiscount: 0.5
   sellRate: 0.8 # Возврат до 80% цены покупки
 
 - type: shipyardVessel

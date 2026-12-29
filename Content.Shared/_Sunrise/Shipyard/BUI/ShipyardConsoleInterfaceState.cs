@@ -18,6 +18,7 @@ public sealed class ShipyardConsoleInterfaceState : BoundUserInterfaceState
     public readonly bool AllowCurrencyWithdrawal;
     public readonly ProtoId<ShipyardVesselPrototype>? CurrentShuttle;
     public readonly int CurrentShuttleSellValue;
+    public readonly float CurrentShuttleSellRate;
     public readonly bool TransactionPending;
     public readonly List<ShipyardVesselData> Vessels;
 
@@ -28,6 +29,7 @@ public sealed class ShipyardConsoleInterfaceState : BoundUserInterfaceState
         bool allowCurrencyWithdrawal,
         ProtoId<ShipyardVesselPrototype>? currentShuttle,
         int currentShuttleSellValue,
+        float currentShuttleSellRate,
         bool transactionPending,
         List<ShipyardVesselData> vessels)
     {
@@ -37,13 +39,20 @@ public sealed class ShipyardConsoleInterfaceState : BoundUserInterfaceState
         AllowCurrencyWithdrawal = allowCurrencyWithdrawal;
         CurrentShuttle = currentShuttle;
         CurrentShuttleSellValue = currentShuttleSellValue;
+        CurrentShuttleSellRate = currentShuttleSellRate;
         TransactionPending = transactionPending;
         Vessels = vessels;
     }
 }
 
 /// <summary>
-/// Identifies an available vessel and its purchase price.
+/// Предложение верфи: текущая и обычная цена, скидка, доля возврата и резерв покупки.
 /// </summary>
 [Serializable, NetSerializable]
-public readonly record struct ShipyardVesselData(ProtoId<ShipyardVesselPrototype> Id, int Price);
+public readonly record struct ShipyardVesselData(
+    ProtoId<ShipyardVesselPrototype> Id,
+    int Price,
+    int OriginalPrice,
+    int DiscountPercent,
+    float SellRate,
+    bool DiscountReserved);

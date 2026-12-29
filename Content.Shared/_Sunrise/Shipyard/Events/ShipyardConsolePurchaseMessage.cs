@@ -12,8 +12,14 @@ public sealed class ShipyardConsolePurchaseMessage : BoundUserInterfaceMessage
 {
     public ProtoId<ShipyardVesselPrototype> VesselId;
 
-    public ShipyardConsolePurchaseMessage(ProtoId<ShipyardVesselPrototype> vesselId)
+    /// <summary>
+    /// Цена, показанная игроку; при её изменении сервер отклоняет покупку и обновляет предложение.
+    /// </summary>
+    public int? ExpectedPrice;
+
+    public ShipyardConsolePurchaseMessage(ProtoId<ShipyardVesselPrototype> vesselId, int? expectedPrice = null)
     {
         VesselId = vesselId;
+        ExpectedPrice = expectedPrice;
     }
 }
