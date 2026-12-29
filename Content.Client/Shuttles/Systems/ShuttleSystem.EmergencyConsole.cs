@@ -73,7 +73,8 @@ public sealed class EmergencyShuttleOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        if (Position == null || !_transformQuery.TryGetComponent(StationUid, out var xform))
+        if (Position == null || !_transformQuery.TryGetComponent(StationUid, out var xform) ||
+            xform.MapID != args.MapId) // Sunrise edit - показываем место стыковки только на карте станции
             return;
 
         args.WorldHandle.SetTransform(_transformSystem.GetWorldMatrix(xform));

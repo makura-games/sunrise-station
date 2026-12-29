@@ -9,7 +9,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Client.Mining;
 
-public sealed partial class MiningOverlay : Overlay
+public sealed partial class MiningOverlay : _Sunrise.Overlays.PlayerViewOverlay // Sunrise edit - только для камеры игрока
 {
     [Dependency] private IEntityManager _entityManager = default!;
     [Dependency] private IGameTiming _timing = default!;

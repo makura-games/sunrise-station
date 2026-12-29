@@ -17,7 +17,7 @@ namespace Content.Client._Sunrise.Sandbox.Access.Overlays;
 /// <summary>
 /// Draws sprite-shaped outlines for mapping access readers.
 /// </summary>
-public sealed class MappingAccessOutlineOverlay : Overlay
+public sealed class MappingAccessOutlineOverlay : _Sunrise.Overlays.PlayerViewOverlay
 {
     private static readonly ProtoId<ShaderPrototype> OutlineShaderPrototype = "SunriseMappingAccessOutline";
     private static readonly ProtoId<ShaderPrototype> UnshadedShaderPrototype = "unshaded";
@@ -61,11 +61,6 @@ public sealed class MappingAccessOutlineOverlay : Overlay
         _outlineShader = prototypeManager.Index(OutlineShaderPrototype).InstanceUnique();
         _unshadedShader = prototypeManager.Index(UnshadedShaderPrototype).InstanceUnique();
         ZIndex = 0;
-    }
-
-    protected override bool BeforeDraw(in OverlayDrawArgs args)
-    {
-        return args.Viewport.Eye != null;
     }
 
     protected override void Draw(in OverlayDrawArgs args)

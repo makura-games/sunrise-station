@@ -12,7 +12,7 @@ using Robust.Shared.Containers;
 
 namespace Content.Client.DoAfter;
 
-public sealed class DoAfterOverlay : Overlay
+public sealed class DoAfterOverlay : _Sunrise.Overlays.PlayerViewOverlay // Sunrise edit - только для камеры игрока
 {
     private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
 

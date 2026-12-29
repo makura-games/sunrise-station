@@ -20,7 +20,7 @@ public sealed class TutorialPathOverlay(
     IPlayerManager player,
     IGameTiming timing,
     SharedTransformSystem transform,
-    IPrototypeManager proto) : Overlay
+    IPrototypeManager proto) : _Sunrise.Overlays.PlayerViewOverlay
 {
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
 

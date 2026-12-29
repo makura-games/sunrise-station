@@ -9,7 +9,7 @@ namespace Content.Client.Overlays;
 /// <summary>
 /// Fullscreen overlay that applies the night-vision shader to the rendered screen.
 /// </summary>
-public sealed partial class NightVisionOverlay : Overlay
+public sealed partial class NightVisionOverlay : _Sunrise.Overlays.PlayerViewOverlay // Sunrise edit - только для камеры игрока
 {
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private IConfigurationManager _configManager = default!;
