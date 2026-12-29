@@ -452,15 +452,14 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             effectData.EndEffectTime != null)
         {
             var endTime = effectData.EndEffectTime.Value;
+            var prevEnd = comp.LastSuppressionEndTime != TimeSpan.Zero ? comp.LastSuppressionEndTime : now;
 
-            // Если метаболизм добавил время защиты на 4-й стадии — урезаем прирост (например, 60с -> 10с)
-            if (comp.SeverityStage >= comp.MaxSeverityStage &&
-                comp.LastSuppressionEndTime != TimeSpan.Zero &&
-                endTime > comp.LastSuppressionEndTime)
+            // Если метаболизм добавил время защиты на 4-й стадии — урезаем даже первый прирост (например, 60с -> 10с)
+            if (comp.SeverityStage >= comp.MaxSeverityStage && endTime > prevEnd)
             {
-                var added = endTime - comp.LastSuppressionEndTime;
+                var added = endTime - prevEnd;
                 var scaledAdded = TimeSpan.FromSeconds(added.TotalSeconds * comp.Stage4SuppressionGainMultiplier);
-                endTime = comp.LastSuppressionEndTime + scaledAdded;
+                endTime = prevEnd + scaledAdded;
                 _status.TrySetTime(ent.Owner, comp.SuppressionStatusEffect, endTime);
             }
 
@@ -500,6 +499,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                 ScheduleNextSocialSymptom(comp, now);
         }
     }
+
 
     private void ResetToStageZero(Entity<SchizophreniaComponent> ent, TimeSpan now)
     {
