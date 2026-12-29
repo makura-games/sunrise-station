@@ -209,7 +209,7 @@ public sealed partial class MessengerServerSystem
                                 ["is_read"] = msg.IsRead,
                                 ["message_id"] = msg.MessageId,
                                 ["sender_job_icon_id"] = msg.SenderJobIconId?.Id ?? string.Empty,
-                                ["image_path"] = msg.ImagePath ?? string.Empty
+                                ["photo"] = msg.Photo.GetValueOrDefault()
                             });
                         }
                     }
@@ -250,7 +250,7 @@ public sealed partial class MessengerServerSystem
                         ["is_read"] = msg.IsRead,
                         ["message_id"] = msg.MessageId,
                         ["sender_job_icon_id"] = msg.SenderJobIconId?.Id ?? string.Empty,
-                        ["image_path"] = msg.ImagePath ?? string.Empty
+                        ["photo"] = msg.Photo.GetValueOrDefault()
                     });
                 }
 
@@ -297,7 +297,7 @@ public sealed partial class MessengerServerSystem
                 ["is_read"] = message.IsRead,
                 ["message_id"] = message.MessageId,
                 ["sender_job_icon_id"] = message.SenderJobIconId?.Id ?? string.Empty,
-                ["image_path"] = message.ImagePath ?? string.Empty
+                ["photo"] = message.Photo.GetValueOrDefault()
             });
         }
 

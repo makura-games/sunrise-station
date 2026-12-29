@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Photography;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._Sunrise.CartridgeLoader.Cartridges;
@@ -9,19 +10,16 @@ namespace Content.Shared._Sunrise.CartridgeLoader.Cartridges;
 public sealed class PhotoUiState : BoundUserInterfaceState
 {
     /// <summary>
-    /// Список фотографий в галерее (PhotoId -> PhotoMetadata)
+    /// Список фотографий в галерее
     /// </summary>
-    public Dictionary<string, PhotoMetadata> Photos { get; }
+    public List<PhotoEntry> Photos { get; }
 
     /// <summary>
     /// Статус камеры (готовность к съемке)
     /// </summary>
     public bool CameraReady { get; }
 
-    /// <summary>
-    /// Разрешена ли загрузка/отправка фотографий
-    /// </summary>
-    public bool PhotoSendingEnabled { get; }
+    public readonly int Capacity;
 
     /// <summary>
     /// Включена ли вспышка
@@ -34,15 +32,15 @@ public sealed class PhotoUiState : BoundUserInterfaceState
     public string? ErrorMessage { get; }
 
     public PhotoUiState(
-        Dictionary<string, PhotoMetadata> photos,
+        List<PhotoEntry> photos,
+        int capacity,
         bool cameraReady,
-        bool photoSendingEnabled,
         bool flashEnabled,
         string? errorMessage = null)
     {
         Photos = photos;
+        Capacity = capacity;
         CameraReady = cameraReady;
-        PhotoSendingEnabled = photoSendingEnabled;
         FlashEnabled = flashEnabled;
         ErrorMessage = errorMessage;
     }

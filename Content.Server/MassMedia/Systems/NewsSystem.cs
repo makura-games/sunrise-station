@@ -28,8 +28,8 @@ using Robust.Shared.Utility;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading.Tasks;
-using Content.Shared._Sunrise.CartridgeLoader.Cartridges;
-using Content.Shared._Sunrise.SunriseCCVars;
+using Content.Server._Sunrise.Photography; // Sunrise added - хранилище снимков
+using Content.Shared._Sunrise.Photography; // Sunrise edit - ссылки на снимки
 
 namespace Content.Server.MassMedia.Systems;
 
@@ -49,12 +49,11 @@ public sealed partial class NewsSystem : SharedNewsSystem
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IBaseServer _baseServer = default!;
     [Dependency] private IdentitySystem _identity = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private PhotoStoreSystem _photoStore = default!; // Sunrise added - освобождение фотографий статей
 
     private WebhookIdentifier? _webhookId = null;
     private Color _webhookEmbedColor;
     private bool _webhookSendDuringRound;
-    private bool _photoUploadEnabled = true;
 
     public override void Initialize()
     {
@@ -76,7 +75,6 @@ public sealed partial class NewsSystem : SharedNewsSystem
             }, true);
 
         _cfg.OnValueChanged(CCVars.DiscordNewsWebhookSendDuringRound, value => _webhookSendDuringRound = value, true);
-        _cfg.OnValueChanged(SunriseCCVars.PhotoUploadEnabled, value => _photoUploadEnabled = value, true);
         SubscribeLocalEvent<RoundEndMessageEvent>(OnRoundEndMessageEvent);
 
         // News writer
@@ -131,7 +129,7 @@ public sealed partial class NewsSystem : SharedNewsSystem
         if (!TryGetArticles(ent, out var articles))
             return;
 
-        if (msg.ArticleNum >= articles.Count)
+        if (msg.ArticleNum < 0 || msg.ArticleNum >= articles.Count) // Sunrise edit - проверяем обе границы индекса статьи
             return;
 
         var article = articles[msg.ArticleNum];
@@ -143,6 +141,13 @@ public sealed partial class NewsSystem : SharedNewsSystem
             );
 
             articles.RemoveAt(msg.ArticleNum);
+            // Sunrise added start - освобождаем ссылки удалённой статьи
+            if (article.Photos != null)
+            {
+                foreach (var link in article.Photos)
+                    _photoStore.Release(link);
+            }
+            // Sunrise added end
             _audio.PlayPvs(ent.Comp.ConfirmSound, ent);
         }
         else
@@ -178,17 +183,17 @@ public sealed partial class NewsSystem : SharedNewsSystem
             return;
         }
 
-        ent.Comp.PublishEnabled = false;
-        ent.Comp.NextPublish = _timing.CurTime + TimeSpan.FromSeconds(ent.Comp.PublishCooldown);
-
         var authorName = _identity.GetIdentityShortInfo(msg.Actor, ent);
 
         var title = msg.Title.Trim();
         var content = msg.Content.Trim();
-        var photoPaths = _photoUploadEnabled ? msg.PhotoPaths : null;
 
-        if (TryAddNews(ent, title, content, out var article, authorName, msg.Actor, photoPaths))
+        if (TryAddNews(ent, title, content, out var article, authorName, msg.Actor, msg.Photos)) // Sunrise edit - передаём ссылки на проверку
         {
+            // Sunrise added start - отклонённое вложение не расходует время ожидания
+            ent.Comp.PublishEnabled = false;
+            ent.Comp.NextPublish = _timing.CurTime + TimeSpan.FromSeconds(ent.Comp.PublishCooldown);
+            // Sunrise added end
             _audio.PlayPvs(ent.Comp.ConfirmSound, ent);
 
             _chatManager.SendAdminAnnouncement(Loc.GetString("news-publish-admin-announcement",
@@ -207,7 +212,7 @@ public sealed partial class NewsSystem : SharedNewsSystem
     /// <param name="content">Content of the news article.</param>
     /// <param name="author">Author of the news article.</param>
     /// <param name="actor">Entity which caused the news article to publish. Used for admin logs.</param>
-    public bool TryAddNews(EntityUid uid, string title, string content, [NotNullWhen(true)] out NewsArticle? article, string? author = null, EntityUid? actor = null, List<string>? photoPaths = null)
+    public bool TryAddNews(EntityUid uid, string title, string content, [NotNullWhen(true)] out NewsArticle? article, string? author = null, EntityUid? actor = null, List<PhotoLink>? photos = null) // Sunrise edit - проверка авторства вложений
     {
         if (!TryGetArticles(uid, out var articles))
         {
@@ -215,13 +220,24 @@ public sealed partial class NewsSystem : SharedNewsSystem
             return false;
         }
 
+        // Sunrise added start - создаём независимые ссылки только после проверки всех вложений
+        List<PhotoLink>? published = null;
+        if (photos is { Count: > 0 } &&
+            (actor is not { } user || _station.GetOwningStation(uid) is not { } station ||
+             !_photoStore.TryPublish(user, station, photos, out published)))
+        {
+            article = null;
+            return false;
+        }
+        // Sunrise added end
+
         article = new NewsArticle
         {
             Title = title.Length <= MaxTitleLength ? title : $"{title[..MaxTitleLength]}...",
             Content = content.Length <= MaxContentLength ? content : $"{content[..MaxContentLength]}...",
             Author = author,
             ShareTime = _ticker.RoundDuration(),
-            PhotoPaths = photoPaths?.Take(10).ToList()
+            Photos = published // Sunrise edit - ссылки принадлежат статье
         };
 
         articles.Add(article.Value);
@@ -338,7 +354,7 @@ public sealed partial class NewsSystem : SharedNewsSystem
         if (!TryGetArticles(ent, out var articles))
             return;
 
-        var state = new NewsWriterBoundUserInterfaceState(articles.ToArray(), ent.Comp.PublishEnabled, ent.Comp.NextPublish, ent.Comp.DraftTitle, ent.Comp.DraftContent, ent.Comp.DraftPhotoPaths, _photoUploadEnabled);
+        var state = new NewsWriterBoundUserInterfaceState(articles.ToArray(), ent.Comp.PublishEnabled, ent.Comp.NextPublish, ent.Comp.DraftTitle, ent.Comp.DraftContent, ent.Comp.DraftPhotos); // Sunrise edit - передаём ссылки черновика
         _ui.SetUiState(ent.Owner, NewsWriterUiKey.Key, state);
     }
 
@@ -399,9 +415,16 @@ public sealed partial class NewsSystem : SharedNewsSystem
 
     private void OnNewsWriterDraftUpdatedMessage(Entity<NewsWriterComponent> ent, ref NewsWriterSaveDraftMessage args)
     {
+        // Sunrise added start - проверяем доступ и ссылки черновика
+        if (!CanUse(args.Actor, ent))
+            return;
+
+        var user = args.Actor;
+        var photos = args.DraftPhotos?.Take(10).Distinct().Where(link => _photoStore.CanAttach(user, link)).ToList();
+        // Sunrise added end
         ent.Comp.DraftTitle = args.DraftTitle;
         ent.Comp.DraftContent = args.DraftContent;
-        ent.Comp.DraftPhotoPaths = args.DraftPhotoPaths;
+        ent.Comp.DraftPhotos = photos; // Sunrise edit - сохраняем ссылки галереи
     }
 
     private void OnRequestArticleDraftMessage(Entity<NewsWriterComponent> ent, ref NewsWriterRequestDraftMessage msg)
@@ -411,26 +434,10 @@ public sealed partial class NewsSystem : SharedNewsSystem
 
     private void OnRequestPhotosMessage(Entity<NewsWriterComponent> ent, ref NewsWriterRequestPhotosMessage msg)
     {
-        var photos = new List<PhotoMetadata>();
+        var photos = new List<PhotoEntry>(); // Sunrise edit - список доступных снимков
 
-        if (!_photoUploadEnabled)
-        {
-            var emptyPhotosMsg = new NewsWriterPhotosMessage(photos);
-            _ui.ServerSendUiMessage(ent.Owner, NewsWriterUiKey.Key, emptyPhotosMsg, msg.Actor);
-            _popup.PopupEntity(Loc.GetString("news-write-upload-disabled"), ent, msg.Actor, PopupType.SmallCaution);
-            return;
-        }
-
-        // Find all PDAs or cartridges with photos on the actor
-        var query = EntityQueryEnumerator<PhotoCartridgeComponent>();
-        while (query.MoveNext(out var uid, out var photoComp))
-        {
-            // Check if this entity is child of the actor (in inventory, hands, etc.)
-            if (_transform.ContainsEntity(msg.Actor, uid))
-            {
-                photos.AddRange(photoComp.PhotoGallery.Values);
-            }
-        }
+        if (CanUse(msg.Actor, ent))
+            photos = _photoStore.AttachmentGallery(msg.Actor); // Sunrise edit - только доступные КПК
 
         var photosMsg = new NewsWriterPhotosMessage(photos);
         _ui.ServerSendUiMessage(ent.Owner, NewsWriterUiKey.Key, photosMsg, msg.Actor);

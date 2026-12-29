@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Photography;
 using System.Numerics;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
@@ -15,14 +16,11 @@ public sealed partial class PhotoCaptureOverlay : Overlay
     [Dependency] private IEyeManager _eyeManager = default!;
     [Dependency] private IEntityManager _entityManager = default!;
 
-    private readonly SharedTransformSystem _transformSystem;
-
     public override OverlaySpace Space => OverlaySpace.ScreenSpace;
 
     public PhotoCaptureOverlay()
     {
         IoCManager.InjectDependencies(this);
-        _transformSystem = _entityManager.System<SharedTransformSystem>();
     }
 
     protected override void Draw(in OverlayDrawArgs args)
@@ -36,35 +34,27 @@ public sealed partial class PhotoCaptureOverlay : Overlay
         var screenHandle = args.ScreenHandle;
         var viewportControl = (Control)viewportState.Viewport;
 
-        var overlaySystem = _entityManager.System<PhotoOverlaySystem>();
-        var photoSystem = _entityManager.System<PhotoCartridgeClientSystem>();
+        if (_playerManager.LocalEntity is not { } player)
+            return;
 
-        var source = overlaySystem.ActiveCameraEntity;
+        if (_entityManager.GetComponent<TransformComponent>(player).MapUid == null)
+            return;
 
-        if (source == null || !_entityManager.EntityExists(source.Value))
-        {
-             if (_playerManager.LocalSession?.AttachedEntity is not { } player)
-                return;
-             source = player;
-        }
+        var distance = _entityManager.System<PhotoOverlaySystem>().Distance;
+        var framing = _entityManager.System<PhotoFraming>();
+        var target = framing.GetCameraPosition(player, distance);
+        var center = _eyeManager.WorldToScreen(target);
+        var scale = Vector2.Distance(center, _eyeManager.WorldToScreen(target + Vector2.UnitX));
+        if (scale < 1)
+            return;
 
-        var sourcePos = _transformSystem.GetWorldPosition(source.Value);
-        var targetPos = photoSystem.GetClampedCapturePosition(source.Value, photoSystem.CaptureDistance);
+        var size = new Vector2(PhotoSnapshot.Side * scale);
+        var rect = UIBox2.FromDimensions(center - size / 2, size);
+        DrawFrame(screenHandle, viewportControl.GlobalPixelRect, rect);
+    }
 
-        var targetScreen = _eyeManager.WorldToScreen(targetPos);
-        var playerScreen = _eyeManager.WorldToScreen(sourcePos);
-        var offsetScreen = _eyeManager.WorldToScreen(sourcePos + new Vector2(1, 0));
-        var pixelsPerMeter = (offsetScreen - playerScreen).Length();
-
-        if (pixelsPerMeter < 1) return;
-
-        var vpRect = viewportControl.GlobalPixelRect;
-        var size = 3.0f * pixelsPerMeter;
-
-        size = Math.Min(size, Math.Min(vpRect.Width, vpRect.Height));
-        var halfSize = size / 2.0f;
-
-        var rect = UIBox2.FromDimensions(targetScreen.X - halfSize, targetScreen.Y - halfSize, size, size);
+    private static void DrawFrame(DrawingHandleScreen screenHandle, UIBox2 vpRect, UIBox2 rect)
+    {
         var color = Color.Black.WithAlpha(0.5f);
 
         screenHandle.DrawRect(new UIBox2(vpRect.Left, vpRect.Top, vpRect.Right, rect.Top), color);

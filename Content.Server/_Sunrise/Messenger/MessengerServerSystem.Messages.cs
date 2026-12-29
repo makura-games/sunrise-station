@@ -1,3 +1,5 @@
+using Content.Shared._Sunrise.Photography;
+using Content.Server._Sunrise.Photography;
 using System.Linq;
 using Content.Shared.DeviceNetwork;
 using Content.Shared.DeviceNetwork.Components;
@@ -12,7 +14,7 @@ namespace Content.Server._Sunrise.Messenger;
 /// </summary>
 public sealed partial class MessengerServerSystem
 {
-    private void HandleSendMessage(EntityUid uid, MessengerServerComponent component, DeviceNetworkPacketEvent args)
+    internal void HandleSendMessage(EntityUid uid, MessengerServerComponent component, DeviceNetworkPacketEvent args)
     {
         if (!args.Data.TryGetValue(MessengerCommands.CmdSendMessage, out NetworkPayload? messageData))
             return;
@@ -20,13 +22,8 @@ public sealed partial class MessengerServerSystem
         if (!messageData.TryGetValue("content", out string? content))
             return;
 
-        string? imagePath = null;
-        if (_photoUploadEnabled && messageData.TryGetValue("image_path", out string? imgPath) && !string.IsNullOrWhiteSpace(imgPath))
-        {
-            imagePath = imgPath;
-        }
-
-        if (string.IsNullOrWhiteSpace(content) && string.IsNullOrWhiteSpace(imagePath))
+        var hasPhoto = messageData.TryGetValue("photo", out PhotoLink original);
+        if (string.IsNullOrWhiteSpace(content) && !hasPhoto)
             return;
 
         if (!component.Users.TryGetValue(args.SenderAddress, out var sender))
@@ -45,25 +42,39 @@ public sealed partial class MessengerServerSystem
         UpdateUserInfoFromPda(uid, component, args.SenderAddress, sender);
 
         var timestamp = GetStationTime();
-        component.LastMessageTime[sender.UserId] = currentTime;
+        messageData.TryGetValue("group_id", out string? groupId);
+        messageData.TryGetValue("recipient_id", out string? recipientId);
+        var isGroup = !string.IsNullOrWhiteSpace(groupId);
+        if (isGroup
+                ? !component.Groups.TryGetValue(groupId!, out var group) || !group.Members.Contains(sender.UserId)
+                : string.IsNullOrWhiteSpace(recipientId) || !component.Users.ContainsKey(recipientId))
+            return;
 
-        if (messageData.TryGetValue("group_id", out string? groupId) && !string.IsNullOrWhiteSpace(groupId))
+        PhotoLink? photo = null;
+        if (hasPhoto)
         {
-            SendGroupMessage(uid, component, sender, groupId, content, timestamp, imagePath);
+            var device = args.Sender.Owner;
+            var user = Transform(device).ParentUid;
+            if (!_photoStore.CanAttach(user, original, device) ||
+                !_photoStore.TryForward(user, original, uid, PhotoSource.Message, out var copy))
+                return;
+            photo = copy;
         }
-        else if (messageData.TryGetValue("recipient_id", out string? recipientId) && !string.IsNullOrWhiteSpace(recipientId))
-        {
-            SendPersonalMessage(uid, component, sender, recipientId, content, timestamp, imagePath);
-        }
+
+        component.LastMessageTime[sender.UserId] = currentTime;
+        if (isGroup)
+            SendGroupMessage(uid, component, sender, groupId!, content, timestamp, photo);
+        else
+            SendPersonalMessage(uid, component, sender, recipientId!, content, timestamp, photo);
     }
 
-    private void SendPersonalMessage(EntityUid uid, MessengerServerComponent component, MessengerUser sender, string recipientId, string content, TimeSpan timestamp, string? imagePath = null)
+    private void SendPersonalMessage(EntityUid uid, MessengerServerComponent component, MessengerUser sender, string recipientId, string content, TimeSpan timestamp, PhotoLink? photo = null)
     {
         if (!component.Users.ContainsKey(recipientId))
             return;
 
         var messageId = GetNextMessageId(uid, component);
-        var message = new MessengerMessage(sender.UserId, sender.Name, content, timestamp, null, recipientId, isRead: false, messageId, sender.JobIconId, imagePath);
+        var message = new MessengerMessage(sender.UserId, sender.Name, content, timestamp, null, recipientId, isRead: false, messageId, sender.JobIconId, photo);
         var chatId = GetPersonalChatId(sender.UserId, recipientId);
 
         if (!component.MessageHistory.TryGetValue(chatId, out var history))
@@ -113,7 +124,7 @@ public sealed partial class MessengerServerSystem
             ["is_read"] = message.IsRead,
             ["message_id"] = message.MessageId,
             ["sender_job_icon_id"] = message.SenderJobIconId?.Id ?? string.Empty,
-            ["image_path"] = message.ImagePath ?? string.Empty
+            ["photo"] = message.Photo.GetValueOrDefault()
         };
 
         if (pdaFrequency.HasValue)
@@ -145,7 +156,7 @@ public sealed partial class MessengerServerSystem
                         ["is_read"] = message.IsRead,
                         ["message_id"] = message.MessageId,
                         ["sender_job_icon_id"] = message.SenderJobIconId?.Id ?? string.Empty,
-                        ["image_path"] = message.ImagePath ?? string.Empty
+                        ["photo"] = message.Photo.GetValueOrDefault()
                     }
                 },
                 ["chat_id"] = chatId
@@ -154,7 +165,7 @@ public sealed partial class MessengerServerSystem
         }
     }
 
-    private void SendGroupMessage(EntityUid uid, MessengerServerComponent component, MessengerUser sender, string groupId, string content, TimeSpan timestamp, string? imagePath = null)
+    private void SendGroupMessage(EntityUid uid, MessengerServerComponent component, MessengerUser sender, string groupId, string content, TimeSpan timestamp, PhotoLink? photo = null)
     {
         if (!component.Groups.TryGetValue(groupId, out var group))
             return;
@@ -163,7 +174,7 @@ public sealed partial class MessengerServerSystem
             return;
 
         var messageId = GetNextMessageId(uid, component);
-        var message = new MessengerMessage(sender.UserId, sender.Name, content, timestamp, groupId, null, false, messageId, sender.JobIconId, imagePath);
+        var message = new MessengerMessage(sender.UserId, sender.Name, content, timestamp, groupId, null, false, messageId, sender.JobIconId, photo);
 
         if (!component.MessageHistory.TryGetValue(groupId, out var history))
         {
@@ -214,7 +225,7 @@ public sealed partial class MessengerServerSystem
             ["is_read"] = message.IsRead,
             ["message_id"] = message.MessageId,
             ["sender_job_icon_id"] = message.SenderJobIconId?.Id ?? string.Empty,
-            ["image_path"] = message.ImagePath ?? string.Empty
+            ["photo"] = message.Photo.GetValueOrDefault()
         };
 
         foreach (var memberId in group.Members)
@@ -228,34 +239,6 @@ public sealed partial class MessengerServerSystem
                 _deviceNetwork.SendPacket(uid, memberId, ref payload);
             }
         }
-    }
-
-    /// <summary>
-    /// Отправляет личное сообщение с изображением (используется PhotoCartridgeSystem)
-    /// </summary>
-    public void SendPersonalMessageWithImage(EntityUid uid, string senderUserId, string recipientId, string content, string imagePath, TimeSpan timestamp)
-    {
-        if (!TryComp<MessengerServerComponent>(uid, out var component))
-            return;
-
-        if (!component.Users.TryGetValue(senderUserId, out var sender))
-            return;
-
-        SendPersonalMessage(uid, component, sender, recipientId, content, timestamp, _photoUploadEnabled ? imagePath : null);
-    }
-
-    /// <summary>
-    /// Отправляет групповое сообщение с изображением (используется PhotoCartridgeSystem)
-    /// </summary>
-    public void SendGroupMessageWithImage(EntityUid uid, string senderUserId, string groupId, string content, string imagePath, TimeSpan timestamp)
-    {
-        if (!TryComp<MessengerServerComponent>(uid, out var component))
-            return;
-
-        if (!component.Users.TryGetValue(senderUserId, out var sender))
-            return;
-
-        SendGroupMessage(uid, component, sender, groupId, content, timestamp, _photoUploadEnabled ? imagePath : null);
     }
 
     /// <summary>
@@ -304,7 +287,7 @@ public sealed partial class MessengerServerSystem
             ["is_read"] = message.IsRead,
             ["message_id"] = message.MessageId,
             ["sender_job_icon_id"] = string.Empty,
-            ["image_path"] = string.Empty
+            ["photo"] = default(PhotoLink)
         };
 
         foreach (var memberId in group.Members)
@@ -336,7 +319,7 @@ public sealed partial class MessengerServerSystem
     /// <summary>
     /// Обрабатывает удаление сообщения пользователем
     /// </summary>
-    private void HandleDeleteMessage(EntityUid uid, MessengerServerComponent component, DeviceNetworkPacketEvent args)
+    internal void HandleDeleteMessage(EntityUid uid, MessengerServerComponent component, DeviceNetworkPacketEvent args)
     {
         if (!args.Data.TryGetValue(MessengerCommands.CmdDeleteMessage, out NetworkPayload? deleteData))
             return;
@@ -362,6 +345,8 @@ public sealed partial class MessengerServerSystem
             return;
 
         history.Remove(message);
+        if (message.Photo is { } photo)
+            _photoStore.Release(photo);
 
         if (!TryComp<DeviceNetworkComponent>(uid, out var serverDevice))
             return;
@@ -476,7 +461,7 @@ public sealed partial class MessengerServerSystem
             ["is_read"] = message.IsRead,
             ["message_id"] = message.MessageId,
             ["sender_job_icon_id"] = string.Empty,
-            ["image_path"] = string.Empty
+            ["photo"] = default(PhotoLink)
         };
 
         if (pdaFrequency.HasValue)

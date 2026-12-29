@@ -12,7 +12,6 @@ using Content.Shared.Inventory;
 using Robust.Shared.Prototypes;
 using Content.Shared.CartridgeLoader;
 using Content.Server.DeviceNetwork.Components;
-using Content.Shared._Sunrise.SunriseCCVars;
 using Robust.Shared.Random;
 using Robust.Shared.Configuration;
 using Robust.Shared.Timing;
@@ -36,7 +35,6 @@ public sealed partial class MessengerServerSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
 
     private ISawmill Sawmill { get; set; } = default!;
-    private bool _photoUploadEnabled = true;
 
     /// <summary>
     /// Находит GroupId для указанного радиоканала
@@ -52,15 +50,16 @@ public sealed partial class MessengerServerSystem : EntitySystem
         return null;
     }
 
+    [Dependency] private Content.Server._Sunrise.Photography.PhotoStoreSystem _photoStore = default!;
+
     public override void Initialize()
     {
         base.Initialize();
 
         Sawmill = _logManager.GetSawmill("messenger.server");
 
-        _cfg.OnValueChanged(SunriseCCVars.PhotoUploadEnabled, value => _photoUploadEnabled = value, true);
-
         SubscribeLocalEvent<MessengerServerComponent, DeviceNetworkPacketEvent>(OnPacketReceived);
+        SubscribeLocalEvent<MessengerServerComponent, Content.Server._Sunrise.Photography.PhotoAccessEvent>(OnPhotoAccess);
         SubscribeLocalEvent<MessengerServerComponent, DeviceNetServerConnectedEvent>(OnServerConnected);
         SubscribeLocalEvent<MessengerServerComponent, DeviceNetServerDisconnectedEvent>(OnServerDisconnected);
         SubscribeLocalEvent<MessengerServerComponent, RoundRestartCleanupEvent>(OnRoundRestart);
@@ -188,6 +187,11 @@ public sealed partial class MessengerServerSystem : EntitySystem
         if (history.Count > maxCount)
         {
             var toRemove = history.Count - maxCount;
+            for (var i = 0; i < toRemove; i++)
+            {
+                if (history[i].Photo is { } photo)
+                    _photoStore.Release(photo);
+            }
             history.RemoveRange(0, toRemove);
         }
     }

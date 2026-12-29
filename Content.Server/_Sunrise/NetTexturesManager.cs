@@ -5,7 +5,6 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Content.Shared._Sunrise.CartridgeLoader.Cartridges;
 using Content.Shared._Sunrise.NetTextures;
 using Robust.Server.Player;
 using Robust.Shared.ContentPack;
@@ -54,22 +53,13 @@ public sealed partial class NetTexturesManager
     private int _activeTransferWorkers;
 
     /// <summary>
-    /// Callback для обработки снимков. PhotoCartridgeSystem регистрирует здесь себя.
-    /// </summary>
-    public Action<PdaPhotoCaptureMessage>? OnPhotoCaptureMessage { get; set; }
-
-    /// <summary>
-    /// Регистрирует обработчики запросов, fallback и фото для серверного pipeline NetTextures.
+    /// Регистрирует обработчики запросов и резервной передачи для серверного pipeline NetTextures.
     /// </summary>
     public void Initialize()
     {
         _sawmill = _logManager.GetSawmill("network.textures");
         _netManager.RegisterNetMessage<RequestNetworkResourceMessage>(OnRequestNetworkResource);
         _netManager.RegisterNetMessage<NetTextureResourceChunkMessage>();
-
-        _netManager.RegisterNetMessage<PdaPhotoCaptureMessage>(
-            msg => OnPhotoCaptureMessage?.Invoke(msg),
-            accept: NetMessageAccept.Server);
 
         _transferManager.RegisterTransferMessage(TransferKeyNetTextures);
         _playerManager.PlayerStatusChanged += OnPlayerStatusChanged;
