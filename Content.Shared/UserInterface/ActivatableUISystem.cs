@@ -226,7 +226,8 @@ public sealed partial class ActivatableUISystem : EntitySystem
     private void OnBoundInterfaceOpenAttempt(Entity<ActivatableUIComponent> ent,
         ref BoundUserInterfaceMessageAttempt args)
     {
-        if (args.Message is not OpenBoundInterfaceMessage || ent.Comp.Key != args.UiKey)
+        // Sunrise edit - ключи сравниваются через Equals: оператор != сравнивает ссылки, и проверка никогда не срабатывала
+        if (args.Message is not OpenBoundInterfaceMessage || !Equals(ent.Comp.Key, args.UiKey))
             return;
 
         if (!RaiseCanOpenEventChecks(args.Actor, ent.Owner))
