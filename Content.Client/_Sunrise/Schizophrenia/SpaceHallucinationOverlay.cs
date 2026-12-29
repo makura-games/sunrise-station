@@ -52,7 +52,7 @@ public sealed partial class SpaceHallucinationOverlay : Overlay
         if (_configurationManager.GetCVar(CCVars.ParallaxEnabled))
         {
             var position = args.Viewport.Eye?.Position.Position ?? Vector2.Zero;
-            var layers = _parallax.GetParallaxLayers(args.MapId);
+            var layers = _manager.GetParallaxLayers(args.MapId);
             var realTime = (float)_timing.RealTime.TotalSeconds;
 
             foreach (var layer in layers)
