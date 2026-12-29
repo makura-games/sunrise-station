@@ -9,7 +9,7 @@ using System.Numerics;
 
 namespace Content.Client.StatusIcon;
 
-public sealed partial class StatusIconOverlay : Overlay
+public sealed partial class StatusIconOverlay : _Sunrise.Overlays.PlayerViewOverlay // Sunrise edit - только для камеры игрока
 {
     private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
 

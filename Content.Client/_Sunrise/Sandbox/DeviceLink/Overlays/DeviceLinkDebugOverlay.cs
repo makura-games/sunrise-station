@@ -11,7 +11,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client._Sunrise.Sandbox.DeviceLink.Overlays;
 
-public sealed partial class DeviceLinkDebugOverlay : Overlay
+public sealed partial class DeviceLinkDebugOverlay : _Sunrise.Overlays.PlayerViewOverlay
 {
     private static readonly ProtoId<ShaderPrototype> OutlineShaderPrototype = "SunriseMappingAccessOutline";
     private static readonly ProtoId<ShaderPrototype> UnshadedShaderPrototype = "unshaded";
@@ -52,7 +52,7 @@ public sealed partial class DeviceLinkDebugOverlay : Overlay
 
     protected override bool BeforeDraw(in OverlayDrawArgs args)
     {
-        return args.Viewport.Eye != null && _deviceLinking.Rays.Count > 0;
+        return _deviceLinking.Rays.Count > 0 && base.BeforeDraw(in args);
     }
 
     protected override void Draw(in OverlayDrawArgs args)

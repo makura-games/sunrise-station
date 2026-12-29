@@ -34,7 +34,7 @@ public sealed class TetherGunOverlay : Overlay
                 continue;
             }
 
-            if (xform.MapID != gunXform.MapID)
+            if (xform.MapID != gunXform.MapID || xform.MapID != args.MapId) // Sunrise edit - трос на карте камеры
                 continue;
 
             var worldPos = xformSystem.GetWorldPosition(xform, xformQuery);

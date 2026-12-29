@@ -48,7 +48,7 @@ public sealed partial class NetworkConfiguratorLinkOverlay : Overlay
             }
 
             var sourceTransform = _entityManager.GetComponent<TransformComponent>(uid);
-            if (sourceTransform.MapID == MapId.Nullspace)
+            if (sourceTransform.MapID == MapId.Nullspace || sourceTransform.MapID != args.MapId) // Sunrise edit - связь на карте камеры
             {
                 // Can happen if the item is outside the client's view. In that case,
                 // we don't have a sensible transform to draw, so we need to skip it.
@@ -63,7 +63,7 @@ public sealed partial class NetworkConfiguratorLinkOverlay : Overlay
                 }
 
                 var linkTransform = _entityManager.GetComponent<TransformComponent>(device);
-                if (linkTransform.MapID == MapId.Nullspace)
+                if (linkTransform.MapID == MapId.Nullspace || linkTransform.MapID != args.MapId) // Sunrise edit - связь на карте камеры
                 {
                     continue;
                 }

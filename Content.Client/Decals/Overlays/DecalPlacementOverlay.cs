@@ -6,7 +6,7 @@ using Robust.Shared.Enums;
 
 namespace Content.Client.Decals.Overlays;
 
-public sealed partial class DecalPlacementOverlay : Overlay
+public sealed partial class DecalPlacementOverlay : _Sunrise.Overlays.PlayerViewOverlay // Sunrise edit - курсор только для камеры игрока
 {
     [Dependency] private IEyeManager _eyeManager = default!;
     [Dependency] private IInputManager _inputManager = default!;
