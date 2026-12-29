@@ -60,7 +60,6 @@
   description: Uses bluespace technology to contain an impossible amount of liquid.
   components:
     - type: Solution
-      id: beaker
       solution:
         maxVol: 2000
     - type: Sprite
