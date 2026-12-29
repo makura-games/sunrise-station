@@ -189,6 +189,11 @@ public sealed partial class SalvageJobBoardSystem : EntitySystem
             var computerQuery = EntityQueryEnumerator<SalvageJobBoardConsoleComponent>();
             while (computerQuery.MoveNext(out var uid, out _))
             {
+                // Sunrise added start - повышение ранга объявляет только консоль своей станции.
+                if (_station.GetOwningStation(uid) != ent.Owner)
+                    continue;
+                // Sunrise added end
+
                 var message = Loc.GetString("job-board-radio-announce", ("rank", FormattedMessage.RemoveMarkupPermissive(Loc.GetString(newRank.Title))));
                 _radio.SendRadioMessage(uid, message, UnlockChannel, uid, false);
                 break;
@@ -204,6 +209,11 @@ public sealed partial class SalvageJobBoardSystem : EntitySystem
         var enumerator = EntityQueryEnumerator<SalvageJobBoardConsoleComponent>();
         while (enumerator.MoveNext(out var consoleUid, out var console))
         {
+            // Sunrise added start - не подменяем данные досок заданий других станций.
+            if (_station.GetOwningStation(consoleUid) != ent.Owner)
+                continue;
+            // Sunrise added end
+
             UpdateUi((consoleUid, console), ent);
         }
 
@@ -282,7 +292,12 @@ public sealed partial class SalvageJobBoardSystem : EntitySystem
                 ("amount", entry.Amount),
                 ("item", Loc.GetString(entry.Name))));
         }
-        _paper.SetContent(label, Loc.GetString("job-board-label-text", ("target", string.Join(',', target)), ("reward", job.Reward), ("tickets", job.Tickets)));
+        // Sunrise edit start - указываем дополнительную награду только для заданий с тикетами.
+        var content = Loc.GetString("job-board-label-text", ("target", string.Join(',', target)), ("reward", job.Reward));
+        if (job.Tickets > 0)
+            content += "\n" + Loc.GetString("salvage-job-board-tickets-reward", ("amount", job.Tickets));
+        _paper.SetContent(label, content);
+        // Sunrise edit end
 
         ent.Comp.NextPrintTime = _timing.CurTime + ent.Comp.PrintDelay;
     }

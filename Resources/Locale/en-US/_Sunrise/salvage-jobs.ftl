@@ -33,3 +33,4 @@ bounty-description-salvage-protolathe = A local Vulcan production center is miss
 salv-job-board-name-SunriseBountySalvageUSSPModernWeapon = Modern USSP Army Weapons
 bounty-item-ussp-modern-weapon = Modern USSP army weapon
 bounty-description-salvage-ussp-modern-weapon = We need a sample of modern USSP army weaponry to assess its military capabilities. Deliver an RPK-7,62A, a DP-28, or a Type 88 rifle.
+salvage-job-board-tickets-reward = Additional reward: {$amount} tickets

@@ -27,7 +27,12 @@ public sealed partial class JobEntry : BoxContainer
                 ("item", Loc.GetString(entry.Name))));
         }
         ManifestLabel.SetMarkup(Loc.GetString("job-board-ui-label-items", ("item", string.Join(", ", items))));
-        RewardLabel.SetMarkup(Loc.GetString("salvage-job-reward-label", ("reward", job.Reward), ("tickets", job.Tickets))); // Sunrise edit - показываем обе награды
+        // Sunrise edit start - дополнительная награда отображается только при наличии тикетов.
+        var reward = Loc.GetString("bounty-console-reward-label", ("reward", job.Reward));
+        if (job.Tickets > 0)
+            reward += "\n" + Loc.GetString("salvage-job-board-tickets-reward", ("amount", job.Tickets));
+        RewardLabel.SetMarkup(reward);
+        // Sunrise edit end
         DescriptionLabel.SetMarkup(Loc.GetString(job.Description));
 
         if (job.Sprite != null)
