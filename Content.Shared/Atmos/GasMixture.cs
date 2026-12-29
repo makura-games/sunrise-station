@@ -63,7 +63,7 @@ namespace Content.Shared.Atmos
             set
             {
                 DebugTools.Assert(!float.IsNaN(value));
-                if (!Immutable)
+                if (!Immutable && !float.IsNaN(value)) // Sunrise edit - NaN навсегда портил воздух на тайле и ронял обновление атмосферы
                     _temperature = MathF.Min(MathF.Max(value, Atmospherics.TCMB), Atmospherics.Tmax);
             }
         }
