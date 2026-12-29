@@ -1,15 +1,15 @@
 <Control xmlns="https://spacestation14.io">
-    <BoxContainer>
-        <TextureButton
-            Name="Controller"
-            Access="Public"
-            VerticalExpand="True"
-            HorizontalExpand="True">
-            <TextureRect Access="Public" Name="BackgroundTexture"
-                         VerticalExpand="True"
-                         HorizontalExpand="True"
-                         VerticalAlignment="Center" HorizontalAlignment="Center" Stretch="KeepAspect">
-            </TextureRect>
-        </TextureButton>
-    </BoxContainer>
+    <TextureButton
+        Name="Controller"
+        Access="Public"
+        VerticalExpand="True"
+        HorizontalExpand="True">
+        <TextureRect Access="Public" Name="BackgroundTexture"
+                     Margin="6"
+                     VerticalExpand="True"
+                     HorizontalExpand="True"
+                     VerticalAlignment="Stretch"
+                     HorizontalAlignment="Stretch"
+                     Stretch="KeepAspectCentered" />
+    </TextureButton>
 </Control>

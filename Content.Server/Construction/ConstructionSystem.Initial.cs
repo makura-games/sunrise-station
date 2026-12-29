@@ -2,6 +2,9 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Content.Server.Construction.Components;
+// Sunrise added start - резервирование квоты строительства
+using Content.Shared._Sunrise.RadialConstruction;
+// Sunrise added end
 using Content.Shared._Sunrise.UnbuildableGrid;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Construction;
@@ -100,7 +103,11 @@ namespace Content.Server.Construction
             ConstructionGraphEdge edge,
             ConstructionGraphNode targetNode,
             EntityCoordinates coords,
-            Angle angle = default)
+            // Sunrise edit start - финальная проверка резерва до создания постройки
+            // Angle angle = default)
+            Angle angle = default,
+            RadialConstructionSystem.ConstructionReservation? reservation = null)
+            // Sunrise edit end
         {
             // We need a place to hold our construction items!
             var container = _container.EnsureContainer<Container>(user, materialContainer, out var existed);
@@ -269,6 +276,14 @@ namespace Content.Server.Construction
                 return null;
             }
 
+            // Sunrise added start - повторная проверка квоты после ожидания
+            if (reservation != null && !_radialConstruction.CanCompleteReservation(reservation, coords))
+            {
+                FailCleanup();
+                return null;
+            }
+            // Sunrise added end
+
             var newEntityProto = graph.Nodes[edge.Target].Entity.GetId(null, user, new(EntityManager));
             var newEntity = SpawnAttachedTo(newEntityProto, coords, rotation: angle);
 
@@ -281,6 +296,10 @@ namespace Content.Server.Construction
 
             // We attempt to set the pathfinding target.
             SetPathfindingTarget(newEntity, targetNode.Name, construction);
+            // Sunrise added start - незавершённый экземпляр занимает место в квоте
+            if (reservation != null)
+                _radialConstruction.TrackUnfinishedConstruction(reservation, newEntity);
+            // Sunrise added end
 
             // We preserve the containers...
             foreach (var (name, cont) in containers)
@@ -539,13 +558,30 @@ namespace Content.Server.Construction
                 return;
             }
 
+            // Sunrise added start - резервируем квоту на карте строительства до ожидания
+            RadialConstructionSystem.ConstructionReservation? quotaReservation = null;
+            if (_radialConstruction.GetRecipes(ev.PrototypeName).Any() &&
+                !_radialConstruction.TryReserveConstruction(user, ev.PrototypeName, location, out quotaReservation))
+            {
+                Cleanup();
+                return;
+            }
+
+            using var reservation = quotaReservation;
+            // Sunrise added end
+
             if (await Construct(user,
                     (ev.Ack + constructionPrototype.GetHashCode()).ToString(),
                     constructionGraph,
                     edge,
                     targetNode,
-                    GetCoordinates(ev.Location),
-                    constructionPrototype.CanRotate ? ev.Angle : Angle.Zero) is not {Valid: true} structure)
+                    // Sunrise edit start - передаём исходное место и резерв для финальной проверки
+                    // GetCoordinates(ev.Location),
+                    // constructionPrototype.CanRotate ? ev.Angle : Angle.Zero) is not {Valid: true} structure)
+                    location,
+                    constructionPrototype.CanRotate ? ev.Angle : Angle.Zero,
+                    reservation) is not {Valid: true} structure)
+                    // Sunrise edit end
             {
                 Cleanup();
                 return;
