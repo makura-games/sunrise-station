@@ -1,3 +1,4 @@
+#nullable enable
 using System.Linq;
 using Content.IntegrationTests.Tests.Helpers;
 using Content.IntegrationTests.Tests.Interaction;
@@ -10,11 +11,17 @@ using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._Sunrise.Combat;
 
 public sealed class MartialComboTest : InteractionTest
 {
+    private static readonly ProtoId<MartialMovePrototype> WaitPairMove = "SunriseReviewWaitPair";
+    private static readonly ProtoId<MartialMovePrototype> LongMove = "SunriseReviewLong";
+    private static readonly ProtoId<MartialMovePrototype> OverlapMove = "SunriseReviewOverlap";
+    private static readonly ProtoId<MartialMovePrototype> DoubleDisarmMove = "SunriseReviewDoubleDisarm";
+
     private sealed class MartialMoveListenerSystem : TestListenerSystem<MartialMoveMatchedEvent>
     {
         public bool RejectNext;
@@ -104,9 +111,9 @@ public sealed class MartialComboTest : InteractionTest
         bool atWindowMatched = false;
         await Server.WaitPost(() =>
         {
-            var pair = SProtoMan.Index<MartialMovePrototype>("SunriseReviewWaitPair");
-            var longMove = SProtoMan.Index<MartialMovePrototype>("SunriseReviewLong");
-            var overlap = SProtoMan.Index<MartialMovePrototype>("SunriseReviewOverlap");
+            var pair = SProtoMan.Index<MartialMovePrototype>(WaitPairMove);
+            var longMove = SProtoMan.Index<MartialMovePrototype>(LongMove);
+            var overlap = SProtoMan.Index<MartialMovePrototype>(OverlapMove);
             var history = new[]
             {
                 Input(1, default, null, MartialInput.Disarm, TimeSpan.Zero),
@@ -116,19 +123,19 @@ public sealed class MartialComboTest : InteractionTest
             bestMove = MartialMatcher.Best(MartialMatcher.FindCandidates([pair, longMove, overlap], history,
                 TimeSpan.FromSeconds(5)))?.Move.ID;
 
-            var doubleDisarm = SProtoMan.Index<MartialMovePrototype>("SunriseReviewDoubleDisarm");
+            var doubleDisarm = SProtoMan.Index<MartialMovePrototype>(DoubleDisarmMove);
             stalePairMatched = MartialMatcher.FindCandidates([doubleDisarm],
                 [Input(4, default, null, MartialInput.Disarm, TimeSpan.Zero),
                     Input(5, default, null, MartialInput.Disarm, TimeSpan.FromSeconds(7))],
-                TimeSpan.FromSeconds(5)).Any();
+                TimeSpan.FromSeconds(5)).Any(candidate => candidate.Complete);
             belowWindowMatched = MartialMatcher.FindCandidates([doubleDisarm],
                 [Input(6, default, null, MartialInput.Disarm, TimeSpan.Zero),
                     Input(7, default, null, MartialInput.Disarm, TimeSpan.FromMilliseconds(4990))],
-                TimeSpan.FromSeconds(5)).Any();
+                TimeSpan.FromSeconds(5)).Any(candidate => candidate.Complete);
             atWindowMatched = MartialMatcher.FindCandidates([doubleDisarm],
                 [Input(8, default, null, MartialInput.Disarm, TimeSpan.Zero),
                     Input(9, default, null, MartialInput.Disarm, TimeSpan.FromSeconds(5))],
-                TimeSpan.FromSeconds(5)).Any();
+                TimeSpan.FromSeconds(5)).Any(candidate => candidate.Complete);
         });
 
         await Server.WaitAssertion(() =>
