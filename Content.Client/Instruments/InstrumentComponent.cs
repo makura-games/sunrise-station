@@ -13,16 +13,12 @@ public sealed partial class InstrumentComponent : SharedInstrumentComponent
     public IMidiRenderer? Renderer;
 
     [ViewVariables]
-    public uint SequenceDelay;
+    public long SequenceDelay; // Sunrise edit - смещение между часами может быть отрицательным
 
     [ViewVariables]
-    public uint SequenceStartTick;
+    public uint? SequenceStartTick; // Sunrise edit - ноль допустим для первого события
 
-    [ViewVariables]
-    public TimeSpan LastMeasured = TimeSpan.MinValue;
-
-    [ViewVariables]
-    public int SentWithinASec;
+    // Sunrise edit - лимит учитывается сразу для всех инструментов в InstrumentSystem.
 
     /// <summary>
     ///     A queue of MidiEvents to be sent to the server.

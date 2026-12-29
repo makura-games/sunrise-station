@@ -125,7 +125,13 @@ public sealed partial class BanManager : IBanManager, IPostInjectInit
     #region Server Bans
     public async void CreateServerBan(CreateServerBanInfo banInfo)
     {
-        ApplySunriseServerBanFilters(banInfo); // Sunrise-Edit - не баним whitelist IP
+        // Sunrise edit start - после применения исключений у автоматического бана может не остаться целей
+        if (!TryApplySunriseServerBanFilters(banInfo))
+        {
+            _sawmill.Warning("Server ban skipped because all targets were excluded by server filters.");
+            return;
+        }
+        // Sunrise edit end
         var (banDef, expires) = await CreateBanDef(banInfo, BanType.Server, null);
 
         banDef = await _db.AddBanAsync(banDef); // Sunrise-Edit - webhook получает сохранённый ID

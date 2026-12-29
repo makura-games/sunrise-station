@@ -23,7 +23,7 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
     [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
 
-    public readonly TimeSpan OneSecAgo = TimeSpan.FromSeconds(-1);
+    // Sunrise edit - скользящее окно перенесено в общую очередь отправки клиента.
     public int MaxMidiEventsPerBatch { get; private set; }
     public int MaxMidiEventsPerSecond { get; private set; }
 
@@ -157,8 +157,10 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
             return;
         }
 
-        instrument.SequenceDelay = 0;
-        instrument.SequenceStartTick = 0;
+        // Sunrise edit start - начало отсчёта определяем по первому пакету
+        instrument.SequenceDelay = long.MinValue;
+        instrument.SequenceStartTick = null;
+        // Sunrise edit end
         instrument.Renderer = _midiManager.GetNewRenderer();
 
         if (instrument.Renderer != null)
@@ -196,7 +198,7 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
         for (int i = 0; i < RobustMidiEvent.MaxChannels; i++)
         {
             if(instrument.FilteredChannels[i])
-                instrument.Renderer.SendMidiEvent(RobustMidiEvent.AllNotesOff((byte)i, 0));
+                instrument.Renderer.SendMidiEvent(RobustMidiEvent.AllNotesOff((byte)i, 0), false); // Sunrise edit - отключение канала уже рассылает сервер
         }
 
         if (!instrument.AllowProgramChange)
@@ -275,7 +277,7 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
 
         instrument.MidiEventBuffer.Clear();
 
-        var tick = instrument.Renderer.SequencerTick-1;
+        var tick = instrument.Renderer.SequencerTick; // Sunrise edit - исключаем переполнение при перемотке с нулевого тика
 
         instrument.MidiEventBuffer.Add(RobustMidiEvent.SystemReset(tick));
         instrument.Renderer.PlayerTick = playerTick;
@@ -293,7 +295,7 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
 
         SetMaster(uid, null);
         instrument.MidiEventBuffer.Clear();
-        instrument.Renderer.OnMidiEvent += instrument.MidiEventBuffer.Add;
+        SubscribeMidiBuffer(instrument, instrument.Renderer); // Sunrise edit - фильтруем служебные события
         return true;
 
     }
@@ -317,7 +319,7 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
         SetMaster(uid, null);
         TrySetChannels(uid, data);
 
-        instrument.Renderer.OnMidiEvent += instrument.MidiEventBuffer.Add;
+        SubscribeMidiBuffer(instrument, instrument.Renderer); // Sunrise edit - фильтруем служебные события
         return true;
     }
 
@@ -356,7 +358,7 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
 
     private void OnMaxMidiEventsPerBatchChanged(int obj)
     {
-        MaxMidiEventsPerBatch = obj;
+        MaxMidiEventsPerBatch = Math.Min(obj, MidiEventBatch.Capacity); // Sunrise edit - предел сетевого формата
     }
 
     private void OnMidiEventRx(InstrumentMidiEventEvent midiEv)
@@ -377,7 +379,7 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
         else
         {
             // if we haven't started or finished some sequence
-            if (instrument.SequenceStartTick == 0)
+            if (instrument.SequenceStartTick == null) // Sunrise edit - нулевой тик допустим
             {
                 // we may have arrived late
                 SetupRenderer(uid, true, instrument);
@@ -387,18 +389,21 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
             return;
         }
 
-        if (instrument.SequenceStartTick <= 0)
-        {
-            instrument.SequenceStartTick = midiEv.MidiEvent.Min(x => x.Tick) - 1;
-        }
+        // Sunrise added start - распаковываем только один раз
+        var events = midiEv.MidiEvent;
+        if (events.Length == 0)
+            return;
+        // Sunrise added end
+
+        instrument.SequenceStartTick ??= events.Min(x => x.Tick); // Sunrise edit - исключаем вычитание из нуля
 
         var sqrtLag = MathF.Sqrt((_netManager.ServerChannel?.Ping ?? 0)/ 1000f);
         var delay = (uint) (renderer.SequencerTimeScale * (.2 + sqrtLag));
-        var delta = delay - instrument.SequenceStartTick;
+        var delta = (long) delay - instrument.SequenceStartTick.Value; // Sunrise edit - исключаем переполнение
 
         instrument.SequenceDelay = Math.Max(instrument.SequenceDelay, delta);
 
-        SendMidiEvents(midiEv.MidiEvent, instrument);
+        SendMidiEvents(events, instrument); // Sunrise edit
     }
 
     private void SendMidiEvents(IReadOnlyList<RobustMidiEvent> midiEvents, InstrumentComponent instrument)
@@ -417,17 +422,19 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
             // I am surprised this doesn't take uint...
             var ev = midiEvents[(int)i];
 
+            // Sunrise edit start - поздние события не должны сдвигать всю очередь повторно
             var scheduled = ev.Tick + instrument.SequenceDelay;
-
             if (scheduled < currentTick)
             {
-                instrument.SequenceDelay += currentTick - ev.Tick;
-                scheduled = ev.Tick + instrument.SequenceDelay;
+                if (ev.Tick != 0)
+                    instrument.SequenceDelay += currentTick - scheduled;
+                scheduled = currentTick;
             }
+            // Sunrise edit end
 
             // The order of events with the same timestamp is undefined in Fluidsynth's sequencer...
             // Therefore we add the event index to the scheduled time to ensure every event has an unique timestamp.
-            instrument.Renderer?.ScheduleMidiEvent(ev, scheduled+i, true);
+            instrument.Renderer?.ScheduleMidiEvent(ev, (uint) Math.Min(scheduled + i, uint.MaxValue), true); // Sunrise edit - ограничиваем тик
         }
     }
 
@@ -470,20 +477,11 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
                 continue;
 
             var now = _gameTiming.RealTime;
-            var oneSecAGo = now.Add(OneSecAgo);
-
-            if (instrument.LastMeasured <= oneSecAGo)
-            {
-                instrument.LastMeasured = now;
-                instrument.SentWithinASec = 0;
-            }
 
             if (instrument.MidiEventBuffer.Count == 0)
                 continue;
 
-            var max = instrument.RespectMidiLimits
-                ? Math.Min(MaxMidiEventsPerBatch, MaxMidiEventsPerSecond - instrument.SentWithinASec)
-                : instrument.MidiEventBuffer.Count;
+            var max = GetMidiSendBudget(now); // Sunrise edit - общее скользящее окно для всех инструментов
 
             if (max <= 0)
             {
@@ -513,14 +511,9 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
             if (eventCount == 0)
                 continue;
 
-            // Sunrise added start - отправляем MIDI-пакеты с частотой серверного лимита
-            if (!TryConsumeMidiBatch(instrument, now))
-                continue;
-            // Sunrise added end
-
             RaiseNetworkEvent(new InstrumentMidiEventEvent(GetNetEntity(uid), events));
 
-            instrument.SentWithinASec += eventCount;
+            RecordMidiBatch(now, eventCount); // Sunrise edit - учитываем пакет после отправки
 
             instrument.MidiEventBuffer.RemoveRange(0, eventCount);
         }

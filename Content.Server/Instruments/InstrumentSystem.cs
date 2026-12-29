@@ -127,6 +127,12 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
             return;
         // Sunrise edit end
 
+        // Sunrise added start - повторный запуск не сбрасывает проверки текущей партии
+        if (instrument.Playing)
+            return;
+
+        instrument.MidiPlayback = new MidiPlaybackState(_timing.RealTime);
+        // Sunrise added end
         instrument.Playing = true;
         Dirty(uid, instrument);
     }
@@ -143,10 +149,11 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
 
     private void OnMidiSetMinVolume(InstrumentSetMidiMinVolumeEvent msg, EntitySessionEventArgs args)
     {
-        var uid = GetEntity(msg.Uid);
-
-        if (!TryComp(uid, out InstrumentComponent? instrument))
+        // Sunrise edit start - громкость задаёт только исполнитель
+        if (msg.MinVolume > 127 ||
+            !TryValidateInstrumentRequest(msg.Uid, args, out var uid, out _, out var instrument, requireActiveInstrument: true))
             return;
+        // Sunrise edit end
 
         instrument.MinVolume = msg.MinVolume;
 
@@ -160,6 +167,9 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
             || !TryComp(uid, out ActiveInstrumentComponent? activeInstrument))
             return;
         // Sunrise edit end
+
+        if (msg.Tracks == null) // Sunrise added - пропускаем повреждённое сообщение
+            return;
 
         if (msg.Tracks.Length > RobustMidiEvent.MaxChannels)
         {
@@ -241,6 +251,7 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
         {
             // Prevent stuck notes when turning off a channel... Shrimple.
             // Sunrise edit start - ограничиваем all-notes-off ближайшими слушателями
+            instrument.MidiPlayback?.ClearChannel(msg.Channel);
             RaiseInstrumentMidiEvent(uid,
                 new InstrumentMidiEventEvent(msg.Uid, new[] { RobustMidiEvent.AllNotesOff((byte) msg.Channel, 0) }),
                 user);
@@ -353,6 +364,7 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
             // Sunrise edit end
         }
 
+        instrument.MidiPlayback = null; // Sunrise added - освобождаем ноты и метки времени
         instrument.Playing = false;
         instrument.Master = null;
         instrument.FilteredChannels.SetAll(false);
@@ -362,58 +374,7 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
 
     private void OnMidiEventRx(InstrumentMidiEventEvent msg, EntitySessionEventArgs args)
     {
-        // Sunrise edit start - ограничение MIDI до валидации и обработки
-        var eventCount = msg.MidiEvent.Length;
-        if (!TryConsumeSessionMidiBudget(args.SenderSession.UserId, eventCount))
-            return;
-        // Sunrise edit end
-
-        // Sunrise edit start - валидируем использование инструмента на сервере
-        if (!TryValidateInstrumentRequest(msg.Uid,
-                args,
-                out var uid,
-                out var attached,
-                out var instrument,
-                requireActiveInstrument: true,
-                requirePlaying: true))
-        {
-            return;
-        }
-
-        if (eventCount == 0 || eventCount > MaxMidiEventsPerBatch)
-        {
-            instrument.BatchesDropped++; // Sunrise added
-            return;
-        }
-
-        if (!InstrumentMidiValidation.TryFilterBatch(msg.MidiEvent, out var validEvents))
-            return;
-
-        if (validEvents != msg.MidiEvent)
-            msg = new InstrumentMidiEventEvent(msg.Uid, validEvents);
-        // Sunrise edit end
-
-        var send = true;
-        var droppedBatch = false; // Sunrise added
-
-        // Sunrise added start
-        instrument.MidiEventCount += eventCount;
-        if (instrument.MidiEventCount > MaxMidiEventsPerSecond)
-        {
-            droppedBatch = true;
-            send = false;
-        }
-
-        if (droppedBatch)
-            instrument.BatchesDropped++;
-        // Sunrise added end
-
-        // Sunrise edit start - ограничиваем forwarded MIDI traffic ближайшими слушателями
-        if (!send)
-            return;
-
-        RaiseInstrumentMidiEvent(uid, msg, attached);
-        // Sunrise edit end
+        TryRelayMidi(msg, args); // Sunrise edit - единая проверка всего пакета до рассылки
     }
 
     public override void Update(float frameTime)

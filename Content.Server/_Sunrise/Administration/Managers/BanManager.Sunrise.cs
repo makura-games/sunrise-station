@@ -43,8 +43,9 @@ public sealed partial class BanManager
         }
     }
 
-    private void ApplySunriseServerBanFilters(CreateServerBanInfo banInfo)
+    private bool TryApplySunriseServerBanFilters(CreateServerBanInfo banInfo)
     {
+        var hadTargets = banInfo.Users.Count + banInfo.AddressRanges.Count + banInfo.HWIds.Count > 0;
         banInfo.AddressRanges.RemoveWhere(range => _sunriseBanIpWhitelist.Contains(range.Address));
 
         foreach (var user in banInfo.Users.ToArray())
@@ -56,6 +57,9 @@ public sealed partial class BanManager
             if (banInfo.BanningAdmin is { } admin)
                 banInfo.Users.Add((admin, user.UserName));
         }
+
+        // Изначально пустой запрос по-прежнему проверяет CreateBanDef.
+        return !hadTargets || banInfo.Users.Count + banInfo.AddressRanges.Count + banInfo.HWIds.Count > 0;
     }
 
     private static DateTimeOffset GetSunriseBanNow()
