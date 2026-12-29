@@ -1,12 +1,7 @@
 using System.IO;
-using System.Linq;
 using System.Numerics;
-using Content.Client.Decals.Overlays;
-using Content.Client.Light;
-using Content.Client.Parallax;
 using Content.Shared._Sunrise.Photography;
 using Robust.Client.Graphics;
-using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Serialization;
 
@@ -15,7 +10,6 @@ namespace Content.Client._Sunrise.Photography;
 public sealed partial class PhotoRendererSystem : EntitySystem
 {
     [Dependency] private IClyde _clyde = default!;
-    [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private PhotoReplaySystem _replay = default!;
     [Dependency] private IRobustSerializer _serializer = default!;
 
@@ -52,7 +46,7 @@ public sealed partial class PhotoRendererSystem : EntitySystem
             viewport.AutomaticRender = false;
             viewport.ClearColor = Color.Black;
             viewport.Eye = CreateEye(scene, mapId);
-            RenderFrame(viewport.Render);
+            viewport.Render();
             frame = _clyde.CreateRenderTarget(new Vector2i(FrameSize, FrameSize),
                 new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8Srgb, false), name: "PhotoFrame");
             handle.RenderInRenderTarget(frame, () =>
@@ -92,27 +86,5 @@ public sealed partial class PhotoRendererSystem : EntitySystem
             DrawFov = true,
             DrawLight = true,
         };
-    }
-
-    // У Clyde общий список для всех видов. Рисуем только сохранённый мир, без слоёв
-    // наблюдателя. Декали, фон и освещение движок тоже проводит через Overlay.
-    private void RenderFrame(Action render)
-    {
-        const OverlaySpace screen = OverlaySpace.ScreenSpace | OverlaySpace.ScreenSpaceBelowWorld;
-        var hidden = _overlays.AllOverlays.Where(overlay =>
-            (overlay.Space & ~screen) != 0 &&
-            overlay is not (DecalOverlay or ParallaxOverlay or RoofOverlay or TileEmissionOverlay
-                or BeforeLightTargetOverlay or LightBlurOverlay or AfterLightTargetOverlay)).ToArray();
-        try
-        {
-            foreach (var overlay in hidden)
-                _overlays.RemoveOverlay(overlay);
-            render();
-        }
-        finally
-        {
-            foreach (var overlay in hidden)
-                _overlays.AddOverlay(overlay);
-        }
     }
 }
