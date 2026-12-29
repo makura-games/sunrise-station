@@ -15,10 +15,19 @@ public sealed class MsgUpdateConstructionFavorites : NetMessage
 
     public List<ProtoId<ConstructionPrototype>> Favorites = [];
 
+    /// <summary>
+    /// Сколько избранных рецептов сервер примет за раз. Самих рецептов в игре в разы меньше.
+    /// </summary>
+    public const int MaxFavorites = 4096; // Sunrise added - модифицированный клиент раздувал список и ронял сервер по памяти
+
     public override void ReadFromBuffer(NetIncomingMessage buffer, IRobustSerializer serializer)
     {
         var length = buffer.ReadVariableInt32();
         buffer.AssertAtLeastSize(length * NetMessageExt.MinSizeOfString);
+        // Sunrise added start - большой пакет из пустых строк проходит проверку выше, но тоже занимает память и главный поток
+        if (length > MaxFavorites)
+            throw new InvalidOperationException($"Too many construction favorites: {length}");
+        // Sunrise added end
         Favorites.Clear();
         for (var i = 0; i < length; i++)
         {
