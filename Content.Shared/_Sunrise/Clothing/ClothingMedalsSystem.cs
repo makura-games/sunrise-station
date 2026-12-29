@@ -14,12 +14,13 @@ using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.GameStates;
 using Robust.Shared.Network;
+using Robust.Shared.Serialization.TypeSerializers.Implementations;
 using Robust.Shared.Utility;
 
 namespace Content.Shared._Sunrise.Clothing;
 
 /// <summary>
-///     Позволяет прикреплять медали к форме и отображать последнюю из них поверх спрайта комбинезона.
+///     Позволяет прикреплять медали к форме и отображать последнюю из них поверх спрайта одежды.
 /// </summary>
 public sealed partial class ClothingMedalsSystem : EntitySystem
 {
@@ -31,15 +32,23 @@ public sealed partial class ClothingMedalsSystem : EntitySystem
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedStrippableSystem _strippable = default!;
     [Dependency] private INetManager _net = default!;
+    [Dependency] private EntityQuery<ClothingComponent> _clothingQuery = default!;
+    [Dependency] private EntityQuery<ClothingMedalsComponent> _medalsQuery = default!;
+    [Dependency] private EntityQuery<ItemSlotsComponent> _itemSlotsQuery = default!;
 
     private const int MedalSlotCount = 4;
     private const string MedalState = "equipped-NECK";
-    private const string UniformSlot = "jumpsuit";
 
     private static readonly TimeSpan OtherWearerDetachDelay = TimeSpan.FromSeconds(3);
 
     private static readonly VerbCategory MedalCategory =
         new("clothing-medal-category", "/Textures/Interface/VerbIcons/group.svg.192dpi.png");
+
+    private static readonly string[] SupportedSlots =
+    {
+        "jumpsuit",
+        "outerClothing",
+    };
 
     private static readonly string[] MedalSlotIds =
     {
@@ -59,12 +68,12 @@ public sealed partial class ClothingMedalsSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<ClothingComponent, EntInsertedIntoContainerMessage>(OnMedalInserted);
-        SubscribeLocalEvent<ClothingComponent, EntRemovedFromContainerMessage>(OnMedalRemoved);
+        SubscribeLocalEvent<ClothingMedalsComponent, EntInsertedIntoContainerMessage>(OnMedalInserted);
+        SubscribeLocalEvent<ClothingMedalsComponent, EntRemovedFromContainerMessage>(OnMedalRemoved);
         SubscribeLocalEvent<ClothingMedalsComponent, AfterAutoHandleStateEvent>(OnOrderStateHandled);
-        SubscribeLocalEvent<ClothingComponent, InventoryRelayedEvent<GetVerbsEvent<EquipmentVerb>>>(OnGetEquipmentVerbs);
-        SubscribeLocalEvent<ClothingComponent, DetachMedalDoAfterEvent>(OnDetachDoAfter);
-        SubscribeLocalEvent<ClothingComponent, ExaminedEvent>(OnExamined);
+        SubscribeLocalEvent<ClothingMedalsComponent, InventoryRelayedEvent<GetVerbsEvent<EquipmentVerb>>>(OnGetEquipmentVerbs);
+        SubscribeLocalEvent<ClothingMedalsComponent, DetachMedalDoAfterEvent>(OnDetachDoAfter);
+        SubscribeLocalEvent<ClothingMedalsComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<InventoryComponent, ExaminedEvent>(OnWearerExamined);
     }
 
@@ -73,7 +82,7 @@ public sealed partial class ClothingMedalsSystem : EntitySystem
         _item.VisualsChanged(ent);
     }
 
-    private void OnExamined(Entity<ClothingComponent> ent, ref ExaminedEvent args)
+    private void OnExamined(Entity<ClothingMedalsComponent> ent, ref ExaminedEvent args)
     {
         if (!args.IsInDetailsRange)
             return;
@@ -87,23 +96,31 @@ public sealed partial class ClothingMedalsSystem : EntitySystem
     }
 
     /// <summary>
-    ///     При осмотре персонажа (Shift) показывает медали, прикреплённые к его форме.
+    ///     При осмотре персонажа (Shift) показывает медали, прикреплённые к его форме или платью.
     /// </summary>
     private void OnWearerExamined(Entity<InventoryComponent> ent, ref ExaminedEvent args)
     {
-        if (!args.IsInDetailsRange ||
-            !_inventory.TryGetSlotEntity(ent, UniformSlot, out var uniform))
+        if (!args.IsInDetailsRange)
             return;
 
-        var medals = GetMedalNames(uniform.Value);
-        if (medals.Count == 0)
+        List<string>? medals = null;
+        foreach (var slotId in SupportedSlots)
+        {
+            if (!_inventory.TryGetSlotEntity(ent, slotId, out var clothing) ||
+                !_medalsQuery.HasComp(clothing.Value))
+                continue;
+
+            AppendMedalNames(clothing.Value, ref medals);
+        }
+
+        if (medals == null || medals.Count == 0)
             return;
 
         args.PushMarkup(Loc.GetString("clothing-medal-examine-wearer",
             ("medals", string.Join(", ", medals))));
     }
 
-    private void OnMedalInserted(Entity<ClothingComponent> ent, ref EntInsertedIntoContainerMessage args)
+    private void OnMedalInserted(Entity<ClothingMedalsComponent> ent, ref EntInsertedIntoContainerMessage args)
     {
         if (!IsMedalSlot(args.Container.ID))
             return;
@@ -111,39 +128,37 @@ public sealed partial class ClothingMedalsSystem : EntitySystem
         // Порядок ведёт только сервер, клиенты получают его вместе с состоянием компонента.
         if (_net.IsServer)
         {
-            var medals = EnsureComp<ClothingMedalsComponent>(ent);
-
             // Перемещаем медаль в конец списка, чтобы она считалась последней прикреплённой.
-            medals.Order.Remove(args.Entity);
-            medals.Order.Add(args.Entity);
-            Dirty(ent, medals);
+            ent.Comp.Order.Remove(args.Entity);
+            ent.Comp.Order.Add(args.Entity);
+            Dirty(ent);
         }
 
         _item.VisualsChanged(ent);
     }
 
-    private void OnMedalRemoved(Entity<ClothingComponent> ent, ref EntRemovedFromContainerMessage args)
+    private void OnMedalRemoved(Entity<ClothingMedalsComponent> ent, ref EntRemovedFromContainerMessage args)
     {
         if (!IsMedalSlot(args.Container.ID))
             return;
 
-        if (_net.IsServer && TryComp<ClothingMedalsComponent>(ent, out var medals))
+        if (_net.IsServer)
         {
-            medals.Order.Remove(args.Entity);
-            Dirty(ent, medals);
+            ent.Comp.Order.Remove(args.Entity);
+            Dirty(ent);
         }
 
         _item.VisualsChanged(ent);
     }
 
-    private void OnGetEquipmentVerbs(Entity<ClothingComponent> ent,
+    private void OnGetEquipmentVerbs(Entity<ClothingMedalsComponent> ent,
         ref InventoryRelayedEvent<GetVerbsEvent<EquipmentVerb>> args)
     {
         var verbArgs = args.Args;
         if (!verbArgs.CanAccess || !verbArgs.CanInteract || verbArgs.Hands == null)
             return;
 
-        if (!HasComp<ItemSlotsComponent>(ent))
+        if (!_itemSlotsQuery.HasComp(ent))
             return;
 
         if (verbArgs.Using is { } used && CanAttachMedal(ent, used, verbArgs.User, out _))
@@ -182,7 +197,7 @@ public sealed partial class ClothingMedalsSystem : EntitySystem
         }
     }
 
-    private void OnDetachDoAfter(Entity<ClothingComponent> ent, ref DetachMedalDoAfterEvent args)
+    private void OnDetachDoAfter(Entity<ClothingMedalsComponent> ent, ref DetachMedalDoAfterEvent args)
     {
         if (args.Cancelled || args.Handled)
             return;
@@ -195,26 +210,39 @@ public sealed partial class ClothingMedalsSystem : EntitySystem
     }
 
     /// <summary>
+    ///     Проверяет, поддерживается ли отображение медалей для указанного слота экипировки.
+    /// </summary>
+    public static bool IsSupportedSlot(string slot)
+    {
+        for (var i = 0; i < SupportedSlots.Length; i++)
+        {
+            if (SupportedSlots[i] == slot)
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
     ///     Добавляет слой последней прикреплённой медали в список слоёв одежды.
     /// </summary>
-    /// <remarks>
-    ///     Вызывается из <see cref="Content.Client.Clothing.ClientClothingSystem"/> после слоёв формы,
-    ///     чтобы медали отрисовывались поверх комбинезона.
-    /// </remarks>
-    public void AppendMedalVisuals(EntityUid uniform, List<(string, PrototypeLayerData)> layers)
+    public void AppendMedalVisuals(Entity<ClothingMedalsComponent?> uniform, List<(string, PrototypeLayerData)> layers, string slot = "jumpsuit")
     {
-        if (!TryGetDisplayedMedal(uniform, out var medal))
+        if (!Resolve(uniform, ref uniform.Comp, false))
             return;
 
-        if (!TryComp<ClothingComponent>(medal, out var medalClothing) ||
+        if (!TryGetDisplayedMedal((uniform.Owner, uniform.Comp), out var medal))
+            return;
+
+        if (!_clothingQuery.TryComp(medal, out var medalClothing) ||
             medalClothing.RsiPath == null)
             return;
 
         // Показываем только последнюю прикреплённую медаль, без смещения —
         // так же, как обычный предмет в слоте шеи.
-        layers.Add(("medal-attachment", new PrototypeLayerData
+        layers.Add(($"{slot}-medal-attachment", new PrototypeLayerData
         {
-            RsiPath = medalClothing.RsiPath,
+            RsiPath = (SpriteSpecifierSerializer.TextureRoot / medalClothing.RsiPath).ToString(),
             State = MedalState,
         }));
     }
@@ -224,11 +252,10 @@ public sealed partial class ClothingMedalsSystem : EntitySystem
     /// </summary>
     public bool TryAttachMedal(EntityUid uniform, EntityUid medal, EntityUid user)
     {
-        if (!CanAttachMedal(uniform, medal, user, out var slot) ||
-            slot.ContainerSlot == null)
+        if (!CanAttachMedal(uniform, medal, user, out var slot))
             return false;
 
-        if (!_hands.TryDropIntoContainer(user, medal, slot.ContainerSlot))
+        if (!_itemSlots.TryInsertFromHand(uniform, slot, user))
             return false;
 
         _popup.PopupEntity(Loc.GetString("clothing-medal-attached"), uniform);
@@ -242,6 +269,12 @@ public sealed partial class ClothingMedalsSystem : EntitySystem
         [NotNullWhen(true)] out ItemSlot? slot)
     {
         slot = null;
+
+        if (!_medalsQuery.HasComp(uniform))
+            return false;
+
+        if (!_hands.TryGetActiveItem(user, out var held) || held != medal)
+            return false;
 
         foreach (var slotId in MedalSlotIds)
         {
@@ -289,6 +322,7 @@ public sealed partial class ClothingMedalsSystem : EntitySystem
             BreakOnDamage = true,
             BreakOnMove = true,
             DistanceThreshold = 2,
+            Hidden = stealth,
         };
 
         if (!_doAfter.TryStartDoAfter(doAfterArgs))
@@ -305,43 +339,47 @@ public sealed partial class ClothingMedalsSystem : EntitySystem
 
     private List<string> GetMedalNames(EntityUid uniform)
     {
-        var medals = new List<string>(MedalSlotCount);
-        if (!HasComp<ItemSlotsComponent>(uniform))
-            return medals;
+        List<string>? medals = null;
+        AppendMedalNames(uniform, ref medals);
+        return medals ?? new List<string>(0);
+    }
+
+    private void AppendMedalNames(EntityUid uniform, ref List<string>? medals)
+    {
+        if (!_itemSlotsQuery.HasComp(uniform))
+            return;
 
         foreach (var slotId in MedalSlotIds)
         {
             if (_itemSlots.TryGetSlot(uniform, slotId, out var slot) &&
                 slot.Item is { } medal)
+            {
+                medals ??= new List<string>(MedalSlotCount);
                 medals.Add(Name(medal));
+            }
         }
-
-        return medals;
     }
 
-    private bool TryGetDisplayedMedal(EntityUid uniform, out EntityUid medal)
+    private bool TryGetDisplayedMedal(Entity<ClothingMedalsComponent> uniform, out EntityUid medal)
     {
         medal = default;
-        if (!HasComp<ItemSlotsComponent>(uniform))
+        if (!_itemSlotsQuery.HasComp(uniform))
             return false;
 
-        if (TryComp<ClothingMedalsComponent>(uniform, out var medals))
+        for (var i = uniform.Comp.Order.Count - 1; i >= 0; i--)
         {
-            for (var i = medals.Order.Count - 1; i >= 0; i--)
-            {
-                var candidate = medals.Order[i];
-                if (!IsAttachedMedal(uniform, candidate))
-                    continue;
+            var candidate = uniform.Comp.Order[i];
+            if (!IsAttachedMedal(uniform, candidate))
+                continue;
 
-                medal = candidate;
-                return true;
-            }
+            medal = candidate;
+            return true;
         }
 
         // Порядок ещё не пришёл или не знает о медалях — берём последнюю заполненную ячейку.
         for (var i = MedalSlotCount - 1; i >= 0; i--)
         {
-            if (_itemSlots.TryGetSlot(uniform, MedalSlotIds[i], out var slot) &&
+            if (_itemSlots.TryGetSlot(uniform.Owner, MedalSlotIds[i], out var slot) &&
                 slot.Item is { } item)
             {
                 medal = item;

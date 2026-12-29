@@ -13,6 +13,7 @@ using Content.Shared.Inventory;
 using Content.Shared.Verbs;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
+using Robust.Shared.Serialization.TypeSerializers.Implementations;
 using Robust.Shared.Timing;
 
 namespace Content.IntegrationTests.Tests._Sunrise.Clothing;
@@ -21,6 +22,7 @@ namespace Content.IntegrationTests.Tests._Sunrise.Clothing;
 public sealed class ClothingMedalsTest : GameTest
 {
     private const string Uniform = "ClothingUniformJumpsuitColorGrey";
+    private const string WeddingDress = "ClothingUniformWeddingDressMagnificent";
     private const string FirstMedal = "ClothingNeckGoldmedal";
     private const string SecondMedal = "ClothingNeckBronzeheart";
 
@@ -129,7 +131,7 @@ public sealed class ClothingMedalsTest : GameTest
 
             var layers = new List<(string, PrototypeLayerData)>();
             medals.AppendMedalVisuals(uniform, layers);
-            var firstRsi = entMan.GetComponent<ClothingComponent>(first).RsiPath;
+            var firstRsi = (SpriteSpecifierSerializer.TextureRoot / entMan.GetComponent<ClothingComponent>(first).RsiPath!).ToString();
             Assert.That(layers.Select(l => l.Item2.RsiPath), Is.EqualTo(new[] { firstRsi }));
         });
 
@@ -165,6 +167,63 @@ public sealed class ClothingMedalsTest : GameTest
             var textAfterRemoval = examine.GetExamineText(wearer, observer).ToMarkup();
             Assert.That(textAfterRemoval, Does.Not.Contain(entMan.GetComponent<MetaDataComponent>(first).EntityName));
             Assert.That(textAfterRemoval, Does.Not.Contain(entMan.GetComponent<MetaDataComponent>(second).EntityName));
+        });
+    }
+
+    /// <summary>
+    /// Медали на свадебном платье в слоте outerClothing видны и на спрайте, и при осмотре персонажа.
+    /// </summary>
+    [Test]
+    public async Task OuterClothingWeddingDressShowsAttachedMedals()
+    {
+        var server = Pair.Server;
+        var entMan = server.ResolveDependency<IEntityManager>();
+        var testMap = await Pair.CreateTestMap();
+
+        EntityUid wearer = default;
+        EntityUid observer = default;
+        EntityUid dress = default;
+        EntityUid medal = default;
+        bool equipped = false;
+        bool picked = false;
+        bool attached = false;
+
+        await server.WaitPost(() =>
+        {
+            var inventory = entMan.System<InventorySystem>();
+            var hands = entMan.System<SharedHandsSystem>();
+            var medals = entMan.System<ClothingMedalsSystem>();
+
+            wearer = entMan.SpawnEntity("MobHuman", testMap.GridCoords);
+            observer = entMan.SpawnEntity("MobHuman", testMap.GridCoords);
+            dress = entMan.SpawnEntity(WeddingDress, testMap.GridCoords);
+            medal = entMan.SpawnEntity(FirstMedal, testMap.GridCoords);
+
+            equipped = inventory.TryEquip(wearer, dress, "outerClothing", force: true);
+            picked = hands.TryPickupAnyHand(wearer, medal);
+            attached = medals.TryAttachMedal(dress, medal, wearer);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var examine = entMan.System<ExamineSystemShared>();
+            var medals = entMan.System<ClothingMedalsSystem>();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(equipped, Is.True);
+                Assert.That(picked, Is.True);
+                Assert.That(attached, Is.True);
+                Assert.That(ClothingMedalsSystem.IsSupportedSlot("outerClothing"), Is.True);
+            });
+
+            var text = examine.GetExamineText(wearer, observer).ToMarkup();
+            Assert.That(text, Does.Contain(entMan.GetComponent<MetaDataComponent>(medal).EntityName));
+
+            var layers = new List<(string, PrototypeLayerData)>();
+            medals.AppendMedalVisuals(dress, layers, "outerClothing");
+            var expectedRsi = (SpriteSpecifierSerializer.TextureRoot / entMan.GetComponent<ClothingComponent>(medal).RsiPath!).ToString();
+            Assert.That(layers.Select(l => l.Item2.RsiPath), Is.EqualTo(new[] { expectedRsi }));
         });
     }
 

@@ -13,6 +13,7 @@
   abstract: true
   id: SunriseClothingUniformMedalsBase
   components:
+  - type: ClothingMedals
   - type: ItemSlots
     slots:
       medal1:
