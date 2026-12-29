@@ -26,7 +26,7 @@ public sealed partial class SpaceHallucinationOverlay : Overlay
     private static readonly Vector2 PlayerScale = new(2f, 2f);
 
     private readonly TransformSystem _xformSystem;
-    private readonly ParallaxSystem _parallax;
+    private readonly ParallaxSystem _manager;
     private readonly EntityUid _player;
 
     public override OverlaySpace Space => OverlaySpace.ScreenSpace;
@@ -35,7 +35,7 @@ public sealed partial class SpaceHallucinationOverlay : Overlay
     {
         IoCManager.InjectDependencies(this);
         _xformSystem = _entManager.System<TransformSystem>();
-        _parallax = _entManager.System<ParallaxSystem>();
+        _manager = _entManager.System<ParallaxSystem>();
         _player = player;
     }
 
