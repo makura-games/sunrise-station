@@ -9,11 +9,13 @@ using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Hands;
 using Content.Shared.Interaction.Events;
+using Content.Shared.Inventory;
 using Content.Shared.Item;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
+using Content.Shared.Throwing;
 using Content.Shared.UserInterface;
 using Content.Shared.Verbs;
 using Robust.Server.Console;
@@ -94,6 +96,7 @@ public sealed class AdminGhostTests : GameTest
 
         EntityUid ghost = default;
         EntityUid item = default;
+        EntityUid uniform = default;
         EntityUid singleUserUi = default;
 
         await server.WaitPost(() =>
@@ -102,6 +105,7 @@ public sealed class AdminGhostTests : GameTest
                 ghost = attached;
 
             item = entMan.SpawnEntity("ClothingBackpack", testMap.GridCoords);
+            uniform = entMan.SpawnEntity("ClothingUniformJumpsuitColorGrey", testMap.GridCoords);
             singleUserUi = entMan.SpawnEntity("ComputerAlert", testMap.GridCoords);
         });
 
@@ -166,6 +170,15 @@ public sealed class AdminGhostTests : GameTest
             entMan.EventBus.RaiseLocalEvent(ghost, attackAttempt);
             Assert.That(attackAttempt.Cancelled, Is.True);
 
+            var throwAttempt = new ThrowAttemptEvent(ghost, item);
+            entMan.EventBus.RaiseLocalEvent(ghost, throwAttempt);
+            Assert.That(throwAttempt.Cancelled, Is.True);
+
+            // Под самозапретом агост не может случайно снять своё снаряжение на пол или надеть предмет в слот.
+            var inventory = entMan.System<InventorySystem>();
+            Assert.That(inventory.CanUnequip(ghost, "id", out _), Is.False);
+            Assert.That(inventory.CanEquip(ghost, uniform, "jumpsuit", out _), Is.False);
+
             // Внешнюю singleUser-консоль нельзя занять при самозапрете, а собственный интерфейс — можно.
             var singleUserOpenAttempt = new UserOpenActivatableUIAttemptEvent(ghost, singleUserUi, silent: true);
             entMan.EventBus.RaiseLocalEvent(ghost, singleUserOpenAttempt);
@@ -228,6 +241,14 @@ public sealed class AdminGhostTests : GameTest
             var attackAllowed = new AttackAttemptEvent(ghost);
             entMan.EventBus.RaiseLocalEvent(ghost, attackAllowed);
             Assert.That(attackAllowed.Cancelled, Is.False);
+
+            var throwAllowed = new ThrowAttemptEvent(ghost, item);
+            entMan.EventBus.RaiseLocalEvent(ghost, throwAllowed);
+            Assert.That(throwAllowed.Cancelled, Is.False);
+
+            var inventory = entMan.System<InventorySystem>();
+            Assert.That(inventory.CanUnequip(ghost, "id", out _), Is.True);
+            Assert.That(inventory.CanEquip(ghost, uniform, "jumpsuit", out _), Is.True);
 
             var singleUserOpenAllowed = new UserOpenActivatableUIAttemptEvent(ghost, singleUserUi, silent: true);
             entMan.EventBus.RaiseLocalEvent(ghost, singleUserOpenAllowed);

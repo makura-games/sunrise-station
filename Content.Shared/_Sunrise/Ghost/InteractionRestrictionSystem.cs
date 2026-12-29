@@ -1,10 +1,12 @@
 using Content.Shared.Actions;
 using Content.Shared.Hands;
 using Content.Shared.Interaction.Events;
+using Content.Shared.Inventory.Events;
 using Content.Shared.Item;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Popups;
+using Content.Shared.Throwing;
 using Content.Shared.UserInterface;
 
 namespace Content.Shared._Sunrise.Ghost;
@@ -82,6 +84,24 @@ public sealed partial class InteractionRestrictionSystem : EntitySystem
 
     [SubscribeLocalEvent]
     private void OnAttackAttempt(Entity<InteractionRestrictionComponent> ent, ref AttackAttemptEvent args)
+    {
+        CancelIfRestricted(ent, args);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnThrowAttempt(Entity<InteractionRestrictionComponent> ent, ref ThrowAttemptEvent args)
+    {
+        CancelIfRestricted(ent, args);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnEquipAttempt(Entity<InteractionRestrictionComponent> ent, ref IsEquippingAttemptEvent args)
+    {
+        CancelIfRestricted(ent, args);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnUnequipAttempt(Entity<InteractionRestrictionComponent> ent, ref IsUnequippingAttemptEvent args)
     {
         CancelIfRestricted(ent, args);
     }
