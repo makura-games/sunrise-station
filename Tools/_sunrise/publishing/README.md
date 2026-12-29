@@ -6,6 +6,12 @@
 Их вызывает `.github/workflows/sunrise-publish.yml`; Stable и Test используют тот же сценарий.
 GitHub требует хранить сценарии непосредственно в `.github/workflows`, поэтому для них используется префикс `sunrise-`.
 
+## Приватный движок
+
+Подмодуль `RobustToolbox` указывает на официальную версию. При публикации с приватным содержимым
+его заменяет закрытый форк (`use_private_engine.py`). Версии должны совпадать, иначе публикация остановится.
+При обновлении движка сначала обновите форк, затем подмодуль.
+
 Исходные `Tools/publish_multi_request.py` и `Tools/publish_github_artifact.py` сохранены без изменений
 из Wizden, коммит `eec3013cdda037c2d2cccd7ac5179e3fe0d08dd2`.
 Сценарий `.github/workflows/publish.yml` взят из того же коммита, но отключён через `if: false`;
