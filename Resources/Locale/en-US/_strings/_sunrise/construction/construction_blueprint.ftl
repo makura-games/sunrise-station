@@ -6,4 +6,5 @@ construction-blueprint-verb-clear = Clear blueprint
 construction-blueprint-step-paper = piece of paper
 recipe-SunriseEngineeringConstructionBlueprint-name = engineering construction blueprint
 recipe-SunriseEngineeringConstructionBlueprint-description = A blueprint sheet used to record layouts of future structures.
-
+construction-blueprint-moving = Blueprint placement mode: LMB to place, RMB to cancel, Rotate to turn the layout.
+construction-blueprint-moved = Blueprint placed at the new location.

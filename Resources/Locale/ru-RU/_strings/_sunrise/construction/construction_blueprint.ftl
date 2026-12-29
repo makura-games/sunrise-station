@@ -6,3 +6,5 @@ construction-blueprint-verb-clear = Очистить чертёж
 construction-blueprint-step-paper = лист бумаги
 recipe-SunriseEngineeringConstructionBlueprint-name = инженерный чертёж
 recipe-SunriseEngineeringConstructionBlueprint-description = Многоразовый чертёж, способный запоминать ближайшие призраки конструкций и проецировать их для других инженеров.
+construction-blueprint-moving = Режим переноса чертежа: ЛКМ — установить, ПКМ — отмена, поворот — повернуть схему.
+construction-blueprint-moved = Чертёж установлен на новом месте.
