@@ -7,15 +7,32 @@ namespace Content.Client.Throwing;
 
 public sealed partial class ThrownItemVisualizerSystem
 {
-    [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private EntityQuery<ThrownFlightVisualComponent> _flightVisualQuery = default!;
-    [Dependency] private EntityQuery<SpriteComponent> _spriteQuery = default!;
 
-    private void UpdateFlightVisuals()
+    private bool TryStartDilatedFlight(EntityUid uid, ThrownItemComponent thrown, SpriteComponent sprite)
     {
-        var query = EntityQueryEnumerator<ThrownItemComponent, SpriteComponent>();
-        while (query.MoveNext(out var uid, out var thrown, out var sprite))
+        if (thrown.FlightTimeScaleChangedAt == null)
+        {
+            ResetFlightVisual(uid);
+            return false;
+        }
+
+        if (HasComp<ThrownFlightVisualComponent>(uid))
+            return true;
+
+        // При входе в поле штатная анимация уже могла увеличить спрайт.
+        if (_anim.HasRunningAnimation(uid, AnimationKey))
+            _anim.Stop(uid, AnimationKey);
+
+        var visual = AddComp<ThrownFlightVisualComponent>(uid);
+        visual.OriginalScale = thrown.OriginalScale ?? sprite.Scale;
+        return true;
+    }
+
+    public override void FrameUpdate(float frameTime)
+    {
+        var query = EntityQueryEnumerator<ThrownFlightVisualComponent, ThrownItemComponent, SpriteComponent>();
+        while (query.MoveNext(out var uid, out var visual, out var thrown, out var sprite))
         {
             if (!thrown.Animate || thrown.ThrownTime is not { } start || thrown.LandTime is not { } end || end <= start)
             {
@@ -25,35 +42,25 @@ public sealed partial class ThrownItemVisualizerSystem
 
             var flightTime = ThrownItemSystem.GetFlightTime(thrown, _timing.CurTime);
             var progress = (float) Math.Clamp((flightTime - start) / (end - start), 0d, 1d);
-            if (!_flightVisualQuery.TryComp(uid, out var visual))
-            {
-                visual = AddComp<ThrownFlightVisualComponent>(uid);
-                visual.OriginalScale = thrown.OriginalScale ?? sprite.Scale;
-            }
 
             // Запоздалое состояние сервера может приостановить дугу, но не повернуть её назад.
             visual.Progress = Math.Max(progress, visual.Progress);
+            // Повторяем ключевые кадры GetAnimation, чтобы при входе в поле не менять форму дуги.
             var arc = visual.Progress < 0.25f
                 ? visual.Progress / 0.25f
-                : Math.Clamp((0.75f - visual.Progress) / 0.5f, 0f, 1f);
-            var scale = visual.OriginalScale * (1f + 0.4f * arc * arc * (3f - 2f * arc));
+                : (1f - visual.Progress) / 0.75f;
+            var scale = visual.OriginalScale * (1f + 0.4f * arc);
             if (scale != sprite.Scale)
                 _sprite.SetScale((uid, sprite), scale);
         }
     }
 
-    private void OnShutdown(Entity<ThrownItemComponent> ent, ref ComponentShutdown args)
-    {
-        if (!TerminatingOrDeleted(ent.Owner))
-            ResetFlightVisual(ent.Owner);
-    }
-
     private void ResetFlightVisual(EntityUid uid)
     {
-        if (!_flightVisualQuery.TryComp(uid, out var visual))
+        if (TerminatingOrDeleted(uid) || !TryComp<ThrownFlightVisualComponent>(uid, out var visual))
             return;
 
-        if (_spriteQuery.TryComp(uid, out var sprite))
+        if (TryComp<SpriteComponent>(uid, out var sprite))
             _sprite.SetScale((uid, sprite), visual.OriginalScale);
 
         RemComp(uid, visual);
