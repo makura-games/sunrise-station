@@ -8,7 +8,7 @@ using Robust.Shared.Containers;
 
 namespace Content.Server._Sunrise.Combat.MartialArts.Systems;
 
-public sealed class MartialSourceSystem : EntitySystem
+public sealed partial class MartialSourceSystem : EntitySystem
 {
     [Dependency] private MartialGrantSystem _grants = default!;
 
