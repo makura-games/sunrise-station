@@ -33,10 +33,15 @@ public sealed partial class SchizophreniaComponent : Component
     public float MaxSuppressionDuration = 2400f;
 
     /// <summary>
-    /// Коэффициент расхода времени защиты на 4-й стадии (например, 3.0 = защита сгорает в 3 раза быстрее).
+    /// Множитель прироста времени защиты от лекарства на 4-й стадии (например, 0.166 = +10 сек вместо +60 сек).
     /// </summary>
     [DataField]
-    public float Stage4SuppressionDrainMultiplier = 3f;
+    public float Stage4SuppressionGainMultiplier = 0.167f;
+
+    /// <summary>
+    /// Предыдущее время окончания статус-эффекта защиты (для расчёта прироста на 4-й стадии).
+    /// </summary>
+    public TimeSpan LastSuppressionEndTime;
 
     /// <summary>
     /// Прототип индикатора (Alert) в интерфейсе, отображающий текущую стадию шизофрении.

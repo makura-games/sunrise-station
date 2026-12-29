@@ -448,35 +448,42 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         if (!_alerts.IsShowingAlert(ent.Owner, comp.SeverityAlert))
             UpdateSeverityAlert(ent.Owner, comp);
 
-        var isSuppressed = _status.TryGetTime(ent.Owner, comp.SuppressionStatusEffect, out var timeSpan);
         if (_status.TryGetTime(ent.Owner, comp.SuppressionStatusEffect, out var effectData) &&
-         effectData.EndEffectTime != null)
+            effectData.EndEffectTime != null)
         {
-            var remaining = effectData.EndEffectTime.Value - now;
+            var endTime = effectData.EndEffectTime.Value;
+
+            // Если метаболизм добавил время защиты на 4-й стадии — урезаем прирост (например, 60с -> 10с)
+            if (comp.SeverityStage >= comp.MaxSeverityStage &&
+                comp.LastSuppressionEndTime != TimeSpan.Zero &&
+                endTime > comp.LastSuppressionEndTime)
+            {
+                var added = endTime - comp.LastSuppressionEndTime;
+                var scaledAdded = TimeSpan.FromSeconds(added.TotalSeconds * comp.Stage4SuppressionGainMultiplier);
+                endTime = comp.LastSuppressionEndTime + scaledAdded;
+                _status.TrySetTime(ent.Owner, comp.SuppressionStatusEffect, endTime);
+            }
 
             // Ограничиваем максимальное накопление защиты от большой дозы
-            var maxDuration = TimeSpan.FromSeconds(comp.MaxSuppressionDuration);
-            if (remaining > maxDuration)
+            var maxEnd = now + TimeSpan.FromSeconds(comp.MaxSuppressionDuration);
+            if (endTime > maxEnd)
             {
-                _status.TrySetTime(ent.Owner, comp.SuppressionStatusEffect, now + maxDuration);
-                remaining = maxDuration;
+                endTime = maxEnd;
+                _status.TrySetTime(ent.Owner, comp.SuppressionStatusEffect, endTime);
             }
 
-            // На 4-й стадии защита сгорает быстрее
-            if (comp.SeverityStage >= comp.MaxSeverityStage && comp.Stage4SuppressionDrainMultiplier > 1f)
-            {
-                var extraDrain = TimeSpan.FromSeconds(frameTime * (comp.Stage4SuppressionDrainMultiplier - 1f));
-                if (remaining > extraDrain)
-                    _status.TrySetTime(ent.Owner, comp.SuppressionStatusEffect, now + remaining - extraDrain);
-            }
+            comp.LastSuppressionEndTime = endTime;
 
-            // Пока лекарство активно, болезнь не прогрессирует:
-            // на 0–1 стадиях таймер следующей стадии полностью удерживается, на 2–3 — замедляется в 2 раза
-            if (comp.NextStageIncreaseTime != TimeSpan.Zero)
+            // Пока лекарство активно, болезнь не прогрессирует на 0–1 стадиях и замедляется на 2–3
+            if (comp.NextStageIncreaseTime != TimeSpan.Zero && comp.SeverityStage < comp.MaxSeverityStage)
             {
                 var delay = comp.SeverityStage <= 1 ? frameTime : frameTime * 0.5f;
                 comp.NextStageIncreaseTime += TimeSpan.FromSeconds(delay);
             }
+        }
+        else
+        {
+            comp.LastSuppressionEndTime = TimeSpan.Zero;
         }
 
         if (comp.SeverityStage >= comp.MaxSeverityStage)
@@ -493,6 +500,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                 ScheduleNextSocialSymptom(comp, now);
         }
     }
+
     private void ResetToStageZero(Entity<SchizophreniaComponent> ent, TimeSpan now)
     {
         var comp = ent.Comp;
