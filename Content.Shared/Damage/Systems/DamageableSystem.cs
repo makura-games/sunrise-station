@@ -44,7 +44,6 @@ public sealed partial class DamageableSystem : EntitySystem
     public float DamageModifier = 1f; // Sunrise-Edit
     public float HealModifier = 1f; // Sunrise-Edit
 
-
     private Dictionary<ProtoId<DamageContainerPrototype>, HashSet<ProtoId<DamageTypePrototype>>> _supportedTypesByContainer = new();
 
     /// <summary>
