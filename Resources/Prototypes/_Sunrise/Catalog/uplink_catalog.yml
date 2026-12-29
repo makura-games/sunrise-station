@@ -2554,7 +2554,7 @@
   description: uplink-x4-desc
   productEntity: X4
   cost:
-    Telecrystal: 3
+    Telecrystal: 2
   categories:
   - UplinkExplosives
   conditions:
@@ -2562,6 +2562,7 @@
     whitelist:
       tags:
       - NukeOpsUplink
+      - AssaultOpsUplink
 
 - type: listing
   id: UplinkX4Bundle
@@ -2570,9 +2571,9 @@
   productEntity: ClothingBackpackDuffelSyndicateX4tBundle
   discountCategory: veryRareDiscounts
   discountDownTo:
-    Telecrystal: 12
+    Telecrystal: 8
   cost:
-    Telecrystal: 14
+    Telecrystal: 12
   categories:
   - UplinkExplosives
   conditions:
@@ -2580,6 +2581,7 @@
     whitelist:
       tags:
       - NukeOpsUplink
+      - AssaultOpsUplink
 
 - type: listing
   id: UplinkContortionistJumpsuit
