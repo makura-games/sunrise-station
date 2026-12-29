@@ -21,7 +21,7 @@ public sealed partial class SpaceHallucinationOverlay : Overlay
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private IConfigurationManager _configurationManager = default!;
-    [Dependency] private IParallaxManager _manager = default!;
+    [Dependency] private IParallaxManager _parallax = default!;
 
     private static readonly Vector2 PlayerScale = new(2f, 2f);
 
@@ -65,7 +65,7 @@ public sealed partial class SpaceHallucinationOverlay : Overlay
                 var tex = layer.Texture;
 
                 var worldSize = (tex.Size / (float)EyeManager.PixelsPerMeter) * layer.Config.Scale;
-                var home = layer.Config.WorldHomePosition + _manager.ParallaxAnchor;
+                var home = layer.Config.WorldHomePosition + _parallax.ParallaxAnchor;
                 var scrolled = layer.Config.Scrolling * realTime;
 
                 var originWorld = (position - home) * layer.Config.Slowness + scrolled + home + layer.Config.WorldAdjustPosition - worldSize / 2f;
