@@ -14,7 +14,6 @@ public sealed partial class HolidaySystem : EntitySystem
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private ClothingSystem _clothing = default!;
-    [Dependency] private SharedItemSystem _item = default!; // Sunrise added - обновляем спрайт в руках при праздничной подмене RSI
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -28,16 +27,12 @@ public sealed partial class HolidaySystem : EntitySystem
         if (!_appearance.TryGetData<string>(ent, HolidayVisuals.Holiday, out var data, args.Component))
             return;
 
-        var comp = ent.Comp;
-        if (!comp.Sprite.TryGetValue(data, out var rsistring) || args.Sprite == null)
+        // Sunrise edit start - выносим подмену базового RSI в общий метод для переиспользования в хамелеоне
+        if (args.Sprite == null)
             return;
 
-        var path = SpriteSpecifierSerializer.TextureRoot / rsistring;
-        if (_rescache.TryGetResource(path, out RSIResource? rsi))
-        {
-            _sprite.SetBaseRsi((ent.Owner, args.Sprite), rsi.RSI);
-            _item.VisualsChanged(ent); // Sunrise added - обновляем inhand-спрайт, если предмет уже находится в руках
-        }
+        ApplyHolidayRsi((ent.Owner, args.Sprite), ent.Comp, data);
+        // Sunrise edit end
     }
 
     // Sunrise-Start
@@ -46,11 +41,10 @@ public sealed partial class HolidaySystem : EntitySystem
         if (!_appearance.TryGetData<string>(ent, HolidayVisuals.Holiday, out var data, args.Component))
             return;
 
-        var comp = ent.Comp;
-        if (!comp.Sprite.TryGetValue(data, out var rsistring) || args.Sprite == null)
+        if (args.Sprite == null)
             return;
 
-        _clothing.SetVisuals(ent, rsistring);
+        ApplyHolidayClothing(ent, ent.Comp, data);
     }
     // Sunrise-End
 }

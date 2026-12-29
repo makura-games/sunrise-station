@@ -10,7 +10,7 @@
       festive: _Sunrise/Objects/Weapons/Grenades/Christmas/stingergrenade.rsi
 
 - type: !PartialOnly entity
-  id: GrenadePyro
+  id: GrenadeIncendiary
   components:
   - type: HolidayVisuals
     holidays:

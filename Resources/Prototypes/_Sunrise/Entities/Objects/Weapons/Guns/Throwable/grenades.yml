@@ -10,9 +10,6 @@
   - type: HolidayRsiSwap
     sprite:
       festive: Objects/Weapons/Grenades/syndgrenade.rsi
-  - type: HolidayClothingSwap
-    sprite:
-      festive: Objects/Weapons/Grenades/syndgrenade.rsi
 
 - type: entity
   name: shrapnel-explosive grenade

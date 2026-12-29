@@ -8,9 +8,6 @@
   - type: HolidayRsiSwap
     sprite:
       festive: _Sunrise/Objects/Weapons/Grenades/Christmas/grenade.rsi
-  - type: HolidayClothingSwap
-    sprite:
-      festive: _Sunrise/Objects/Weapons/Grenades/Christmas/grenade.rsi
 
 - type: !PartialOnly entity
   id: GrenadeDummy
@@ -22,17 +19,11 @@
   - type: HolidayRsiSwap
     sprite:
       festive: _Sunrise/Objects/Weapons/Grenades/Christmas/grenade.rsi
-  - type: HolidayClothingSwap
-    sprite:
-      festive: _Sunrise/Objects/Weapons/Grenades/Christmas/grenade.rsi
 
 - type: !PartialOnly entity
   id: SyndieTrickyBomb
   components:
   - type: HolidayRsiSwap
-    sprite:
-      festive: Objects/Weapons/Grenades/syndgrenade.rsi
-  - type: HolidayClothingSwap
     sprite:
       festive: Objects/Weapons/Grenades/syndgrenade.rsi
 
@@ -44,8 +35,5 @@
       festive:
       - FestiveSeason
   - type: HolidayRsiSwap
-    sprite:
-      festive: _Sunrise/Objects/Weapons/Grenades/Christmas/flashbang.rsi
-  - type: HolidayClothingSwap
     sprite:
       festive: _Sunrise/Objects/Weapons/Grenades/Christmas/flashbang.rsi
