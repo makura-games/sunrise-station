@@ -34,6 +34,7 @@
     tags:
     - ClothMade
     - Recyclable
+    - Underwear
 
 - type: entity
   abstract: true

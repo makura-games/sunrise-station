@@ -577,6 +577,7 @@
     projectileSpeed: 35 # any higher and this causes issues in lag
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/taser2.ogg
+    bigTrigger: true # Sunrise edit - разрешаем стрельбу в изолированных перчатках.
   - type: Battery
     maxCharge: 800
     startingCharge: 800 # Charges in a 20W recharger at 40 seconds
