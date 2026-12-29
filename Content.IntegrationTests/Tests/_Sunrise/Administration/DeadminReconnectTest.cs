@@ -48,6 +48,16 @@ public sealed class DeadminReconnectTest : GameTest
         player = await Reconnect(player.Name);
 
         Assert.That(adminMan.IsAdmin(player), "После readmin и переподключения права не вернулись");
+
+        await Server.WaitPost(() => adminMan.DeAdmin(player));
+        await Server.WaitAssertion(() => Assert.That(adminMan.IsAdmin(player), Is.False));
+
+        await Server.WaitPost(() => adminMan.PromoteHost(player));
+        await Pair.RunTicksSync(5);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(adminMan.IsAdmin(player), "После promotehost права хоста не активировались");
+        });
     }
 
     /// <summary>

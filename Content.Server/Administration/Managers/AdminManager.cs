@@ -453,8 +453,8 @@ namespace Content.Server.Administration.Managers
             if (session.Status != SessionStatus.InGame)
                 return null;
 
-            // Sunrise added start - восстанавливаем deadmin после переподключения.
-            if (result != null)
+            // Sunrise added start - восстанавливаем deadmin после переподключения только для хостов и внешних админов
+            if (result != null && (result.Value.specialLogin || UsesSunriseExternalAdminPermissions()))
                 ApplyDeadminned(session.UserId, result.Value.dat);
             // Sunrise added end
 
