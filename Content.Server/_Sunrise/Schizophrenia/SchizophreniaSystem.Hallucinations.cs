@@ -331,8 +331,25 @@ public sealed partial class SchizophreniaSystem
     /// <returns>True, если заспавнен хотя бы один культист.</returns>
     public bool SpawnCultistAbduction(EntityUid target, SchizophreniaComponent comp)
     {
-        if (!CanAssignPersonalLayer(target))
+        if (!CanAssignPersonalLayer(target) || !TryGetOrAssignPersonalLayer(target, out _))
             return false;
+
+        var duration = comp.CultistAbductionDuration;
+        comp.IsSpawningCultistAbduction = true;
+        try
+        {
+            _status.TryAddStatusEffectDuration(target, SleepingSystem.StatusEffectForcedSleeping, TimeSpan.FromSeconds(duration));
+
+            if (!HasComp<SleepingComponent>(target))
+            {
+                _status.TryRemoveStatusEffect(target, SleepingSystem.StatusEffectForcedSleeping);
+                return false;
+            }
+        }
+        finally
+        {
+            comp.IsSpawningCultistAbduction = false;
+        }
 
         var spawnPositions = new List<MapCoordinates>(comp.CultistCount);
         for (var i = 0; i < comp.CultistCount; i++)
@@ -341,12 +358,27 @@ public sealed partial class SchizophreniaSystem
                 spawnPositions.Add(coords);
         }
 
-        if (spawnPositions.Count == 0 || !TryGetOrAssignPersonalLayer(target, out _))
+        if (spawnPositions.Count == 0)
+        {
+            _status.TryRemoveStatusEffect(target, SleepingSystem.StatusEffectForcedSleeping);
+            RemCompDeferred<SleepingComponent>(target);
             return false;
+        }
 
-        var duration = comp.CultistAbductionDuration;
+        comp.CultistAbductionEndTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
+        if (TryComp<SchizophreniaComponent>(target, out var ownedComp) && ReferenceEquals(ownedComp, comp))
+            Dirty(target, comp);
+        else
+            _tempAbductions[target] = comp;
+
+        if (TryComp<SleepingComponent>(target, out var sleeping))
+        {
+            comp.SavedWakeThreshold ??= sleeping.WakeThreshold;
+            sleeping.WakeThreshold = FixedPoint2.New(999);
+            Dirty(target, sleeping);
+        }
+
         var approacherIdx = _random.Next(spawnPositions.Count);
-
         for (var i = 0; i < spawnPositions.Count; i++)
         {
             var coords = spawnPositions[i];
@@ -360,29 +392,6 @@ public sealed partial class SchizophreniaSystem
                 hallu.IsCultistApproacher = true;
                 Dirty(cultist, hallu);
             }
-        }
-
-        comp.IsSpawningCultistAbduction = true;
-        try
-        {
-            comp.CultistAbductionEndTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
-            if (TryComp<SchizophreniaComponent>(target, out var ownedComp) && ReferenceEquals(ownedComp, comp))
-                Dirty(target, comp);
-            else
-                _tempAbductions[target] = comp;
-
-            _status.TryAddStatusEffectDuration(target, SleepingSystem.StatusEffectForcedSleeping, TimeSpan.FromSeconds(duration));
-
-            if (TryComp<SleepingComponent>(target, out var sleeping))
-            {
-                comp.SavedWakeThreshold ??= sleeping.WakeThreshold;
-                sleeping.WakeThreshold = FixedPoint2.New(999);
-                Dirty(target, sleeping);
-            }
-        }
-        finally
-        {
-            comp.IsSpawningCultistAbduction = false;
         }
 
         _audio.PlayGlobal(comp.CultistAbductionSound, Filter.Entities(target), false, AudioParams.Default.WithVolume(2f));
