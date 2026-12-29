@@ -35,7 +35,7 @@ public sealed class MartialComboTest : InteractionTest
     private const string DoubleDisarmMove = "SunriseReviewDoubleDisarm";
     private const string TargetChangeArt = "SunriseReviewTargetChangeArt";
     private const string AnyImmediateArt = "SunriseReviewAnyImmediateArt";
-    private static readonly ProtoId<TagPrototype> AreaTag = "SunriseTestMartialArea";
+    private static readonly ProtoId<TagPrototype> AreaTag = "Knife";
     private static readonly EntProtoId LowStamina = "StatusEffectStaminaLow";
 
     private sealed class MartialMoveListenerSystem : TestListenerSystem<MartialMoveMatchedEvent>
@@ -56,9 +56,6 @@ public sealed class MartialComboTest : InteractionTest
 
     [TestPrototypes]
     private const string MartialComboPrototypes = """
-        - type: Tag
-          id: SunriseTestMartialArea
-
         - type: sunriseMartialMove
           id: SunriseReviewWaitPair
           sequence: [Disarm, Harm]
@@ -871,7 +868,7 @@ public sealed class MartialComboTest : InteractionTest
             var styles = SEntMan.System<SharedMartialPrototypeSystem>();
             foreach (var yaml in new[]
             {
-                "{ kind: Standing, tag: SunriseTestMartialArea }",
+                "{ kind: Standing, tag: UnknownMartialReviewTag }",
                 "{ kind: Direction, min: 270 }",
                 "{ kind: Direction, max: -1 }",
                 "{ kind: FreeHands, min: 1.5 }",
