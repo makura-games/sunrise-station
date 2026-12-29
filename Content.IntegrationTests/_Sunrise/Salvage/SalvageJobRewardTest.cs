@@ -59,10 +59,34 @@ public sealed class SalvageJobRewardTest
           - type: Tag
             tags: [SunriseSalvageRewardTestItem]
 
+        - type: entity
+          id: SunriseSalvageSpecialRewardTestItem
+          parent: BaseItem
+
         - type: cargoBounty
           id: SunriseSalvageTicketRewardTest
           reward: 1000
-          tickets: 1005
+          itemRewards:
+          - stack: SalvageTicket
+            amount: 1005
+          description: bounty-description-salvage-scrap
+          group: SalvageJobTier1
+          entries:
+          - name: bounty-item-scrap
+            amount: 1
+            whitelist:
+              tags: [SunriseSalvageRewardTestItem]
+
+        - type: cargoBounty
+          id: SunriseSalvageMixedRewardTest
+          reward: 1000
+          itemRewards:
+          - stack: SalvageTicket
+            amount: 1005
+          - stack: Gold
+            amount: 50
+          - prototype: SunriseSalvageSpecialRewardTestItem
+            amount: 2
           description: bounty-description-salvage-scrap
           group: SalvageJobTier1
           entries:
@@ -83,9 +107,10 @@ public sealed class SalvageJobRewardTest
               tags: [SunriseSalvageRewardTestItem]
         """;
 
-    [TestCase("SunriseSalvageTicketRewardTest", 1005)]
-    [TestCase("SunriseSalvageNoTicketRewardTest", 0)]
-    public async Task SalePaysBothRewardsOnceAndOnlyUpdatesItsStation(string jobId, int expectedTickets)
+    [TestCase("SunriseSalvageTicketRewardTest", 1005, 0, 0)]
+    [TestCase("SunriseSalvageMixedRewardTest", 1005, 50, 2)]
+    [TestCase("SunriseSalvageNoTicketRewardTest", 0, 0, 0)]
+    public async Task SalePaysRewardsOnceAndOnlyUpdatesItsStation(string jobId, int expectedTickets, int expectedGold, int expectedItems)
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -104,16 +129,38 @@ public sealed class SalvageJobRewardTest
         var contained = false;
         var labelled = false;
 
-        int CountTickets()
+        (int Amount, int Entities) CountReward(string stackType)
         {
             var total = 0;
+            var count = 0;
             var query = entities.EntityQueryEnumerator<StackComponent, TransformComponent>();
             while (query.MoveNext(out _, out var stack, out var xform))
             {
-                if (stack.StackTypeId == "SalvageTicket" && xform.MapID == map.MapId)
+                if (stack.StackTypeId == stackType && xform.MapID == map.MapId)
+                {
                     total += stack.Count;
+                    count++;
+                }
             }
-            return total;
+            return (total, count);
+        }
+
+        void AssertItemRewards()
+        {
+            var tickets = CountReward("SalvageTicket");
+            Assert.That(tickets.Amount, Is.EqualTo(expectedTickets));
+            if (expectedTickets > 1)
+                Assert.That(tickets.Entities, Is.LessThan(expectedTickets));
+            Assert.That(CountReward("Gold").Amount, Is.EqualTo(expectedGold));
+
+            var itemCount = 0;
+            var query = entities.EntityQueryEnumerator<MetaDataComponent, TransformComponent>();
+            while (query.MoveNext(out _, out var meta, out var xform))
+            {
+                if (meta.EntityPrototype?.ID == "SunriseSalvageSpecialRewardTestItem" && xform.MapID == map.MapId)
+                    itemCount++;
+            }
+            Assert.That(itemCount, Is.EqualTo(expectedItems));
         }
 
         await server.WaitPost(() =>
@@ -156,7 +203,7 @@ public sealed class SalvageJobRewardTest
         {
             Assert.That(entities.GetComponent<StationBankAccountComponent>(station).Accounts.Values.Sum(), Is.EqualTo(initialBalance + 1000));
             Assert.That(entities.GetComponent<StationBankAccountComponent>(otherStation).Accounts.Values.Sum(), Is.EqualTo(otherInitialBalance));
-            Assert.That(CountTickets(), Is.EqualTo(expectedTickets));
+            AssertItemRewards();
             Assert.That(ui.TryGetUiState<SalvageJobBoardConsoleState>(board, SalvageJobBoardUiKey.Key, out var state), Is.True);
             Assert.That(state!.Title, Is.EqualTo("salvage-job-rank-title-1"));
             Assert.That(ui.TryGetUiState<SalvageJobBoardConsoleState>(otherBoard, SalvageJobBoardUiKey.Key, out var otherState), Is.True);
@@ -172,7 +219,7 @@ public sealed class SalvageJobRewardTest
         await server.WaitAssertion(() =>
         {
             Assert.That(entities.GetComponent<StationBankAccountComponent>(station).Accounts.Values.Sum(), Is.EqualTo(initialBalance + 1000));
-            Assert.That(CountTickets(), Is.EqualTo(expectedTickets));
+            AssertItemRewards();
         });
         await pair.CleanReturnAsync();
     }

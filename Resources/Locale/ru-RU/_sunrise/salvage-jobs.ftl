@@ -44,4 +44,4 @@ bounty-description-salvage-protolathe = Местному производств�
 salv-job-board-name-SunriseBountySalvageUSSPModernWeapon = Современное оружие армии СССП
 bounty-item-ussp-modern-weapon = Образецы современного оружия армии СССП
 bounty-description-salvage-ussp-modern-weapon = Нам нужны образецы современного вооружения армии СССП для оценки её текущей боевой мощи. Мы знаем про серию СКМ, АКМ и ППШ, принесите что-то иное.
-salvage-job-board-tickets-reward = Дополнительная награда: {$amount} тикетов
+salvage-job-board-item-reward = Дополнительная награда: {$amount} × {$item}

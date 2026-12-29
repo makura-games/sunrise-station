@@ -6,7 +6,11 @@
 - type: cargoBounty
   id: BountyTeethSpaceCarp
   reward: 7500
-  tickets: 500 # Sunrise added - награда утилизаторам
+  # Sunrise added start - предметные награды за задание
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 500
+  # Sunrise added end
   description: bounty-description-tooth-space-carp
   group: SalvageJobTier1
   sprite:
@@ -22,7 +26,11 @@
 - type: cargoBounty
   id: BountySalvageScrap
   reward: 7500
-  tickets: 500 # Sunrise added - награда утилизаторам
+  # Sunrise added start - предметные награды за задание
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 500
+  # Sunrise added end
   description: bounty-description-salvage-scrap
   group: SalvageJobTier1
   sprite:
@@ -38,7 +46,11 @@
 - type: cargoBounty
   id: BountySalvageOreGold
   reward: 7500
-  tickets: 600 # Sunrise added - награда утилизаторам
+  # Sunrise added start - предметные награды за задание
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 600
+  # Sunrise added end
   description: bounty-description-salvage-ore-gold
   group: SalvageJobTier1
   sprite:
@@ -54,7 +66,11 @@
 - type: cargoBounty
   id: BountySalvageOreSilver
   reward: 7500
-  tickets: 500 # Sunrise added - награда утилизаторам
+  # Sunrise added start - предметные награды за задание
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 500
+  # Sunrise added end
   description: bounty-description-salvage-ore-silver
   group: SalvageJobTier1
   sprite:
@@ -72,7 +88,11 @@
 - type: cargoBounty
   id: BountyTeethSharkminnow
   reward: 12500
-  tickets: 1000 # Sunrise added - награда утилизаторам
+  # Sunrise added start - предметные награды за задание
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 1000
+  # Sunrise added end
   description: bounty-description-tooth-sharkminnow
   group: SalvageJobTier2
   sprite:
@@ -88,7 +108,11 @@
 - type: cargoBounty
   id: BountySalvageOrePlasma
   reward: 12500
-  tickets: 800 # Sunrise added - награда утилизаторам
+  # Sunrise added start - предметные награды за задание
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 800
+  # Sunrise added end
   description: bounty-description-salvage-ore-plasma
   group: SalvageJobTier2
   sprite:
@@ -104,7 +128,11 @@
 - type: cargoBounty
   id: BountySalvageOreUranium
   reward: 12500
-  tickets: 800 # Sunrise added - награда утилизаторам
+  # Sunrise added start - предметные награды за задание
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 800
+  # Sunrise added end
   description: bounty-description-salvage-ore-uranium
   group: SalvageJobTier2
   sprite:
@@ -120,7 +148,11 @@
 - type: cargoBounty
   id: BountySalvageOreBananium
   reward: 12500
-  tickets: 1000 # Sunrise added - награда утилизаторам
+  # Sunrise added start - предметные награды за задание
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 1000
+  # Sunrise added end
   description: bounty-description-salvage-ore-bananium
   group: SalvageJobTier2
   sprite:
@@ -138,7 +170,11 @@
 - type: cargoBounty
   id: BountyGoliathPlates
   reward: 20000
-  tickets: 1500 # Sunrise added - награда утилизаторам
+  # Sunrise added start - предметные награды за задание
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 1500
+  # Sunrise added end
   description: bounty-description-plates
   group: SalvageJobTier3
   sprite:
@@ -154,7 +190,11 @@
 - type: cargoBounty
   id: BountyHivelordRemains
   reward: 20000
-  tickets: 1500 # Sunrise added - награда утилизаторам
+  # Sunrise added start - предметные награды за задание
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 1500
+  # Sunrise added end
   description: bounty-description-remains
   group: SalvageJobTier3
   sprite:
@@ -170,7 +210,11 @@
 - type: cargoBounty
   id: BountySalvageDiamond
   reward: 20000
-  tickets: 1500 # Sunrise added - награда утилизаторам
+  # Sunrise added start - предметные награды за задание
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 1500
+  # Sunrise added end
   description: bounty-description-diamond
   group: SalvageJobTier3
   sprite:

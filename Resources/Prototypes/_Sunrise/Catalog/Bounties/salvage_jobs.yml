@@ -1,7 +1,9 @@
 - type: cargoBounty
   id: SunriseBountySalvageSovietDamagedIDCardsCollector
   reward: 17000
-  tickets: 1250
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 1250
   description: bounty-description-soviet-damaged-id-cards-collector
   group: SalvageJobTier2
   sprite:
@@ -17,7 +19,9 @@
 - type: cargoBounty
   id: SunriseBountySalvageSovietDamagedOfficerIDCardsCollector
   reward: 25000
-  tickets: 2000
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 2000
   description: bounty-description-soviet-damaged-officer-id-cards-collector
   group: SalvageJobTier3
   sprite:
@@ -55,7 +59,9 @@
 - type: cargoBounty
   id: BountySalvageRawXenoMeat
   reward: 7500
-  tickets: 1000
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 1000
   description: bounty-description-salvage-raw-xeno-meat
   group: SalvageJobTier1
   sprite:
@@ -71,7 +77,9 @@
 - type: cargoBounty
   id: BountyProtolatheMachineBoard
   reward: 7500
-  tickets: 1000
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 1000
   description: bounty-description-salvage-protolathe
   group: SalvageJobTier1
   sprite:
@@ -87,7 +95,9 @@
 - type: cargoBounty
   id: BountySalvageSpaceBearHide
   reward: 7500
-  tickets: 800
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 800
   description: bounty-description-salvage-space-bear-hide
   group: SalvageJobTier1
   sprite:
@@ -103,7 +113,9 @@
 - type: cargoBounty
   id: BountySalvageCubanCarp
   reward: 7500
-  tickets: 200
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 200
   description: bounty-description-cuban-carp
   group: SalvageJobTier1
   sprite:
@@ -121,7 +133,9 @@
 - type: cargoBounty
   id: BountySalvageBandolier
   reward: 12500
-  tickets: 1200
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 1200
   description: bounty-description-salvage-bandolier
   group: SalvageJobTier2
   sprite:
@@ -137,7 +151,9 @@
 - type: cargoBounty
   id: BountySalvageCommieDT
   reward: 12500
-  tickets: 1500
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 1500
   description: bounty-description-salvage-ussp-dogtags
   group: SalvageJobTier2
   sprite:
@@ -153,7 +169,9 @@
 - type: cargoBounty
   id: BountySalvageVodkizine
   reward: 12500
-  tickets: 450
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 450
   description: bounty-description-salvage-vodkizine
   group: SalvageJobTier2
   sprite:
@@ -169,7 +187,9 @@
 - type: cargoBounty
   id: BountySalvageMop
   reward: 12500
-  tickets: 350
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 350
   description: bounty-description-salvage-mop
   group: SalvageJobTier2
   sprite:
@@ -185,7 +205,9 @@
 - type: cargoBounty
   id: BountySalvageCommieWeapons
   reward: 12500
-  tickets: 700
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 700
   description: bounty-description-salvage-weapons
   group: SalvageJobTier2
   sprite:
@@ -201,7 +223,9 @@
 - type: cargoBounty
   id: BountySalvageKeg
   reward: 12500
-  tickets: 500
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 500
   description: bounty-description-salvage-keg
   group: SalvageJobTier2
   sprite:
@@ -217,7 +241,9 @@
 - type: cargoBounty
   id: SunriseBountySalvageSKM
   reward: 12500
-  tickets: 750
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 750
   description: bounty-description-salvage-skm
   group: SalvageJobTier2
   sprite:
@@ -236,7 +262,9 @@
 - type: cargoBounty
   id: BountySalvageCloning
   reward: 20000
-  tickets: 1000
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 1000
   description: bounty-description-salvage-cloning
   group: SalvageJobTier3
   sprite:
@@ -252,7 +280,9 @@
 - type: cargoBounty
   id: BountySalvageDragon
   reward: 20000
-  tickets: 700
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 700
   description: bounty-description-salvage-dragon
   group: SalvageJobTier3
   sprite:
@@ -268,7 +298,9 @@
 - type: cargoBounty
   id: BountySalvageAKMS
   reward: 20000
-  tickets: 1000
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 1000
   description: bounty-description-salvage-akms
   group: SalvageJobTier3
   sprite:
@@ -284,7 +316,9 @@
 - type: cargoBounty
   id: SunriseBountySalvageUSSPModernWeapon
   reward: 20000
-  tickets: 1000
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 1000
   description: bounty-description-salvage-ussp-modern-weapon
   group: SalvageJobTier3
   sprite:

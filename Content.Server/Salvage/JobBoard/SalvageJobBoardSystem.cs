@@ -3,15 +3,15 @@ using System.Linq;
 using Content.Server.Cargo.Components;
 using Content.Server.Cargo.Systems;
 using Content.Server.Radio.EntitySystems;
-using Content.Server.Stack; // Sunrise added - выдача тикетов за задания
+using Content.Server.Stack; // Sunrise added - выдача предметных наград за задания
 using Content.Server.Station.Systems;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Prototypes;
 using Content.Shared.Labels.EntitySystems;
 using Content.Shared.Paper;
-using Content.Shared.Radio;
+// using Content.Shared.Radio; // Sunrise edit - радиоканал задаётся в данных станции
 using Content.Shared.Salvage.JobBoard;
-using Content.Shared.Stacks; // Sunrise added - тип стопки тикетов
+// using Content.Shared.Stacks; // Sunrise edit - типы стеков задаются в предметных наградах
 using Robust.Server.Audio;
 using Robust.Server.GameObjects;
 using Robust.Shared.Prototypes;
@@ -29,13 +29,12 @@ public sealed partial class SalvageJobBoardSystem : EntitySystem
     [Dependency] private PaperSystem _paper = default!;
     [Dependency] private RadioSystem _radio = default!;
     [Dependency] private StationSystem _station = default!;
-    [Dependency] private StackSystem _stack = default!; // Sunrise added - выдача тикетов за задания
+    [Dependency] private StackSystem _stack = default!; // Sunrise added - выдача предметных наград за задания
     [Dependency] private UserInterfaceSystem _ui = default!;
 
-    /// <summary>
-    /// Radio channel that unlock messages are broadcast on.
-    /// </summary>
-    private static readonly ProtoId<RadioChannelPrototype> UnlockChannel = "Supply";
+    // Sunrise edit start - радиоканал задаётся в данных станции
+    // private static readonly ProtoId<RadioChannelPrototype> UnlockChannel = "Supply";
+    // Sunrise edit end
 
     /// <inheritdoc/>
     public override void Initialize()
@@ -58,9 +57,12 @@ public sealed partial class SalvageJobBoardSystem : EntitySystem
         {
             if (!FulfillsSalvageJob(sold, (args.Station, salvageJobsData), out var jobId))
                 continue;
-            // Sunrise added start - выдаём тикеты рядом с проданным грузом
-            if (TryCompleteSalvageJob((args.Station, salvageJobsData), jobId.Value) && ProtoMan.Index(jobId.Value).Tickets is > 0 and var tickets)
-                _stack.SpawnMultipleAtPosition(new ProtoId<StackPrototype>("SalvageTicket"), tickets, Transform(sold).Coordinates);
+            // Sunrise added start - выдаём физические награды рядом с проданным грузом
+            if (!TryCompleteSalvageJob((args.Station, salvageJobsData), jobId.Value))
+                continue;
+
+            var job = ProtoMan.Index(jobId.Value);
+            GiveItemRewards(job, Transform(sold).Coordinates);
             // Sunrise added end
         }
     }
@@ -194,8 +196,11 @@ public sealed partial class SalvageJobBoardSystem : EntitySystem
                     continue;
                 // Sunrise added end
 
-                var message = Loc.GetString("job-board-radio-announce", ("rank", FormattedMessage.RemoveMarkupPermissive(Loc.GetString(newRank.Title))));
-                _radio.SendRadioMessage(uid, message, UnlockChannel, uid, false);
+                // Sunrise edit start - текст и радиоканал повышения ранга задаются для каждой станции
+                var message = Loc.GetString(ent.Comp.RankUpAnnouncement,
+                    ("rank", FormattedMessage.RemoveMarkupPermissive(Loc.GetString(newRank.Title))));
+                _radio.SendRadioMessage(uid, message, ent.Comp.RankUpChannel, uid, false);
+                // Sunrise edit end
                 break;
             }
 
@@ -292,10 +297,10 @@ public sealed partial class SalvageJobBoardSystem : EntitySystem
                 ("amount", entry.Amount),
                 ("item", Loc.GetString(entry.Name))));
         }
-        // Sunrise edit start - указываем дополнительную награду только для заданий с тикетами.
+        // Sunrise edit start - указываем только предусмотренные заданием физические награды
         var content = Loc.GetString("job-board-label-text", ("target", string.Join(',', target)), ("reward", job.Reward));
-        if (job.Tickets > 0)
-            content += "\n" + Loc.GetString("salvage-job-board-tickets-reward", ("amount", job.Tickets));
+        foreach (var reward in job.ItemRewards)
+            content += "\n" + _cargo.GetItemRewardText(reward);
         _paper.SetContent(label, content);
         // Sunrise edit end
 
