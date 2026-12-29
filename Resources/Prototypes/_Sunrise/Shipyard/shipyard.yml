@@ -4,7 +4,15 @@
   abstract: true
   group: salvage
   maxDiscount: 0.5
-  sellRate: 0.8 # Возврат до 80% цены покупки
+  sellRate: 0.9 # Возврат до 90% цены покупки
+
+- type: shipyardVessel
+  id: SalvageShipShittle
+  parent: BaseSalvageShip
+  name: shipyard-vessel-salvage-shittle-name
+  description: shipyard-vessel-salvage-shittle-description
+  price: 777
+  gridPath: /Maps/Shuttles/shittle.yml
 
 - type: shipyardVessel
   id: SalvageShipMining
@@ -12,7 +20,7 @@
   name: shipyard-vessel-salvage-mining-name
   description: shipyard-vessel-salvage-mining-description
   price: 1200
-  gridPath: /Maps/_Sunrise/Shuttles/Salvage/mining.yml
+  gridPath: /Maps/Shuttles/mining.yml
 
 - type: shipyardVessel
   id: SalvageShipAsteroidcracker
@@ -84,6 +92,7 @@
   abstract: true
   group: security
   sellRate: 0.5 # Возврат до 50%
+  maxDiscount: 0.25
 
 - type: shipyardVessel
   id: SecurityShipPatrol

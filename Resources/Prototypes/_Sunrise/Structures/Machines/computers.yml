@@ -138,7 +138,7 @@
     vesselGroup: salvage
     currencyStackType: SalvageTicket
     allowCurrencyWithdrawal: true
-    discountCount: 3
+    discountCount: 5
     discountChance: 0.33
     priorityTag: DockMining
     announcementChannel: Supply
@@ -169,6 +169,8 @@
     vesselGroup: security
     priorityTag: DockSecurity
     announcementChannel: Security
+    discountCount: 3
+    discountChance: 0.25
   - type: AccessReader
     access: [[ HeadOfSecurity ]]
   - type: Computer

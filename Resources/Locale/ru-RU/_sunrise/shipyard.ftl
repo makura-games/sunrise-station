@@ -47,8 +47,10 @@ shipyard-console-insufficient-tickets = Недостаточно тикетов.
 shipyard-console-ticket-purchase-announcement = Покупка шаттла: {$ship} за {$cost} тикетов.
 shipyard-console-ticket-sale-announcement = Продажа шаттла: {$ship}, возвращено {$refund} тикетов.
 
-shipyard-vessel-salvage-mining-name = «Рудокоп»
-shipyard-vessel-salvage-mining-description = Компактный шаттл для утилизации и добычи руды.
+shipyard-vessel-salvage-shittle-name = Говнолёт
+shipyard-vessel-salvage-shittle-description = Нет слов для описания, впрочем если бы были то цена бы выросла.
+shipyard-vessel-salvage-mining-name = «Реклеймер»
+shipyard-vessel-salvage-mining-description = Компактный и дешёвый шаттл для утилизации и добычи руды.
 shipyard-vessel-salvage-asteroidcracker-name = «Астероидная Дробилка»
 shipyard-vessel-salvage-asteroidcracker-description = Шахтёрский шаттл для разрушения астероидной породы.
 shipyard-vessel-salvage-bison-name = «Бизон»
