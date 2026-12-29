@@ -1,3 +1,5 @@
+ent-StatusEffectSchizophreniaSuppression = подавление галлюцинаций
+
 alerts-schizophrenia-name = Ясность рассудка
 alerts-schizophrenia-desc = Показывает тяжесть ваших галлюцинаций.
 
@@ -152,4 +154,3 @@ schizophrenia-suicide-3 = Я больше не могу выносить это�
 schizophrenia-suicide-4 = Это ты довёл меня до этого, {$name}!
 schizophrenia-suicide-5 = Скоро ты присоединишься ко мне, {$name}...
 
-schizophrenia-fake-gun-bang = БАХ!
