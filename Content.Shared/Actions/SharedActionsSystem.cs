@@ -45,6 +45,7 @@ public abstract partial class SharedActionsSystem : EntitySystem
         base.Initialize();
         InitializeActionDoAfter();
         InitializeRelay();
+        InitializeTimeDilation(); // Sunrise edit - кулдауны действий следуют времени их владельца
 
         SubscribeLocalEvent<ActionComponent, MapInitEvent>(OnActionMapInit);
 

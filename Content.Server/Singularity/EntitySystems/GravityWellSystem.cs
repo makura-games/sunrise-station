@@ -44,6 +44,7 @@ public sealed partial class GravityWellSystem : SharedGravityWellSystem
     public override void Initialize()
     {
         base.Initialize();
+        InitializeGravityWellTimeDilation(); // Sunrise added - порядок обновления замедления времени
         SubscribeLocalEvent<GravityWellComponent, MapInitEvent>(OnGravityWellMapInit);
 
         var vvHandle = _vvManager.GetTypeHandler<GravityWellComponent>();
@@ -72,6 +73,11 @@ public sealed partial class GravityWellSystem : SharedGravityWellSystem
         var query = EntityQueryEnumerator<GravityWellComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var gravWell, out var xform))
         {
+            // Sunrise added start - замедление импульсов гравитационного колодца
+            if (DelayGravityWell(uid, gravWell))
+                continue;
+            // Sunrise added end
+
             var curTime = _timing.CurTime;
 
             if (gravWell.NextPulseTime <= curTime)
