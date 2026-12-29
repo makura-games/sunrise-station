@@ -33,7 +33,7 @@ public sealed partial class FlavorProfileSystem : EntitySystem
         if (solution != null)
             flavors.UnionWith(GetFlavorsFromReagents(solution, FlavorLimit - flavors.Count, ignore));
 
-        var ev = new FlavorProfileModificationEvent(user, flavors);
+        var ev = new FlavorProfileModificationEvent(user, new HashSet<ProtoId<FlavorPrototype>>(flavors)); // Sunrise edit - передаём копию набора вкусов, чтобы не мутировать компонент еды
 
         RaiseLocalEvent(ev);
         RaiseLocalEvent(entity, ev);
@@ -48,7 +48,7 @@ public sealed partial class FlavorProfileSystem : EntitySystem
     public string GetLocalizedFlavorsMessage(EntityUid user, Solution solution)
     {
         var flavors = GetFlavorsFromReagents(solution, FlavorLimit);
-        var ev = new FlavorProfileModificationEvent(user, flavors);
+        var ev = new FlavorProfileModificationEvent(user, new HashSet<ProtoId<FlavorPrototype>>(flavors)); // Sunrise edit - передаём копию набора вкусов, чтобы не мутировать компонент еды
         RaiseLocalEvent(user, ev, true);
 
         return FlavorsToFlavorMessage(flavors);

@@ -12,6 +12,7 @@ using Content.Shared.FixedPoint;
 using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Humanoid;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Interaction;
 using Content.Shared.Inventory;
@@ -35,6 +36,7 @@ using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Network;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
@@ -62,11 +64,14 @@ public sealed partial class SharedSchizophreniaSystem
     [Dependency] private SharedSolutionContainerSystem _solution = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private StandingStateSystem _standing = default!;
+    [Dependency] private INetManager _net = default!;
     /// <summary>
     /// Обновляет состояние активных фантомных сущностей, их движение и время жизни.
     /// </summary>
     public void UpdateHallucinations(float frameTime)
     {
+        if (_net.IsClient)
+            return;
         var schizoQuery = GetEntityQuery<SchizophreniaComponent>();
         var moveQuery = GetEntityQuery<MovementSpeedModifierComponent>();
         var query = EntityQueryEnumerator<HallucinationEntityComponent>();
@@ -283,14 +288,16 @@ public sealed partial class SharedSchizophreniaSystem
         var coords = _transform.GetMapCoordinates(player);
         var candidates = new List<EntityUid>();
 
-        foreach (var mob in _lookup.GetEntitiesInRange<Content.Shared.Mobs.Components.MobStateComponent>(coords, radius))
+        foreach (var mob in _lookup.GetEntitiesInRange<MobStateComponent>(coords, radius))
         {
             var uid = mob.Owner;
             if (uid == player)
                 continue;
 
             if (requireHumanoid &&
-                (HasComp<HallucinationEntityComponent>(uid) || !HasComp<Content.Shared.Humanoid.HumanoidProfileComponent>(uid)))
+                (_mobState.IsDead(uid, mob.Comp) ||
+                 HasComp<HallucinationEntityComponent>(uid) ||
+                 !HasComp<HumanoidProfileComponent>(uid)))
             {
                 continue;
             }
@@ -609,10 +616,9 @@ public sealed partial class SharedSchizophreniaSystem
         if (_tileDefManager[tileRef.Tile.TypeId] is not ContentTileDefinition tileDef || tileDef.FootstepSounds == null)
             return;
 
-        _audio.PlayPredicted(
+        _audio.PlayPvs(
             tileDef.FootstepSounds,
             phantom,
-            viewer,
             AudioParams.Default.WithVolume(6f).WithPitchScale(1.65f));
     }
 

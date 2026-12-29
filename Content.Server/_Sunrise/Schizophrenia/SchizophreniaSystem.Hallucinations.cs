@@ -362,15 +362,27 @@ public sealed partial class SchizophreniaSystem
             }
         }
 
-        comp.CultistAbductionEndTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
-        Dirty(target, comp);
-
-        _status.TryAddStatusEffectDuration(target, SleepingSystem.StatusEffectForcedSleeping, TimeSpan.FromSeconds(duration));
-
-        if (TryComp<SleepingComponent>(target, out var sleeping))
+        comp.IsSpawningCultistAbduction = true;
+        try
         {
-            sleeping.WakeThreshold = FixedPoint2.New(999);
-            Dirty(target, sleeping);
+            comp.CultistAbductionEndTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
+            if (TryComp<SchizophreniaComponent>(target, out var ownedComp) && ReferenceEquals(ownedComp, comp))
+                Dirty(target, comp);
+            else
+                _tempAbductions[target] = comp;
+
+            _status.TryAddStatusEffectDuration(target, SleepingSystem.StatusEffectForcedSleeping, TimeSpan.FromSeconds(duration));
+
+            if (TryComp<SleepingComponent>(target, out var sleeping))
+            {
+                comp.SavedWakeThreshold ??= sleeping.WakeThreshold;
+                sleeping.WakeThreshold = FixedPoint2.New(999);
+                Dirty(target, sleeping);
+            }
+        }
+        finally
+        {
+            comp.IsSpawningCultistAbduction = false;
         }
 
         _audio.PlayGlobal(comp.CultistAbductionSound, Filter.Entities(target), false, AudioParams.Default.WithVolume(2f));

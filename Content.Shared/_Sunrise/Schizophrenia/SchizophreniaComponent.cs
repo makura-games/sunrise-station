@@ -1,6 +1,7 @@
 using Content.Shared.Alert;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Chemistry.Reagent;
+using Content.Shared.FixedPoint;
 using Content.Shared.Nutrition;
 using Content.Shared.StatusEffect;
 using Robust.Shared.Audio;
@@ -671,6 +672,16 @@ public sealed partial class SchizophreniaComponent : Component
     #endregion
 
     #region Похищение культистами во сне
+
+    /// <summary>
+    /// Флаг активного процесса запуска похищения культистами (защита от рекурсии при засыпании).
+    /// </summary>
+    public bool IsSpawningCultistAbduction;
+
+    /// <summary>
+    /// Исходный порог пробуждения от урона до начала галлюцинации с культистами.
+    /// </summary>
+    public FixedPoint2? SavedWakeThreshold;
 
     /// <summary>
     /// Кулдаун между проверками галлюцинации с культистами при засыпании, если шанс не сработал (в секундах). По умолчанию 300 секунд (5 минут).

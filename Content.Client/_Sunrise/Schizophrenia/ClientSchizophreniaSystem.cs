@@ -303,10 +303,15 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         var hasSchizo = TryComp<SchizophreniaComponent>(localPlayer.Value, out var existingComp);
         var comp = existingComp ?? new SchizophreniaComponent();
 
+        if (hasSchizo && _status.HasStatusEffect(localPlayer.Value, comp.SuppressionStatusEffect))
+        {
+            _speechReplaceEndTime = TimeSpan.Zero;
+            return;
+        }
+
         if (now >= _speechReplaceEndTime)
         {
             if (!hasSchizo ||
-                _status.HasStatusEffect(localPlayer.Value, comp.SuppressionStatusEffect) ||
                 _nextSpeechReplaceAvailableTime > now ||
                 HasActiveClientHallucination())
             {
@@ -487,6 +492,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     }
     private void TriggerEyeUiIllusion(SchizophreniaComponent comp, float duration, string? customText = null)
     {
+        ClearHudEyeOnly();
         _activeEyeSprite = comp.EyeUiSprite;
         _activeEyeCustomText = customText;
         _eyeUiPhraseCount = comp.EyeUiPhraseCount;

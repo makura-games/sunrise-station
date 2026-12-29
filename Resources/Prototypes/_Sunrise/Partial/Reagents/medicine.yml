@@ -1,0 +1,10 @@
+- type: !PartialOnly reagent
+  id: Mannitol
+  metabolisms:
+    Medicine:
+      effects:
+      - !type:StatusEffect
+        key: StatusEffectSchizophreniaSuppression
+        component: Schizophrenia
+        type: Add
+        time: 60
