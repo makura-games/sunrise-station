@@ -183,8 +183,6 @@
     targetUser: true
     addedSolution:
       reagents:
-      - ReagentId: Vitamin
-        Quantity: 4
       - ReagentId: Nutriment
         Quantity: 15 # восстановление голода 1:1
       - ReagentId: Saline
