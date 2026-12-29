@@ -1,4 +1,5 @@
 using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles.Prototypes;
 using Content.Shared.Chat.Prototypes;
 using Robust.Shared.Prototypes;
 
@@ -31,7 +32,7 @@ public sealed partial class EmoteSoundParticleSystem : EntitySystem
             return;
         }
 
-        _orchestra.Play(orchestra, args.Source);
+        _orchestra.Play(new ParticleOrchestraSpecifier(orchestra), args.Source);
     }
 
     private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)

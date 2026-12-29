@@ -1,4 +1,5 @@
 using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles.Prototypes;
 using Content.Shared.DoAfter;
 using Content.Shared.Tools;
 using Content.Shared.Tools.Components;
@@ -109,11 +110,13 @@ public sealed partial class WeldingParticleSystem : EntitySystem
                 }
 
                 var orchestra = _orchestra.StartAt(
-                    ContinuousOrchestra,
+                    new ParticleOrchestraSpecifier(ContinuousOrchestra)
+                    {
+                        SpawnOffset = contactOffset,
+                    },
                     targetCoordinates,
                     target,
-                    user,
-                    spawnOffset: contactOffset);
+                    user);
                 if (orchestra == null)
                     continue;
 
@@ -140,7 +143,7 @@ public sealed partial class WeldingParticleSystem : EntitySystem
         var contactOffset = _anchors.GetVisualEdgeOffset(target, welderPoint);
         var contactPoint = targetCoordinates.Position + contactOffset;
         _orchestra.PlayAt(
-            CompletionOrchestra,
+            new ParticleOrchestraSpecifier(CompletionOrchestra),
             new MapCoordinates(contactPoint, targetCoordinates.MapId),
             user,
             target,

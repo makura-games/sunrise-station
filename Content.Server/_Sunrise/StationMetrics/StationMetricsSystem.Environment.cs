@@ -81,7 +81,7 @@ public sealed partial class StationMetricsSystem
             if (monitor.MonitorsPipeNet)
                 continue;
 
-            if (xform.GridUid == null || _stationSystem.GetOwningStation(xform.GridUid.Value) == null)
+            if (!IsOnMainStation(xform))
                 continue;
 
             if (monitor.IgnoreStress)
@@ -150,14 +150,15 @@ public sealed partial class StationMetricsSystem
         var apcQuery = EntityQueryEnumerator<ApcComponent, BatteryComponent, TransformComponent>();
         var totalApcs = 0;
         var deadApcs = 0;
-        while (apcQuery.MoveNext(out var uid, out _, out var battery, out var xform))
+        while (apcQuery.MoveNext(out var uid, out _, out _, out var xform))
         {
-            if (xform.GridUid == null || _stationSystem.GetOwningStation(xform.GridUid.Value) == null)
+            if (!IsOnMainStation(xform))
                 continue;
 
             totalApcs++;
 
-            if (_batterySystem.GetCharge((uid, battery)) <= battery.MaxCharge * 0.1f)
+            var (charge, maxCharge) = _batterySystem.GetCharge(uid);
+            if (charge <= maxCharge * 0.1f)
             {
                 deadApcs++;
             }

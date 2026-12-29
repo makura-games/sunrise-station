@@ -191,10 +191,10 @@ public sealed partial class ZombieSystem
             nameof(MeleeWeaponComponent.HitSound),
         ]);
 
-        // Sunrise edit start - интеграция механик Sunrise
+        // Sunrise-Start
         RemComp<CuffableComponent>(target);
         _collectiveMind.SetMinds(target, ["Zombie"]);
-        // Sunrise edit end
+        // Sunrise-End
 
         if (mobState.CurrentState == MobState.Alive)
         {
@@ -259,7 +259,7 @@ public sealed partial class ZombieSystem
 
             // humanoid zombies get to pry open doors and shit
             var pryComp = EnsureComp<PryingComponent>(target);
-            pryComp.SpeedModifier = 0.75f; // Sunrise edit - поддержка механик Sunrise
+            pryComp.SpeedModifier = 0.75f; // Sunrise-Edit
             pryComp.PryPowered = true;
             pryComp.Force = true;
 

@@ -1,6 +1,9 @@
 using Content.Shared.StatusEffectNew;
 using Content.Shared.StatusEffectNew.Components;
 using Content.Shared.Standing;
+using Robust.Shared.Network;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._Sunrise.Confusion;
@@ -10,7 +13,11 @@ namespace Content.Shared._Sunrise.Confusion;
 /// </summary>
 public sealed partial class ConfusionSystem : EntitySystem
 {
+    public static readonly EntProtoId ConfusionStatusEffect = "StatusEffectConfusion";
+
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private INetManager _net = default!;
+    [Dependency] private IRobustRandom _random = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
     [Dependency] private EntityQuery<StatusEffectContainerComponent> _statusContainerQuery = default!;
     [Dependency] private EntityQuery<StatusEffectComponent> _statusEffectQuery = default!;
@@ -24,6 +31,66 @@ public sealed partial class ConfusionSystem : EntitySystem
         SubscribeLocalEvent<ConfusionStatusEffectComponent, StatusEffectRemovedEvent>(OnRemoved);
         SubscribeLocalEvent<ConfusedComponent, ConfusionMovementInputEvent>(OnMovementInput);
         InitializeSources();
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+
+        if (_net.IsClient)
+            return;
+
+        var curTime = _timing.CurTime;
+        var query = EntityQueryEnumerator<PeriodicConfusionComponent, StatusEffectComponent>();
+        while (query.MoveNext(out _, out var periodic, out var status))
+        {
+            if (!status.Applied || status.AppliedTo is not { } target || periodic.Interval <= TimeSpan.Zero)
+                continue;
+
+            if (periodic.NextTick == TimeSpan.Zero)
+            {
+                periodic.NextTick = curTime + periodic.Interval;
+                continue;
+            }
+
+            if (curTime < periodic.NextTick)
+                continue;
+
+            periodic.NextTick = curTime + periodic.Interval;
+
+            if (status.EndEffectTime is { } end && end - curTime < periodic.Threshold)
+                continue;
+
+            if (!_random.Prob(periodic.Probability))
+                continue;
+
+            ApplyPeriodicConfusion(target, periodic, curTime);
+        }
+    }
+
+    private void ApplyPeriodicConfusion(EntityUid target, PeriodicConfusionComponent periodic, TimeSpan curTime)
+    {
+        if (!periodic.Additive)
+        {
+            _status.TryUpdateStatusEffectDuration(target, ConfusionStatusEffect, periodic.Duration);
+            return;
+        }
+
+        var current = TimeSpan.Zero;
+        if (_status.TryGetStatusEffect(target, ConfusionStatusEffect, out var existing) &&
+            _statusEffectQuery.TryComp(existing, out var existingStatus) &&
+            existingStatus.EndEffectTime is { } existingEnd &&
+            existingEnd > curTime)
+        {
+            current = existingEnd - curTime;
+        }
+
+        var next = current + periodic.Duration;
+        if (periodic.MaxDuration is { } max && next > max)
+            next = max;
+
+        if (next > current)
+            _status.TryUpdateStatusEffectDuration(target, ConfusionStatusEffect, next);
     }
 
     private void OnApplied(Entity<ConfusionStatusEffectComponent> ent, ref StatusEffectAppliedEvent args)

@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles.Prototypes;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
@@ -114,13 +115,15 @@ public sealed partial class ParticleOnDamageSystem : EntitySystem
 
         ent.Comp.NextImpactTime = _timing.CurTime + ent.Comp.ImpactCooldown;
         _orchestra.PlayAt(
-            orchestra,
+            new ParticleOrchestraSpecifier(orchestra)
+            {
+                ColorOverride = ent.Comp.ColorOverride,
+                Intensity = ent.Comp.ImpactIntensity,
+            },
             coordinates,
             ent,
             origin,
-            movement,
-            ent.Comp.ColorOverride,
-            ent.Comp.ImpactIntensity);
+            movement);
     }
 
     private void OnDestruction(Entity<ParticleOnDamageComponent> ent, ref DestructionEventArgs args)
@@ -129,10 +132,12 @@ public sealed partial class ParticleOnDamageSystem : EntitySystem
             return;
 
         _orchestra.Play(
-            orchestra,
-            ent,
-            colorOverride: ent.Comp.ColorOverride,
-            intensity: ent.Comp.DestructionIntensity);
+            new ParticleOrchestraSpecifier(orchestra)
+            {
+                ColorOverride = ent.Comp.ColorOverride,
+                Intensity = ent.Comp.DestructionIntensity,
+            },
+            ent);
     }
 
     private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)

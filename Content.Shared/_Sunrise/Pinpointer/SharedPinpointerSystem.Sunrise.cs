@@ -1,13 +1,24 @@
+using Robust.Shared.Map;
+
+// ReSharper disable once CheckNamespace
 namespace Content.Shared.Pinpointer;
 
 public abstract partial class SharedPinpointerSystem
 {
-    /// <summary>Задаёт название цели, заданной координатами, для осмотра компаса.</summary>
-    public void SetTargetName(Entity<PinpointerComponent?> ent, string? name)
+    protected static void SetCoordinateTarget(PinpointerComponent pointer, EntityCoordinates coordinates, string? name)
     {
-        if (!Resolve(ent, ref ent.Comp))
+        pointer.PreviousTargetName = pointer.TargetName;
+        pointer.CoordinateTarget = coordinates;
+        pointer.TargetName = name;
+    }
+
+    private static void ClearCoordinateTarget(PinpointerComponent pointer)
+    {
+        if (pointer.CoordinateTarget == null)
             return;
 
-        ent.Comp.TargetName = name;
+        pointer.CoordinateTarget = null;
+        pointer.TargetName = pointer.PreviousTargetName;
+        pointer.PreviousTargetName = null;
     }
 }

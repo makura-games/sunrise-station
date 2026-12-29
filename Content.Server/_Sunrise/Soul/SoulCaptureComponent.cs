@@ -1,7 +1,6 @@
 using Content.Shared.Whitelist;
 using Content.Shared._Sunrise.Soul;
 using Robust.Shared.Localization;
-using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.Soul;
 

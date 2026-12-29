@@ -26,6 +26,7 @@ public sealed class CargoTest : GameTest
         new("FunCrateGambling"),
         // Sunrise-Edit — the crate contents and value are randomized.
         new("SunriseTradeStationSyndicateSurplus"),
+        new("FunToyBox"), // Sunrise added - содержимое случайное, с редкими игрушками ящик изредка дороже покупки
     ];
 
     [SidedDependency(Side.Server)]

@@ -119,6 +119,7 @@ public sealed partial class ExecutionSystem : SharedExecutionSystem
         {
             User = attacker,
             Used = (weapon, ent.Comp),
+            ServerTriggerGuardPopup = true,
         };
 
         RaiseLocalEvent(weapon, ref prevention);

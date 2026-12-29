@@ -1,4 +1,4 @@
-using System.Linq;
+﻿using System.Linq;
 using Content.Server._Sunrise.BloodCult.UI;
 using Content.Server.Body.Components;
 using Content.Server.Destructible;
@@ -166,7 +166,6 @@ namespace Content.Server._Sunrise.BloodCult.Runes.Systems
             _ui.TryToggleUi(uid, CultSpellProviderUiKey.Key, actor.PlayerSession);
         }
 
-
         private void OnTeleportSpellUser(EntityUid uid, BloodCultistComponent component, TeleportSpellUsedEvent args)
         {
             if (!_entityManager.TryGetComponent<ActionsComponent>(uid, out var actionsComponent))
@@ -217,11 +216,7 @@ namespace Content.Server._Sunrise.BloodCult.Runes.Systems
                 return;
 
             if (HasComp<BorgChassisComponent>(args.Target))
-            {
-                var borgCoords = _transformSystem.GetMapCoordinates(args.Target);
-                _empSystem.EmpPulse(borgCoords, 2, 100000, TimeSpan.FromSeconds(5));
-                _expandingWave.SpawnEmpWave(borgCoords, 2f);
-            }
+                _empSystem.EmpPulse(_transformSystem.GetMapCoordinates(args.Target), 2, 100000, TimeSpan.FromSeconds(5));
 
             _stunSystem.TryAddParalyzeDuration(args.Target, TimeSpan.FromSeconds(3));
             _stuttering.DoStutter(args.Target, TimeSpan.FromSeconds(30), true);
@@ -294,11 +289,8 @@ namespace Content.Server._Sunrise.BloodCult.Runes.Systems
             BloodCultistComponent component,
             CultEmpPulseTargetActionEvent args)
         {
-            var casterCoords = _transformSystem.GetMapCoordinates(uid);
-            _empSystem.EmpPulse(casterCoords, component.OuterEmpRange, component.OuterEmpEnergy, component.OuterEmpDuration);
-            _empSystem.EmpPulse(casterCoords, component.InnerEmpRange, component.InnerEmpEnergy, component.InnerEmpDuration);
-            _expandingWave.SpawnEmpWave(casterCoords, component.OuterEmpRange, component.OuterEmpVisual);
-            _expandingWave.SpawnEmpWave(casterCoords, component.InnerEmpRange, component.InnerEmpVisual);
+            _empSystem.EmpPulse(_transformSystem.GetMapCoordinates(uid), 5, 10000, TimeSpan.FromSeconds(5));
+            _empSystem.EmpPulse(_transformSystem.GetMapCoordinates(uid), 2, 100000, TimeSpan.FromSeconds(10));
 
             args.Handled = true;
         }

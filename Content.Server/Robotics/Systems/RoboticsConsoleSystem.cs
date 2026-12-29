@@ -1,7 +1,7 @@
 using Content.Server.Administration.Logs;
 using Content.Server.DeviceNetwork.Systems;
 using Content.Server.Radio.EntitySystems;
-using Content.Shared._Sunrise.Silicons;
+using Content.Shared._Sunrise.Silicons; // Sunrise added - блокировка шасси
 using Content.Shared.Lock;
 using Content.Shared.Database;
 using Content.Shared.Robotics;
@@ -76,7 +76,7 @@ public sealed partial class RoboticsConsoleSystem : SharedRoboticsConsoleSystem
         var data = args.Data.Data;
         // Sunrise added start - источник телеметрии берём из события сети
         data.Chassis = GetNetEntity(args.Sender.Owner);
-        data.LockedDown = HasComp<Content.Shared._Sunrise.Silicons.BorgLockdownComponent>(args.Sender.Owner);
+        data.LockedDown = HasComp<BorgLockdownComponent>(args.Sender.Owner);
         // Sunrise added end
         data.Timeout = _timing.CurTime + ent.Comp.Timeout;
         ent.Comp.Cyborgs[args.SenderAddress] = data;

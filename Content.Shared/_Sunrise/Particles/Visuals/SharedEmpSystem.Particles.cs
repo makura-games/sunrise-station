@@ -1,4 +1,6 @@
 using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles.Prototypes;
+using Content.Shared._Sunrise.Particles.Systems;
 using Robust.Shared.Prototypes;
 
 #pragma warning disable IDE0130 // Пространство имён совпадает с расширяемым классом
@@ -12,6 +14,6 @@ public abstract partial class SharedEmpSystem
 
     private void PlayEmpParticles(EntityUid target)
     {
-        _sharedParticleOrchestra.PlayPredicted(EmpDisabledParticleOrchestra, target, null);
+        _sharedParticleOrchestra.PlayPredicted(new ParticleOrchestraSpecifier(EmpDisabledParticleOrchestra), target, null);
     }
 }

@@ -1,4 +1,4 @@
-﻿using System.Numerics;
+using System.Numerics;
 using Content.Shared.Waypointer;
 using Content.Shared.Waypointer.Components;
 using Content.Shared.Waypointer.Events;
@@ -52,7 +52,10 @@ public sealed partial class WaypointerSystem : SharedWaypointerSystem
         while (query.MoveNext(out var player, out var waypointerComp, out var playerXform))
         {
             if (!waypointerComp.Active || waypointerComp.NextUpdate > Timing.CurTime)
-                continue; // Sunrise edit - пропускаем только текущий указатель
+            // Sunrise edit start - пропускаем только текущий указатель
+                // return;
+                continue;
+            // Sunrise edit end
             waypointerComp.NextUpdate = Timing.CurTime + waypointerComp.UpdateInterval;
             Dirty(player, waypointerComp);
 

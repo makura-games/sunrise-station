@@ -6,7 +6,11 @@ using Robust.Shared.GameStates;
 namespace Content.Shared._Sunrise.Silicons;
 
 [RegisterComponent, NetworkedComponent]
-public sealed partial class BorgLockdownComponent : Component;
+public sealed partial class BorgLockdownComponent : Component
+{
+    // Только серверу нужно знать, чей приказ отменить при разрыве связи.
+    public EntityUid? LockingAi;
+}
 
 public sealed partial class BorgLockdownSystem : EntitySystem
 {

@@ -1,5 +1,5 @@
 using System.Numerics;
-using Content.Shared._Sunrise.Particles;
+using Content.Shared._Sunrise.Particles.Prototypes;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Shared.Graphics.RSI;
@@ -39,8 +39,8 @@ public sealed partial class ParticleSystem
 
     private bool TryLoadFrames(ParticleEffectPrototype proto, out Texture[] frames, out float[] delays)
     {
-        frames = Array.Empty<Texture>();
-        delays = Array.Empty<float>();
+        frames = [];
+        delays = [];
 
         switch (proto.Sprite)
         {
@@ -64,13 +64,13 @@ public sealed partial class ParticleSystem
             case SpriteSpecifier.Texture texture:
             {
                 var path = SpriteSpecifierSerializer.TextureRoot / texture.TexturePath;
-                if (!_resourceCache.TryGetResource<TextureResource>(path, out _))
+                if (!_resourceCache.TryGetResource<TextureResource>(path, out var resource))
                 {
                     Log.Error($"Particle effect '{proto.ID}' uses missing texture '{path}'.");
                     return false;
                 }
 
-                frames = [_spriteSystem.Frame0(texture)];
+                frames = [resource.Texture];
                 return true;
             }
             default:
@@ -103,11 +103,7 @@ public sealed partial class ParticleSystem
                 return new Vector2(MathF.Cos(a), MathF.Sin(a)) * r;
             }
             case ParticleEmissionShapeType.Box:
-            {
-                return new Vector2(
-                    _random.NextFloat(-boxExtents.X, boxExtents.X),
-                    _random.NextFloat(-boxExtents.Y, boxExtents.Y));
-            }
+                return _random.NextVector2Box(boxExtents.X, boxExtents.Y);
             case ParticleEmissionShapeType.Line:
             {
                 var offset = Vector2.Lerp(lineStart, lineEnd, _random.NextFloat(0f, 1f));
@@ -139,8 +135,8 @@ public sealed partial class ParticleSystem
     // Простой value noise: сетка случайных значений со сглаженной интерполяцией.
     private static float ValueNoise(float x, float y)
     {
-        var ix = (int) MathF.Floor(x);
-        var iy = (int) MathF.Floor(y);
+        var ix = (int)MathF.Floor(x);
+        var iy = (int)MathF.Floor(y);
         var fx = x - ix;
         var fy = y - iy;
 

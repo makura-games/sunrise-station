@@ -1,9 +1,7 @@
 using System.IO;
 using System.Numerics;
-using Content.Client._Sunrise.Audio;
 using Content.Shared._Sunrise.AnnouncementSpeaker;
 using Content.Shared._Sunrise.AnnouncementSpeaker.Events;
-using Content.Shared._Sunrise.Audio;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared.GameTicking;
 using Robust.Client.Audio;
@@ -28,7 +26,6 @@ namespace Content.Client._Sunrise.AnnouncementSpeaker;
 public sealed partial class StationAnnouncementSystem : EntitySystem
 {
     [Dependency] private AudioSystem _audio = default!;
-    [Dependency] private AudioModifierSystem _audioModifiers = default!;
     [Dependency] private IAudioManager _audioManager = default!;
     [Dependency] private IResourceCache _cache = default!;
     [Dependency] private IResourceManager _resources = default!;
@@ -278,35 +275,39 @@ public sealed partial class StationAnnouncementSystem : EntitySystem
             OwnedBuffer? speechBuffer = null;
             var speechDuration = TimeSpan.Zero;
 
-            try
+            if (pending.Data.Signal != null)
             {
-                if (pending.Data.Signal != null)
+                try
                 {
                     (signalStream, signalPositional) = ResolveSignalStream(pending.Data.Signal);
                     signalDuration = StationAnnouncementAudio.GetPlaybackDuration(signalStream.Length, pending.Data.SignalParams);
                 }
+                catch (Exception e)
+                {
+                    Log.Warning($"Failed to load station announcement signal: {e.Message}");
+                }
+            }
 
-                if (_enabled && _serverEnabled && pending.Speech is { Length: > 0 } speech)
+            if (_enabled && _serverEnabled && pending.Speech is { Length: > 0 } speech)
+            {
+                try
                 {
                     speechBuffer = LoadMono(speech);
                     speechDuration = speechBuffer.Stream.Length;
                 }
-            }
-            catch (Exception e)
-            {
-                Logger.Warning($"Failed to load station announcement audio: {e.Message}");
-                if (speechBuffer != null)
-                    _retiredBuffers.Add(speechBuffer);
-                playback.Current = null;
-                continue;
+                catch (Exception e)
+                {
+                    Log.Warning($"Failed to load station announcement speech: {e.Message}");
+                }
             }
 
             pending.Speech = null;
 
+            if (speechBuffer != null && speechDuration <= TimeSpan.Zero)
+                _retiredBuffers.Add(speechBuffer);
+
             if (signalDuration <= TimeSpan.Zero && speechDuration <= TimeSpan.Zero)
             {
-                if (speechBuffer != null)
-                    _retiredBuffers.Add(speechBuffer);
                 playback.Current = null;
                 continue;
             }
@@ -508,8 +509,6 @@ public sealed partial class StationAnnouncementSystem : EntitySystem
         {
             playing = _audio.PlayGlobal(track.Stream, null, track.Params
                 .WithVolume(float.NegativeInfinity).WithPlayOffset(offset));
-            if (playing != null)
-                _audioModifiers.MarkIgnored(playing.Value.Entity, AudioModifierScope.Global);
         }
 
         if (playing == null)
@@ -602,8 +601,7 @@ public sealed partial class StationAnnouncementSystem : EntitySystem
                     track.Params.RolloffFactor,
                     _audio.GetAudioDistance(track.Params.ReferenceDistance),
                     _audio.GetAudioDistance(stream.Speaker.Range));
-                var worldGain = _audioModifiers.CurrentSnapshot.World.Gain;
-                var totalGain = gain * attenuation * worldGain;
+                var totalGain = gain * attenuation;
                 _audio.SetVolume(stream.Audio, track.Params.Volume + SharedAudioSystem.GainToVolume(totalGain), stream.Audio.Comp);
                 stream.Audio.Comp.Occlusion = occlusion;
             }

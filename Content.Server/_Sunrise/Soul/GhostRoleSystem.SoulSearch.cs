@@ -30,4 +30,11 @@ public sealed partial class GhostRoleSystem
         var remaining = deadline - _timing.CurTime;
         raffle.Comp.Countdown = remaining < TimeSpan.Zero ? TimeSpan.Zero : remaining;
     }
+
+    /// <summary>Отменяет активный розыгрыш сосуда при ручной остановке поиска.</summary>
+    public void CancelSoulSearch(EntityUid uid)
+    {
+        if (TryComp<GhostRoleRaffleComponent>(uid, out var raffle))
+            RemoveRaffleAndUpdateEui(uid, raffle);
+    }
 }

@@ -205,7 +205,7 @@ namespace Content.Client.ContextMenu.UI
 
             if (!_eyeManager.CurrentEye.DrawFov)
             {
-                visibility &= ~MenuVisibility.NoFov;
+                visibility |= MenuVisibility.NoFov; // Sunrise edit - сохраняем обход как при открытии меню
             }
 
             var ev = new MenuVisibilityEvent()
@@ -218,7 +218,11 @@ namespace Content.Client.ContextMenu.UI
 
             _entityManager.TryGetComponent(player, out ExaminerComponent? examiner);
 
-            foreach (var entity in Elements.Keys.ToList())
+            // Sunrise added start - убираем объекты, которые за это время закрыла стена.
+            var entries = Elements.Keys.ToList();
+            _verbSystem.FilterOccludedWallTileEntities(entries, visibility, RemoveEntity);
+            // Sunrise added end
+            foreach (var entity in entries)
             {
                 if (!_xformQuery.TryGetComponent(entity, out var xform))
                 {

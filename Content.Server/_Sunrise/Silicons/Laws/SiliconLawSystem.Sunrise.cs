@@ -23,6 +23,28 @@ public sealed partial class SiliconLawSystem
         NotifyLawsChanged(borg);
     }
 
+    /// <summary>
+    /// Возвращает законы борга к станционным (законы ИИ, если есть, иначе стандартный набор экипажа) и снимает статус сабверта.
+    /// </summary>
+    internal void ResetBorgLawsToCrew(Entity<SiliconLawProviderComponent> borg, SiliconLawset? aiLaws)
+    {
+        borg.Comp.Subverted = false;
+        if (_mind.TryGetMind(borg.Owner, out var mindId, out _))
+            RemoveSubvertedSiliconRole(mindId);
+
+        if (aiLaws != null)
+        {
+            borg.Comp.Lawset = aiLaws.Clone();
+        }
+        else
+        {
+            borg.Comp.Laws = DefaultCrewLawset;
+            borg.Comp.Lawset = GetLawset(DefaultCrewLawset);
+        }
+
+        NotifyLawsChanged(borg, borg.Comp.LawUploadSound);
+    }
+
     private string? GetParentAiName(EntityUid uid)
     {
         if (!HasComp<Content.Shared.Silicons.Borgs.Components.BorgChassisComponent>(uid))

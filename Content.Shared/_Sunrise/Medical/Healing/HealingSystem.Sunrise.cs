@@ -32,7 +32,7 @@ public sealed partial class HealingSystem
         if (!TryComp<StackComponent>(healing, out var stack))
             return true;
 
-        if (stack.Count >= cost)
+        if (stack.Unlimited || stack.Count >= cost)
             return true;
 
         if (cost > 1 && healing.Comp.InsufficientStackPopup is { } popup)
@@ -61,7 +61,7 @@ public sealed partial class HealingSystem
             return false;
         }
 
-        dontRepeat = _stacks.GetCount((healing.Owner, stackComp)) < cost;
+        dontRepeat = !stackComp.Unlimited && _stacks.GetCount((healing.Owner, stackComp)) < cost;
         return true;
     }
 }

@@ -42,10 +42,9 @@ public sealed partial class StationAiNavigationSystem
 
         return command switch
         {
-            BorgCommand.Lock => !HasComp<BorgLockdownComponent>(borg),
-            BorgCommand.Release => HasComp<BorgLockdownComponent>(borg),
-            BorgCommand.Disable => chassis.BrainEntity != null && transponder.NextDisable == null &&
-                                   !transponder.FakeDisabled && !transponder.FakeDisabling,
+            BorgCommand.Lock => !_borgSystem.IsReportedLocked(borg, transponder),
+            BorgCommand.Release => _borgSystem.IsReportedLocked(borg, transponder),
+            BorgCommand.Disable => _borgSystem.CanDisableBorg(chassis, transponder),
             BorgCommand.Destroy => !OnCooldown(ent.Owner),
             _ => false,
         };

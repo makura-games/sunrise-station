@@ -230,7 +230,7 @@ public sealed partial class SoulCaptureSystem : EntitySystem
                 if (settings.DropEquipment)
                     DropEquipment(target);
                 if (settings.BodyRemainsPrototype is { } remains)
-                    Spawn(remains, Transform(settings.RemainsAtVessel ? vessel : target).Coordinates);
+                    Spawn(remains, _transform.GetMoverCoordinates(settings.RemainsAtVessel ? vessel : target));
             }
 
             if (settings.DeleteTarget)

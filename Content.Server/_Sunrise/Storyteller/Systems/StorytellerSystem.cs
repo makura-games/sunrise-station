@@ -11,6 +11,7 @@ using Content.Shared.CCVar;
 using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Random.Helpers;
+using Robust.Server.Player;
 using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -36,6 +37,7 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
     private const float SlowdownBudgetModifier = 0.5f;
 
     [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private RoundEndSystem _roundEnd = default!;
     [Dependency] private EventManagerSystem _eventManager = default!;
@@ -84,7 +86,6 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
         component.LastNeutralEventTime = Timing.CurTime;
         component.LastMajorEventTime = Timing.CurTime;
 
-        component.StateTransitionTime = Timing.CurTime + TimeSpan.FromMinutes(_random.Next(15, 30));
         component.PacingState = StorytellerPacingState.Relaxation;
         component.ThreatBudget = 30f;
         component.MajorThreatBudget = 30f;
@@ -105,6 +106,8 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
             component.NeutralEventCooldownMinutes = typeProto.NeutralEventCooldownMinutes;
             component.MajorEventCooldownMinutes = typeProto.MajorEventCooldownMinutes;
         }
+
+        component.StateTransitionTime = GetRelaxationEnd(typeProto);
 
         if (component.RoundstartSecretChance > 0f && _random.Prob(component.RoundstartSecretChance))
         {
@@ -158,13 +161,17 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
         }
     }
 
+    private TimeSpan GetRelaxationEnd(StorytellerTypePrototype? type)
+    {
+        var minutes = _random.NextFloat(type?.RelaxationMinMinutes ?? 20f, type?.RelaxationMaxMinutes ?? 40f);
+        return Timing.CurTime + TimeSpan.FromMinutes(minutes * (type?.DurationMultiplier ?? 1f));
+    }
+
     private void TransitionPacingState(StorytellerRuleComponent comp)
     {
         var oldState = comp.PacingState;
 
         var durationMult = 1f;
-        var relMin = 20f;
-        var relMax = 40f;
         var bldMin = 15f;
         var bldMax = 30f;
         var pkMin = 12f;
@@ -175,8 +182,6 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
         if (ProtoMan.TryIndex<StorytellerTypePrototype>(comp.StorytellerType.ToString(), out var typeProto))
         {
             durationMult = typeProto.DurationMultiplier;
-            relMin = typeProto.RelaxationMinMinutes;
-            relMax = typeProto.RelaxationMaxMinutes;
             bldMin = typeProto.BuildUpMinMinutes;
             bldMax = typeProto.BuildUpMaxMinutes;
             pkMin = typeProto.PeakMinMinutes;
@@ -202,7 +207,7 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
                 break;
             case StorytellerPacingState.Recovery:
                 comp.PacingState = StorytellerPacingState.Relaxation;
-                comp.StateTransitionTime = Timing.CurTime + TimeSpan.FromMinutes(_random.NextFloat(relMin, relMax) * durationMult);
+                comp.StateTransitionTime = GetRelaxationEnd(typeProto);
                 break;
         }
 
@@ -239,6 +244,16 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
         LogStorytellerState(comp, oldState);
     }
 
+    private StationMetricsSnapshot RefreshCrewStress(StorytellerRuleComponent comp)
+    {
+        var metrics = GetStationMetrics(comp);
+        comp.CrewStress = metrics.CrewStress;
+        if (comp.CrewStress >= ForcedRecoveryStress && comp.PacingState != StorytellerPacingState.Recovery)
+            ForceRecoveryState(comp);
+
+        return metrics;
+    }
+
     private void EvaluateStoryteller(Entity<StorytellerRuleComponent> entity)
     {
         var roundEndRequested = _roundEnd.IsRoundEndRequested();
@@ -247,14 +262,7 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
             return;
         }
 
-        var metrics = GetStationMetrics(entity.Comp);
-        entity.Comp.CrewStress = metrics.CrewStress;
-
-        if (entity.Comp.PacingState != StorytellerPacingState.Recovery &&
-            entity.Comp.CrewStress >= ForcedRecoveryStress)
-        {
-            ForceRecoveryState(entity.Comp);
-        }
+        var metrics = RefreshCrewStress(entity.Comp);
 
         // Update Prometheus gauges
         UpdatePrometheusGauges(entity.Comp, metrics);
@@ -291,9 +299,24 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
         ExecuteRegularEventsFlow(entity, metrics);
     }
 
+    private bool IsGlobalCooldownReady(StorytellerRuleComponent comp)
+    {
+        return Timing.CurTime - comp.LastAnyEventTime >= TimeSpan.FromMinutes(comp.GlobalEventCooldownMinutes);
+    }
+
+    private bool IsMajorCooldownReady(StorytellerRuleComponent comp)
+    {
+        return Timing.CurTime - comp.LastMajorEventTime >= TimeSpan.FromMinutes(comp.MajorEventCooldownMinutes);
+    }
+
+    private bool IsMajorCalmReady(StorytellerRuleComponent comp)
+    {
+        return comp.MajorCalmPending && Timing.CurTime >= comp.NextMajorCalmTime;
+    }
+
     private void ExecuteRegularEventsFlow(Entity<StorytellerRuleComponent> entity, StationMetricsSnapshot metrics)
     {
-        if (Timing.CurTime - entity.Comp.LastAnyEventTime < TimeSpan.FromMinutes(entity.Comp.GlobalEventCooldownMinutes))
+        if (!IsGlobalCooldownReady(entity.Comp))
             return;
 
         // Pacing & budget check
@@ -338,10 +361,10 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
         if (onlyAllowedEvents && !HasAllowedMajorAntag(typeProto!))
             return false;
 
-        if (Timing.CurTime - entity.Comp.LastAnyEventTime < TimeSpan.FromMinutes(entity.Comp.GlobalEventCooldownMinutes))
+        if (!IsGlobalCooldownReady(entity.Comp))
             return false;
 
-        if (Timing.CurTime - entity.Comp.LastMajorEventTime < TimeSpan.FromMinutes(entity.Comp.MajorEventCooldownMinutes))
+        if (!IsMajorCooldownReady(entity.Comp))
             return false;
 
         var rollChance = 0f;
@@ -394,10 +417,7 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
     private bool ExecuteMajorCalmFlow(Entity<StorytellerRuleComponent> entity, StationMetricsSnapshot metrics)
     {
         var comp = entity.Comp;
-        if (!comp.MajorCalmPending || Timing.CurTime < comp.NextMajorCalmTime)
-            return false;
-
-        if (Timing.CurTime - comp.LastAnyEventTime < TimeSpan.FromMinutes(comp.GlobalEventCooldownMinutes))
+        if (!IsMajorCalmReady(comp) || !IsGlobalCooldownReady(comp))
             return false;
 
         var eligible = GetEligibleHeuristicEvents(comp, metrics, StorytellerEventSlot.MajorCalm);
@@ -533,7 +553,11 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
         var lastTime = _eventManager.TimeSinceLastEvent(proto);
         var reoccurrenceDelay = metadata.ReoccurrenceDelayMinutes;
 
-        if (proto.TryGetComponent<StationEventComponent>(out var stationEvent, EntityManager.ComponentFactory))
+        var checkPlayers = !_cfg.GetCVar(SunriseCCVars.IgnorePresetPlayerLimits);
+        if (checkPlayers && proto.TryComp<GameRuleComponent>(out var rule, EntityManager.ComponentFactory) && totalPlayers < rule.MinPlayers)
+            return StorytellerEventRejection.NotEnoughPlayers;
+
+        if (proto.TryComp<StationEventComponent>(out var stationEvent, EntityManager.ComponentFactory))
         {
             if (totalPlayers < stationEvent.MinimumPlayers)
                 return StorytellerEventRejection.NotEnoughPlayers;
@@ -619,7 +643,7 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
         float? majorThreatBudget)
     {
         var weight = StationEventComponent.WeightNormal;
-        if (proto.TryGetComponent<StationEventComponent>(out var stationEvent, EntityManager.ComponentFactory))
+        if (proto.TryComp<StationEventComponent>(out var stationEvent, EntityManager.ComponentFactory))
             weight = stationEvent.Weight;
 
         if (majorThreatBudget is > 0f)

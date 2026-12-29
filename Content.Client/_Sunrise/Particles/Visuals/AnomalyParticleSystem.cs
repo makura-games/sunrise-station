@@ -56,10 +56,12 @@ public sealed partial class AnomalyParticleSystem : EntitySystem
 
         var severity = _anomalyQuery.CompOrNull(ent)?.Severity ?? 0f;
         var orchestra = _orchestra.Start(
-            ent.Comp.AmbientOrchestra,
-            ent,
-            colorOverride: GetTint(ent),
-            intensity: GetAmbientIntensity(severity, ent.Comp));
+            new ParticleOrchestraSpecifier(ent.Comp.AmbientOrchestra)
+            {
+                ColorOverride = GetTint(ent),
+                Intensity = GetAmbientIntensity(severity, ent.Comp),
+            },
+            ent);
         if (orchestra != null)
             _active[ent] = orchestra;
     }
@@ -96,10 +98,12 @@ public sealed partial class AnomalyParticleSystem : EntitySystem
             return;
 
         _orchestra.Play(
-            ent.Comp.PulseOrchestra,
-            ent,
-            colorOverride: GetTint(ent),
-            intensity: intensity);
+            new ParticleOrchestraSpecifier(ent.Comp.PulseOrchestra)
+            {
+                ColorOverride = GetTint(ent),
+                Intensity = intensity,
+            },
+            ent);
     }
 
     private Color? GetTint(Entity<AnomalyParticleVisualsComponent> ent)

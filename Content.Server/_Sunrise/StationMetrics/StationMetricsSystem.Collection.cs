@@ -181,7 +181,7 @@ public sealed partial class StationMetricsSystem
                 continue;
 
             var isDead = body != null &&
-                         _mobStateQuery.TryComp(body.Value, out var mobState) &&
+                         TryComp<MobStateComponent>(body.Value, out var mobState) &&
                          mobState.CurrentState == MobState.Dead;
             var isCommand = JobGrantsCommandStaff(job);
 
@@ -228,7 +228,8 @@ public sealed partial class StationMetricsSystem
             if (session.AttachedEntity is not { Valid: true } entity || Deleted(entity))
                 continue;
 
-            if (TryComp<MobStateComponent>(entity, out var mobState) && mobState.CurrentState == MobState.Dead)
+            if (HasComp<GhostComponent>(entity) ||
+                TryComp<MobStateComponent>(entity, out var mobState) && mobState.CurrentState == MobState.Dead)
                 continue;
 
             if (!_mindSystem.TryGetMind(entity, out var mindId, out var mind))
@@ -555,7 +556,7 @@ public sealed partial class StationMetricsSystem
     {
         return xform.GridUid is { } grid &&
                _stationSystem.GetOwningStation(grid) is { } station &&
-               _mainStationQuery.HasComp(station);
+               HasComp<MainStationComponent>(station);
     }
 
     /// <summary>
@@ -563,10 +564,10 @@ public sealed partial class StationMetricsSystem
     /// </summary>
     private bool IsOnOtherStation(EntityUid uid)
     {
-        return _xformQuery.TryComp(uid, out var xform) &&
+        return TryComp(uid, out TransformComponent? xform) &&
                xform.GridUid is { } grid &&
                _stationSystem.GetOwningStation(grid) is { } station &&
-               !_mainStationQuery.HasComp(station);
+               !HasComp<MainStationComponent>(station);
     }
 
     private static bool IsLiving(MobStateComponent mobState)

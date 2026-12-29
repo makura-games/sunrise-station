@@ -1,4 +1,3 @@
-using System.Numerics;
 using Content.Client._Sunrise.UserInterface.Radial;
 using Content.Shared._Sunrise.RadialSelector;
 using Robust.Client.GameObjects;
@@ -113,9 +112,10 @@ public sealed partial class RadialSelectorBoundUserInterface : BoundUserInterfac
             {
                 texture = spriteSystem.GetPrototypeIcon(proto).Default;
             }
-            else if (!string.IsNullOrEmpty(entry.TexturePath))
+            else if (!string.IsNullOrEmpty(entry.TexturePath) &&
+                     _resourceCache.TryGetResource<TextureResource>(new ResPath(entry.TexturePath), out var textureResource))
             {
-                texture = _resourceCache.GetResource<TextureResource>(new ResPath(entry.TexturePath)).Texture;
+                texture = textureResource.Texture;
             }
 
             var button = _menu.AddButton(entry.Text, texture);
@@ -143,8 +143,7 @@ public sealed partial class RadialSelectorBoundUserInterface : BoundUserInterfac
                     _menu = null;
                 }
 
-                if (!keepOpen)
-                    Close();
+                Close();
             };
         }
 

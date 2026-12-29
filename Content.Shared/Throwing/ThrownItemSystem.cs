@@ -146,6 +146,10 @@ namespace Content.Shared.Throwing
                     $"{ToPrettyString(thrown):thrown} thrown by {ToPrettyString(component.Thrower.Value):thrower} hit {ToPrettyString(target):target}.");
 
             // Sunrise edit start - один опрос политики урона на фактическое столкновение
+            // var hitByEv = new ThrowHitByEvent(thrown, target, component);
+            // var doHitEv = new ThrowDoHitEvent(thrown, target, component);
+            // RaiseLocalEvent(target, ref hitByEv, true);
+            // RaiseLocalEvent(thrown, ref doHitEv, true);
             var hitByEv = new ThrowHitByEvent(thrown, target, component);
             RaiseLocalEvent(target, ref hitByEv, true);
             var attempt = new Content.Shared._Sunrise.Throwing.ThrownDamageAttemptEvent(target, component.Thrower);
