@@ -11,6 +11,7 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Nutrition;
 using Content.Shared.Popups;
 using Content.Shared.StatusEffectNew;
+using Content.Shared.StatusEffectNew.Components;
 using Content.Shared.Stunnable;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
@@ -150,6 +151,18 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         if (TryComp<ActorComponent>(ent.Owner, out var actor))
             RaiseNetworkEvent(new SchizophreniaClearEffectsEvent(), actor.PlayerSession);
     }
+
+    [SubscribeLocalEvent]
+    private void OnSuppressionEffectStartup(Entity<StatusEffectComponent> ent, ref ComponentStartup args)
+    {
+        if (MetaData(ent.Owner).EntityPrototype?.ID != "StatusEffectSchizophreniaSuppression")
+            return;
+
+        var target = ent.Comp.AppliedTo;
+        if (target == null || !HasComp<SchizophreniaComponent>(target.Value))
+            QueueDel(ent.Owner);
+    }
+
 
     [SubscribeLocalEvent]
     private void OnSleepStateChanged(Entity<SchizophreniaComponent> ent, ref SleepStateChangedEvent args)

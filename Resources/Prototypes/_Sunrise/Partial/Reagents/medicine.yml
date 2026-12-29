@@ -12,9 +12,7 @@
         visualType: Medium
         messages: [ "mannitol-effect-enlightened" ]
         probability: 0.2
-      - !type:StatusEffect
-        key: StatusEffectSchizophreniaSuppression
-        component: Schizophrenia
-        type: Add
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectSchizophreniaSuppression
         time: 60
-        showInGuidebook: false
+        type: Add
