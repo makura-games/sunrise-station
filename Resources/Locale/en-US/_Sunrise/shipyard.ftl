@@ -1,4 +1,14 @@
 shipyard-console-title = Shipyard
+shipyard-emergency-phone-option = {$ship}: emergency sale for {$refund} {$currency} ({$percent}%)
+shipyard-emergency-phone-no-shuttles = No purchased shuttles are available for this phone.
+shipyard-emergency-phone-hold = Hold the phone in your active hand.
+shipyard-emergency-phone-no-station = You must be on your station or one of its shuttles to call a tug.
+shipyard-emergency-phone-wrong-shipyard = This phone cannot manage the selected shipyard.
+shipyard-emergency-phone-invalid-position = The shuttle must be more than {$distance} meters from the station edge and on the same map to call a tug.
+shipyard-emergency-phone-occupied = Evacuate everyone from the shuttle before calling a tug.
+shipyard-emergency-phone-credits = credits
+shipyard-emergency-phone-called = A tug has been dispatched for {$ship}. Arrival in {$delay} seconds. Refund: {$refund} {$currency} ({$percent}% of the purchase price). The shuttle must remain empty.
+shipyard-emergency-phone-call-success = Tug requested. Arrival in {$delay} seconds.
 shipyard-console-account-label = Account:
 shipyard-console-account-name-format = [bold][color={$color}]{$name}[/color][/bold]
 shipyard-console-balance-label = Credits:
@@ -37,15 +47,6 @@ shipyard-console-sale-announcement = Shuttle sale: {$ship} returned {$refund} cr
 shipyard-console-sale-queued-announcement = Shipyard order: {$ship} sale accepted. Removal in {$delay} seconds.
 shipyard-console-sale-cancelled-announcement = Shipyard order: sale of {$ship} cancelled. Reason: {$reason}
 shipyard-console-credit-deposit = Deposited {$amount} credits into the shipyard account.
-shipyard-console-ticket-account = Shipyard tickets
-shipyard-console-ticket-balance-label = Tickets:
-shipyard-console-tickets-amount = {$amount} tickets
-shipyard-console-ticket-price = {$value} tickets
-shipyard-console-ticket-sell-value = Return: {$value} tickets
-shipyard-console-ticket-deposit = Deposited {$amount} tickets into the shipyard account.
-shipyard-console-insufficient-tickets = Insufficient tickets. Required: {$cost}.
-shipyard-console-ticket-purchase-announcement = Shuttle purchase: {$ship} for {$cost} tickets.
-shipyard-console-ticket-sale-announcement = Shuttle sale: {$ship} returned {$refund} tickets.
 
 shipyard-vessel-salvage-mining-name = Mining shuttle
 shipyard-vessel-salvage-mining-description = A compact shuttle for basic salvage and ore mining.
@@ -77,3 +78,41 @@ shipyard-vessel-security-shitcurity-name = Shitcurity
 shipyard-vessel-security-shitcurity-description = A large security shuttle carrying multiple guns and a rocket launcher.
 shipyard-vessel-security-stargaze-name = Stargaze
 shipyard-vessel-security-stargaze-description = A large patrol shuttle with a shuttle cannon and energy turrets.
+
+shipyard-console-currency-account = Shipyard
+shipyard-console-currency-balance-label = { $currencyId ->
+    [SalvageTicket] Tickets:
+    [Doubloon] Doubloons:
+    *[other] Balance ({$currency}):
+    }
+shipyard-console-currency-amount = {$amount}
+shipyard-console-currency-price = {$value}
+shipyard-console-currency-sell-value = Return: {$value}
+shipyard-console-currency-deposit = Deposited {$amount} {$currency} into the shipyard account.
+shipyard-console-currency-insufficient = Insufficient {$currency}. Required: {$cost}.
+shipyard-console-currency-purchase-announcement = Shuttle purchase: {$ship} for {$cost} {$currency}.
+shipyard-console-currency-sale-announcement = Shuttle sale: {$ship} returned {$refund} {$currency}.
+shipyard-console-withdraw-button = Withdraw currency
+shipyard-console-withdraw-tooltip = Withdraw the available currency, up to one stack.
+shipyard-console-sale-commission = Sale commission: {$percent}%
+shipyard-console-sale-commission-range = Sale commission: {$minimum}–{$maximum}%
+shipyard-console-sale-commission-tooltip = Returns are based on the amount paid, minus commission, and decrease if the shuttle's condition deteriorates.
+shipyard-console-discount-tooltip = Regular price: {$price}. This station-wide shipyard discount applies to one purchase.
+shipyard-console-discount-reserved = This offer is already reserved by another purchase.
+shipyard-console-price-changed = The price has changed. Check the updated offer and try again.
+cmd-shipyarddiscountreroll-desc = Reroll discounts for all shipyards or the specified console's shipyard.
+cmd-shipyarddiscountreroll-help = shipyarddiscountreroll [all | console UID]. With no arguments, rerolls all shipyards.
+cmd-shipyarddiscountreroll-hint = all — all shipyards; UID — the selected console's shipyard
+cmd-shipyarddiscountreroll-hint-all = Reroll discounts for all shipyards
+cmd-shipyarddiscountreroll-all = Discount pools rerolled: {$count}. Skipped due to pending purchases: {$skipped}.
+cmd-shipyarddiscountreroll-invalid-entity = Specify a shipyard console UID.
+cmd-shipyarddiscountreroll-disabled = Discount rolls are disabled for this shipyard.
+cmd-shipyarddiscountreroll-success = Shipyard discounts rerolled. Offers: {$count}.
+
+shipyard-vessel-salvage-cherepashka-name = Cherepashka
+shipyard-vessel-salvage-cherepashka-description = A salvage shuttle with a living area for extended expeditions.
+shipyard-console-invalid-currency = This stack cannot be deposited into this shipyard account.
+shipyard-console-withdraw-disabled = Currency withdrawal is not available at this shipyard.
+shipyard-console-withdraw-empty = There is no currency available to withdraw.
+shipyard-emergency-phone-access-denied = You do not have access to this emergency phone.
+shipyard-emergency-phone-terms = Retrieval: more than {$distance} meters from the station edge, on the same map. Refund: {$percent}% of the purchase price. Tug arrival: {$delay} seconds after the call. The shuttle must be empty.

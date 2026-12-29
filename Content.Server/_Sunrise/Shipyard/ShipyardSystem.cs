@@ -5,6 +5,7 @@ using Content.Server.Popups;
 using Content.Server.Radio.EntitySystems;
 using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Systems;
+using Content.Server.Stack;
 using Content.Shared.Administration.Logs;
 using Content.Shared._Sunrise.Shipyard;
 using Content.Shared._Sunrise.Shipyard.Components;
@@ -30,12 +31,10 @@ using Robust.Shared.Timing;
 namespace Content.Server._Sunrise.Shipyard;
 
 /// <summary>
-/// Handles shipyard console transactions and shuttle ownership.
+/// Обрабатывает операции верфи и принадлежность купленных шаттлов.
 /// </summary>
 public sealed partial class ShipyardSystem : EntitySystem
 {
-    private const string InvalidVesselMessage = "shipyard-console-invalid-vessel";
-
     [Dependency] private AccessReaderSystem _access = default!;
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
@@ -51,26 +50,26 @@ public sealed partial class ShipyardSystem : EntitySystem
     [Dependency] private RadioSystem _radio = default!;
     [Dependency] private ShuttleSystem _shuttle = default!;
     [Dependency] private StationSystem _station = default!;
-    [Dependency] private SharedStackSystem _stack = default!;
+    [Dependency] private StackSystem _stack = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
 
+    private const string InvalidVesselMessage = "shipyard-console-invalid-vessel";
+
     private readonly List<PendingShipyardAction> _pendingActions = new();
     private readonly List<PendingShipyardPurchase> _pendingPurchases = new();
-    private EntityQuery<ShipyardConsoleComponent> _consoleQuery;
 
     public override void Initialize()
     {
         base.Initialize();
-
-        _consoleQuery = GetEntityQuery<ShipyardConsoleComponent>();
 
         Subs.BuiEvents<ShipyardConsoleComponent>(ShipyardConsoleUiKey.Key, subs =>
         {
             subs.Event<BoundUIOpenedEvent>(OnUiOpened);
             subs.Event<ShipyardConsolePurchaseMessage>(OnPurchase);
             subs.Event<ShipyardConsoleSellMessage>(OnSell);
+            subs.Event<ShipyardConsoleWithdrawMessage>(OnWithdraw);
         });
 
         SubscribeLocalEvent<ShipyardConsoleComponent, InteractUsingEvent>(OnInteractUsing);
@@ -79,6 +78,7 @@ public sealed partial class ShipyardSystem : EntitySystem
         SubscribeLocalEvent<ShipyardConsoleComponent, ComponentShutdown>(OnConsoleShutdown);
         SubscribeLocalEvent<ShipyardConsoleComponent, RepairedEvent>(OnRepaired);
         SubscribeLocalEvent<StationBankAccountComponent, BankBalanceUpdatedEvent>(OnBankBalanceUpdated);
+        InitializeEmergencyPhone();
     }
 
     public override void Update(float frameTime)
@@ -86,6 +86,7 @@ public sealed partial class ShipyardSystem : EntitySystem
         base.Update(frameTime);
 
         UpdatePendingPurchases();
+        UpdateEmergencyCalls();
 
         for (var i = _pendingActions.Count - 1; i >= 0; i--)
         {
@@ -94,7 +95,7 @@ public sealed partial class ShipyardSystem : EntitySystem
                 continue;
 
             _pendingActions.RemoveAt(i);
-            if (!_consoleQuery.TryComp(action.Console, out var console))
+            if (!TryComp<ShipyardConsoleComponent>(action.Console, out var console))
                 continue;
 
             CompleteSale((action.Console, console), action);
@@ -141,6 +142,9 @@ public sealed partial class ShipyardSystem : EntitySystem
             args.User);
     }
 
+    /// <summary>
+    /// Вносит наличные на счёт верфи, сообщая пользователю причину отказа.
+    /// </summary>
     public bool TryDepositCash(Entity<ShipyardConsoleComponent?> ent, EntityUid cash, EntityUid user)
     {
         if (!Resolve(ent, ref ent.Comp, false))
@@ -165,6 +169,9 @@ public sealed partial class ShipyardSystem : EntitySystem
         return true;
     }
 
+    /// <summary>
+    /// Проверяет доступ, исправность консоли и возможность зачисления наличных без изменения счёта.
+    /// </summary>
     public bool CanDepositCash(
         Entity<ShipyardConsoleComponent?> ent,
         EntityUid cash,

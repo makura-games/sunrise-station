@@ -268,11 +268,11 @@
 
 - type: entity
   parent: ShipyardComputerCircuitboard
-  id: ShipyardSecurityComputerCircuitboard
+  id: SunriseShipyardSecurityComputerCircuitboard
   name: security shipyard computer board
   components:
   - type: ComputerBoard
-    prototype: ComputerShipyardSecurity
+    prototype: SunriseComputerShipyardSecurity
   - type: Sprite
     state: cpu_security
 

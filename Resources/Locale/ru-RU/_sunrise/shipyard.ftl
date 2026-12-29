@@ -1,4 +1,14 @@
 shipyard-console-title = Верфь
+shipyard-emergency-phone-option = {$ship}: экстренная продажа за {$refund} {$currency} ({$percent}%)
+shipyard-emergency-phone-no-shuttles = Для этого телефона нет доступных купленных шаттлов.
+shipyard-emergency-phone-hold = Возьмите телефон в активную руку.
+shipyard-emergency-phone-no-station = Для вызова эвакуатора нужно находиться на своей станции или её шаттле.
+shipyard-emergency-phone-wrong-shipyard = Этот телефон не обслуживает выбранную верфь.
+shipyard-emergency-phone-invalid-position = Для вызова эвакуатора шаттл должен находиться дальше {$distance} метров от края станции и на той же карте.
+shipyard-emergency-phone-occupied = Перед вызовом эвакуатора выведите всех людей из шаттла.
+shipyard-emergency-phone-credits = кредитов
+shipyard-emergency-phone-called = Эвакуатор вызван для шаттла «{$ship}». Прибытие через {$delay} секунд. Возврат: {$refund} {$currency} ({$percent}% цены покупки). Шаттл должен оставаться пустым.
+shipyard-emergency-phone-call-success = Эвакуатор вызван. Прибытие через {$delay} секунд.
 shipyard-console-account-label = Счёт:
 shipyard-console-account-name-format = [bold][color={$color}]{$name}[/color][/bold]
 shipyard-console-balance-label = Кредиты:
@@ -37,18 +47,11 @@ shipyard-console-sale-announcement = Продажа шаттла: {$ship}, во�
 shipyard-console-sale-queued-announcement = Заказ верфи: продажа {$ship} принята. Удаление через {$delay} секунд.
 shipyard-console-sale-cancelled-announcement = Заказ верфи: продажа {$ship} отменена. Причина: {$reason}
 shipyard-console-credit-deposit = На счёт верфи внесено кредитов: {$amount}.
-shipyard-console-ticket-account = Тикеты верфи
-shipyard-console-ticket-balance-label = Тикеты:
-shipyard-console-tickets-amount = {$amount} тикетов
-shipyard-console-ticket-price = {$value} тикетов
-shipyard-console-ticket-sell-value = Возврат: {$value} тикетов
-shipyard-console-ticket-deposit = На счёт верфи внесено тикетов: {$amount}.
-shipyard-console-insufficient-tickets = Недостаточно тикетов. Требуется: {$cost}.
-shipyard-console-ticket-purchase-announcement = Покупка шаттла: {$ship} за {$cost} тикетов.
-shipyard-console-ticket-sale-announcement = Продажа шаттла: {$ship}, возвращено {$refund} тикетов.
 
-shipyard-vessel-salvage-mining-name = «Рудокоп»
-shipyard-vessel-salvage-mining-description = Компактный шаттл для утилизации и добычи руды.
+shipyard-vessel-salvage-shittle-name = Говнолёт
+shipyard-vessel-salvage-shittle-description = Нет слов для описания, впрочем если бы были то цена бы выросла.
+shipyard-vessel-salvage-mining-name = «Реклеймер»
+shipyard-vessel-salvage-mining-description = Компактный и дешёвый шаттл для утилизации и добычи руды.
 shipyard-vessel-salvage-asteroidcracker-name = «Астероидная Дробилка»
 shipyard-vessel-salvage-asteroidcracker-description = Шахтёрский шаттл для разрушения астероидной породы.
 shipyard-vessel-salvage-bison-name = «Бизон»
@@ -77,3 +80,41 @@ shipyard-vessel-security-shitcurity-name = «Щиткур»
 shipyard-vessel-security-shitcurity-description = Большой шаттл СБ с несколькими орудиями и ракетной установкой.
 shipyard-vessel-security-stargaze-name = «Звездочет»
 shipyard-vessel-security-stargaze-description = Крупный патрульный шаттл с орудием шаттла и энергетическими турелями.
+
+shipyard-console-currency-account = Верфь
+shipyard-console-currency-balance-label = { $currencyId ->
+    [SalvageTicket] Тикеты:
+    [Doubloon] Дублоны:
+    *[other] Баланс ({$currency}):
+    }
+shipyard-console-currency-amount = {$amount}
+shipyard-console-currency-price = {$value}
+shipyard-console-currency-sell-value = Возврат: {$value}
+shipyard-console-currency-deposit = На счёт верфи внесено {$amount} {$currency}.
+shipyard-console-currency-insufficient = Недостаточно: {$currency}. Требуется: {$cost}.
+shipyard-console-currency-purchase-announcement = Покупка шаттла: {$ship} за {$cost} {$currency}.
+shipyard-console-currency-sale-announcement = Продажа шаттла: {$ship}, возвращено {$refund} {$currency}.
+shipyard-console-withdraw-button = Снять валюту
+shipyard-console-withdraw-tooltip = Снять доступный остаток валюты в пределах одной стопки.
+shipyard-console-sale-commission = Комиссия продажи: {$percent}%
+shipyard-console-sale-commission-range = Комиссия продажи: {$minimum}–{$maximum}%
+shipyard-console-sale-commission-tooltip = Возврат рассчитывается от уплаченной суммы за вычетом комиссии и снижается при ухудшении состояния шаттла.
+shipyard-console-discount-tooltip = Обычная цена: {$price}. Скидка действует на одну покупку и общая для консолей этой верфи на станции.
+shipyard-console-discount-reserved = Предложение уже зарезервировано другой покупкой.
+shipyard-console-price-changed = Цена изменилась. Проверьте обновлённое предложение и повторите покупку.
+cmd-shipyarddiscountreroll-desc = Повторно разыграть скидки всех верфей или верфи указанной консоли.
+cmd-shipyarddiscountreroll-help = shipyarddiscountreroll [all | UID консоли]. Без аргументов обновляются все верфи.
+cmd-shipyarddiscountreroll-hint = all — все верфи; UID — верфь выбранной консоли
+cmd-shipyarddiscountreroll-hint-all = Повторно разыграть скидки всех верфей
+cmd-shipyarddiscountreroll-all = Обновлено наборов скидок: {$count}. Занятых покупками пропущено: {$skipped}.
+cmd-shipyarddiscountreroll-invalid-entity = Укажите UID консоли верфи.
+cmd-shipyarddiscountreroll-disabled = Для этой верфи розыгрыш скидок отключён.
+cmd-shipyarddiscountreroll-success = Скидки верфи обновлены. Предложений: {$count}.
+
+shipyard-vessel-salvage-cherepashka-name = «Черепашка»
+shipyard-vessel-salvage-cherepashka-description = Утилизаторский шаттл с жилой зоной для продолжительных экспедиций.
+shipyard-console-invalid-currency = Эту стопку нельзя внести на счёт данной верфи.
+shipyard-console-withdraw-disabled = На этой верфи нельзя снимать валюту.
+shipyard-console-withdraw-empty = На счёте нет доступной для снятия валюты.
+shipyard-emergency-phone-access-denied = У вас нет доступа к этому аварийному телефону.
+shipyard-emergency-phone-terms = Эвакуация: дальше {$distance} метров от края станции, на той же карте. Возврат: {$percent}% цены покупки. Прибытие эвакуатора: через {$delay} секунд после разговора. Шаттл должен быть пустым.

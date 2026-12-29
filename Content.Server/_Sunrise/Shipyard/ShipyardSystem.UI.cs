@@ -1,7 +1,6 @@
 using Content.Shared._Sunrise.Shipyard;
 using Content.Shared._Sunrise.Shipyard.BUI;
 using Content.Shared._Sunrise.Shipyard.Components;
-using Content.Shared._Sunrise.Shipyard.Prototypes;
 using Content.Shared.Cargo.Components;
 
 namespace Content.Server._Sunrise.Shipyard;
@@ -9,7 +8,7 @@ namespace Content.Server._Sunrise.Shipyard;
 public sealed partial class ShipyardSystem
 {
     /*
-     * Server-side BUI state construction and bank updates.
+     * Подготовка состояния интерфейса и обновление банковского счёта.
      */
 
     private void OnUiOpened(Entity<ShipyardConsoleComponent> ent, ref BoundUIOpenedEvent args)
@@ -36,12 +35,12 @@ public sealed partial class ShipyardSystem
     {
         var balance = 0;
         var stationUid = _station.GetOwningStation(ent);
-        if (stationUid is { } station &&
-            TryComp<StationBankAccountComponent>(station, out var bank))
+        if (stationUid is { } station)
         {
-            balance = ent.Comp.CurrencyStackType != null
-                ? GetStackCurrencyBalance(station)
-                : _cargo.GetBalanceFromAccount((station, bank), ent.Comp.Account);
+            if (ent.Comp.CurrencyStackType is { } currency)
+                balance = GetStackCurrencyBalance(station, currency);
+            else if (TryComp<StationBankAccountComponent>(station, out var bank))
+                balance = _cargo.GetBalanceFromAccount((station, bank), ent.Comp.Account);
         }
 
         var currentSellValue = 0;
@@ -55,30 +54,29 @@ public sealed partial class ShipyardSystem
             currentSellValue = GetCurrentSellValue(ent.Comp, shuttle);
         }
 
-        var vessels = new List<ShipyardVesselData>();
-        var added = new HashSet<string>();
-        foreach (var vessel in _prototype.EnumeratePrototypes<ShipyardVesselPrototype>())
+        var vessels = GetAvailableVessels(ent.AsNullable());
+        var minimumSellRate = GetSellRate(ent.Comp, ent.Comp.CurrentShuttleVessel);
+        var maximumSellRate = minimumSellRate;
+        if (ent.Comp.CurrentShuttle == null && vessels.Count > 0)
         {
-            if (vessel.Group != ent.Comp.VesselGroup || !added.Add(vessel.ID))
-                continue;
-
-            vessels.Add(new ShipyardVesselData(vessel, GetPurchasePrice(ent.Comp, vessel.Price)));
-        }
-
-        foreach (var vesselId in ent.Comp.Vessels)
-        {
-            if (!_prototype.TryIndex(vesselId, out ShipyardVesselPrototype? vessel) || !added.Add(vessel.ID))
-                continue;
-
-            vessels.Add(new ShipyardVesselData(vessel, GetPurchasePrice(ent.Comp, vessel.Price)));
+            minimumSellRate = 1f;
+            maximumSellRate = 0f;
+            foreach (var vessel in vessels)
+            {
+                minimumSellRate = Math.Min(minimumSellRate, vessel.SellRate);
+                maximumSellRate = Math.Max(maximumSellRate, vessel.SellRate);
+            }
         }
 
         _ui.SetUiState(ent.Owner, ShipyardConsoleUiKey.Key, new ShipyardConsoleInterfaceState(
             ent.Comp.Account,
             balance,
             ent.Comp.CurrencyStackType,
+            ent.Comp.AllowCurrencyWithdrawal && ent.Comp.CurrencyStackType != null,
             ent.Comp.CurrentShuttleVessel,
             currentSellValue,
+            minimumSellRate,
+            maximumSellRate,
             HasPendingAction(ent.Owner),
             vessels));
     }

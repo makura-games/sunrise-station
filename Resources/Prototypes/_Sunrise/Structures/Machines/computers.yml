@@ -137,7 +137,9 @@
     account: Cargo
     vesselGroup: salvage
     currencyStackType: SalvageTicket
-    currencyPriceMultiplier: 1.0
+    allowCurrencyWithdrawal: true
+    discountCount: 5
+    discountChance: 0.33
     priorityTag: DockMining
     announcementChannel: Supply
   - type: AccessReader
@@ -158,7 +160,7 @@
 
 - type: entity
   parent: BaseComputerShipyard
-  id: ComputerShipyardSecurity
+  id: SunriseComputerShipyardSecurity
   name: security shipyard console
   description: Used to purchase and sell security shuttles.
   components:
@@ -167,10 +169,12 @@
     vesselGroup: security
     priorityTag: DockSecurity
     announcementChannel: Security
+    discountCount: 3
+    discountChance: 0.25
   - type: AccessReader
     access: [[ HeadOfSecurity ]]
   - type: Computer
-    board: ShipyardSecurityComputerCircuitboard
+    board: SunriseShipyardSecurityComputerCircuitboard
   - type: Sprite
     layers:
     - map: ["computerLayerBody"]

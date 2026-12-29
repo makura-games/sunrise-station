@@ -1,7 +1,10 @@
+using System.Collections.Generic;
 using System.Numerics;
 
 using Content.Server._Sunrise.Shipyard;
 using Content.Server.Cargo.Systems;
+using Content.Server.Shuttles.Components;
+using Content.Server.Shuttles.Systems;
 using Content.Server.Station.Systems;
 using Content.Shared._Sunrise.Shipyard.Components;
 using Content.Shared._Sunrise.Shipyard.Events;
@@ -10,72 +13,29 @@ using Content.Shared._Sunrise.Shipyard;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Prototypes;
 using Content.Shared.Interaction;
+using Content.Shared.Station.Components;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests._Sunrise.Shipyard;
 
 [TestFixture]
 [TestOf(typeof(ShipyardSystem))]
-public sealed class ShipyardSystemTest
+public sealed partial class ShipyardSystemTest
 {
     private const int InitialBalance = 10_000;
     private const int VesselPrice = 1_000;
     private const int ExpectedSaleValue = 500;
-    private const string TestVesselId = "ShipyardTestVessel";
+    private const string TestVesselId = "SunriseShipyardTestVessel";
 
     private static readonly ProtoId<CargoAccountPrototype> CargoAccount = "Cargo";
 
     [Test]
-    public async Task VesselInheritsGroupAndSellRate()
+    public async Task TicketPurchaseAndSaleUsePrototypePriceAndLeaveCargoAccountUntouched()
     {
-        await using var pair = await PoolManager.GetServerClient();
-        await pair.Server.WaitAssertion(() =>
-        {
-            var prototypes = pair.Server.ResolveDependency<IPrototypeManager>();
-            ProtoId<ShipyardVesselPrototype> vesselId = "ShipyardTestInheritedVessel";
-            ProtoId<ShipyardVesselPrototype> baseId = "ShipyardTestBaseVessel";
-            var vessel = prototypes.Index(vesselId);
-            Assert.That(vessel.Group, Is.EqualTo("test"));
-            Assert.That(vessel.SellRate, Is.EqualTo(0.25f));
-            Assert.That(prototypes.TryIndex(baseId, out _), Is.False);
-        });
-        await pair.CleanReturnAsync();
-    }
-
-    [Test]
-    public async Task TicketDepositDoesNotCreditCargoAccount()
-    {
-        await using var pair = await PoolManager.GetServerClient();
-        var server = pair.Server;
-        var testMap = await pair.CreateTestMap();
-        var entities = server.ResolveDependency<IEntityManager>();
-        var shipyard = entities.System<ShipyardSystem>();
-        var cargo = entities.System<CargoSystem>();
-
-        await server.WaitAssertion(() =>
-        {
-            var station = entities.SpawnEntity("ShipyardTestStation", MapCoordinates.Nullspace);
-            entities.System<StationSystem>().AddGridToStation(station, testMap.Grid);
-            var console = entities.SpawnEntity("ShipyardTestConsole", testMap.GridCoords);
-            var actor = entities.SpawnEntity("MobHuman", testMap.GridCoords);
-            var ticket = entities.SpawnEntity("SalvageTicket10", testMap.GridCoords);
-            var bank = entities.GetComponent<StationBankAccountComponent>(station);
-            entities.GetComponent<ShipyardConsoleComponent>(console).UseTickets = true;
-            Assert.That(cargo.TrySetBankAccount((station, bank), CargoAccount, 123), Is.True);
-            Assert.That(shipyard.TryDepositTicket((console, null), ticket, actor), Is.True);
-            Assert.That(cargo.TryGetAccount((station, bank), CargoAccount, out var balance), Is.True);
-            Assert.That(balance, Is.EqualTo(123));
-            Assert.That(entities.GetComponent<ShipyardTicketAccountComponent>(station).Balance, Is.EqualTo(10));
-        });
-
-        await pair.CleanReturnAsync();
-    }
-
-    [Test]
-    public async Task TicketPurchaseAndSaleLeaveCargoAccountUntouched()
-    {
+        const string currency = "SalvageTicket";
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
         var testMap = await pair.CreateTestMap();
@@ -85,17 +45,17 @@ public sealed class ShipyardSystemTest
         EntityUid console = default;
         EntityUid actor = default;
 
-        await server.WaitAssertion(() =>
+        await server.WaitPost(() =>
         {
-            station = entities.SpawnEntity("ShipyardTestStation", MapCoordinates.Nullspace);
+            station = entities.SpawnEntity("SunriseShipyardTestStation", MapCoordinates.Nullspace);
             entities.System<StationSystem>().AddGridToStation(station, testMap.Grid);
-            console = entities.SpawnEntity("ShipyardTestConsole", testMap.GridCoords);
+            console = entities.SpawnEntity("SunriseShipyardTestConsole", testMap.GridCoords);
             actor = entities.SpawnEntity("MobHuman", testMap.GridCoords);
             var bank = entities.GetComponent<StationBankAccountComponent>(station);
             Assert.That(cargo.TrySetBankAccount((station, bank), CargoAccount, 123), Is.True);
-            entities.AddComponent<ShipyardTicketAccountComponent>(station).Balance = 1000;
+            entities.AddComponent<ShipyardCurrencyAccountComponent>(station).Balances[currency] = 1000;
             var component = entities.GetComponent<ShipyardConsoleComponent>(console);
-            component.UseTickets = true;
+            component.CurrencyStackType = currency;
             component.PurchaseDelay = TimeSpan.Zero;
             component.SaleDelay = TimeSpan.Zero;
             entities.EventBus.RaiseLocalEvent(console, new ShipyardConsolePurchaseMessage(TestVesselId)
@@ -103,7 +63,7 @@ public sealed class ShipyardSystemTest
                 Actor = actor,
                 UiKey = ShipyardConsoleUiKey.Key,
             });
-            Assert.That(entities.GetComponent<ShipyardTicketAccountComponent>(station).Balance, Is.EqualTo(500));
+            Assert.That(entities.GetComponent<ShipyardCurrencyAccountComponent>(station).Balances[currency], Is.Zero);
         });
 
         await server.WaitRunTicks(1);
@@ -111,7 +71,11 @@ public sealed class ShipyardSystemTest
         {
             var component = entities.GetComponent<ShipyardConsoleComponent>(console);
             Assert.That(component.CurrentShuttle, Is.Not.Null);
-            Assert.That(component.CurrentShuttlePrice, Is.EqualTo(500));
+            Assert.That(component.CurrentShuttlePrice, Is.EqualTo(VesselPrice));
+            Assert.That(entities.System<StationSystem>().GetOwningStation(component.CurrentShuttle.Value), Is.EqualTo(station));
+        });
+        await server.WaitPost(() =>
+        {
             entities.EventBus.RaiseLocalEvent(console, new ShipyardConsoleSellMessage
             {
                 Actor = actor,
@@ -124,7 +88,54 @@ public sealed class ShipyardSystemTest
             var bank = entities.GetComponent<StationBankAccountComponent>(station);
             Assert.That(cargo.TryGetAccount((station, bank), CargoAccount, out var balance), Is.True);
             Assert.That(balance, Is.EqualTo(123));
-            Assert.That(entities.GetComponent<ShipyardTicketAccountComponent>(station).Balance, Is.EqualTo(750));
+            Assert.That(entities.GetComponent<ShipyardCurrencyAccountComponent>(station).Balances[currency], Is.EqualTo(ExpectedSaleValue));
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task CancelledPurchaseRefundsOriginalCurrency()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var entities = server.ResolveDependency<IEntityManager>();
+        EntityUid station = default;
+        EntityUid console = default;
+        var reservedBalance = -1;
+
+        await server.WaitPost(() =>
+        {
+            station = entities.SpawnEntity("SunriseShipyardTestStation", MapCoordinates.Nullspace);
+            entities.System<StationSystem>().AddGridToStation(station, map.Grid);
+            console = entities.SpawnEntity("SunriseShipyardTestConsole", map.GridCoords);
+            var actor = entities.SpawnEntity("MobHuman", map.GridCoords);
+            var account = entities.AddComponent<ShipyardCurrencyAccountComponent>(station);
+            account.Balances["Steel"] = VesselPrice;
+            var component = entities.GetComponent<ShipyardConsoleComponent>(console);
+            component.CurrencyStackType = "Steel";
+            component.PurchaseDelay = TimeSpan.Zero;
+            entities.EventBus.RaiseLocalEvent(console, new ShipyardConsolePurchaseMessage(TestVesselId)
+            {
+                Actor = actor,
+                UiKey = ShipyardConsoleUiKey.Key,
+            });
+            reservedBalance = account.Balances["Steel"];
+            component.CurrencyStackType = "SalvageTicket";
+        });
+        await server.WaitRunTicks(1);
+
+        await server.WaitAssertion(() =>
+        {
+            var account = entities.GetComponent<ShipyardCurrencyAccountComponent>(station);
+            Assert.Multiple(() =>
+            {
+                Assert.That(reservedBalance, Is.Zero);
+                Assert.That(account.Balances["Steel"], Is.EqualTo(VesselPrice));
+                Assert.That(account.Balances.GetValueOrDefault("SalvageTicket"), Is.Zero);
+                Assert.That(entities.GetComponent<ShipyardConsoleComponent>(console).CurrentShuttle, Is.Null);
+                Assert.That(entities.GetComponent<StationDataComponent>(station).Grids, Is.EquivalentTo(new[] { map.Grid.Owner }));
+            });
         });
         await pair.CleanReturnAsync();
     }
@@ -132,13 +143,13 @@ public sealed class ShipyardSystemTest
     [TestPrototypes]
     private const string TestPrototypes = """
         - type: entity
-          id: ShipyardTestStation
+          id: SunriseShipyardTestStation
           parent:
           - BaseStation
           - BaseStationCargo
 
         - type: entity
-          id: ShipyardTestConsole
+          id: SunriseShipyardTestConsole
           parent: BaseComputerShipyard
           components:
           - type: ShipyardConsole
@@ -148,20 +159,7 @@ public sealed class ShipyardSystemTest
             maxSellDistance: 10000
 
         - type: shipyardVessel
-          id: ShipyardTestBaseVessel
-          abstract: true
-          group: test
-          sellRate: 0.25
-
-        - type: shipyardVessel
-          id: ShipyardTestInheritedVessel
-          parent: ShipyardTestBaseVessel
-          name: shipyard-vessel-salvage-mining-name
-          price: 1000
-          gridPath: /Maps/Shuttles/shittle.yml
-
-        - type: shipyardVessel
-          id: ShipyardTestVessel
+          id: SunriseShipyardTestVessel
           name: shipyard-vessel-salvage-mining-name
           description: shipyard-vessel-salvage-mining-description
           price: 1000
@@ -169,18 +167,13 @@ public sealed class ShipyardSystemTest
           gridPath: /Maps/Shuttles/shittle.yml
 
         - type: shipyardVessel
-          id: ShipyardTestVesselCustomRate
-          name: shipyard-vessel-salvage-mining-name
-          description: shipyard-vessel-salvage-mining-description
-          price: 1000
-          sellRate: 0.25
-          group: test
-          gridPath: /Maps/Shuttles/shittle.yml
+          id: SunriseShipyardDockTestVessel
+          parent: SunriseShipyardTestVessel
+          gridPath: /Maps/Shuttles/mining.yml
         """;
 
-    [TestCase(TestVesselId, ExpectedSaleValue)]
-    [TestCase("ShipyardTestVesselCustomRate", 250)]
-    public async Task PurchaseAndSellShuttle(string vesselId, int expectedSaleValue)
+    [Test]
+    public async Task PurchaseAndSellShuttle()
     {
         await using var pair = await PoolManager.GetServerClient();
         var server = pair.Server;
@@ -189,19 +182,24 @@ public sealed class ShipyardSystemTest
         var entities = server.ResolveDependency<IEntityManager>();
         var cargo = entities.System<CargoSystem>();
         var stationSystem = entities.System<StationSystem>();
-        ProtoId<ShipyardVesselPrototype> testVessel = vesselId;
+        ProtoId<ShipyardVesselPrototype> testVessel = "SunriseShipyardDockTestVessel";
 
         EntityUid station = default;
         EntityUid console = default;
         EntityUid actor = default;
         EntityUid shuttle = default;
+        EntityUid protectedDock = default;
 
-        await server.WaitAssertion(() =>
+        await server.WaitPost(() =>
         {
-            station = entities.SpawnEntity("ShipyardTestStation", MapCoordinates.Nullspace);
+            station = entities.SpawnEntity("SunriseShipyardTestStation", MapCoordinates.Nullspace);
             stationSystem.AddGridToStation(station, testMap.Grid);
 
-            console = entities.SpawnEntity("ShipyardTestConsole", testMap.GridCoords);
+            entities.System<SharedMapSystem>().SetTile(testMap.Grid, new Vector2i(30, 0), new Tile(1));
+            protectedDock = entities.SpawnEntity("AirlockShuttle", new EntityCoordinates(testMap.Grid, new Vector2(30.5f, 0.5f)));
+            entities.AddComponent<PriorityDockComponent>(protectedDock).Tag = "DockEmergency";
+
+            console = entities.SpawnEntity("SunriseShipyardTestConsole", testMap.GridCoords);
             actor = entities.SpawnEntity("MobHuman", testMap.GridCoords);
 
             var bank = entities.GetComponent<StationBankAccountComponent>(station);
@@ -235,11 +233,18 @@ public sealed class ShipyardSystemTest
             Assert.Multiple(() =>
             {
                 Assert.That(entities.EntityExists(shuttle), Is.True);
+                Assert.That(stationSystem.GetOwningStation(shuttle), Is.EqualTo(station));
+                Assert.That(entities.GetComponent<StationDataComponent>(station).Grids, Does.Contain(shuttle));
                 Assert.That(consoleComponent.CurrentShuttlePrice, Is.EqualTo(VesselPrice));
                 Assert.That(consoleComponent.CurrentShuttleVessel, Is.EqualTo(testVessel));
                 Assert.That(consoleComponent.InitialShuttleAppraisal, Is.GreaterThan(0));
+                Assert.That(entities.GetComponent<DockingComponent>(protectedDock).Docked, Is.False);
             });
+            Assert.That(entities.System<DockingSystem>().GetDockingConfig(shuttle, testMap.Grid, "DockEmergency"), Is.Not.Null);
 
+        });
+        await server.WaitPost(() =>
+        {
             var sale = new ShipyardConsoleSellMessage
             {
                 Actor = actor,
@@ -259,46 +264,12 @@ public sealed class ShipyardSystemTest
             Assert.That(cargo.TryGetAccount((station, bank), CargoAccount, out var balance), Is.True);
             Assert.Multiple(() =>
             {
-                Assert.That(balance, Is.EqualTo(InitialBalance - VesselPrice + expectedSaleValue));
+                Assert.That(balance, Is.EqualTo(InitialBalance - VesselPrice + ExpectedSaleValue));
                 Assert.That(entities.EntityExists(shuttle), Is.False);
+                Assert.That(entities.GetComponent<StationDataComponent>(station).Grids, Does.Not.Contain(shuttle));
                 Assert.That(consoleComponent.CurrentShuttle, Is.Null);
                 Assert.That(consoleComponent.CurrentShuttlePrice, Is.Zero);
                 Assert.That(consoleComponent.CurrentShuttleVessel, Is.Null);
-            });
-        });
-
-        await pair.CleanReturnAsync();
-    }
-
-    [Test]
-    public async Task CashDepositDoesNotOverflowOrDeleteCashOnFailure()
-    {
-        await using var pair = await PoolManager.GetServerClient();
-        var server = pair.Server;
-        var testMap = await pair.CreateTestMap();
-
-        var entities = server.ResolveDependency<IEntityManager>();
-        var cargo = entities.System<CargoSystem>();
-        var shipyard = entities.System<ShipyardSystem>();
-
-        await server.WaitAssertion(() =>
-        {
-            var stationSystem = entities.System<StationSystem>();
-            var station = entities.SpawnEntity("ShipyardTestStation", MapCoordinates.Nullspace);
-            stationSystem.AddGridToStation(station, testMap.Grid);
-
-            var console = entities.SpawnEntity("ShipyardTestConsole", testMap.GridCoords);
-            var actor = entities.SpawnEntity("MobHuman", testMap.GridCoords);
-            var cash = entities.SpawnEntity("SpaceCash10", testMap.GridCoords);
-            var bank = entities.GetComponent<StationBankAccountComponent>(station);
-
-            Assert.That(cargo.TrySetBankAccount((station, bank), CargoAccount, int.MaxValue), Is.True);
-            Assert.That(shipyard.TryDepositCash((console, null), cash, actor), Is.False);
-            Assert.That(cargo.TryGetAccount((station, bank), CargoAccount, out var balance), Is.True);
-            Assert.Multiple(() =>
-            {
-                Assert.That(balance, Is.EqualTo(int.MaxValue));
-                Assert.That(entities.EntityExists(cash), Is.True);
             });
         });
 
@@ -327,10 +298,10 @@ public sealed class ShipyardSystemTest
 
         await server.WaitPost(() =>
         {
-            station = entities.SpawnEntity("ShipyardTestStation", MapCoordinates.Nullspace);
+            station = entities.SpawnEntity("SunriseShipyardTestStation", MapCoordinates.Nullspace);
             stationSystem.AddGridToStation(station, testMap.Grid);
 
-            console = entities.SpawnEntity("ShipyardTestConsole", testMap.GridCoords);
+            console = entities.SpawnEntity("SunriseShipyardTestConsole", testMap.GridCoords);
             actor = entities.SpawnEntity("MobHuman", testMap.GridCoords);
             shuttle = entities.SpawnEntity(null, testMap.GridCoords);
 

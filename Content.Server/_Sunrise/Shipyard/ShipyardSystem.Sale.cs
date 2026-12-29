@@ -11,13 +11,14 @@ using Content.Shared.Mind.Components;
 using Content.Shared.SSDIndicator;
 using Content.Shared.Station.Components;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.Shipyard;
 
 public sealed partial class ShipyardSystem
 {
     /*
-     * Delayed sale validation and shuttle appraisal logic.
+     * Проверки отложенной продажи и оценка стоимости шаттла.
      */
 
     private void OnSell(Entity<ShipyardConsoleComponent> ent, ref ShipyardConsoleSellMessage args)
@@ -29,7 +30,7 @@ public sealed partial class ShipyardSystem
     }
 
     /// <summary>
-    /// Attempts to queue the shuttle linked to a shipyard console for sale.
+    /// Проверяет условия и ставит связанный с консолью шаттл в очередь продажи.
     /// </summary>
     public bool TrySell(Entity<ShipyardConsoleComponent?> ent, EntityUid user)
     {
@@ -49,7 +50,7 @@ public sealed partial class ShipyardSystem
     }
 
     /// <summary>
-    /// Checks whether the user can queue the shuttle linked to a shipyard console for sale.
+    /// Проверяет возможность продажи связанного с консолью шаттла без изменения состояния.
     /// </summary>
     public bool CanSell(
         Entity<ShipyardConsoleComponent?> ent,
@@ -95,8 +96,7 @@ public sealed partial class ShipyardSystem
         }
 
         var stationUid = _station.GetOwningStation(ent);
-        if (stationUid is not { } station ||
-            !TryComp<StationBankAccountComponent>(station, out var bank))
+        if (stationUid is not { } station)
         {
             reason = "shipyard-console-station-not-found";
             return false;
@@ -115,7 +115,9 @@ public sealed partial class ShipyardSystem
             return false;
         }
 
-        if (ent.Comp.CurrencyStackType == null && !_cargo.TryGetAccount((station, bank), ent.Comp.Account, out _))
+        if (ent.Comp.CurrencyStackType == null &&
+            (!TryComp<StationBankAccountComponent>(station, out var bank) ||
+             !_cargo.TryGetAccount((station, bank), ent.Comp.Account, out _)))
         {
             reason = "shipyard-console-account-not-found";
             return false;
@@ -131,7 +133,9 @@ public sealed partial class ShipyardSystem
             ent.Owner,
             user,
             _timing.CurTime + ent.Comp.SaleDelay,
-            soldName));
+            soldName,
+            ent.Comp.CurrentShuttle!.Value,
+            _station.GetOwningStation(ent)!.Value));
         _audio.PlayPvs(ent.Comp.ConfirmSound, ent);
         _popup.PopupEntity(Loc.GetString("shipyard-console-sale-queued",
             ("delay", ent.Comp.SaleDelay.TotalSeconds), ("ship", soldName)), ent, user);
@@ -161,7 +165,7 @@ public sealed partial class ShipyardSystem
 
     private void CompleteSale(Entity<ShipyardConsoleComponent> ent, PendingShipyardAction action)
     {
-        if (IsConsoleBroken(ent))
+        if (!action.Emergency && IsConsoleBroken(ent))
         {
             CancelAction(ent, action, "shipyard-console-broken");
             return;
@@ -174,15 +178,26 @@ public sealed partial class ShipyardSystem
             return;
         }
 
+        if (shuttleUid != action.Shuttle)
+        {
+            CancelAction(ent, action, "shipyard-console-no-shuttle");
+            return;
+        }
+
         var stationUid = _station.GetOwningStation(ent);
-        if (stationUid is not { } station ||
-            !TryComp<StationBankAccountComponent>(station, out var bank))
+        if (stationUid is not { } station || station != action.Station)
         {
             CancelAction(ent, action, "shipyard-console-station-not-found");
             return;
         }
 
-        if (!IsShuttleNearStation(shuttleUid, station, ent.Comp.MaxSellDistance))
+        if (action.Emergency && !IsShuttleInEmergencyRange(shuttleUid, station, action.MinimumDistance))
+        {
+            CancelAction(ent, action, "shipyard-emergency-phone-invalid-position", ("distance", action.MinimumDistance));
+            return;
+        }
+
+        if (!action.Emergency && !IsShuttleNearStation(shuttleUid, station, ent.Comp.MaxSellDistance))
         {
             CancelAction(ent, action, "shipyard-console-shuttle-too-far", ("distance", ent.Comp.MaxSellDistance));
             return;
@@ -195,10 +210,11 @@ public sealed partial class ShipyardSystem
             return;
         }
 
-        var refund = GetCurrentSellValue(ent.Comp, shuttleUid);
-        if (!(ent.Comp.CurrencyStackType != null
-                ? TryAdjustStackCurrencyBalance(station, refund)
-                : TryAdjustBankAccount((station, bank), ent.Comp.Account, refund)))
+        var refund = action.Emergency ? action.Refund : GetCurrentSellValue(ent.Comp, shuttleUid);
+        if (!(ent.Comp.CurrencyStackType is { } currency
+                ? TryAdjustStackCurrencyBalance(station, currency, refund)
+                : TryComp<StationBankAccountComponent>(station, out var bank) &&
+                  TryAdjustBankAccount((station, bank), ent.Comp.Account, refund)))
         {
             CancelAction(ent, action, "shipyard-console-transaction-failed");
             return;
@@ -208,7 +224,7 @@ public sealed partial class ShipyardSystem
             LogType.StoreRefund,
             LogImpact.Medium,
             $"{ToPrettyString(action.Actor):player} sold shuttle {ToPrettyString(shuttleUid):shuttle} "
-            + $"for {refund} {(ent.Comp.CurrencyStackType != null ? "stack currency" : "credits")} to {ent.Comp.Account} using {ToPrettyString(ent):console}.");
+            + $"for {refund} {(ent.Comp.CurrencyStackType != null ? "stack currency" : "credits")} to {ent.Comp.Account} using {ToPrettyString(ent):console} (emergency: {action.Emergency}).");
         QueueDel(shuttleUid);
         ClearShuttle(ent);
         _audio.PlayPvs(ent.Comp.ConfirmSound, ent);
@@ -263,26 +279,7 @@ public sealed partial class ShipyardSystem
 
     private bool IsShuttleNearStation(EntityUid shuttleUid, EntityUid stationUid, float maxDistance)
     {
-        if (!TryComp<StationDataComponent>(stationUid, out var stationData))
-            return false;
-
-        var shuttleTransform = Transform(shuttleUid);
-        var shuttlePosition = _transform.GetWorldPosition(shuttleUid);
-        var maxDistanceSquared = maxDistance * maxDistance;
-        foreach (var gridUid in stationData.Grids)
-        {
-            if (gridUid == shuttleUid || !Exists(gridUid))
-                continue;
-
-            var gridTransform = Transform(gridUid);
-            if (gridTransform.MapID != shuttleTransform.MapID)
-                continue;
-
-            if ((_transform.GetWorldPosition(gridUid) - shuttlePosition).LengthSquared() <= maxDistanceSquared)
-                return true;
-        }
-
-        return false;
+        return TryGetShuttleStationDistance(shuttleUid, stationUid, out var distance) && distance <= maxDistance;
     }
 
     private int GetShuttleOccupantCount(EntityUid shuttleUid)
@@ -361,19 +358,12 @@ public sealed partial class ShipyardSystem
             : Loc.GetString("shipyard-console-unknown-shuttle");
     }
 
-    // The refund is reduced proportionally to how much the vessel's valuation has decreased
-    // relative to the valuation at the time of purchase (for example, due to equipment removal).
+    // Возврат уменьшается пропорционально снижению оценочной стоимости шаттла
+    // относительно оценки при покупке, например после демонтажа оборудования.
     private int GetCurrentSellValue(ShipyardConsoleComponent component, EntityUid shuttleUid)
     {
-        var sellRate = component.SellRate;
-        if (component.CurrentShuttleVessel is { } vesselId &&
-            _prototype.TryIndex(vesselId, out ShipyardVesselPrototype? vessel) &&
-            vessel.SellRate is { } vesselSellRate)
-        {
-            sellRate = vesselSellRate;
-        }
-
-        var maximumRefund = component.CurrentShuttlePrice * Math.Clamp((double) sellRate, 0d, 1d);
+        var sellRate = GetSellRate(component, component.CurrentShuttleVessel);
+        var maximumRefund = component.CurrentShuttlePrice * (double) sellRate;
         if (component.InitialShuttleAppraisal <= 0)
             return (int) Math.Round(maximumRefund);
 
@@ -382,9 +372,26 @@ public sealed partial class ShipyardSystem
         return (int) Math.Round(maximumRefund * retainedValue);
     }
 
+    private float GetSellRate(ShipyardConsoleComponent component, ProtoId<ShipyardVesselPrototype>? vesselId)
+    {
+        var sellRate = component.SellRate;
+        if (vesselId is { } id && _prototype.TryIndex(id, out ShipyardVesselPrototype? vessel) &&
+            vessel.SellRate is { } vesselSellRate)
+        {
+            sellRate = vesselSellRate;
+        }
+
+        return float.IsFinite(sellRate) ? Math.Clamp(sellRate, 0f, 1f) : 0f;
+    }
+
     private readonly record struct PendingShipyardAction(
         EntityUid Console,
         EntityUid Actor,
         TimeSpan CompleteAt,
-        string? ShipName);
+        string? ShipName,
+        EntityUid Shuttle,
+        EntityUid Station,
+        bool Emergency = false,
+        float MinimumDistance = 0,
+        int Refund = 0);
 }

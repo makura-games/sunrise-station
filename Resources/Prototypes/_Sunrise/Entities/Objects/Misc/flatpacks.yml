@@ -16,11 +16,13 @@
   - type: Flatpack
     entity: ComputerShuttleSecurity
 
+# TODO: ShipyardCore — временные упаковки для стартовой выдачи через спавнеры.
 - type: entity
   parent: BaseFlatpack
   id: SunriseSalvageShipyardFlatpack
   name: salvage shipyard console flatpack
   description: A flatpack used for constructing a salvage shipyard console.
+  categories: [ HideSpawnMenu ]
   components:
   - type: Flatpack
     entity: ComputerShipyard
@@ -30,6 +32,7 @@
   id: SunriseMiningShipyardFlatpack
   name: mining shipyard console flatpack
   description: A flatpack used for constructing a mining shipyard console.
+  categories: [ HideSpawnMenu ]
   components:
   - type: Flatpack
     entity: SunriseComputerShipyardMining
@@ -39,9 +42,10 @@
   id: SunriseSecurityShipyardFlatpack
   name: security shipyard console flatpack
   description: A flatpack used for constructing a security shipyard console.
+  categories: [ HideSpawnMenu ]
   components:
   - type: Flatpack
-    entity: ComputerShipyardSecurity
+    entity: SunriseComputerShipyardSecurity
 
 - type: entity
   parent: BaseFlatpack

@@ -1430,6 +1430,9 @@ Crystallite1: null
 Crystallite25: null
 Crystallite50: null
 WeaponEarthGovLaserPistol: null
+# 2026-12-29
+VendingMachineSalvageTicket: SunriseSalvageTicketShipyardSpawner # TODO: Убрать как только мапперы замапят консоли вручную.
+VendingMachineMiningTicket: SunriseMiningTicketShipyardSpawner
 # region Sunrise-End
 
 # 2026-07-16
@@ -1773,10 +1776,6 @@ WeaponSyndieLaserPistol: null
 WeaponSyndieLaserPistolBiocode: null
 WeaponLaserMinigun: null
 WeaponLaserMinigunBiocode: null
-# 2026-08-27
-# Sunrise - добавляем упаковки верфей к тикетным автоматам на существующих картах.
-VendingMachineSalvageTicket: SunriseSalvageTicketShipyardSpawner
-VendingMachineMiningTicket: SunriseMiningTicketShipyardSpawner
 PottedPlantAlt9: PottedPlantRose5
 HandheldRoboAnalyzerEmpty: HandheldRoboAnalyzer
 HandheldRoboAnalyzerUnpowered: HandheldRoboAnalyzer
@@ -1861,3 +1860,6 @@ SunriseComputerGunneryPirate2000: SunriseGunneryConsolePirate2000Spawner
 # Sunrise added - заменяем рейдерский костюм с биокодированием обычным вариантом
 ClothingOuterArmorRaidBiocode: ClothingOuterArmorRaid
 ClothingOuterMaidArmorRaidBiocode: ClothingOuterMaidArmorRaid
+ComputerShipyardSecurity: SunriseComputerShipyardSecurity
+
+ShipyardSecurityComputerCircuitboard: SunriseShipyardSecurityComputerCircuitboard

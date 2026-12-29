@@ -1,7 +1,9 @@
 - type: cargoBounty
   id: SunriseBountySalvageSovietDamagedIDCardsCollector
   reward: 17000
-  tickets: 800
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 800
   description: bounty-description-soviet-damaged-id-cards-collector
   group: SalvageJobTier2
   sprite:
@@ -17,7 +19,9 @@
 - type: cargoBounty
   id: SunriseBountySalvageSovietDamagedOfficerIDCardsCollector
   reward: 25000
-  tickets: 1500
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 1500
   description: bounty-description-soviet-damaged-officer-id-cards-collector
   group: SalvageJobTier3
   sprite:

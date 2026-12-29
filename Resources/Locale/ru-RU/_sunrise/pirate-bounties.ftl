@@ -1,15 +1,6 @@
 pirate-job-board-doubloon-reward = Дополнительная награда: {$amount} дублонов
 salvage-job-board-tickets-reward = Дополнительная награда: {$amount} тикетов
 shipyard-console-doubloons-name = дублонов
-shipyard-console-currency-account = Верфь: {$currency}
-shipyard-console-currency-balance-label = {$currency}:
-shipyard-console-currency-amount = {$amount} {$currency}
-shipyard-console-currency-price = {$value} {$currency}
-shipyard-console-currency-sell-value = Возврат: {$value} {$currency}
-shipyard-console-currency-deposit = На счёт верфи внесено {$amount} {$currency}.
-shipyard-console-currency-insufficient = Недостаточно: {$currency}. Требуется: {$cost}.
-shipyard-console-currency-purchase-announcement = Покупка шаттла: {$ship} за {$cost} {$currency}.
-shipyard-console-currency-sale-announcement = Продажа шаттла: {$ship}, возвращено {$refund} {$currency}.
 shipyard-vessel-pirate-bocakillo-name = «Бокакильо»
 shipyard-vessel-pirate-bocakillo-description = Небольшой пиратский шаттл для начала.
 shipyard-vessel-pirate-schooner-name = «Шхуна»

@@ -96,7 +96,6 @@
     account: Cargo
     vesselGroup: pirate
     currencyStackType: Doubloon
-    currencyPriceMultiplier: 1.0
     sellRate: 0.8
     announcementChannel: Freelance
   - type: Computer

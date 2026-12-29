@@ -15,8 +15,9 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
 {
     [Dependency] private IPrototypeManager _prototype = default!;
 
-    public event Action<ProtoId<ShipyardVesselPrototype>>? OnPurchase;
+    public event Action<ProtoId<ShipyardVesselPrototype>, int>? OnPurchase;
     public event Action? OnSell;
+    public event Action? OnWithdraw;
 
     public ShipyardConsoleMenu()
     {
@@ -24,17 +25,20 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
         IoCManager.InjectDependencies(this);
         Title = Loc.GetString("shipyard-console-title");
         SellButton.OnPressed += _ => OnSell?.Invoke();
+        WithdrawButton.OnPressed += _ => OnWithdraw?.Invoke();
     }
 
     public void UpdateState(ShipyardConsoleInterfaceState state)
     {
+        CurrencyWithdrawalRow.Visible = state.AllowCurrencyWithdrawal && state.CurrencyStackType != null;
+        WithdrawButton.Disabled = state.Balance <= 0;
+
         string? currency = null;
         if (state.CurrencyStackType is { } currencyStackType &&
             _prototype.TryIndex(currencyStackType, out StackPrototype? stackPrototype))
         {
             currency = Loc.GetString(stackPrototype.Name);
-            AccountLabel.Text = Loc.GetString("shipyard-console-currency-account",
-                ("currency", currency));
+            AccountLabel.Text = Loc.GetString("shipyard-console-currency-account");
         }
         else if (_prototype.TryIndex(state.Account, out var account))
         {
@@ -49,10 +53,10 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
 
         BalanceTitle.Text = Loc.GetString(state.CurrencyStackType != null
             ? "shipyard-console-currency-balance-label" : "shipyard-console-balance-label",
-            ("currency", currency ?? string.Empty));
+            ("currency", currency ?? string.Empty), ("currencyId", state.CurrencyStackType?.Id ?? string.Empty));
         BalanceLabel.Text = Loc.GetString(state.CurrencyStackType != null
             ? "shipyard-console-currency-amount" : "shipyard-console-credits-amount",
-            ("amount", state.Balance), ("currency", currency ?? string.Empty));
+            ("amount", state.Balance));
         var currentShuttleName = state.CurrentShuttle is { } currentShuttle &&
             _prototype.TryIndex(currentShuttle, out ShipyardVesselPrototype? currentPrototype)
                 ? Loc.GetString(currentPrototype.Name)
@@ -62,8 +66,15 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
             ? string.Empty
             : Loc.GetString(state.CurrencyStackType != null
                 ? "shipyard-console-currency-sell-value" : "shipyard-console-sell-value",
-                ("value", state.CurrentShuttleSellValue), ("currency", currency ?? string.Empty));
+                ("value", state.CurrentShuttleSellValue));
         SellButton.Disabled = currentShuttleName == null || state.TransactionPending;
+        var minimumCommission = Math.Round((1d - state.MaximumSellRate) * 100d);
+        var maximumCommission = Math.Round((1d - state.MinimumSellRate) * 100d);
+        SaleCommissionLabel.Text = minimumCommission == maximumCommission
+            ? Loc.GetString("shipyard-console-sale-commission", ("percent", minimumCommission))
+            : Loc.GetString("shipyard-console-sale-commission-range",
+                ("minimum", minimumCommission), ("maximum", maximumCommission));
+        SaleCommissionLabel.ToolTip = Loc.GetString("shipyard-console-sale-commission-tooltip");
 
         Vessels.Children.Clear();
         var vessels = new List<(ShipyardVesselData Data, ShipyardVesselPrototype Prototype, string Name)>();
@@ -102,25 +113,42 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
                 HorizontalExpand = true,
                 VerticalAlignment = VAlignment.Center,
             });
-
-            row.AddChild(new Label
+            var pricing = new BoxContainer
+            {
+                Orientation = BoxContainer.LayoutOrientation.Horizontal,
+                SeparationOverride = 4,
+                VerticalAlignment = VAlignment.Center,
+            };
+            pricing.AddChild(new Label
             {
                 Text = Loc.GetString(state.CurrencyStackType != null
                     ? "shipyard-console-currency-price" : "shipyard-console-price",
-                    ("value", vessel.Price), ("currency", currency ?? string.Empty)),
+                    ("value", vessel.Price)),
                 MinWidth = 105,
                 HorizontalAlignment = HAlignment.Right,
                 VerticalAlignment = VAlignment.Center,
             });
+            if (vessel.DiscountPercent > 0)
+            {
+                pricing.AddChild(new Label
+                {
+                    Text = Loc.GetString("store-ui-discount-display", ("amount", $"{vessel.DiscountPercent}%")),
+                    HorizontalAlignment = HAlignment.Right,
+                    ToolTip = Loc.GetString("shipyard-console-discount-tooltip",
+                        ("price", vessel.OriginalPrice)),
+                });
+            }
+            row.AddChild(pricing);
 
             var purchase = new Button
             {
                 Text = Loc.GetString("shipyard-console-purchase-button"),
                 MinWidth = 110,
-                Disabled = state.TransactionPending,
-                ToolTip = vesselDescription,
+                Disabled = state.TransactionPending || vessel.DiscountReserved,
+                ToolTip = vessel.DiscountReserved
+                    ? Loc.GetString("shipyard-console-discount-reserved") : vesselDescription,
             };
-            purchase.OnPressed += _ => OnPurchase?.Invoke(vessel.Id);
+            purchase.OnPressed += _ => OnPurchase?.Invoke(vessel.Id, vessel.Price);
             row.AddChild(purchase);
             Vessels.AddChild(row);
         }

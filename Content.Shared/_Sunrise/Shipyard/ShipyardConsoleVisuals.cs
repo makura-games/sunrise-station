@@ -3,7 +3,7 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._Sunrise.Shipyard;
 
 /// <summary>
-/// Appearance data used by shipyard consoles.
+/// Данные внешнего вида консолей верфи.
 /// </summary>
 [Serializable, NetSerializable]
 public enum ShipyardConsoleVisuals : byte
@@ -12,7 +12,7 @@ public enum ShipyardConsoleVisuals : byte
 }
 
 /// <summary>
-/// Sprite layers owned by shipyard consoles.
+/// Слои спрайта консолей верфи.
 /// </summary>
 public enum ShipyardConsoleVisualLayers : byte
 {
