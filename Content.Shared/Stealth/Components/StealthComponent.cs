@@ -81,7 +81,7 @@ public sealed partial class StealthComponent : Component
 }
 
 [Serializable, NetSerializable]
-public sealed class StealthComponentState(float stealthLevel, TimeSpan? lastUpdated, bool enabled, float shimmerFrequency, bool mirage) : ComponentState
+public sealed class StealthComponentState(float stealthLevel, TimeSpan? lastUpdated, bool enabled, float shimmerFrequency) : ComponentState
 {
     public readonly float Visibility = stealthLevel;
     public readonly TimeSpan? LastUpdated = lastUpdated;

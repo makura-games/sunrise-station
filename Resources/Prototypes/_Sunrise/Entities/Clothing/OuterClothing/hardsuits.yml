@@ -918,7 +918,6 @@
     parent: true
     components:
       - type: Stealth
-        mirage: false
         hadOutline: true
         examineThreshold: 0.9
         minVisibility: 0.01

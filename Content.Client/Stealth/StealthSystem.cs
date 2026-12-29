@@ -45,7 +45,7 @@ public sealed partial class StealthSystem : SharedStealthSystem
         _sprite.SetColor((uid, sprite), Color.White);
         if (enabled)
         {
-            _sprite.SetPostShader((uid, sprite), new SpriteComponent.PostShaderArgs(ContentPostShaderIds.Stealth, shader)
+            _sprite.SetPostShader((uid, sprite), new SpriteComponent.PostShaderArgs(ContentPostShaderIds.Stealth, _shader)
             {
                 GetScreenTexture = true,
                 RaiseShaderEvent = true,
@@ -98,9 +98,9 @@ public sealed partial class StealthSystem : SharedStealthSystem
         // actual visual visibility effect is limited to +/- 1.
         visibility = Math.Clamp(visibility, -1f, 1f);
 
-        shader.SetParameter("reference", reference);
-        shader.SetParameter("visibility", visibility);
-        shader.SetParameter("shimmer_frequency", component.ShimmerFrequency);
+        _shader.SetParameter("reference", reference);
+        _shader.SetParameter("visibility", visibility);
+        _shader.SetParameter("shimmer_frequency", component.ShimmerFrequency);
 
         visibility = MathF.Max(0, visibility);
         _sprite.SetColor((uid, args.Sprite), new Color(visibility, visibility, 1, 1));
