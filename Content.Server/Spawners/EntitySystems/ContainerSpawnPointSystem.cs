@@ -1,7 +1,6 @@
 ﻿using Content.Server.GameTicking;
 using Content.Server.Spawners.Components;
 using Content.Server.Station.Systems;
-using Content.Shared.Preferences;
 using Robust.Server.Containers;
 using Robust.Shared.Containers;
 using Robust.Shared.Random;
@@ -31,7 +30,7 @@ public sealed partial class ContainerSpawnPointSystem : EntitySystem
             return;
 
         // If it's just a spawn pref check if it's for cryo (silly).
-        if (args.HumanoidCharacterProfile?.SpawnPriority != SpawnPriorityPreference.Cryosleep &&
+        if (!PrefersCryosleep(args.HumanoidCharacterProfile) && // Sunrise edit - учитываем серверную настройку криосна.
             (!ProtoMan.Resolve(args.Job, out var jobProto) || jobProto.JobEntity == null))
         {
             return;
