@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Shared._Sunrise.Combat;
 using Content.Shared.Buckle.Components;
@@ -7,6 +8,7 @@ using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Throwing;
+using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Weapons.Ranged.Components;
 
 // ReSharper disable once CheckNamespace
@@ -17,6 +19,19 @@ public abstract partial class SharedMeleeWeaponSystem
     [Dependency] private SharedCombatContestSystem _contest = default!;
     [Dependency] private PullingSystem _shovePulling = default!;
     [Dependency] private ThrowingSystem _shoveThrowing = default!;
+
+    private bool TryGetDisarmWeapon(EntityUid user, DisarmAttackEvent msg, out EntityUid weaponUid,
+        [NotNullWhen(true)] out MeleeWeaponComponent? weapon)
+    {
+        if (GetEntity(msg.Target) != user)
+            return TryGetWeapon(user, out weaponUid, out weapon);
+
+        weaponUid = user;
+        weapon = null;
+        return msg.ExpectedItem is { } expected && TryGetEntity(expected, out var item)
+            && _hands.GetActiveItem(user) == item && CanSelfDisarm(user)
+            && TryComp(user, out weapon);
+    }
 
     protected bool CanSelfDisarm(EntityUid user)
         => _hands.GetActiveItem(user) is { } held && !HasComp<VirtualItemComponent>(held)

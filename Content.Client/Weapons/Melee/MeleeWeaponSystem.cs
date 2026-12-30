@@ -63,16 +63,8 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
 
         var entity = entityNull.Value;
 
-        // Sunrise edit start - фиксируем нажатие до проверки оружия
-        var altDown = _inputSystem.CmdStates.GetState(EngineKeyFunctions.UseSecondary);
-        var secondaryPressed = UpdateSecondaryPress(altDown);
-        if (!TryGetWeapon(entity, out var weaponUid, out var weapon))
-        {
-            if (secondaryPressed && CombatMode.IsInCombatMode(entity) && Blocker.CanAttack(entity))
-                TrySelfDisarm(entity, _eyeManager.PixelToMap(_inputManager.MouseScreenPosition), secondaryPressed);
+        if (!TryPrepareMeleeInput(entity, out var weaponUid, out var weapon, out var secondaryPressed)) // Sunrise edit - ПКМ с предметом без атаки
             return;
-        }
-        // Sunrise edit end
 
         if (!CombatMode.IsInCombatMode(entity) || !Blocker.CanAttack(entity, weapon: (weaponUid, weapon)))
         {
@@ -81,7 +73,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         }
 
         var useDown = _inputSystem.CmdStates.GetState(EngineKeyFunctions.Use);
-        // Sunrise edit - состояние UseSecondary читается до проверки оружия
+        var altDown = _inputSystem.CmdStates.GetState(EngineKeyFunctions.UseSecondary);
         var meleeGunAttack = _inputSystem.CmdStates.GetState(ContentKeyFunctions.MeleeGunAttack); // Sunrise-Edit
 
         if (weapon.AutoAttack || useDown != BoundKeyState.Down && altDown != BoundKeyState.Down || _cfg.GetCVar(CCVars.ControlHoldToAttackMelee))
@@ -106,6 +98,10 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
             return;
         }
 
+        // Sunrise added start - проверяем ПКМ по себе до выбора вида атаки
+        if (altDown == BoundKeyState.Down && TrySelfDisarm(entity, mousePos, secondaryPressed))
+            return;
+        // Sunrise added end
         EntityCoordinates coordinates;
 
         if (Maps.TryFindGridAt(mousePos, out var gridUid, out _))
@@ -120,11 +116,6 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         // If the gun has AltFireComponent, it can be used to attack.
         if (TryComp<GunComponent>(weaponUid, out var gun) && gun.UseKey)
         {
-            // Sunrise added start - саморазоружение при альтернативном огне
-            if (altDown == BoundKeyState.Down && TrySelfDisarm(entity, mousePos, secondaryPressed))
-                return;
-            // Sunrise added end
-
             if (!TryComp<AltFireMeleeComponent>(weaponUid, out var altFireComponent) || meleeGunAttack != BoundKeyState.Down) // Sunrise-Edit
                 return;
 
@@ -149,11 +140,6 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         // Heavy attack.
         if (altDown == BoundKeyState.Down)
         {
-            // Sunrise added start - ПКМ по себе
-            if (TrySelfDisarm(entity, mousePos, secondaryPressed))
-                return;
-            // Sunrise added end
-
             // If it's an unarmed attack then do a disarm
             if (weapon.AltDisarm && weaponUid == entity)
             {

@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Shared._Sunrise.Combat;
 using Content.Shared.Damage;
 using Content.Shared.Execution;
+using Content.Shared.FixedPoint;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Weapons.Melee.Events;
 
@@ -20,6 +21,36 @@ public abstract partial class SharedMeleeWeaponSystem
         public CombatSnapshot? Snapshot;
         public List<(EntityUid Target, CombatSnapshot Snapshot)>? Snapshots;
         public bool DealtDamage;
+
+        public void RecordDamage(EntityUid target, DamageSpecifier result)
+        {
+            if (Target == target)
+                DealtDamage = result.GetTotal() > FixedPoint2.Zero;
+        }
+    }
+
+    private CombatHit RaiseCombatHit(MeleeHitEvent hit)
+    {
+        var attack = new CombatHit();
+        if (_netMan.IsServer && hit.HitEntities.Count > 0)
+        {
+            if (hit.Direction == null)
+                attack.Snapshot = _combatActions.Capture(hit.User, hit.HitEntities[0]);
+            else
+            {
+                attack.Snapshots = new(hit.HitEntities.Count);
+                foreach (var target in hit.HitEntities)
+                    attack.Snapshots.Add((target, _combatActions.Capture(hit.User, target)));
+            }
+        }
+
+        RaiseLocalEvent(hit.Weapon, hit);
+
+        // До расчёта урона уже известны промахи и финишеры об окружение.
+        if (hit.Handled || hit.HitEntities.Count == 0)
+            FinishCombatHit(hit, default, missed: hit.HitEntities.Count == 0);
+
+        return attack;
     }
 
     private void BeforeCombatDamage(MeleeHitEvent hit, EntityUid target, ref CombatHit attack, ref DamageSpecifier damage)
@@ -90,7 +121,7 @@ public abstract partial class SharedMeleeWeaponSystem
         return candidate.CompareTo(current) < 0;
     }
 
-    private void FinishCombatHit(MeleeHitEvent hit, CombatHit attack = default)
+    private void FinishCombatHit(MeleeHitEvent hit, CombatHit attack, bool missed = false)
     {
         if (_netMan.IsClient || TryComp<ExecutionComponent>(hit.Weapon, out var execution) && execution.Executing)
             return;
@@ -103,7 +134,7 @@ public abstract partial class SharedMeleeWeaponSystem
             return;
         else if (attack.Target != null)
             action = hit.Weapon == hit.User ? SunriseCombatAction.UnarmedHit : SunriseCombatAction.WeaponHit;
-        else if (hit.HitEntities.Count == 0)
+        else if (missed)
             action = SunriseCombatAction.Miss;
         else
             return;

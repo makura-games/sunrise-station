@@ -36,6 +36,13 @@ public sealed class CombatActionTest : InteractionTest
           - type: InteractionPopup
             countsAsHug: true
             interactSuccessString: petting-success-generic
+
+        - type: entity
+          parent: MobHuman
+          id: SunriseReviewNoHug
+          components:
+          - type: InteractionPopup
+            countsAsHug: false
         """;
 
     protected override string PlayerPrototype => "MobHuman";
@@ -283,18 +290,24 @@ public sealed class CombatActionTest : InteractionTest
         await Server.WaitAssertion(() => AssertEvent<MartialInputEvent>(user, count: 0));
     }
 
-    [Test]
-    public async Task CustomHugMessageStillRegistersHug()
+    [TestCase("SunriseReviewCustomHug", true)]
+    [TestCase("SunriseReviewNoHug", false)]
+    [TestCase("MobSkeletonPerson", true)]
+    [TestCase("MobHugBot", true)]
+    public async Task HugRespectsPrototypeAndExplicitOverride(string prototype, bool expected)
     {
         var user = await SpawnEntity("MobHuman", ToServer(TargetCoords));
-        var target = await SpawnEntity("SunriseReviewCustomHug", ToServer(TargetCoords).Offset(Vector2.UnitX));
+        var target = await SpawnEntity(prototype, ToServer(TargetCoords).Offset(Vector2.UnitX));
         await Server.WaitPost(() =>
         {
             SEntMan.EnsureComponent<TestListenerComponent>(user);
             SEntMan.EventBus.RaiseLocalEvent(target, new InteractHandEvent(user, target));
         });
         await Server.WaitAssertion(() =>
-            Assert.That(GetEvents<MartialInputEvent>(user).Single().Context.Kind, Is.EqualTo(MartialInput.Hug)));
+        {
+            var inputs = GetEvents<MartialInputEvent>(user).Select(e => e.Context.Kind);
+            Assert.That(inputs, Is.EqualTo(expected ? new[] { MartialInput.Hug } : Array.Empty<MartialInput>()));
+        });
     }
 
     [Test]
