@@ -27,14 +27,6 @@
         proto: SunriseChangelingStingScreech
         probability: 0.015
 
-# Общий бросок шанса запускает звук поглощения, а затем крик и волну.
-- type: entityEffect
-  id: SunriseChangelingStingScreech
-  effects:
-  - !type:ModifyStatusEffect
-    effectProto: SunriseChangelingStingScreechEffect
-    time: null # Время жизни задаёт сам эффект, независимо от оставшегося объёма напитка.
-
 - type: !PartialOnly reagent
   id: DrGibb
   metabolisms:

@@ -22,6 +22,7 @@
         maxDistance: 6
   - type: ScreechOnTrigger
     keysIn: [ timer ]
+    targetUser: true
   - type: EntityEffectOnTrigger
     keysIn: [ timer ]
     targetUser: true
@@ -32,3 +33,11 @@
       showInChat: true
   - type: TimedDespawn
     lifetime: 11
+
+# Общий бросок шанса запускает звук поглощения, а затем крик и волну.
+- type: entityEffect
+  id: SunriseChangelingStingScreech
+  effects:
+  - !type:ModifyStatusEffect
+    effectProto: SunriseChangelingStingScreechEffect
+    time: null # Время жизни задаёт сам эффект, независимо от оставшегося объёма напитка.
