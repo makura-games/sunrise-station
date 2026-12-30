@@ -282,10 +282,11 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
             return false;
 
         var entries = new List<BlueprintGhostEntry>();
+        var scannedUids = new List<(EntityUid Uid, ConstructionPrototype Proto, Vector2 Pos, Direction Dir)>();
         var userMapPos = _transform.GetMapCoordinates(Transform(user));
         var query = EntityQueryEnumerator<ConstructionGhostComponent, TransformComponent>();
 
-        while (query.MoveNext(out _, out var ghostComp, out var ghostXform))
+        while (query.MoveNext(out var ghostUid, out var ghostComp, out var ghostXform))
         {
             if (entries.Count >= ent.Comp.MaxEntries)
                 break;
@@ -298,12 +299,15 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
                 (ghostMapPos.Position - userMapPos.Position).Length() > ent.Comp.ScanRadius)
                 continue;
 
+            var dir = ghostXform.LocalRotation.GetCardinalDir();
             entries.Add(new BlueprintGhostEntry
             {
                 Prototype = ghostComp.Prototype.ID,
                 Position = ghostXform.LocalPosition,
-                Direction = ghostXform.LocalRotation.GetCardinalDir()
+                Direction = dir
             });
+
+            scannedUids.Add((ghostUid, ghostComp.Prototype, ghostXform.LocalPosition, dir));
         }
 
         if (entries.Count == 0)
@@ -311,6 +315,24 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
             _popup.PopupEntity(Loc.GetString("construction-blueprint-empty-scan"), user, user);
             return false;
         }
+
+        // Привязываем отсканированные призраки к чертежу, чтобы следующее нажатие Z сразу двигало их без дублей
+        ClearActiveGhosts();
+        var anchor = CalculateAnchor(entries);
+        foreach (var (uid, proto, pos, dir) in scannedUids)
+        {
+            _activeGhosts.Add(new ActiveBlueprintGhost(
+                uid,
+                proto,
+                pos,
+                dir,
+                pos - anchor,
+                IsDeployed: true));
+        }
+
+        _activeBlueprint = ent.Owner;
+        _isMoving = false;
+        _rotationSteps = 0;
 
         RaiseNetworkEvent(new SaveBlueprintGhostsEvent(GetNetEntity(ent), entries));
         return true;
@@ -384,14 +406,31 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
         var userCoords = Transform(user).Coordinates;
         foreach (var (entry, proto) in validEntries)
         {
-            var previewUid = Spawn(ent.Comp.GhostPrototype, userCoords);
-            _transform.SetLocalRotation(previewUid, entry.Direction.ToAngle());
+            var previewUid = SpawnAttachedTo(ent.Comp.GhostPrototype, userCoords, rotation: entry.Direction.ToAngle());
+            var ghostComp = Comp<ConstructionGhostComponent>(previewUid);
+            ghostComp.Prototype = proto;
 
-            if (TryComp<ConstructionGhostComponent>(previewUid, out var ghostComp))
-                ghostComp.Prototype = proto;
+            if (_construction.TryGetRecipePrototype(proto.ID, out var targetProtoId) &&
+                _proto.TryIndex<EntityPrototype>(targetProtoId, out var targetProto) &&
+                TryComp<SpriteComponent>(previewUid, out var sprite))
+            {
+                if (targetProto.TryComp(out IconComponent? icon, EntityManager.ComponentFactory))
+                {
+                    _sprite.AddBlankLayer((previewUid, sprite), 0);
+                    _sprite.LayerSetSprite((previewUid, sprite), 0, icon.Icon);
+                    sprite.LayerSetShader(0, "unshaded");
+                    _sprite.LayerSetVisible((previewUid, sprite), 0, true);
+                }
+                else if (targetProto.Components.TryGetValue("Sprite", out _))
+                {
+                    var dummy = Spawn(targetProtoId, MapCoordinates.Nullspace);
+                    var targetSprite = EnsureComp<SpriteComponent>(dummy);
+                    _sprite.CopySprite((dummy, targetSprite), (previewUid, sprite));
+                    Del(dummy);
+                }
 
-            if (TryComp<SpriteComponent>(previewUid, out var sprite))
                 _sprite.SetColor((previewUid, sprite), ent.Comp.ValidGhostColor);
+            }
 
             _activeGhosts.Add(new ActiveBlueprintGhost(
                 previewUid,
@@ -465,7 +504,8 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
             (targetMapPos.Position - userMapPos.Position).Length() > bpComp.MaxGhostRange)
             return false;
 
-        if (!_examine.InRangeUnOccluded(user, targetMapPos, bpComp.MaxGhostRange))
+        var predicate = _construction.GetPredicate(prototype.CanBuildInImpassable, targetMapPos);
+        if (!_examine.InRangeUnOccluded(user, loc, bpComp.MaxGhostRange, predicate: predicate))
             return false;
 
         var targetTile = _map.CoordinatesToTile(gridUid, grid, loc);

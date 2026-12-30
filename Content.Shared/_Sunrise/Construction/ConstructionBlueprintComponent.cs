@@ -22,7 +22,7 @@ public sealed partial class ConstructionBlueprintComponent : Component
     /// Прототип голограммы призрака строительства для предпросмотра.
     /// </summary>
     [DataField]
-    public EntProtoId GhostPrototype = "ConstructionGhost";
+    public EntProtoId GhostPrototype = "constructionghost";
 
     /// <summary>
     /// Цвет подсветки призрака при допустимой позиции установки.
