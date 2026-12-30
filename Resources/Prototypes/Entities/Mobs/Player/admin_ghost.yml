@@ -148,6 +148,8 @@
   components:
   # Sunrise added start - интерфейс консоли агоста не должен блокироваться самозапретом
   - type: Action
+    keywords: [ "AI", "console", "interface" ]
+    priority: -10
     checkCanInteract: false
   # Sunrise added end
   - type: InstantAction
@@ -199,6 +201,8 @@
   components:
   # Sunrise added start - интерфейс консоли агоста не должен блокироваться самозапретом
   - type: Action
+    keywords: [ "AI", "console", "interface" ]
+    priority: -10
     checkCanInteract: false
   # Sunrise added end
   - type: InstantAction

@@ -24,6 +24,7 @@ using Robust.Server.Console;
 using Robust.Server.Player;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
+using Robust.Shared.Player;
 
 namespace Content.IntegrationTests.Tests._Sunrise.Ghost;
 
@@ -56,7 +57,8 @@ public sealed class AdminGhostTests : GameTest
         var serverConsole = server.ResolveDependency<IServerConsoleHost>();
         var adminMan = server.ResolveDependency<IAdminManager>();
 
-        var player = playerMan.Sessions.Single();
+        ICommonSession player = default!;
+        await server.WaitAssertion(() => player = playerMan.Sessions.Single());
         var testMap = await pair.CreateTestMap();
 
         // У игрока должно быть сознание и тело, иначе команда aghost не сработает.
@@ -138,6 +140,17 @@ public sealed class AdminGhostTests : GameTest
             Assert.That(action.Toggled, Is.True);
             Assert.That(action.CheckCanInteract, Is.False);
             Assert.That(action.UseDelay, Is.EqualTo(TimeSpan.FromSeconds(3)));
+
+            // Все кнопки консолей агоста должны сохранять ключевые слова/приоритет и отключать CheckCanInteract.
+            var intrinsicUi = entMan.GetComponent<IntrinsicUIComponent>(ghost);
+            foreach (var entry in intrinsicUi.UIs.Values)
+            {
+                Assert.That(entry.ToggleActionEntity, Is.Not.Null);
+                var uiAction = entMan.GetComponent<ActionComponent>(entry.ToggleActionEntity!.Value);
+                Assert.That(uiAction.CheckCanInteract, Is.False);
+                Assert.That(uiAction.Priority, Is.LessThan(0));
+                Assert.That(uiAction.Keywords, Does.Contain("console"));
+            }
         });
 
         await server.WaitAssertion(() =>
@@ -263,6 +276,23 @@ public sealed class AdminGhostTests : GameTest
             var verbSystem = entMan.System<SharedVerbSystem>();
             var allowedVerbs = verbSystem.GetLocalVerbs(item, ghost, typeof(ActivationVerb));
             Assert.That(allowedVerbs.Any(v => v.Text == openStorageText), Is.True);
+        });
+
+        // Повторное нажатие во время кулдауна не должно переключать самозапрет обратно.
+        await server.WaitPost(() =>
+        {
+            var comp = entMan.GetComponent<InteractionRestrictionComponent>(ghost);
+            var actionUid = comp.InteractionToggleActionEntity!.Value;
+            var action = new Entity<ActionComponent>(actionUid, entMan.GetComponent<ActionComponent>(actionUid));
+            var performer = new Entity<ActionsComponent?>(ghost, entMan.GetComponent<ActionsComponent>(ghost));
+
+            entMan.System<SharedActionsSystem>().PerformAction(performer, action);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var comp = entMan.GetComponent<InteractionRestrictionComponent>(ghost);
+            Assert.That(comp.InteractionRestricted, Is.False);
         });
 
         EntityUid crate = default;

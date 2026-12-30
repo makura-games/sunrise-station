@@ -23,6 +23,8 @@ public sealed partial class InteractionRestrictionSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private EntityQuery<ActivatableUIComponent> _activatableUiQuery = default!;
+    [Dependency] private EntityQuery<PullableComponent> _pullableQuery = default!;
+    [Dependency] private EntityQuery<PullerComponent> _pullerQuery = default!;
     [Dependency] private EntityQuery<UserInterfaceUserComponent> _uiUserQuery = default!;
 
     [SubscribeLocalEvent]
@@ -148,9 +150,9 @@ public sealed partial class InteractionRestrictionSystem : EntitySystem
 
         // Перед включением запрета прекращаем активное перетаскивание; если остановить не удалось — состояние не меняем.
         if (value
-            && TryComp<PullerComponent>(ent, out var puller)
+            && _pullerQuery.TryComp(ent, out var puller)
             && puller.Pulling is { } pulled
-            && TryComp<PullableComponent>(pulled, out var pullable)
+            && _pullableQuery.TryComp(pulled, out var pullable)
             && !_pulling.TryStopPull(pulled, pullable, ent.Owner))
         {
             return false;
