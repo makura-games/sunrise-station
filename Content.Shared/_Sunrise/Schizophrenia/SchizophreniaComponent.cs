@@ -456,6 +456,13 @@ public sealed partial class SchizophreniaComponent : Component
     #region Одинаковые лица окружающих (Синдром Капгра)
 
     /// <summary>
+    /// Звук, проигрываемый игроку при запуске галлюцинации одинаковых лиц.
+    /// </summary>
+    [DataField]
+    public SoundSpecifier? SameFaceSound = new SoundPathSpecifier("/Audio/_Sunrise/Effects/Schizophrenia/suddenoneman.ogg");
+
+
+    /// <summary>
     /// Минимальная длительность галлюцинации подмены окружающих людей на одного случайного члена экипажа (в секундах).
     /// </summary>
     [DataField]

@@ -1,7 +1,6 @@
 using System.Numerics;
 using Content.Client._Sunrise.Chat;
 using Content.Client._Sunrise.Schizophrenia.UI;
-using Content.Client._Sunrise.SunriseStanding;
 using Content.Client.Actions.UI;
 using Content.Client.Interaction;
 using Content.Client.UserInterface.Systems.Actions.Controls;
@@ -34,6 +33,8 @@ using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
 using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Map;
+using Robust.Shared.Physics;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -69,6 +70,8 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     [Dependency] private MetaDataSystem _metaData = default!;
     [Dependency] private SharedVisualBodySystem _visualBody = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+
 
     private static readonly ProtoId<ShaderPrototype> BrainTickleShader = "BrainTickleAcid";
     private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
@@ -186,6 +189,23 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
         UpdatePendingWallSteps(now);
         UpdateEyeUiIllusion(now);
+    }
+
+    public override void FrameUpdate(float frameTime)
+    {
+        base.FrameUpdate(frameTime);
+
+        if (_sameFaceEndTime == TimeSpan.Zero || _sameFaceClones.Count == 0)
+            return;
+
+        foreach (var (uid, clone) in _sameFaceClones)
+        {
+            if (!Exists(uid) || !Exists(clone))
+                continue;
+
+            var (worldPos, worldRot) = _transform.GetWorldPositionRotation(uid);
+            _transform.SetWorldPositionRotation(clone, worldPos, worldRot);
+        }
     }
 
     public override void Shutdown()
@@ -765,6 +785,9 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         if (templatePrototype == null && !Exists(template))
             return;
 
+        if (comp.SameFaceSound != null)
+            _audio.PlayGlobal(comp.SameFaceSound, Filter.Local(), recordReplay: false, AudioParams.Default.WithVolume(2f));
+
         _sameFaceTemplate = templatePrototype == null ? template : null;
         _sameFacePrototype = templatePrototype;
         _sameFaceRadius = comp.SameFaceRadius;
@@ -805,10 +828,6 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                 _sameFaceClones[uid] = clone;
             }
 
-            var targetXform = Transform(uid);
-            var cloneXform = Transform(clone);
-            _transform.SetCoordinates(clone, cloneXform, targetXform.Coordinates, targetXform.LocalRotation);
-
             if (_appearance.TryGetData<RotationState>(uid, RotationVisuals.RotationState, out var rotState))
                 _appearance.SetData(clone, RotationVisuals.RotationState, rotState);
         }
@@ -830,48 +849,54 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
     private EntityUid SpawnClientSameFaceClone(MapCoordinates coords)
     {
+        EntityUid clone;
         if (_sameFacePrototype is { } monsterProto)
         {
-            var monsterClone = Spawn(monsterProto, coords);
-            var monsterHallu = EnsureComp<HallucinationEntityComponent>(monsterClone);
-            monsterHallu.DespawnOnHit = false;
-            monsterHallu.DespawnOnInteract = false;
-            return monsterClone;
+            clone = Spawn(monsterProto, coords);
         }
+        else
+        {
+            var template = _sameFaceTemplate!.Value;
+            var protoId = MetaData(template).EntityPrototype?.ID ?? "MobHuman";
+            clone = Spawn(protoId, coords);
 
-        var template = _sameFaceTemplate!.Value;
-        var protoId = MetaData(template).EntityPrototype?.ID ?? "MobHuman";
-        var clone = Spawn(protoId, coords);
+            if (TryComp<HumanoidProfileComponent>(template, out var srcProfile) &&
+                TryComp<HumanoidProfileComponent>(clone, out var dstProfile))
+            {
+                _serialization.CopyTo(srcProfile, ref dstProfile, notNullableOverride: true);
+            }
+
+            _visualBody.CopyAppearanceFrom(template, clone);
+            _metaData.SetEntityName(clone, MetaData(template).EntityName);
+            _identity.QueueIdentityUpdate(clone);
+
+            if (_inventory.TryGetSlots(template, out var slots))
+            {
+                foreach (var slot in slots)
+                {
+                    if (!_inventory.TryGetSlotEntity(template, slot.Name, out var item) || !Exists(item.Value))
+                        continue;
+
+                    var itemProto = MetaData(item.Value).EntityPrototype?.ID;
+                    if (itemProto == null)
+                        continue;
+
+                    var fakeItem = Spawn(itemProto, coords);
+                    if (!_inventory.TryEquip(clone, fakeItem, slot.Name, silent: true, force: true))
+                        QueueDel(fakeItem);
+                }
+            }
+        }
 
         var hallu = EnsureComp<HallucinationEntityComponent>(clone);
         hallu.DespawnOnHit = false;
         hallu.DespawnOnInteract = false;
 
-        if (TryComp<HumanoidProfileComponent>(template, out var srcProfile) &&
-            TryComp<HumanoidProfileComponent>(clone, out var dstProfile))
+        _physics.SetCanCollide(clone, false);
+        if (TryComp<FixturesComponent>(clone, out var fixtures))
         {
-            _serialization.CopyTo(srcProfile, ref dstProfile, notNullableOverride: true);
-        }
-
-        _visualBody.CopyAppearanceFrom(template, clone);
-        _metaData.SetEntityName(clone, MetaData(template).EntityName);
-        _identity.QueueIdentityUpdate(clone);
-
-        if (_inventory.TryGetSlots(template, out var slots))
-        {
-            foreach (var slot in slots)
-            {
-                if (!_inventory.TryGetSlotEntity(template, slot.Name, out var item) || !Exists(item.Value))
-                    continue;
-
-                var itemProto = MetaData(item.Value).EntityPrototype?.ID;
-                if (itemProto == null)
-                    continue;
-
-                var fakeItem = Spawn(itemProto, coords);
-                if (!_inventory.TryEquip(clone, fakeItem, slot.Name, silent: true, force: true))
-                    QueueDel(fakeItem);
-            }
+            foreach (var fixture in fixtures.Fixtures.Values)
+                _physics.SetHard(clone, fixture, false, fixtures);
         }
 
         return clone;
