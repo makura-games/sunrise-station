@@ -5,7 +5,7 @@ using Content.Shared.Popups;
 using Content.Sunrise.Interfaces.Shared;
 using Robust.Server.GameObjects;
 using Robust.Server.Player;
-using Robust.Shared.Timing;
+using Robust.Shared.Enums;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
@@ -21,7 +21,6 @@ public sealed partial class SiliconVoiceSystem : EntitySystem
     [Dependency] private IPlayerManager _playerManager = default!;
 
     [Dependency] private TTSSystem _tts = default!;
-    [Dependency] private IGameTiming _timing = default!;
 
     private ISharedSponsorsManager? _sponsorsManager;
 
@@ -63,17 +62,25 @@ public sealed partial class SiliconVoiceSystem : EntitySystem
 
     private async void OnPreview(EntityUid uid, BorgVoiceComponent component, BorgVoicePreviewMessage args)
     {
-        if (args.Actor != uid || _timing.RealTime < component.NextPreview ||
-            !_playerManager.TryGetSessionByEntity(args.Actor, out var session) ||
-            !ProtoMan.TryIndex<TTSVoicePrototype>(args.VoiceId, out var voice) ||
-            !CanUseVoice(component, voice, session))
+        if (args.Actor != uid || !_playerManager.TryGetSessionByEntity(args.Actor, out var session))
             return;
 
-        component.NextPreview = _timing.RealTime + TimeSpan.FromSeconds(3);
-        var data = await _tts.GenerateVoicePreview(voice, CompOrNull<TTSComponent>(uid)?.Effect);
-        if (data != null && session.AttachedEntity == uid && !TerminatingOrDeleted(uid) &&
-            _uiSystem.IsUiOpen(uid, BorgVoiceUiKey.Key))
-            RaiseNetworkEvent(new PlayTTSEvent(data), session);
+        byte[]? data = null;
+        if (ProtoMan.TryIndex<TTSVoicePrototype>(args.VoiceId, out var voice) &&
+            CanUseVoice(component, voice, session) &&
+            _tts.TryStartSampleCooldown(session))
+        {
+            data = await _tts.GenerateVoicePreview(voice, CompOrNull<TTSComponent>(uid)?.Effect);
+        }
+
+        if (session.Status == SessionStatus.Disconnected)
+            return;
+
+        // Пустой ответ завершает ожидание на клиенте.
+        if (session.AttachedEntity != uid || TerminatingOrDeleted(uid) || !_uiSystem.IsUiOpen(uid, BorgVoiceUiKey.Key))
+            data = null;
+
+        RaiseNetworkEvent(new TtsSampleEvent(args.Id, data ?? []), session);
     }
 
     private void OnBorgVoiceChangeMessage(EntityUid uid, BorgVoiceComponent component, BorgVoiceChangeMessage args)

@@ -110,15 +110,12 @@ public sealed partial class TTSSystem : EntitySystem
             return;
 
         var session = args.SenderSession;
-        var next = _sampleCooldowns.GetOrCreateValue(session);
-        var now = _timing.RealTime;
-        if (now < next.Value)
+        if (!TryStartSampleCooldown(session))
         {
             RaiseNetworkEvent(new TtsSampleEvent(ev.Id, []), session);
             return;
         }
 
-        next.Value = now + TimeSpan.FromSeconds(RequestTtsSampleEvent.CooldownSeconds);
         var voice = ev.Source == TtsSampleSource.Announcement ? _defaultAnnounceVoice : ev.VoiceId;
         byte[]? data = null;
         if (_isEnabled && GetVoicePrototype(voice, out var prototype))
@@ -136,6 +133,21 @@ public sealed partial class TTSSystem : EntitySystem
 
         if (session.Status != Robust.Shared.Enums.SessionStatus.Disconnected)
             RaiseNetworkEvent(new TtsSampleEvent(ev.Id, data ?? []), Filter.SinglePlayer(session));
+    }
+
+    /// <summary>
+    /// Запускает общий для всех видов прослушивания кулдаун игрока.
+    /// </summary>
+    /// <returns><see langword="false"/>, если прошлый кулдаун ещё не закончился.</returns>
+    public bool TryStartSampleCooldown(ICommonSession session)
+    {
+        var next = _sampleCooldowns.GetOrCreateValue(session);
+        var now = _timing.RealTime;
+        if (now < next.Value)
+            return false;
+
+        next.Value = now + TimeSpan.FromSeconds(RequestTtsSampleEvent.CooldownSeconds);
+        return true;
     }
 
     private void OnClientOptionTTS(ClientOptionTTSEvent ev, EntitySessionEventArgs args)

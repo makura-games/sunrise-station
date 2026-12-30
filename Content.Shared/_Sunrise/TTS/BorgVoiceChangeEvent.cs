@@ -47,7 +47,8 @@ public enum BorgVoiceUiKey : byte
 }
 
 [Serializable, NetSerializable]
-public sealed partial class BorgVoicePreviewMessage(string voiceId) : BoundUserInterfaceMessage
+public sealed partial class BorgVoicePreviewMessage(uint id, string voiceId) : BoundUserInterfaceMessage
 {
+    public uint Id { get; } = id;
     public string VoiceId { get; } = voiceId;
 }
