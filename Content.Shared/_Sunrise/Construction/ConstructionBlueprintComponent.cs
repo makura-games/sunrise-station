@@ -13,6 +13,30 @@ namespace Content.Shared._Sunrise.Construction;
 public sealed partial class ConstructionBlueprintComponent : Component
 {
     /// <summary>
+    /// Максимальная дальность установки призраков строительства от игрока.
+    /// </summary>
+    [DataField]
+    public float MaxGhostRange = 20f;
+
+    /// <summary>
+    /// Прототип голограммы призрака строительства для предпросмотра.
+    /// </summary>
+    [DataField]
+    public EntProtoId GhostPrototype = "ConstructionGhost";
+
+    /// <summary>
+    /// Цвет подсветки призрака при допустимой позиции установки.
+    /// </summary>
+    [DataField]
+    public Color ValidGhostColor = new(48, 255, 48, 128);
+
+    /// <summary>
+    /// Цвет подсветки призрака при недопустимой позиции установки.
+    /// </summary>
+    [DataField]
+    public Color InvalidGhostColor = new(255, 48, 48, 128);
+
+    /// <summary>
     /// Радиус поиска призраков строительства вокруг игрока при записи чертежа.
     /// </summary>
     [DataField]

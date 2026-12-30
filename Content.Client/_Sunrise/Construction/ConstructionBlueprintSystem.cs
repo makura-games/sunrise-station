@@ -2,19 +2,20 @@ using System.Numerics;
 using Content.Client.Construction;
 using Content.Shared._Sunrise.Construction;
 using Content.Shared.Construction.Prototypes;
+using Content.Shared.Examine;
 using Content.Shared.Hands;
 using Content.Shared.Input;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Maps;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
+using Content.Shared.Rotatable;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
 using Robust.Client.Player;
-using Robust.Shared.Input; 
+using Robust.Shared.Input;
 using Robust.Shared.Input.Binding;
-using Robust.Shared.Localization;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Prototypes;
@@ -23,7 +24,7 @@ using Robust.Shared.Timing;
 namespace Content.Client._Sunrise.Construction;
 
 /// <summary>
-/// Клиентская система сканирования, проецирования и интерактивного переноса призраков строительства по инженерному чертежу.
+/// Клиентская система предпросмотра, перемещения и размещения призраков строительства по чертежу.
 /// </summary>
 public sealed partial class ConstructionBlueprintSystem : EntitySystem
 {
@@ -38,9 +39,7 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SpriteSystem _sprite = default!;
-
-    private static readonly Color ValidGhostColor = new(48, 255, 48, 128);
-    private static readonly Color InvalidGhostColor = new(255, 48, 48, 128);
+    [Dependency] private ExamineSystemShared _examine = default!;
 
     private EntityUid? _activeBlueprint;
     private readonly List<ActiveBlueprintGhost> _activeGhosts = new();
@@ -52,7 +51,8 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
         ConstructionPrototype Prototype,
         Vector2 OriginalPos,
         Direction OriginalDir,
-        Vector2 AnchorOffset);
+        Vector2 AnchorOffset,
+        bool IsDeployed);
 
     public override void Initialize()
     {
@@ -61,8 +61,14 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
         CommandBinds.Builder
             .Bind(EngineKeyFunctions.Use, new PointerInputCmdHandler(OnConfirmPlacement))
             .Bind(EngineKeyFunctions.UseSecondary, new PointerInputCmdHandler(OnRotateOrCancelSecondary))
-            .Bind(ContentKeyFunctions.RotateObjectClockwise, InputCmdHandler.FromDelegate(_ => RotateBlueprint(1)))
-            .Bind(ContentKeyFunctions.RotateObjectCounterclockwise, InputCmdHandler.FromDelegate(_ => RotateBlueprint(-1)))
+            .BindBefore(
+                ContentKeyFunctions.RotateObjectClockwise,
+                new PointerInputCmdHandler(OnRotateClockwise, outsidePrediction: true),
+                typeof(RotatableSystem))
+            .BindBefore(
+                ContentKeyFunctions.RotateObjectCounterclockwise,
+                new PointerInputCmdHandler(OnRotateCounterclockwise, outsidePrediction: true),
+                typeof(RotatableSystem))
             .Register<ConstructionBlueprintSystem>();
     }
 
@@ -79,7 +85,8 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
         if (!_isMoving || _activeBlueprint == null)
             return;
 
-        if (!Exists(_activeBlueprint) || _player.LocalEntity is not { } user)
+        if (!TryComp<ConstructionBlueprintComponent>(_activeBlueprint, out var bpComp) ||
+            _player.LocalEntity is not { } user)
         {
             CancelMovement(restoreOriginal: false);
             return;
@@ -115,13 +122,12 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
             _transform.SetCoordinates(item.GhostUid, targetCoords);
             _transform.SetLocalRotation(item.GhostUid, targetDir.ToAngle());
 
-            var canBuild = hasGrid && CanPlaceGhost(item.Prototype, targetCoords, targetDir, user, gridUid, grid!);
+            var canBuild = hasGrid && CanPlaceGhost(bpComp, item.Prototype, targetCoords, targetDir, user, gridUid, grid!);
 
             if (TryComp<SpriteComponent>(item.GhostUid, out var sprite))
-                _sprite.SetColor((item.GhostUid, sprite), canBuild ? ValidGhostColor : InvalidGhostColor);
+                _sprite.SetColor((item.GhostUid, sprite), canBuild ? bpComp.ValidGhostColor : bpComp.InvalidGhostColor);
         }
     }
-
     [SubscribeLocalEvent]
     private void OnUseInHand(Entity<ConstructionBlueprintComponent> ent, ref UseInHandEvent args)
     {
@@ -144,9 +150,15 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
         if (_activeBlueprint == ent.Owner && _activeGhosts.Count > 0)
         {
             if (_isMoving)
+            {
                 CancelMovement(restoreOriginal: true);
+            }
             else
-                StartMovement(user);
+            {
+                _isMoving = true;
+                _rotationSteps = 0;
+                _popup.PopupEntity(Loc.GetString("construction-blueprint-moving"), user, user);
+            }
 
             return;
         }
@@ -155,6 +167,7 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
         TryDeploy(ent, user);
     }
 
+
     [SubscribeLocalEvent]
     private void OnGotUnequippedHand(Entity<ConstructionBlueprintComponent> ent, ref GotUnequippedHandEvent args)
     {
@@ -162,10 +175,6 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
             CancelMovement(restoreOriginal: true);
     }
 
-    /// <summary>
-    /// Проверяет, может ли игрок взаимодействовать с чертежом на текущей сетке станции.
-    /// </summary>
-    /// <returns>Возвращает true, если игрок находится на сетке станции.</returns>
     public bool CanUseBlueprint(EntityUid user, out EntityUid gridUid)
     {
         gridUid = default;
@@ -176,10 +185,97 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
         return true;
     }
 
-    /// <summary>
-    /// Сканирует призраки строительства в радиусе <see cref="ConstructionBlueprintComponent.ScanRadius"/> и отправляет их на сервер.
-    /// </summary>
-    /// <returns>Возвращает true, если найден хотя бы один призрак для отправки.</returns>
+    private bool OnConfirmPlacement(in PointerInputCmdHandler.PointerInputCmdArgs args)
+    {
+        if (!_isMoving || args.State != BoundKeyState.Down)
+            return false;
+
+        if (_player.LocalEntity is not { } user ||
+            !args.Coordinates.IsValid(EntityManager) ||
+            !TryComp<ConstructionBlueprintComponent>(_activeBlueprint, out var bpComp))
+            return false;
+
+        var mapCoords = _transform.ToMapCoordinates(args.Coordinates);
+        if (!_map.TryFindGridAt(mapCoords, out var gridUid, out var grid))
+            return true;
+
+        var localAnchor = SnapToTileGrid(_transform.ToCoordinates(gridUid, mapCoords).Position, grid);
+        var rotAngle = Angle.FromDegrees(90 * _rotationSteps);
+
+        foreach (var item in _activeGhosts)
+        {
+            var rotatedOffset = rotAngle.RotateVec(item.AnchorOffset);
+            var targetPos = localAnchor + rotatedOffset;
+            var targetCoords = new EntityCoordinates(gridUid, targetPos);
+            var targetDir = RotateDirection(item.OriginalDir, _rotationSteps);
+
+            if (!CanPlaceGhost(bpComp, item.Prototype, targetCoords, targetDir, user, gridUid, grid))
+                return true;
+        }
+
+        var snapshot = new List<ActiveBlueprintGhost>(_activeGhosts);
+        ClearActiveGhosts();
+        _isMoving = false;
+
+        foreach (var item in snapshot)
+        {
+            var rotatedOffset = rotAngle.RotateVec(item.AnchorOffset);
+            var targetPos = localAnchor + rotatedOffset;
+            var targetCoords = new EntityCoordinates(gridUid, targetPos);
+            var targetDir = RotateDirection(item.OriginalDir, _rotationSteps);
+
+            if (!_construction.TrySpawnGhost(item.Prototype, targetCoords, targetDir, out var newGhost))
+                continue;
+
+            _activeGhosts.Add(item with
+            {
+                GhostUid = newGhost.Value,
+                OriginalPos = targetPos,
+                OriginalDir = targetDir,
+                AnchorOffset = rotatedOffset,
+                IsDeployed = true
+            });
+        }
+
+        _rotationSteps = 0;
+        _popup.PopupEntity(Loc.GetString("construction-blueprint-moved"), user, user);
+        return true;
+    }
+
+    private void CancelMovement(bool restoreOriginal)
+    {
+        _isMoving = false;
+        _rotationSteps = 0;
+
+        if (!restoreOriginal ||
+            _player.LocalEntity is not { } user ||
+            !CanUseBlueprint(user, out var gridUid) ||
+            !TryComp<ConstructionBlueprintComponent>(_activeBlueprint, out var bpComp))
+        {
+            ClearActiveGhosts();
+            return;
+        }
+
+        if (_activeGhosts.Count > 0 && !_activeGhosts[0].IsDeployed)
+        {
+            ClearActiveGhosts();
+            _activeBlueprint = null;
+            return;
+        }
+
+        foreach (var item in _activeGhosts)
+        {
+            if (!Exists(item.GhostUid))
+                continue;
+
+            _transform.SetCoordinates(item.GhostUid, new EntityCoordinates(gridUid, item.OriginalPos));
+            _transform.SetLocalRotation(item.GhostUid, item.OriginalDir.ToAngle());
+
+            if (TryComp<SpriteComponent>(item.GhostUid, out var sprite))
+                _sprite.SetColor((item.GhostUid, sprite), bpComp.ValidGhostColor);
+        }
+    }
+
     public bool TryScanAndSave(Entity<ConstructionBlueprintComponent> ent, EntityUid user)
     {
         if (!CanUseBlueprint(user, out var gridUid))
@@ -221,125 +317,116 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
     }
 
     /// <summary>
-    /// Проецирует все сохранённые в чертеже призраки строительства по исходным координатам на текущей сетке станции.
+    /// Проецирует призраки строительства из чертежа на сетку станции или запускает режим их переноса под курсором.
     /// </summary>
-    /// <returns>Возвращает true, если проекция выполнена.</returns>
+    /// <returns>Возвращает true, если проекция или режим переноса успешно запущены.</returns>
     public bool TryDeploy(Entity<ConstructionBlueprintComponent> ent, EntityUid user)
     {
-        if (!CanUseBlueprint(user, out var gridUid))
+        if (!CanUseBlueprint(user, out var gridUid) || !TryComp<MapGridComponent>(gridUid, out var grid))
             return false;
 
         var anchor = CalculateAnchor(ent.Comp.Entries);
-        var spawned = 0;
+        var validEntries = new List<(BlueprintGhostEntry Entry, ConstructionPrototype Proto)>();
 
         foreach (var entry in ent.Comp.Entries)
         {
-            if (!_proto.TryIndex<ConstructionPrototype>(entry.Prototype, out var proto))
-                continue;
+            if (_proto.TryIndex<ConstructionPrototype>(entry.Prototype, out var proto))
+                validEntries.Add((entry, proto));
+        }
 
+        if (validEntries.Count == 0)
+            return false;
+
+        var canDeployInPlace = true;
+        foreach (var (entry, proto) in validEntries)
+        {
             var coords = new EntityCoordinates(gridUid, entry.Position);
-            if (!_construction.TrySpawnGhost(proto, coords, entry.Direction, out var ghostUid))
-                continue;
+            if (!CanPlaceGhost(ent.Comp, proto, coords, entry.Direction, user, gridUid, grid))
+            {
+                canDeployInPlace = false;
+                break;
+            }
+        }
+
+        if (canDeployInPlace)
+        {
+            var spawned = 0;
+            foreach (var (entry, proto) in validEntries)
+            {
+                var coords = new EntityCoordinates(gridUid, entry.Position);
+                if (!_construction.TrySpawnGhost(proto, coords, entry.Direction, out var ghostUid))
+                    continue;
+
+                _activeGhosts.Add(new ActiveBlueprintGhost(
+                    ghostUid.Value,
+                    proto,
+                    entry.Position,
+                    entry.Direction,
+                    entry.Position - anchor,
+                    IsDeployed: true));
+                spawned++;
+            }
+
+            if (spawned > 0)
+            {
+                _activeBlueprint = ent.Owner;
+                _isMoving = false;
+                _rotationSteps = 0;
+
+                _popup.PopupEntity(
+                    Loc.GetString("construction-blueprint-deployed", ("count", spawned)),
+                    user,
+                    user);
+                return true;
+            }
+        }
+
+        var userCoords = Transform(user).Coordinates;
+        foreach (var (entry, proto) in validEntries)
+        {
+            var previewUid = Spawn(ent.Comp.GhostPrototype, userCoords);
+            _transform.SetLocalRotation(previewUid, entry.Direction.ToAngle());
+
+            if (TryComp<ConstructionGhostComponent>(previewUid, out var ghostComp))
+                ghostComp.Prototype = proto;
+
+            if (TryComp<SpriteComponent>(previewUid, out var sprite))
+                _sprite.SetColor((previewUid, sprite), ent.Comp.ValidGhostColor);
 
             _activeGhosts.Add(new ActiveBlueprintGhost(
-                ghostUid.Value,
+                previewUid,
                 proto,
                 entry.Position,
                 entry.Direction,
-                entry.Position - anchor));
-            spawned++;
+                entry.Position - anchor,
+                IsDeployed: false));
         }
 
-        _activeBlueprint = spawned > 0 ? ent.Owner : null;
-        _isMoving = false;
+        _activeBlueprint = ent.Owner;
+        _isMoving = true;
         _rotationSteps = 0;
+        _popup.PopupEntity(Loc.GetString("construction-blueprint-moving"), user, user);
+        return true;
+    }
+    private bool OnRotateClockwise(in PointerInputCmdHandler.PointerInputCmdArgs args)
+    {
+        if (!_isMoving)
+            return false;
 
-        _popup.PopupEntity(
-            Loc.GetString("construction-blueprint-deployed", ("count", spawned)),
-            user,
-            user);
+        if (args.State == BoundKeyState.Down)
+            RotateBlueprint(-1);
 
         return true;
     }
 
-    private void StartMovement(EntityUid user)
+    private bool OnRotateCounterclockwise(in PointerInputCmdHandler.PointerInputCmdArgs args)
     {
-        _isMoving = true;
-        _rotationSteps = 0;
-        _popup.PopupEntity(Loc.GetString("construction-blueprint-moving"), user, user);
-    }
-
-    private void CancelMovement(bool restoreOriginal)
-    {
-        _isMoving = false;
-        _rotationSteps = 0;
-
-        if (!restoreOriginal || _player.LocalEntity is not { } user || !CanUseBlueprint(user, out var gridUid))
-        {
-            ClearActiveGhosts();
-            return;
-        }
-
-        foreach (var item in _activeGhosts)
-        {
-            if (!Exists(item.GhostUid))
-                continue;
-
-            _transform.SetCoordinates(item.GhostUid, new EntityCoordinates(gridUid, item.OriginalPos));
-            _transform.SetLocalRotation(item.GhostUid, item.OriginalDir.ToAngle());
-
-            if (TryComp<SpriteComponent>(item.GhostUid, out var sprite))
-                _sprite.SetColor((item.GhostUid, sprite), ValidGhostColor);
-        }
-    }
-
-    private bool OnConfirmPlacement(in PointerInputCmdHandler.PointerInputCmdArgs args)
-    {
-        if (!_isMoving || args.State != BoundKeyState.Down)
+        if (!_isMoving)
             return false;
 
-        if (_player.LocalEntity is not { } user || !args.Coordinates.IsValid(EntityManager))
-            return false;
+        if (args.State == BoundKeyState.Down)
+            RotateBlueprint(1);
 
-        var mapCoords = _transform.ToMapCoordinates(args.Coordinates);
-        if (!_map.TryFindGridAt(mapCoords, out var gridUid, out var grid))
-        {
-            ClearActiveGhosts();
-            _isMoving = false;
-            _rotationSteps = 0;
-            return true;
-        }
-
-        var localAnchor = SnapToTileGrid(_transform.ToCoordinates(gridUid, mapCoords).Position, grid);
-        var rotAngle = Angle.FromDegrees(90 * _rotationSteps);
-        var snapshot = new List<ActiveBlueprintGhost>(_activeGhosts);
-
-        ClearActiveGhosts();
-        _isMoving = false;
-
-        foreach (var item in snapshot)
-        {
-            var rotatedOffset = rotAngle.RotateVec(item.AnchorOffset);
-            var targetPos = localAnchor + rotatedOffset;
-            var targetCoords = new EntityCoordinates(gridUid, targetPos);
-            var targetDir = RotateDirection(item.OriginalDir, _rotationSteps);
-
-            if (!CanPlaceGhost(item.Prototype, targetCoords, targetDir, user, gridUid, grid))
-                continue;
-
-            if (!_construction.TrySpawnGhost(item.Prototype, targetCoords, targetDir, out var newGhost))
-                continue;
-
-            _activeGhosts.Add(item with
-            {
-                GhostUid = newGhost.Value,
-                OriginalPos = targetPos,
-                OriginalDir = targetDir
-            });
-        }
-
-        _rotationSteps = 0;
-        _popup.PopupEntity(Loc.GetString("construction-blueprint-moved"), user, user);
         return true;
     }
 
@@ -363,6 +450,7 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
     }
 
     private bool CanPlaceGhost(
+        ConstructionBlueprintComponent bpComp,
         ConstructionPrototype prototype,
         EntityCoordinates loc,
         Direction dir,
@@ -370,6 +458,40 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
         EntityUid gridUid,
         MapGridComponent grid)
     {
+        var targetMapPos = _transform.ToMapCoordinates(loc);
+        var userMapPos = _transform.GetMapCoordinates(Transform(user));
+
+        if (targetMapPos.MapId != userMapPos.MapId ||
+            (targetMapPos.Position - userMapPos.Position).Length() > bpComp.MaxGhostRange)
+            return false;
+
+        if (!_examine.InRangeUnOccluded(user, targetMapPos, bpComp.MaxGhostRange))
+            return false;
+
+        var targetTile = _map.CoordinatesToTile(gridUid, grid, loc);
+        var ghostQuery = EntityQueryEnumerator<ConstructionGhostComponent, TransformComponent>();
+        while (ghostQuery.MoveNext(out var ghostUid, out _, out var ghostXform))
+        {
+            if (ghostXform.GridUid != gridUid)
+                continue;
+
+            var isOwnPreview = false;
+            foreach (var active in _activeGhosts)
+            {
+                if (active.GhostUid == ghostUid)
+                {
+                    isOwnPreview = true;
+                    break;
+                }
+            }
+
+            if (isOwnPreview)
+                continue;
+
+            if (_map.CoordinatesToTile(gridUid, grid, ghostXform.Coordinates) == targetTile)
+                return false;
+        }
+
         if (!prototype.CanBuildInImpassable)
         {
             var tileRef = _map.GetTileRef(gridUid, grid, loc);
@@ -431,4 +553,3 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
         return angle.GetCardinalDir();
     }
 }
-
