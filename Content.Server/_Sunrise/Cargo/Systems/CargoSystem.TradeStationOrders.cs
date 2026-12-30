@@ -70,7 +70,10 @@ public sealed partial class CargoSystem
 
         if (payStation && mainStation is { } recipient && mainBank != null)
         {
-            UpdateBankAccount((recipient, mainBank), cost / 2, "Cargo");
+            var cargoCut = product.Group == "market"
+                ? cost - product.Cost * args.Amount
+                : cost / 2;
+            UpdateBankAccount((recipient, mainBank), cargoCut, "Cargo");
             var message = Loc.GetString("sunrise-trade-station-order-announcement",
                 ("product", product.Name), ("amount", args.Amount), ("cost", cost));
             var notifySecurity = product.Category is "cargoproduct-category-name-security" or "cargoproduct-category-name-armory";

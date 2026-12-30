@@ -2,7 +2,7 @@
   id: SunriseComputerTradeStationOrders
   parent: ComputerCargoOrders
   name: trade station order console
-  description: A terminal for ordering goods at the automated trade station.
+  description: Order goods and manage the shared automated trade station account. Anyone can withdraw its available funds.
   components:
   - type: SunriseTradeStationConsole
   - type: GenericVisualizer
@@ -67,6 +67,8 @@
 - type: entity
   id: SunriseTradeStationComputerBroken
   parent: ComputerBroken
+  name: broken trade station console
+  description: A damaged console from the automated trade station.
   categories: [ HideSpawnMenu ]
   components:
   - type: Godmode
@@ -83,6 +85,8 @@
 - type: entity
   id: SunriseTradeStationComputerFrame
   parent: ComputerFrame
+  name: trade station console frame
+  description: An unfinished console frame from the automated trade station.
   categories: [ HideSpawnMenu ]
   components:
   - type: Godmode

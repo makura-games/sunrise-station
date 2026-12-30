@@ -105,7 +105,7 @@ public sealed class TradeStationPurchaseTest : GameTest
         });
     }
 
-    [TestCase(1000, false, false, 375, 2312, true)]
+    [TestCase(1000, false, false, 375, 2125, true)]
     [TestCase(624, false, false, 624, 2000, false)]
     [TestCase(1000, true, false, 1000, 2000, false)]
     [TestCase(1000, false, true, 375, 2000, false)]
