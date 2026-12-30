@@ -144,7 +144,8 @@ public sealed partial class SleepingSystem : EntitySystem
         _stun.TryUnstun(ent.Owner);
         _standing.Stand(ent.Owner);
 
-        RemComp<SpamEmitSoundComponent>(ent);
+        if (!_gameTiming.ApplyingState) // Sunrise added - удаление по сетевому состоянию уже обрабатывается движком
+            RemComp<SpamEmitSoundComponent>(ent);
     }
 
     private void OnCompInit(Entity<SleepingComponent> ent, ref ComponentInit args)

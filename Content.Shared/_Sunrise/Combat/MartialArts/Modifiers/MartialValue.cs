@@ -11,7 +11,7 @@ public enum MartialScope : byte { User, Pair }
 public enum MartialSource : byte
 {
     UserSpeed, TargetSpeed, MassRatio, Stacks, Advantage, CritThreshold, DeathThreshold,
-    Counter, RandomRange, RemainingStatus, BaseDamage,
+    Counter, RandomRange, RemainingStatus, BaseDamage, Power,
 }
 
 public enum MartialArithmetic : byte { Add, Subtract, Multiply, Divide }

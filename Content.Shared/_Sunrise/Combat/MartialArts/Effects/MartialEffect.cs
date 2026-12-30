@@ -9,8 +9,12 @@ namespace Content.Shared._Sunrise.Combat.MartialArts.Effects;
 [ImplicitDataDefinitionForInheritors]
 public abstract partial class MartialEffect
 {
+    /// <summary>Участник, к которому применяется операция.</summary>
     [DataField] public MartialSubject Subject;
+    /// <summary>Отказ обязательной операции отменяет план до расходования ресурсов.</summary>
     [DataField] public bool Required = true;
+    /// <summary>Условия операции; у Branch выбирают ветвь, у остальных разрешают выполнение.</summary>
+    [DataField] public MartialCondition[] Conditions = [];
 }
 
 public sealed partial class MartialRunSet : MartialEffect
@@ -23,15 +27,26 @@ public sealed partial class MartialApplyModifier : MartialEffect
     [DataField(required: true)] public ProtoId<MartialModifierPrototype> Modifier;
 }
 
-public sealed partial class MartialStaminaDamage : MartialEffect
+public abstract partial class MartialStaminaEffect : MartialEffect
 {
+    /// <summary>Положительное количество выносливости или доля её порога.</summary>
     [DataField(required: true)] public MartialValue Amount = default!;
+    /// <summary>Умножать количество на порог критической выносливости.</summary>
+    [DataField] public bool FractionOfThreshold;
 }
+
+public sealed partial class MartialStaminaDamage : MartialStaminaEffect;
+public sealed partial class MartialRestoreStamina : MartialStaminaEffect;
+public sealed partial class MartialSpendStamina : MartialStaminaEffect;
 
 public sealed partial class MartialKnockdown : MartialEffect
 {
     [DataField(required: true)] public float Duration;
     [DataField] public bool DropItems = true;
+    /// <summary>Обновить время падения вместо прибавления.</summary>
+    [DataField] public bool Refresh = true;
+    /// <summary>Разрешить автоматический подъём после окончания падения.</summary>
+    [DataField] public bool AutoStand = true;
 }
 
 public sealed partial class MartialReleaseGrab : MartialEffect;

@@ -45,6 +45,8 @@ public sealed partial class MartialMovePrototype : IPrototype, IInheritingProtot
     [DataField] public MartialCondition[] Conditions = [];
     /// <summary>Сила приёма, вычисляемая один раз перед событием выполнения. По умолчанию равна единице.</summary>
     [DataField] public MartialValue? Power;
+    /// <summary>Стоимость в выносливости исполнителя, рассчитанная и списываемая один раз перед эффектами.</summary>
+    [DataField] public MartialValue? StaminaCost;
     /// <summary>Эффекты, применяемые при выполнении приёма; заданный список заменяет унаследованный.</summary>
     [DataField(required: true)] public MartialEffect[] Effects = default!;
 }

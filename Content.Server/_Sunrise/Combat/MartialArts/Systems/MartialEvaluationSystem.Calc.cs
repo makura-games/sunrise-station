@@ -15,15 +15,16 @@ public sealed partial class MartialEvaluationSystem
     [Dependency] private IRobustRandom _random = default!;
 
     /// <summary>Вычисляет числовое поле при активации. Недоступные данные и нечисловые результаты отменяют расчёт.</summary>
-    public bool TryCalculate(MartialValue value, in MartialActionContext input, out float result, int stacks = 0)
+    public bool TryCalculate(MartialValue value, in MartialActionContext input, out float result, int stacks = 0,
+        float power = 1)
     {
         result = default;
-        if ((value.Constant ?? Source(value, input, stacks)) is not { } number || !float.IsFinite(number))
+        if ((value.Constant ?? Source(value, input, stacks, power)) is not { } number || !float.IsFinite(number))
             return false;
 
         if (value.Operation is { } operation)
         {
-            if (value.Operand == null || !TryCalculate(value.Operand, input, out var operand, stacks))
+            if (value.Operand == null || !TryCalculate(value.Operand, input, out var operand, stacks, power))
                 return false;
             number = operation switch
             {
@@ -46,10 +47,11 @@ public sealed partial class MartialEvaluationSystem
         return true;
     }
 
-    private float? Source(MartialValue value, in MartialActionContext input, int stacks)
+    private float? Source(MartialValue value, in MartialActionContext input, int stacks, float power)
     {
         switch (value.Source)
         {
+            case MartialSource.Power: return power;
             case MartialSource.UserSpeed: return input.UserState.Speed;
             case MartialSource.TargetSpeed: return input.TargetState?.Speed;
             case MartialSource.Stacks: return stacks;

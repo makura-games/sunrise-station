@@ -5,6 +5,7 @@ using Content.Shared._Sunrise.Combat.MartialArts.Conditions;
 using Content.Shared._Sunrise.Combat.MartialArts.Effects;
 using Content.Shared._Sunrise.Combat.MartialArts.Modifiers;
 using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
+using Content.Shared.StatusEffectNew.Components;
 using Robust.Shared.Prototypes;
 using Kind = Content.Shared._Sunrise.Combat.MartialArts.Conditions.MartialConditionKind;
 
@@ -146,6 +147,8 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
                 ValidateConditions(move.ID, move.Conditions);
                 if (move.Power != null)
                     ValidateValue(move.ID, move.Power);
+                if (move.StaminaCost != null)
+                    ValidateValue(move.ID, move.StaminaCost);
                 ValidateEffects(move.ID, move.Effects, out _);
             }
 
@@ -205,6 +208,7 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
                 throw new InvalidOperationException($"Martial arts prototype cycle: {string.Join(" -> ", effectPath)} -> {set.ID}");
             Check(effectPath.Count < 16, set.ID, "effect set nesting exceeds 16");
             effectPath.Add(set.ID);
+            ValidateConditions(set.ID, set.Conditions);
             var count = ValidateEffects(set.ID, set.Effects, out depth);
             effectPath.RemoveAt(effectPath.Count - 1);
             visiting.Remove(set.ID);
@@ -212,16 +216,25 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
             return count;
         }
 
-        int ValidateEffects(string id, MartialEffect[] effects, out int maxDepth)
+        int ValidateEffects(string id, MartialEffect[] effects, out int maxDepth, int nesting = 1, bool allowEmpty = false)
         {
-            Check(effects.Length > 0, id, "effect list cannot be empty");
+            Check(allowEmpty || effects.Length > 0, id, "effect list cannot be empty");
+            Check(nesting <= 16, id, "effect nesting exceeds 16");
             var count = 0;
             maxDepth = 1;
             foreach (var effect in effects)
             {
                 count++;
+                Check(Enum.IsDefined(effect.Subject), id, "invalid effect subject");
+                ValidateConditions(id, effect.Conditions);
                 switch (effect)
                 {
+                    case MartialBranch branch:
+                        Check(branch.Flag == null || !string.IsNullOrWhiteSpace(branch.Flag), id, "invalid branch flag");
+                        count += ValidateEffects(id, branch.Then, out var thenDepth, nesting + 1, true);
+                        count += ValidateEffects(id, branch.Else, out var elseDepth, nesting + 1, true);
+                        maxDepth = Math.Max(maxDepth, Math.Max(thenDepth, elseDepth) + 1);
+                        break;
                     case MartialRunSet run:
                         count += Visit(_prototypes.Index(run.Set), out var nestedDepth);
                         maxDepth = Math.Max(maxDepth, nestedDepth + 1);
@@ -230,17 +243,55 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
                         _prototypes.Index(apply.Modifier);
                         break;
                     case MartialKnockdown knockdown:
-                        Check(Positive(knockdown.Duration), id, "invalid knockdown duration");
+                        Check(ValidDuration(knockdown.Duration), id, "invalid knockdown duration");
+                        break;
+                    case MartialTimedEffect timed:
+                        Check(ValidDuration(timed.Duration), id, "invalid effect duration");
+                        if (timed is MartialApplyStatus appliedStatus)
+                            ValidateStatus(id, appliedStatus.Status);
+                        break;
+                    case MartialRemoveStatus status:
+                        ValidateStatus(id, status.Status);
                         break;
                     case MartialDamage direct:
                         _prototypes.Index(direct.DamageType);
                         ValidateValue(id, direct.Amount);
                         break;
-                    case MartialStaminaDamage damage:
+                    case MartialStaminaEffect damage:
                         ValidateValue(id, damage.Amount);
+                        break;
+                    case MartialSetGrabStage stage:
+                        Check(stage.Stage is SunriseGrabStage.Hard or SunriseGrabStage.Suffocate, id, "invalid grab stage");
+                        break;
+                    case MartialThrow throwing:
+                        Check(Positive(throwing.Distance) && Positive(throwing.Speed), id, "invalid throw parameters");
+                        break;
+                    case MartialTransferItem transfer:
+                        Check(Enum.IsDefined(transfer.Recipient) && transfer.Recipient != transfer.Subject,
+                            id, "invalid item recipient");
+                        break;
+                    case MartialSetFlag flag:
+                        Check(!string.IsNullOrWhiteSpace(flag.Flag), id, "invalid flag");
+                        break;
+                    case MartialAddCounter counter:
+                        ValidateCounter(id, true, counter.Counter, counter.Scope, counter.Subject);
+                        ValidateValue(id, counter.Amount);
+                        break;
+                    case MartialResetCounter counter:
+                        ValidateCounter(id, true, counter.Counter, counter.Scope, counter.Subject);
+                        break;
+                    case MartialEmote emote:
+                        _prototypes.Index(emote.Emote);
+                        break;
+                    case MartialPlaySound sound:
+                        Check(sound.Sound != null, id, "missing sound");
+                        break;
+                    case MartialPopup popup:
+                        Check(!string.IsNullOrWhiteSpace(popup.Message), id, "missing popup message");
                         break;
                 }
                 Check(count <= 256, id, "expanded effect count exceeds 256");
+                Check(maxDepth <= 16, id, "expanded effect nesting exceeds 16");
             }
             return count;
         }
@@ -441,7 +492,14 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
             ValidateValue(id, value.Operand, depth + 1);
     }
 
+    private void ValidateStatus(string id, EntProtoId status)
+    {
+        var prototype = _prototypes.Index(status);
+        Check(prototype.TryGetComponent<StatusEffectComponent>(out _), id, "status requires StatusEffect component");
+    }
+
     private static bool Positive(float value) => float.IsFinite(value) && value > 0;
+    private static bool ValidDuration(float value) => Positive(value) && value < TimeSpan.MaxValue.TotalSeconds;
     private static bool NonNegative(float value) => float.IsFinite(value) && value >= 0;
     private static bool OptionalTime(float? value) => value == null || NonNegative(value.Value);
 

@@ -54,6 +54,7 @@ public sealed class MartialComboTest : InteractionTest
         }
     }
 
+    // Нейтральный эффект сохраняет проверки распознавания независимыми от позы, гравитации и ресурсов цели.
     [TestPrototypes]
     private const string MartialComboPrototypes = """
         - type: sunriseMartialMove
@@ -63,46 +64,46 @@ public sealed class MartialComboTest : InteractionTest
           matchMode: WaitForLonger
           waitTime: 1
           priority: 10
-          effects: [!type:MartialKnockdown { duration: 1 }]
+          effects: [!type:MartialSetFlag { flag: matched }]
 
         - type: sunriseMartialMove
           id: SunriseReviewLong
           sequence: [Disarm, Harm, Hug]
           priority: 20
-          effects: [!type:MartialKnockdown { duration: 1 }]
+          effects: [!type:MartialSetFlag { flag: matched }]
 
         - type: sunriseMartialMove
           id: SunriseReviewOverlap
           sequence: [Harm, Hug]
           priority: 100
-          effects: [!type:MartialKnockdown { duration: 1 }]
+          effects: [!type:MartialSetFlag { flag: matched }]
 
         - type: sunriseMartialMove
           id: SunriseReviewImpossibleLong
           sequence: [Disarm, Harm, { kind: Hug, minGap: 2 }]
-          effects: [!type:MartialKnockdown { duration: 1 }]
+          effects: [!type:MartialSetFlag { flag: matched }]
 
         - type: sunriseMartialMove
           id: SunriseReviewImpossibleDurationLong
           sequence: [Disarm, Harm, { kind: Harm, minGap: 0.6 }, { kind: Harm, minGap: 0.6 }]
           maxDuration: 1
-          effects: [!type:MartialKnockdown { duration: 1 }]
+          effects: [!type:MartialSetFlag { flag: matched }]
 
         - type: sunriseMartialMove
           id: SunriseReviewDoubleDisarm
           sequence: [Disarm, Disarm]
-          effects: [!type:MartialKnockdown { duration: 1 }]
+          effects: [!type:MartialSetFlag { flag: matched }]
 
         - type: sunriseMartialMove
           id: SunriseReviewImmediate
           sequence: [SelfDisarm]
           cooldown: 10
-          effects: [!type:MartialKnockdown { duration: 1 }]
+          effects: [!type:MartialSetFlag { flag: matched }]
 
         - type: sunriseMartialMove
           id: SunriseReviewDeadTarget
           sequence: [Hug]
-          effects: [!type:MartialKnockdown { duration: 1 }]
+          effects: [!type:MartialSetFlag { flag: matched }]
 
         - type: sunriseMartialArt
           id: SunriseReviewWaitArt
@@ -135,14 +136,14 @@ public sealed class MartialComboTest : InteractionTest
           matchMode: WaitForLonger
           waitTime: 5
           priority: 10
-          effects: [!type:MartialKnockdown { duration: 1 }]
+          effects: [!type:MartialSetFlag { flag: matched }]
 
         - type: sunriseMartialMove
           id: SunriseReviewTargetChangeLong
           sequence: [Disarm, Harm, Harm]
           targetPolicy: Any
           priority: 20
-          effects: [!type:MartialKnockdown { duration: 1 }]
+          effects: [!type:MartialSetFlag { flag: matched }]
 
         - type: sunriseMartialArt
           id: SunriseReviewTargetChangeArt
@@ -154,13 +155,13 @@ public sealed class MartialComboTest : InteractionTest
           id: SunriseReviewAnySuffix
           sequence: [Harm, Hug]
           targetPolicy: Any
-          effects: [!type:MartialKnockdown { duration: 1 }]
+          effects: [!type:MartialSetFlag { flag: matched }]
 
         - type: sunriseMartialMove
           id: SunriseReviewAnyImmediate
           sequence: [Disarm, Harm]
           targetPolicy: Any
-          effects: [!type:MartialKnockdown { duration: 1 }]
+          effects: [!type:MartialSetFlag { flag: matched }]
 
         - type: sunriseMartialArt
           id: SunriseReviewAnyImmediateArt
@@ -175,20 +176,20 @@ public sealed class MartialComboTest : InteractionTest
           cooldownGroup: TestPair
           groupCooldown: 2
           consume: Matched
-          effects: [!type:MartialKnockdown { duration: 1 }]
+          effects: [!type:MartialSetFlag { flag: matched }]
 
         - type: sunriseMartialMove
           id: SunriseReviewSecond
           sequence: [Hug]
           cooldownGroup: TestPair
           consume: Keep
-          effects: [!type:MartialKnockdown { duration: 1 }]
+          effects: [!type:MartialSetFlag { flag: matched }]
 
         - type: sunriseMartialMove
           id: SunriseReviewHeld
           sequence: [Grab]
           targetPolicy: Held
-          effects: [!type:MartialKnockdown { duration: 1 }]
+          effects: [!type:MartialSetFlag { flag: matched }]
 
         - type: sunriseMartialArt
           id: SunriseReviewPolicies
@@ -215,7 +216,7 @@ public sealed class MartialComboTest : InteractionTest
             - { kind: Distance, sample: Snapshot, max: 2 }
             - { kind: Direction, sample: Snapshot, min: 135 }
           power: { source: UserSpeed, scale: 0.6, min: 1, max: 4 }
-          effects: [!type:MartialStaminaDamage { amount: 1 }]
+          effects: [!type:MartialSetFlag { flag: matched }]
 
         - type: sunriseMartialArt
           id: SunriseReviewPowerArt
@@ -226,7 +227,7 @@ public sealed class MartialComboTest : InteractionTest
         - type: sunriseMartialMove
           id: SunriseReviewFourthGap
           sequence: [Disarm, Harm, { kind: Hug, minGap: 0.2 }, { kind: Harm, minGap: 1 }]
-          effects: [!type:MartialKnockdown { duration: 1 }]
+          effects: [!type:MartialSetFlag { flag: matched }]
 
         - type: sunriseMartialArt
           id: SunriseReviewFourthGapArt
@@ -239,7 +240,7 @@ public sealed class MartialComboTest : InteractionTest
           sequence: [Harm]
           priority: 100
           power: { source: RemainingStatus, status: StatusEffectStaminaLow }
-          effects: [!type:MartialKnockdown { duration: 1 }]
+          effects: [!type:MartialSetFlag { flag: matched }]
 
         - type: sunriseMartialMove
           id: SunriseReviewPairCounter
@@ -247,13 +248,13 @@ public sealed class MartialComboTest : InteractionTest
           conditions:
           - { kind: Counter, counter: hits, scope: Pair, min: 2 }
           power: { source: Counter, counter: hits, scope: Pair }
-          effects: [!type:MartialKnockdown { duration: 1 }]
+          effects: [!type:MartialSetFlag { flag: matched }]
 
         - type: sunriseMartialMove
           id: SunriseReviewOnlyDead
           sequence: [Hug]
           conditions: [{ kind: Dead }]
-          effects: [!type:MartialKnockdown { duration: 1 }]
+          effects: [!type:MartialSetFlag { flag: matched }]
 
         - type: sunriseMartialArt
           id: SunriseReviewCounterArt

@@ -291,8 +291,10 @@ public sealed partial class SharedGrabSystem : EntitySystem
         return true;
     }
 
-    private bool CanCombatThrow(EntityUid user, EntityUid target, Vector2 direction,
-        SunriseCombatThrowSettings settings, out PullableComponent pulled)
+    /// <summary>Проверяет бросок без изменения мира; при планировании учитывает освобождение своего захвата.</summary>
+    public bool CanCombatThrow(EntityUid user, EntityUid target, Vector2 direction,
+        SunriseCombatThrowSettings settings, out PullableComponent pulled, bool released = false,
+        SunriseGrabStage? plannedStage = null)
     {
         pulled = default!;
         if (_net.IsClient || user == target || !float.IsFinite(direction.LengthSquared())
@@ -305,11 +307,12 @@ public sealed partial class SharedGrabSystem : EntitySystem
             return false;
 
         pulled = pullable;
-        if (pullable.Puller == null)
+        if (pullable.Puller == null || released && pullable.Puller == user)
             return !settings.RequireGrab && _interaction.InRangeUnobstructed(user, target);
 
         return pullable.Puller == user && TryComp<PullerComponent>(user, out var holder) && holder.Pulling == target
-            && TryComp<SunriseGrabbedComponent>(target, out var grab) && grab.Stage >= SunriseGrabStage.Hard;
+            && TryComp<SunriseGrabbedComponent>(target, out var grab)
+            && (plannedStage ?? grab.Stage) >= SunriseGrabStage.Hard;
     }
 
     private bool DoCombatThrow(EntityUid user, EntityUid target, Vector2 direction, float speed)
@@ -384,10 +387,20 @@ public sealed partial class SharedGrabSystem : EntitySystem
     /// <summary>Усиливает собственный захват приёмом без повторного ввода и изменения отката атаки.</summary>
     public bool TryTightenGrab(EntityUid user, EntityUid target, SunriseGrabStage stage)
     {
+        return CanTightenGrab(user, target, stage) && TryComp<PullerComponent>(user, out var puller)
+            && TryGrab((user, puller), target, stage);
+    }
+
+    /// <summary>Проверяет принадлежность захвата, защиту и свободную руку до выполнения приёма.</summary>
+    public bool CanTightenGrab(EntityUid user, EntityUid target, SunriseGrabStage stage)
+    {
         return _net.IsServer && TryComp<PullerComponent>(user, out var puller) && puller.Pulling == target
             && TryComp<SunriseGrabbedComponent>(target, out var grab) && stage > grab.Stage
             && stage is SunriseGrabStage.Hard or SunriseGrabStage.Suffocate
-            && _interaction.InRangeUnobstructed(user, target) && TryGrab((user, puller), target, stage);
+            && _interaction.InRangeUnobstructed(user, target)
+            && TryComp<MeleeWeaponComponent>(user, out var melee) && CanGrab((user, puller), target, melee, true)
+            && (!_hands.TryGetActiveItem(user, out var active) || !HasComp<HandcuffComponent>(active))
+            && (stage != SunriseGrabStage.Suffocate || _hands.TryGetEmptyHand(user, out _));
     }
 
     private bool TryGrab(Entity<PullerComponent> ent, EntityUid target, SunriseGrabStage? requested = null)

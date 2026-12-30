@@ -24,6 +24,7 @@ public sealed partial class MartialComboSystem : EntitySystem
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private MartialEvaluationSystem _evaluation = default!;
+    [Dependency] private MartialExecutorSystem _executor = default!;
 
     public override void Initialize()
     {
@@ -53,6 +54,7 @@ public sealed partial class MartialComboSystem : EntitySystem
 
     private void OnShutdown(Entity<MartialKnowledgeComponent> ent, ref ComponentShutdown args)
     {
+        _executor.ClearStatuses(ent.Owner);
         if (TryComp<MartialRuntimeComponent>(ent.Owner, out var runtime))
         {
             runtime.Counters.Clear();
@@ -313,8 +315,7 @@ public sealed partial class MartialComboSystem : EntitySystem
             return true;
         }
 
-        Commit(user, runtime, move, candidate.Start, candidate.End, power);
-        return true;
+        return Commit(user, runtime, move, candidate.Start, candidate.End, power);
     }
 
     private void FinishPending(EntityUid user, MartialRuntimeComponent runtime, PendingMartialMove pending)
@@ -342,24 +343,33 @@ public sealed partial class MartialComboSystem : EntitySystem
         return true;
     }
 
-    private void Commit(EntityUid user, MartialRuntimeComponent runtime, MartialMovePrototype move, int start, int end,
+    private bool Commit(EntityUid user, MartialRuntimeComponent runtime, MartialMovePrototype move, int start, int end,
         float power)
     {
         if (!TryComp<MartialKnowledgeComponent>(user, out var knowledge) || knowledge.Active is not { } style
             || start < 0 || end <= start || end > runtime.History.Count)
-            return;
+            return false;
 
         var input = runtime.History[end - 1];
         var ev = new MartialMoveMatchedEvent(move, input) { Power = power };
         RaiseLocalEvent(user, ref ev);
         if (!ev.Succeeded || !TryComp<MartialKnowledgeComponent>(user, out knowledge) || knowledge.Active != style
             || start < 0 || end <= start || end > runtime.History.Count)
-            return;
+            return false;
+
+        var result = _executor.TryExecute(move, input, power);
+        if (result is not (MartialExecutionResult.Completed or MartialExecutionResult.Partial))
+            return false;
 
         if (move.Cooldown > 0)
             runtime.Cooldowns[move.ID] = _timing.CurTime + TimeSpan.FromSeconds(move.Cooldown);
         if (move.CooldownGroup is { } group && (move.GroupCooldown ?? move.Cooldown) > 0)
             runtime.GroupCooldowns[group] = _timing.CurTime + TimeSpan.FromSeconds(move.GroupCooldown ?? move.Cooldown);
+
+        // Эффекты могли сменить школу или очистить историю; откат уже выполненного приёма остаётся на теле.
+        if (!TryComp<MartialKnowledgeComponent>(user, out knowledge) || knowledge.Active != style
+            || end > runtime.History.Count)
+            return true;
 
         switch (move.Consume ?? _styles.ResolveSettings(style).Consume)
         {
@@ -370,6 +380,7 @@ public sealed partial class MartialComboSystem : EntitySystem
                 runtime.History.RemoveRange(start, end - start);
                 break;
         }
+        return true;
     }
 
     private void Reset(EntityUid user, MartialRuntimeComponent runtime)
