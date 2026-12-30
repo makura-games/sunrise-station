@@ -544,6 +544,9 @@
   - type: Tag
     tags:
     - Underwear
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
 
 - type: entity
   parent: ClothingUniformBase

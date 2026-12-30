@@ -55,6 +55,8 @@
   - type: Tag
     tags:
     - Underwear
+    - ClothMade
+    - Recyclable
   - type: ContainerContainer
     containers:
       storagebase: !type:ContainerSlot
