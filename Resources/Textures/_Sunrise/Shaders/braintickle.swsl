@@ -53,7 +53,7 @@ void fragment() {
 
         highp float luma = dot(col, vec3(0.299, 0.587, 0.114));
         col = clamp(mix(vec3(luma), col, 2.4), 0.0, 1.0);
-    } else {
+    } else if (mode < 3.5) {
         // bt4: Оригинальный кроваво-чёрный монохром + жёсткий контраст + багровая виньетка
         highp float luma = dot(col, vec3(0.299, 0.587, 0.114));
         luma = clamp((luma - 0.35) * 2.4 + 0.35, 0.0, 1.0);
@@ -64,6 +64,13 @@ void fragment() {
         highp float dist = length(centered);
         highp float vignette = smoothstep(0.25, 0.72, dist) * (0.75 + 0.25 * sin(time * 7.0));
         col = mix(col, vec3(0.18, 0.0, 0.02), vignette);
+    } else {
+        // Режим 4: Высокая яркость + агрессивное усиление красного при поимке силуэтом
+        highp vec3 bright = pow(clamp(col, 0.0, 1.0), vec3(0.62)) * 1.35;
+        col = vec3(
+            clamp(bright.r * 1.65 + 0.22, 0.0, 1.0),
+            clamp(bright.g * 0.48, 0.0, 1.0),
+            clamp(bright.b * 0.48, 0.0, 1.0));
     }
 
     highp vec3 finalRgb = mix(baseCol.rgb, clamp(col, 0.0, 1.0), intensity);

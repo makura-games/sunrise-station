@@ -453,6 +453,103 @@ public sealed partial class SchizophreniaComponent : Component
 
     #endregion
 
+    #region Чёрный силуэт (Преследователь)
+
+    #region Чёрный силуэт (Преследователь)
+
+    /// <summary>
+    /// Длительность первой фазы вступления со звуком <see cref="ShadowStalkerInitialSound"/> (в секундах).
+    /// </summary>
+    [DataField]
+    public float ShadowStalkerInitialDuration = 15f;
+
+    /// <summary>
+    /// Дополнительная пауза тишины после <see cref="ShadowStalkerInitialSound"/> перед появлением силуэта и запуском погони (в секундах).
+    /// </summary>
+    [DataField]
+    public float ShadowStalkerSilenceDelay = 3f;
+
+    /// <summary>
+    /// Длительность погони чёрного силуэта после его появления (в секундах).
+    /// </summary>
+    [DataField]
+    public float ShadowStalkerChaseDuration = 15f;
+
+    /// <summary>
+    /// Длительность плавного ухода виньетки и музыки в конце погони при успешном побеге (в секундах).
+    /// </summary>
+    [DataField]
+    public float ShadowStalkerFadeOutDuration = 1.5f;
+
+    /// <summary>
+    /// На сколько тайлов/сек скорость чёрного силуэта меньше скорости бега цели.
+    /// </summary>
+    [DataField]
+    public float ShadowStalkerSpeedOffset = 0.7f;
+
+    /// <summary>
+    /// Минимальный радиус спавна чёрного силуэта от игрока (в тайлах, на краю обзора).
+    /// </summary>
+    [DataField]
+    public float MinShadowStalkerSpawnRadius = 8.5f;
+
+    /// <summary>
+    /// Максимальный радиус спавна чёрного силуэта от игрока (в тайлах, за пределами прямой видимости).
+    /// </summary>
+    [DataField]
+    public float MaxShadowStalkerSpawnRadius = 13f;
+
+    /// <summary>
+    /// Радиус, в котором все живые люди становятся невидимыми для игрока во время ивента (в тайлах).
+    /// </summary>
+    [DataField]
+    public float ShadowStalkerHideRadius = 20f;
+
+    /// <summary>
+    /// Дистанция касания, на которой чёрный силуэт ловит игрока (в тайлах).
+    /// </summary>
+    [DataField]
+    public float ShadowStalkerCatchDistance = 0.9f;
+
+    /// <summary>
+    /// Урон стаминой при поимке чёрным силуэтом (вводит в стамина-крит).
+    /// </summary>
+    [DataField]
+    public float ShadowStalkerStaminaDamage = 150f;
+
+    /// <summary>
+    /// Длительность эффекта «зависшего и дёргающегося экрана» при поимке (в секундах).
+    /// </summary>
+    [DataField]
+    public float ShadowStalkerCrashDuration = 1f;
+
+    /// <summary>
+    /// Эмоут крика, срабатывающий при поимке чёрным силуэтом.
+    /// </summary>
+    [DataField]
+    public ProtoId<EmotePrototype> ShadowStalkerScreamEmote = "Scream";
+
+    /// <summary>
+    /// Звук первой фазы вступления (длительностью <see cref="ShadowStalkerInitialDuration"/>).
+    /// </summary>
+    [DataField]
+    public SoundSpecifier? ShadowStalkerInitialSound = new SoundPathSpecifier("/Audio/_Sunrise/Effects/Schizophrenia/initial.ogg");
+
+    /// <summary>
+    /// Музыка/звук погони, включающийся при появлении чёрного силуэта.
+    /// </summary>
+    [DataField]
+    public SoundSpecifier? ShadowStalkerChaseSound = new SoundPathSpecifier("/Audio/_Sunrise/Effects/Schizophrenia/chase.ogg");
+
+
+    /// <summary>
+    /// Звук поимки и «краша», проигрываемый в течение <see cref="ShadowStalkerCrashDuration"/> при касании силуэта.
+    /// </summary>
+    [DataField]
+    public SoundSpecifier? ShadowStalkerCrashSound = new SoundPathSpecifier("/Audio/_Sunrise/Effects/Schizophrenia/caught.ogg");
+
+    #endregion
+
     #region Одинаковые лица окружающих (Синдром Капгра)
 
     /// <summary>
@@ -969,8 +1066,11 @@ public enum HallucinationType : byte
     BrainTickle,
     BloodyCorpses,
     CultistAbduction,
-    SameFace
+    SameFace,
+    ShadowStalker,
+    ShadowStalkerCaught
 }
+
 
 /// <summary>
 /// Сетевое событие, отправляемое с сервера конкретному клиенту для запуска галлюцинации.
@@ -1021,3 +1121,4 @@ public sealed partial class SchizophreniaAdminActionEvent(
     public HallucinationType Type = type;
     public string? CustomText = customText;
 }
+    #endregion

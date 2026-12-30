@@ -102,6 +102,8 @@ schizophrenia-ui-btn-speech-replace = Галлюцинация: подмена �
 schizophrenia-ui-btn-bloody-corpses = Галлюцинация: окровавленные трупы вокруг
 schizophrenia-ui-btn-cultist-abduction = Похищение культистами (во сне/заставить заснуть)
 schizophrenia-ui-btn-same-face = Галлюцинация: все на одно лицо
+schizophrenia-ui-btn-shadow-stalker = Галлюцинация: чёрный силуэт
+
 
 
 

@@ -21,6 +21,12 @@ public sealed partial class HallucinationEntityComponent : Component
     public bool IsRusher;
 
     /// <summary>
+    /// Является ли фантом чёрным силуэтом, преследующим игрока и вводящим его в стамина-крит при касании.
+    /// </summary>
+    [DataField, AutoNetworkedField]
+    public bool IsShadowStalker;
+
+    /// <summary>
     /// Единственный игрок, который видит эту галлюцинацию.
     /// </summary>
     [DataField, AutoNetworkedField]

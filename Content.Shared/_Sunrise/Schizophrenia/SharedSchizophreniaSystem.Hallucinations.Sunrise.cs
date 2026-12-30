@@ -118,7 +118,7 @@ public sealed partial class SharedSchizophreniaSystem
     #region Обработчики событий
 
     [SubscribeLocalEvent]
-    private void OnHallucinationMeleeHit(Entity<HallucinationEntityComponent> ent, ref MeleeHitEvent args)
+    public void OnHallucinationMeleeHit(Entity<HallucinationEntityComponent> ent, ref MeleeHitEvent args)
     {
         args.Handled = true;
         if (args.HitEntities.Count == 0 || !Exists(ent.Comp.Viewer))
@@ -129,7 +129,7 @@ public sealed partial class SharedSchizophreniaSystem
     }
 
     [SubscribeLocalEvent]
-    private void OnHallucinationUnequippedHand(Entity<HallucinationEntityComponent> ent, ref GotUnequippedHandEvent args)
+    public void OnHallucinationUnequippedHand(Entity<HallucinationEntityComponent> ent, ref GotUnequippedHandEvent args)
     {
         if (TryComp<HallucinationEntityComponent>(args.User, out var ownerHallu) && ownerHallu.HasShot)
             return;
@@ -138,7 +138,7 @@ public sealed partial class SharedSchizophreniaSystem
     }
 
     [SubscribeLocalEvent]
-    private void OnHallucinationInteract(Entity<HallucinationEntityComponent> ent, ref InteractHandEvent args)
+    public void OnHallucinationInteract(Entity<HallucinationEntityComponent> ent, ref InteractHandEvent args)
     {
         if (HasComp<ItemComponent>(ent.Owner))
         {
@@ -155,7 +155,7 @@ public sealed partial class SharedSchizophreniaSystem
     }
 
     [SubscribeLocalEvent]
-    private void OnHallucinationBeforeEquipHand(Entity<HallucinationEntityComponent> ent, ref BeforeGettingEquippedHandEvent args)
+    public void OnHallucinationBeforeEquipHand(Entity<HallucinationEntityComponent> ent, ref BeforeGettingEquippedHandEvent args)
     {
         if (HasComp<HallucinationEntityComponent>(args.User))
             return;
@@ -165,41 +165,41 @@ public sealed partial class SharedSchizophreniaSystem
     }
 
     [SubscribeLocalEvent]
-    private void OnHallucinationAttemptShoot(Entity<HallucinationEntityComponent> ent, ref AttemptShootEvent args)
+    public void OnHallucinationAttemptShoot(Entity<HallucinationEntityComponent> ent, ref AttemptShootEvent args)
     {
         args.Cancelled = true;
     }
 
     [SubscribeLocalEvent]
-    private void OnHallucinationAttacked(Entity<HallucinationEntityComponent> ent, ref AttackedEvent args)
+    public void OnHallucinationAttacked(Entity<HallucinationEntityComponent> ent, ref AttackedEvent args)
     {
         if (ent.Comp.DespawnOnHit)
             CleanupHallucination(ent.Owner);
     }
 
     [SubscribeLocalEvent]
-    private void OnHallucinationDisarmed(Entity<HallucinationEntityComponent> ent, ref DisarmedEvent args)
+    public void OnHallucinationDisarmed(Entity<HallucinationEntityComponent> ent, ref DisarmedEvent args)
     {
         if (ent.Comp.DespawnOnHit)
             CleanupHallucination(ent.Owner);
     }
 
     [SubscribeLocalEvent]
-    private void OnHallucinationThrowHit(Entity<HallucinationEntityComponent> ent, ref ThrowDoHitEvent args)
+    public void OnHallucinationThrowHit(Entity<HallucinationEntityComponent> ent, ref ThrowDoHitEvent args)
     {
         if (ent.Comp.DespawnOnHit)
             CleanupHallucination(ent.Owner);
     }
 
     [SubscribeLocalEvent]
-    private void OnHallucinationProjectileHit(Entity<HallucinationEntityComponent> ent, ref ProjectileHitEvent args)
+    public void OnHallucinationProjectileHit(Entity<HallucinationEntityComponent> ent, ref ProjectileHitEvent args)
     {
         if (ent.Comp.DespawnOnHit)
             CleanupHallucination(ent.Owner);
     }
 
     [SubscribeLocalEvent]
-    private void OnHallucinationExplosion(Entity<HallucinationEntityComponent> ent, ref GetExplosionResistanceEvent args)
+    public void OnHallucinationExplosion(Entity<HallucinationEntityComponent> ent, ref GetExplosionResistanceEvent args)
     {
         if (ent.Comp.DespawnOnHit)
             CleanupHallucination(ent.Owner);
@@ -636,3 +636,9 @@ public readonly record struct UpdateSuicideCloneEvent(HallucinationEntityCompone
 /// </summary>
 [ByRefEvent]
 public readonly record struct PhantomCleanedUpEvent(EntityUid DeletingUid);
+
+/// <summary>
+/// Локальное событие для касания силуэта.
+/// </summary>
+[ByRefEvent]
+public readonly record struct ShadowStalkerCaughtEvent(EntityUid Viewer);

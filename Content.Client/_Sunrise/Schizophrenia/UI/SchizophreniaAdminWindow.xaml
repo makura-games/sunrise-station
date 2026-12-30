@@ -33,6 +33,7 @@
                 <Button Name="BtnBrainTickle" Text="{Loc 'schizophrenia-ui-btn-brain-tickle'}" />
                 <Button Name="BtnCultistAbduction" Text="{Loc 'schizophrenia-ui-btn-cultist-abduction'}" />
                 <Button Name="BtnSameFace" Text="{Loc 'schizophrenia-ui-btn-same-face'}" />
+                <Button Name="BtnShadowStalker" Text="{Loc 'schizophrenia-ui-btn-shadow-stalker'}" />
             </BoxContainer>
         </ScrollContainer>
     </BoxContainer>

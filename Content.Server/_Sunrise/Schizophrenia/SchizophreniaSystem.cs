@@ -1,4 +1,5 @@
 using Content.Server.Chat.Systems;
+using Content.Server.Damage.Systems;
 using Content.Server.Popups;
 using Content.Shared._Sunrise.Schizophrenia;
 using Content.Shared._Sunrise.TTS;
@@ -11,6 +12,7 @@ using Content.Shared.Medical;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Movement.Systems;
 using Content.Shared.Nutrition;
 using Content.Shared.Popups;
 using Content.Shared.StatusEffectNew;
@@ -41,9 +43,13 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     [Dependency] private StatusEffectsSystem _status = default!;
     [Dependency] private SleepingSystem _sleeping = default!;
     [Dependency] private PvsOverrideSystem _pvs = default!;
+    [Dependency] private StaminaSystem _stamina = default!;
+    [Dependency] private MovementSpeedModifierSystem _moveSpeed = default!;
 
     private readonly Dictionary<EntityUid, SchizophreniaComponent> _tempAbductions = new();
     private readonly Dictionary<EntityUid, (TimeSpan EndTime, ProtoId<TTSVoicePrototype>? VoiceId, EntityUid? Template, ICommonSession Session)> _activeSameFace = new();
+    private readonly Dictionary<EntityUid, (TimeSpan SpawnTime, float ChaseDuration)> _pendingShadowStalkers = new();
+    private readonly Dictionary<EntityUid, TimeSpan> _pendingShadowStalkerDowns = new();
 
 
     private enum HallucinationTier : byte
@@ -76,14 +82,16 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     private static readonly HallucinationType[] HeavyHallucinations =
     [
         HallucinationType.BloodyCorpses,
-        HallucinationType.FakeSuicide
+        HallucinationType.FakeSuicide,
+        HallucinationType.ShadowStalker
     ];
 
     private static readonly HashSet<HallucinationType> OneTimePerRoundEvents =
     [
         HallucinationType.SpaceTeleport,
         HallucinationType.BloodyCorpses,
-        HallucinationType.FakeSuicide
+        HallucinationType.FakeSuicide,
+        HallucinationType.ShadowStalker
     ];
 
     public override void Initialize()
@@ -98,6 +106,29 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+
+        var stalkerQuery = EntityQueryEnumerator<HallucinationEntityComponent>();
+        while (stalkerQuery.MoveNext(out var stalkerUid, out var hallu))
+        {
+            if (!hallu.IsShadowStalker || TerminatingOrDeleted(stalkerUid) || EntityManager.IsQueuedForDeletion(stalkerUid))
+                continue;
+
+            if (!Exists(hallu.Viewer))
+            {
+                CleanupHallucination(stalkerUid);
+                continue;
+            }
+
+            var viewerComp = CompOrNull<SchizophreniaComponent>(hallu.Viewer) ?? new SchizophreniaComponent();
+            var viewerPos = _transform.GetMapCoordinates(hallu.Viewer);
+            var stalkerPos = _transform.GetMapCoordinates(stalkerUid);
+
+            if (viewerPos.MapId == stalkerPos.MapId &&
+                (viewerPos.Position - stalkerPos.Position).Length() <= viewerComp.ShadowStalkerCatchDistance)
+            {
+                HandleShadowStalkerCatch(stalkerUid, hallu.Viewer, viewerComp);
+            }
+        }
 
         var now = _timing.CurTime;
         var query = EntityQueryEnumerator<SchizophreniaComponent, ActorComponent>();
@@ -152,6 +183,57 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                     ClearSameFaceOverride(uid);
             }
         }
+        if (_pendingShadowStalkers.Count > 0)
+        {
+            List<EntityUid>? readyStalkers = null;
+            foreach (var (uid, data) in _pendingShadowStalkers)
+            {
+                if (!Exists(uid) || now >= data.SpawnTime)
+                {
+                    readyStalkers ??= new List<EntityUid>();
+                    readyStalkers.Add(uid);
+                }
+            }
+
+            if (readyStalkers != null)
+            {
+                foreach (var uid in readyStalkers)
+                {
+                    if (_pendingShadowStalkers.Remove(uid, out var data) && Exists(uid))
+                    {
+                        var stalkerComp = CompOrNull<SchizophreniaComponent>(uid) ?? new SchizophreniaComponent();
+                        if (!_status.HasStatusEffect(uid, stalkerComp.SuppressionStatusEffect))
+                            SpawnShadowStalker(uid, stalkerComp, data.ChaseDuration);
+                    }
+                }
+            }
+        }
+        if (_pendingShadowStalkerDowns.Count > 0)
+        {
+            List<EntityUid>? readyDowns = null;
+            foreach (var (uid, downTime) in _pendingShadowStalkerDowns)
+            {
+                if (!Exists(uid) || now >= downTime)
+                {
+                    readyDowns ??= new List<EntityUid>();
+                    readyDowns.Add(uid);
+                }
+            }
+
+            if (readyDowns != null)
+            {
+                foreach (var uid in readyDowns)
+                {
+                    _pendingShadowStalkerDowns.Remove(uid);
+                    if (!Exists(uid))
+                        continue;
+
+                    var downComp = CompOrNull<SchizophreniaComponent>(uid) ?? new SchizophreniaComponent();
+                    _stamina.TakeStaminaDamage(uid, downComp.ShadowStalkerStaminaDamage, visual: false);
+                    _chat.TryEmoteWithChat(uid, downComp.ShadowStalkerScreamEmote, ignoreActionBlocker: true);
+                }
+            }
+        }
     }
 
 
@@ -176,6 +258,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         _alerts.ClearAlert(ent.Owner, ent.Comp.SeverityAlert);
         EndCultistAbduction(ent.Owner, ent.Comp, screamOnWake: false);
         CleanupAllHallucinationsForViewer(ent.Owner);
+        _pendingShadowStalkerDowns.Remove(ent.Owner);
 
         if (TryComp<ActorComponent>(ent.Owner, out var actor))
             RaiseNetworkEvent(new SchizophreniaClearEffectsEvent(), actor.PlayerSession);
@@ -492,6 +575,19 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                         customText,
                         templateEntity: GetNetEntity(template)),
                     session);
+                break;
+            case HallucinationType.ShadowStalker:
+                if (!CanAssignPersonalLayer(target))
+                    return false;
+
+                var introTotal = comp.ShadowStalkerInitialDuration + comp.ShadowStalkerSilenceDelay;
+                var chaseDur = comp.ShadowStalkerChaseDuration;
+                _pendingShadowStalkers[target] = (_timing.CurTime + TimeSpan.FromSeconds(introTotal), chaseDur);
+
+                RaiseNetworkEvent(
+                    new SchizophreniaHallucinationEvent(type, GetNetEntity(target), introTotal + chaseDur),
+                    session);
+                duration = introTotal + chaseDur + comp.ShadowStalkerFadeOutDuration;
                 break;
 
             default:

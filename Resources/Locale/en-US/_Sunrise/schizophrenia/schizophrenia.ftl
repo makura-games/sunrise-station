@@ -80,6 +80,7 @@ schizophrenia-ui-btn-airlock-steps = Hallucination: airlock and footsteps behind
 schizophrenia-ui-btn-speech-replace = Hallucination: replace others' speech
 schizophrenia-ui-btn-bloody-corpses = Hallucination: bloody corpses around
 schizophrenia-ui-btn-same-face = Hallucination: everyone looks the same
+schizophrenia-ui-btn-shadow-stalker = Hallucination: shadow stalker
 
 
 schizophrenia-voice-kill-1 = A voice whispers: "{$player}, kill {$target}."

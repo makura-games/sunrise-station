@@ -71,6 +71,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     [Dependency] private SharedVisualBodySystem _visualBody = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private IClyde _clyde = default!;
 
 
     private static readonly ProtoId<ShaderPrototype> BrainTickleShader = "BrainTickleAcid";
@@ -97,6 +98,11 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     private VignetteState _suicideVignette;
     private VignetteState _corpsesVignette;
     private EntityUid? _bloodyCorpsesStream;
+
+    private TimeSpan _stalkerChaseStartTime;
+    private SoundSpecifier? _pendingChaseSound;
+    private EntityUid? _stalkerAudioStream;
+    private ScreenCrashOverlay? _crashOverlay;
 
     private SpaceHallucinationOverlay? _spaceOverlay;
     private TimeSpan _spaceOverlayEndTime;
@@ -185,6 +191,26 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                 EndSameFaceIllusion();
             else
                 UpdateSameFaceIllusion();
+        }
+        if (_stalkerChaseStartTime != TimeSpan.Zero && now >= _stalkerChaseStartTime)
+        {
+            _stalkerChaseStartTime = TimeSpan.Zero;
+            _stalkerAudioStream = _audio.Stop(_stalkerAudioStream);
+            if (_pendingChaseSound != null)
+            {
+                _stalkerAudioStream = _audio.PlayGlobal(
+                    _pendingChaseSound,
+                    Filter.Local(),
+                    recordReplay: false,
+                    AudioParams.Default.WithVolume(2f))?.Entity;
+                _pendingChaseSound = null;
+            }
+        }
+
+        if (_crashOverlay != null && now >= _crashOverlay.EndTime)
+        {
+            RemoveOverlay(_crashOverlay);
+            _crashOverlay = null;
         }
 
         UpdatePendingWallSteps(now);
@@ -287,6 +313,14 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                     : _random.NextFloat(comp.MinSameFaceDuration, comp.MaxSameFaceDuration);
                 var template = ev.TemplateEntity != null ? GetEntity(ev.TemplateEntity.Value) : EntityUid.Invalid;
                 TriggerSameFaceIllusion(comp, sameFaceDur, template, ev.TemplatePrototype);
+                break;
+
+            case HallucinationType.ShadowStalker:
+                TriggerShadowStalkerIllusion(comp, ev.Duration);
+                break;
+
+            case HallucinationType.ShadowStalkerCaught:
+                TriggerShadowStalkerCrash(comp, ev.Duration > 0f ? ev.Duration : comp.ShadowStalkerCrashDuration);
                 break;
         }
     }
@@ -397,6 +431,11 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         EndBrainTickleIllusion();
         EndHideLivingIllusion();
         EndSameFaceIllusion();
+        _stalkerChaseStartTime = TimeSpan.Zero;
+        _pendingChaseSound = null;
+        _stalkerAudioStream = _audio.Stop(_stalkerAudioStream);
+        RemoveOverlay(_crashOverlay);
+        _crashOverlay = null;
 
         _speechReplaceEndTime = TimeSpan.Zero;
         _speechReplaceCustomText = null;
@@ -412,7 +451,8 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                _corpsesVignette.Overlay != null ||
                _suicideVignette.Overlay != null ||
                _hideLivingEndTime != TimeSpan.Zero ||
-               _sameFaceEndTime != TimeSpan.Zero;
+               _sameFaceEndTime != TimeSpan.Zero ||
+               _crashOverlay != null;
     }
 
     private void RemoveOverlay(Overlay? overlay)
@@ -696,10 +736,18 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         foreach (var child in control.Children)
             ApplyEyeRecursive(child, active);
     }
+
     [SubscribeLocalEvent(after: [typeof(DragDropSystem)])]
     private void OnHallucinationCanDrag(Entity<HallucinationEntityComponent> ent, ref CanDragEvent args)
     {
         args.Handled = false;
+    }
+
+    [SubscribeLocalEvent]
+    private void OnHallucinationClientStartup(Entity<HallucinationEntityComponent> ent, ref ComponentStartup args)
+    {
+        if (ent.Comp.IsShadowStalker && TryComp<SpriteComponent>(ent.Owner, out var sprite))
+            _sprite.SetColor((ent.Owner, sprite), Color.Black);
     }
 
     private static void HideSpriteViewsRecursive(Control control)
@@ -978,6 +1026,59 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         _hideLivingEndTime = _corpsesVignette.End;
         UpdateHideLivingIllusion();
     }
+
+    private void TriggerShadowStalkerIllusion(SchizophreniaComponent comp, float totalDuration)
+    {
+        EndHideLivingIllusion();
+        EndVignette(ref _corpsesVignette);
+        _stalkerAudioStream = _audio.Stop(_stalkerAudioStream);
+
+        var introTotal = comp.ShadowStalkerInitialDuration + comp.ShadowStalkerSilenceDelay;
+        var duration = totalDuration > 0f ? totalDuration : introTotal + comp.ShadowStalkerChaseDuration;
+
+        if (comp.ShadowStalkerInitialSound != null)
+        {
+            _stalkerAudioStream = _audio.PlayGlobal(
+                comp.ShadowStalkerInitialSound,
+                Filter.Local(),
+                recordReplay: false,
+                AudioParams.Default.WithVolume(2f))?.Entity;
+        }
+
+        _pendingChaseSound = comp.ShadowStalkerChaseSound;
+        _stalkerChaseStartTime = _timing.CurTime + TimeSpan.FromSeconds(introTotal);
+
+        // Затемнение и виньетка по углам на всё время вступления и погони
+        StartVignette(ref _corpsesVignette, duration, comp.ShadowStalkerFadeOutDuration, staticEdges: true);
+        _hideLivingRadius = comp.ShadowStalkerHideRadius;
+        _hideLivingEndTime = _corpsesVignette.End;
+        UpdateHideLivingIllusion();
+    }
+    private void TriggerShadowStalkerCrash(SchizophreniaComponent comp, float crashDuration)
+    {
+        EndHideLivingIllusion();
+        EndVignette(ref _corpsesVignette);
+        _stalkerChaseStartTime = TimeSpan.Zero;
+        _pendingChaseSound = null;
+        _stalkerAudioStream = _audio.Stop(_stalkerAudioStream);
+
+        if (comp.ShadowStalkerCrashSound != null)
+        {
+            _audio.PlayGlobal(
+                comp.ShadowStalkerCrashSound,
+                Filter.Local(),
+                recordReplay: false,
+                AudioParams.Default.WithVolume(2.5f));
+        }
+
+        RemoveOverlay(_crashOverlay);
+        _crashOverlay = new ScreenCrashOverlay(
+            _timing,
+            _protoManager,
+            _clyde,
+            _timing.CurTime + TimeSpan.FromSeconds(crashDuration));
+        _overlayManager.AddOverlay(_crashOverlay);
+    }
     private void UpdateHideLivingIllusion()
     {
         var localPlayer = _playerManager.LocalEntity;
@@ -1131,8 +1232,11 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                     ? 1f - Math.Clamp((float)((now - timeBox.End).TotalSeconds / (timeBox.FadeEnd - timeBox.End).TotalSeconds), 0f, 1f)
                     : 1f;
                 alpha = MathF.Min(fadeIn, fadeOut);
-                innerRadius = minSide * 0.42f;
-                outerRadius = maxPixelRadius * 1.05f;
+                innerRadius = minSide * 0.25f;
+                outerRadius = maxPixelRadius * 0.88f;
+
+                // Общее лёгкое затемнение всего экрана
+                handle.DrawRect(bounds, Color.Black.WithAlpha(0.32f * alpha));
             }
             else if (timeBox.End > now)
             {
@@ -1156,13 +1260,95 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             _shader.SetParameter("innerCircleMaxRadius", innerRadius);
             _shader.SetParameter("outerCircleRadius", outerRadius);
             _shader.SetParameter("outerCircleMaxRadius", outerRadius);
-            _shader.SetParameter("darknessAlphaOuter", staticEdges ? 0.85f * alpha : 1.0f);
+            _shader.SetParameter("darknessAlphaOuter", staticEdges ? 0.94f * alpha : 1.0f);
 
             handle.UseShader(_shader);
             handle.DrawRect(bounds, Color.Black);
             handle.UseShader(null);
         }
     }
+
+    private sealed class ScreenCrashOverlay(
+        IGameTiming timing,
+        IPrototypeManager protoManager,
+        IClyde clyde,
+        TimeSpan endTime) : Overlay
+    {
+        private readonly ShaderInstance _shader = protoManager.Index(BrainTickleShader).InstanceUnique();
+        public readonly TimeSpan EndTime = endTime;
+        private IRenderTexture? _frozenFrame;
+        private bool _captured;
+
+        public override OverlaySpace Space => OverlaySpace.ScreenSpace;
+        public override bool RequestScreenTexture => !_captured;
+
+        protected override void Draw(in OverlayDrawArgs args)
+        {
+            if (timing.CurTime >= EndTime)
+                return;
+
+            var handle = args.ScreenHandle;
+            var bounds = args.ViewportBounds;
+
+            // В первый кадр сохраняем снимок экрана с уже применённым ярко-красным шейдером (mode = 4.0)
+            if (!_captured && ScreenTexture != null)
+            {
+                _captured = true;
+                var texSize = ScreenTexture.Size;
+                _frozenFrame = clyde.CreateRenderTarget(
+                    texSize,
+                    new RenderTargetFormatParameters(RenderTargetColorFormat.Rgba8Srgb),
+                    name: "SchizoCrashFrozenFrame");
+
+                _shader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
+                _shader.SetParameter("time", 0f);
+                _shader.SetParameter("intensity", 1f);
+                _shader.SetParameter("mode", 4f);
+
+                var srcTex = ScreenTexture;
+                handle.RenderInRenderTarget(_frozenFrame, () =>
+                {
+                    handle.UseShader(_shader);
+                    handle.DrawTextureRect(srcTex, new UIBox2(Vector2i.Zero, texSize));
+                    handle.UseShader(null);
+                }, Color.Black);
+            }
+
+            if (_frozenFrame == null)
+                return;
+
+            var t = (float)timing.CurTime.TotalSeconds;
+
+            // Имитация заедания кадра: дискретный шаг каждые ~70 мс со сдвигом и горизонтальными разрывами
+            var tick = MathF.Floor(t * 14f);
+            var jitterX = (int)(MathF.Sin(tick * 12.9898f) * 14f);
+            var jitterY = (int)(MathF.Cos(tick * 78.233f) * 8f);
+
+            handle.DrawTextureRect(_frozenFrame.Texture, bounds.Translated(new Vector2i(jitterX, jitterY)));
+
+            // Горизонтальная полоса «разрыва» экрана при лаге/краше
+            var sliceTop = bounds.Top + (int)(bounds.Height * ((MathF.Sin(tick * 3.7f) + 1f) * 0.35f));
+            var sliceHeight = Math.Max(1, (int)(bounds.Height * 0.18f));
+            var sliceRect = new UIBox2(bounds.Left, sliceTop, bounds.Right, sliceTop + sliceHeight);
+
+            var srcHeight = _frozenFrame.Size.Y;
+            var uvTop = (int)(((float)(sliceTop - bounds.Top) / Math.Max(1, bounds.Height)) * srcHeight);
+            var uvBottom = (int)(((float)(sliceTop + sliceHeight - bounds.Top) / Math.Max(1, bounds.Height)) * srcHeight);
+
+            handle.DrawTextureRectRegion(
+                _frozenFrame.Texture,
+                sliceRect.Translated(new Vector2i((int)(-jitterX * 2.2f), 0)),
+                new UIBox2(0, uvTop, _frozenFrame.Size.X, uvBottom));
+        }
+
+        protected override void DisposeBehavior()
+        {
+            base.DisposeBehavior();
+            _frozenFrame?.Dispose();
+            _frozenFrame = null;
+        }
+    }
+
     private sealed class BrainTickleOverlay(
         IGameTiming timing,
         IPrototypeManager protoManager,

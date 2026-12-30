@@ -1,4 +1,5 @@
 using Content.Server.Chat.Managers;
+using Content.Server.Damage.Systems;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
@@ -20,6 +21,7 @@ using Content.Shared.IdentityManagement;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Components;
+using Content.Shared.Movement.Systems;
 using Content.Shared.NPC;
 using Content.Shared.NPC.Components;
 using Content.Shared.NPC.Prototypes;
@@ -195,6 +197,163 @@ public sealed partial class SchizophreniaSystem
 
         _sharedSchizo.FacePhantomToTarget(phantom, spawnCoords, target);
         return true;
+    }
+
+    [SubscribeLocalEvent]
+    private void OnShadowStalkerCaught(Entity<HallucinationEntityComponent> ent, ref ShadowStalkerCaughtEvent args)
+    {
+        var viewer = args.Viewer;
+        if (!Exists(viewer))
+            return;
+
+        var comp = CompOrNull<SchizophreniaComponent>(viewer) ?? new SchizophreniaComponent();
+
+        // Вводим игрока в стамина-крит и проигрываем крик
+        _stamina.TakeStaminaDamage(viewer, comp.ShadowStalkerStaminaDamage, visual: false);
+        _chat.TryEmoteWithChat(viewer, comp.ShadowStalkerScreamEmote, ignoreActionBlocker: true);
+
+        // Досрочно завершаем эффект виньетки и скрытия людей на клиенте
+        if (TryComp<SchizophreniaComponent>(viewer, out var ownedComp))
+        {
+            ownedComp.ActiveHallucinationEndTime = TimeSpan.Zero;
+            Dirty(viewer, ownedComp);
+        }
+
+        if (TryComp<ActorComponent>(viewer, out var actor))
+            RaiseNetworkEvent(new SchizophreniaClearEffectsEvent(), actor.PlayerSession);
+    }
+
+    /// <summary>
+    /// Спавнит чёрный силуэт гуманоида с ИИ за пределами прямой видимости, проходящий сквозь мебель, но не сквозь стены.
+    /// </summary>
+    /// <returns>True, если силуэт успешно заспавнен.</returns>
+    public bool SpawnShadowStalker(EntityUid target, SchizophreniaComponent comp, float duration)
+    {
+        if (!TryGetOrAssignPersonalLayer(target, out _))
+            return false;
+
+        // Ищем проходимую точку в радиусе края экрана, предпочтительно вне прямой видимости (за углом)
+        MapCoordinates spawnCoords = default;
+        var found = false;
+        for (var attempt = 0; attempt < 15; attempt++)
+        {
+            if (!_sharedSchizo.TryFindFreeSpawnCoords(
+                    target,
+                    comp.MinShadowStalkerSpawnRadius,
+                    comp.MaxShadowStalkerSpawnRadius,
+                    out var candidate,
+                    requireReachablePath: true))
+            {
+                continue;
+            }
+
+            spawnCoords = candidate;
+            found = true;
+
+            if (!_examine.InRangeUnOccluded(target, candidate, comp.MaxShadowStalkerSpawnRadius))
+                break;
+        }
+
+        // Фолбэк для маленьких помещений: ищем ближе, если на краю экрана нет проходимых клеток
+        if (!found)
+        {
+            found = _sharedSchizo.TryFindFreeSpawnCoords(
+                target,
+                3f,
+                comp.MaxShadowStalkerSpawnRadius,
+                out spawnCoords,
+                requireReachablePath: true);
+        }
+
+        if (!found)
+            return false;
+
+        var stalker = SpawnPhantomMob("MobHuman", spawnCoords, target, duration, despawnOnHit: false, despawnOnInteract: false);
+        _standing.Stand(stalker, force: true);
+        _metaData.SetEntityName(stalker, "???");
+
+        // Снимаем всю одежду
+        if (_inventory.TryGetSlots(stalker, out var slots))
+        {
+            foreach (var slot in slots)
+            {
+                if (_inventory.TryGetSlotEntity(stalker, slot.Name, out var item))
+                {
+                    _inventory.TryUnequip(stalker, slot.Name, silent: true, force: true);
+                    QueueDel(item.Value);
+                }
+            }
+        }
+
+        // Делаем силуэт полностью чёрным
+        _visualBody.ApplyProfile(stalker, new OrganProfileData
+        {
+            Sex = Sex.Male,
+            SkinColor = Color.Black,
+            EyeColor = Color.Black
+        });
+
+        if (TryComp<HallucinationEntityComponent>(stalker, out var hallu))
+        {
+            hallu.IsShadowStalker = true;
+            Dirty(stalker, hallu);
+        }
+
+        // Оставляем коллизию ТОЛЬКО со стенами (WallLayer), чтобы проходить сквозь столы, стулья и перегородки
+        if (TryComp<FixturesComponent>(stalker, out var fixtures))
+        {
+            foreach (var (id, fixture) in fixtures.Fixtures)
+            {
+                _physics.SetCollisionMask(stalker, id, fixture, (int)CollisionGroup.WallLayer, manager: fixtures);
+                _physics.SetCollisionLayer(stalker, id, fixture, 0, manager: fixtures);
+            }
+        }
+
+        // Настраиваем скорость ровно на ShadowStalkerSpeedOffset (0.7) ниже текущей скорости бега игрока
+        var targetSprint = TryComp<MovementSpeedModifierComponent>(target, out var targetMove)
+            ? targetMove.CurrentSprintSpeed
+            : 4.5f;
+        var stalkerSpeed = Math.Max(1.0f, targetSprint - comp.ShadowStalkerSpeedOffset);
+        _moveSpeed.ChangeBaseSpeed(stalker, stalkerSpeed * 0.6f, stalkerSpeed, 20f);
+
+        // Включаем ИИ преследования через HTN
+        EnsureComp<InputMoverComponent>(stalker);
+        EnsureComp<MobMoverComponent>(stalker);
+        _tag.RemoveTag(stalker, FootstepSoundTag);
+
+        var factionComp = EnsureComp<NpcFactionMemberComponent>(stalker);
+        _faction.ClearFactions((stalker, factionComp));
+        _faction.AggroEntity((stalker, EnsureComp<FactionExceptionComponent>(stalker)), target);
+
+        var htn = EnsureComp<HTNComponent>(stalker);
+        htn.RootTask = new HTNCompoundTask { Task = HostileCritterTask };
+        _npc.WakeNPC(stalker, htn);
+
+        return true;
+    }
+
+    private void HandleShadowStalkerCatch(EntityUid stalkerUid, EntityUid viewer, SchizophreniaComponent comp)
+    {
+        CleanupHallucination(stalkerUid);
+
+        // Ставим падение в стамина-крит и крик в очередь ровно через ShadowStalkerCrashDuration (1 сек, после caught.ogg)
+        _pendingShadowStalkerDowns[viewer] = _timing.CurTime + TimeSpan.FromSeconds(comp.ShadowStalkerCrashDuration);
+
+        if (TryComp<SchizophreniaComponent>(viewer, out var ownedComp))
+        {
+            ownedComp.ActiveHallucinationEndTime = TimeSpan.Zero;
+            Dirty(viewer, ownedComp);
+        }
+
+        if (TryComp<ActorComponent>(viewer, out var actor))
+        {
+            RaiseNetworkEvent(
+                new SchizophreniaHallucinationEvent(
+                    HallucinationType.ShadowStalkerCaught,
+                    GetNetEntity(viewer),
+                    comp.ShadowStalkerCrashDuration),
+                actor.PlayerSession);
+        }
     }
 
     /// <summary>
