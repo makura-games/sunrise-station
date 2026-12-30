@@ -7,7 +7,7 @@ namespace Content.Client._Sunrise.Schizophrenia.UI;
 
 /// <summary>
 /// Окно управления галлюцинациями выбранного персонажа для администраторов.
-/// </summary>
+/// </summary> 
 [GenerateTypedNameReferences]
 public sealed partial class SchizophreniaAdminWindow : DefaultWindow
 {
