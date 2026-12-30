@@ -72,6 +72,12 @@ public sealed class SurveyQuestion
 [Serializable, NetSerializable]
 public sealed class SurveyDefinition
 {
+    public const string CommunityKind = "community";
+    public const string PlaytestKind = "playtest";
+
+    /// <summary>Голосование из одного вопроса. Остальные опросы — анкеты.</summary>
+    public bool IsVote => Kind == CommunityKind;
+
     public required Guid Id { get; init; }
     public required int Revision { get; init; }
     public required string Kind { get; init; }

@@ -24,6 +24,12 @@ public sealed class SurveyRoundContext
     // Режимы и правила раунда: они общие для всех его участников.
     private readonly HashSet<string> _common = [];
 
+    /// <summary>
+    /// Раунд завершён. До этого режим и правила не учитываются: иначе подборка опросов
+    /// раскрыла бы скрытый режим призраку, который ещё может вернуться в раунд.
+    /// </summary>
+    public bool Finished { get; set; }
+
     /// <summary>В раунде не было ни одного участника.</summary>
     public bool Empty => _players.Count == 0;
 
@@ -82,7 +88,7 @@ public sealed class SurveyRoundContext
 
         foreach (var context in form.Contexts)
         {
-            if (own.Contains(context) || _common.Contains(context))
+            if (own.Contains(context) || Finished && _common.Contains(context))
                 return true;
         }
 

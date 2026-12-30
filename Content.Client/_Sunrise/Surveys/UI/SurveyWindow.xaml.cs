@@ -20,11 +20,13 @@ public sealed partial class SurveyWindow : DefaultWindow
     private const int MinimumVisibleResponses = 10;
     private int _completed;
     private bool _sending;
+    // Отправленная анкета. Её могли закрыть крестиком до ответа сервера, поэтому _current для этого не подходит.
+    private Guid? _submitted;
     private bool _community;
     private bool _busy;
     private int _refreshTenths;
 
-    private static bool IsVote(SurveyFormState form) => form.Definition.Kind == "community";
+    private static bool IsVote(SurveyFormState form) => form.Definition.IsVote;
 
     private enum Section { Tests, Community, Petitions, History }
     private static readonly Color Background = Color.FromHex("#1E1E22");
@@ -495,6 +497,13 @@ public sealed partial class SurveyWindow : DefaultWindow
 
         if (Body.ChildCount == 0)
             Body.AddChild(SurveyQuestionControl.Plain(Loc.GetString(community ? "sunrise-surveys-no-votes" : "sunrise-surveys-empty"), true));
+
+        // Анкету закрыли во время отправки: ждём ответ в списке, чтобы не начать вторую отправку.
+        if (_submitted != null)
+        {
+            SetBusy(true);
+            Message(Loc.GetString("sunrise-surveys-sending"));
+        }
     }
 
     // Порядок тем задаёт первая анкета каждой темы в серверной выдаче.
@@ -579,7 +588,7 @@ public sealed partial class SurveyWindow : DefaultWindow
 
     private void ShowForm(SurveyFormState form, bool auto = false)
     {
-        if (_savedScroll != null)
+        if (_savedScroll != null || _submitted != null)
             return;
 
         ClearPage(keepDetail: true);
@@ -691,6 +700,7 @@ public sealed partial class SurveyWindow : DefaultWindow
             return;
 
         _sending = true;
+        _submitted = _current.Definition.Id;
         UpdateForm();
         Message(Loc.GetString("sunrise-surveys-sending"));
         Submitted?.Invoke(new SubmitSurveyEvent(_current.Definition.Id, _current.Definition.Revision, _current.Answers()));
@@ -710,8 +720,7 @@ public sealed partial class SurveyWindow : DefaultWindow
 
     public void ShowResult(SurveySubmissionResultEvent receipt, SurveyFormState[] remaining)
     {
-        var finished = receipt.Result is SurveyResult.Success or SurveyResult.AlreadySubmitted or SurveyResult.Closed
-            or SurveyResult.RevisionMismatch or SurveyResult.InsufficientPlaytime;
+        var finished = receipt.Result.IsFinal();
         if (_pendingVote is { } vote && vote.Form.Definition.Id == receipt.SurveyId)
         {
             _pendingVote = null;
@@ -726,11 +735,23 @@ public sealed partial class SurveyWindow : DefaultWindow
             return;
         }
 
-        if (_current?.Definition.Id != receipt.SurveyId)
+        if (_submitted != receipt.SurveyId && _current?.Definition.Id != receipt.SurveyId)
             return;
 
-        var title = TitleOf(_current.Definition);
+        _submitted = null;
         _forms = remaining;
+        if (receipt.Result is SurveyResult.Success or SurveyResult.AlreadySubmitted)
+            _completed++;
+
+        if (_current?.Definition.Id != receipt.SurveyId)
+        {
+            UpdateCounts(_petitionTotal);
+            ShowList(_community);
+            Message(ResultMessage(receipt.Result, false));
+            return;
+        }
+
+        var title = TitleOf(_current.Definition);
         _sending = false;
         if (finished)
         {
@@ -759,7 +780,6 @@ public sealed partial class SurveyWindow : DefaultWindow
             Body.AddChild(Card(SurveyQuestionControl.Strong(title)));
             if (receipt.Result is SurveyResult.Success or SurveyResult.AlreadySubmitted)
             {
-                _completed++;
                 SurveyProgress.Text = Loc.GetString("sunrise-surveys-progress",
                     ("done", _completed), ("total", _completed + remaining.Count(f => !IsVote(f))));
                 Footer.Visible = SurveyProgress.Visible = true;

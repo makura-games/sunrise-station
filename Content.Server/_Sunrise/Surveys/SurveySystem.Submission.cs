@@ -19,7 +19,7 @@ public sealed partial class SurveySystem
 
         if (visit.Sending)
             return;
-        if (visit.NextSubmit > Now || visit.Waiting || _pending >= Capacity)
+        if (visit.NextSubmit > Now || visit.Waiting || _actions.Pending >= Capacity)
         {
             Reply(SurveyResult.RateLimited);
             return;
@@ -80,7 +80,7 @@ public sealed partial class SurveySystem
 
         var source = visit.Starts.GetValueOrDefault(form.Id, SurveySource.Button);
         visit.Sending = true;
-        Run(client, () => client.SubmitAsync(form.Id, submission), receipt =>
+        Run(client, _actions, () => client.SubmitAsync(form.Id, submission), receipt =>
         {
             if (receipt?.Result == SurveyResult.Success)
             {

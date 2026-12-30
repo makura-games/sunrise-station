@@ -37,13 +37,23 @@ public sealed partial class SurveySystem : EntitySystem
     private bool _refreshing;
     private int _failures;
     private int _catalogGeneration;
-    private int _pending;
+    // Загрузка состояний после раунда не должна занимать места у отправки ответов и подписей.
+    private readonly RequestPool _loads = new();
+    private readonly RequestPool _actions = new();
+    // Подписи, подтверждённые во время обновления каталога: в ответе сайта их может ещё не быть.
+    private readonly Dictionary<Guid, int> _newSignatures = new();
+    private string[] _rejectedForms = [];
     public long HttpRequests => _api?.Requests ?? 0;
 
     private TimeSpan Now => _timing.RealTime;
     private int Capacity => Math.Clamp(_cfg.GetCVar(Vars.SurveysMaxParallelRequests), 1, 16);
     private bool Fresh => _catalog != null && (Now - _lastSuccess).TotalSeconds <=
         Math.Max(1, _cfg.GetCVar(Vars.SurveysCacheMaxAge));
+
+    private sealed class RequestPool
+    {
+        public int Pending;
+    }
 
     public override void Initialize()
     {
@@ -76,7 +86,9 @@ public sealed partial class SurveySystem : EntitySystem
         _catalog = null;
         _unknownContexts = [];
         _authorNames.Clear();
-        _pending = _failures = 0;
+        _rejectedForms = [];
+        _newSignatures.Clear();
+        _loads.Pending = _actions.Pending = _failures = 0;
         _refreshing = false;
         _nextRefresh = TimeSpan.Zero;
     }
@@ -116,9 +128,9 @@ public sealed partial class SurveySystem : EntitySystem
     }
 
     // Только очередь завершений пересекает границу игрового потока.
-    private void Run<T>(SurveyApiClient client, Func<Task<T>> work, Action<T?> finish) where T : class
+    private void Run<T>(SurveyApiClient client, RequestPool pool, Func<Task<T>> work, Action<T?> finish) where T : class
     {
-        _pending++;
+        pool.Pending++;
         _ = Task.Run(async () =>
         {
             T? result = null;
@@ -139,7 +151,7 @@ public sealed partial class SurveySystem : EntitySystem
                 if (_api != client)
                     return;
 
-                _pending--;
+                pool.Pending--;
                 if (error != null)
                     Log.Warning("Survey request failed: {Error}", error);
                 finish(result);
@@ -162,9 +174,11 @@ public sealed partial class SurveySystem : EntitySystem
             return "Surveys inactive (disabled or configuration incomplete).";
 
         var age = _catalog == null ? "n/a" : $"{(Now - _lastSuccess).TotalSeconds:F0}s";
+        var rejected = _rejectedForms.Length == 0 ? "none" : string.Join(", ", _rejectedForms);
         var unknown = _unknownContexts.Length == 0 ? "none" : string.Join(", ", _unknownContexts);
         return $"Server: {_server}, cached: {_catalog?.Forms.Length ?? 0}, age: {age}, " +
-               $"fresh: {Fresh}, refresh failures: {_failures}, pending: {_pending}, HTTP: {HttpRequests}, " +
+               $"fresh: {Fresh}, refresh failures: {_failures}, loading: {_loads.Pending}, sending: {_actions.Pending}, " +
+               $"HTTP: {HttpRequests}, rejected surveys: {rejected}, " +
                $"unknown round contexts: {unknown}";
     }
 
@@ -187,26 +201,18 @@ public sealed partial class SurveySystem : EntitySystem
                 if (InLobby(session))
                 {
                     _visits.TryAdd(session.UserId.UserId,
-                        new Visit(session, Now + TimeSpan.FromSeconds(15), false) { Passive = true });
+                        new Visit(session, Now + CatalogTimeout, false) { Passive = true });
                 }
             }
         }
 
-        if (!_refreshing && Now >= _nextRefresh && _pending < Capacity)
+        // Обновление каталога всегда одно, поэтому свободного места среди загрузок не ждёт.
+        if (!_refreshing && Now >= _nextRefresh)
         {
             _refreshing = true;
+            _newSignatures.Clear();
             var current = _catalog;
-            Run(client, () => client.RefreshAsync(current), result =>
-            {
-                // Не затираем более позднее подтверждение подписи старым ответом каталога.
-                if (ReferenceEquals(current, _catalog))
-                    OnRefreshed(result);
-                else
-                {
-                    _refreshing = false;
-                    RequestRefresh();
-                }
-            });
+            Run(client, _loads, () => client.RefreshAsync(current), OnRefreshed);
         }
 
         if (Now < _nextBatch)
@@ -229,14 +235,29 @@ public sealed partial class SurveySystem : EntitySystem
         }
 
         if (!ReferenceEquals(_catalog, next))
+        {
+            CheckRejected(next);
             CheckContexts(next);
-        _catalog = next;
+        }
+
+        // Не затираем более позднее подтверждение подписи старым ответом каталога.
+        _catalog = WithSignatures(next, _newSignatures);
         if (!_loadingAuthors && next.PetitionAuthors.Count > 0)
             _ = LoadAuthors(next);
         _lastSuccess = Now;
         _failures = 0;
         var interval = Math.Min(_cfg.GetCVar(Vars.SurveysRefreshInterval), _cfg.GetCVar(Vars.SurveysCacheMaxAge));
         _nextRefresh = Now + TimeSpan.FromSeconds(Math.Max(1, interval));
+    }
+
+    private void CheckRejected(SurveyCatalog catalog)
+    {
+        if (_rejectedForms.SequenceEqual(catalog.Rejected))
+            return;
+
+        _rejectedForms = catalog.Rejected;
+        if (_rejectedForms.Length > 0)
+            Log.Warning("Surveys skipped, this build cannot read them: {Ids}", string.Join(", ", _rejectedForms));
     }
 
     private bool InLobby(ICommonSession session) =>

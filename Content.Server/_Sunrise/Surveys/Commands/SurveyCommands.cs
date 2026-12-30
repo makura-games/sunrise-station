@@ -5,33 +5,29 @@ using Robust.Shared.Console;
 namespace Content.Server._Sunrise.Surveys.Commands;
 
 [AdminCommand(AdminFlags.Server)]
-public sealed partial class SurveyRefreshCommand : IConsoleCommand
+public sealed partial class SurveyRefreshCommand : LocalizedEntityCommands
 {
-    [Dependency] private IEntityManager _entities = default!;
+    [Dependency] private SurveySystem _surveys = default!;
 
-    public string Command => "surveysrefresh";
-    public string Description => "Запросить обновление каталога опросов.";
-    public string Help => Command;
+    public override string Command => "surveysrefresh";
 
-    public void Execute(IConsoleShell shell, string argStr, string[] args)
+    public override void Execute(IConsoleShell shell, string argStr, string[] args)
     {
-        shell.WriteLine(_entities.System<SurveySystem>().RequestRefresh()
-            ? "Обновление каталога запрошено."
-            : "Опросы выключены или не настроены.");
+        shell.WriteLine(_surveys.RequestRefresh()
+            ? Loc.GetString("cmd-surveysrefresh-requested")
+            : Loc.GetString("cmd-surveysrefresh-inactive"));
     }
 }
 
 [AdminCommand(AdminFlags.Server)]
-public sealed partial class SurveyStatusCommand : IConsoleCommand
+public sealed partial class SurveyStatusCommand : LocalizedEntityCommands
 {
-    [Dependency] private IEntityManager _entities = default!;
+    [Dependency] private SurveySystem _surveys = default!;
 
-    public string Command => "surveysstatus";
-    public string Description => "Показать состояние каталога опросов.";
-    public string Help => Command;
+    public override string Command => "surveysstatus";
 
-    public void Execute(IConsoleShell shell, string argStr, string[] args)
+    public override void Execute(IConsoleShell shell, string argStr, string[] args)
     {
-        shell.WriteLine(_entities.System<SurveySystem>().GetStatus());
+        shell.WriteLine(_surveys.GetStatus());
     }
 }

@@ -77,7 +77,8 @@ public sealed partial class SurveySystem
             return;
         }
 
-        if (visit.PetitionPending || visit.Sending || visit.NextPetition > Now + TimeSpan.FromMilliseconds(600) || _pending >= Capacity)
+        if (visit.PetitionPending || visit.Sending || visit.NextPetition > Now + TimeSpan.FromMilliseconds(600) ||
+            _actions.Pending >= Capacity)
         {
             Send(new PetitionResponseEvent(SurveyResult.RateLimited), session);
             return;
@@ -97,8 +98,12 @@ public sealed partial class SurveySystem
         }
 
         visit.PetitionPending = true;
-        Run(client, () => client.ChangePetitionAsync(visit.Id, seconds, msg, session.Name), response =>
+        Run(client, _actions, () => client.ChangePetitionAsync(visit.Id, seconds, msg, session.Name), response =>
         {
+            // Счётчик общий, поэтому обновляем его, даже если подписавший уже ушёл.
+            if (msg.Action != PetitionAction.Propose && response is { Result: SurveyResult.Success })
+                UpdateSignatures(msg.Id, response.Signatures);
+
             if (!Current(visit))
                 return;
 
@@ -121,20 +126,32 @@ public sealed partial class SurveySystem
                     state.Signed.Add(msg.Id);
                 else
                     state.Signed.Remove(msg.Id);
-
-                if (_catalog is { } catalog)
-                {
-                    _catalog = catalog with
-                    {
-                        ETag = null,
-                        Petitions = catalog.Petitions.Select(p => p.Id == msg.Id
-                            ? p with { Signatures = response.Signatures } : p).ToArray(),
-                    };
-                }
             }
 
             SendPetitions(visit, msg.Page);
         });
+    }
+
+    private void UpdateSignatures(Guid id, int count)
+    {
+        if (_refreshing)
+            _newSignatures[id] = count;
+        if (_catalog is { } catalog)
+            _catalog = WithSignatures(catalog, new Dictionary<Guid, int> { [id] = count });
+    }
+
+    // Изменённый каталог больше не соответствует своему ETag: следующее обновление загрузит его целиком.
+    private static SurveyCatalog WithSignatures(SurveyCatalog catalog, Dictionary<Guid, int> signatures)
+    {
+        if (signatures.Count == 0)
+            return catalog;
+
+        return catalog with
+        {
+            ETag = null,
+            Petitions = catalog.Petitions.Select(p => signatures.TryGetValue(p.Id, out var count)
+                ? p with { Signatures = count } : p).ToArray(),
+        };
     }
 
     private void SendPetitions(Visit visit, int page)
@@ -155,7 +172,7 @@ public sealed partial class SurveySystem
             Signed = state.Signed.Contains(p.Id),
             Eligible = seconds >= p.MinPlaytimeSeconds,
         }).ToArray();
-        return new PetitionPage(items, (page + 1) * size < _catalog.Petitions.Length, state.Pending)
+        return new PetitionPage(items, state.Pending)
         {
             Total = _catalog.Petitions.Length,
             OwnTotal = state.Proposals.Length,

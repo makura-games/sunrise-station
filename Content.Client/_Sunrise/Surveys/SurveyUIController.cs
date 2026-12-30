@@ -306,7 +306,7 @@ public sealed partial class SurveyUIController : UIController, IOnSystemChanged<
     {
         foreach (var form in forms)
         {
-            if (form.Definition.Kind == "playtest" && form.HasAnswers)
+            if (!form.Definition.IsVote && form.HasAnswers)
                 _drafts[form.Definition.Id] = form;
         }
     }
@@ -384,8 +384,7 @@ public sealed partial class SurveyUIController : UIController, IOnSystemChanged<
             return;
 
         _sending = null;
-        if (receipt.Result is SurveyResult.Success or SurveyResult.AlreadySubmitted or SurveyResult.Closed
-            or SurveyResult.RevisionMismatch or SurveyResult.InsufficientPlaytime)
+        if (receipt.Result.IsFinal())
         {
             _forms = _forms.Where(f => f.Definition.Id != receipt.SurveyId).ToArray();
             UpdateButton();

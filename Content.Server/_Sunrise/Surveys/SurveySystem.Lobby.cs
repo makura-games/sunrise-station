@@ -10,6 +10,10 @@ namespace Content.Server._Sunrise.Surveys;
 
 public sealed partial class SurveySystem
 {
+    // Сборка каталога дорогая. Повторные открытия окна чаще этого срока получают один общий ответ.
+    private static readonly TimeSpan CatalogDelay = TimeSpan.FromSeconds(1);
+    private static readonly TimeSpan CatalogTimeout = TimeSpan.FromSeconds(15);
+
     // Новый вход заменяет объект целиком. Поздний результат старого запроса теряет силу.
     private sealed class Visit(ICommonSession session, TimeSpan deadline, bool auto)
     {
@@ -17,6 +21,7 @@ public sealed partial class SurveySystem
         public Guid Id => Session.UserId.UserId;
         public TimeSpan Deadline = deadline;
         public TimeSpan NextRequest;
+        public TimeSpan NextCatalog;
         public TimeSpan NextLibrary;
         public TimeSpan NextPetitionList;
         public long HttpBefore;
@@ -52,7 +57,7 @@ public sealed partial class SurveySystem
 
         // При входе на сервер окно автоматически не открываем — только показываем счётчик на кнопке.
         var session = ev.PlayerSession;
-        var visit = new Visit(session, Now + TimeSpan.FromSeconds(15), false)
+        var visit = new Visit(session, Now + CatalogTimeout, false)
         {
             Passive = true,
             Started = Now,
@@ -76,7 +81,7 @@ public sealed partial class SurveySystem
             if (!InLobby(session))
                 continue;
 
-            var visit = new Visit(session, Now + TimeSpan.FromSeconds(15), true)
+            var visit = new Visit(session, Now + CatalogTimeout, true)
             {
                 Waiting = true,
                 Started = Now,
@@ -123,7 +128,7 @@ public sealed partial class SurveySystem
 
         visit.Auto = visit.Passive = visit.GhostReminder = false;
         visit.Waiting = true;
-        visit.Deadline = Now + TimeSpan.FromSeconds(15);
+        visit.Deadline = Now + CatalogTimeout;
         Log.Debug("Surveys open: refresh={Refresh}, cached={Cached}", msg.Refresh, visit.State != null);
         Serve(visit);
     }
@@ -133,7 +138,7 @@ public sealed partial class SurveySystem
         visit.State = null;
         visit.NeedState = true;
         visit.Failed = false;
-        visit.Deadline = Now + TimeSpan.FromSeconds(15);
+        visit.Deadline = Now + CatalogTimeout;
         _nextBatch = TimeSpan.Zero;
     }
 
@@ -152,6 +157,10 @@ public sealed partial class SurveySystem
     private void Serve(Visit visit)
     {
         if (!visit.Waiting && visit.Library == null && visit.PetitionPage == null)
+            return;
+
+        // Игрок ещё ничего не запрашивал: загрузка ждёт своей очереди, отсчёт начнётся вместе с ней.
+        if (visit.NeedState && (visit.Passive || visit.Auto))
             return;
 
         var expired = Now >= visit.Deadline;
@@ -178,7 +187,7 @@ public sealed partial class SurveySystem
             SendPetitions(visit, page);
         }
 
-        if (!visit.Waiting)
+        if (!visit.Waiting || Now < visit.NextCatalog)
             return;
 
         if (visit.Failed || expired || !Fresh && !_refreshing && _failures > 0)
@@ -233,8 +242,6 @@ public sealed partial class SurveySystem
         return result;
     }
 
-    private sealed record Age(int? Days);
-
     private void CheckVisits(SurveyApiClient client)
     {
         if (_visits.Count == 0)
@@ -249,15 +256,19 @@ public sealed partial class SurveySystem
             }
 
             Serve(visit);
-            if (visit.Checking || _pending >= Capacity)
+            if (visit.Checking || _loads.Pending >= Capacity)
                 continue;
 
             if (visit.NeedState)
             {
                 visit.Checking = true;
                 visit.NeedState = false;
-                Run(client, () => client.StateAsync(visit.Id), state =>
+                if (visit.Passive || visit.Auto)
+                    visit.Deadline = Now + CatalogTimeout;
+                Run(client, _loads, () => client.StateAsync(visit.Id), state =>
                 {
+                    // Место освободилось: следующего игрока берём сразу, не дожидаясь очередного обхода.
+                    _nextBatch = TimeSpan.Zero;
                     if (!Current(visit))
                         return;
 
@@ -276,6 +287,8 @@ public sealed partial class SurveySystem
             visit.Auto, visit.Passive, (Now - visit.Started).TotalMilliseconds, HttpRequests - visit.HttpBefore);
         var passive = visit.Passive;
         visit.Waiting = visit.Passive = false;
+        if (!passive)
+            visit.NextCatalog = Now + CatalogDelay;
         if (result == SurveyResult.Success)
         {
             visit.Offered.Clear();

@@ -79,7 +79,7 @@ public sealed partial class SurveySystem
                 _ghostChecks.Remove(id);
 
             visit.Started = Now;
-            visit.Deadline = Now + TimeSpan.FromSeconds(15);
+            visit.Deadline = Now + CatalogTimeout;
             visit.HttpBefore = HttpRequests;
             visit.Auto = false;
             visit.NeedState = visit.State == null || visit.Failed;

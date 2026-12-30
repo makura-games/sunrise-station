@@ -197,7 +197,7 @@ public sealed class SurveyQuestionControl : BoxContainer
         foreach (var (key, button) in _options)
         {
             button.Pressed = selected.Contains(key);
-            if (_state.Definition.Kind == "community")
+            if (_state.Definition.IsVote)
             {
                 if (button.Pressed)
                     button.AddStyleClass(StyleClass.Positive);

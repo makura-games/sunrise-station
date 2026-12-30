@@ -64,6 +64,7 @@ public sealed partial class SurveySystem
         }
 
         CollectRound();
+        _round.Finished = true;
     }
 
     // Secret подставляет правила выбранного режима, но текущим режимом раунда его не делает.
@@ -73,16 +74,15 @@ public sealed partial class SurveySystem
         _round.AddPreset(ev.Preset);
     }
 
-    /// <summary>Подходит ли опрос игроку по контексту раунда прямо сейчас. Нужен для диагностики и тестов.</summary>
-    internal bool IsRelevant(ICommonSession session, SurveyDefinition form) =>
-        RoundFor(session) is { } round && round.Matches(session.UserId.UserId, form);
-
     // Завершённый раунд становится контекстом для лобби. Перезапуск без участников его не затирает,
     // но собранные правила всё равно сбрасывает, чтобы они не перешли в следующий раунд.
     private void FinishRound()
     {
         if (!_round.Empty)
+        {
+            _round.Finished = true;
             _finished = _round;
+        }
 
         _round = new SurveyRoundContext();
     }
@@ -100,11 +100,7 @@ public sealed partial class SurveySystem
                 AddRoles(user, (mindId.Value, mind));
         }
 
-        if (!_round.Has(user))
-            return _finished;
-
-        CollectRound();
-        return _round;
+        return _round.Has(user) ? _round : _finished;
     }
 
     // Режим и правила общие для всех участников раунда.
@@ -150,7 +146,11 @@ public sealed partial class SurveySystem
     // Сайт не сверяет ID условий с прототипами этой сборки. Незнакомый ID опрос не ломает, но привязка молча не сработает.
     private void CheckContexts(SurveyCatalog catalog)
     {
-        _unknownContexts = catalog.Forms.SelectMany(f => f.Contexts).Distinct().Where(c => !KnownContext(c)).ToArray();
+        var unknown = catalog.Forms.SelectMany(f => f.Contexts).Distinct().Where(c => !KnownContext(c)).ToArray();
+        if (_unknownContexts.SequenceEqual(unknown))
+            return;
+
+        _unknownContexts = unknown;
         if (_unknownContexts.Length > 0)
             Log.Warning("Survey round contexts refer to unknown prototypes: {Contexts}", string.Join(", ", _unknownContexts));
     }

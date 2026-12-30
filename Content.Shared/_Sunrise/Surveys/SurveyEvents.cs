@@ -30,6 +30,13 @@ public enum SurveyResult : byte
     RateLimited,
 }
 
+public static class SurveyResultExtensions
+{
+    /// <summary>Повторять отправку этой версии опроса незачем: игроку она больше не доступна.</summary>
+    public static bool IsFinal(this SurveyResult result) => result is SurveyResult.Success or SurveyResult.AlreadySubmitted
+        or SurveyResult.Closed or SurveyResult.RevisionMismatch or SurveyResult.InsufficientPlaytime;
+}
+
 [Serializable, NetSerializable]
 public sealed class RequestSurveysEvent(bool refresh = false) : EntityEventArgs
 {
@@ -47,8 +54,10 @@ public sealed class AvailableSurveysEvent(SurveyDefinition[] surveys, bool autoO
     /// <summary>Опросы из <see cref="Surveys"/>, подходящие к раунду игрока. В списке они идут первыми.</summary>
     public Guid[] Relevant { get; init; } = [];
 
-    /// <summary>Каталог пришёл без запроса клиента: обновляет счётчик на кнопке, но не открывает окно.</summary>
+    /// <summary>Вместе с каталогом нужно показать призраку приглашение пройти опрос.</summary>
     public bool GhostReminder { get; init; }
+
+    /// <summary>Каталог пришёл без запроса клиента: обновляет счётчик на кнопке, но не открывает окно.</summary>
     public bool Passive { get; init; }
     public SurveyResult Result { get; } = result;
 }

@@ -12,11 +12,6 @@ using Content.Shared._Sunrise.Surveys;
 
 namespace Content.Server._Sunrise.Surveys;
 
-public sealed record SurveyPlayer(Guid UserId, long PlaytimeSeconds)
-{
-    public Dictionary<string, long> Trackers { get; init; } = new();
-}
-
 public sealed record SurveyAccount(Guid UserId, long PlaytimeSeconds, string Ckey)
 {
     public Dictionary<string, long> Trackers { get; init; } = new();
@@ -29,6 +24,9 @@ public sealed record SurveyCatalog(SurveyDefinition[] Forms, string? ETag)
 {
     public Dictionary<Guid, Guid> PetitionAuthors { get; init; } = new();
     public PetitionItem[] Petitions { get; init; } = [];
+
+    /// <summary>ID анкет, которые эта сборка не смогла разобрать. Игрокам они не показываются.</summary>
+    public string[] Rejected { get; init; } = [];
 }
 
 public sealed record SurveyLibrary(SurveyLibraryItem[] Items, Dictionary<Guid, SurveyReport> Reports);
@@ -44,9 +42,6 @@ public sealed record SurveyVersion(Guid SurveyId, int Revision);
 /// <summary>Работает только со снимками данных, без доступа к игровым сессиям.</summary>
 public sealed class SurveyApiClient : IDisposable
 {
-    private sealed record Eligibility(EligiblePlayer[] Players);
-    private sealed record EligiblePlayer(Guid UserId, SurveyVersion[] Available);
-
     private static readonly JsonSerializerOptions Json = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
@@ -129,15 +124,33 @@ public sealed class SurveyApiClient : IDisposable
         if (root.GetProperty("server_id").GetString() != _server)
             throw new JsonException("Unexpected server");
 
-        var forms = root.GetProperty("surveys").EnumerateArray().Select(SurveyMapper.Read).ToArray();
-        if (forms.DistinctBy(f => f.Id).Count() != forms.Length)
+        var forms = new List<SurveyDefinition>();
+        var rejected = new List<string>();
+        foreach (var item in root.GetProperty("surveys").EnumerateArray())
+        {
+            try
+            {
+                forms.Add(SurveyMapper.Read(item));
+            }
+            // Разбор чужой схемы падает разными исключениями. Одна анкета не должна отключать весь каталог.
+            catch (Exception)
+            {
+                rejected.Add(FormId(item));
+            }
+        }
+
+        if (forms.DistinctBy(f => f.Id).Count() != forms.Count)
             throw new JsonException("Duplicate survey");
 
         var petitions = root.TryGetProperty("petitions", out var items)
             ? items.Deserialize<PetitionItem[]>(Json) ?? throw new JsonException()
             : [];
         // Идентификаторы авторов остаются на сервере.
-        var catalog = new SurveyCatalog(forms, response.Headers.ETag?.ToString()) { Petitions = petitions };
+        var catalog = new SurveyCatalog(forms.ToArray(), response.Headers.ETag?.ToString())
+        {
+            Petitions = petitions,
+            Rejected = rejected.ToArray(),
+        };
         if (petitions.Length != 0)
         {
             foreach (var item in items.EnumerateArray())
@@ -151,40 +164,15 @@ public sealed class SurveyApiClient : IDisposable
         return catalog;
     }
 
+    private static string FormId(JsonElement item) =>
+        item.ValueKind == JsonValueKind.Object && item.TryGetProperty("id", out var id) &&
+        id.ValueKind == JsonValueKind.String && id.TryGetGuid(out var guid)
+            ? guid.ToString()
+            : "unknown";
+
     // API требует Content-Length, поэтому размер тела должен быть известен до отправки.
     private static StringContent Body<T>(T payload) =>
         new(JsonSerializer.Serialize(payload, Json), Encoding.UTF8, "application/json");
-
-    public async Task<Dictionary<Guid, SurveyVersion[]>> EligibleAsync(SurveyCatalog catalog, SurveyPlayer[] players)
-    {
-        var result = players.ToDictionary(p => p.UserId, _ => new List<SurveyVersion>());
-        foreach (var forms in catalog.Forms.Chunk(100))
-        {
-            using var body = Body(new { players, survey_ids = forms.Select(f => f.Id) });
-            using var response = await PostAsync("eligibility", body, "eligibility").ConfigureAwait(false);
-            response.EnsureSuccessStatusCode();
-            var bytes = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
-            var batch = JsonSerializer.Deserialize<Eligibility>(bytes, Json) ?? throw new JsonException();
-            var seen = new HashSet<Guid>();
-            foreach (var player in batch.Players)
-            {
-                if (!seen.Add(player.UserId) || !result.TryGetValue(player.UserId, out var list))
-                    throw new JsonException("Unexpected player");
-
-                foreach (var version in player.Available)
-                {
-                    if (!forms.Any(f => f.Id == version.SurveyId && f.Revision == version.Revision))
-                        throw new JsonException("Catalog changed");
-                    list.Add(version);
-                }
-            }
-
-            if (seen.Count != players.Length)
-                throw new JsonException("Missing player");
-        }
-
-        return result.ToDictionary(p => p.Key, p => p.Value.ToArray());
-    }
 
     public async Task<SurveyReceipt> SubmitAsync(Guid surveyId, SurveySubmission submission)
     {

@@ -27,12 +27,12 @@ public static class SurveyMapper
     public static SurveyDefinition Read(JsonElement element)
     {
         var form = element.Deserialize<Form>(JsonOptions) ?? throw new JsonException();
-        if (form.SchemaVersion != 1 || form.Id == Guid.Empty || form.Revision <= 0 || form.Kind is not ("community" or "playtest") ||
+        if (form.SchemaVersion != 1 || form.Id == Guid.Empty || form.Revision <= 0 || form.Kind is not (SurveyDefinition.CommunityKind or SurveyDefinition.PlaytestKind) ||
             form.Title is not { Length: > 0 and <= 240 } || form.MinPlaytimeSeconds < 0 ||
             form.Questions is not { Length: >= 1 and <= 30 })
             throw new JsonException("Invalid survey header");
 
-        if (form.Kind == "community" && form.Questions is not [{ Type: not (null or SurveyQuestionType.Text) }])
+        if (form.Kind == SurveyDefinition.CommunityKind && form.Questions is not [{ Type: not (null or SurveyQuestionType.Text) }])
             throw new JsonException("A poll requires exactly one non-text question");
 
         var previous = new Dictionary<string, SurveyQuestion>();

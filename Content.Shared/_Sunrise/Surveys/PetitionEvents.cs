@@ -23,7 +23,7 @@ public sealed record PetitionProposal(Guid Id, string Title, string Description,
     string Created, int Goal, int Signatures);
 
 [Serializable, NetSerializable]
-public sealed record PetitionPage(PetitionItem[] Items, bool HasMore, bool Pending)
+public sealed record PetitionPage(PetitionItem[] Items, bool Pending)
 {
     public PetitionProposal[] Proposals { get; init; } = [];
     public int Total { get; init; }
