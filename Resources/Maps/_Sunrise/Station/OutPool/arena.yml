@@ -49613,7 +49613,7 @@ entities:
     - pos: -1.5,37.5
       parent: 6747
       type: Transform
-- proto: ComputerShipyard
+- proto: SunriseComputerShipyard
   entities:
   - uid: 3959
     components:

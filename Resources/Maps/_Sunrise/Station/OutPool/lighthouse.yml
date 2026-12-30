@@ -46312,7 +46312,7 @@ entities:
     - pos: -39.5,-11.5
       parent: 100
       type: Transform
-- proto: ComputerShipyard
+- proto: SunriseComputerShipyard
   entities:
   - uid: 19834
     components:

@@ -28,6 +28,9 @@ public sealed partial class ShipyardConsoleMenu : FancyWindow
         WithdrawButton.OnPressed += _ => OnWithdraw?.Invoke();
     }
 
+    /// <summary>
+    /// Обновляет баланс, условия продажи и каталог шаттлов по состоянию верфи.
+    /// </summary>
     public void UpdateState(ShipyardConsoleInterfaceState state)
     {
         CurrencyWithdrawalRow.Visible = state.AllowCurrencyWithdrawal && state.CurrencyStackType != null;

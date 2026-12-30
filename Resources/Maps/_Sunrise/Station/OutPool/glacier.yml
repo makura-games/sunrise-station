@@ -44812,7 +44812,7 @@ entities:
       pos: 31.5,-22.5
       parent: 2
       type: Transform
-- proto: ComputerShipyard
+- proto: SunriseComputerShipyard
   entities:
   - uid: 6312
     components:

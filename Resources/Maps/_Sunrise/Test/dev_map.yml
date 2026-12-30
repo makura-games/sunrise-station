@@ -12111,14 +12111,14 @@ entities:
     - type: Transform
       parent: 1
       pos: 66.5,64.5
-- proto: ComputerShipyard
+- proto: SunriseComputerShipyard
   entities:
   - uid: 3823
     components:
     - type: Transform
       parent: 1
       pos: 25.5,13.5
-- proto: ComputerShipyardSecurity
+- proto: SunriseComputerShipyardSecurity
   entities:
   - uid: 3824
     components:

@@ -129,7 +129,7 @@
 
 - type: entity
   parent: BaseComputerShipyard
-  id: ComputerShipyard
+  id: SunriseComputerShipyard
   name: salvage shipyard console
   description: Used to purchase and sell salvage shuttles.
   components:
@@ -148,7 +148,7 @@
     board: ShipyardComputerCircuitboard
 
 - type: entity
-  parent: ComputerShipyard
+  parent: SunriseComputerShipyard
   id: SunriseComputerShipyardMining
   name: mining shipyard console
   description: Used to purchase and sell mining shuttles.

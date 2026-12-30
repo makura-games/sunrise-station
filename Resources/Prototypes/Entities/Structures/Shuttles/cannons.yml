@@ -29,7 +29,7 @@
   - type: AutoShootGun
   - type: GunSignalControl
   - type: StaticPrice
-    price: 1500
+    price: 100 # Sunrise edit - снижаем доход от перепродажи вооружения покупных шаттлов
 
 # ---- Laser weapon branch ----
 # naming: LSE (Laser) + conventional power + suffix (c for PowerCage, e for wired energy) + Name

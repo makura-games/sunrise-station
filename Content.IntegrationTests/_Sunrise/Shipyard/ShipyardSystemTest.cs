@@ -44,6 +44,7 @@ public sealed partial class ShipyardSystemTest
         EntityUid station = default;
         EntityUid console = default;
         EntityUid actor = default;
+        var accountInitialized = false;
 
         await server.WaitPost(() =>
         {
@@ -52,7 +53,7 @@ public sealed partial class ShipyardSystemTest
             console = entities.SpawnEntity("SunriseShipyardTestConsole", testMap.GridCoords);
             actor = entities.SpawnEntity("MobHuman", testMap.GridCoords);
             var bank = entities.GetComponent<StationBankAccountComponent>(station);
-            Assert.That(cargo.TrySetBankAccount((station, bank), CargoAccount, 123), Is.True);
+            accountInitialized = cargo.TrySetBankAccount((station, bank), CargoAccount, 123);
             entities.AddComponent<ShipyardCurrencyAccountComponent>(station).Balances[currency] = 1000;
             var component = entities.GetComponent<ShipyardConsoleComponent>(console);
             component.CurrencyStackType = currency;
@@ -63,6 +64,10 @@ public sealed partial class ShipyardSystemTest
                 Actor = actor,
                 UiKey = ShipyardConsoleUiKey.Key,
             });
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(accountInitialized, Is.True);
             Assert.That(entities.GetComponent<ShipyardCurrencyAccountComponent>(station).Balances[currency], Is.Zero);
         });
 
@@ -189,6 +194,7 @@ public sealed partial class ShipyardSystemTest
         EntityUid actor = default;
         EntityUid shuttle = default;
         EntityUid protectedDock = default;
+        var accountInitialized = false;
 
         await server.WaitPost(() =>
         {
@@ -203,7 +209,7 @@ public sealed partial class ShipyardSystemTest
             actor = entities.SpawnEntity("MobHuman", testMap.GridCoords);
 
             var bank = entities.GetComponent<StationBankAccountComponent>(station);
-            Assert.That(cargo.TrySetBankAccount((station, bank), CargoAccount, InitialBalance), Is.True);
+            accountInitialized = cargo.TrySetBankAccount((station, bank), CargoAccount, InitialBalance);
 
             var consoleComponent = entities.GetComponent<ShipyardConsoleComponent>(console);
             consoleComponent.PurchaseDelay = TimeSpan.Zero;
@@ -216,6 +222,12 @@ public sealed partial class ShipyardSystemTest
             };
             entities.EventBus.RaiseLocalEvent(console, purchase);
 
+        });
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(accountInitialized, Is.True);
+            var bank = entities.GetComponent<StationBankAccountComponent>(station);
+            var consoleComponent = entities.GetComponent<ShipyardConsoleComponent>(console);
             Assert.That(cargo.TryGetAccount((station, bank), CargoAccount, out var balance), Is.True);
             Assert.That(balance, Is.EqualTo(InitialBalance - VesselPrice));
             Assert.That(consoleComponent.CurrentShuttle, Is.Null);

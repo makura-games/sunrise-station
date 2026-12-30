@@ -1,6 +1,6 @@
 ent-BaseComputerSunrise = компьютер
     .desc = { ent-BaseComputer.desc }
-ent-ComputerShipyard = консоль верфи утилизаторов
+ent-SunriseComputerShipyard = консоль верфи утилизаторов
     .desc = Используется для покупки и продажи шаттлов утилизаторов.
 ent-SunriseComputerShipyardMining = консоль верфи шахтёров
     .desc = Используется для покупки и продажи шахтёрских шаттлов.

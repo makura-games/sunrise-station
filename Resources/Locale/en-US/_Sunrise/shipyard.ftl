@@ -116,3 +116,4 @@ shipyard-console-withdraw-disabled = Currency withdrawal is not available at thi
 shipyard-console-withdraw-empty = There is no currency available to withdraw.
 shipyard-emergency-phone-access-denied = You do not have access to this emergency phone.
 shipyard-emergency-phone-terms = Retrieval: more than {$distance} meters from the station edge, on the same map. Refund: {$percent}% of the purchase price. Tug arrival: {$delay} seconds after the call. The shuttle must be empty.
+shipyard-emergency-phone-call-cancelled = The call to the dispatcher was interrupted.

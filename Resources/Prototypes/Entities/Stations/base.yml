@@ -43,7 +43,15 @@
 - type: entity
   id: BaseStationShuttles
   abstract: true
-  components: # Sunrise edit - утильские шаттлы и шаттлы СБ приобретаются на верфи
+  components:
+    # Sunrise edit start - утильские шаттлы и шаттлы СБ приобретаются на верфи
+    # - type: SpawnGridAndDockToStation
+    #   grids:
+    #     - gridPath: /Maps/_Sunrise/Shuttles/Salvage/mining.yml
+    #       priorityTag: DockMining
+    #     - gridPath: /Maps/_Sunrise/Shuttles/Security/security.yml
+    #       priorityTag: DockSecurity
+    # Sunrise edit end
 #    - type: StationCargoShuttle
 #      path: /Maps/Shuttles/cargo.yml
     - type: GridSpawn

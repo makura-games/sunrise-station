@@ -1,6 +1,6 @@
 ent-BaseComputerSunrise = computer
     .desc = { ent-BaseComputer.desc }
-ent-ComputerShipyard = salvage shipyard console
+ent-SunriseComputerShipyard = salvage shipyard console
     .desc = Used to purchase and sell salvage shuttles.
 ent-SunriseComputerShipyardMining = mining shipyard console
     .desc = Used to purchase and sell mining shuttles.

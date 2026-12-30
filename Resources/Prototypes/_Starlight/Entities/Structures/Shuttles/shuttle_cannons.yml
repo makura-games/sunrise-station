@@ -247,7 +247,7 @@
       tags:
       - Magazine60mmRocket
   - type: StaticPrice
-    price: 6000
+    price: 2500
 
 # M321-CHARYBDIS 'Thanatos' 280mm Railgun - Single-shot, manually loaded, extreme damage
 - type: entity
@@ -1018,4 +1018,4 @@
       tags:
       - PowerCage
   - type: StaticPrice
-    price: 28000
+    price: 5000

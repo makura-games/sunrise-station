@@ -254,7 +254,7 @@
   - type: Sprite
     state: cpu_supply
   - type: ComputerBoard
-    prototype: ComputerShipyard
+    prototype: SunriseComputerShipyard
   - type: StaticPrice
     price: 750
 

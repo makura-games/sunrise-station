@@ -86,7 +86,6 @@ public sealed partial class ShipyardSystem : EntitySystem
         base.Update(frameTime);
 
         UpdatePendingPurchases();
-        UpdateEmergencyCalls();
 
         for (var i = _pendingActions.Count - 1; i >= 0; i--)
         {

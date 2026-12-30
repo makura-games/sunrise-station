@@ -118,3 +118,4 @@ shipyard-console-withdraw-disabled = На этой верфи нельзя сн�
 shipyard-console-withdraw-empty = На счёте нет доступной для снятия валюты.
 shipyard-emergency-phone-access-denied = У вас нет доступа к этому аварийному телефону.
 shipyard-emergency-phone-terms = Эвакуация: дальше {$distance} метров от края станции, на той же карте. Возврат: {$percent}% цены покупки. Прибытие эвакуатора: через {$delay} секунд после разговора. Шаттл должен быть пустым.
+shipyard-emergency-phone-call-cancelled = Звонок диспетчеру прерван.
