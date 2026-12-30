@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Content.Server._Sunrise.Chat.Sanitization;
 using Content.Server.Store.Systems;
 using Content.Shared._Sunrise.Traitor.Uplink;
@@ -86,37 +87,74 @@ public sealed partial class HeadsetUplinkSystem : EntitySystem
             args.Cancel();
     }
 
-    private void OnTrySendChatMessage(EntityUid uid, WearingHeadsetUplinkComponent component, ref TrySendChatMessageEvent args)
+    private void OnTrySendChatMessage(Entity<WearingHeadsetUplinkComponent> ent, ref TrySendChatMessageEvent args)
     {
         if (args.Cancelled || args.IcChatType is not (InGameICChatType.Speak or InGameICChatType.Whisper))
             return;
 
-        if (!_actionBlocker.CanSpeak(uid))
+        if (!_actionBlocker.CanSpeak(ent.Owner))
             return;
 
-        if (!TryComp<HeadsetUplinkComponent>(component.Headset, out var headsetUplink)
+        if (!TryComp<HeadsetUplinkComponent>(ent.Comp.Headset, out var headsetUplink)
             || string.IsNullOrWhiteSpace(headsetUplink.Codephrase))
         {
             return;
         }
 
-        if (!TryComp<RemoteStoreComponent>(component.Headset, out var remoteStore))
-            return;
-
         var normalizedMessage = NormalizeSpokenPhrase(args.Message);
         if (!string.Equals(normalizedMessage, headsetUplink.Codephrase, StringComparison.OrdinalIgnoreCase))
             return;
 
-        args.Cancelled = true;
+        if (TryToggleUplink(ent))
+            args.Cancelled = true;
+    }
+
+    /// <summary>
+    /// Пытается переключить состояние блокировки аплинка на гарнитуре пользователя.
+    /// </summary>
+    public bool TryToggleUplink(Entity<WearingHeadsetUplinkComponent> ent)
+    {
+        if (!CanToggleUplink(ent, out var headsetUplink, out var remoteStore))
+            return false;
+
+        ToggleUplink(ent, headsetUplink, remoteStore);
+        return true;
+    }
+
+    /// <summary>
+    /// Проверяет, можно ли переключить аплинк на текущей гарнитуре пользователя.
+    /// </summary>
+    public bool CanToggleUplink(
+        Entity<WearingHeadsetUplinkComponent> ent,
+        [NotNullWhen(true)] out HeadsetUplinkComponent? headsetUplink,
+        [NotNullWhen(true)] out RemoteStoreComponent? remoteStore)
+    {
+        headsetUplink = null;
+        remoteStore = null;
+
+        if (!TryComp(ent.Comp.Headset, out headsetUplink))
+            return false;
+
+        if (!TryComp(ent.Comp.Headset, out remoteStore))
+            return false;
+
+        return true;
+    }
+
+    private void ToggleUplink(
+        Entity<WearingHeadsetUplinkComponent> ent,
+        HeadsetUplinkComponent headsetUplink,
+        RemoteStoreComponent remoteStore)
+    {
         headsetUplink.IsUnlocked = !headsetUplink.IsUnlocked;
 
         if (headsetUplink.IsUnlocked)
         {
-            _store.OpenSunriseHeadsetUplinkUi(uid, component.Headset, remoteStore);
+            _store.OpenSunriseHeadsetUplinkUi(ent.Owner, ent.Comp.Headset, remoteStore);
         }
         else
         {
-            _store.CloseSunriseHeadsetUplinkUi(uid, component.Headset);
+            _store.CloseSunriseHeadsetUplinkUi(ent.Owner, ent.Comp.Headset);
         }
     }
 
