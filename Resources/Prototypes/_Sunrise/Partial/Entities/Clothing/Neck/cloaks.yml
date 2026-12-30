@@ -268,3 +268,32 @@
     - Recyclable
     - WhitelistChameleon
     - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckLawyerbadge
+  components:
+  - type: Tag
+    tags:
+    - OpenNeck
+    - ClothMade
+    - WhitelistChameleon
+
+- type: !PartialOnly entity
+  id: ClothingOuterCoatBlueshield
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakContrib
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
