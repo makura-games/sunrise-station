@@ -97,7 +97,7 @@ public sealed partial class TtsTransferManager
         {
             var read = await stream.ReadAsync(buffer.AsMemory(offset));
             if (read == 0)
-                throw new EndOfStreamException("TTS packet ended unexpectedly.");
+                throw new IOException("TTS packet ended unexpectedly.");
 
             offset += read;
         }
