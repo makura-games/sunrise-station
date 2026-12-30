@@ -74,8 +74,8 @@ public sealed partial class TTSManager
         try
         {
             var timeout = _cfg.GetCVar(SunriseCCVars.TTSApiTimeout);
-            var cts = new CancellationTokenSource(TimeSpan.FromSeconds(timeout));
-            var response = await _httpClient.GetAsync(request, cts.Token);
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(timeout));
+            using var response = await _httpClient.GetAsync(request, cts.Token);
             if (!response.IsSuccessStatusCode)
             {
                 if (response.StatusCode == HttpStatusCode.TooManyRequests)
