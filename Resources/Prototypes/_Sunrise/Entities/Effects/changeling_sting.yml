@@ -1,0 +1,34 @@
+# Звук поглощения длится 9,79 секунды; крик и волна следуют после него.
+- type: entity
+  parent: AdminInstantEffectScreech
+  id: SunriseChangelingStingScreechEffect
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: StatusEffect
+  - type: TriggerOnGotInsertedIntoContainer
+    containerId: status-effects
+    keyOut: start
+  - type: TimerTrigger
+    keysIn: [ start ]
+    delay: 10
+    popup: null
+    examinable: false
+  - type: EmitSoundOnTrigger
+    keysIn: [ start ]
+    targetUser: true
+    sound:
+      collection: ChangelingDevourConsume
+      params:
+        maxDistance: 6
+  - type: ScreechOnTrigger
+    keysIn: [ timer ]
+  - type: EntityEffectOnTrigger
+    keysIn: [ timer ]
+    targetUser: true
+    effects:
+    - !type:Emote
+      emote: Scream
+      force: true
+      showInChat: true
+  - type: TimedDespawn
+    lifetime: 11

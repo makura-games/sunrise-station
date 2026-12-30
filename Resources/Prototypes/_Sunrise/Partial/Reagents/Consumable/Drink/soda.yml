@@ -23,94 +23,24 @@
   metabolisms:
     Digestion:
       effects:
-      - !type:Polymorph
-        prototype: ChangelingStingHuman
-        probability: 0.0008365
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingSting
-          min: 5
-      - !type:Polymorph
-        prototype: ChangelingStingReptilian
-        probability: 0.001682
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingSting
-          min: 5
-      - !type:Polymorph
-        prototype: ChangelingStingTajaran
-        probability: 0.0025154
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingSting
-          min: 5
-      - !type:Polymorph
-        prototype: ChangelingStingSlime
-        probability: 0.0033519
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingSting
-          min: 5
-      - !type:Polymorph
-        prototype: ChangelingStingMoth
-        probability: 0.0041974
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingSting
-          min: 5
-      - !type:Polymorph
-        prototype: ChangelingStingSwine
-        probability: 0.0050338
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingSting
-          min: 5
-      - !type:Polymorph
-        prototype: ChangelingStingResomi
-        probability: 0.0058673
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingSting
-          min: 5
-      - !type:Polymorph
-        prototype: ChangelingStingVox
-        probability: 0.0067128
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingSting
-          min: 5
-      - !type:Polymorph
-        prototype: ChangelingStingVulpkanin
-        probability: 0.0075493
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingSting
-          min: 5
-      - !type:Polymorph
-        prototype: ChangelingStingFelinid
-        probability: 0.0083857
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingSting
-          min: 5
-      - !type:Polymorph
-        prototype: ChangelingStingHumanoidXeno
-        probability: 0.0092312
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingSting
-          min: 5
-      - !type:Polymorph
-        prototype: ChangelingStingHumanRename
-        probability: 0.0100647
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChangelingSting
-          min: 5
+      - !type:NestedEffect
+        proto: SunriseChangelingStingScreech
+        probability: 0.05
+
+# Общий бросок шанса запускает звук поглощения, а затем крик и волну.
+- type: entityEffect
+  id: SunriseChangelingStingScreech
+  effects:
+  - !type:ModifyStatusEffect
+    effectProto: SunriseChangelingStingScreechEffect
+    time: null # Время жизни задаёт сам эффект, независимо от оставшегося объёма напитка.
 
 - type: !PartialOnly reagent
   id: DrGibb
   metabolisms:
+    Digestion:
+      metabolites:
+        DrGibb: 1
     Bloodstream:
       effects:
       - !type:PopupMessage
@@ -177,6 +107,8 @@
   id: PwrGame
   metabolisms:
     Digestion:
+      metabolites:
+        PwrGame: 1
       effects:
       - !type:Satiate
         satiationType: Thirst
@@ -216,6 +148,8 @@
   id: RootBeer
   metabolisms:
     Digestion:
+      metabolites:
+        RootBeer: 1
       effects:
       - !type:Satiate
         satiationType: Thirst
@@ -270,6 +204,8 @@
   id: RootBeerFloat
   metabolisms:
     Digestion:
+      metabolites:
+        RootBeerFloat: 1
       effects:
       - !type:Satiate
         satiationType: Thirst
@@ -324,6 +260,8 @@
   id: SolDry
   metabolisms:
     Digestion:
+      metabolites:
+        SolDry: 1
       effects:
       - !type:AdjustTemperature
         amount: -2000
@@ -430,6 +368,8 @@
   id: FourteenLoko
   metabolisms:
     Digestion:
+      metabolites:
+        FourteenLoko: 1
       effects: !Clear
       - !type:Satiate
         satiationType: Thirst
