@@ -322,14 +322,13 @@ public sealed partial class SchizophreniaSystem
     {
         // Завершаем активное похищение в компоненте на сущности (если есть)
         if (TryComp<SchizophreniaComponent>(target, out var ownedSchizo))
-            EndCultistAbduction(target, ownedSchizo, screamOnWake: false);
+            EndCultistAbduction(target, ownedSchizo, screamOnWake: false, wakeUp: false);
 
         // Завершаем и удаляем временное похищение из словаря (если запускалось без черты)
         if (_tempAbductions.Remove(target, out var oldTempComp))
-            EndCultistAbduction(target, oldTempComp, screamOnWake: false);
-
+            EndCultistAbduction(target, oldTempComp, screamOnWake: false, wakeUp: false);
         // На случай если переданный comp — отдельный экземпляр, не привязанный к сущности и не лежащий в словаре
-        EndCultistAbduction(target, comp, screamOnWake: false);
+        EndCultistAbduction(target, comp, screamOnWake: false, wakeUp: false);
 
         if (!CanAssignPersonalLayer(target))
             return false;

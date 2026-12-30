@@ -203,7 +203,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
 
         TriggerHallucinationByType(ent.Owner, comp, actor.PlayerSession, HallucinationType.CultistAbduction);
     }
-    private void EndCultistAbduction(EntityUid uid, SchizophreniaComponent comp, bool screamOnWake)
+    private void EndCultistAbduction(EntityUid uid, SchizophreniaComponent comp, bool screamOnWake, bool wakeUp = true)
     {
         if (comp.CultistAbductionEndTime == TimeSpan.Zero && comp.SavedWakeThreshold == null)
             return;
@@ -221,6 +221,10 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         }
 
         comp.SavedWakeThreshold = null;
+
+        if (!wakeUp)
+            return;
+
         _status.TryRemoveStatusEffect(uid, SleepingSystem.StatusEffectForcedSleeping);
         _sleeping.TryWaking(uid);
         RemCompDeferred<SleepingComponent>(uid);
