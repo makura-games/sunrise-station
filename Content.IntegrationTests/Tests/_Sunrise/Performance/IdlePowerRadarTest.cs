@@ -54,7 +54,10 @@ public sealed class IdlePowerRadarTest : GameTest
         {
             radar = SEntMan.SpawnEntity("ComputerRadar", map.GridCoords);
             viewer = SEntMan.SpawnEntity("MobHuman", map.GridCoords);
+            // Без питания сервер не даёт открыть интерфейс радара.
+            SEntMan.AddComponent<AlwaysPoweredMapComponent>(map.MapUid);
         });
+        await Pair.RunTicksSync(5);
 
         NavBoundUserInterfaceState closed = null!;
         await Server.WaitPost(() => closed = GetState());
