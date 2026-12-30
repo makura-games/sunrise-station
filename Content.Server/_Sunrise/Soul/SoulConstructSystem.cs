@@ -12,6 +12,7 @@ public sealed partial class SoulConstructSystem : EntitySystem
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
+    [Dependency] private SoulVesselSystem _vessel = default!;
 
     /// <summary>Создаёт тело и переносит в него разум из допустимого сосуда.</summary>
     /// <returns>true, если новое тело получило исходный разум.</returns>
@@ -45,8 +46,7 @@ public sealed partial class SoulConstructSystem : EntitySystem
     public bool CanCreateBody(Entity<SoulConstructComponent?> shell, EntityUid vessel, out EntityUid mindId)
     {
         mindId = default;
-        return !TerminatingOrDeleted(shell.Owner) && !EntityManager.IsQueuedForDeletion(shell.Owner) &&
-               !TerminatingOrDeleted(vessel) && !EntityManager.IsQueuedForDeletion(vessel) &&
+        return _vessel.IsAvailable(shell) && _vessel.IsAvailable(vessel) &&
                Resolve(shell, ref shell.Comp, false) &&
                !_whitelist.IsWhitelistFail(shell.Comp.VesselWhitelist, vessel) &&
                (shell.Owner == vessel || !_mind.TryGetMind(shell.Owner, out _, out _)) &&

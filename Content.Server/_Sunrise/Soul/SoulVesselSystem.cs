@@ -1,7 +1,9 @@
+using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
 using Content.Server.Ghost.Roles;
 using Content.Server.Ghost.Roles.Components;
 using Content.Shared._Sunrise.Soul;
+using Content.Shared.Database;
 using Content.Shared.DoAfter;
 using Content.Shared.Ghost.Roles.Components;
 using Content.Shared.Interaction;
@@ -12,12 +14,13 @@ using Content.Shared.Popups;
 using Content.Shared.Verbs;
 using Content.Shared.Whitelist;
 using Robust.Server.Audio;
-using Robust.Shared.Localization;
+using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.Soul;
 
 /// <summary>
 /// Управляет допуском к поиску игрока и стиранию сосуда, извлекает разум инструментом в заданное тело.
+/// Ждёт отключившегося игрока и ищет ему замену, если он не вернулся.
 /// Проверяет допуски повторно при завершении задержки и перед выполнением глагола стирания.
 /// </summary>
 public sealed partial class SoulVesselSystem : EntitySystem
@@ -32,7 +35,8 @@ public sealed partial class SoulVesselSystem : EntitySystem
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private IAdminManager _admin = default!;
     [Dependency] private GhostRoleSystem _roles = default!;
-    [Dependency] private Robust.Shared.Timing.IGameTiming _timing = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IAdminLogManager _adminLogger = default!;
 
     public override void Initialize()
     {
@@ -40,34 +44,43 @@ public sealed partial class SoulVesselSystem : EntitySystem
         UpdatesAfter.Add(typeof(GhostRoleSystem));
         SubscribeLocalEvent<GhostRoleRaffleComponent, ComponentStartup>(OnRaffleStarted);
         SubscribeLocalEvent<SoulVesselComponent, MindAddedMessage>(OnMindAdded);
+        SubscribeLocalEvent<SoulVesselComponent, MindRemovedMessage>(OnMindRemoved);
         SubscribeLocalEvent<SoulVesselComponent, UseInHandEvent>(OnUseInHand, before: [typeof(ToggleableGhostRoleSystem)]);
         SubscribeLocalEvent<SoulVesselComponent, GetVerbsEvent<ActivationVerb>>(OnGetVerbs, after: [typeof(ToggleableGhostRoleSystem)]);
         SubscribeLocalEvent<SoulVesselComponent, InteractUsingEvent>(OnInteractUsing);
         SubscribeLocalEvent<SoulVesselComponent, SoulReleaseDoAfterEvent>(OnReleaseDoAfter);
+        InitializeOffline();
     }
 
     private void OnRaffleStarted(Entity<GhostRoleRaffleComponent> ent, ref ComponentStartup args)
     {
-        if (TryComp<SoulVesselComponent>(ent, out var vessel) && vessel.SearchUntil != TimeSpan.Zero)
-            _roles.SetSoulRaffleDeadline(ent, vessel.SearchUntil);
+        if (TryComp<SoulVesselComponent>(ent, out var vessel) && vessel.SearchUntil is { } deadline)
+            _roles.SetSoulRaffleDeadline(ent, deadline);
     }
 
     private void OnMindAdded(Entity<SoulVesselComponent> ent, ref MindAddedMessage args)
     {
-        ent.Comp.SearchUntil = TimeSpan.Zero;
+        ent.Comp.SearchUntil = null;
+    }
+
+    private void OnMindRemoved(Entity<SoulVesselComponent> ent, ref MindRemovedMessage args)
+    {
+        ent.Comp.OfflineGracePeriod = null;
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        UpdateOffline();
+
         var query = EntityQueryEnumerator<SoulVesselComponent, GhostTakeoverAvailableComponent>();
         while (query.MoveNext(out var uid, out var vessel, out _))
         {
-            if (vessel.SearchUntil == TimeSpan.Zero || _timing.CurTime < vessel.SearchUntil ||
+            if (vessel.SearchUntil is not { } deadline || _timing.CurTime < deadline ||
                 HasComp<GhostRoleRaffleComponent>(uid) || _mind.TryGetMind(uid, out _, out _))
                 continue;
 
-            vessel.SearchUntil = TimeSpan.Zero;
+            vessel.SearchUntil = null;
             _ghostRole.Wipe(uid);
 
             if (vessel.SearchExpiredPopup is { } popup)
@@ -118,9 +131,11 @@ public sealed partial class SoulVesselSystem : EntitySystem
                 if (CanManageVessel((stopUid, null), stopUser))
                 {
                     if (TryComp<SoulVesselComponent>(stopUid, out var vesselComp))
-                        vesselComp.SearchUntil = TimeSpan.Zero;
+                        vesselComp.SearchUntil = null;
                     _roles.CancelSoulSearch(stopUid);
                     stopAction?.Invoke();
+                    _adminLogger.Add(LogType.Mind, LogImpact.Low,
+                        $"{ToPrettyString(stopUser):user} stopped the soul search of {ToPrettyString(stopUid):vessel}");
                 }
             };
         }
@@ -185,39 +200,61 @@ public sealed partial class SoulVesselSystem : EntitySystem
         if (!CanActivateVessel(vessel, user) || !Resolve(vessel, ref vessel.Comp))
             return false;
 
-        _ghostRole.ActivateGhostRole(vessel.Owner);
-
-        if (vessel.Comp.SearchDuration is { } duration)
-        {
-            vessel.Comp.SearchUntil = _timing.CurTime + duration;
-            _roles.BeginSoulSearch(vessel.Owner, duration);
-        }
-        else
-        {
-            vessel.Comp.SearchUntil = TimeSpan.Zero;
-        }
-
-        _appearance.SetData(vessel.Owner, ToggleableGhostRoleVisuals.Status, ToggleableGhostRoleStatus.Searching);
+        StartSearch(vessel);
+        _adminLogger.Add(LogType.Mind, LogImpact.Low,
+            $"{ToPrettyString(user):user} started the soul search of {ToPrettyString(vessel):vessel}");
         Popup(vessel.Comp.StartSearchPopup, vessel, user);
 
         return true;
     }
 
-    /// <summary>Стирает разум штатной системой гостролей после проверки допуска и уведомления подписчиков сосуда.</summary>
+    /// <summary>Открывает гостроль сосуда и ограничивает поиск по времени, если задан SearchDuration.</summary>
+    /// <remarks>Допуск пользователя и заполненность сосуда проверяет вызывающий код.</remarks>
+    internal void StartSearch(Entity<SoulVesselComponent?> vessel)
+    {
+        if (!Resolve(vessel, ref vessel.Comp))
+            return;
+
+        _ghostRole.ActivateGhostRole(vessel.Owner);
+        vessel.Comp.SearchUntil = null;
+
+        if (vessel.Comp.SearchDuration is { } duration)
+        {
+            vessel.Comp.SearchUntil = _timing.CurTime + duration;
+            _roles.BeginSoulSearch(vessel, duration);
+        }
+
+        _appearance.SetData(vessel, ToggleableGhostRoleVisuals.Status, ToggleableGhostRoleStatus.Searching);
+    }
+
+    /// <summary>Стирает разум штатной системой гостролей после проверки допуска, затем уведомляет подписчиков сосуда.</summary>
     public bool TryWipeVessel(Entity<SoulVesselComponent?> vessel, EntityUid user)
     {
         if (!CanManageVessel(vessel, user) ||
             !TryComp<ToggleableGhostRoleComponent>(vessel, out var toggleable) ||
-            !_mind.TryGetMind(vessel, out _, out _))
+            !_mind.TryGetMind(vessel, out var mindId, out var mind))
             return false;
 
-        if (Resolve(vessel, ref vessel.Comp, false))
-            vessel.Comp.SearchUntil = TimeSpan.Zero;
-        var ev = new SoulVesselEmptyingEvent(user);
-        RaiseLocalEvent(vessel.Owner, ref ev);
-        _ghostRole.Wipe(vessel);
+        var playerLog = GetPlayerName(mind);
+        if (!TryEvictMind(vessel, mindId, user))
+            return false;
+
+        _adminLogger.Add(LogType.Mind, LogImpact.High,
+            $"{ToPrettyString(user):user} wiped the mind of {playerLog} from {ToPrettyString(vessel):vessel}");
         Popup(toggleable.WipeVerbPopup, vessel, user, PopupType.Large);
 
+        return true;
+    }
+
+    /// <summary>Превращает разум из сосуда в призрака и уведомляет подписчиков.</summary>
+    private bool TryEvictMind(EntityUid vessel, EntityUid mindId, EntityUid? user)
+    {
+        _ghostRole.Wipe(vessel);
+        if (_mind.TryGetMind(vessel, out _, out _))
+            return false;
+
+        var ev = new SoulVesselEmptyingEvent(user, mindId);
+        RaiseLocalEvent(vessel, ref ev);
         return true;
     }
 
@@ -268,16 +305,19 @@ public sealed partial class SoulVesselSystem : EntitySystem
         if (!CanReleaseSoul(vessel, user, used) || !Resolve(vessel, ref vessel.Comp))
             return false;
 
-        if (!_mind.TryGetMind(vessel, out var mindId, out _))
+        if (!_mind.TryGetMind(vessel, out var mindId, out var mind))
         {
-            vessel.Comp.SearchUntil = TimeSpan.Zero;
+            vessel.Comp.SearchUntil = null;
             _roles.CancelSoulSearch(vessel);
             _ghostRole.Wipe(vessel);
             Popup(vessel.Comp.ReleaseSearchStoppedPopup, vessel, user, PopupType.Medium);
+            _adminLogger.Add(LogType.Mind, LogImpact.Low,
+                $"{ToPrettyString(user):user} stopped the soul search of {ToPrettyString(vessel):vessel} with {ToPrettyString(used):tool}");
 
             return true;
         }
 
+        var playerLog = GetPlayerName(mind);
         EntityUid? body = vessel.Comp.ReleasedBodyPrototype is { } prototype
             ? Spawn(prototype, _transform.GetMoverCoordinates(vessel.Owner))
             : null;
@@ -299,6 +339,8 @@ public sealed partial class SoulVesselSystem : EntitySystem
 
         var ev = new SoulVesselEmptyingEvent(user, mindId);
         RaiseLocalEvent(vessel.Owner, ref ev);
+        _adminLogger.Add(LogType.Mind, LogImpact.High,
+            $"{ToPrettyString(user):user} released the soul of {playerLog} from {ToPrettyString(vessel):vessel} into {ToPrettyString(body):body} with {ToPrettyString(used):tool}");
         Popup(vessel.Comp.ReleaseSuccessPopup, user, user, PopupType.Medium);
 
         if (vessel.Comp.DeleteOnRelease)
@@ -306,12 +348,15 @@ public sealed partial class SoulVesselSystem : EntitySystem
         return true;
     }
 
-    private bool IsAvailable(EntityUid uid) => !TerminatingOrDeleted(uid) && !EntityManager.IsQueuedForDeletion(uid);
+    /// <summary>Проверяет, что сущность существует и не ожидает удаления.</summary>
+    internal bool IsAvailable(EntityUid uid) => !TerminatingOrDeleted(uid) && !EntityManager.IsQueuedForDeletion(uid);
 
     private bool IsAllowed(SoulVesselComponent comp, EntityUid user) =>
         !_whitelist.IsWhitelistFail(comp.UserWhitelist, user) && !_whitelist.IsWhitelistPass(comp.UserBlacklist, user);
 
-    private bool Reject(LocId? popup, EntityUid source, EntityUid user, bool quiet, PopupType type = PopupType.Medium)
+    /// <summary>Сообщает пользователю об отказе, если проверка не тихая.</summary>
+    /// <returns>Всегда false, чтобы сразу вернуть результат проверки.</returns>
+    internal bool Reject(LocId? popup, EntityUid source, EntityUid user, bool quiet, PopupType type = PopupType.Medium)
     {
         if (!quiet)
             Popup(popup, source, user, type);
@@ -321,6 +366,6 @@ public sealed partial class SoulVesselSystem : EntitySystem
     private void Popup(LocId? popup, EntityUid source, EntityUid user, PopupType type = PopupType.Small)
     {
         if (popup is { } message)
-            _popup.PopupEntity(Loc.GetString(message), source, user, type);
+            _popup.PopupEntity(Loc.GetString(message, ("target", source)), source, user, type);
     }
 }

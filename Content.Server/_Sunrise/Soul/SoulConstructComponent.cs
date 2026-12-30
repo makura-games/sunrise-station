@@ -7,6 +7,7 @@ namespace Content.Server._Sunrise.Soul;
 [RegisterComponent]
 public sealed partial class SoulConstructComponent : Component
 {
+    /// <summary>Тело, в которое переносится разум.</summary>
     [DataField(required: true)]
     public EntProtoId BodyPrototype;
 
@@ -14,12 +15,15 @@ public sealed partial class SoulConstructComponent : Component
     [DataField]
     public EntityWhitelist? VesselWhitelist;
 
+    /// <summary>Переносит разум, даже если игрок сейчас управляет призраком и может вернуться в тело.</summary>
     [DataField]
     public bool GhostCheckOverride;
 
+    /// <summary>Удаляет оболочку после переноса.</summary>
     [DataField]
     public bool ConsumeShell = true;
 
+    /// <summary>Удаляет сосуд после переноса.</summary>
     [DataField]
     public bool ConsumeVessel = true;
 }

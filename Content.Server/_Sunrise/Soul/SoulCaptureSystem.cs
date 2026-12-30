@@ -1,11 +1,12 @@
 using System.Linq;
-using Content.Server.Administration.Managers;
-using Content.Server.Ghost.Roles;
+using Content.Server.Administration.Logs;
 using Content.Server.Ghost.Roles.Components;
 using Content.Shared._Sunrise.Soul;
+using Content.Shared.Database;
 using Content.Shared.DoAfter;
 using Content.Shared.Body;
 using Content.Shared.Body.Components;
+using Content.Shared.Ghost.Roles.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Inventory;
@@ -16,9 +17,6 @@ using Content.Shared.Popups;
 using Content.Shared.Whitelist;
 using Content.Shared.Roles;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Enums;
-using Robust.Shared.Localization;
-using Robust.Shared.Player;
 
 namespace Content.Server._Sunrise.Soul;
 
@@ -29,17 +27,13 @@ namespace Content.Server._Sunrise.Soul;
 public sealed partial class SoulCaptureSystem : EntitySystem
 {
     [Dependency] private SharedMindSystem _mind = default!;
-    [Dependency] private IBanManager _bans = default!;
     [Dependency] private EntityWhitelistSystem _whitelist = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private BodySystem _body = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private ToggleableGhostRoleSystem _ghostRole = default!;
-    [Dependency] private GhostRoleSystem _roles = default!;
-    [Dependency] private Robust.Shared.Timing.IGameTiming _timing = default!;
-    [Dependency] private SharedAppearanceSystem _appearance = default!;
-    [Dependency] private ISharedPlayerManager _player = default!;
+    [Dependency] private SoulVesselSystem _vessel = default!;
+    [Dependency] private IAdminLogManager _adminLogger = default!;
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -111,9 +105,7 @@ public sealed partial class SoulCaptureSystem : EntitySystem
         bool quiet = false)
     {
         isBrain = false;
-        if (TerminatingOrDeleted(vessel.Owner) || EntityManager.IsQueuedForDeletion(vessel.Owner) ||
-            TerminatingOrDeleted(user) || EntityManager.IsQueuedForDeletion(user) ||
-            TerminatingOrDeleted(target) || EntityManager.IsQueuedForDeletion(target) ||
+        if (!_vessel.IsAvailable(vessel) || !_vessel.IsAvailable(user) || !_vessel.IsAvailable(target) ||
             !Resolve(vessel, ref vessel.Comp, false))
             return false;
 
@@ -129,13 +121,13 @@ public sealed partial class SoulCaptureSystem : EntitySystem
 
         if (_whitelist.IsWhitelistFail(comp.UserWhitelist, user) ||
             _whitelist.IsWhitelistPass(comp.UserBlacklist, user))
-            return Reject(comp.NotAllowedPopup, vessel.Owner, user, quiet, PopupType.SmallCaution);
+            return _vessel.Reject(comp.NotAllowedPopup, vessel.Owner, user, quiet, PopupType.SmallCaution);
 
         if (_mind.TryGetMind(vessel.Owner, out _, out _))
-            return Reject(comp.FullPopup, vessel.Owner, user, quiet);
+            return _vessel.Reject(comp.FullPopup, vessel.Owner, user, quiet);
 
         if (HasComp<GhostTakeoverAvailableComponent>(vessel.Owner))
-            return Reject(comp.SearchingPopup, vessel.Owner, user, quiet);
+            return _vessel.Reject(comp.SearchingPopup, vessel.Owner, user, quiet);
 
         isBrain = detachedBrain || _whitelist.IsWhitelistPass(comp.BrainWhitelist, target);
         if (!isBrain)
@@ -144,11 +136,14 @@ public sealed partial class SoulCaptureSystem : EntitySystem
                 return false;
 
             if (!_mobState.IsDead(target, state) && !(comp.AllowCritical && _mobState.IsCritical(target, state)))
-                return Reject(comp.TargetAlivePopup, target, user, quiet, PopupType.MediumCaution);
+                return _vessel.Reject(comp.TargetAlivePopup, target, user, quiet, PopupType.MediumCaution);
         }
 
         if (!_mind.TryGetMind(target, out _, out _))
-            return Reject(comp.NoSoulPopup, target, user, quiet, PopupType.MediumCaution);
+            return _vessel.Reject(comp.NoSoulPopup, target, user, quiet, PopupType.MediumCaution);
+
+        if (IsSoulBanned(vessel, target))
+            return _vessel.Reject(comp.UnsuitableSoulPopup, target, user, quiet, PopupType.MediumCaution);
 
         // Поиск замены допустим только при поглощении цели, иначе одна душа создаст несколько гостролей.
         return CanConsumeSoul(vessel.Owner, target, comp.Consumption);
@@ -162,7 +157,7 @@ public sealed partial class SoulCaptureSystem : EntitySystem
             !_mind.TryGetMind(target, out var mindId, out _))
             return false;
 
-        if (!TryConsumeSoul(vessel.Owner, target, vessel.Comp.Consumption, out var searching, consumeBody: !isBrain))
+        if (!TryConsumeSoul(vessel.Owner, target, vessel.Comp.Consumption, out var searching, consumeBody: !isBrain, user: user))
             return false;
 
         var ev = new SoulCapturedEvent(user, target, mindId, isBrain, searching);
@@ -175,36 +170,42 @@ public sealed partial class SoulCaptureSystem : EntitySystem
         return true;
     }
 
+    /// <summary>Проверяет бан роли у подключённого игрока, чей разум находится в цели.</summary>
     internal bool IsCaptureRoleBanned(EntityUid target, ProtoId<AntagPrototype> role)
     {
-        return _mind.TryGetMind(target, out _, out var mind) &&
-               mind.UserId is { } userId && _player.TryGetSessionById(userId, out var session) &&
-               _bans.IsRoleBanned(session, role);
+        return _mind.TryGetMind(target, out _, out var mind) && _vessel.IsRoleBanned(mind, role);
+    }
+
+    /// <summary>Проверяет, запрещает ли бан роли сосуда захватить разум цели.</summary>
+    private bool IsSoulBanned(EntityUid vessel, EntityUid target)
+    {
+        return TryComp<SoulVesselComponent>(vessel, out var comp) &&
+               comp.CaptureRole is { } role && IsCaptureRoleBanned(target, role);
     }
 
     /// <summary>Проверяет доступность тела и пустого сосуда для переноса разума без правил ручного захвата.</summary>
     public bool CanConsumeSoul(EntityUid vessel, EntityUid target, SoulConsumptionSettings settings)
     {
-        if (TryComp<SoulVesselComponent>(vessel, out var vesselComp) &&
-            vesselComp.CaptureRole is { } role && IsCaptureRoleBanned(target, role))
-            return false;
-
-        return vessel != target && !TerminatingOrDeleted(vessel) && !EntityManager.IsQueuedForDeletion(vessel) &&
-               !TerminatingOrDeleted(target) && !EntityManager.IsQueuedForDeletion(target) &&
+        return vessel != target && _vessel.IsAvailable(vessel) && _vessel.IsAvailable(target) &&
+               !IsSoulBanned(vessel, target) &&
                !_consumingTargets.Contains(target) && !_consumingTargets.Contains(vessel) &&
                !_mind.TryGetMind(vessel, out _, out _) && !HasComp<GhostTakeoverAvailableComponent>(vessel) &&
                (!settings.RequireMind || _mind.TryGetMind(target, out _, out _)) &&
                (!settings.SearchForOfflineSoul ||
-                (settings.DeleteTarget && HasComp<ToggleableGhostRoleComponent>(vessel)));
+                (settings.DeleteTarget && HasComp<SoulVesselComponent>(vessel) &&
+                 HasComp<ToggleableGhostRoleComponent>(vessel)));
     }
 
     /// <summary>Переносит разум либо запускает поиск замены, затем поглощает тело согласно настройкам.</summary>
-    /// <remarks>Допуск пользователя и состояние жертвы проверяет вызывающая механика. consumeBody=false сохраняет экипировку и не создаёт останки.</remarks>
+    /// <remarks>Допуск пользователя и состояние жертвы проверяет вызывающая механика. consumeBody=false сохраняет экипировку и не создаёт останки.
+    /// Недавно отключившийся игрок попадает в сосуд сам, а замену ему сосуд ищет после <see cref="SoulConsumptionSettings.OfflineGracePeriod"/>.
+    /// Параметр user нужен только для журнала администратора.</remarks>
     public bool TryConsumeSoul(EntityUid vessel,
         EntityUid target,
         SoulConsumptionSettings settings,
         out bool searching,
-        bool consumeBody = true)
+        bool consumeBody = true,
+        EntityUid? user = null)
     {
         searching = false;
         if (!CanConsumeSoul(vessel, target, settings))
@@ -217,14 +218,17 @@ public sealed partial class SoulCaptureSystem : EntitySystem
         try
         {
             var hasMind = _mind.TryGetMind(target, out var mindId, out var mind);
-            searching = settings.SearchForOfflineSoul &&
-                        (!hasMind || mind?.UserId is not { } userId ||
-                         !_player.TryGetSessionById(userId, out var session) ||
-                         session.Status == SessionStatus.Disconnected);
+            var offline = settings.SearchForOfflineSoul && !_vessel.IsConnected(mind);
+            searching = offline && _vessel.IsOfflineFor(mind, settings.OfflineGracePeriod);
+
+            // После переноса тело уже не связано с игроком, поэтому описываем их для журнала заранее.
+            var targetLog = ToPrettyString(target);
+            var playerLog = _vessel.GetPlayerName(mind);
+
             if (searching)
             {
-                // Извлечённый мозг остаётся в мире. Освобождаем разум до запуска гостроли,
-                // чтобы другой сосуд не мог повторно использовать тот же источник.
+                // Мозг удаляется только в конце тика. Освобождаем разум до запуска гостроли,
+                // чтобы за это время источник не использовали повторно.
                 if (!consumeBody && hasMind)
                 {
                     _mind.TransferTo(mindId, null, ghostCheckOverride: settings.GhostCheckOverride);
@@ -233,7 +237,7 @@ public sealed partial class SoulCaptureSystem : EntitySystem
                         return false;
                 }
 
-                BeginSoulSearch(vessel);
+                _vessel.StartSearch(vessel);
             }
             else if (hasMind)
             {
@@ -241,6 +245,24 @@ public sealed partial class SoulCaptureSystem : EntitySystem
 
                 if (!_mind.TryGetMind(vessel, out var transferredMind, out _) || transferredMind != mindId)
                     return false;
+
+                if (offline)
+                    _vessel.WaitForOfflinePlayer(vessel, settings.OfflineGracePeriod);
+            }
+
+            var outcome = searching ? "searching for a replacement"
+                : !hasMind ? "no mind"
+                : offline ? "waiting for the offline player"
+                : "mind transferred";
+            if (user is { } captor)
+            {
+                _adminLogger.Add(LogType.Mind, LogImpact.High,
+                    $"{ToPrettyString(captor):user} captured the soul of {targetLog:target} (player: {playerLog}) into {ToPrettyString(vessel):vessel}: {outcome}");
+            }
+            else
+            {
+                _adminLogger.Add(LogType.Mind, LogImpact.High,
+                    $"The soul of {targetLog:target} (player: {playerLog}) was captured into {ToPrettyString(vessel):vessel}: {outcome}");
             }
 
             if (consumeBody)
@@ -260,27 +282,6 @@ public sealed partial class SoulCaptureSystem : EntitySystem
             _consumingTargets.Remove(target);
             _consumingTargets.Remove(vessel);
         }
-    }
-
-    internal void BeginSoulSearch(EntityUid vessel)
-    {
-        _ghostRole.ActivateGhostRole(vessel);
-
-        if (TryComp<SoulVesselComponent>(vessel, out var vesselComp) &&
-            vesselComp.SearchDuration is { } duration)
-        {
-            vesselComp.SearchUntil = _timing.CurTime + duration;
-            _roles.BeginSoulSearch(vessel, duration);
-        }
-
-        _appearance.SetData(vessel, ToggleableGhostRoleVisuals.Status, ToggleableGhostRoleStatus.Searching);
-    }
-
-    private bool Reject(LocId? popup, EntityUid source, EntityUid user, bool quiet, PopupType type = PopupType.Medium)
-    {
-        if (!quiet && popup is { } message)
-            _popup.PopupEntity(Loc.GetString(message, ("target", source)), source, user, type);
-        return false;
     }
 
     private void DropEquipment(EntityUid target)
