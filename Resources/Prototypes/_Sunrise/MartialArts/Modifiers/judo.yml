@@ -5,3 +5,11 @@
   value: { constant: 0.5 }
   duration: 5
   stacking: Refresh
+
+- type: entity
+  parent: StatusEffectSlowdown
+  id: SunriseJudoSlowStatus
+  components:
+  - type: MovementModStatusEffect
+    walkSpeedModifier: 0.5
+    sprintSpeedModifier: 0.5

@@ -22,18 +22,23 @@ public sealed partial class MartialExecutorSystem
     private bool PrepareEffects(MartialEffect[] effects, in MartialActionContext input,
         ProtoId<MartialArtPrototype> style, ExecutionPlan plan, int depth)
     {
-        if (depth > MaxDepth)
+        if (depth > MartialMovePrototype.MaxDepth)
             return false;
 
         foreach (var effect in effects)
         {
-            if (++plan.Budget.Visited > MaxOperations)
+            if (++plan.Budget.Visited > MartialMovePrototype.MaxOperations)
                 return false;
 
-            var candidate = plan.Copy();
+            // При обязательном отказе весь план отбрасывается вместе с резервами.
+            var cosmetic = effect is MartialPlaySound or MartialPopup or MartialEmote;
+            var candidate = effect.Required || cosmetic ? plan : plan.Copy();
             if (PrepareEffect(effect, input, style, candidate, depth))
-                plan.Accept(candidate);
-            else if (effect.Required)
+            {
+                if (candidate != plan)
+                    plan.Accept(candidate);
+            }
+            else if (effect.Required && !cosmetic)
             {
                 Log.Debug("Martial effect {Effect} failed preparation for {User}", effect.GetType().Name, input.User);
                 return false;
@@ -68,97 +73,162 @@ public sealed partial class MartialExecutorSystem
             return false;
 
         var operation = new PreparedOperation(effect, uid);
-        if (!PrepareOperation(operation, input, style, plan))
-            return false;
+        if (effect is not (MartialPlaySound or MartialPopup or MartialEmote))
+        {
+            if (!_operations.TryGetValue(effect.GetType(), out var handler))
+            {
+                Log.Warning("Unsupported martial effect {Effect}", effect.GetType().Name);
+                return false;
+            }
+            if (!handler.Prepare(operation, input, style, plan))
+                return false;
+            operation.Apply = handler.Apply;
+        }
         plan.Operations.Add(operation);
         return true;
     }
 
-    private bool PrepareOperation(PreparedOperation op, in MartialActionContext input,
+    private delegate bool PrepareOperation(PreparedOperation op, in MartialActionContext input,
+        ProtoId<MartialArtPrototype> style, ExecutionPlan plan);
+
+    private bool PrepareDamage(PreparedOperation op, in MartialActionContext input,
         ProtoId<MartialArtPrototype> style, ExecutionPlan plan)
     {
         var uid = op.Subject;
-        switch (op.Effect)
-        {
-            case MartialDamage damage:
-                return HasComp<DamageableComponent>(uid) && Calculate(damage.Amount, input, op, plan.Power)
-                    && op.Amount >= 0 && op.Amount < FixedPoint2.MaxValue.Float();
-            case MartialStaminaEffect stamina:
-                return PrepareStamina(op, stamina, input, plan);
-            case MartialKnockdown knockdown:
-                TimeSpan? time = TimeSpan.FromSeconds(knockdown.Duration);
-                var autoStand = knockdown.AutoStand;
-                var drop = knockdown.DropItems;
-                return _stun.CanKnockdown(uid, ref time, ref autoStand, ref drop)
-                    && (HasComp<CrawlerComponent>(uid) || _statuses.CanAddStatusEffect(uid, SharedStunSystem.StunId));
-            case MartialStun or MartialParalyze:
-                return _statuses.CanAddStatusEffect(uid, SharedStunSystem.StunId);
-            case MartialSleep:
-                return _sleeping.CanForceSleeping(uid)
-                    && CanOwnStatus(uid, SleepingSystem.StatusEffectForcedSleeping, input.User, style, plan);
-            case MartialApplyStatus apply:
-                return CanOwnStatus(uid, apply.Status, input.User, style, plan);
-            case MartialRemoveStatus remove:
-                if (plan.RemovedStatuses.Contains((uid, remove.Status))
-                    || !plan.Statuses.Contains((uid, remove.Status)) && !OwnsStatus(uid, remove.Status, input.User, style))
-                    return false;
-                plan.RemovedStatuses.Add((uid, remove.Status));
-                return true;
-            case MartialStand:
-                return _stun.CanRecoverStanding(uid);
-            case MartialSetGrabStage stage:
-                if (plan.Released.Contains(uid) || !_grab.CanTightenGrab(input.User, uid, stage.Stage))
-                    return false;
-                var previous = plan.Stages.GetValueOrDefault(uid, Comp<SunriseGrabbedComponent>(uid).Stage);
-                if (stage.Stage <= previous)
-                    return false;
-                if (stage.Stage == SunriseGrabStage.Suffocate)
-                {
-                    var freeHands = plan.FreeHands.GetValueOrDefault(input.User, _hands.CountFreeHands(input.User));
-                    if (freeHands <= 0)
-                        return false;
-                    plan.FreeHands[input.User] = freeHands - 1;
-                }
-                plan.Stages[uid] = stage.Stage;
-                return true;
-            case MartialReleaseGrab:
-                if (plan.Released.Contains(uid) || _actions.HeldTarget(input.User) != uid)
-                    return false;
-                var stop = new AttemptStopPullingEvent(input.User);
-                RaiseLocalEvent(uid, ref stop);
-                if (stop.Cancelled)
-                    return false;
-                plan.Released.Add(uid);
-                return true;
-            case MartialThrow throwing:
-                op.Direction = ThrowDirection(uid, input.User, throwing);
-                if (!_grab.CanCombatThrow(input.User, uid, op.Direction, ThrowSettings(throwing), out _,
-                        plan.Released.Contains(uid), plan.Stages.TryGetValue(uid, out var plannedStage) ? plannedStage : null))
-                    return false;
-                plan.Released.Add(uid);
-                return true;
-            case MartialStopSprint:
-                return HasComp<InputMoverComponent>(uid);
-            case MartialDropItem or MartialTransferItem:
-                return PrepareItem(op, input, plan);
-            case MartialAddCounter counter:
-                return CounterPartner(uid, counter.Scope, input, out op.Partner) && Calculate(counter.Amount, input, op, plan.Power);
-            case MartialResetCounter counter:
-                return CounterPartner(uid, counter.Scope, input, out op.Partner);
-            case MartialPlaySound or MartialPopup:
-                return true;
-            case MartialEmote emote:
-                return _blocker.CanEmote(uid) && _prototypes.TryIndex(emote.Emote, out var prototype)
-                    && _chat.AllowedToUseEmote(uid, prototype);
-            default:
-                Log.Warning("Unsupported martial effect {Effect}", op.Effect.GetType().Name);
-                return false;
-        }
+        var damage = (MartialDamage)op.Effect;
+        return HasComp<DamageableComponent>(uid) && Calculate(damage.Amount, input, op, plan.Power)
+            && op.Amount >= 0 && op.Amount < FixedPoint2.MaxValue.Float();
     }
 
-    private bool PrepareStamina(PreparedOperation op, MartialStaminaEffect effect, in MartialActionContext input,
-        ExecutionPlan plan)
+    private bool PrepareKnockdown(PreparedOperation op, in MartialActionContext input,
+        ProtoId<MartialArtPrototype> style, ExecutionPlan plan)
     {
+        var uid = op.Subject;
+        var knockdown = (MartialKnockdown)op.Effect;
+        TimeSpan? time = TimeSpan.FromSeconds(knockdown.Duration);
+        var autoStand = knockdown.AutoStand;
+        var drop = knockdown.DropItems;
+        return _stun.CanKnockdown(uid, ref time, ref autoStand, ref drop)
+            && (HasComp<CrawlerComponent>(uid) || _statuses.CanAddStatusEffect(uid, SharedStunSystem.StunId));
+    }
+
+    private bool PrepareStun(PreparedOperation op, in MartialActionContext input,
+        ProtoId<MartialArtPrototype> style, ExecutionPlan plan)
+    {
+        var uid = op.Subject;
+        return _statuses.CanAddStatusEffect(uid, SharedStunSystem.StunId);
+    }
+
+    private bool PrepareSleep(PreparedOperation op, in MartialActionContext input,
+        ProtoId<MartialArtPrototype> style, ExecutionPlan plan)
+    {
+        var uid = op.Subject;
+        return _sleeping.CanForceSleeping(uid)
+            && TryReserveStatus(uid, SleepingSystem.StatusEffectForcedSleeping, input.User, style, plan);
+    }
+
+    private bool PrepareTimedStatus(PreparedOperation op, in MartialActionContext input,
+        ProtoId<MartialArtPrototype> style, ExecutionPlan plan)
+    {
+        var uid = op.Subject;
+        var apply = (MartialApplyStatus)op.Effect;
+        return TryReserveStatus(uid, apply.Status, input.User, style, plan);
+    }
+
+    private bool PrepareRemoveStatus(PreparedOperation op, in MartialActionContext input,
+        ProtoId<MartialArtPrototype> style, ExecutionPlan plan)
+    {
+        var uid = op.Subject;
+        var remove = (MartialRemoveStatus)op.Effect;
+        if (plan.RemovedStatuses.Contains((uid, remove.Status))
+            || !plan.Statuses.Contains((uid, remove.Status)) && !OwnsStatus(uid, remove.Status, input.User, style))
+            return false;
+        plan.RemovedStatuses.Add((uid, remove.Status));
+        return true;
+    }
+
+    private bool PrepareStand(PreparedOperation op, in MartialActionContext input,
+        ProtoId<MartialArtPrototype> style, ExecutionPlan plan)
+    {
+        var uid = op.Subject;
+        return _stun.CanRecoverStanding(uid);
+    }
+
+    private bool PrepareSetGrabStage(PreparedOperation op, in MartialActionContext input,
+        ProtoId<MartialArtPrototype> style, ExecutionPlan plan)
+    {
+        var uid = op.Subject;
+        var stage = (MartialSetGrabStage)op.Effect;
+        if (plan.Released.Contains(uid) || !_grab.CanTightenGrab(input.User, uid, stage.Stage))
+            return false;
+        var previous = plan.Stages.GetValueOrDefault(uid, Comp<SunriseGrabbedComponent>(uid).Stage);
+        if (stage.Stage <= previous)
+            return false;
+        if (stage.Stage == SunriseGrabStage.Suffocate)
+        {
+            var freeHands = plan.FreeHands.GetValueOrDefault(input.User, _hands.CountFreeHands(input.User));
+            if (freeHands <= 0)
+                return false;
+            plan.FreeHands[input.User] = freeHands - 1;
+        }
+        plan.Stages[uid] = stage.Stage;
+        return true;
+    }
+
+    private bool PrepareReleaseGrab(PreparedOperation op, in MartialActionContext input,
+        ProtoId<MartialArtPrototype> style, ExecutionPlan plan)
+    {
+        var uid = op.Subject;
+        if (plan.Released.Contains(uid) || _actions.HeldTarget(input.User) != uid)
+            return false;
+        var stop = new AttemptStopPullingEvent(input.User);
+        RaiseLocalEvent(uid, ref stop);
+        if (stop.Cancelled)
+            return false;
+        plan.Released.Add(uid);
+        return true;
+    }
+
+    private bool PrepareThrow(PreparedOperation op, in MartialActionContext input,
+        ProtoId<MartialArtPrototype> style, ExecutionPlan plan)
+    {
+        var uid = op.Subject;
+        var throwing = (MartialThrow)op.Effect;
+        op.Direction = ThrowDirection(uid, input.User, throwing);
+        if (!_grab.CanCombatThrow(input.User, uid, op.Direction, ThrowSettings(throwing), out _,
+                plan.Released.Contains(uid), plan.Stages.TryGetValue(uid, out var plannedStage) ? plannedStage : null))
+            return false;
+        plan.Released.Add(uid);
+        return true;
+    }
+
+    private bool PrepareStopSprint(PreparedOperation op, in MartialActionContext input,
+        ProtoId<MartialArtPrototype> style, ExecutionPlan plan)
+    {
+        var uid = op.Subject;
+        return HasComp<InputMoverComponent>(uid);
+    }
+
+    private bool PrepareAddCounter(PreparedOperation op, in MartialActionContext input,
+        ProtoId<MartialArtPrototype> style, ExecutionPlan plan)
+    {
+        var uid = op.Subject;
+        var counter = (MartialAddCounter)op.Effect;
+        return CounterPartner(uid, counter.Scope, input, out op.Partner) && Calculate(counter.Amount, input, op, plan.Power);
+    }
+
+    private bool PrepareResetCounter(PreparedOperation op, in MartialActionContext input,
+        ProtoId<MartialArtPrototype> style, ExecutionPlan plan)
+    {
+        var uid = op.Subject;
+        var counter = (MartialResetCounter)op.Effect;
+        return CounterPartner(uid, counter.Scope, input, out op.Partner);
+    }
+
+    private bool PrepareStamina(PreparedOperation op, in MartialActionContext input,
+        ProtoId<MartialArtPrototype> style, ExecutionPlan plan)
+    {
+        var effect = (MartialStaminaEffect)op.Effect;
         if (!TryComp<StaminaComponent>(op.Subject, out var stamina) || !Calculate(effect.Amount, input, op, plan.Power)
             || op.Amount < 0)
             return false;
@@ -178,7 +248,8 @@ public sealed partial class MartialExecutorSystem
         return true;
     }
 
-    private bool PrepareItem(PreparedOperation op, in MartialActionContext input, ExecutionPlan plan)
+    private bool PrepareItem(PreparedOperation op, in MartialActionContext input,
+        ProtoId<MartialArtPrototype> style, ExecutionPlan plan)
     {
         if (!_hands.TryGetActiveItem(op.Subject, out var item) || HasComp<VirtualItemComponent>(item)
             || !plan.Items.Add(item.Value) || !_hands.CanDrop(op.Subject, item.Value, checkActionBlocker: false))
@@ -198,7 +269,7 @@ public sealed partial class MartialExecutorSystem
         return true;
     }
 
-    private bool CanOwnStatus(EntityUid uid, EntProtoId status, EntityUid user, ProtoId<MartialArtPrototype> style,
+    private bool TryReserveStatus(EntityUid uid, EntProtoId status, EntityUid user, ProtoId<MartialArtPrototype> style,
         ExecutionPlan plan)
     {
         // Удаление статуса отложенное: повторное наложение в том же плане не должно обновить удаляемую сущность.
@@ -300,6 +371,7 @@ public sealed partial class MartialExecutorSystem
     private sealed class PreparedOperation(MartialEffect effect, EntityUid subject)
     {
         public readonly MartialEffect Effect = effect;
+        public ApplyOperation? Apply;
         public readonly EntityUid Subject = subject;
         public float Amount;
         public EntityUid? Item;

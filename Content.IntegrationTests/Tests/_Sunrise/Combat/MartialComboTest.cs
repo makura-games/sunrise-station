@@ -257,6 +257,19 @@ public sealed class MartialComboTest : InteractionTest
           effects: [!type:MartialSetFlag { flag: matched }]
 
         - type: sunriseMartialArt
+          id: SunriseReviewKeepSeries
+          rules: SunriseBaseRules
+          resetOn: []
+          name: sunrise-martial-judo
+          moves: [SunriseReviewGroupedDead]
+
+        - type: sunriseMartialMove
+          id: SunriseReviewGroupedDead
+          sequence: [Hug]
+          conditions: [{ kind: All, conditions: [{ kind: Dead }] }]
+          effects: [!type:MartialSetFlag { flag: matched }]
+
+        - type: sunriseMartialArt
           id: SunriseReviewCounterArt
           rules: SunriseBaseRules
           name: sunrise-martial-judo
@@ -264,6 +277,32 @@ public sealed class MartialComboTest : InteractionTest
         """;
 
     protected override string PlayerPrototype => "MobHuman";
+
+    [Test]
+    public async Task ValidateAllMartialMoves()
+    {
+        await Server.WaitAssertion(() => Assert.Multiple(() =>
+        {
+            foreach (var move in SProtoMan.EnumeratePrototypes<MartialMovePrototype>())
+            {
+                foreach (var error in move.Validate())
+                    Assert.Fail(error);
+            }
+
+            Assert.That(SProtoMan.TryGetMapping<MartialMovePrototype>(LongMove, out var mapping), Is.True);
+            var serializer = Server.ResolveDependency<ISerializationManager>();
+            var boundary = serializer.Read<MartialMovePrototype>(mapping!, notNullableOverride: true);
+            boundary.Effects = Enumerable.Repeat(boundary.Effects.Single(), MartialMovePrototype.MaxOperations).ToArray();
+            Assert.That(boundary.Validate(), Is.Empty);
+            boundary.StaminaCost = new MartialValue { Constant = 1 };
+            Assert.That(boundary.Validate(), Has.Some.Contains("Effects.Count including StaminaCost = 257"));
+
+            var step = new MartialStep { Kind = MartialInput.Hug, MaxGap = float.MaxValue, RequireDamage = true };
+            var errors = step.Validate("SunriseInvalid", 2).ToArray();
+            Assert.That(errors, Has.Some.Contains("SunriseInvalid.Step[2].MaxGap"));
+            Assert.That(errors, Has.Some.Contains("SunriseInvalid.Step[2].RequireDamage"));
+        }));
+    }
 
     [Test]
     public async Task MatcherHonorsWindowAndOverlappingPriorities()
@@ -809,13 +848,67 @@ public sealed class MartialComboTest : InteractionTest
         });
     }
 
-    [Test]
-    public async Task ExplicitDeadConditionRequiresDeadTarget()
+    [TestCase("SunriseReviewCounterArt", false, 0)]
+    [TestCase("SunriseReviewCounterArt", true, 0)]
+    [TestCase("SunriseReviewKeepSeries", false, 1)]
+    [TestCase("SunriseReviewKeepSeries", true, 1)]
+    public async Task DeathRespectsResetPolicy(string style, bool throughCritical, int remaining)
+    {
+        var target = ToServer(await SpawnTarget("MobHuman"));
+        await Server.WaitAssertion(() =>
+        {
+            SEntMan.System<MartialGrantSystem>().GrantPermanent(SPlayer, style, false);
+            RaiseInput(1, target, MartialInput.Hug, SGameTiming.CurTime);
+            var history = SEntMan.GetComponent<MartialRuntimeComponent>(SPlayer).History;
+            Assert.That(history, Has.Count.EqualTo(1));
+            var mobs = SEntMan.System<MobStateSystem>();
+            if (throughCritical)
+                mobs.ChangeMobState(SPlayer, MobState.Critical);
+            mobs.ChangeMobState(SPlayer, MobState.Dead);
+            mobs.ChangeMobState(SPlayer, MobState.Alive);
+            Assert.That(history, Has.Count.EqualTo(remaining));
+        });
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task RevivalCannotReuseAnExpiredOrForeignSeries(bool changeStyle)
+    {
+        var target = ToServer(await SpawnTarget("MobHuman"));
+        await Server.WaitAssertion(() =>
+        {
+            var grants = SEntMan.System<MartialGrantSystem>();
+            grants.GrantPermanent(SPlayer, "SunriseReviewKeepSeries", false);
+            var now = SGameTiming.CurTime;
+            RaiseInput(1, target, MartialInput.Hug, now);
+            var runtime = SEntMan.GetComponent<MartialRuntimeComponent>(SPlayer);
+            Assert.That(runtime.History, Has.Count.EqualTo(1));
+
+            var mobs = SEntMan.System<MobStateSystem>();
+            mobs.ChangeMobState(SPlayer, MobState.Dead);
+            if (changeStyle)
+                grants.GrantPermanent(SPlayer, "SunriseReviewPolicies", false);
+            mobs.ChangeMobState(SPlayer, MobState.Alive);
+            Assert.That(runtime.SuspendedStyle, Is.Null);
+            if (changeStyle)
+            {
+                Assert.That(runtime.History, Is.Empty);
+                return;
+            }
+
+            RaiseInput(2, target, MartialInput.Hug, now + TimeSpan.FromSeconds(5));
+            Assert.That(runtime.History.Single().ActionId, Is.EqualTo(2));
+        });
+    }
+
+    [TestCase("SunriseReviewCounterArt")]
+    [TestCase("SunriseReviewKeepSeries")]
+    public async Task ExplicitDeadConditionRequiresDeadTarget(string style)
     {
         var target = ToServer(await SpawnTarget("MobHuman"));
         await Server.WaitPost(() =>
         {
-            SEntMan.System<MartialGrantSystem>().GrantPermanent(SPlayer, "SunriseReviewCounterArt", false);
+            SEntMan.System<MartialGrantSystem>().GrantPermanent(SPlayer, style, false);
             SEntMan.EnsureComponent<TestListenerComponent>(SPlayer);
             RaiseInput(1, target, MartialInput.Hug, SGameTiming.CurTime);
             SEntMan.System<MobStateSystem>().ChangeMobState(target, MobState.Dead);

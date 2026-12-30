@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
 using Content.Shared._Sunrise.Combat.MartialArts.Modifiers;
 using Content.Shared.Tag;
 using Robust.Shared.Prototypes;
@@ -32,6 +33,32 @@ public sealed partial class MartialStep
     [DataField] public float? MaxGap;
     /// <summary>Учитывать только удар, который нанёс урон.</summary>
     [DataField] public bool RequireDamage;
+
+    /// <summary>Проверяет границы и допустимые для этого вида ввода фильтры.</summary>
+    public IEnumerable<string> Validate(string id, int index)
+    {
+        var path = $"{id}.Step[{index}]";
+        if (!Enum.IsDefined(Kind))
+            yield return $"{path}.Kind = {Kind}";
+        if (MinGap is { } min && !MartialMovePrototype.ValidTime(min))
+            yield return $"{path}.MinGap = {min}";
+        if (MaxGap is { } max && !MartialMovePrototype.ValidTime(max))
+            yield return $"{path}.MaxGap = {max}";
+        if (MinGap > MaxGap)
+            yield return $"{path}.MinGap = {MinGap} exceeds MaxGap = {MaxGap}";
+        if (MinStage > MaxStage)
+            yield return $"{path}.MinStage = {MinStage} exceeds MaxStage = {MaxStage}";
+
+        var grab = Kind is MartialInput.Grab or MartialInput.GrabRepeat;
+        if (MinStage is { } lower && (!grab || !Enum.IsDefined(lower)))
+            yield return $"{path}.MinStage = {lower} for {Kind}";
+        if (MaxStage is { } upper && (!grab || !Enum.IsDefined(upper)))
+            yield return $"{path}.MaxStage = {upper} for {Kind}";
+        if (!grab && StageChanged != null)
+            yield return $"{path}.StageChanged = {StageChanged} for {Kind}";
+        if (RequireDamage && Kind is not (MartialInput.Harm or MartialInput.WeaponHit))
+            yield return $"{path}.RequireDamage = true for {Kind}";
+    }
 }
 
 [DataDefinition]

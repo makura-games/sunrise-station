@@ -48,8 +48,6 @@ public sealed partial class MartialExecutorSystem : EntitySystem
     [Dependency] private SleepingSystem _sleeping = default!;
     [Dependency] private ActionBlockerSystem _blocker = default!;
 
-    private const int MaxOperations = 256;
-    private const int MaxDepth = 16;
     private const int MaxResults = 256;
 
     // Вложенные события не должны запускать второе исполнение посреди незавершённого плана.
@@ -58,6 +56,7 @@ public sealed partial class MartialExecutorSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        InitializeOperations();
         SubscribeLocalEvent<MartialExecutionComponent, MartialKnowledgeChangedEvent>(OnKnowledgeChanged);
         SubscribeLocalEvent<MartialExecutionComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<MartialStatusSourceComponent, ComponentShutdown>(OnStatusShutdown);
@@ -78,6 +77,9 @@ public sealed partial class MartialExecutorSystem : EntitySystem
 
     private void OnStatusRemoved(Entity<MartialStatusSourceComponent> ent, ref StatusEffectRemovedEvent args)
     {
+        if (TryComp<MartialExecutionComponent>(ent.Comp.User, out var execution))
+            execution.Statuses.Remove(ent.Owner);
+
         if (ent.Comp.WakeOnRemoval && !TerminatingOrDeleted(args.Target))
             _sleeping.TryWaking(args.Target);
     }
@@ -104,7 +106,7 @@ public sealed partial class MartialExecutorSystem : EntitySystem
         execution.Results[key] = MartialExecutionResult.InProgress;
         try
         {
-            if (!CanExecute(move, input, power, out var style, out var plan))
+            if (!TryPrepare(move, input, power, out var style, out var plan))
                 return execution.Results[key] = MartialExecutionResult.Rejected;
 
             return execution.Results[key] = Execute(plan, input, style);
@@ -134,7 +136,7 @@ public sealed partial class MartialExecutorSystem : EntitySystem
             ClearStatuses(execution);
     }
 
-    private bool CanExecute(MartialMovePrototype move, in MartialActionContext input, float power,
+    private bool TryPrepare(MartialMovePrototype move, in MartialActionContext input, float power,
         out ProtoId<MartialArtPrototype> style, out ExecutionPlan plan)
     {
         style = default;
@@ -170,7 +172,13 @@ public sealed partial class MartialExecutorSystem : EntitySystem
                 || !TryComp<MartialKnowledgeComponent>(input.User, out var knowledge) || knowledge.Active != style)
                 return MartialExecutionResult.Partial;
 
-            if (ExecuteOperation(operation, input, style))
+            if (operation.Apply == null)
+            {
+                ShowFeedback(operation, input);
+                continue;
+            }
+
+            if (!TerminatingOrDeleted(operation.Subject) && operation.Apply(operation, input, style))
                 continue;
 
             partial = true;

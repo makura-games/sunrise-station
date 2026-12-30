@@ -7,7 +7,7 @@ namespace Content.Server._Sunrise.Combat.MartialArts.Systems;
 /// <summary>Находит совпавшие окончания истории и возможные продолжения серии.</summary>
 internal static class MartialMatcher
 {
-    internal static List<MartialMatchCandidate> FindCandidates(IReadOnlyList<MartialMovePrototype> plan,
+    internal static List<MartialMatchCandidate> FindCandidates(IEnumerable<MartialMovePrototype> plan,
         IReadOnlyList<MartialActionContext> history, TimeSpan comboWindow)
     {
         var candidates = new List<MartialMatchCandidate>();
@@ -36,7 +36,7 @@ internal static class MartialMatcher
         MartialMatchCandidate? best = null;
         foreach (var candidate in candidates)
         {
-            if (!candidate.Complete || candidate.UnavailableReason != null
+            if (!candidate.Complete
                 || !Preferred(candidate.Move, best?.Move))
                 continue;
 
@@ -132,4 +132,4 @@ internal static class MartialMatcher
 }
 
 internal readonly record struct MartialMatchCandidate(MartialMovePrototype Move, int Start, int End,
-    bool Complete, string? UnavailableReason = null);
+    bool Complete);

@@ -57,21 +57,19 @@ public sealed partial class MartialTeachingSystem
     {
         if (args.WasModified<EntityPrototype>() && args.TryGetModified<EntityPrototype>(out var modifiedBooks))
         {
-            var affectedGroups = new HashSet<string>(modifiedBooks);
+            var affectedGroups = new HashSet<string>();
             foreach (var id in modifiedBooks)
             {
                 if (_courseGroupsByPrototype.Remove(id, out var previousGroups))
                     affectedGroups.UnionWith(previousGroups);
 
                 if (!_prototypes.TryIndex<EntityPrototype>(id, out var prototype)
-                    || !prototype.TryGetComponent<SunriseTeachMartialArtComponent>(out var data))
+                    || !prototype.TryComp<SunriseTeachMartialArtComponent>(out var data, _componentFactory))
                     continue;
 
                 var group = data.ProgressGroup ?? id;
                 affectedGroups.Add(group);
-                if (!_courseGroupsByPrototype.TryGetValue(id, out var groups))
-                    _courseGroupsByPrototype[id] = groups = new();
-                groups.Add(group);
+                TrackCourseGroup(id, group);
             }
 
             var books = EntityQueryEnumerator<SunriseTeachMartialArtComponent>();
@@ -118,14 +116,14 @@ public sealed partial class MartialTeachingSystem
     {
         var prototypeId = MetaData(book.Owner).EntityPrototype?.ID;
         var group = book.Comp.ProgressGroup ?? prototypeId ?? book.Owner.ToString();
-        if (prototypeId != null)
-        {
-            if (!_courseGroupsByPrototype.TryGetValue(prototypeId, out var groups))
-                _courseGroupsByPrototype[prototypeId] = groups = new();
-            groups.Add(group);
-        }
-
         return new(group, book.Comp.Style, book.Comp.Restricted, book.Comp.LearningSteps);
+    }
+
+    private void TrackCourseGroup(string prototypeId, string group)
+    {
+        if (!_courseGroupsByPrototype.TryGetValue(prototypeId, out var groups))
+            _courseGroupsByPrototype[prototypeId] = groups = new();
+        groups.Add(group);
     }
 
     private MartialProgress GetProgress(Entity<SunriseTeachMartialArtComponent> book, EntityUid reader)
@@ -157,8 +155,13 @@ public sealed partial class MartialTeachingSystem
                 book.Comp.SharedProgress = progress;
                 break;
             case MartialProgressScope.Reader:
-                EnsureComp<MartialReaderComponent>(reader).Courses[GetCourse(book)] = progress;
+            {
+                var course = GetCourse(book);
+                if (MetaData(book.Owner).EntityPrototype?.ID is { } prototypeId)
+                    TrackCourseGroup(prototypeId, course.Group);
+                EnsureComp<MartialReaderComponent>(reader).Courses[course] = progress;
                 break;
+            }
             default:
                 throw new ArgumentOutOfRangeException(nameof(book.Comp.ProgressScope), book.Comp.ProgressScope,
                     "Invalid martial progress scope");

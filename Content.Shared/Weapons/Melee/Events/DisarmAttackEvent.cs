@@ -8,8 +8,10 @@ public sealed partial class DisarmAttackEvent : AttackEvent // Sunrise edit - д
 {
     public NetEntity? Target;
 
+    // Sunrise edit start - проверяем ожидаемый предмет саморазоружения
     public DisarmAttackEvent(NetEntity? target, NetCoordinates coordinates,
-        NetEntity? expectedItem = null) : base(coordinates) // Sunrise edit - проверяем ожидаемый предмет саморазоружения
+        NetEntity? expectedItem = null) : base(coordinates)
+    // Sunrise edit end
     {
         Target = target;
         ExpectedItem = expectedItem; // Sunrise added - сверяем предмет в активной руке

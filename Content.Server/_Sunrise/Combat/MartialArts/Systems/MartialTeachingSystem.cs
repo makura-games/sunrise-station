@@ -19,6 +19,7 @@ namespace Content.Server._Sunrise.Combat.MartialArts.Systems;
 
 public sealed partial class MartialTeachingSystem : EntitySystem
 {
+    [Dependency] private IComponentFactory _componentFactory = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private MartialGrantSystem _grant = default!;
     [Dependency] private MobStateSystem _mobs = default!;

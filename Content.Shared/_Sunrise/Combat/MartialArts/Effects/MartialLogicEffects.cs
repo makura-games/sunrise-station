@@ -49,7 +49,7 @@ public sealed partial class MartialPlaySound : MartialEffect
 
 public sealed partial class MartialPopup : MartialEffect
 {
-    /// <summary>Сообщение исполнителю с аргументами user и target.</summary>
+    /// <summary>Сообщение наблюдателям с аргументами user и target.</summary>
     [DataField(required: true)] public LocId Message;
 }
 

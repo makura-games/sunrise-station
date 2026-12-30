@@ -35,11 +35,11 @@ public sealed class MartialExecutorTest : InteractionTest
         PreTestAddOverride(Side.Server, SunriseCCVars.DamageNegativeVariance.Name, 0f);
     }
 
-    private sealed class DamageListenerSystem : TestListenerSystem<DamageChangedEvent>
+    private sealed class DamageListenerSystem : TestListenerSystem<DamageDealtEvent>
     {
         public Action? AfterDamage;
 
-        protected override void OnDirectedEvent(Entity<TestListenerComponent> ent, ref DamageChangedEvent args)
+        protected override void OnDirectedEvent(Entity<TestListenerComponent> ent, ref DamageDealtEvent args)
         {
             base.OnDirectedEvent(ent, ref args);
             var callback = AfterDamage;
@@ -191,15 +191,16 @@ public sealed class MartialExecutorTest : InteractionTest
         MartialExecutionResult first = default;
         MartialExecutionResult repeated = default;
         float paid = 0;
-        float damage = 0;
+        DamageSpecifier damage = new();
         float staminaDamage = 0;
         await Server.WaitPost(() =>
         {
             Grant(SPlayer);
+            var before = Damage(target);
             first = Execute("SunriseExecutorDamage", 1, target);
             repeated = Execute("SunriseExecutorDamage", 1, target);
             paid = StaminaDamage(SPlayer);
-            damage = Damage(target);
+            damage = Damage(target) - before;
             staminaDamage = StaminaDamage(target);
         });
         await Server.WaitAssertion(() =>
@@ -207,7 +208,7 @@ public sealed class MartialExecutorTest : InteractionTest
             Assert.That(first, Is.EqualTo(MartialExecutionResult.Completed));
             Assert.That(repeated, Is.EqualTo(first));
             Assert.That(paid, Is.EqualTo(4));
-            Assert.That(damage, Is.EqualTo(5));
+            AssertBluntDamage(damage, 5);
             Assert.That(staminaDamage, Is.EqualTo(7));
         });
     }
@@ -219,19 +220,21 @@ public sealed class MartialExecutorTest : InteractionTest
         var target = ToServer(await SpawnTarget("MobHuman"));
         MartialExecutionResult result = default;
         float paid = 0;
-        float damage = 0;
+        DamageSpecifier damage = new();
         await Server.WaitPost(() =>
         {
             Grant(SPlayer);
+            var before = Damage(target);
             result = Execute(move, 1, target);
             paid = StaminaDamage(SPlayer);
-            damage = Damage(target);
+            damage = Damage(target) - before;
         });
         await Server.WaitAssertion(() =>
         {
             Assert.That(result, Is.EqualTo(MartialExecutionResult.Rejected));
             Assert.That(paid, Is.Zero);
-            Assert.That(damage, Is.Zero);
+            damage.TrimZeros();
+            Assert.That(damage.Empty, Is.True);
         });
     }
 
@@ -240,19 +243,20 @@ public sealed class MartialExecutorTest : InteractionTest
     {
         var target = ToServer(await SpawnTarget("MobHuman"));
         MartialExecutionResult result = default;
-        float damage = 0;
+        DamageSpecifier damage = new();
         float counter = 0;
         await Server.WaitPost(() =>
         {
             Grant(SPlayer);
+            var before = Damage(target);
             result = Execute("SunriseExecutorBranch", 1, target, power: 2);
-            damage = Damage(target);
+            damage = Damage(target) - before;
             counter = SEntMan.System<MartialEvaluationSystem>().GetCounter(SPlayer, "chain", target);
         });
         await Server.WaitAssertion(() =>
         {
             Assert.That(result, Is.EqualTo(MartialExecutionResult.Completed));
-            Assert.That(damage, Is.EqualTo(6));
+            AssertBluntDamage(damage, 6);
             Assert.That(counter, Is.EqualTo(1));
         });
     }
@@ -264,11 +268,12 @@ public sealed class MartialExecutorTest : InteractionTest
         MartialExecutionResult first = default;
         MartialExecutionResult repeated = default;
         float paid = 0;
-        float damage = 0;
+        DamageSpecifier damage = new();
         float counter = 0;
         await Server.WaitPost(() =>
         {
             Grant(SPlayer);
+            var before = Damage(target);
             SEntMan.EnsureComponent<TestListenerComponent>(target);
             SEntMan.System<DamageListenerSystem>().AfterDamage =
                 () => SEntMan.RemoveComponent<MartialKnowledgeComponent>(SPlayer);
@@ -276,7 +281,7 @@ public sealed class MartialExecutorTest : InteractionTest
             Grant(SPlayer);
             repeated = Execute("SunriseExecutorPartial", 1, target);
             paid = StaminaDamage(SPlayer);
-            damage = Damage(target);
+            damage = Damage(target) - before;
             counter = SEntMan.System<MartialEvaluationSystem>().GetCounter(SPlayer, "late");
         });
         await Server.WaitAssertion(() =>
@@ -284,8 +289,27 @@ public sealed class MartialExecutorTest : InteractionTest
             Assert.That(first, Is.EqualTo(MartialExecutionResult.Partial));
             Assert.That(repeated, Is.EqualTo(first));
             Assert.That(paid, Is.EqualTo(4));
-            Assert.That(damage, Is.EqualTo(5));
+            AssertBluntDamage(damage, 5);
             Assert.That(counter, Is.Zero);
+        });
+    }
+
+    [Test]
+    public async Task JudoSlowExpiresAndReleasesTracking()
+    {
+        var target = ToServer(await SpawnTarget("MobHuman"));
+        await Server.WaitAssertion(() =>
+        {
+            SEntMan.System<MartialGrantSystem>().GrantPermanent(SPlayer, "SunriseJudo", false);
+            Assert.That(Execute("SunriseJudoDiscombobulate", 1, target), Is.EqualTo(MartialExecutionResult.Completed));
+            Assert.That(SEntMan.System<StatusEffectsSystem>().HasStatusEffect(target, "SunriseJudoSlowStatus"), Is.True);
+            Assert.That(SEntMan.GetComponent<MartialExecutionComponent>(SPlayer).Statuses, Has.Count.EqualTo(1));
+        });
+        await RunTicks(350);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.System<StatusEffectsSystem>().HasStatusEffect(target, "SunriseJudoSlowStatus"), Is.False);
+            Assert.That(SEntMan.GetComponent<MartialExecutionComponent>(SPlayer).Statuses, Is.Empty);
         });
     }
 
@@ -319,17 +343,18 @@ public sealed class MartialExecutorTest : InteractionTest
     public async Task ComboCompletionAppliesEffectsAndConsumesHistory()
     {
         var target = ToServer(await SpawnTarget("MobHuman"));
-        float damage = 0;
+        DamageSpecifier damage = new();
         await Server.WaitPost(() =>
         {
             Grant(SPlayer);
+            var before = Damage(target);
             var ev = new MartialInputEvent(Context(1, SPlayer, target));
             SEntMan.EventBus.RaiseLocalEvent(SPlayer, ref ev);
-            damage = Damage(target);
+            damage = Damage(target) - before;
         });
         await Server.WaitAssertion(() =>
         {
-            Assert.That(damage, Is.EqualTo(5));
+            AssertBluntDamage(damage, 5);
             Assert.That(SEntMan.GetComponent<MartialRuntimeComponent>(SPlayer).History, Is.Empty);
         });
     }
@@ -409,7 +434,7 @@ public sealed class MartialExecutorTest : InteractionTest
 
     [TestCase(false)]
     [TestCase(true)]
-    public async Task FullHandsRejectTransferOrLeaveAlreadyDroppedItemOnFloor(bool fillDuringDrop)
+    public async Task FailedTransferKeepsItemWithOriginalHolder(bool fillDuringDrop)
     {
         var target = ToServer(await SpawnTarget("MobHuman"));
         var coords = ToServer(TargetCoords);
@@ -440,7 +465,7 @@ public sealed class MartialExecutorTest : InteractionTest
         {
             Assert.That(result, Is.EqualTo(fillDuringDrop ? MartialExecutionResult.Partial : MartialExecutionResult.Rejected));
             Assert.That(heldByUser, Is.False);
-            Assert.That(heldByTarget, Is.EqualTo(!fillDuringDrop));
+            Assert.That(heldByTarget, Is.True);
             Assert.That(SEntMan.EntityExists(item), Is.True);
         });
     }
@@ -478,6 +503,14 @@ public sealed class MartialExecutorTest : InteractionTest
         => new(action, SGameTiming.CurTime, user, target, user, MartialInput.Hug, MartialTrigger.Hug,
             default, null, null, null, false, false);
 
-    private float Damage(EntityUid uid) => SEntMan.System<DamageableSystem>().GetTotalDamage(uid).Float();
+    private static void AssertBluntDamage(DamageSpecifier delta, int amount)
+    {
+        delta.TrimZeros();
+        Assert.That(delta, Is.EqualTo(new DamageSpecifier { DamageDict = { ["Blunt"] = amount } }));
+    }
+
+    private DamageSpecifier Damage(EntityUid uid)
+        => SEntMan.System<DamageableSystem>().GetPositiveDamage((uid, SEntMan.GetComponent<DamageableComponent>(uid)));
+
     private float StaminaDamage(EntityUid uid) => SEntMan.System<SharedStaminaSystem>().GetStaminaDamage(uid);
 }

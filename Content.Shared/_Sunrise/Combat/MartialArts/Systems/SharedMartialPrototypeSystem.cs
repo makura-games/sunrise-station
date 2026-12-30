@@ -13,13 +13,15 @@ namespace Content.Shared._Sunrise.Combat.MartialArts.Systems;
 
 public sealed partial class SharedMartialPrototypeSystem : EntitySystem
 {
+    [Dependency] private IComponentFactory _componentFactory = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
-        Validate(validateMartialPrototypes: true, validateAllEntityPrototypes: true);
+        ValidateCatalog();
+        ValidateEntities(_prototypes.EnumeratePrototypes<EntityPrototype>());
     }
 
     private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
@@ -29,10 +31,12 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
             || args.WasModified<MartialModifierPrototype>() || args.WasModified<MartialEffectSetPrototype>();
 
         if (martialPrototypesModified)
-            Validate(validateMartialPrototypes: true);
+            ValidateCatalog();
 
         if (args.TryGetModified<EntityPrototype>(out var modifiedEntities))
-            Validate(changedEntityPrototypes: modifiedEntities);
+            ValidateEntities(modifiedEntities
+                .Select(id => _prototypes.TryIndex<EntityPrototype>(id, out var prototype) ? prototype : null)
+                .OfType<EntityPrototype>());
     }
 
     /// <summary>Возвращает настройки школы, предпочитая явно заданные значения школы значениям из Rules.</summary>
@@ -70,123 +74,94 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
             && _prototypes.HasIndex(passive)
             && (!knowledge.Restricted || !_prototypes.Index(passive).FullOnly);
 
-    private void Validate(bool validateMartialPrototypes = false, HashSet<string>? changedEntityPrototypes = null,
-        bool validateAllEntityPrototypes = false)
+    private void ValidateCatalog()
     {
-        var visiting = new HashSet<string>();
-        var effectPath = new List<string>();
-        var checkedSets = new Dictionary<string, (int Count, int Depth)>();
-        if (validateMartialPrototypes)
+        ValidateRules();
+        ValidateMoves();
+        ValidateArts();
+        ValidateEffectGraph();
+    }
+
+    private void ValidateMoves()
+    {
+        var errors = new List<string>();
+        foreach (var move in _prototypes.EnumeratePrototypes<MartialMovePrototype>())
+            errors.AddRange(move.Validate());
+        if (errors.Count != 0)
+            throw new InvalidOperationException(string.Join(Environment.NewLine, errors));
+    }
+
+    private void ValidateRules()
+    {
+        foreach (var rules in _prototypes.EnumeratePrototypes<MartialRulesPrototype>())
         {
-            foreach (var rules in _prototypes.EnumeratePrototypes<MartialRulesPrototype>())
+            Check(ValidDuration(rules.ComboWindow), rules.ID, $"ComboWindow = {rules.ComboWindow}");
+            Check(rules.HistorySize > 0, rules.ID, $"HistorySize = {rules.HistorySize}");
+            Check(!string.IsNullOrWhiteSpace(rules.ExclusiveGroup), rules.ID, $"ExclusiveGroup = '{rules.ExclusiveGroup}'");
+            foreach (var (stat, limit) in rules.Limits)
             {
-                Check(Positive(rules.ComboWindow) && rules.HistorySize > 0 && !string.IsNullOrWhiteSpace(rules.ExclusiveGroup),
-                    rules.ID, "invalid defaults");
-                foreach (var limit in rules.Limits.Values)
-                    Check(float.IsFinite(limit.Min) && float.IsFinite(limit.Max) && limit.Min <= limit.Max, rules.ID, "invalid limits");
-            }
-
-            foreach (var art in _prototypes.EnumeratePrototypes<MartialArtPrototype>())
-            {
-                var settings = ResolveSettings(art.ID);
-                Check(settings.HistorySize > 0 && Positive(settings.ComboWindow) && !string.IsNullOrWhiteSpace(settings.Group),
-                    art.ID, "invalid settings");
-                Check(art.Moves.Distinct().Count() == art.Moves.Length, art.ID, "duplicate move references");
-                Check(art.Passives.Distinct().Count() == art.Passives.Length, art.ID, "duplicate passive references");
-                foreach (var id in art.Moves)
-                    Check(_prototypes.Index(id).Sequence.Length <= settings.HistorySize, art.ID, $"history too short for {id}");
-                foreach (var id in art.Passives)
-                    _prototypes.Index(id);
-
-                for (var i = 0; i < art.Moves.Length; i++)
-                for (var j = i + 1; j < art.Moves.Length; j++)
-                {
-                    var first = _prototypes.Index(art.Moves[i]);
-                    var second = _prototypes.Index(art.Moves[j]);
-                    Check(first.Priority != second.Priority || first.TargetPolicy != second.TargetPolicy || first.MaxGap != second.MaxGap
-                        || first.MaxDuration != second.MaxDuration || !SameSequence(first.Sequence, second.Sequence)
-                        || !SameConditions(first.Conditions, second.Conditions), first.ID,
-                        $"ambiguous sequence with {second.ID}");
-                    WarnUnreachablePrefix(art, first, second, settings);
-                    WarnUnreachablePrefix(art, second, first, settings);
-                }
-            }
-
-            foreach (var mod in _prototypes.EnumeratePrototypes<MartialModifierPrototype>())
-            {
-                Check(Positive(mod.Duration) && mod.MaxStacks > 0, mod.ID, "invalid duration or stack count");
-                ValidateValue(mod.ID, mod.Value);
-            }
-
-            foreach (var set in _prototypes.EnumeratePrototypes<MartialEffectSetPrototype>())
-                Visit(set, out _);
-
-            var moves = _prototypes.EnumeratePrototypes<MartialMovePrototype>().ToArray();
-            foreach (var move in moves)
-            {
-                Check(move.Sequence.Length > 0 && NonNegative(move.Cooldown) && OptionalTime(move.MaxGap)
-                    && OptionalTime(move.MaxDuration), move.ID, "invalid sequence or timing");
-                Check(Enum.IsDefined(move.TargetPolicy) && (move.Consume == null || Enum.IsDefined(move.Consume.Value)),
-                    move.ID, "invalid target or consumption policy");
-                Check(Enum.IsDefined(move.MatchMode) && NonNegative(move.WaitTime)
-                    && (move.MatchMode != MartialMatchMode.WaitForLonger || move.WaitTime > 0),
-                    move.ID, "WaitForLonger requires positive waitTime");
-                Check(OptionalTime(move.GroupCooldown) && (move.CooldownGroup == null
-                    ? move.GroupCooldown == null : !string.IsNullOrWhiteSpace(move.CooldownGroup)),
-                    move.ID, "invalid cooldownGroup or groupCooldown");
-                foreach (var step in move.Sequence)
-                {
-                    Check(OptionalTime(step.MinGap) && OptionalTime(step.MaxGap) && !(step.MinGap > step.MaxGap)
-                        && !(step.MinStage > step.MaxStage), move.ID, "invalid step bounds");
-                    Check(step.Kind is MartialInput.Grab or MartialInput.GrabRepeat
-                        || step.MinStage == null && step.MaxStage == null && step.StageChanged == null,
-                        move.ID, "grab stage filters require a grab input");
-                    Check(!step.RequireDamage || step.Kind is MartialInput.Harm or MartialInput.WeaponHit,
-                        move.ID, "damage requirement needs a damaging input");
-                }
-                ValidateConditions(move.ID, move.Conditions);
-                if (move.Power != null)
-                    ValidateValue(move.ID, move.Power);
-                if (move.StaminaCost != null)
-                    ValidateValue(move.ID, move.StaminaCost);
-                ValidateEffects(move.ID, move.Effects, out _);
-            }
-
-            foreach (var passive in _prototypes.EnumeratePrototypes<MartialPassivePrototype>())
-            {
-                Check(passive.Trigger.Length > 0 && passive.Chance is >= 0 and <= 1 && NonNegative(passive.Cooldown),
-                    passive.ID, "invalid trigger, chance or cooldown");
-                ValidateConditions(passive.ID, passive.Conditions);
-                ValidateEffects(passive.ID, passive.Effects, out _);
+                Check(float.IsFinite(limit.Min), rules.ID, $"Limits[{stat}].Min = {limit.Min}");
+                Check(float.IsFinite(limit.Max), rules.ID, $"Limits[{stat}].Max = {limit.Max}");
+                Check(limit.Min <= limit.Max, rules.ID, $"Limits[{stat}].Min = {limit.Min} exceeds Max = {limit.Max}");
             }
         }
+    }
 
-        IEnumerable<EntityPrototype> entityPrototypes = [];
-        if (validateAllEntityPrototypes)
-            entityPrototypes = _prototypes.EnumeratePrototypes<EntityPrototype>();
-        else if (changedEntityPrototypes != null)
+    private void ValidateArts()
+    {
+        foreach (var art in _prototypes.EnumeratePrototypes<MartialArtPrototype>())
         {
-            entityPrototypes = changedEntityPrototypes
-                .Select(id => _prototypes.TryIndex<EntityPrototype>(id, out var prototype) ? prototype : null)
-                .OfType<EntityPrototype>();
-        }
+            var settings = ResolveSettings(art.ID);
+            Check(ValidDuration(settings.ComboWindow), art.ID, $"ComboWindow = {settings.ComboWindow}");
+            Check(settings.HistorySize > 0, art.ID, $"HistorySize = {settings.HistorySize}");
+            Check(!string.IsNullOrWhiteSpace(settings.Group), art.ID, $"ExclusiveGroup = '{settings.Group}'");
+            Check(art.Moves.Distinct().Count() == art.Moves.Length, art.ID, "duplicate move references");
+            Check(art.Passives.Distinct().Count() == art.Passives.Length, art.ID, "duplicate passive references");
+            foreach (var id in art.Moves)
+                Check(_prototypes.Index(id).Sequence.Length <= settings.HistorySize, art.ID, $"history too short for {id}");
+            foreach (var id in art.Passives)
+                _prototypes.Index(id);
 
+            for (var i = 0; i < art.Moves.Length; i++)
+            for (var j = i + 1; j < art.Moves.Length; j++)
+            {
+                var first = _prototypes.Index(art.Moves[i]);
+                var second = _prototypes.Index(art.Moves[j]);
+                Check(first.Priority != second.Priority || first.TargetPolicy != second.TargetPolicy || first.MaxGap != second.MaxGap
+                    || first.MaxDuration != second.MaxDuration || !SameSequence(first.Sequence, second.Sequence)
+                    || !SameConditions(first.Conditions, second.Conditions), first.ID,
+                    $"ambiguous sequence with {second.ID}");
+                WarnUnreachablePrefix(art, first, second, settings);
+                WarnUnreachablePrefix(art, second, first, settings);
+            }
+        }
+    }
+
+    private void ValidateEntities(IEnumerable<EntityPrototype> entityPrototypes)
+    {
         foreach (var proto in entityPrototypes)
         {
-            if (proto.TryGetComponent<SunriseTeachMartialArtComponent>(out var book))
+            if (proto.TryComp<SunriseTeachMartialArtComponent>(out var book, _componentFactory))
             {
                 _prototypes.Index(book.Style);
-                Check(book.Uses > 0 && book.LearningSteps > 0 && Positive(book.DoAfter)
-                    && book.StepDelayMin >= 0 && book.StepDelayMax >= book.StepDelayMin && book.StepDelayMax < int.MaxValue
-                    && (book.ProgressGroup == null || !string.IsNullOrWhiteSpace(book.ProgressGroup))
-                    && (book.ProgressScope == MartialProgressScope.Reader || book.ProgressGroup == null)
-                    && Enum.IsDefined(book.ProgressScope)
-                    && !proto.Components.ContainsKey("SpawnItemsOnUse"), proto.ID, "invalid manual");
+                Check(ValidDuration(book.DoAfter), proto.ID, $"DoAfter = {book.DoAfter}");
+                Check(book.Uses > 0, proto.ID, $"Uses = {book.Uses}");
+                Check(book.LearningSteps > 0, proto.ID, $"LearningSteps = {book.LearningSteps}");
+                Check(book.StepDelayMin >= 0, proto.ID, $"StepDelayMin = {book.StepDelayMin}");
+                Check(book.StepDelayMax >= book.StepDelayMin, proto.ID, $"StepDelayMax = {book.StepDelayMax} below {book.StepDelayMin}");
+                Check(book.StepDelayMax < int.MaxValue, proto.ID, $"StepDelayMax = {book.StepDelayMax}");
+                Check(Enum.IsDefined(book.ProgressScope), proto.ID, $"ProgressScope = {book.ProgressScope}");
+                if (book.ProgressGroup != null)
+                {
+                    Check(!string.IsNullOrWhiteSpace(book.ProgressGroup), proto.ID, $"ProgressGroup = '{book.ProgressGroup}'");
+                    Check(book.ProgressScope == MartialProgressScope.Reader, proto.ID, $"ProgressScope = {book.ProgressScope} with ProgressGroup");
+                }
+                Check(!proto.Components.ContainsKey("SpawnItemsOnUse"), proto.ID, "SpawnItemsOnUse conflicts with teaching");
                 if (book.Remains is { } remains)
                     _prototypes.Index(remains);
             }
 
-            if (proto.TryGetComponent<SunriseGrantMartialArtComponent>(out var source))
+            if (proto.TryComp<SunriseGrantMartialArtComponent>(out var source, _componentFactory))
             {
                 _prototypes.Index(source.Style);
                 Check(source.GrantMode == MartialGrantMode.Equipped || source.Slots.Count == 0,
@@ -194,6 +169,46 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
                 Check(source.GrantMode != MartialGrantMode.Equipped || source.RemoveOnUnequip,
                     proto.ID, "equipped grants must be temporary");
             }
+        }
+    }
+
+    private void ValidateEffectGraph()
+    {
+        var visiting = new HashSet<string>();
+        var effectPath = new List<string>();
+        var checkedSets = new Dictionary<string, (int Count, int Depth)>();
+
+        foreach (var mod in _prototypes.EnumeratePrototypes<MartialModifierPrototype>())
+        {
+            Check(ValidDuration(mod.Duration), mod.ID, $"Duration = {mod.Duration}");
+            Check(mod.MaxStacks > 0, mod.ID, $"MaxStacks = {mod.MaxStacks}");
+            ValidateValue(mod.ID, mod.Value);
+        }
+
+        foreach (var set in _prototypes.EnumeratePrototypes<MartialEffectSetPrototype>())
+            Visit(set, out _);
+
+        foreach (var move in _prototypes.EnumeratePrototypes<MartialMovePrototype>())
+        {
+            ValidateConditions(move.ID, move.Conditions);
+            if (move.Power != null)
+                ValidateValue($"{move.ID}.Power", move.Power);
+            if (move.StaminaCost != null)
+                ValidateValue($"{move.ID}.StaminaCost", move.StaminaCost);
+            var count = ValidateEffects(move.ID, move.Effects, out _);
+            if (move.StaminaCost != null)
+                count++;
+            Check(count <= MartialMovePrototype.MaxOperations, move.ID,
+                $"Effects.Count including StaminaCost = {count}, maximum {MartialMovePrototype.MaxOperations}");
+        }
+
+        foreach (var passive in _prototypes.EnumeratePrototypes<MartialPassivePrototype>())
+        {
+            Check(passive.Trigger.Length > 0, passive.ID, "Trigger.Length = 0");
+            Check(passive.Chance is >= 0 and <= 1, passive.ID, $"Chance = {passive.Chance}");
+            Check(MartialMovePrototype.ValidTime(passive.Cooldown), passive.ID, $"Cooldown = {passive.Cooldown}");
+            ValidateConditions(passive.ID, passive.Conditions);
+            ValidateEffects(passive.ID, passive.Effects, out _);
         }
 
         int Visit(MartialEffectSetPrototype set, out int depth)
@@ -219,7 +234,7 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
         int ValidateEffects(string id, MartialEffect[] effects, out int maxDepth, int nesting = 1, bool allowEmpty = false)
         {
             Check(allowEmpty || effects.Length > 0, id, "effect list cannot be empty");
-            Check(nesting <= 16, id, "effect nesting exceeds 16");
+            Check(nesting <= MartialMovePrototype.MaxDepth, id, "effect nesting exceeds 16");
             var count = 0;
             maxDepth = 1;
             foreach (var effect in effects)
@@ -243,10 +258,10 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
                         _prototypes.Index(apply.Modifier);
                         break;
                     case MartialKnockdown knockdown:
-                        Check(ValidDuration(knockdown.Duration), id, "invalid knockdown duration");
+                        Check(ValidDuration(knockdown.Duration), id, $"Knockdown.Duration = {knockdown.Duration}");
                         break;
                     case MartialTimedEffect timed:
-                        Check(ValidDuration(timed.Duration), id, "invalid effect duration");
+                        Check(ValidDuration(timed.Duration), id, $"{timed.GetType().Name}.Duration = {timed.Duration}");
                         if (timed is MartialApplyStatus appliedStatus)
                             ValidateStatus(id, appliedStatus.Status);
                         break;
@@ -264,7 +279,8 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
                         Check(stage.Stage is SunriseGrabStage.Hard or SunriseGrabStage.Suffocate, id, "invalid grab stage");
                         break;
                     case MartialThrow throwing:
-                        Check(Positive(throwing.Distance) && Positive(throwing.Speed), id, "invalid throw parameters");
+                        Check(Positive(throwing.Distance), id, $"Throw.Distance = {throwing.Distance}");
+                        Check(Positive(throwing.Speed), id, $"Throw.Speed = {throwing.Speed}");
                         break;
                     case MartialTransferItem transfer:
                         Check(Enum.IsDefined(transfer.Recipient) && transfer.Recipient != transfer.Subject,
@@ -290,8 +306,8 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
                         Check(!string.IsNullOrWhiteSpace(popup.Message), id, "missing popup message");
                         break;
                 }
-                Check(count <= 256, id, "expanded effect count exceeds 256");
-                Check(maxDepth <= 16, id, "expanded effect nesting exceeds 16");
+                Check(count <= MartialMovePrototype.MaxOperations, id, $"Effects.Count = {count}, maximum {MartialMovePrototype.MaxOperations}");
+                Check(maxDepth <= MartialMovePrototype.MaxDepth, id, "expanded effect nesting exceeds 16");
             }
             return count;
         }
@@ -304,16 +320,17 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
 
         for (var i = 0; i < left.Length; i++)
         {
-            var first = left[i];
-            var second = right[i];
-            if (first.Kind != second.Kind || first.MinStage != second.MinStage || first.MaxStage != second.MaxStage
-                || first.StageChanged != second.StageChanged || first.MinGap != second.MinGap
-                || first.MaxGap != second.MaxGap || first.RequireDamage != second.RequireDamage)
+            if (!SameStep(left[i], right[i]))
                 return false;
         }
 
         return true;
     }
+
+    private static bool SameStep(MartialStep first, MartialStep second)
+        => first.Kind == second.Kind && first.MinStage == second.MinStage && first.MaxStage == second.MaxStage
+            && first.StageChanged == second.StageChanged && first.MinGap == second.MinGap
+            && first.MaxGap == second.MaxGap && first.RequireDamage == second.RequireDamage;
 
     private void WarnUnreachablePrefix(MartialArtPrototype art, MartialMovePrototype shorter,
         MartialMovePrototype longer, MartialSettings settings)
@@ -327,11 +344,7 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
 
         for (var i = 0; i < shorter.Sequence.Length; i++)
         {
-            var first = shorter.Sequence[i];
-            var second = longer.Sequence[i];
-            if (first.Kind != second.Kind || first.MinStage != second.MinStage || first.MaxStage != second.MaxStage
-                || first.StageChanged != second.StageChanged || first.MinGap != second.MinGap
-                || first.MaxGap != second.MaxGap || first.RequireDamage != second.RequireDamage)
+            if (!SameStep(shorter.Sequence[i], longer.Sequence[i]))
                 return;
         }
 
@@ -477,31 +490,44 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
     private void ValidateValue(string id, MartialValue value, int depth = 1)
     {
         ValidateCounter(id, value.Source == MartialSource.Counter, value.Counter, value.Scope, value.Subject);
-        Check(depth <= 16 && value.Constant.HasValue != value.Source.HasValue && float.IsFinite(value.Constant ?? 0)
-            && float.IsFinite(value.Exponent) && float.IsFinite(value.Min ?? 0) && float.IsFinite(value.Max ?? 0)
-            && float.IsFinite(value.Scale) && float.IsFinite(value.Offset) && !(value.Min > value.Max)
-            && Enum.IsDefined(value.Subject) && (value.Source == null || Enum.IsDefined(value.Source.Value))
-            && (value.Operation == null || Enum.IsDefined(value.Operation.Value))
-            && value.Operation.HasValue == (value.Operand != null)
-            && (value.Source == MartialSource.RemainingStatus) == value.Status.HasValue
-            && (value.Status is not { } status || _prototypes.HasIndex(status))
-            && (value.Source == MartialSource.RandomRange) == (value.Range != null)
-            && (value.Range is not { } range || float.IsFinite(range.Min) && float.IsFinite(range.Max)
-                && range.Min <= range.Max && float.IsFinite(range.Max - range.Min)), id, "invalid numeric value");
+        Check(depth <= 16, id, $"Operand depth = {depth}");
+        Check(value.Constant.HasValue != value.Source.HasValue, id, $"Constant = {value.Constant}, Source = {value.Source}, expected exactly one");
+        Check(float.IsFinite(value.Constant ?? 0), id, $"Constant = {value.Constant}");
+        Check(float.IsFinite(value.Exponent), id, $"Exponent = {value.Exponent}");
+        Check(float.IsFinite(value.Min ?? 0), id, $"Min = {value.Min}");
+        Check(float.IsFinite(value.Max ?? 0), id, $"Max = {value.Max}");
+        Check(float.IsFinite(value.Scale), id, $"Scale = {value.Scale}");
+        Check(float.IsFinite(value.Offset), id, $"Offset = {value.Offset}");
+        Check(!(value.Min > value.Max), id, $"Min = {value.Min} exceeds Max = {value.Max}");
+        Check(Enum.IsDefined(value.Subject), id, $"Subject = {value.Subject}");
+        if (value.Source is { } source)
+            Check(Enum.IsDefined(source), id, $"Source = {source}");
+        if (value.Operation is { } operation)
+            Check(Enum.IsDefined(operation), id, $"Operation = {operation}");
+        Check(value.Operation.HasValue == (value.Operand != null), id, $"Operation = {value.Operation}, Operand present = {value.Operand != null}");
+        Check((value.Source == MartialSource.RemainingStatus) == value.Status.HasValue, id, $"Status = {value.Status} for {value.Source}");
+        if (value.Status is { } status)
+            Check(_prototypes.HasIndex(status), id, $"Status = {status}");
+        Check((value.Source == MartialSource.RandomRange) == (value.Range != null), id, $"Range present = {value.Range != null} for {value.Source}");
+        if (value.Range is { } range)
+        {
+            Check(float.IsFinite(range.Min), id, $"Range.Min = {range.Min}");
+            Check(float.IsFinite(range.Max), id, $"Range.Max = {range.Max}");
+            Check(range.Min <= range.Max, id, $"Range.Min = {range.Min} exceeds Range.Max = {range.Max}");
+            Check(float.IsFinite(range.Max - range.Min), id, $"Range width = {range.Max - range.Min}");
+        }
         if (value.Operand != null)
-            ValidateValue(id, value.Operand, depth + 1);
+            ValidateValue($"{id}.Operand", value.Operand, depth + 1);
     }
 
     private void ValidateStatus(string id, EntProtoId status)
     {
         var prototype = _prototypes.Index(status);
-        Check(prototype.TryGetComponent<StatusEffectComponent>(out _), id, "status requires StatusEffect component");
+        Check(prototype.TryComp<StatusEffectComponent>(out _, _componentFactory), id, "status requires StatusEffect component");
     }
 
     private static bool Positive(float value) => float.IsFinite(value) && value > 0;
-    private static bool ValidDuration(float value) => Positive(value) && value < TimeSpan.MaxValue.TotalSeconds;
-    private static bool NonNegative(float value) => float.IsFinite(value) && value >= 0;
-    private static bool OptionalTime(float? value) => value == null || NonNegative(value.Value);
+    private static bool ValidDuration(float value) => value > 0 && MartialMovePrototype.ValidTime(value);
 
     private static void Check(bool valid, string id, string reason)
     {

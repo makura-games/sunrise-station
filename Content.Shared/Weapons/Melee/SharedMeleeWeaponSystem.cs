@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
-using Content.Shared._Sunrise.Combat;
+using Content.Shared._Sunrise.Combat; // Sunrise added - снимок боевого действия
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions.Events;
 using Content.Shared.Administration.Components;
@@ -782,8 +782,10 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
             if (damageResult.GetTotal() > FixedPoint2.Zero)
             {
-                if (combatHit.Target == entity) // Sunrise added - учитываем урон только выбранной цели
+                // Sunrise added start - учитываем урон только выбранной цели
+                if (combatHit.Target == entity)
                     combatHit.DealtDamage = true;
+                // Sunrise added end
                 // If the target has stamina and is taking blunt damage, they should also take stamina damage based on their blunt to stamina factor
                 if (damageResult.DamageDict.TryGetValue("Blunt", out var bluntDamage))
                 {
@@ -987,9 +989,10 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         if (attemptEvent.Cancelled)
             return false;
 
-        if (user == target) // Sunrise added - действие по себе без толчка
+        // Sunrise added start - действие по себе без толчка
+        if (user == target)
             return DoSelfDisarm(user, meleeUid, inTargetHand);
-
+        // Sunrise added end
         // var chance = CalculateDisarmChance(user, target.Value, inTargetHand, combatMode); // Sunrise edit - обычный толчок всегда проходит
 
         // At this point we diverge
