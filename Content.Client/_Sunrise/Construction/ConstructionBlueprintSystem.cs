@@ -49,7 +49,7 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
     private readonly record struct ActiveBlueprintGhost(
         EntityUid GhostUid,
         ConstructionPrototype Prototype,
-        Vector2 OriginalPos,
+        EntityCoordinates OriginalCoords,
         Direction OriginalDir,
         Vector2 AnchorOffset,
         bool IsDeployed);
@@ -230,7 +230,7 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
             _activeGhosts.Add(item with
             {
                 GhostUid = newGhost.Value,
-                OriginalPos = targetPos,
+                OriginalCoords = targetCoords,
                 OriginalDir = targetDir,
                 AnchorOffset = rotatedOffset,
                 IsDeployed = true
@@ -248,8 +248,6 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
         _rotationSteps = 0;
 
         if (!restoreOriginal ||
-            _player.LocalEntity is not { } user ||
-            !CanUseBlueprint(user, out var gridUid) ||
             !TryComp<ConstructionBlueprintComponent>(_activeBlueprint, out var bpComp))
         {
             ClearActiveGhosts();
@@ -265,10 +263,10 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
 
         foreach (var item in _activeGhosts)
         {
-            if (!Exists(item.GhostUid))
+            if (!Exists(item.GhostUid) || !item.OriginalCoords.IsValid(EntityManager))
                 continue;
 
-            _transform.SetCoordinates(item.GhostUid, new EntityCoordinates(gridUid, item.OriginalPos));
+            _transform.SetCoordinates(item.GhostUid, item.OriginalCoords);
             _transform.SetLocalRotation(item.GhostUid, item.OriginalDir.ToAngle());
 
             if (TryComp<SpriteComponent>(item.GhostUid, out var sprite))
@@ -282,7 +280,7 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
             return false;
 
         var entries = new List<BlueprintGhostEntry>();
-        var scannedUids = new List<(EntityUid Uid, ConstructionPrototype Proto, Vector2 Pos, Direction Dir)>();
+        var scannedUids = new List<(EntityUid Uid, ConstructionPrototype Proto, EntityCoordinates Coords, Vector2 Pos, Direction Dir)>();
         var userMapPos = _transform.GetMapCoordinates(Transform(user));
         var query = EntityQueryEnumerator<ConstructionGhostComponent, TransformComponent>();
 
@@ -307,7 +305,7 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
                 Direction = dir
             });
 
-            scannedUids.Add((ghostUid, ghostComp.Prototype, ghostXform.LocalPosition, dir));
+            scannedUids.Add((ghostUid, ghostComp.Prototype, ghostXform.Coordinates, ghostXform.LocalPosition, dir));
         }
 
         if (entries.Count == 0)
@@ -316,15 +314,21 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
             return false;
         }
 
-        // Привязываем отсканированные призраки к чертежу, чтобы следующее нажатие Z сразу двигало их без дублей
-        ClearActiveGhosts();
+        foreach (var item in _activeGhosts)
+        {
+            if (!item.IsDeployed && Exists(item.GhostUid))
+                Del(item.GhostUid);
+        }
+
+        _activeGhosts.Clear();
+
         var anchor = CalculateAnchor(entries);
-        foreach (var (uid, proto, pos, dir) in scannedUids)
+        foreach (var (uid, proto, coords, pos, dir) in scannedUids)
         {
             _activeGhosts.Add(new ActiveBlueprintGhost(
                 uid,
                 proto,
-                pos,
+                coords,
                 dir,
                 pos - anchor,
                 IsDeployed: true));
@@ -382,7 +386,7 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
                 _activeGhosts.Add(new ActiveBlueprintGhost(
                     ghostUid.Value,
                     proto,
-                    entry.Position,
+                    coords,
                     entry.Direction,
                     entry.Position - anchor,
                     IsDeployed: true));
@@ -406,9 +410,37 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
         var userCoords = Transform(user).Coordinates;
         foreach (var (entry, proto) in validEntries)
         {
+            EntityUid? existingGhost = null;
+            var entryCoords = new EntityCoordinates(gridUid, entry.Position);
+            var entryTile = _map.CoordinatesToTile(gridUid, grid, entryCoords);
+
+            var ghostQuery = EntityQueryEnumerator<ConstructionGhostComponent, TransformComponent>();
+            while (ghostQuery.MoveNext(out var ghostUid, out var ghostComp, out var ghostXform))
+            {
+                if (ghostXform.GridUid == gridUid &&
+                    ghostComp.Prototype?.ID == proto.ID &&
+                    _map.CoordinatesToTile(gridUid, grid, ghostXform.Coordinates) == entryTile)
+                {
+                    existingGhost = ghostUid;
+                    break;
+                }
+            }
+
+            if (existingGhost != null)
+            {
+                _activeGhosts.Add(new ActiveBlueprintGhost(
+                    existingGhost.Value,
+                    proto,
+                    entryCoords,
+                    entry.Direction,
+                    entry.Position - anchor,
+                    IsDeployed: true));
+                continue;
+            }
+
             var previewUid = SpawnAttachedTo(ent.Comp.GhostPrototype, userCoords, rotation: entry.Direction.ToAngle());
-            var ghostComp = Comp<ConstructionGhostComponent>(previewUid);
-            ghostComp.Prototype = proto;
+            var newGhostComp = Comp<ConstructionGhostComponent>(previewUid);
+            newGhostComp.Prototype = proto;
 
             if (_construction.TryGetRecipePrototype(proto.ID, out var targetProtoId) &&
                 _proto.TryIndex<EntityPrototype>(targetProtoId, out var targetProto) &&
@@ -435,7 +467,7 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
             _activeGhosts.Add(new ActiveBlueprintGhost(
                 previewUid,
                 proto,
-                entry.Position,
+                entryCoords,
                 entry.Direction,
                 entry.Position - anchor,
                 IsDeployed: false));
