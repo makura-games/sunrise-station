@@ -44,8 +44,8 @@
   - type: ComponentToggler
     parent: true
     components:
-      - type: Stealth
-        minVisibility: -1
-        lastVisibility: -1
+    - type: Stealth
+      minVisibility: -1
+      lastVisibility: -1
   - type: PowerCellDraw
     drawRate: 12 # 30 seconds
