@@ -1,0 +1,4 @@
+- type: soundCollection
+  id: SunriseNewYearNukeMusic
+  files:
+    - /Audio/StationEvents/nukemass.ogg
