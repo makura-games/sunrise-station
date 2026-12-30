@@ -1,9 +1,6 @@
 - type: !PartialOnly entity
   id: ClothingHeadHatSantahat
   components:
-  - type: HideLayerClothing
-    layers: !Clear
-      HeadTop: HEAD
   - type: HolidayVisuals
     holidays:
       festive:

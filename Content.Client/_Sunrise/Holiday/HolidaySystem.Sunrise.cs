@@ -8,6 +8,7 @@ namespace Content.Client.Holiday;
 
 public sealed partial class HolidaySystem
 {
+    // Публичные методы применения праздничных RSI для переиспользования в других клиентских системах (например, хамелеоне).
     [Dependency] private SharedItemSystem _item = default!;
 
     /// <summary>

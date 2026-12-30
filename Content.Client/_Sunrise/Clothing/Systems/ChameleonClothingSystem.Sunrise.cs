@@ -9,6 +9,7 @@ namespace Content.Client.Clothing.Systems;
 
 public sealed partial class ChameleonClothingSystem
 {
+    // Клиентское применение праздничной подмены RSI и одежды поверх выбранного прототипа хамелеона.
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private HolidaySystem _holiday = default!;
 

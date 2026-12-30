@@ -28,6 +28,13 @@ public sealed partial class HolidaySystem : EntitySystem
             return;
 
         // Sunrise edit start - выносим подмену базового RSI в общий метод для переиспользования в хамелеоне
+        // var comp = ent.Comp;
+        // if (!comp.Sprite.TryGetValue(data, out var rsistring) || args.Sprite == null)
+        //     return;
+        //
+        // var path = SpriteSpecifierSerializer.TextureRoot / rsistring;
+        // if (_rescache.TryGetResource(path, out RSIResource? rsi))
+        //     _sprite.SetBaseRsi((ent.Owner, args.Sprite), rsi.RSI);
         if (args.Sprite == null)
             return;
 

@@ -7,6 +7,7 @@ namespace Content.Server.Clothing.Systems;
 
 public sealed partial class ChameleonClothingSystem
 {
+    // Серверная синхронизация ключа HolidayVisuals в AppearanceComponent хамелеона при смене прототипа.
     [Dependency] private HolidaySystem _holiday = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
 
@@ -20,7 +21,7 @@ public sealed partial class ChameleonClothingSystem
         {
             foreach (var (key, holidays) in holidayVisuals.Holidays)
             {
-                if (!holidays.Exists(h => _holiday.IsCurrentlyHoliday(h)))
+                if (!HasActiveHoliday(holidays))
                     continue;
 
                 var appearance = EnsureComp<AppearanceComponent>(uid);
@@ -31,5 +32,16 @@ public sealed partial class ChameleonClothingSystem
 
         if (TryComp<AppearanceComponent>(uid, out var existing))
             _appearance.RemoveData(uid, HolidayVisuals.Holiday, existing);
+    }
+
+    private bool HasActiveHoliday(List<ProtoId<HolidayPrototype>> holidays)
+    {
+        foreach (var holiday in holidays)
+        {
+            if (_holiday.IsCurrentlyHoliday(holiday))
+                return true;
+        }
+
+        return false;
     }
 }
