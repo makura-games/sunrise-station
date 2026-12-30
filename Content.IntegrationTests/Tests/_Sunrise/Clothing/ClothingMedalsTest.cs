@@ -22,6 +22,7 @@ namespace Content.IntegrationTests.Tests._Sunrise.Clothing;
 public sealed class ClothingMedalsTest : GameTest
 {
     private const string Uniform = "ClothingUniformJumpsuitColorGrey";
+    private const string SmallUniform = "ClothingUniformJumpsuitArmouredBlack";
     private const string WeddingDress = "ClothingUniformWeddingDressMagnificent";
     private const string FirstMedal = "ClothingNeckGoldmedal";
     private const string SecondMedal = "ClothingNeckBronzeheart";
@@ -167,6 +168,46 @@ public sealed class ClothingMedalsTest : GameTest
             var textAfterRemoval = examine.GetExamineText(wearer, observer).ToMarkup();
             Assert.That(textAfterRemoval, Does.Not.Contain(entMan.GetComponent<MetaDataComponent>(first).EntityName));
             Assert.That(textAfterRemoval, Does.Not.Contain(entMan.GetComponent<MetaDataComponent>(second).EntityName));
+        });
+
+        EntityUid pocketUniform = default;
+        bool pickedForPocket = false;
+        bool attachedForPocket = false;
+        bool pocketEquipped = false;
+
+        await server.WaitPost(() =>
+        {
+            var hands = entMan.System<SharedHandsSystem>();
+            var inventory = entMan.System<InventorySystem>();
+            var medals = entMan.System<ClothingMedalsSystem>();
+
+            pocketUniform = entMan.SpawnEntity(SmallUniform, testMap.GridCoords);
+            pickedForPocket = hands.TryPickupAnyHand(wearer, first);
+            attachedForPocket = medals.TryAttachMedal(pocketUniform, first, wearer);
+            pocketEquipped = inventory.TryEquip(wearer, pocketUniform, "pocket1", force: true);
+        });
+
+        await server.WaitAssertion(() =>
+        {
+            var examine = entMan.System<ExamineSystemShared>();
+            var verbSystem = entMan.System<SharedVerbSystem>();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(pickedForPocket, Is.True);
+                Assert.That(attachedForPocket, Is.True);
+                Assert.That(pocketEquipped, Is.True);
+                Assert.That(ClothingMedalsSystem.IsSupportedSlot("pocket1"), Is.False);
+            });
+
+            // Форма в кармане не должна показывать медали при осмотре и не должна давать вербы экипировки.
+            var textWithPocketUniform = examine.GetExamineText(wearer, observer).ToMarkup();
+            Assert.That(textWithPocketUniform, Does.Not.Contain(entMan.GetComponent<MetaDataComponent>(first).EntityName));
+
+            // Проверяем от лица самого носителя, т.к. слот pocket1 скрыт от чужих через IsStripHidden.
+            var verbs = verbSystem.GetLocalVerbs(wearer, wearer, new List<Type> { typeof(EquipmentVerb) }, out _, force: true);
+            var detachText = Loc.GetString("clothing-medal-detach-verb-named", ("medal", first));
+            Assert.That(verbs.Any(v => v.Text == detachText), Is.False);
         });
     }
 

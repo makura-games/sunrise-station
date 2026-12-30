@@ -21,7 +21,7 @@ public sealed partial class ClothingMedalsVisualsSystem : EntitySystem
 
     private void OnGetEquipmentVisuals(Entity<ClothingMedalsComponent> ent, ref GetEquipmentVisualsEvent args)
     {
-        if (!ClothingMedalsSystem.IsSupportedSlot(args.Slot))
+        if (args.Layers.Count == 0 || !ClothingMedalsSystem.IsSupportedSlot(args.Slot))
             return;
 
         _clothingMedals.AppendMedalVisuals(ent.AsNullable(), args.Layers, args.Slot);

@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.DoAfter;
@@ -24,6 +25,7 @@ namespace Content.Shared._Sunrise.Clothing;
 /// </summary>
 public sealed partial class ClothingMedalsSystem : EntitySystem
 {
+    [Dependency] private ActionBlockerSystem _actionBlocker = default!;
     [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private SharedItemSystem _item = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
@@ -158,7 +160,10 @@ public sealed partial class ClothingMedalsSystem : EntitySystem
         if (!verbArgs.CanAccess || !verbArgs.CanInteract || verbArgs.Hands == null)
             return;
 
-        if (!_itemSlotsQuery.HasComp(ent))
+        if (!_itemSlotsQuery.HasComp(ent) ||
+            !_clothingQuery.TryComp(ent, out var clothing) ||
+            clothing.InSlot == null ||
+            !IsSupportedSlot(clothing.InSlot))
             return;
 
         if (verbArgs.Using is { } used && CanAttachMedal(ent, used, verbArgs.User, out _))
@@ -200,6 +205,12 @@ public sealed partial class ClothingMedalsSystem : EntitySystem
     private void OnDetachDoAfter(Entity<ClothingMedalsComponent> ent, ref DetachMedalDoAfterEvent args)
     {
         if (args.Cancelled || args.Handled)
+            return;
+
+        if (Transform(ent).ParentUid != args.Target ||
+            !_clothingQuery.TryComp(ent, out var clothing) ||
+            clothing.InSlot == null ||
+            !IsSupportedSlot(clothing.InSlot))
             return;
 
         if (!_itemSlots.TryGetSlot(ent.Owner, args.SlotId, out var slot))
@@ -273,7 +284,7 @@ public sealed partial class ClothingMedalsSystem : EntitySystem
         if (!_medalsQuery.HasComp(uniform))
             return false;
 
-        if (!_hands.TryGetActiveItem(user, out var held) || held != medal)
+        if (!_hands.TryGetActiveItem(user, out var held) || held != medal || !_hands.CanDrop(user, medal))
             return false;
 
         foreach (var slotId in MedalSlotIds)
@@ -307,12 +318,14 @@ public sealed partial class ClothingMedalsSystem : EntitySystem
     /// </summary>
     public bool CanDetachMedal(EntityUid uniform, ItemSlot slot, EntityUid user)
     {
-        return slot.HasItem && _itemSlots.CanEject(uniform, slot, user);
+        return slot.Item is { } medal &&
+            _actionBlocker.CanPickup(user, medal) &&
+            _itemSlots.CanEject(uniform, slot, user);
     }
 
     private void StartDetachDoAfter(EntityUid user, EntityUid uniform, EntityUid wearer, ItemSlot slot)
     {
-        if (slot.ID is not { } slotId)
+        if (slot.ID is not { } slotId || !CanDetachMedal(uniform, slot, user))
             return;
 
         var (time, stealth) = _strippable.GetStripTimeModifiers(user, wearer, uniform, OtherWearerDetachDelay);
