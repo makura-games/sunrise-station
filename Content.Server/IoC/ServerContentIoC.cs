@@ -99,6 +99,7 @@ internal static class ServerContentIoC
         deps.Register<MapperSyncManager>();
         deps.Register<PlayerCacheManager>();
         deps.Register<TTSManager>();
+        deps.Register<TtsTransferManager>();
         deps.Register<NetTexturesManager>();
         SunriseServerContentIoC.Register();
         // Sunrise-End

@@ -90,6 +90,14 @@ public sealed partial class TTSManager
 
             var soundData = await response.Content.ReadAsByteArrayAsync(cts.Token);
 
+            // Кэш озвучки при ошибке провайдера отвечает 200 с пустым телом.
+            if (soundData.Length == 0)
+            {
+                RequestTimings.WithLabels("Empty").Observe((DateTime.UtcNow - reqTime).TotalSeconds);
+                _sawmill.Warning("TTS request returned an empty body");
+                return null;
+            }
+
             _sawmill.Debug($"Generated new audio for '{text}' speech by '{voicePrototype.Speaker}' speaker ({soundData.Length} bytes)");
             RequestTimings.WithLabels("Success").Observe((DateTime.UtcNow - reqTime).TotalSeconds);
 

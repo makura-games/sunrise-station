@@ -94,6 +94,7 @@ namespace Content.Server.Entry
         [Dependency] private ContributorsManager _contributorsManager = default!; // Sunrise-Edit
         [Dependency] private PlayerCacheManager _playerCacheManager = default!; // Sunrise-Edit
         [Dependency] private TTSManager _ttsManager = default!; // Sunrise-Edit
+        [Dependency] private TtsTransferManager _ttsTransferManager = default!; // Sunrise added - отправка озвучки
         [Dependency] private NetTexturesManager _netTexturesManager = default!; // Sunrise-Edit
         [Dependency] private DiscordWebhook _discord = default!; // Sunrise-Edit
         [Dependency] private MapperSyncManager _mapperSyncManager = default!; // Sunrise-Edit
@@ -159,6 +160,7 @@ namespace Content.Server.Entry
             // Sunrise-Start
             _discord.SetupClient();
             _ttsManager.Initialize();
+            _ttsTransferManager.Initialize(); // Sunrise added - отправка озвучки
             _netTexturesManager.Initialize();
             IoCManager.Instance!.TryResolveType(out _trustedProxyService);
             _trustedProxyService?.Initialize();

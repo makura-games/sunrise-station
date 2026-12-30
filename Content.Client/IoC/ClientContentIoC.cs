@@ -4,6 +4,7 @@ using Content.Client._Sunrise.InteractionsPanel.Models;
 using Content.Client._Sunrise.IoC;
 using Content.Client._Sunrise.PlayerCache;
 using Content.Client._Sunrise.ServersHub;
+using Content.Client._Sunrise.TTS;
 using Content.Client.Administration.Managers;
 using Content.Client.Audio.Midi;
 using Content.Client.Changelog;
@@ -80,6 +81,7 @@ namespace Content.Client.IoC
             collection.Register<ContributorsManager>();
             collection.Register<PlayerCacheManager>();
             collection.Register<NetTexturesManager>();
+            collection.Register<TtsTransferManager>();
             SunriseClientContentIoC.Register();
             collection.Register<CustomInteractionService, CustomInteractionService>(true);
             // Sunrise-End

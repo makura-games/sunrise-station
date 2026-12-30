@@ -37,6 +37,7 @@ namespace Content.Server._Sunrise.Tutorial;
 public sealed partial class TutorialSystem : SharedTutorialSystem
 {
     [Dependency] private TTSSystem _tts = default!;
+    [Dependency] private TtsTransferManager _ttsTransfer = default!;
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private GameTicker _ticker = default!;
@@ -640,7 +641,7 @@ public sealed partial class TutorialSystem : SharedTutorialSystem
                 return;
 
             var ev = new PlayTTSEvent(tts, playbackGroup: TTSPlaybackGroup.Tutorial);
-            RaiseNetworkEvent(ev, Filter.SinglePlayer(session));
+            _ttsTransfer.Send(ev, session, "tutorial");
         }
         catch (Exception e)
         {
@@ -651,7 +652,7 @@ public sealed partial class TutorialSystem : SharedTutorialSystem
     private int StopTutorialTts(ICommonSession session)
     {
         var revision = NextTutorialTtsRevision(session.UserId);
-        RaiseNetworkEvent(new StopTTSEvent(TTSPlaybackGroup.Tutorial), Filter.SinglePlayer(session));
+        _ttsTransfer.Send(new StopTTSEvent(TTSPlaybackGroup.Tutorial), session, "stop");
         return revision;
     }
 
