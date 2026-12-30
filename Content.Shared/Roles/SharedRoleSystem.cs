@@ -733,11 +733,10 @@ public abstract partial class SharedRoleSystem : EntitySystem
     /// </summary>
     public HashSet<JobRequirement>? GetRoleRequirements(JobPrototype job)
     {
-        var baseReqs = _requirementOverride != null && _requirementOverride.Jobs.TryGetValue(job.ID, out var req)
-            ? req
-            : job.Requirements;
+        if (_requirementOverride != null && _requirementOverride.Jobs.TryGetValue(job.ID, out var req))
+            return AppendDepartmentRequirements(job, req); // Sunrise edit - учёт общих требований отделов
 
-        return AppendDepartmentRequirements(job, baseReqs); // Sunrise edit - учёт общих требований отделов
+        return AppendDepartmentRequirements(job, job.Requirements); // Sunrise edit - учёт общих требований отделов
     }
 
 
