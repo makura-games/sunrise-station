@@ -1,8 +1,7 @@
 - type: !PartialOnly department
   id: Command
   requirements:
-  - &restrictedDisabilities !type:TraitsRequirement
-    inverted: true
+  - &restrictedDisabilities !type:FilteredTraitsRequirement
     traits:
     - Blindness
     - Narcolepsy
