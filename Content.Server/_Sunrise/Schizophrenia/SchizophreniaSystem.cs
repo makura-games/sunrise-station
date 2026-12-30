@@ -17,7 +17,9 @@ using Content.Shared.StatusEffectNew;
 using Content.Shared.StatusEffectNew.Components;
 using Content.Shared.Stunnable;
 using Robust.Server.GameStates;
+using Robust.Shared.Enums;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
@@ -41,6 +43,8 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     [Dependency] private PvsOverrideSystem _pvs = default!;
 
     private readonly Dictionary<EntityUid, SchizophreniaComponent> _tempAbductions = new();
+    private readonly Dictionary<EntityUid, (TimeSpan EndTime, ProtoId<TTSVoicePrototype>? VoiceId, EntityUid? Template, ICommonSession Session)> _activeSameFace = new();
+
 
     private enum HallucinationTier : byte
     {
@@ -129,6 +133,24 @@ public sealed partial class SchizophreniaSystem : EntitySystem
 
             foreach (var uid in finished)
                 _tempAbductions.Remove(uid);
+        }
+        if (_activeSameFace.Count > 0)
+        {
+            List<EntityUid>? expiredSameFace = null;
+            foreach (var (uid, state) in _activeSameFace)
+            {
+                if (!Exists(uid) || now >= state.EndTime || state.Session.Status == SessionStatus.Disconnected)
+                {
+                    expiredSameFace ??= new List<EntityUid>();
+                    expiredSameFace.Add(uid);
+                }
+            }
+
+            if (expiredSameFace != null)
+            {
+                foreach (var uid in expiredSameFace)
+                    ClearSameFaceOverride(uid);
+            }
         }
     }
 
@@ -418,6 +440,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                 break;
 
             case HallucinationType.SameFace:
+                ClearSameFaceOverride(target);
                 duration = _random.NextFloat(comp.MinSameFaceDuration, comp.MaxSameFaceDuration);
 
                 if (comp.SeverityStage >= comp.MaxSeverityStage &&
@@ -425,8 +448,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                     _random.Prob(comp.SameFaceMonsterChance))
                 {
                     var monsterProto = _random.Pick(comp.EnemyPrototypes);
-                    comp.SameFaceEndTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
-                    comp.SameFaceVoiceId = null;
+                    _activeSameFace[target] = (_timing.CurTime + TimeSpan.FromSeconds(duration), null, null, session);
 
                     RaiseNetworkEvent(
                         new SchizophreniaHallucinationEvent(
@@ -455,12 +477,12 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                     return false;
 
                 var template = _random.Pick(candidates);
-                comp.SameFaceEndTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
-                comp.SameFaceVoiceId = TryComp<TTSComponent>(template, out var templateTts)
+                var voiceId = TryComp<TTSComponent>(template, out var templateTts)
                     ? templateTts.VoicePrototypeId
                     : null;
 
                 _pvs.AddSessionOverride(template, session);
+                _activeSameFace[target] = (_timing.CurTime + TimeSpan.FromSeconds(duration), voiceId, template, session);
 
                 RaiseNetworkEvent(
                     new SchizophreniaHallucinationEvent(
@@ -740,6 +762,14 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         }
 
         return result;
+    }
+    private void ClearSameFaceOverride(EntityUid target)
+    {
+        if (!_activeSameFace.Remove(target, out var state))
+            return;
+
+        if (state.Template is { } tpl && Exists(tpl) && state.Session.Status != SessionStatus.Disconnected)
+            _pvs.RemoveSessionOverride(tpl, state.Session);
     }
 
     private int PickAvailableBrainTickleVariant(SchizophreniaComponent comp, bool recordRoundLimit)

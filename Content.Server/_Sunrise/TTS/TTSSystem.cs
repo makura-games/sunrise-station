@@ -304,74 +304,112 @@ public sealed partial class TTSSystem : EntitySystem
         if (!recipients.Recipients.Any())
             return;
 
+        var voiceTasks = new Dictionary<ProtoId<TTSVoicePrototype>, Task<byte[]?>>();
         var overriddenSessions = new List<(ICommonSession Session, ProtoId<TTSVoicePrototype> VoiceId)>();
+
         foreach (var session in recipients.Recipients.ToArray())
         {
             if (session.AttachedEntity is { } listener &&
-                _schizophrenia.TryGetSameFaceVoice(listener, uid, out var fakeVoice))
+                _schizophrenia.TryGetSameFaceVoice(listener, uid, out var fakeVoice) &&
+                GetVoicePrototype(fakeVoice, out var fakeProto))
             {
                 recipients.RemovePlayer(session);
                 overriddenSessions.Add((session, fakeVoice));
+                voiceTasks.TryAdd(fakeVoice, GenerateTTS(message, fakeProto, effect));
             }
         }
 
+        Task<byte[]?>? defaultTask = recipients.Recipients.Any()
+            ? GenerateTTS(message, voicePrototype, effect)
+            : null;
+
+        var allTasks = new List<Task>(voiceTasks.Values);
+        if (defaultTask != null)
+            allTasks.Add(defaultTask);
+
+        await Task.WhenAll(allTasks);
+
+        if (!Exists(uid))
+            return;
+
         var netEntity = GetNetEntity(uid);
 
-        if (recipients.Recipients.Any())
-        {
-            var soundData = await GenerateTTS(message, voicePrototype, effect);
-            if (soundData is not null)
-                RaiseNetworkEvent(new PlayTTSEvent(soundData, netEntity), recipients);
-        }
+        if (defaultTask != null && await defaultTask is { } defaultData)
+            RaiseNetworkEvent(new PlayTTSEvent(defaultData, netEntity), recipients);
 
         foreach (var (session, fakeVoiceId) in overriddenSessions)
         {
-            if (!GetVoicePrototype(fakeVoiceId, out var fakeProto))
-                continue;
-
-            var fakeData = await GenerateTTS(message, fakeProto, effect);
-            if (fakeData is not null)
+            if (voiceTasks.TryGetValue(fakeVoiceId, out var task) && await task is { } fakeData)
                 RaiseNetworkEvent(new PlayTTSEvent(fakeData, netEntity), session);
         }
     }
 
     private async void HandleWhisper(EntityUid uid, string message, TTSVoicePrototype voicePrototype)
     {
-        var sourcePos = _xforms.GetWorldPosition(_xformQuery.GetComponent(uid), _xformQuery);
-        var receptions = Filter.Pvs(uid).Recipients;
+        var receptions = Filter.Pvs(uid).Recipients.ToArray();
+        if (receptions.Length == 0)
+            return;
 
-        byte[]? defaultSoundData = null;
-        var defaultGenerated = false;
+        var voiceTasks = new Dictionary<ProtoId<TTSVoicePrototype>, Task<byte[]?>>();
+        var sessionVoices = new List<(ICommonSession Session, ProtoId<TTSVoicePrototype>? FakeVoice)>();
+        Task<byte[]?>? defaultTask = null;
 
         foreach (var session in receptions)
         {
-            if (!session.AttachedEntity.HasValue)
-                continue;
-
-            if (_ignoredRecipients.Contains(session))
+            if (!session.AttachedEntity.HasValue || _ignoredRecipients.Contains(session))
                 continue;
 
             var listener = session.AttachedEntity.Value;
-            var xform = _xformQuery.GetComponent(listener);
-            var distance = (sourcePos - _xforms.GetWorldPosition(xform, _xformQuery)).LengthSquared();
-
-            if (distance > WhisperVoiceRange)
-                continue;
-
-            byte[]? soundData;
-            if (_schizophrenia.TryGetSameFaceVoice(listener, uid, out var fakeVoiceId) &&
-                GetVoicePrototype(fakeVoiceId, out var fakeProto))
+            if (_schizophrenia.TryGetSameFaceVoice(listener, uid, out var fakeVoice) &&
+                GetVoicePrototype(fakeVoice, out var fakeProto))
             {
-                soundData = await GenerateTTS(message, fakeProto);
+                sessionVoices.Add((session, fakeVoice));
+                voiceTasks.TryAdd(fakeVoice, GenerateTTS(message, fakeProto));
             }
             else
             {
-                if (!defaultGenerated)
-                {
-                    defaultSoundData = await GenerateTTS(message, voicePrototype);
-                    defaultGenerated = true;
-                }
-                soundData = defaultSoundData;
+                sessionVoices.Add((session, null));
+                defaultTask ??= GenerateTTS(message, voicePrototype);
+            }
+        }
+
+        var allTasks = new List<Task>(voiceTasks.Values);
+        if (defaultTask != null)
+            allTasks.Add(defaultTask);
+
+        if (allTasks.Count == 0)
+            return;
+
+        await Task.WhenAll(allTasks);
+
+        if (!Exists(uid) || !_xformQuery.TryGetComponent(uid, out var sourceXform))
+            return;
+
+        var netEntity = GetNetEntity(uid);
+
+        foreach (var (session, fakeVoice) in sessionVoices)
+        {
+            if (session.AttachedEntity is not { } listener ||
+                !Exists(listener) ||
+                !_xformQuery.TryGetComponent(listener, out var listenerXform))
+            {
+                continue;
+            }
+
+            var sourcePos = _xforms.GetWorldPosition(sourceXform, _xformQuery);
+            var distance = (sourcePos - _xforms.GetWorldPosition(listenerXform, _xformQuery)).LengthSquared();
+            if (distance > WhisperVoiceRange)
+                continue;
+
+            byte[]? soundData = null;
+            if (fakeVoice != null)
+            {
+                if (voiceTasks.TryGetValue(fakeVoice.Value, out var task))
+                    soundData = await task;
+            }
+            else if (defaultTask != null)
+            {
+                soundData = await defaultTask;
             }
 
             if (soundData is null)
@@ -379,7 +417,7 @@ public sealed partial class TTSSystem : EntitySystem
 
             var ttsEvent = new PlayTTSEvent(
                 soundData,
-                GetNetEntity(uid),
+                netEntity,
                 false,
                 WhisperVoiceVolumeModifier * (1f - distance / WhisperVoiceRange));
             RaiseNetworkEvent(ttsEvent, session);

@@ -693,23 +693,31 @@ public sealed partial class SchizophreniaSystem
         if (listener == speaker || !HasComp<HumanoidProfileComponent>(speaker))
             return false;
 
-        if (!TryComp<SchizophreniaComponent>(listener, out var comp) ||
-            comp.SameFaceVoiceId == null ||
-            _timing.CurTime >= comp.SameFaceEndTime ||
-            _status.HasStatusEffect(listener, comp.SuppressionStatusEffect))
+        if (!_activeSameFace.TryGetValue(listener, out var state) ||
+            state.VoiceId == null ||
+            _timing.CurTime >= state.EndTime)
         {
             return false;
+        }
+
+        var radius = new SchizophreniaComponent().SameFaceRadius;
+        if (TryComp<SchizophreniaComponent>(listener, out var comp))
+        {
+            if (_status.HasStatusEffect(listener, comp.SuppressionStatusEffect))
+                return false;
+
+            radius = comp.SameFaceRadius;
         }
 
         var listenerCoords = _transform.GetMapCoordinates(listener);
         var speakerCoords = _transform.GetMapCoordinates(speaker);
         if (listenerCoords.MapId != speakerCoords.MapId ||
-            (listenerCoords.Position - speakerCoords.Position).Length() > comp.SameFaceRadius)
+            (listenerCoords.Position - speakerCoords.Position).Length() > radius)
         {
             return false;
         }
 
-        voiceId = comp.SameFaceVoiceId.Value;
+        voiceId = state.VoiceId.Value;
         return true;
     }
 

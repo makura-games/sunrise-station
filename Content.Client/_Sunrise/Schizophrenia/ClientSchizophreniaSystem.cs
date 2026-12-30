@@ -396,6 +396,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         EndTeslaIllusion();
         EndBrainTickleIllusion();
         EndHideLivingIllusion();
+        EndSameFaceIllusion();
 
         _speechReplaceEndTime = TimeSpan.Zero;
         _speechReplaceCustomText = null;
@@ -410,7 +411,8 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                _teslaOverlay != null ||
                _corpsesVignette.Overlay != null ||
                _suicideVignette.Overlay != null ||
-               _hideLivingEndTime != TimeSpan.Zero;
+               _hideLivingEndTime != TimeSpan.Zero ||
+               _sameFaceEndTime != TimeSpan.Zero;
     }
 
     private void RemoveOverlay(Overlay? overlay)
@@ -817,16 +819,26 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             if (TryComp<MobStateComponent>(uid, out var mobState) && mobState.CurrentState == MobState.Dead)
                 continue;
 
-            activeTargets.Add(uid);
-
-            if (TryComp<SpriteComponent>(uid, out var sprite) && sprite.Visible)
-                _sprite.SetVisible((uid, sprite), false);
-
-            if (!_sameFaceClones.TryGetValue(uid, out var clone) || !Exists(clone))
+            var isAlreadyTracked = _sameFaceClones.TryGetValue(uid, out var clone) && Exists(clone);
+            if (!isAlreadyTracked)
             {
+                if (HasComp<ChameleonDisguisedComponent>(uid) ||
+                    !TryComp<SpriteComponent>(uid, out var initialSprite) ||
+                    !initialSprite.Visible)
+                {
+                    continue;
+                }
+
+                _sprite.SetVisible((uid, initialSprite), false);
                 clone = SpawnClientSameFaceClone(_transform.GetMapCoordinates(uid));
                 _sameFaceClones[uid] = clone;
             }
+            else if (TryComp<SpriteComponent>(uid, out var sprite) && sprite.Visible)
+            {
+                _sprite.SetVisible((uid, sprite), false);
+            }
+
+            activeTargets.Add(uid);
 
             if (_appearance.TryGetData<RotationState>(uid, RotationVisuals.RotationState, out var rotState))
                 _appearance.SetData(clone, RotationVisuals.RotationState, rotState);
