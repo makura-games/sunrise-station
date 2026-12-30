@@ -24,8 +24,9 @@ public sealed class CargoTest : GameTest
     [
         // This is ignored because it is explicitly intended to be able to sell for more than it costs.
         new("FunCrateGambling"),
-        // Sunrise-Edit — the crate contents and value are randomized.
+        // Sunrise-Edit - randomized crate contents and value.
         new("SunriseTradeStationSyndicateSurplus"),
+        new("FunToyBox"),
     ];
 
     [SidedDependency(Side.Server)]
