@@ -1,21 +1,23 @@
+using Content.Client._Sunrise.UserInterface.Systems.JoinWindowQueue;
 using Content.Client.Lobby;
-using Content.Client.UserInterface.Systems.Info;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Robust.Client.UserInterface.Controllers;
+using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Configuration;
 
 namespace Content.Client._Sunrise.Options.UI;
 
 /// <summary>
 /// Один раз показывает в лобби уведомление о сборе настроек, если сбор включён на сервере.
-/// Окно ждёт закрытия правил и приглашения в обучение, чтобы не накладываться на них.
 /// </summary>
 public sealed partial class SettingsTelemetryNoticeUIController : UIController,
     IOnStateEntered<LobbyState>,
     IOnStateExited<LobbyState>
 {
+    private const string JoinWindowId = "sunrise-settings-telemetry";
+
     [Dependency] private IConfigurationManager _cfg = default!;
-    [Dependency] private InfoUIController _info = default!;
+    [Dependency] private JoinWindowQueueUIController _joinWindowQueue = default!;
 
     private SettingsTelemetryNoticeWindow? _window;
     private bool _inLobby;
@@ -24,44 +26,57 @@ public sealed partial class SettingsTelemetryNoticeUIController : UIController,
     {
         base.Initialize();
 
-        _info.RulesInformationUpdated += UpdateNotice;
-        _info.RulesPopupClosed += UpdateNotice;
-        _cfg.OnValueChanged(SunriseCCVars.TutorialPromptSeen, _ => UpdateNotice());
-        _cfg.OnValueChanged(SunriseCCVars.SettingsTelemetryEnabled, _ => UpdateNotice());
+        _cfg.OnValueChanged(SunriseCCVars.SettingsTelemetryEnabled, OnEnabledChanged);
     }
 
     public void OnStateEntered(LobbyState state)
     {
         _inLobby = true;
-        UpdateNotice();
+        TryEnqueueNotice();
     }
 
     public void OnStateExited(LobbyState state)
     {
         _inLobby = false;
-        UpdateNotice();
+        CancelNotice();
     }
 
-    private void UpdateNotice()
+    private void OnEnabledChanged(bool enabled)
     {
-        if (!_inLobby || !_cfg.GetCVar(SunriseCCVars.SettingsTelemetryEnabled))
-        {
-            CloseWithoutConfirmation();
-            return;
-        }
+        if (enabled)
+            TryEnqueueNotice();
+        else
+            CancelNotice();
+    }
 
-        if (_window != null ||
-            _cfg.GetCVar(SunriseCCVars.SettingsTelemetryNoticeSeen) ||
-            !_cfg.GetCVar(SunriseCCVars.TutorialPromptSeen) ||
-            !_info.HasRulesInformation ||
-            _info.IsRulesPopupOpen)
-        {
+    private void TryEnqueueNotice()
+    {
+        if (!ShouldShow())
             return;
-        }
+
+        _joinWindowQueue.EnqueueWindow(
+            JoinWindowId,
+            TryOpenQueuedNotice,
+            JoinWindowPriority.Privacy,
+            JoinWindowScope.Lobby);
+    }
+
+    private BaseWindow? TryOpenQueuedNotice()
+    {
+        if (_window != null || !ShouldShow())
+            return null;
 
         _window = new SettingsTelemetryNoticeWindow(_cfg.GetCVar(SunriseCCVars.SettingsTelemetryRetentionDays));
         _window.OnClose += OnWindowClosed;
         _window.OpenCentered();
+        return _window;
+    }
+
+    private bool ShouldShow()
+    {
+        return _inLobby &&
+               _cfg.GetCVar(SunriseCCVars.SettingsTelemetryEnabled) &&
+               !_cfg.GetCVar(SunriseCCVars.SettingsTelemetryNoticeSeen);
     }
 
     private void OnWindowClosed()
@@ -71,9 +86,10 @@ public sealed partial class SettingsTelemetryNoticeUIController : UIController,
         _cfg.SaveToFile();
     }
 
-    // Игрок мог не успеть прочитать текст, поэтому в следующий раз окно откроется снова.
-    private void CloseWithoutConfirmation()
+    // Окно закрывает не игрок, поэтому уведомление не считается прочитанным и появится в следующий раз.
+    private void CancelNotice()
     {
+        _joinWindowQueue.Cancel(JoinWindowId);
         if (_window == null)
             return;
 
