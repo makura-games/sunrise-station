@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Server.Interaction;
 using Content.Server.Mech.Equipment.Components;
 using Content.Server.Mech.Systems;
+using Content.Shared.Buckle.Components; // Sunrise added - проверка мебели с пристёгиванием
 using Content.Shared.DoAfter;
 using Content.Shared.Interaction;
 using Content.Shared.Mech;
@@ -135,6 +136,7 @@ public sealed partial class MechGrabberSystem : EntitySystem
 
         if (TryComp<PhysicsComponent>(target, out var physics) && physics.BodyType == BodyType.Static ||
             HasComp<WallMountComponent>(target) ||
+            HasComp<StrapComponent>(target) || // Sunrise added - запрещаем клешням поднимать мебель с пристёгиванием
             HasComp<MobStateComponent>(target))
         {
             return;

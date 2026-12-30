@@ -25,7 +25,7 @@
       effects:
       - !type:NestedEffect
         proto: SunriseChangelingStingScreech
-        probability: 0.05
+        probability: 0.015
 
 # Общий бросок шанса запускает звук поглощения, а затем крик и волну.
 - type: entityEffect
