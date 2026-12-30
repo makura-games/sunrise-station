@@ -115,7 +115,8 @@ public sealed partial class AdminVerbSystem
 
     private void MakePirate(EntityUid target)
     {
-        _outfit.SetOutfit(target, PirateGearId);
+        if (!_outfit.SetOutfit(target, PirateGearId))
+            return;
 
         _npcFaction.ClearFactions(target, dirty: false);
         _npcFaction.AddFaction(target, PirateFactionId);
