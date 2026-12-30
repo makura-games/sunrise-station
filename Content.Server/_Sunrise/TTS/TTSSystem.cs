@@ -413,24 +413,6 @@ public sealed partial class TTSSystem : EntitySystem
         }
     }
 
-    public Task<byte[]?> GenerateVoicePreview(TTSVoicePrototype voice, string? effect)
-    {
-        return _isEnabled
-            ? GenerateTTS(_rng.Pick(_sampleText), voice, effect)
-            : Task.FromResult<byte[]?>(null);
-    }
-
-    private string? GetRadioEffects(string? effect)
-    {
-        if (string.IsNullOrWhiteSpace(effect))
-            return _radioEffect;
-
-        if (string.IsNullOrWhiteSpace(_radioEffect) || string.Equals(effect, _radioEffect, StringComparison.OrdinalIgnoreCase))
-            return effect;
-
-        return $"{effect},{_radioEffect}";
-    }
-
     private async void HandleRadio(EntityUid[] uids, string message, TTSVoicePrototype voicePrototype, string channelId, string? effect = null)
     {
         if (!HasRadioListener(uids, channelId))
@@ -478,6 +460,24 @@ public sealed partial class TTSSystem : EntitySystem
 
         session = actor.PlayerSession;
         return volume > 0f;
+    }
+
+    public Task<byte[]?> GenerateVoicePreview(TTSVoicePrototype voice, string? effect)
+    {
+        return _isEnabled
+            ? GenerateTTS(_rng.Pick(_sampleText), voice, effect)
+            : Task.FromResult<byte[]?>(null);
+    }
+
+    private string? GetRadioEffects(string? effect)
+    {
+        if (string.IsNullOrWhiteSpace(effect))
+            return _radioEffect;
+
+        if (string.IsNullOrWhiteSpace(_radioEffect) || string.Equals(effect, _radioEffect, StringComparison.OrdinalIgnoreCase))
+            return effect;
+
+        return $"{effect},{_radioEffect}";
     }
 
     // ReSharper disable once InconsistentNaming
