@@ -631,7 +631,6 @@
   - MobRogueSiliconProjectileBatteryAmmo
   id: MobRogueSiliconT1DroneNonLethals
   description: These engineering drones are capable of shooting disabler bolts. Dangerous in combination with other enemies.
-
   components:
   - type: Sprite
     drawdepth: Mobs
@@ -650,7 +649,7 @@
       color: "#0055cc"
   - type: BatteryAmmoProvider
     proto: BulletDisabler
-    fireCost: 100
+    fireCost: 50
   - type: Gun
     soundGunshot:
       path: /Audio/Weapons/Guns/Gunshots/taser2.ogg
