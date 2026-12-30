@@ -29,30 +29,41 @@ public sealed class DeadminReconnectTest : GameTest
         var adminMan = Server.ResolveDependency<IAdminManager>();
         var playerMan = Server.ResolveDependency<IPlayerManager>();
 
-        var player = playerMan.Sessions.Single();
-        // Локальный клиент тестов получает права хоста (console.loginlocal).
-        Assert.That(adminMan.IsAdmin(player), "Клиент тестов не админ, проверять нечего");
+        ICommonSession player = default!;
+        await Server.WaitAssertion(() =>
+        {
+            player = playerMan.Sessions.Single();
+            // Локальный клиент тестов получает права хоста (console.loginlocal).
+            Assert.That(adminMan.IsAdmin(player), "Клиент тестов не админ, проверять нечего");
+        });
 
         await Server.WaitPost(() => adminMan.DeAdmin(player));
-        Assert.That(adminMan.IsAdmin(player), Is.False);
+        await Server.WaitAssertion(() => Assert.That(adminMan.IsAdmin(player), Is.False));
 
         player = await Reconnect(player.Name);
 
-        Assert.Multiple(() =>
+        await Server.WaitAssertion(() =>
         {
-            Assert.That(adminMan.IsAdmin(player), Is.False, "После переподключения админка включилась сама");
-            Assert.That(adminMan.IsAdmin(player, includeDeAdmin: true), "После переподключения пропали права админа");
+            Assert.Multiple(() =>
+            {
+                Assert.That(adminMan.IsAdmin(player), Is.False, "После переподключения админка включилась сама");
+                Assert.That(adminMan.IsAdmin(player, includeDeAdmin: true), "После переподключения пропали права админа");
+            });
         });
 
         await Server.WaitPost(() => adminMan.ReAdmin(player));
         player = await Reconnect(player.Name);
 
-        Assert.That(adminMan.IsAdmin(player), "После readmin и переподключения права не вернулись");
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(adminMan.IsAdmin(player), "После readmin и переподключения права не вернулись");
+        });
 
         await Server.WaitPost(() => adminMan.DeAdmin(player));
         await Server.WaitAssertion(() => Assert.That(adminMan.IsAdmin(player), Is.False));
 
         await Server.WaitPost(() => adminMan.PromoteHost(player));
+        // PromoteHost перезагружает права асинхронно через ReloadAdmin.
         await Pair.RunTicksSync(5);
         await Server.WaitAssertion(() =>
         {
@@ -70,8 +81,9 @@ public sealed class DeadminReconnectTest : GameTest
         var baseClient = Client.ResolveDependency<IBaseClient>();
 
         await Client.WaitPost(() => netManager.ClientDisconnect("Deadmin reconnect test"));
+        // Ждём завершения отключения клиента на сервере.
         await Pair.RunTicksSync(5);
-        Assert.That(playerMan.Sessions, Is.Empty);
+        await Server.WaitAssertion(() => Assert.That(playerMan.Sessions, Is.Empty));
 
         Client.SetConnectTarget(Server);
         await Client.WaitPost(() =>
@@ -82,8 +94,12 @@ public sealed class DeadminReconnectTest : GameTest
         // Права загружаются асинхронно после входа, даём им время.
         await Pair.RunTicksSync(10);
 
-        var player = playerMan.Sessions.Single();
-        Assert.That(player.Status, Is.EqualTo(SessionStatus.InGame));
+        ICommonSession player = default!;
+        await Server.WaitAssertion(() =>
+        {
+            player = playerMan.Sessions.Single();
+            Assert.That(player.Status, Is.EqualTo(SessionStatus.InGame));
+        });
         return player;
     }
 }
