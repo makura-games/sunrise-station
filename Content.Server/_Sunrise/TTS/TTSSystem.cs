@@ -30,7 +30,7 @@ public sealed partial class TTSSystem : EntitySystem
     [Dependency] private TtsTransferManager _transfer = default!;
     [Dependency] private SharedTransformSystem _xforms = default!;
     [Dependency] private IRobustRandom _rng = default!;
-    [Dependency] private ISharedPlayerManager _playerManager = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private SharedAudioSystem _audioSystem = default!;
     [Dependency] private AnnouncementSpeakerSystem _announcementSpeakerSystem = default!;
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
@@ -77,14 +77,14 @@ public sealed partial class TTSSystem : EntitySystem
         SubscribeNetworkEvent<RequestPreviewTTSEvent>(OnRequestPreviewTTS);
         SubscribeNetworkEvent<ClientOptionTTSEvent>(OnClientOptionTTS);
 
-        _playerManager.PlayerStatusChanged += OnPlayerStatusChanged;
+        _player.PlayerStatusChanged += OnPlayerStatusChanged;
     }
 
     public override void Shutdown()
     {
         base.Shutdown();
 
-        _playerManager.PlayerStatusChanged -= OnPlayerStatusChanged;
+        _player.PlayerStatusChanged -= OnPlayerStatusChanged;
         _ignoredRecipients.Clear();
     }
 
@@ -330,6 +330,9 @@ public sealed partial class TTSSystem : EntitySystem
         if (soundData is null || TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))
             return;
 
+        // За время синтеза игрок мог выключить озвучку.
+        recipients.RemovePlayers(_ignoredRecipients);
+
         var netEntity = GetNetEntity(uid);
 
         _transfer.Send(new PlayTTSEvent(soundData, netEntity), recipients, "say");
@@ -337,7 +340,12 @@ public sealed partial class TTSSystem : EntitySystem
 
     private async void HandleWhisper(EntityUid uid, string message, TTSVoicePrototype voicePrototype)
     {
-        if (Filter.Pvs(uid).RemovePlayers(_ignoredRecipients).Count == 0)
+        // Шёпот слышен только вблизи, поэтому игроки дальше этого радиуса не повод запрашивать синтез.
+        var listeners = Filter.Empty()
+            .AddInRange(_xforms.GetMapCoordinates(uid), MathF.Sqrt(WhisperVoiceRangeSquared), _player, EntityManager)
+            .RemovePlayers(_ignoredRecipients);
+
+        if (listeners.Count == 0)
             return;
 
         // If it's a whisper into a radio, generate speech without whisper
