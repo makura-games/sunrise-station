@@ -1,4 +1,5 @@
 <DefaultWindow xmlns="https://spacestation14.io"
+               xmlns:tts="clr-namespace:Content.Client._Sunrise.TTS"
                xmlns:customControls="clr-namespace:Content.Client.Administration.UI.CustomControls"
                Title="{Loc 'borg-voice-window-title'}"
                MinSize="600 160"
@@ -15,7 +16,8 @@
                       HorizontalExpand="True" />
 
         <BoxContainer Orientation="Horizontal" Margin="5 10 5 5" HorizontalAlignment="Center">
-            <Button Name="VoicePlayButton"
+            <!-- Sunrise edit: общий таймер проверки голоса -->
+            <tts:TtsSampleButton Name="VoicePlayButton"
                     Text="{Loc 'borg-voice-window-play-button'}"
                     Margin="0 0 5 0" />
         </BoxContainer>
