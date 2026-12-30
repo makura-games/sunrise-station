@@ -254,16 +254,19 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
             return;
         }
 
-        if (_activeGhosts.Count > 0 && !_activeGhosts[0].IsDeployed)
-        {
-            ClearActiveGhosts();
-            _activeBlueprint = null;
-            return;
-        }
-
+        var remaining = new List<ActiveBlueprintGhost>(_activeGhosts.Count);
         foreach (var item in _activeGhosts)
         {
-            if (!Exists(item.GhostUid) || !item.OriginalCoords.IsValid(EntityManager))
+            if (!Exists(item.GhostUid))
+                continue;
+
+            if (!item.IsDeployed)
+            {
+                Del(item.GhostUid);
+                continue;
+            }
+
+            if (!item.OriginalCoords.IsValid(EntityManager))
                 continue;
 
             _transform.SetCoordinates(item.GhostUid, item.OriginalCoords);
@@ -271,7 +274,15 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
 
             if (TryComp<SpriteComponent>(item.GhostUid, out var sprite))
                 _sprite.SetColor((item.GhostUid, sprite), bpComp.ValidGhostColor);
+
+            remaining.Add(item);
         }
+
+        _activeGhosts.Clear();
+        _activeGhosts.AddRange(remaining);
+
+        if (_activeGhosts.Count == 0)
+            _activeBlueprint = null;
     }
 
     public bool TryScanAndSave(Entity<ConstructionBlueprintComponent> ent, EntityUid user)
@@ -408,37 +419,45 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
         }
 
         var userCoords = Transform(user).Coordinates;
+        var claimedGhosts = new HashSet<EntityUid>();
+
         foreach (var (entry, proto) in validEntries)
         {
-            EntityUid? existingGhost = null;
+            (EntityUid Uid, EntityCoordinates Coords, Direction Dir)? existingGhost = null;
             var entryCoords = new EntityCoordinates(gridUid, entry.Position);
             var entryTile = _map.CoordinatesToTile(gridUid, grid, entryCoords);
 
             var ghostQuery = EntityQueryEnumerator<ConstructionGhostComponent, TransformComponent>();
             while (ghostQuery.MoveNext(out var ghostUid, out var ghostComp, out var ghostXform))
             {
+                if (claimedGhosts.Contains(ghostUid))
+                    continue;
+
                 if (ghostXform.GridUid == gridUid &&
                     ghostComp.Prototype?.ID == proto.ID &&
                     _map.CoordinatesToTile(gridUid, grid, ghostXform.Coordinates) == entryTile)
                 {
-                    existingGhost = ghostUid;
+                    existingGhost = (ghostUid, ghostXform.Coordinates, ghostXform.LocalRotation.GetCardinalDir());
                     break;
                 }
             }
 
-            if (existingGhost != null)
+            if (existingGhost is { } found)
             {
+                claimedGhosts.Add(found.Uid);
                 _activeGhosts.Add(new ActiveBlueprintGhost(
-                    existingGhost.Value,
+                    found.Uid,
                     proto,
-                    entryCoords,
-                    entry.Direction,
+                    found.Coords,
+                    found.Dir,
                     entry.Position - anchor,
                     IsDeployed: true));
                 continue;
             }
 
             var previewUid = SpawnAttachedTo(ent.Comp.GhostPrototype, userCoords, rotation: entry.Direction.ToAngle());
+            claimedGhosts.Add(previewUid);
+
             var newGhostComp = Comp<ConstructionGhostComponent>(previewUid);
             newGhostComp.Prototype = proto;
 
