@@ -1,169 +1,122 @@
-using System.Globalization;
 using System.Linq;
-using Content.Shared.CCVar;
-using Robust.Shared;
 using Robust.Shared.Configuration;
 using Robust.Shared.Input;
-using SunriseSettingsCVars = Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.Options;
 
 /// <summary>
-/// Ограничивает число значений метрики. Числа группируются по верхней границе интервала,
-/// строки вне известного списка передаются только как custom.
+/// Описывает одну собираемую настройку и сводит её значение к конечному набору подписей.
+/// Произвольный текст никогда не передаётся: он заменяется на <see cref="CustomLabel"/>.
 /// </summary>
 public sealed class SettingsMetricDefinition
 {
-    private static readonly double[] NumericBounds =
-    [
-        -1, 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9,
-        1, 1.1, 1.2, 1.25, 1.3, 1.4, 1.5, 1.6, 1.7, 1.75, 1.8, 1.9, 2,
-        3, 4, 5, 10, 20, 30, 60, 90, 120, 144, 165, 240, 360, 500, 1080, 1920, 2560, 3840, 8192,
-    ];
-
-    private static readonly string[] KnownStrings =
-    [
-        "Random", "Art", "Animation", "Parallax", "pixel", "minimal",
-        "nearest", "bilinear", "Default", "Separated", "Combined",
-    ];
-
-    private static readonly string[] HudThemes =
-    [
-        "SS14AshenTheme", "SS14ClockworkTheme", "SS14DefaultTheme", "SS14MedicalTheme", "SS14MinimalistTheme", "SS14OperativeTheme",
-        "SS14PlasmafireTheme", "SS14PrototypeTheme", "SS14RetroTheme", "SS14SlimecoreTheme", "SS14XenoTheme",
-    ];
-
-    private static readonly string[] LobbyArts =
-    [
-        "Random", "ArnoldIntelligence", "BarLife", "BeerSlime", "ClownSpider", "Deadsquad",
-        "DeathNettle", "Engineer", "EngineersChill", "FleshAnom", "GiftAnomaly", "GrayTide",
-        "GutsGuts", "IntoSpace", "LizardBar", "Lofi", "MimesInTechs", "NukieDudes",
-        "NukieWar", "NukiesHere", "Prostchitalsanogde", "RedAlertMed", "RegularShift", "Reunion",
-        "Singulord", "SingulordCage", "StarBow14", "SunriseNfBingGuss", "SunriseNfHandsomeKiller", "SunriseNfJaniGang",
-        "SunriseNfParamedicRash", "SunriseNfRebirth", "SunriseNfSecRun", "SunriseNfTheSecStealers", "SunriseNfXeeenoooossss", "SunriseStarlightAgainstTheXeno",
-        "SunriseStarlightAiderThief", "SunriseStarlightBlackFeathers", "SunriseStarlightBombDefusalBorg", "SunriseStarlightClownChoices", "SunriseStarlightDispace", "SunriseStarlightHopDeskSimulator",
-        "SunriseStarlightIpcSaster", "SunriseStarlightKatieVsSyndie", "SunriseStarlightLingKiller", "SunriseStarlightNoGalCom", "SunriseStarlightPositivity", "SunriseStarlightRevClown",
-        "SunriseStarlightSecurityShowdown", "SunriseStarlightTheMidRoundAntagsBane", "SunriseStarlightTritfireDragon", "SunriseStarlightTurncoats", "SunriseStarlightYouAreNotFunny", "SunriseWizardsBehonker",
-        "SunriseWizardsBlueprint", "SunriseWizardsDoomed", "SunriseWizardsInvisibleWall", "SunriseWizardsJaniShootout", "SunriseWizardsJustAWeekAway", "SunriseWizardsPharmacy",
-        "SunriseWizardsSkellyVsTheRev", "SunriseWizardsSsxiv", "SunriseWizardsSusstation", "SunriseWizardsWarden", "TajarmaParty", "TeslaLoose",
-        "TeslaLoose2", "XenoAttack",
-    ];
-
-    private static readonly string[] LobbyAnimations =
-    [
-        "Random", "Bar", "Billy", "BlackHole", "BlackHole2", "BlackHoleIsland",
-        "BladeRunner", "Boats", "Earth", "Eclipse", "EvangelionElevator", "EveningBridge",
-        "EveningSun", "EveningSun2", "EveningSun3", "EveningSun4", "EveningSun5", "EveningSun6",
-        "EveningSun7", "EveningSun8", "EveningWindow", "Frieren", "Graveyard", "GutsVsGriffit",
-        "HomerStarfall", "IslandEvening", "Jungle", "Kvazar", "Lain", "Monolith",
-        "Nebula", "NeonSity", "NightMoon", "RedSkull", "Sky", "SpaceDesert",
-        "SpaceGirl", "SpaceStarts", "SunnyCity", "SunnyPtl", "SunnyPtl2",
-    ];
-
-    private static readonly string[] LobbyParallaxes =
-    [
-        "Random", "Angle", "Aspid", "AsteroidParallax", "Avrite", "Bagel",
-        "Box", "Core", "Default", "Delta", "Earth", "FastSpace",
-        "Kettle", "Lighthouse", "MirStation", "Outpost", "Pebble", "PilgrimAiur",
-        "Purple", "ShipwreckedTurbulence", "SillyIsland", "Tortuga", "Train",
-    ];
+    public const string DefaultValueLabel = "default";
+    public const string CustomLabel = "custom";
 
     public readonly string Name;
     public readonly CVarDef? CVar;
     public readonly BoundKeyFunction? KeyFunction;
-    public readonly string[] Labels;
-    private readonly string[] _strings = [];
 
-    public SettingsMetricDefinition(CVarDef cvar)
+    /// <summary>
+    /// Подпись значения по умолчанию. Клиент её не отправляет, а сервер вычисляет число таких игроков сам.
+    /// </summary>
+    public readonly string DefaultLabel;
+
+    private readonly Func<object, IPrototypeManager, string> _getLabel;
+    private readonly Func<string, IPrototypeManager, bool> _isKnownLabel;
+
+    private SettingsMetricDefinition(
+        CVarDef cvar,
+        string defaultLabel,
+        Func<object, IPrototypeManager, string> getLabel,
+        Func<string, IPrototypeManager, bool> isKnownLabel)
     {
         Name = cvar.Name;
         CVar = cvar;
-        switch (cvar.DefaultValue)
-        {
-            case bool:
-                Labels = ["unknown", "false", "true"];
-                break;
-            case string defaultValue:
-                // Перечисления админки определены только на клиенте. Порядок проверяет интеграционный тест.
-                string[] choices = cvar switch
-                {
-                    _ when cvar == CCVars.AdminOverlayAntagFormat => ["Binary", "Roletype", "Subtype"],
-                    _ when cvar == CCVars.AdminOverlaySymbolStyle || cvar == CCVars.AdminPlayerTabSymbolSetting =>
-                        ["Off", "Basic", "Specific"],
-                    _ when cvar == CCVars.AdminPlayerTabColorSetting => ["Off", "Character", "Roletype", "Both"],
-                    _ when cvar == CCVars.AdminPlayerTabRoleSetting => ["RoleType", "Subtype", "RoleTypeSubtype", "SubtypeRoleType"],
-                    _ when cvar == CCVars.UILayout => ["Default", "Separated"],
-                    _ when cvar == CCVars.ChatHighlightsColor => [],
-                    _ when cvar == CVars.InterfaceTheme => HudThemes,
-                    _ when cvar == SunriseSettingsCVars.LobbyArt => LobbyArts,
-                    _ when cvar == SunriseSettingsCVars.LobbyAnimation => LobbyAnimations,
-                    _ when cvar == SunriseSettingsCVars.LobbyParallax => LobbyParallaxes,
-                    _ => KnownStrings,
-                };
-                _strings = new[] { defaultValue }.Concat(choices).Distinct().ToArray();
-                Labels = new[] { "unknown", "custom" }
-                    .Concat(_strings.Select(value => value.Length == 0 ? "default" : value))
-                    .ToArray();
-                break;
-            case Enum enumValue:
-                _strings = Enum.GetNames(enumValue.GetType());
-                Labels = new[] { "unknown" }.Concat(_strings).ToArray();
-                break;
-            default:
-                Labels = new[] { "unknown" }
-                    .Concat(NumericBounds.Select(bound => "up_to_" + bound.ToString(CultureInfo.InvariantCulture)))
-                    .Append("above_8192")
-                    .ToArray();
-                break;
-        }
+        DefaultLabel = defaultLabel;
+        _getLabel = getLabel;
+        _isKnownLabel = isKnownLabel;
     }
 
-    public SettingsMetricDefinition(BoundKeyFunction function)
+    private SettingsMetricDefinition(BoundKeyFunction function)
     {
         Name = "input.binding." + function.FunctionName;
         KeyFunction = function;
-        Labels = SettingsKeyBindingEncoding.Labels;
+        DefaultLabel = DefaultValueLabel;
+        _getLabel = (_, _) => CustomLabel;
+        _isKnownLabel = (label, _) => SettingsKeyBindingEncoding.IsKnownLabel(label);
     }
 
-    public byte Encode(object? value)
+    public static SettingsMetricDefinition Toggle(CVarDef<bool> cvar)
     {
-        if (value is bool boolean)
-            return boolean ? (byte)2 : (byte)1;
-
-        if (value is string text)
-        {
-            var index = Array.IndexOf(_strings, text);
-            return index < 0 ? (byte)1 : (byte)(index + 2);
-        }
-
-        if (value is Enum enumValue)
-        {
-            var index = Array.IndexOf(_strings, enumValue.ToString());
-            return index < 0 ? (byte)0 : (byte)(index + 1);
-        }
-
-        if (value is not (int or long or ushort or float or double))
-            return 0;
-
-        var number = value switch
-        {
-            int integer => integer,
-            long integer => integer,
-            ushort integer => integer,
-            float floating => floating,
-            double floating => floating,
-            _ => double.NaN,
-        };
-        if (!double.IsFinite(number))
-            return 0;
-
-        for (var i = 0; i < NumericBounds.Length; i++)
-        {
-            // Допуск компенсирует представление десятичных долей в float.
-            if (number <= NumericBounds[i] + 0.00001)
-                return (byte)(i + 1);
-        }
-
-        return (byte)(NumericBounds.Length + 1);
+        return new SettingsMetricDefinition(cvar,
+            ToggleLabel(cvar.DefaultValue),
+            (value, _) => ToggleLabel(value),
+            (label, _) => label is "true" or "false");
     }
+
+    public static SettingsMetricDefinition Number(CVarDef<int> cvar, SettingsScale scale) =>
+        Number(cvar, scale, value => (int) value);
+
+    public static SettingsMetricDefinition Number(CVarDef<float> cvar, SettingsScale scale) =>
+        Number(cvar, scale, value => (float) value);
+
+    /// <summary>
+    /// Строковая настройка с известными вариантами. Остальные значения учитываются как <see cref="CustomLabel"/>.
+    /// </summary>
+    public static SettingsMetricDefinition Choice(CVarDef<string> cvar, params string[] choices)
+    {
+        return Text(cvar, (value, _) => choices.Contains(value));
+    }
+
+    /// <summary>
+    /// Строковая настройка с ID прототипа, поэтому новые прототипы учитываются без правки каталога.
+    /// </summary>
+    public static SettingsMetricDefinition Prototype<T>(CVarDef<string> cvar) where T : class, IPrototype
+    {
+        return Text(cvar, (value, prototypes) => prototypes.HasIndex<T>(value));
+    }
+
+    public static SettingsMetricDefinition Binding(BoundKeyFunction function) => new(function);
+
+    /// <summary>
+    /// Возвращает подпись текущего значения CVar.
+    /// </summary>
+    public string GetLabel(object value, IPrototypeManager prototypes) => _getLabel(value, prototypes);
+
+    /// <summary>
+    /// Проверяет подпись, полученную от клиента или из БД.
+    /// </summary>
+    public bool IsKnownLabel(string label, IPrototypeManager prototypes)
+    {
+        return label == DefaultLabel || _isKnownLabel(label, prototypes);
+    }
+
+    private static SettingsMetricDefinition Number(CVarDef cvar, SettingsScale scale, Func<object, double> toDouble)
+    {
+        return new SettingsMetricDefinition(cvar,
+            scale.GetLabel(toDouble(cvar.DefaultValue)),
+            (value, _) => scale.GetLabel(toDouble(value)),
+            (label, _) => scale.IsKnownLabel(label));
+    }
+
+    private static SettingsMetricDefinition Text(CVarDef<string> cvar, Func<string, IPrototypeManager, bool> isKnown)
+    {
+        // Пустая строка в меню означает выбор по умолчанию.
+        var defaultLabel = cvar.DefaultValue.Length == 0 ? DefaultValueLabel : cvar.DefaultValue;
+        return new SettingsMetricDefinition(cvar,
+            defaultLabel,
+            (value, prototypes) =>
+            {
+                var text = (string) value;
+                if (text == cvar.DefaultValue)
+                    return defaultLabel;
+
+                return isKnown(text, prototypes) ? text : CustomLabel;
+            },
+            (label, prototypes) => label == CustomLabel || isKnown(label, prototypes));
+    }
+
+    private static string ToggleLabel(object value) => value is true ? "true" : "false";
 }

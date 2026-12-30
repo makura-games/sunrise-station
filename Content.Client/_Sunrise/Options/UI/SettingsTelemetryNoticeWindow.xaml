@@ -1,0 +1,10 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      Title="{Loc 'settings-telemetry-notice-title'}"
+                      SetWidth="480"
+                      Resizable="False">
+    <BoxContainer Orientation="Vertical" Margin="12" SeparationOverride="12">
+        <RichTextLabel Name="Description" />
+        <Button Name="ConfirmButton" Text="{Loc 'settings-telemetry-notice-confirm'}" HorizontalAlignment="Center" MinWidth="160" />
+    </BoxContainer>
+</controls:FancyWindow>

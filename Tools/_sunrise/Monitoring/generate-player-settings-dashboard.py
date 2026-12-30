@@ -1,4 +1,9 @@
-"""Собирает Grafana-дашборд из каталога настроек и подписей игровых действий."""
+"""Собирает Grafana-дашборд из каталога настроек и подписей игровых действий.
+
+Запуск из любой папки: python Tools/_sunrise/Monitoring/generate-player-settings-dashboard.py
+Результат player-settings.json лежит рядом и импортируется в Grafana вручную. После изменения
+SettingsMetricsCatalog.cs нужно дополнить GROUPS и собрать дашборд заново.
+"""
 
 import json
 import re
@@ -6,17 +11,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 DESTINATION = Path(__file__).with_name("player-settings.json")
+CATALOG = (ROOT / "Content.Shared/_Sunrise/Options/SettingsMetricsCatalog.cs").read_text(encoding="utf-8-sig")
 DATASOURCE = {"type": "prometheus", "uid": "${DS_PROMETHEUS}"}
 COLORS = ["#5794F2", "#73BF69", "#B877D9", "#FFB357", "#56D2D1", "#F2495C"]
 
-# Последнее поле — коэффициент перевода сохранённого значения в проценты ползунка.
 GROUPS = {
     "Синтез речи": """
 tts.client_enabled|Синтез речи
 tts.queue_enabled|Очередь сообщений гарнитуры
 tts.radio_ghost_enabled|Гарнитура в режиме призрака
-tts.volume|Речь сущностей|100
-tts.radio_volume|Гарнитура|100
+tts.volume|Речь сущностей
+tts.radio_volume|Гарнитура
 """,
     "Оверлей урона": """
 damage_overlay.enable|Оверлей урона
@@ -38,10 +43,10 @@ discord.enabled|Интеграция Discord
 ui.layout|Расположение интерфейса
 interface.theme|Тема интерфейса
 chat.highlights_color|Цвет подсветки чата
-accessibility.chat_window_transparency|Непрозрачность чата|100
-accessibility.speech_bubble_text_opacity|Непрозрачность текста пузырей|100
-accessibility.speech_bubble_speaker_opacity|Непрозрачность имени в пузырях|100
-accessibility.speech_bubble_background_opacity|Непрозрачность фона пузырей|100
+accessibility.chat_window_transparency|Непрозрачность чата
+accessibility.speech_bubble_text_opacity|Непрозрачность текста пузырей
+accessibility.speech_bubble_speaker_opacity|Непрозрачность имени в пузырях
+accessibility.speech_bubble_background_opacity|Непрозрачность фона пузырей
 """,
     "Графика и производительность": """
 display.vsync|Вертикальная синхронизация
@@ -56,14 +61,14 @@ viewport.vertical_fit|Подгонять высоту окна просмотр�
 sunrise.light_bloom_enabled|Свечение света
 display.windowmode|Режим окна
 display.max_fps|Ограничение FPS
-display.uiScale|Масштаб интерфейса|100
-light.resolution_scale|Разрешение освещения|100
+display.uiScale|Масштаб интерфейса
+light.resolution_scale|Разрешение освещения
 viewport.scaling_filter|Фильтр масштабирования
 viewport.fixed_scale_factor|Масштаб игрового окна
 viewport.width|Ширина игрового окна
-viewport.sharpness_strength|Резкость|10
+viewport.sharpness_strength|Резкость
 viewport.snap_tolerance_margin|Допуск целочисленного масштабирования
-sunrise.light_bloom_strength|Сила свечения|100
+sunrise.light_bloom_strength|Сила свечения
 """,
     "Звук и музыка": """
 audio.hrtf|Объёмный звук HRTF
@@ -80,12 +85,12 @@ music.round_end_music_enabled|Музыка конца раунда
 ghost.mute_role_notification|Отключён звук гост-ролей
 heartbeat.play_sound|Сердцебиение
 audio.device|Выбор аудиоустройства
-audio.mastervolume|Общая громкость|33.3333333333
-midi.volume|Музыкальные инструменты|400
-ambience.music_volume|Музыка окружения|33.3333333333
-ambience.volume|Звуки окружения|33.3333333333
-ambience.lobby_music_volume|Лобби и окончание раунда|33.3333333333
-audio.interface_volume|Громкость интерфейса|50
+audio.mastervolume|Общая громкость
+midi.volume|Музыкальные инструменты
+ambience.music_volume|Музыка окружения
+ambience.volume|Звуки окружения
+ambience.lobby_music_volume|Лобби и окончание раунда
+audio.interface_volume|Громкость интерфейса
 ambience.max_sounds|Лимит фоновых звуков
 """,
     "Лобби": """
@@ -93,11 +98,10 @@ lobby.background|Тип фона лобби
 lobby.art|Арт лобби
 lobby.animation|Анимация лобби
 lobby.parallax|Параллакс лобби
-lobby.lobby_opacity|Непрозрачность фона|100
+lobby.lobby_opacity|Непрозрачность фона
 lobby.unload_resources|Выгружать ресурсы лобби
 """,
     "Доступность": """
-accessibility.colorblind_friendly|Режим для дальтоников
 accessibility.reduced_motion|Уменьшение движения
 accessibility.disable_ai_static|Отключены помехи ИИ
 accessibility.disable_blurry_vision|Отключено размытие зрения
@@ -129,17 +133,16 @@ ui.admin_player_tab_role|Роли в списке игроков
 ui.admin_player_tab_symbols|Символы в списке игроков
 ui.admin_overlay_ghost_fade_distance|Дистанция затухания оверлея
 ui.admin_overlay_ghost_hide_distance|Дистанция скрытия оверлея
-ui.admin_overlay_merge_distance|Группировка меток оверлея|100
+ui.admin_overlay_merge_distance|Группировка меток оверлея
 """,
 }
 
 VALUE_NAMES = {
-    "true": "Включено", "false": "Выключено", "unknown": "Нет данных",
+    "true": "Включено", "false": "Выключено",
     "default": "По умолчанию", "custom": "Свой вариант", "other": "Другие комбинации",
     "unbound": "Не назначено", "Random": "Случайный", "Art": "Арт", "Animation": "Анимация",
-    "Parallax": "Параллакс", "doafter": "Пиксельное", "pixel": "Пиксельное", "minimal": "Минималистичное",
-    "nearest": "Пиксельный", "bilinear": "Сглаженный", "Default": "Стандартное",
-    "Separated": "Раздельное", "Combined": "Совмещённое", "Off": "Выключено",
+    "Parallax": "Параллакс", "nearest": "Пиксельный", "bilinear": "Сглаженный", "Default": "Стандартное",
+    "Separated": "Раздельное", "Off": "Выключено",
     "Basic": "Общий символ", "Specific": "Особый символ", "Binary": "Общая метка",
     "Roletype": "Тип роли", "RoleType": "Тип роли", "Subtype": "Подтип",
     "Character": "Персонаж", "Both": "Персонаж и роль", "RoleTypeSubtype": "Тип и подтип",
@@ -173,34 +176,28 @@ PROTOTYPE_NAMES = load_prototype_names()
 
 
 def source_catalog():
-    """Получает настоящие имена CVars и типы из исходников, без копирования числовых значений."""
+    """Получает имена CVars из исходников и вид каждой настройки из каталога."""
     found = {}
-    pattern = re.compile(r'CVarDef<([^>]+)>\s+(\w+)\s*=\s*CVarDef\.Create(?:<[^>]+>)?\(\s*"([^"]+)"', re.S)
+    pattern = re.compile(r'CVarDef<[^>]+>\s+(\w+)\s*=\s*CVarDef\.Create(?:<[^>]+>)?\(\s*"([^"]+)"', re.S)
     for prefix, root in [("CCVars", "Content.Shared/CCVar"),
                          ("SunriseSettingsCVars", "Content.Shared/_Sunrise/SunriseCCVars"),
                          ("CVars", "RobustToolbox/Robust.Shared")]:
         for path in (ROOT / root).rglob("*.cs"):
-            for kind, name, key in pattern.findall(path.read_text(encoding="utf-8-sig")):
-                found[prefix + "." + name] = (key, kind)
-    catalog = (ROOT / "Content.Shared/_Sunrise/Options/SettingsMetricsCatalog.cs").read_text(encoding="utf-8-sig")
-    declarations = catalog.split("private static readonly BoundKeyFunction[]")[0]
-    fields = re.findall(r'\b(?:CCVars|CVars|SunriseSettingsCVars)\.\w+', declarations)
-    resolved = {found[field][0]: found[field][1] for field in fields}
-    definition = (ROOT / "Content.Shared/_Sunrise/Options/SettingsMetricDefinition.cs").read_text(encoding="utf-8-sig")
-    bounds = re.search(r'NumericBounds\s*=\s*\[([^]]+)\]', definition, re.S).group(1)
-    return resolved, [float(value) for value in re.findall(r'-?\d+(?:\.\d+)?', bounds)]
+            for name, key in pattern.findall(path.read_text(encoding="utf-8-sig")):
+                found[prefix + "." + name] = key
+    catalog = CATALOG.split("KeysToCollect =")[0]
+    entries = re.findall(r'^\s+(Toggle|Number|Choice|Prototype)(?:<\w+>)?\(((?:CCVars|CVars|SunriseSettingsCVars)\.\w+)', catalog, re.M)
+    return {found[field]: kind for kind, field in entries}
 
 
-KINDS, BOUNDS = source_catalog()
+KINDS = source_catalog()
 TITLES = {}
-FORMATS = {}
 for group in GROUPS.values():
     for line in group.strip().splitlines():
-        key, title, *formatting = line.split("|")
+        key, title = line.split("|")
         if key in TITLES:
             raise ValueError("Повтор настройки: " + key)
         TITLES[key] = title
-        FORMATS[key] = float(formatting[0]) if formatting else None
 if set(KINDS) != set(TITLES):
     raise ValueError(f"Каталог и дашборд расходятся: отсутствуют {set(KINDS) - set(TITLES)}, лишние {set(TITLES) - set(KINDS)}")
 
@@ -210,7 +207,7 @@ def quoted(value):
 
 
 def series(keys=None, values=None, population="$population"):
-    filters = [f'instance="$instance"', f'population="{population}"']
+    filters = ['instance="$instance"', f'population="{population}"']
     if keys:
         filters.append("setting=~" + quoted("|".join(re.escape(key) for key in keys)))
     if values:
@@ -237,40 +234,25 @@ def property_override(name, properties):
             "properties": [{"id": key, "value": value} for key, value in properties.items()]}
 
 
-def display_number(value):
-    return f"{value:.1f}".rstrip("0").rstrip(".") if value % 1 else str(int(value))
-
-
 def overrides(key):
-    names = {"unknown": VALUE_NAMES["unknown"]}
-    if KINDS[key] in ("bool", "string"):
+    # Числовые подписи сервер уже отдаёт в единицах ползунка.
+    names = {}
+    if KINDS[key] != "Number":
         names.update(VALUE_NAMES)
-        if key in PROTOTYPE_NAMES:
-            names.update(PROTOTYPE_NAMES[key])
+        names.update(PROTOTYPE_NAMES.get(key, {}))
         if key == "chat.highlights_color":
             names["custom"] = "Свой цвет"
     elif key == "display.windowmode":
-        names.update({"up_to_0": "Оконный", "up_to_1": "Полноэкранный"})
-    else:
-        previous = None
-        scale = FORMATS[key] or 1
-        suffix = " %" if FORMATS[key] else ""
-        for bound in BOUNDS:
-            label = "up_to_" + format(bound, ".15g")
-            upper = display_number(bound * scale)
-            lower = display_number(previous * scale) if previous is not None else None
-            names[label] = (f"≤ {upper}" if previous is None or bound == 0 else f"{lower}–{upper}") + suffix
-            previous = bound
-        names["above_8192"] = "> " + display_number(8192 * scale) + suffix
-        if key == "display.max_fps":
-            names["up_to_0"] = "Без ограничения"
-        if key == "display.uiScale":
-            names["up_to_0"] = "Автоматически"
+        names = {"0": "Оконный", "1": "Полноэкранный"}
+    elif key == "display.max_fps":
+        names = {"0": "Без ограничения"}
+    elif key == "display.uiScale":
+        names = {"0%": "Автоматически"}
     result = []
     for raw, title in names.items():
         props = {"displayName": title}
-        if raw in ("true", "false", "unknown"):
-            props["color"] = {"mode": "fixed", "fixedColor": {"true": "green", "false": "dark-red", "unknown": "gray"}[raw]}
+        if raw in ("true", "false"):
+            props["color"] = {"mode": "fixed", "fixedColor": {"true": "green", "false": "dark-red"}[raw]}
         result.append(property_override(raw, props))
     return result
 
@@ -299,8 +281,8 @@ def row(title, collapsed=False):
     return result
 
 
-def distribution(key, x, y, overview=False, width=6, height=8, force_bar=False):
-    categorical = not force_bar and (KINDS[key] in ("bool", "string") or key == "display.windowmode")
+def distribution(key, x, y, width=6, height=8, force_bar=False):
+    categorical = not force_bar and (KINDS[key] != "Number" or key == "display.windowmode")
     extra = ""
     if key == "ui.layout":
         extra = " «Свой вариант» — нестандартное значение из общего конфига других серверов; в игре отображается как «Стандартное»."
@@ -308,12 +290,12 @@ def distribution(key, x, y, overview=False, width=6, height=8, force_bar=False):
         extra = " Для подсветки собирается только стандартный цвет; остальные объединены в «Свой цвет»."
     result = panel("piechart" if categorical else "bargauge", TITLES[key], x, y, width, height,
                    [target(f"sort_desc(sum by (value) ({series([key])}) > 0)" if force_bar else f"sum by (value) ({series([key])}) > 0")],
-                   "Последний снимок каждого игрока выбранной аудитории. " +
+                   "Последний снимок каждого игрока выбранной аудитории; неизменённая настройка учтена как значение по умолчанию. " +
                    ("В легенде — число игроков и доля каждого варианта." if categorical else
                     "Подпись полосы — значение настройки, число справа — количество игроков с ним." if force_bar else
                     "Числа собраны в непересекающиеся интервалы: левая граница не включена, правая включена. "
                     "Подпись полосы — интервал настройки, число справа — количество игроков в нём. "
-                    "Это распределение игроков, а не среднее значение. Проценты громкости приведены к шкале ползунка.") + extra)
+                    "Это распределение игроков, а не среднее значение.") + extra)
     result["fieldConfig"]["overrides"] = overrides(key)
     if categorical:
         result["options"] = {"pieType": "donut", "displayLabels": ["percent"], "tooltip": {"mode": "single", "sort": "desc"},
@@ -334,8 +316,8 @@ def switches(keys, y):
     expression = f"sort_desc(100 * ({enabled} or on (setting) (0 * {known})) / on (setting) {known})"
     result = panel("bargauge", "Включённые переключатели · % игроков", 0, y, 24, max(5, (len(keys) + 1) // 2 + 2),
                    [target(expression, legend="{{setting}}")],
-                   "Доля игроков, сохранивших включённый переключатель. Каждый процент рассчитан по известным ответам "
-                   "на эту настройку; отсутствие ответов не считается выключением. Зависимые галочки показаны независимо от главной.")
+                   "Доля игроков с включённым переключателем. Кто не менял настройку, учтён со значением по умолчанию. "
+                   "Зависимые галочки показаны независимо от главной.")
     result["fieldConfig"]["defaults"].update(unit="percent", max=100, decimals=1, color={"mode": "fixed", "fixedColor": "blue"})
     result["fieldConfig"]["overrides"] = [property_override(key, {"displayName": TITLES[key]}) for key in keys]
     result["options"] = {"orientation": "horizontal", "displayMode": "gradient", "showUnfilled": True,
@@ -347,7 +329,7 @@ def switches(keys, y):
 
 row("Обзор аудитории")
 for index, (title, population) in enumerate([
-    ("В выбранной аудитории", "$population"), ("Всего в базе", "all"),
+    ("В выбранной аудитории", "$population"), ("За срок хранения", "all"),
     ("Активны за 30 дней", "active_30d"), ("С данными онлайн", "online"),
 ]):
     item = panel("stat", title, index * 6, Y, 6, 4, [target(respondents(population))],
@@ -359,7 +341,7 @@ for index, (title, population) in enumerate([
 Y += 4
 item = panel("timeseries", "Как меняется размер аудитории", 0, Y, 16, 7,
              [target(respondents(population), chr(65 + i), title, instant=False)
-              for i, (population, title) in enumerate([("all", "Вся база"), ("active_30d", "Активны за 30 дней"), ("online", "Онлайн")])],
+              for i, (population, title) in enumerate([("all", "За срок хранения"), ("active_30d", "Активны за 30 дней"), ("online", "Онлайн")])],
              "Состояние числа игроков во времени. Это не количество изменений настроек за период.")
 item["fieldConfig"]["defaults"]["custom"] = {"drawStyle": "line", "lineWidth": 2, "fillOpacity": 10,
     "spanNulls": False, "showPoints": "never", "axisLabel": "Игроков", "stacking": {"mode": "none", "group": "A"}}
@@ -371,14 +353,14 @@ item["options"] = {"mode": "markdown", "content":
     "**Последние настройки уникальных игроков**\n\n"
     "Кольца показывают варианты выбора, полосы — распределения и доли включённых переключателей. "
     "В легендах указаны реальные числа игроков.\n\n"
-    "Аудитория применяется ко всем разделам. Срез «вся база» сохраняет данные после отключения. "
+    "Аудитория применяется ко всем разделам. Срез «за срок хранения» включает всех, чьи снимки ещё не удалены (по умолчанию 90 дней). "
     "При маленькой выборке смотрите на число ответов, а не только на проценты.\n\n"
     "Один сервер выбран специально: данные общей БД нельзя складывать повторно. "
     "Ниже — сохранённые предпочтения, а не замеры FPS или громкости звука."}
 PANELS.append(item)
 Y += 7
 for i, key in enumerate(["tts.client_enabled", "damage_overlay.enable", "interface.theme", "display.windowmode"]):
-    PANELS.append(distribution(key, i * 6, Y, overview=True))
+    PANELS.append(distribution(key, i * 6, Y))
 Y += 8
 
 for title, declarations in GROUPS.items():
@@ -386,8 +368,8 @@ for title, declarations in GROUPS.items():
     start = Y
     destination = container["panels"] if container["collapsed"] else PANELS
     keys = [line.split("|")[0] for line in declarations.strip().splitlines()]
-    toggles = [key for key in keys if KINDS[key] == "bool"]
-    choices = [key for key in keys if KINDS[key] != "bool"]
+    toggles = [key for key in keys if KINDS[key] == "Toggle"]
+    choices = [key for key in keys if KINDS[key] != "Toggle"]
     if toggles:
         item = switches(toggles, Y)
         destination.append(item)
@@ -405,14 +387,25 @@ for title, declarations in GROUPS.items():
         Y = start
 
 
+def default_bindings():
+    """Возвращает основную комбинацию по умолчанию для каждого действия из keybinds.yml."""
+    modifiers = {"Control": "Ctrl+", "Alt": "Alt+", "Shift": "Shift+", "LSystem": "Super+", "RSystem": "Super+"}
+    result = {}
+    for block in (ROOT / "Resources/keybinds.yml").read_text(encoding="utf-8-sig").split("- function:")[1:]:
+        fields = dict(re.findall(r'^\s+(key|mod\d):\s*(\w+)', block, re.M))
+        prefix = "".join(modifiers[fields[name]] for name in ("mod1", "mod2", "mod3") if name in fields)
+        result.setdefault(block.split()[0], prefix + fields.get("key", ""))
+    return result
+
+
 def action_names():
+    bindings = default_bindings()
     result = {}
     for directory in [ROOT / "Resources/Locale/ru-RU", ROOT / "RobustToolbox/Resources/Locale/ru-RU"]:
         for path in directory.rglob("*.ftl"):
             for name, title in re.findall(r'^ui-options-function-([\w-]+)\s*=\s*(.+)$', path.read_text(encoding="utf-8-sig"), re.M):
                 result[name] = title.strip()
-    source = (ROOT / "Content.Shared/_Sunrise/Options/SettingsMetricsCatalog.cs").read_text(encoding="utf-8-sig")
-    functions = re.findall(r'(?:ContentKeyFunctions|EngineKeyFunctions)\.\w+', source.split("KeysToCollect =")[1].split("];", 1)[0])
+    functions = re.findall(r'(?:ContentKeyFunctions|EngineKeyFunctions)\.\w+', CATALOG.split("KeysToCollect =")[1].split("];", 1)[0])
     # Эти функции добавляются каталогом через GetHotbarBoundKeys, а не отдельными объявлениями.
     hotbar_source = (ROOT / "Content.Shared/Input/ContentKeyFunctions.cs").read_text(encoding="utf-8-sig")
     hotbar_block = hotbar_source.split("GetHotbarBoundKeys()")[1].split("};", 1)[0]
@@ -436,12 +429,12 @@ def action_names():
             label = "Панель быстрого доступа · " + (hotbar[1] + "+" if hotbar[1] else "") + hotbar[2]
         if label is None:
             raise ValueError("Нет русского названия действия: " + name)
-        names["input.binding." + name] = label
+        names["input.binding." + name] = f"{label} [{bindings.get(name) or 'не назначено'}]"
     return names
 
 
 row("Управление · три популярные основные комбинации")
-raw = 'sunrise_player_settings{instance="$instance",population="$population",setting=~"input[.]binding[.].+",value!~"unknown|default|custom"}'
+raw = 'sunrise_player_settings{instance="$instance",population="$population",setting=~"input[.]binding[.].+"}'
 counts = f"sum by (setting, value) ({raw}) > 0"
 denominator = f"sum by (setting) ({raw})"
 shares = f"100 * ({counts}) / on (setting) group_left() ({denominator})"
@@ -454,8 +447,8 @@ for rank in range(1, 4):
 queries.append(target(denominator, "D", table=True))
 item = panel("table", "Основная комбинация для каждого действия", 0, Y, 24, 18, queries,
              "Три самых популярных основных назначения: клавиша и её модификаторы. Доли посчитаны среди игроков "
-             "с новым форматом данных для конкретного действия. Дополнительная привязка не учитывается. "
-             "Старые default/custom не превращаются в выдуманные клавиши; они исчезнут из старых снимков по мере обновления игроков.")
+             "выбранной аудитории. Дополнительная привязка не учитывается. "
+             "«По умолчанию» — игрок не менял привязку; сама комбинация указана в скобках после действия.")
 item["transformations"] = [
     {"id": "joinByField", "options": {"byField": "setting", "mode": "outerTabular"}},
     {"id": "filterFieldsByName", "options": {"include": {"names": ["setting", "key1", "Value #A", "key2", "Value #B", "key3", "Value #C", "Value #D"]}}},
@@ -484,7 +477,7 @@ for rank in range(1, 4):
     item["fieldConfig"]["overrides"].append(property_override(f"Доля №{rank}", {"unit": "percent", "decimals": 1,
         "min": 0, "max": 100, "custom.width": 95, "custom.cellOptions": {"type": "gauge", "mode": "gradient"}}))
     item["fieldConfig"]["overrides"].append(property_override(f"№{rank}", {"custom.width": 170, "mappings": [{"type": "value", "options": {
-        "unbound": {"text": "Не назначено"}, "other": {"text": "Другая комбинация"}, "MouseLeft": {"text": "ЛКМ"},
+        "default": {"text": "По умолчанию"}, "unbound": {"text": "Не назначено"}, "other": {"text": "Другая комбинация"}, "MouseLeft": {"text": "ЛКМ"},
         "MouseRight": {"text": "ПКМ"}, "MouseMiddle": {"text": "СКМ"}, "Space": {"text": "Пробел"}, "Return": {"text": "Enter"}}}]}))
 item["options"] = {"showHeader": True, "cellHeight": "sm", "footer": {"show": False},
                    "sortBy": [{"displayName": "Действие", "desc": False}]}
@@ -509,8 +502,8 @@ DASHBOARD = {
                   "type": "datasource", "pluginId": "prometheus", "pluginName": "Prometheus"}],
     "templating": {"list": [
         {"name": "population", "label": "Аудитория", "type": "custom",
-         "query": "Вся накопленная аудитория : all,Активные за 30 дней : active_30d,Текущий онлайн : online",
-         "current": {"text": "Вся накопленная аудитория", "value": "all"}, "multi": False, "includeAll": False},
+         "query": "За срок хранения : all,Активные за 30 дней : active_30d,Текущий онлайн : online",
+         "current": {"text": "За срок хранения", "value": "all"}, "multi": False, "includeAll": False},
         {"name": "instance", "label": "Сервер", "type": "query", "datasource": dict(DATASOURCE),
          "query": "label_values(sunrise_player_settings_respondents, instance)", "refresh": 1, "includeAll": False,
          "multi": False, "sort": 1, "regex": ""},

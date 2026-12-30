@@ -2,16 +2,11 @@ using Robust.Shared.Serialization;
 
 namespace Content.Shared._Sunrise.Options;
 
+/// <summary>
+/// Настройки клиента, отличающиеся от значений по умолчанию: имя настройки и подпись значения.
+/// </summary>
 [Serializable, NetSerializable]
-public sealed class SettingsMetricsRequestEvent(int requestId) : EntityEventArgs
+public sealed class SettingsMetricsReportEvent(Dictionary<string, string> values) : EntityEventArgs
 {
-    public readonly int RequestId = requestId;
-}
-
-[Serializable, NetSerializable]
-public sealed class SettingsMetricsResponseEvent(int requestId, int version, ushort[] values) : EntityEventArgs
-{
-    public readonly int RequestId = requestId;
-    public readonly int Version = version;
-    public readonly ushort[] Values = values;
+    public readonly Dictionary<string, string> Values = values;
 }

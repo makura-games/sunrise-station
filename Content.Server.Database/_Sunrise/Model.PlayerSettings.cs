@@ -28,18 +28,21 @@ public sealed class SunrisePlayerSettingsSnapshot
 }
 
 /// <summary>
-/// Нормализованное значение настройки; один игрок учитывается один раз на каждую настройку.
+/// Настройка, отличающаяся от значения по умолчанию. Остальные не хранятся, чтобы таблица не росла на сотни строк за игрока.
 /// </summary>
 [Table("sunrise_player_setting"), PrimaryKey(nameof(UserId), nameof(Setting)), Index(nameof(Setting), nameof(Value))]
 public sealed class SunrisePlayerSetting
 {
+    public const int SettingMaxLength = 160;
+    public const int ValueMaxLength = 128;
+
     [Column("user_id")]
     public Guid UserId { get; set; }
 
-    [Required, MaxLength(160), Column("setting")]
+    [Required, MaxLength(SettingMaxLength), Column("setting")]
     public string Setting { get; set; } = string.Empty;
 
-    [Required, MaxLength(128), Column("value")]
+    [Required, MaxLength(ValueMaxLength), Column("value")]
     public string Value { get; set; } = string.Empty;
 
     [ForeignKey(nameof(UserId))]

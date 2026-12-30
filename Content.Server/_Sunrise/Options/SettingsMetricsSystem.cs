@@ -1,171 +1,175 @@
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Content.Server.Database;
 using Content.Shared._Sunrise.Options;
 using Content.Shared._Sunrise.SunriseCCVars;
-using Robust.Shared.Configuration;
-using Prometheus;
 using Robust.Server.Player;
+using Robust.Shared;
+using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
 using Robust.Shared.Player;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.Options;
 
 /// <summary>
-/// Распределение последних снимков из БД и отдельный срез текущего онлайна.
-/// Идентификаторы игроков не попадают в метки Prometheus.
+/// Принимает настройки игроков, сохраняет последний снимок каждого и публикует статистику.
 /// </summary>
 public sealed partial class SettingsMetricsSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
-    [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IServerDbManager _database = default!;
 
-    private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan OnlinePublishInterval = TimeSpan.FromSeconds(15);
+    private static readonly TimeSpan DatabaseRefreshInterval = TimeSpan.FromMinutes(30);
+    private static readonly TimeSpan ActivePeriod = TimeSpan.FromDays(30);
 
-    private static readonly Gauge Players = Metrics.CreateGauge(
-        "sunrise_player_settings",
-        "Players by population and normalized client setting value.",
-        new GaugeConfiguration { LabelNames = ["population", "setting", "value"] });
+    // Меньше клиентской задержки отправки, поэтому обычный клиент сюда не упирается.
+    private static readonly TimeSpan MinReportInterval = TimeSpan.FromSeconds(5);
 
-    private static readonly Gauge Respondents = Metrics.CreateGauge(
-        "sunrise_player_settings_respondents",
-        "Players with a valid settings snapshot by population.",
-        new GaugeConfiguration { LabelNames = ["population"] });
-
-    private readonly Dictionary<ICommonSession, ushort[]> _snapshots = new();
-    private readonly Dictionary<ICommonSession, int> _requests = new();
-    private TimeSpan _nextPoll;
-    private int _requestId;
-    private bool _enabled;
+    private readonly CancellationTokenSource _shutdown = new();
+    private readonly Dictionary<ICommonSession, Report> _online = new();
+    private SettingsMetricsPublisher _publisher = default!;
+    private SettingsSnapshotWriter _writer = default!;
+    private TimeSpan _nextOnlinePublish;
+    private TimeSpan _nextDatabaseRefresh;
+    private bool _databaseRefreshing;
     private bool _onlineDirty;
-    private readonly Dictionary<(string Setting, string Value), int> _online = new();
+    private bool _enabled;
+    private bool _metricsEnabled;
 
     public override void Initialize()
     {
         base.Initialize();
+
+        _publisher = new SettingsMetricsPublisher(_prototype);
+        _writer = new SettingsSnapshotWriter(_database, Log);
+        _nextDatabaseRefresh = _timing.RealTime + DatabaseRefreshInterval;
+
+        Subs.CVar(_cfg, CVars.MetricsEnabled, value => _metricsEnabled = value, true);
         Subs.CVar(_cfg, SunriseCCVars.SettingsTelemetryEnabled, OnEnabledChanged, true);
-        SubscribeNetworkEvent<SettingsMetricsResponseEvent>(OnResponse);
+        SubscribeNetworkEvent<SettingsMetricsReportEvent>(OnReport);
         _player.PlayerStatusChanged += OnPlayerStatusChanged;
     }
 
     public override void Shutdown()
     {
-        FlushPendingSettings();
-        _player.PlayerStatusChanged -= OnPlayerStatusChanged;
-        ClearMetrics();
         base.Shutdown();
+
+        _player.PlayerStatusChanged -= OnPlayerStatusChanged;
+        _shutdown.Cancel();
+        _shutdown.Dispose();
+        _publisher.Clear();
     }
 
     private void OnEnabledChanged(bool enabled)
     {
         _enabled = enabled;
-        _nextPoll = _nextAggregate = TimeSpan.Zero;
         if (enabled)
+        {
+            _onlineDirty = true;
+            _nextDatabaseRefresh = TimeSpan.Zero;
             return;
+        }
 
-        // Не принимаем запоздалые ответы и не записываем ожидающие снимки.
-        _users.Clear();
-        ClearMetrics();
-    }
-
-    private void ClearMetrics()
-    {
-        _snapshots.Clear();
-        _requests.Clear();
         _online.Clear();
-        _onlineDirty = false;
-        foreach (var (population, setting, value) in _published)
-            Players.WithLabels(population, setting, value).Remove();
-        _published.Clear();
-        foreach (var population in new[] { "online", "all", "active_30d" })
-            Respondents.WithLabels(population).Remove();
+        _writer.Clear();
+        _publisher.Clear();
     }
 
     private void OnPlayerStatusChanged(object? sender, SessionStatusEventArgs args)
     {
-        if (_enabled && args.NewStatus == SessionStatus.Connected)
-            Request(args.Session);
-
-        if (args.NewStatus != SessionStatus.Disconnected)
-            return;
-
-        _requests.Remove(args.Session);
-        if (!_snapshots.Remove(args.Session, out var previous))
-            return;
-
-        Adjust(previous, -1);
+        if (args.NewStatus == SessionStatus.Disconnected && _online.Remove(args.Session))
+            _onlineDirty = true;
     }
 
-    private void OnResponse(SettingsMetricsResponseEvent message, EntitySessionEventArgs args)
+    private void OnReport(SettingsMetricsReportEvent message, EntitySessionEventArgs args)
     {
         var session = args.SenderSession;
-        if (!_enabled || _stopped || session.Status == SessionStatus.Disconnected ||
-            !_requests.TryGetValue(session, out var requestId) || requestId != message.RequestId ||
-            message.Version != SettingsMetricsCatalog.Version || !SettingsMetricsCatalog.IsValid(message.Values))
+        if (!_enabled || session.Status == SessionStatus.Disconnected)
             return;
 
-        // Повторные и незапрошенные ответы не могут увеличить счётчики.
-        _requests.Remove(session);
-        if (_snapshots.TryGetValue(session, out var previous))
-        {
-            if (previous.AsSpan().SequenceEqual(message.Values))
-            {
-                QueueSnapshot(session.UserId.UserId, previous);
-                return;
-            }
+        var now = _timing.RealTime;
+        if (_online.TryGetValue(session, out var previous) && now - previous.Received < MinReportInterval)
+            return;
 
-            Adjust(previous, -1, message.Values);
-        }
+        if (!SettingsMetricsCatalog.IsValid(message.Values, _prototype))
+            return;
 
-        _snapshots[session] = message.Values;
-        Adjust(message.Values, 1, previous);
-        QueueSnapshot(session.UserId.UserId, message.Values);
+        _online[session] = new Report(now, message.Values);
+        _onlineDirty = true;
+        _writer.Enqueue(session.UserId.UserId, message.Values, _shutdown.Token);
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-        UpdatePersistence();
-        if (!_enabled || _stopped || _timing.RealTime < _nextPoll)
-            return;
 
-        _nextPoll = _timing.RealTime + PollInterval;
-        if (_onlineDirty)
+        var now = _timing.RealTime;
+        if (_enabled && _metricsEnabled && _onlineDirty && now >= _nextOnlinePublish)
         {
-            PublishPopulation("online", _snapshots.Count, _online.Select(pair =>
-                new Content.Server.Database.PlayerSettingCount(pair.Key.Setting, pair.Key.Value, pair.Value)));
+            _nextOnlinePublish = now + OnlinePublishInterval;
             _onlineDirty = false;
+            PublishOnline();
         }
 
-        foreach (var session in _player.Sessions)
+        if (!_databaseRefreshing && now >= _nextDatabaseRefresh)
         {
-            if (session.Status is SessionStatus.Connected or SessionStatus.InGame)
-                Request(session);
+            _nextDatabaseRefresh = now + DatabaseRefreshInterval;
+            _ = RefreshDatabaseAsync(_shutdown.Token);
         }
     }
 
-    private void Request(ICommonSession session)
+    private void PublishOnline()
     {
-        var requestId = unchecked(++_requestId);
-        _requests[session] = requestId;
-        RaiseNetworkEvent(new SettingsMetricsRequestEvent(requestId), session.Channel);
+        var changed = _online.Values
+            .SelectMany(report => report.Values)
+            .GroupBy(pair => (pair.Key, pair.Value))
+            .Select(group => (group.Key.Key, group.Key.Value, group.Count()));
+        _publisher.Publish("online", _online.Count, changed);
     }
 
-    private void Adjust(ushort[] values, int change, ushort[]? other = null)
+    private async Task RefreshDatabaseAsync(CancellationToken cancel)
     {
-        for (var i = 0; i < values.Length; i++)
+        _databaseRefreshing = true;
+        try
         {
-            if (other != null && other[i] == values[i])
-                continue;
+            // Срок хранения действует и после выключения сбора: он обещан игроку в уведомлении.
+            var retention = TimeSpan.FromDays(Math.Max(1, _cfg.GetCVar(SunriseCCVars.SettingsTelemetryRetentionDays)));
+            await _database.DeletePlayerSettingsBeforeAsync(DateTime.UtcNow - retention, cancel);
 
-            var setting = SettingsMetricsCatalog.Settings[i];
-            var key = (setting.Name, setting.Labels[values[i]]);
-            var count = _online.GetValueOrDefault(key) + change;
-            if (count == 0)
-                _online.Remove(key);
-            else
-                _online[key] = count;
-            _onlineDirty = true;
+            if (!_enabled || !_metricsEnabled)
+                return;
+
+            var statistics = await _database.GetPlayerSettingsStatisticsAsync(DateTime.UtcNow - ActivePeriod, cancel);
+
+            // Сбор могли выключить, пока выполнялся запрос.
+            if (!_enabled || cancel.IsCancellationRequested)
+                return;
+
+            _publisher.Publish("all", statistics.Players,
+                statistics.Counts.Select(row => (row.Setting, row.Value, row.Total)));
+            _publisher.Publish("active_30d", statistics.ActivePlayers,
+                statistics.Counts.Where(row => row.Active > 0).Select(row => (row.Setting, row.Value, row.Active)));
+        }
+        catch (OperationCanceledException) when (cancel.IsCancellationRequested)
+        {
+            // Система выгружается, обновление больше не нужно.
+        }
+        catch (Exception e)
+        {
+            Log.Warning($"Failed to refresh player settings statistics: {e}");
+        }
+        finally
+        {
+            _databaseRefreshing = false;
         }
     }
+
+    private sealed record Report(TimeSpan Received, Dictionary<string, string> Values);
 }

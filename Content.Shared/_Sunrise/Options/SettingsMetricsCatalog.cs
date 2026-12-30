@@ -1,125 +1,127 @@
 using System.Linq;
+using static Content.Shared._Sunrise.Options.SettingsMetricDefinition;
+using static Content.Shared._Sunrise.Options.SettingsScale;
 using SunriseSettingsCVars = Content.Shared._Sunrise.SunriseCCVars.SunriseCCVars;
 using Content.Shared.CCVar;
+using Content.Shared.HUD;
 using Content.Shared.Input;
+using Content.Shared._Sunrise.Lobby;
 using Robust.Shared;
-using Robust.Shared.Configuration;
 using Robust.Shared.Input;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.Options;
 
 /// <summary>
-/// Явный список настроек меню. Произвольные CVars, строки устройств и данные игроков не передаются.
-/// Порядок записей является частью сетевого протокола.
+/// Явный список собираемых настроек меню. Произвольные CVars, строки устройств и данные игроков не передаются.
+/// Каталог читает и генератор дашборда, поэтому каждая запись занимает одну строку.
 /// </summary>
 public static class SettingsMetricsCatalog
 {
-    public const int Version = 10;
-
-    private static readonly CVarDef[] CVarsToCollect =
+    // Полные значения громкости повторяют множители ползунков из клиентского ContentAudioSystem.
+    private static readonly SettingsMetricDefinition[] CVarsToCollect =
     [
-        CCVars.AccessibilityColorblindFriendly,
-        CCVars.AdminOverlayAntagFormat,
-        CCVars.AdminOverlayGhostFadeDistance,
-        CCVars.AdminOverlayGhostHideDistance,
-        CCVars.AdminOverlayMergeDistance,
-        CCVars.AdminOverlayPlaytime,
-        CCVars.AdminOverlayStartingJob,
-        CCVars.AdminOverlaySymbolStyle,
-        CCVars.AdminPlayerTabColorSetting,
-        CCVars.AdminPlayerTabRoleSetting,
-        CCVars.AdminPlayerTabSymbolSetting,
-        CCVars.AdminSoundsEnabled,
-        CCVars.AdminStripMenuOverlayDefault,
-        CCVars.AmbienceVolume,
-        CCVars.AmbientMusicVolume,
-        CCVars.AmbientOcclusion,
-        CVars.AudioHrtf,
-        CCVars.BwoinkSoundEnabled,
-        CCVars.ChatAutoFillHighlights,
-        CCVars.ChatEnableColorName,
-        CCVars.ChatEnableFancyBubbles,
-        CCVars.ChatFancyNameBackground,
-        CCVars.ChatHighlightsColor,
-        CCVars.ChatWindowOpacity,
-        CCVars.CombatModeIndicatorsPointShow,
-        CCVars.ControlHoldToAttackMelee,
-        CCVars.ControlHoldToAttackRanged,
-        CCVars.DisableAiStatic,
-        CCVars.DisableBlurryVision,
-        CCVars.DisableDrunkOverlay,
-        CCVars.DisableFlashEffect,
-        CCVars.DisableHeatDistortion,
-        CCVars.DisableNightVisionNoise,
-        CCVars.DisableRainbowOverlay,
-        CCVars.DisableSinguloWarp,
-        CCVars.EventMusicEnabled,
-        CCVars.HudFpsCounterVisible,
-        CCVars.HudHeldItemShow,
-        CCVars.InterfaceChatFollowButton,
-        CCVars.InterfaceVolume,
-        CCVars.LobbyMusicEnabled,
-        CCVars.LobbyMusicVolume,
-        CCVars.LoocAboveHeadShow,
-        CCVars.MaxAmbientSources,
-        CCVars.OpaqueStorageWindow,
-        CCVars.ParallaxLowQuality,
-        CCVars.ReducedMotion,
-        CCVars.RestartSoundsEnabled,
-        CCVars.ShowOocPatronColor,
-        CCVars.SpeechBubbleBackgroundOpacity,
-        CCVars.SpeechBubbleSpeakerOpacity,
-        CCVars.SpeechBubbleTextOpacity,
-        CCVars.StaticStorageUI,
-        CCVars.ToggleWalk,
-        CCVars.UILayout,
-        CCVars.ViewportFixedScaleFactor,
-        CCVars.ViewportScaleRender,
-        CCVars.ViewportScalingFilterMode,
-        CCVars.ViewportSharpnessStrength,
-        CCVars.ViewportSnapToleranceMargin,
-        CCVars.ViewportStretch,
-        CCVars.ViewportVerticalFit,
-        CCVars.ViewportWidth,
-        CVars.AudioDevice,
-        CVars.AudioMasterVolume,
-        CVars.AudioMuteUnfocused,
-        CVars.DiscordEnabled,
-        CVars.DisplayMaxFPS,
-        CVars.DisplayUIScale,
-        CVars.DisplayUSQWERTYHotkeys,
-        CVars.DisplayVSync,
-        CVars.DisplayWindowMode,
-        CVars.InterfaceTheme,
-        CVars.LightBlur,
-        CVars.LightResolutionScale,
-        CVars.LightSoftShadows,
-        CVars.MidiVolume,
-        SunriseSettingsCVars.ChatIconsEnabled,
-        SunriseSettingsCVars.ChatPointingVisualsEnabled,
-        SunriseSettingsCVars.DamageOverlayEnable,
-        SunriseSettingsCVars.DamageOverlaySelf,
-        SunriseSettingsCVars.DamageOverlayStructures,
-        SunriseSettingsCVars.HoldLookUp,
-        SunriseSettingsCVars.JumpSoundDisable,
-        SunriseSettingsCVars.LightBloomEnabled,
-        SunriseSettingsCVars.LightBloomStrength,
-        SunriseSettingsCVars.LobbyAnimation,
-        SunriseSettingsCVars.LobbyArt,
-        SunriseSettingsCVars.LobbyBackgroundType,
-        SunriseSettingsCVars.LobbyOpacity,
-        SunriseSettingsCVars.LobbyParallax,
-        SunriseSettingsCVars.LobbyUnloadResources,
-        SunriseSettingsCVars.MuteGhostRoleNotification,
-        SunriseSettingsCVars.PlayHeartBeatSound,
-        SunriseSettingsCVars.RoundEndMusicEnabled,
-        SunriseSettingsCVars.TTSClientEnabled,
-        SunriseSettingsCVars.TTSClientQueueEnabled,
-        SunriseSettingsCVars.TTSRadioGhostEnabled,
-        SunriseSettingsCVars.TTSRadioVolume,
-        SunriseSettingsCVars.TTSVolume,
-        SunriseSettingsCVars.TapePlayerClientEnabled,
-        SunriseSettingsCVars.VoteMusicDisable,
+        Choice(CCVars.AdminOverlayAntagFormat, "Binary", "Roletype", "Subtype"),
+        Number(CCVars.AdminOverlayGhostFadeDistance, Integers(0, 10)),
+        Number(CCVars.AdminOverlayGhostHideDistance, Integers(0, 5)),
+        Number(CCVars.AdminOverlayMergeDistance, Percent()),
+        Toggle(CCVars.AdminOverlayPlaytime),
+        Toggle(CCVars.AdminOverlayStartingJob),
+        Choice(CCVars.AdminOverlaySymbolStyle, "Off", "Basic", "Specific"),
+        Choice(CCVars.AdminPlayerTabColorSetting, "Off", "Character", "Roletype", "Both"),
+        Choice(CCVars.AdminPlayerTabRoleSetting, "RoleType", "Subtype", "RoleTypeSubtype", "SubtypeRoleType"),
+        Choice(CCVars.AdminPlayerTabSymbolSetting, "Off", "Basic", "Specific"),
+        Toggle(CCVars.AdminSoundsEnabled),
+        Toggle(CCVars.AdminStripMenuOverlayDefault),
+        Number(CCVars.AmbienceVolume, Percent(fullValue: 3)),
+        Number(CCVars.AmbientMusicVolume, Percent(fullValue: 3)),
+        Toggle(CCVars.AmbientOcclusion),
+        Toggle(CVars.AudioHrtf),
+        Toggle(CCVars.BwoinkSoundEnabled),
+        Toggle(CCVars.ChatAutoFillHighlights),
+        Toggle(CCVars.ChatEnableColorName),
+        Toggle(CCVars.ChatEnableFancyBubbles),
+        Toggle(CCVars.ChatFancyNameBackground),
+        Choice(CCVars.ChatHighlightsColor),
+        Number(CCVars.ChatWindowOpacity, Percent()),
+        Toggle(CCVars.CombatModeIndicatorsPointShow),
+        Toggle(CCVars.ControlHoldToAttackMelee),
+        Toggle(CCVars.ControlHoldToAttackRanged),
+        Toggle(CCVars.DisableAiStatic),
+        Toggle(CCVars.DisableBlurryVision),
+        Toggle(CCVars.DisableDrunkOverlay),
+        Toggle(CCVars.DisableFlashEffect),
+        Toggle(CCVars.DisableHeatDistortion),
+        Toggle(CCVars.DisableNightVisionNoise),
+        Toggle(CCVars.DisableRainbowOverlay),
+        Toggle(CCVars.DisableSinguloWarp),
+        Toggle(CCVars.EventMusicEnabled),
+        Toggle(CCVars.HudFpsCounterVisible),
+        Toggle(CCVars.HudHeldItemShow),
+        Toggle(CCVars.InterfaceChatFollowButton),
+        Number(CCVars.InterfaceVolume, Percent(fullValue: 2)),
+        Toggle(CCVars.LobbyMusicEnabled),
+        Number(CCVars.LobbyMusicVolume, Percent(fullValue: 3)),
+        Toggle(CCVars.LoocAboveHeadShow),
+        Number(CCVars.MaxAmbientSources, Ranges(16, 24, 32, 40, 48, 56, 64)),
+        Toggle(CCVars.OpaqueStorageWindow),
+        Toggle(CCVars.ParallaxLowQuality),
+        Toggle(CCVars.ReducedMotion),
+        Toggle(CCVars.RestartSoundsEnabled),
+        Toggle(CCVars.ShowOocPatronColor),
+        Number(CCVars.SpeechBubbleBackgroundOpacity, Percent()),
+        Number(CCVars.SpeechBubbleSpeakerOpacity, Percent()),
+        Number(CCVars.SpeechBubbleTextOpacity, Percent()),
+        Toggle(CCVars.StaticStorageUI),
+        Toggle(CCVars.ToggleWalk),
+        Choice(CCVars.UILayout, "Default", "Separated"),
+        Number(CCVars.ViewportFixedScaleFactor, Integers(1, 5)),
+        Toggle(CCVars.ViewportScaleRender),
+        Choice(CCVars.ViewportScalingFilterMode, "nearest", "bilinear"),
+        Number(CCVars.ViewportSharpnessStrength, Percent(fullValue: 10, max: 200, step: 20)),
+        Number(CCVars.ViewportSnapToleranceMargin, Ranges(0, 16, 32, 64, 128)),
+        Toggle(CCVars.ViewportStretch),
+        Toggle(CCVars.ViewportVerticalFit),
+        Number(CCVars.ViewportWidth, Integers(15, 21)),
+        Choice(CVars.AudioDevice),
+        Number(CVars.AudioMasterVolume, Percent(fullValue: 3)),
+        Toggle(CVars.AudioMuteUnfocused),
+        Toggle(CVars.DiscordEnabled),
+        Number(CVars.DisplayMaxFPS, Ranges(0, 30, 60, 75, 90, 120, 144, 165, 240, 360, 500)),
+        Number(CVars.DisplayUIScale, PercentChoices(0, 75, 100, 125, 150, 175, 200)),
+        Toggle(CVars.DisplayUSQWERTYHotkeys),
+        Toggle(CVars.DisplayVSync),
+        Number(CVars.DisplayWindowMode, Integers(0, 1)),
+        Prototype<HudThemePrototype>(CVars.InterfaceTheme),
+        Toggle(CVars.LightBlur),
+        Number(CVars.LightResolutionScale, Percent()),
+        Toggle(CVars.LightSoftShadows),
+        Number(CVars.MidiVolume, Percent(fullValue: 0.25)),
+        Toggle(SunriseSettingsCVars.ChatIconsEnabled),
+        Toggle(SunriseSettingsCVars.ChatPointingVisualsEnabled),
+        Toggle(SunriseSettingsCVars.DamageOverlayEnable),
+        Toggle(SunriseSettingsCVars.DamageOverlaySelf),
+        Toggle(SunriseSettingsCVars.DamageOverlayStructures),
+        Toggle(SunriseSettingsCVars.HoldLookUp),
+        Toggle(SunriseSettingsCVars.JumpSoundDisable),
+        Toggle(SunriseSettingsCVars.LightBloomEnabled),
+        Number(SunriseSettingsCVars.LightBloomStrength, Percent(max: 200, step: 20)),
+        Prototype<LobbyAnimationPrototype>(SunriseSettingsCVars.LobbyAnimation),
+        Prototype<LobbyArtPrototype>(SunriseSettingsCVars.LobbyArt),
+        Choice(SunriseSettingsCVars.LobbyBackgroundType, "Random", "Art", "Animation", "Parallax"),
+        Number(SunriseSettingsCVars.LobbyOpacity, Percent()),
+        Prototype<LobbyParallaxPrototype>(SunriseSettingsCVars.LobbyParallax),
+        Toggle(SunriseSettingsCVars.LobbyUnloadResources),
+        Toggle(SunriseSettingsCVars.MuteGhostRoleNotification),
+        Toggle(SunriseSettingsCVars.PlayHeartBeatSound),
+        Toggle(SunriseSettingsCVars.RoundEndMusicEnabled),
+        Toggle(SunriseSettingsCVars.TTSClientEnabled),
+        Toggle(SunriseSettingsCVars.TTSClientQueueEnabled),
+        Toggle(SunriseSettingsCVars.TTSRadioGhostEnabled),
+        Number(SunriseSettingsCVars.TTSRadioVolume, Percent()),
+        Number(SunriseSettingsCVars.TTSVolume, Percent()),
+        Toggle(SunriseSettingsCVars.TapePlayerClientEnabled),
+        Toggle(SunriseSettingsCVars.VoteMusicDisable),
     ];
 
     private static readonly BoundKeyFunction[] KeysToCollect =
@@ -265,22 +267,20 @@ public static class SettingsMetricsCatalog
     ];
 
     public static readonly SettingsMetricDefinition[] Settings = CVarsToCollect
-        .Select(def => new SettingsMetricDefinition(def))
-        .Concat(KeysToCollect.Select(function => new SettingsMetricDefinition(function)))
-        .Concat(ContentKeyFunctions.GetHotbarBoundKeys().Select(function => new SettingsMetricDefinition(function)))
+        .Concat(KeysToCollect.Concat(ContentKeyFunctions.GetHotbarBoundKeys()).Select(Binding))
         .ToArray();
 
-    public static bool IsValid(ushort[]? values)
+    private static readonly Dictionary<string, SettingsMetricDefinition> SettingsByName =
+        Settings.ToDictionary(setting => setting.Name);
+
+    /// <summary>
+    /// Проверяет отчёт клиента: допустимы только настройки из каталога и известные подписи значений.
+    /// </summary>
+    public static bool IsValid(Dictionary<string, string>? values, IPrototypeManager prototypes)
     {
-        if (values == null || values.Length != Settings.Length)
-            return false;
-
-        for (var i = 0; i < values.Length; i++)
-        {
-            if (values[i] >= Settings[i].Labels.Length)
-                return false;
-        }
-
-        return true;
+        return values != null && values.All(pair =>
+            pair.Value != null &&
+            SettingsByName.TryGetValue(pair.Key, out var setting) &&
+            setting.IsKnownLabel(pair.Value, prototypes));
     }
 }
