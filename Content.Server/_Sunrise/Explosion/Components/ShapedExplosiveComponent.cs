@@ -9,10 +9,17 @@ namespace Content.Server._Sunrise.Explosion.Components;
 public sealed partial class ShapedExplosiveComponent : Component
 {
     /// <summary>
-    /// Мировое направление Robust (0 — юг) с шагом 90°; null означает взрыв без смещения.
+    /// Направление Robust (0 — юг) с шагом 90° в координатах грида; вне грида — в мировых.
+    /// null означает взрыв без смещения.
     /// </summary>
     [ViewVariables]
     public Angle? Direction;
+
+    /// <summary>
+    /// Грид, относительно которого сохранено направление; null для установки вне грида.
+    /// </summary>
+    [ViewVariables]
+    public EntityUid? DirectionGrid;
 
     /// <summary>
     /// Смещение эпицентра вперёд от заряда в метрах.
