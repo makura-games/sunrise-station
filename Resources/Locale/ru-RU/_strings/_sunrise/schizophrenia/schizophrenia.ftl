@@ -100,7 +100,9 @@ schizophrenia-ui-btn-tesla = Галлюцинация: летящая Тесла
 schizophrenia-ui-btn-airlock-steps = Галлюцинация: шлюз и шаги за стеной
 schizophrenia-ui-btn-speech-replace = Галлюцинация: подмена слов окружающих
 schizophrenia-ui-btn-bloody-corpses = Галлюцинация: окровавленные трупы вокруг
-schizophrenia-ui-btn-cultist-abduction = Похищение культистами (во сне)
+schizophrenia-ui-btn-cultist-abduction = Похищение культистами (во сне/заставить заснуть)
+schizophrenia-ui-btn-same-face = Галлюцинация: все на одно лицо
+
 
 
 # Список 1: нереальность происходящего / пробуждение

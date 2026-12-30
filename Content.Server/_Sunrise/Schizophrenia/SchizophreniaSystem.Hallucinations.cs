@@ -4,6 +4,7 @@ using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.Systems;
 using Content.Shared._Sunrise.Schizophrenia;
+using Content.Shared._Sunrise.TTS;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.Body;
 using Content.Shared.Body.Components;
@@ -683,6 +684,35 @@ public sealed partial class SchizophreniaSystem
         _sharedSchizo.KillPhantomBody(clone, "Piercing", 300);
     }
 
+    /// <summary>
+    /// Возвращает идентификатор подменённого голоса TTS, если у слушателя активна галлюцинация одинаковых лиц в пределах <see cref="SchizophreniaComponent.SameFaceRadius"/>.
+    /// </summary>
+    /// <returns>True, если голос говорящего нужно заменить на голос шаблона.</returns>
+    public bool TryGetSameFaceVoice(EntityUid listener, EntityUid speaker, out ProtoId<TTSVoicePrototype> voiceId)
+    {
+        voiceId = default;
+        if (listener == speaker || !HasComp<HumanoidProfileComponent>(speaker))
+            return false;
+
+        if (!TryComp<SchizophreniaComponent>(listener, out var comp) ||
+            comp.SameFaceVoiceId == null ||
+            _timing.CurTime >= comp.SameFaceEndTime ||
+            _status.HasStatusEffect(listener, comp.SuppressionStatusEffect))
+        {
+            return false;
+        }
+
+        var listenerCoords = _transform.GetMapCoordinates(listener);
+        var speakerCoords = _transform.GetMapCoordinates(speaker);
+        if (listenerCoords.MapId != speakerCoords.MapId ||
+            (listenerCoords.Position - speakerCoords.Position).Length() > comp.SameFaceRadius)
+        {
+            return false;
+        }
+
+        voiceId = comp.SameFaceVoiceId.Value;
+        return true;
+    }
 
     private void PreparePhantomComponents(EntityUid uid)
     {

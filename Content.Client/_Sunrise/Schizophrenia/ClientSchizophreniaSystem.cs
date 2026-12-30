@@ -1,21 +1,23 @@
 using System.Numerics;
 using Content.Client._Sunrise.Chat;
 using Content.Client._Sunrise.Schizophrenia.UI;
+using Content.Client._Sunrise.SunriseStanding;
 using Content.Client.Actions.UI;
 using Content.Client.Interaction;
 using Content.Client.UserInterface.Systems.Actions.Controls;
 using Content.Client.UserInterface.Systems.Alerts.Controls;
 using Content.Client.UserInterface.Systems.Chat;
 using Content.Shared._Sunrise.Schizophrenia;
+using Content.Shared.Body;
 using Content.Shared.Chat;
-using Content.Shared.Doors.Components;
 using Content.Shared.DragDrop;
-using Content.Shared.Examine;
 using Content.Shared.Humanoid;
 using Content.Shared.IdentityManagement;
+using Content.Shared.Inventory;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Polymorph.Components;
+using Content.Shared.Rotation;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.Stealth.Components;
 using Robust.Client.Audio;
@@ -35,6 +37,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
@@ -46,7 +49,6 @@ namespace Content.Client._Sunrise.Schizophrenia;
 public sealed partial class ClientSchizophreniaSystem : EntitySystem
 {
     [Dependency] private EntityLookupSystem _lookup = default!;
-    [Dependency] private ExamineSystemShared _examine = default!;
     [Dependency] private IAudioManager _audioManager = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -57,11 +59,16 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IUserInterfaceManager _uiManager = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private TransformSystem _transform = default!;
     [Dependency] private SharedSchizophreniaSystem _sharedSchizo = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
+    [Dependency] private IdentitySystem _identity = default!;
+    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private ISerializationManager _serialization = default!;
+    [Dependency] private MetaDataSystem _metaData = default!;
+    [Dependency] private SharedVisualBodySystem _visualBody = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
 
     private static readonly ProtoId<ShaderPrototype> BrainTickleShader = "BrainTickleAcid";
     private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
@@ -78,6 +85,11 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     private int _eyeUiPhraseCount = 6;
     private EntityUid? _eyeDroneStream;
     private readonly Dictionary<ActionButton, TooltipSupplier?> _savedActionTooltips = new();
+    private TimeSpan _sameFaceEndTime;
+    private float _sameFaceRadius = 20f;
+    private EntityUid? _sameFaceTemplate;
+    private EntProtoId? _sameFacePrototype;
+    private readonly Dictionary<EntityUid, EntityUid> _sameFaceClones = new();
 
     private VignetteState _suicideVignette;
     private VignetteState _corpsesVignette;
@@ -164,6 +176,14 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                 UpdateHideLivingIllusion();
         }
 
+        if (_sameFaceEndTime != TimeSpan.Zero)
+        {
+            if (now >= _sameFaceEndTime)
+                EndSameFaceIllusion();
+            else
+                UpdateSameFaceIllusion();
+        }
+
         UpdatePendingWallSteps(now);
         UpdateEyeUiIllusion(now);
     }
@@ -239,6 +259,14 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                 var shockDur = ev.Duration > 0f ? ev.Duration : comp.FakeSuicideVignetteDuration;
                 EndVignette(ref _suicideVignette);
                 StartVignette(ref _suicideVignette, comp.FakeSuicideVignetteInDuration, shockDur, staticEdges: false);
+                break;
+
+            case HallucinationType.SameFace:
+                var sameFaceDur = ev.Duration > 0f
+                    ? ev.Duration
+                    : _random.NextFloat(comp.MinSameFaceDuration, comp.MaxSameFaceDuration);
+                var template = ev.TemplateEntity != null ? GetEntity(ev.TemplateEntity.Value) : EntityUid.Invalid;
+                TriggerSameFaceIllusion(comp, sameFaceDur, template, ev.TemplatePrototype);
                 break;
         }
     }
@@ -726,6 +754,144 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                 recordReplay: false,
                 AudioParams.Default.WithVolume(wallVolume).WithPitchScale(0.92f));
         }
+    }
+    private void TriggerSameFaceIllusion(
+        SchizophreniaComponent comp,
+        float duration,
+        EntityUid template,
+        EntProtoId? templatePrototype = null)
+    {
+        EndSameFaceIllusion();
+        if (templatePrototype == null && !Exists(template))
+            return;
+
+        _sameFaceTemplate = templatePrototype == null ? template : null;
+        _sameFacePrototype = templatePrototype;
+        _sameFaceRadius = comp.SameFaceRadius;
+        _sameFaceEndTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
+        UpdateSameFaceIllusion();
+    }
+
+    private void UpdateSameFaceIllusion()
+    {
+        var localPlayer = _playerManager.LocalEntity;
+        var hasValidTemplate = _sameFacePrototype != null || (_sameFaceTemplate is { } tpl && Exists(tpl));
+        if (localPlayer == null || !Exists(localPlayer.Value) || !hasValidTemplate)
+        {
+            EndSameFaceIllusion();
+            return;
+        }
+
+        var origin = _transform.GetMapCoordinates(localPlayer.Value);
+        var activeTargets = new HashSet<EntityUid>();
+
+        foreach (var mob in _lookup.GetEntitiesInRange<HumanoidProfileComponent>(origin, _sameFaceRadius))
+        {
+            var uid = mob.Owner;
+            if (uid == localPlayer.Value || HasComp<HallucinationEntityComponent>(uid) || HasComp<StealthComponent>(uid))
+                continue;
+
+            if (TryComp<MobStateComponent>(uid, out var mobState) && mobState.CurrentState == MobState.Dead)
+                continue;
+
+            activeTargets.Add(uid);
+
+            if (TryComp<SpriteComponent>(uid, out var sprite) && sprite.Visible)
+                _sprite.SetVisible((uid, sprite), false);
+
+            if (!_sameFaceClones.TryGetValue(uid, out var clone) || !Exists(clone))
+            {
+                clone = SpawnClientSameFaceClone(_transform.GetMapCoordinates(uid));
+                _sameFaceClones[uid] = clone;
+            }
+
+            var targetXform = Transform(uid);
+            var cloneXform = Transform(clone);
+            _transform.SetCoordinates(clone, cloneXform, targetXform.Coordinates, targetXform.LocalRotation);
+
+            if (_appearance.TryGetData<RotationState>(uid, RotationVisuals.RotationState, out var rotState))
+                _appearance.SetData(clone, RotationVisuals.RotationState, rotState);
+        }
+
+        foreach (var (uid, clone) in _sameFaceClones.ToArray())
+        {
+            if (activeTargets.Contains(uid))
+                continue;
+
+            if (Exists(clone))
+                QueueDel(clone);
+
+            if (Exists(uid) && TryComp<SpriteComponent>(uid, out var sprite) && !HasComp<ChameleonDisguisedComponent>(uid))
+                _sprite.SetVisible((uid, sprite), true);
+
+            _sameFaceClones.Remove(uid);
+        }
+    }
+
+    private EntityUid SpawnClientSameFaceClone(MapCoordinates coords)
+    {
+        if (_sameFacePrototype is { } monsterProto)
+        {
+            var monsterClone = Spawn(monsterProto, coords);
+            var monsterHallu = EnsureComp<HallucinationEntityComponent>(monsterClone);
+            monsterHallu.DespawnOnHit = false;
+            monsterHallu.DespawnOnInteract = false;
+            return monsterClone;
+        }
+
+        var template = _sameFaceTemplate!.Value;
+        var protoId = MetaData(template).EntityPrototype?.ID ?? "MobHuman";
+        var clone = Spawn(protoId, coords);
+
+        var hallu = EnsureComp<HallucinationEntityComponent>(clone);
+        hallu.DespawnOnHit = false;
+        hallu.DespawnOnInteract = false;
+
+        if (TryComp<HumanoidProfileComponent>(template, out var srcProfile) &&
+            TryComp<HumanoidProfileComponent>(clone, out var dstProfile))
+        {
+            _serialization.CopyTo(srcProfile, ref dstProfile, notNullableOverride: true);
+        }
+
+        _visualBody.CopyAppearanceFrom(template, clone);
+        _metaData.SetEntityName(clone, MetaData(template).EntityName);
+        _identity.QueueIdentityUpdate(clone);
+
+        if (_inventory.TryGetSlots(template, out var slots))
+        {
+            foreach (var slot in slots)
+            {
+                if (!_inventory.TryGetSlotEntity(template, slot.Name, out var item) || !Exists(item.Value))
+                    continue;
+
+                var itemProto = MetaData(item.Value).EntityPrototype?.ID;
+                if (itemProto == null)
+                    continue;
+
+                var fakeItem = Spawn(itemProto, coords);
+                if (!_inventory.TryEquip(clone, fakeItem, slot.Name, silent: true, force: true))
+                    QueueDel(fakeItem);
+            }
+        }
+
+        return clone;
+    }
+
+    private void EndSameFaceIllusion()
+    {
+        foreach (var (uid, clone) in _sameFaceClones)
+        {
+            if (Exists(clone))
+                QueueDel(clone);
+
+            if (Exists(uid) && TryComp<SpriteComponent>(uid, out var sprite) && !HasComp<ChameleonDisguisedComponent>(uid))
+                _sprite.SetVisible((uid, sprite), true);
+        }
+
+        _sameFaceClones.Clear();
+        _sameFaceTemplate = null;
+        _sameFacePrototype = null;
+        _sameFaceEndTime = TimeSpan.Zero;
     }
 
     private void TriggerBrainTickle(SoundSpecifier sound, float duration, int mode)

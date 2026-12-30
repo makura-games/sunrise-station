@@ -1,14 +1,12 @@
+using Content.Shared._Sunrise.TTS;
 using Content.Shared.Alert;
 using Content.Shared.Chat.Prototypes;
-using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
 using Content.Shared.Nutrition;
-using Content.Shared.StatusEffect;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
-using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
 namespace Content.Shared._Sunrise.Schizophrenia;
@@ -452,6 +450,46 @@ public sealed partial class SchizophreniaComponent : Component
     public float BrainTickle4StunDuration = 12f;
 
 
+
+    #endregion
+
+    #region Одинаковые лица окружающих (Синдром Капгра)
+
+    /// <summary>
+    /// Минимальная длительность галлюцинации подмены окружающих людей на одного случайного члена экипажа (в секундах).
+    /// </summary>
+    [DataField]
+    public float MinSameFaceDuration = 15f;
+
+    /// <summary>
+    /// Максимальная длительность галлюцинации подмены окружающих людей на одного случайного члена экипажа (в секундах).
+    /// </summary>
+    [DataField]
+    public float MaxSameFaceDuration = 25f;
+
+    /// <summary>
+    /// Радиус вокруг игрока, в пределах которого окружающие люди подменяются на одного персонажа (в тайлах).
+    /// </summary>
+    [DataField]
+    public float SameFaceRadius = 20f;
+
+    /// <summary>
+    /// Время окончания текущей галлюцинации одинаковых лиц (используется на сервере для подмены TTS).
+    /// </summary>
+    [DataField, AutoPausedField]
+    public TimeSpan SameFaceEndTime;
+
+    /// <summary>
+    /// Вероятность того, что при достижении <see cref="SameFaceMonsterStage"/> все окружающие превратятся в одинаковых монстров вместо члена экипажа (от 0.0 до 1.0).
+    /// </summary>
+    [DataField]
+    public float SameFaceMonsterChance = 0.5f;
+
+    /// <summary>
+    /// Прототип голоса TTS выбранного шаблона на время действия галлюцинации одинаковых лиц.
+    /// </summary>
+    [DataField]
+    public ProtoId<TTSVoicePrototype>? SameFaceVoiceId;
 
     #endregion
 
@@ -923,7 +961,8 @@ public enum HallucinationType : byte
     SpeechReplace,
     BrainTickle,
     BloodyCorpses,
-    CultistAbduction
+    CultistAbduction,
+    SameFace
 }
 
 /// <summary>
@@ -935,13 +974,17 @@ public sealed partial class SchizophreniaHallucinationEvent(
     NetEntity target,
     float duration = 0f,
     string? customText = null,
-    int variant = 0) : EntityEventArgs
+    int variant = 0,
+    NetEntity? templateEntity = null,
+    EntProtoId? templatePrototype = null) : EntityEventArgs
 {
     public HallucinationType Type = type;
     public NetEntity Target = target;
     public float Duration = duration;
     public string? CustomText = customText;
     public int Variant = variant;
+    public NetEntity? TemplateEntity = templateEntity;
+    public EntProtoId? TemplatePrototype = templatePrototype;
 }
 
 /// <summary>

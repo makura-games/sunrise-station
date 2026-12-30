@@ -79,6 +79,8 @@ schizophrenia-ui-btn-eye = Hallucination: eyes in interface
 schizophrenia-ui-btn-airlock-steps = Hallucination: airlock and footsteps behind wall
 schizophrenia-ui-btn-speech-replace = Hallucination: replace others' speech
 schizophrenia-ui-btn-bloody-corpses = Hallucination: bloody corpses around
+schizophrenia-ui-btn-same-face = Hallucination: everyone looks the same
+
 
 schizophrenia-voice-kill-1 = A voice whispers: "{$player}, kill {$target}."
 schizophrenia-voice-kill-2 = A voice whispers: "{$player}, kill {$target} before it's too late."

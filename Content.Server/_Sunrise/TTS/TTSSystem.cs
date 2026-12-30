@@ -18,6 +18,7 @@ using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Content.Shared.Chat;
+using Content.Server._Sunrise.Schizophrenia;
 
 namespace Content.Server._Sunrise.TTS;
 
@@ -31,6 +32,7 @@ public sealed partial class TTSSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audioSystem = default!;
     [Dependency] private AnnouncementSpeakerSystem _announcementSpeakerSystem = default!;
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
+    [Dependency] private SchizophreniaSystem _schizophrenia = default!;
 
     private readonly List<string> _sampleText =
         new()
@@ -298,46 +300,81 @@ public sealed partial class TTSSystem : EntitySystem
 
     private async void HandleSay(EntityUid uid, string message, TTSVoicePrototype voicePrototype, string? effect)
     {
-
         var recipients = Filter.Pvs(uid, 1F).RemovePlayers(_ignoredRecipients);
-
-        // Если нету получателей TTS, то зачем вообще генерировать его?
         if (!recipients.Recipients.Any())
             return;
 
-        var soundData = await GenerateTTS(message, voicePrototype, effect);
-
-        if (soundData is null)
-            return;
+        var overriddenSessions = new List<(ICommonSession Session, ProtoId<TTSVoicePrototype> VoiceId)>();
+        foreach (var session in recipients.Recipients.ToArray())
+        {
+            if (session.AttachedEntity is { } listener &&
+                _schizophrenia.TryGetSameFaceVoice(listener, uid, out var fakeVoice))
+            {
+                recipients.RemovePlayer(session);
+                overriddenSessions.Add((session, fakeVoice));
+            }
+        }
 
         var netEntity = GetNetEntity(uid);
 
-        RaiseNetworkEvent(new PlayTTSEvent(soundData, netEntity), recipients);
+        if (recipients.Recipients.Any())
+        {
+            var soundData = await GenerateTTS(message, voicePrototype, effect);
+            if (soundData is not null)
+                RaiseNetworkEvent(new PlayTTSEvent(soundData, netEntity), recipients);
+        }
+
+        foreach (var (session, fakeVoiceId) in overriddenSessions)
+        {
+            if (!GetVoicePrototype(fakeVoiceId, out var fakeProto))
+                continue;
+
+            var fakeData = await GenerateTTS(message, fakeProto, effect);
+            if (fakeData is not null)
+                RaiseNetworkEvent(new PlayTTSEvent(fakeData, netEntity), session);
+        }
     }
 
     private async void HandleWhisper(EntityUid uid, string message, TTSVoicePrototype voicePrototype)
     {
-        // If it's a whisper into a radio, generate speech without whisper
-        // attributes to prevent an additional speech synthesis event
-        var soundData = await GenerateTTS(message, voicePrototype);
-        if (soundData is null)
-            return;
-
-        // TODO: Check obstacles
         var sourcePos = _xforms.GetWorldPosition(_xformQuery.GetComponent(uid), _xformQuery);
         var receptions = Filter.Pvs(uid).Recipients;
+
+        byte[]? defaultSoundData = null;
+        var defaultGenerated = false;
+
         foreach (var session in receptions)
         {
             if (!session.AttachedEntity.HasValue)
                 continue;
 
             if (_ignoredRecipients.Contains(session))
-                return;
+                continue;
 
-            var xform = _xformQuery.GetComponent(session.AttachedEntity.Value);
+            var listener = session.AttachedEntity.Value;
+            var xform = _xformQuery.GetComponent(listener);
             var distance = (sourcePos - _xforms.GetWorldPosition(xform, _xformQuery)).LengthSquared();
 
             if (distance > WhisperVoiceRange)
+                continue;
+
+            byte[]? soundData;
+            if (_schizophrenia.TryGetSameFaceVoice(listener, uid, out var fakeVoiceId) &&
+                GetVoicePrototype(fakeVoiceId, out var fakeProto))
+            {
+                soundData = await GenerateTTS(message, fakeProto);
+            }
+            else
+            {
+                if (!defaultGenerated)
+                {
+                    defaultSoundData = await GenerateTTS(message, voicePrototype);
+                    defaultGenerated = true;
+                }
+                soundData = defaultSoundData;
+            }
+
+            if (soundData is null)
                 continue;
 
             var ttsEvent = new PlayTTSEvent(

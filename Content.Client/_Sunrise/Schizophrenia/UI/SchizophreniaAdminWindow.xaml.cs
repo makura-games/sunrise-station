@@ -7,7 +7,7 @@ namespace Content.Client._Sunrise.Schizophrenia.UI;
 
 /// <summary>
 /// Окно управления галлюцинациями выбранного персонажа для администраторов.
-/// </summary> 
+/// </summary>
 [GenerateTypedNameReferences]
 public sealed partial class SchizophreniaAdminWindow : DefaultWindow
 {
@@ -34,6 +34,8 @@ public sealed partial class SchizophreniaAdminWindow : DefaultWindow
         BtnBrainTickle.OnPressed += _ => Trigger(HallucinationType.BrainTickle);
         BtnBloodyCorpses.OnPressed += _ => Trigger(HallucinationType.BloodyCorpses);
         BtnCultistAbduction.OnPressed += _ => Trigger(HallucinationType.CultistAbduction);
+        BtnSameFace.OnPressed += _ => Trigger(HallucinationType.SameFace);
+
     }
 
     private void Trigger(HallucinationType type)

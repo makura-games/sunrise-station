@@ -1,18 +1,22 @@
 using Content.Server.Chat.Systems;
 using Content.Server.Popups;
 using Content.Shared._Sunrise.Schizophrenia;
+using Content.Shared._Sunrise.TTS;
 using Content.Shared.Alert;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.FixedPoint;
+using Content.Shared.Humanoid;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Medical;
 using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Nutrition;
 using Content.Shared.Popups;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.StatusEffectNew.Components;
 using Content.Shared.Stunnable;
+using Robust.Server.GameStates;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -34,6 +38,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     [Dependency] private VomitSystem _vomit = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
     [Dependency] private SleepingSystem _sleeping = default!;
+    [Dependency] private PvsOverrideSystem _pvs = default!;
 
     private readonly Dictionary<EntityUid, SchizophreniaComponent> _tempAbductions = new();
 
@@ -60,7 +65,8 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         HallucinationType.EnemyAppear,
         HallucinationType.EyeInterface,
         HallucinationType.SpeechReplace,
-        HallucinationType.BrainTickle
+        HallucinationType.BrainTickle,
+        HallucinationType.SameFace
     ];
 
     private static readonly HallucinationType[] HeavyHallucinations =
@@ -405,6 +411,61 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                 duration = comp.CultistAbductionDuration;
                 if (!SpawnCultistAbduction(target, comp))
                     return false;
+                break;
+
+            case HallucinationType.SameFace:
+                duration = _random.NextFloat(comp.MinSameFaceDuration, comp.MaxSameFaceDuration);
+
+                if (comp.SeverityStage >= comp.MaxSeverityStage &&
+                    comp.EnemyPrototypes.Count > 0 &&
+                    _random.Prob(comp.SameFaceMonsterChance))
+                {
+                    var monsterProto = _random.Pick(comp.EnemyPrototypes);
+                    comp.SameFaceEndTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
+                    comp.SameFaceVoiceId = null;
+
+                    RaiseNetworkEvent(
+                        new SchizophreniaHallucinationEvent(
+                            type,
+                            GetNetEntity(target),
+                            duration,
+                            customText,
+                            templatePrototype: monsterProto),
+                        session);
+                    break;
+                }
+
+                var candidates = new List<EntityUid>();
+                var query = EntityQueryEnumerator<HumanoidProfileComponent, MobStateComponent>();
+                while (query.MoveNext(out var uid, out _, out var mobState))
+                {
+                    if (uid != target &&
+                        !HasComp<HallucinationEntityComponent>(uid) &&
+                        _mobState.IsAlive(uid, mobState))
+                    {
+                        candidates.Add(uid);
+                    }
+                }
+
+                if (candidates.Count == 0)
+                    return false;
+
+                var template = _random.Pick(candidates);
+                comp.SameFaceEndTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
+                comp.SameFaceVoiceId = TryComp<TTSComponent>(template, out var templateTts)
+                    ? templateTts.VoicePrototypeId
+                    : null;
+
+                _pvs.AddSessionOverride(template, session);
+
+                RaiseNetworkEvent(
+                    new SchizophreniaHallucinationEvent(
+                        type,
+                        GetNetEntity(target),
+                        duration,
+                        customText,
+                        templateEntity: GetNetEntity(template)),
+                    session);
                 break;
 
             default:
