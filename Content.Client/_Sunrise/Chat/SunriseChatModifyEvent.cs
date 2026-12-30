@@ -6,7 +6,7 @@ namespace Content.Client._Sunrise.Chat;
 /// Клиентское событие для модификации входящего сообщения чата перед его обработкой и отображением.
 /// </summary>
 public sealed class SunriseChatModifyEvent : EntityEventArgs
-{ 
+{
     public ChatMessage Message;
 
     public SunriseChatModifyEvent(ChatMessage message)
