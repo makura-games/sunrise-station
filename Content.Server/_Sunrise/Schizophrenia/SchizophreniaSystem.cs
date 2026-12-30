@@ -152,6 +152,12 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         if (TryComp<ActorComponent>(ent.Owner, out var actor))
             RaiseNetworkEvent(new SchizophreniaClearEffectsEvent(), actor.PlayerSession);
     }
+    [SubscribeLocalEvent]
+    private void OnHallucinationShutdown(Entity<HallucinationEntityComponent> ent, ref ComponentShutdown args)
+    {
+        if (ent.Comp.Viewer != EntityUid.Invalid && Exists(ent.Comp.Viewer))
+            ReleaseViewerVisibilityIfEmpty(ent.Comp.Viewer, ent.Owner);
+    }
 
     [SubscribeLocalEvent]
     private void OnSuppressionEffectApplied(Entity<StatusEffectComponent> ent, ref StatusEffectAppliedEvent args)

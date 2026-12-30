@@ -1,5 +1,4 @@
 using Content.Server.Chat.Managers;
-using Content.Server.Chemistry.Components;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
@@ -9,48 +8,33 @@ using Content.Shared.Bed.Sleep;
 using Content.Shared.Body;
 using Content.Shared.Body.Components;
 using Content.Shared.Chat;
-using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.CombatMode;
-using Content.Shared.Damage;
-using Content.Shared.Emoting;
 using Content.Shared.Examine;
-using Content.Shared.Explosion;
 using Content.Shared.FixedPoint;
-using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Humanoid;
 using Content.Shared.IdentityManagement;
-using Content.Shared.Interaction;
 using Content.Shared.Inventory;
-using Content.Shared.Item;
-using Content.Shared.Maps;
-using Content.Shared.Mind.Components;
-using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Components;
 using Content.Shared.NPC;
 using Content.Shared.NPC.Components;
 using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
+using Content.Shared.NukeOps;
 using Content.Shared.Nutrition.Components;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
-using Content.Shared.Projectiles;
-using Content.Shared.Speech.Components;
-using Content.Shared.SSDIndicator;
 using Content.Shared.Standing;
-using Content.Shared.Throwing;
+using Content.Shared.Tag;
 using Content.Shared.Weapons.Melee;
-using Content.Shared.Weapons.Melee.Events;
-using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
-using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
@@ -85,6 +69,7 @@ public sealed partial class SchizophreniaSystem
     [Dependency] private StandingStateSystem _standing = default!;
     [Dependency] private VisibilitySystem _visibility = default!;
     [Dependency] private SharedSchizophreniaSystem _sharedSchizo = default!;
+    [Dependency] private TagSystem _tag = default!;
 
     private static readonly ushort[] VisibilityLayerPool =
     [
@@ -100,6 +85,7 @@ public sealed partial class SchizophreniaSystem
 
     private static readonly ProtoId<HTNCompoundPrototype> HostileCritterTask = "SimpleHostileCompound";
     private static readonly ProtoId<NpcFactionPrototype> HostileFaction = "SimpleHostile";
+    private static readonly ProtoId<TagPrototype> FootstepSoundTag = "FootstepSound";
 
     #region Публичные методы
 
@@ -164,6 +150,7 @@ public sealed partial class SchizophreniaSystem
 
         EnsureComp<InputMoverComponent>(mob);
         EnsureComp<MobMoverComponent>(mob);
+        _tag.RemoveTag(mob, FootstepSoundTag);
 
         if (!isCritter && comp.EnemyWeapons.Count > 0 && TryComp<HandsComponent>(mob, out var hands) && hands.Count > 0)
         {
@@ -321,6 +308,7 @@ public sealed partial class SchizophreniaSystem
 
         EnsureComp<InputMoverComponent>(clone);
         EnsureComp<MobMoverComponent>(clone);
+        _tag.RemoveTag(clone, FootstepSoundTag);
         StartPhantomSteering(clone, target, comp.FakeSuicideStopDistance);
         return true;
     }
@@ -331,6 +319,17 @@ public sealed partial class SchizophreniaSystem
     /// <returns>True, если заспавнен хотя бы один культист.</returns>
     public bool SpawnCultistAbduction(EntityUid target, SchizophreniaComponent comp)
     {
+        // Завершаем активное похищение в компоненте на сущности (если есть)
+        if (TryComp<SchizophreniaComponent>(target, out var ownedSchizo))
+            EndCultistAbduction(target, ownedSchizo, screamOnWake: false);
+
+        // Завершаем и удаляем временное похищение из словаря (если запускалось без черты)
+        if (_tempAbductions.Remove(target, out var oldTempComp))
+            EndCultistAbduction(target, oldTempComp, screamOnWake: false);
+
+        // На случай если переданный comp — отдельный экземпляр, не привязанный к сущности и не лежащий в словаре
+        EndCultistAbduction(target, comp, screamOnWake: false);
+
         if (!CanAssignPersonalLayer(target))
             return false;
 
@@ -691,6 +690,7 @@ public sealed partial class SchizophreniaSystem
         RemComp<GhostTakeoverAvailableComponent>(uid);
         RemComp<ButcherableComponent>(uid);
         RemComp<BloodstreamComponent>(uid);
+        RemComp<NukeOperativeComponent>(uid);
         _sharedSchizo.PrepareCommonPhantomComponents(uid);
     }
 
