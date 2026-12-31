@@ -8,5 +8,5 @@ public enum MartialPhase : byte { After, Before }
 public enum MartialTrigger : byte
 {
     UnarmedHit, WeaponHit, Disarm, Grab, GrabRepeat, Hug, Miss, IncomingAttack,
-    Stationary, Movement, Throw, Shoot, StateChanged, Combo, StatusEnded, SelfDisarm,
+    SelfDisarm,
 }

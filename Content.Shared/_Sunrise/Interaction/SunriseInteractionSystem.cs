@@ -3,7 +3,6 @@ using Content.Shared._Sunrise.Mood;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Interaction.Events;
 using Robust.Shared.Network;
-using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.Interaction;
 
@@ -11,7 +10,6 @@ namespace Content.Shared._Sunrise.Interaction;
 public sealed partial class SunriseInteractionSystem : EntitySystem
 {
     [Dependency] private SharedCombatActionSystem _combatActions = default!;
-    [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private INetManager _net = default!;
 
     public override void Initialize()
@@ -22,7 +20,7 @@ public sealed partial class SunriseInteractionSystem : EntitySystem
 
     private void OnInteractionSuccess(Entity<InteractionPopupComponent> target, ref InteractionSuccessEvent args)
     {
-        if (target.Comp.CountsAsHug ?? IsHugByDefault(target))
+        if (target.Comp.CountsAsHug)
         {
             ResolveHug(args.User, target);
             return;
@@ -38,20 +36,5 @@ public sealed partial class SunriseInteractionSystem : EntitySystem
             _combatActions.ResolveAction(new(_combatActions.NextId(), user, target, SunriseCombatAction.Hug));
 
         RaiseLocalEvent(target, new MoodEffectEvent("BeingHugged"));
-    }
-
-    private bool IsHugByDefault(EntityUid target)
-    {
-        if (Prototype(target) is not { } prototype)
-            return false;
-
-        // BaseSpeciesMob абстрактный, поэтому учитываем и абстрактных родителей.
-        foreach (var (id, _) in _prototypes.EnumerateAllParents<EntityPrototype>(prototype.ID, includeSelf: true))
-        {
-            if (id is "BaseSpeciesMob" or "MobSkeletonPerson" or "MobHugBot")
-                return true;
-        }
-
-        return false;
     }
 }

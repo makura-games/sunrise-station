@@ -1,6 +1,6 @@
 using Content.Shared._Sunrise.Combat.MartialArts.Conditions;
-using Content.Shared._Sunrise.Combat.MartialArts.Effects;
-using Content.Shared._Sunrise.Combat.MartialArts.Modifiers;
+using Content.Shared.EntityConditions;
+using Content.Shared.EntityEffects;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Array;
 
@@ -55,21 +55,18 @@ public sealed partial class MartialMovePrototype : IPrototype, IInheritingProtot
     /// <summary>Определяет, должен ли приём применяться к той же цели или может выбрать другую.</summary>
     [DataField]
     public MartialTargetPolicy TargetPolicy;
-    /// <summary>Дополнительные условия выполнения; заданный список заменяет унаследованный.</summary>
+    /// <summary>Условия на цели последнего шага. Если цели нет, проверяется исполнитель.</summary>
     [DataField]
-    public MartialCondition[] Conditions = [];
-    /// <summary>Сила приёма, вычисляемая один раз перед событием выполнения. По умолчанию равна единице.</summary>
+    public EntityCondition[] Conditions = [];
+    /// <summary>Дополнительные условия, проверяемые на исполнителе.</summary>
     [DataField]
-    public MartialValue? Power;
-    /// <summary>Стоимость в выносливости исполнителя, рассчитанная и списываемая один раз перед эффектами.</summary>
+    public EntityCondition[] UserConditions = [];
+    /// <summary>Разрешает приём по мёртвой цели.</summary>
     [DataField]
-    public MartialValue? StaminaCost;
-    /// <summary>Эффекты, применяемые при выполнении приёма; заданный список заменяет унаследованный.</summary>
+    public bool AllowDead;
+    /// <summary>Эффекты для цели последнего шага или самого исполнителя, если цели нет.</summary>
     [DataField(required: true)]
-    public MartialEffect[] Effects = default!;
-
-    public const int MaxOperations = 256;
-    public const int MaxDepth = 16;
+    public EntityEffect[] Effects = default!;
 
     // Оставляем запас для сложения с текущим игровым временем.
     internal static bool ValidTime(float seconds) =>
@@ -78,9 +75,8 @@ public sealed partial class MartialMovePrototype : IPrototype, IInheritingProtot
     /// <summary>Проверяет поля приёма до разрешения ссылок на другие прототипы.</summary>
     public IEnumerable<string> Validate()
     {
-        var count = Effects.Length + (StaminaCost == null ? 0 : 1);
-        if (count > MaxOperations)
-            yield return $"{ID}.Effects.Count including StaminaCost = {count}, maximum {MaxOperations}";
+        if (Effects.Length == 0)
+            yield return $"{ID}.Effects cannot be empty";
 
         if (Sequence.Length == 0)
             yield return $"{ID}.Sequence.Length = 0, expected at least one step";

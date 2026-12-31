@@ -18,14 +18,12 @@ public sealed partial class MartialRuntimeComponent : Component
     /// <summary>Моменты завершения общих откатов групп приёмов.</summary>
     public readonly Dictionary<string, TimeSpan> GroupCooldowns = new();
 
-    /// <summary>Именованные счётчики активной школы на этом теле.</summary>
-    public readonly Dictionary<string, float> Counters = new();
-    /// <summary>Значения активной школы для каждой цели владельца компонента.</summary>
-    public readonly Dictionary<MartialPairCounterKey, float> PairCounters = new();
-}
+    /// <summary>Откаты реакций активной школы.</summary>
+    public readonly Dictionary<ProtoId<MartialPassivePrototype>, TimeSpan> PassiveCooldowns = new();
 
-/// <summary>Имя счётчика и второй участник направленной пары.</summary>
-public readonly record struct MartialPairCounterKey(string Name, EntityUid Partner);
+    /// <summary>Защищает от повторного запуска эффектов из вложенных событий.</summary>
+    public bool Executing;
+}
 
 /// <summary>Хранит активное ожидание продолжения комбинации.</summary>
 [RegisterComponent]
@@ -35,10 +33,9 @@ public sealed partial class MartialPendingComponent : Component
     public PendingMartialMove Pending;
 }
 
-/// <summary>Сохраняет границы совпадения, срок ожидания и однократно вычисленную силу.</summary>
+/// <summary>Сохраняет границы совпадения и срок ожидания.</summary>
 public readonly record struct PendingMartialMove(
     ProtoId<MartialMovePrototype> Move,
     int Start,
     int End,
-    TimeSpan Deadline,
-    float Power = 1f);
+    TimeSpan Deadline);

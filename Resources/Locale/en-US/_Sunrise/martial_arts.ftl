@@ -1,12 +1,4 @@
-sunrise-martial-ptsr = PTSR
-sunrise-martial-judo = corporate judo
-sunrise-martial-krav-maga = Krav Maga
-sunrise-martial-carp = sleeping carp
-sunrise-martial-cqc = CQC
-sunrise-martial-capoeira = capoeira
-sunrise-martial-dragon = dragon kung fu
-sunrise-martial-ninjutsu = ninjutsu
-sunrise-martial-boxing = boxing
+sunrise-martial-test-style = training style
 
 sunrise-martial-conflict = You already know this style or have an incompatible martial art.
 sunrise-martial-conditions = You cannot learn this style right now.

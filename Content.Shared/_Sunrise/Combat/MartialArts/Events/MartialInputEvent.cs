@@ -29,9 +29,6 @@ public readonly record struct MartialInputEvent(MartialActionContext Context);
 [ByRefEvent]
 public record struct MartialMoveMatchedEvent(MartialMovePrototype Move, MartialActionContext Context)
 {
-    /// <summary>Рассчитанная сервером сила приёма.</summary>
-    public float Power { get; init; } = 1f;
-
     /// <summary>Подписчик может отклонить приём до списания отката и расходования истории.</summary>
     public bool Succeeded = true;
 }

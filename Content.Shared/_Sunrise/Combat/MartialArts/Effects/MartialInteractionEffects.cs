@@ -1,15 +1,15 @@
-using Content.Shared._Sunrise.Combat.MartialArts.Conditions;
+using Content.Shared.EntityEffects;
 
 namespace Content.Shared._Sunrise.Combat.MartialArts.Effects;
 
-public sealed partial class MartialSetGrabStage : MartialEffect
+public sealed partial class MartialSetGrabStage : EntityEffectBase<MartialSetGrabStage>
 {
     /// <summary>Усиление собственного захвата до Hard или Suffocate через штатные проверки.</summary>
     [DataField(required: true)] public SunriseGrabStage Stage;
 }
 
 /// <summary>Бросок от исполнителя или по его взгляду через штатный боевой адаптер.</summary>
-public sealed partial class MartialThrow : MartialEffect
+public sealed partial class MartialThrow : EntityEffectBase<MartialThrow>
 {
     /// <summary>Предельная дальность в тайлах до поправки массы.</summary>
     [DataField(required: true)] public float Distance;
@@ -23,14 +23,5 @@ public sealed partial class MartialThrow : MartialEffect
     [DataField] public bool AlongFacing;
 }
 
-/// <summary>Переводит участника на ходьбу до следующего штатного ввода режима движения.</summary>
-public sealed partial class MartialStopSprint : MartialEffect;
-
-/// <summary>Выбивает реальный предмет из активной руки указанного участника.</summary>
-public sealed partial class MartialDropItem : MartialEffect;
-
-public sealed partial class MartialTransferItem : MartialEffect
-{
-    /// <summary>Получатель предмета активной руки; при позднем отказе подбора предмет остаётся на полу.</summary>
-    [DataField] public MartialSubject Recipient = MartialSubject.User;
-}
+/// <summary>Освобождает цель из захвата исполнителя.</summary>
+public sealed partial class MartialReleaseGrab : EntityEffectBase<MartialReleaseGrab>;

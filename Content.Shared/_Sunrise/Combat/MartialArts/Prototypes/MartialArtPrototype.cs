@@ -1,4 +1,4 @@
-using Content.Shared._Sunrise.Combat.MartialArts.Conditions;
+using Content.Shared.EntityConditions;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Array;
 
@@ -34,5 +34,5 @@ public sealed partial class MartialArtPrototype : IPrototype, IInheritingPrototy
     /// <summary>Ссылки на пассивные способности; заданный список заменяет унаследованный, а не дополняет его.</summary>
     [DataField] public ProtoId<MartialPassivePrototype>[] Passives = [];
     /// <summary>Условия, которые нужно выполнить для изучения; заданный список заменяет унаследованный.</summary>
-    [DataField] public MartialLearnCondition[] LearnConditions = [];
+    [DataField] public EntityCondition[] LearnConditions = [];
 }

@@ -1,16 +1,14 @@
 using Content.Server._Sunrise.Combat.MartialArts.Components;
 using Content.Shared._Sunrise.Combat.MartialArts.Components;
-using Content.Shared._Sunrise.Combat.MartialArts.Conditions;
 using Content.Shared._Sunrise.Combat.MartialArts.Events;
 using Content.Shared._Sunrise.Combat.MartialArts.Systems;
-using Content.Shared.CombatMode;
 using Content.Shared.DoAfter;
+using Content.Shared.EntityConditions;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Mobs.Systems;
 using Robust.Shared.GameObjects;
 using Content.Shared.Popups;
-using Content.Shared.Standing;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -29,8 +27,7 @@ public sealed partial class MartialTeachingSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
-    [Dependency] private SharedCombatModeSystem _combat = default!;
-    [Dependency] private StandingStateSystem _standing = default!;
+    [Dependency] private SharedEntityConditionsSystem _conditions = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
 
@@ -112,30 +109,13 @@ public sealed partial class MartialTeachingSystem : EntitySystem
             return false;
         }
 
-        if (!MeetsConditions(user, book.Comp.Conditions) ||
-            !MeetsConditions(user, style.LearnConditions))
+        if (!_conditions.TryConditions(user, book.Comp.Conditions, book.Owner) ||
+            !_conditions.TryConditions(user, style.LearnConditions, book.Owner))
         {
             reason = "sunrise-martial-conditions";
             return false;
         }
 
-        return true;
-    }
-
-    private bool MeetsConditions(EntityUid user, MartialLearnCondition[] conditions)
-    {
-        foreach (var condition in conditions)
-        {
-            var met = condition switch
-            {
-                MartialLearnCondition.Standing => !_standing.IsDown(user),
-                MartialLearnCondition.FreeHand => _hands.TryGetEmptyHand(user, out _),
-                MartialLearnCondition.OutOfCombat => !_combat.IsInCombatMode(user),
-                _ => false,
-            };
-            if (!met)
-                return false;
-        }
         return true;
     }
 
@@ -174,4 +154,3 @@ public sealed partial class MartialTeachingSystem : EntitySystem
         QueueDel(book.Owner);
     }
 }
-

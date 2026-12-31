@@ -1,5 +1,0 @@
-- type: sunriseMartialEffectSet
-  id: SunriseJudoRelease
-  effects:
-  - !type:MartialKnockdown { duration: 4, dropItems: false }
-  - !type:MartialReleaseGrab {}

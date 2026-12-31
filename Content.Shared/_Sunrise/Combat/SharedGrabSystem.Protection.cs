@@ -1,5 +1,7 @@
 using Content.Shared.Alert;
 using Content.Shared.Hands;
+using Content.Shared.Item.ItemToggle;
+using Content.Shared.Item.ItemToggle.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Ranged.Components;
@@ -11,6 +13,8 @@ namespace Content.Shared._Sunrise.Combat;
 
 public sealed partial class SharedGrabSystem
 {
+    [Dependency] private ItemToggleSystem _itemToggle = default!;
+
     // Условия защиты общие для попытки захвата и значка на панели статусов.
     private static readonly ProtoId<AlertPrototype> GrabProtectionAlert = "SunriseMeleeHandsFull";
 
@@ -20,6 +24,7 @@ public sealed partial class SharedGrabSystem
             return;
 
         SubscribeLocalEvent<SunriseGrabProtectionComponent, MapInitEvent>(OnProtectionInit);
+        SubscribeLocalEvent<SunriseGrabProtectionComponent, ItemToggledEvent>(OnProtectionToggled);
         SubscribeLocalEvent<MobStateComponent, DidEquipHandEvent>(OnHandEquipped);
         SubscribeLocalEvent<MobStateComponent, DidUnequipHandEvent>(OnHandUnequipped);
         SubscribeLocalEvent<MobStateComponent, HandCountChangedEvent>(OnHandCountChanged);
@@ -31,6 +36,12 @@ public sealed partial class SharedGrabSystem
     {
         if (HasComp<MobStateComponent>(ent))
             UpdateProtectionAlert(ent);
+    }
+
+    private void OnProtectionToggled(Entity<SunriseGrabProtectionComponent> ent, ref ItemToggledEvent args)
+    {
+        if (_hands.IsHeld(ent.Owner, out var holder))
+            UpdateProtectionAlert(holder.Value);
     }
 
     private void OnHandEquipped(Entity<MobStateComponent> ent, ref DidEquipHandEvent args)
@@ -69,17 +80,6 @@ public sealed partial class SharedGrabSystem
             _alerts.ClearAlert(target, GrabProtectionAlert);
     }
 
-    private bool IsProtectedFromGrab(EntityUid user, EntityUid target)
-    {
-        if (!HasGrabProtection(target))
-            return false;
-
-        // Персональный обход защиты атакующим не меняет статус цели для остальных.
-        var bypass = new SunriseGrabProtectionBypassEvent(user, target);
-        RaiseLocalEvent(user, ref bypass);
-        return !bypass.CanBypass;
-    }
-
     private bool HasGrabProtection(EntityUid target)
     {
         TryComp<SunriseGrabProtectionComponent>(target, out var protection);
@@ -90,7 +90,7 @@ public sealed partial class SharedGrabSystem
         foreach (var item in _hands.EnumerateHeld(target))
         {
             TryComp<SunriseGrabProtectionComponent>(item, out var itemProtection);
-            if (itemProtection?.PreventsGrab == true)
+            if (itemProtection?.PreventsGrab == true && _itemToggle.IsActivated(item))
                 return true;
 
             if (protection == null || itemProtection?.CountsAsMeleeWeapon == false

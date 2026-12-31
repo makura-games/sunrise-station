@@ -15,6 +15,7 @@ using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
+using Content.Shared.Inventory;
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -48,6 +49,7 @@ public sealed partial class SharedGrabSystem : EntitySystem
     [Dependency] private PullingSystem _pull = default!;
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedVirtualItemSystem _virtual = default!;
     [Dependency] private SharedCombatModeSystem _combat = default!;
     [Dependency] private SharedCombatContestSystem _contest = default!;
@@ -292,10 +294,9 @@ public sealed partial class SharedGrabSystem : EntitySystem
         return true;
     }
 
-    /// <summary>Проверяет бросок без изменения мира; при планировании учитывает освобождение своего захвата.</summary>
+    /// <summary>Проверяет возможность броска по текущему состоянию захвата.</summary>
     public bool CanCombatThrow(EntityUid user, EntityUid target, Vector2 direction,
-        SunriseCombatThrowSettings settings, out PullableComponent pulled, bool released = false,
-        SunriseGrabStage? plannedStage = null)
+        SunriseCombatThrowSettings settings, out PullableComponent pulled)
     {
         pulled = default!;
         if (_net.IsClient || user == target || !float.IsFinite(direction.LengthSquared())
@@ -304,16 +305,16 @@ public sealed partial class SharedGrabSystem : EntitySystem
             || !TryComp<PullableComponent>(target, out var pullable)
             || !HasComp<MobStateComponent>(target) || HasComp<ThrownItemComponent>(target)
             || Transform(target).Anchored || TryComp<BuckleComponent>(target, out var buckle) && buckle.Buckled
-            || !_blocker.CanAttack(user, target) || settings.CheckGrabProtection && IsProtectedFromGrab(user, target))
+            || !_blocker.CanAttack(user, target) || settings.CheckGrabProtection && HasGrabProtection(target))
             return false;
 
         pulled = pullable;
-        if (pullable.Puller == null || released && pullable.Puller == user)
+        if (pullable.Puller == null)
             return !settings.RequireGrab && _interaction.InRangeUnobstructed(user, target);
 
         return pullable.Puller == user && TryComp<PullerComponent>(user, out var holder) && holder.Pulling == target
             && TryComp<SunriseGrabbedComponent>(target, out var grab)
-            && (plannedStage ?? grab.Stage) >= SunriseGrabStage.Hard;
+            && grab.Stage >= SunriseGrabStage.Hard;
     }
 
     private bool DoCombatThrow(EntityUid user, EntityUid target, Vector2 direction, float speed)
@@ -453,7 +454,7 @@ public sealed partial class SharedGrabSystem : EntitySystem
             && !HasComp<ActiveCarrierComponent>(ent) && !HasComp<ActiveCanBeCarriedComponent>(ent)
             && !HasComp<ActiveCanBeCarriedComponent>(target) && !HasComp<ActiveCarrierComponent>(target)
             && !_pull.IsPulled(ent.Owner) && _blocker.CanInteract(ent.Owner, target)
-            && _blocker.CanAttack(ent.Owner, target, (ent.Owner, melee)) && !IsProtectedFromGrab(ent.Owner, target);
+            && _blocker.CanAttack(ent.Owner, target, (ent.Owner, melee)) && !HasGrabProtection(target);
     }
 
     private void DoGrab(Entity<PullerComponent> ent, EntityUid target, PullableComponent pulled,
@@ -475,7 +476,9 @@ public sealed partial class SharedGrabSystem : EntitySystem
         }
 
         SunriseGrabStage? previous = grab.Stage == default ? null : grab.Stage;
-        grab.Stage = requested ?? (grab.Stage + 1);
+        var hardStart = previous == null && _inventory.TryGetSlotEntity(ent.Owner, "gloves", out var gloves)
+            && HasComp<SunriseHardGrabComponent>(gloves);
+        grab.Stage = requested ?? (hardStart ? SunriseGrabStage.Hard : grab.Stage + 1);
         Dirty(target, grab);
         _pullAnimation.UpdateGrabVisuals(target, grab.Stage);
         _adminLogger.Add(LogType.Action,

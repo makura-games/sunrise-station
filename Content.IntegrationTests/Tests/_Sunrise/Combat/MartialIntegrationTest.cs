@@ -8,16 +8,17 @@ using Content.IntegrationTests.Tests.Interaction;
 using Content.Server._Sunrise.Combat.MartialArts.Components;
 using Content.Server._Sunrise.Combat.MartialArts.Systems;
 using Content.Shared._Sunrise.Combat;
-using Content.Shared._Sunrise.Combat.MartialArts.Components;
 using Content.Shared._Sunrise.Combat.MartialArts.Conditions;
 using Content.Shared._Sunrise.Combat.MartialArts.Events;
-using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Interaction;
 using Content.Shared.Movement.Components;
+using Content.Shared.Stunnable;
+using Content.Shared.Throwing;
 using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Client.GameObjects;
@@ -59,134 +60,34 @@ public sealed class MartialIntegrationTest : InteractionTest
     private int Blunt(EntityUid user)
         => GetEvents<SunriseBeforeMeleeDamageEvent>(user).Last().Damage.DamageDict["Blunt"].Value;
 
-    [TestCase(false)]
-    [TestCase(true)]
-    public async Task I01ManualToDiscombobulate(bool revokeEarly)
-    {
-        await AddAtmosphere();
-        await Server.WaitPost(() => SEntMan.EnsureComponent<TestListenerComponent>(SPlayer));
-        var book = ToServer(await PlaceInHands("SunriseManualJudo"));
-        await UseInHand();
-        await AwaitDoAfters();
-        await Server.WaitAssertion(() =>
-        {
-            Assert.That(SEntMan.Deleted(book), Is.True);
-            var knowledge = SEntMan.GetComponent<MartialKnowledgeComponent>(SPlayer);
-            Assert.That(knowledge.Active?.Id, Is.EqualTo("SunriseJudo"));
-            Assert.That(knowledge.Restricted, Is.False);
-        });
-
-        // На одной позиции толчок не уносит цель за пределы досягаемости до конца отката.
-        var position = ToServer(PlayerCoords);
-        var target = await SpawnEntity("MobHuman", position);
-        var control = await SpawnEntity("MobHuman", ToServer(TargetCoords));
-        var other = await SpawnEntity("MobHuman", ToServer(TargetCoords));
-        var cooldown = 0d;
-        await Server.WaitPost(() =>
-        {
-            PrepareFighter(control);
-            PrepareFighter(SPlayer);
-            Melee.AttemptLightAttack(control, control, Weapon(control), other);
-            Melee.AttemptLightAttack(SPlayer, SPlayer, Weapon(SPlayer), target);
-            cooldown = (Weapon(SPlayer).NextAttack - SGameTiming.CurTime).TotalSeconds;
-        });
-        await Server.WaitAssertion(() =>
-        {
-            var input = GetEvents<MartialInputEvent>(SPlayer).Single().Context;
-            Assert.That(input.Kind, Is.EqualTo(MartialInput.Harm));
-            Assert.That(GetEvents<SunriseBeforeMeleeDamageEvent>(SPlayer).Single().ActionId, Is.EqualTo(input.ActionId));
-            Assert.That(Blunt(SPlayer) - Blunt(control), Is.EqualTo(500));
-        });
-        await RunTicks(Ticks(cooldown) + 1);
-        await Server.WaitPost(() =>
-        {
-            Melee.AttemptDisarmAttack(control, control, Weapon(control), other);
-            Melee.AttemptDisarmAttack(SPlayer, SPlayer, Weapon(SPlayer), target);
-            cooldown = (Weapon(SPlayer).NextAttack - SGameTiming.CurTime).TotalSeconds;
-        });
-        await RunTicks(Ticks(cooldown) + 1);
-        await Server.WaitPost(() =>
-        {
-            Grab(control, other);
-            Grab(SPlayer, target);
-        });
-
-        void CompareSpeeds(float factor)
-        {
-            Assert.That(SEntMan.GetComponent<SunriseGrabbedComponent>(target).Stage, Is.EqualTo(SunriseGrabStage.Soft));
-            Assert.That(SEntMan.GetComponent<SunriseGrabbedComponent>(other).Stage, Is.EqualTo(SunriseGrabStage.Soft));
-            Assert.That(Speed(target).CurrentWalkSpeed, Is.EqualTo(Speed(other).CurrentWalkSpeed * factor).Within(0.001f));
-            Assert.That(Speed(target).CurrentSprintSpeed, Is.EqualTo(Speed(other).CurrentSprintSpeed * factor).Within(0.001f));
-        }
-
-        await Server.WaitAssertion(() =>
-        {
-            var inputs = GetEvents<MartialInputEvent>(SPlayer).Select(e => e.Context).ToArray();
-            Assert.That(inputs.Select(i => i.Kind), Is.EqualTo(new[] { MartialInput.Harm, MartialInput.Disarm, MartialInput.Grab }));
-            Assert.That(inputs.Select(i => i.ActionId), Is.Unique);
-            Assert.That(inputs.Select(i => i.Target), Is.All.EqualTo(target));
-            var match = GetEvents<MartialMoveMatchedEvent>(SPlayer).Single();
-            Assert.That(match.Move.ID, Is.EqualTo("SunriseJudoDiscombobulate"));
-            Assert.That(match.Context, Is.EqualTo(inputs[2]));
-            var slow = SEntMan.GetComponent<MartialModifiersComponent>(target).Entries.Single();
-            Assert.That(slow.ModifierId.Id, Is.EqualTo("SunriseJudoSlow"));
-            Assert.That(slow.SourceKey, Is.EqualTo(new MartialSourceKey(Player, MartialAbilityKind.Move, match.Move.ID)));
-            Assert.That(slow.ExpiresAt, Is.EqualTo(inputs[2].Time + TimeSpan.FromSeconds(5)));
-            CompareSpeeds(0.5f);
-        });
-
-        await RunTicks(Ticks(1) + 1);
-        if (revokeEarly)
-        {
-            await Server.WaitPost(() => SEntMan.RemoveComponent<MartialKnowledgeComponent>(SPlayer));
-            await Server.WaitAssertion(() =>
-            {
-                Assert.That(SEntMan.HasComponent<MartialModifiersComponent>(target), Is.False);
-                CompareSpeeds(1);
-            });
-            await Server.WaitPost(() => Melee.AttemptLightAttack(SPlayer, SPlayer, Weapon(SPlayer), target));
-            await Server.WaitAssertion(() =>
-            {
-                Assert.That(GetEvents<SunriseBeforeMeleeDamageEvent>(SPlayer).Count(), Is.EqualTo(2));
-                Assert.That(Blunt(SPlayer), Is.EqualTo(Blunt(control)));
-            });
-        }
-        else
-            await Server.WaitAssertion(() => CompareSpeeds(0.5f));
-
-        await RunTicks(Ticks(4) + 1);
-        await Server.WaitAssertion(() =>
-        {
-            Assert.That(SEntMan.HasComponent<MartialModifiersComponent>(target), Is.False);
-            Assert.That(GetEvents<MartialMoveMatchedEvent>(SPlayer).Count(), Is.EqualTo(1));
-            CompareSpeeds(1);
-        });
-    }
+    private sealed class DamageListenerSystem : TestListenerSystem<DamageDealtEvent>;
 
     [TestPrototypes]
     private const string Styles = """
         - type: sunriseMartialArt
           id: SunriseIntegrationGuard
           rules: SunriseBaseRules
-          name: sunrise-martial-judo
+          name: sunrise-martial-test-style
           passives: [SunriseIntegrationBlock, SunriseIntegrationReceived]
 
         - type: sunriseMartialPassive
           id: SunriseIntegrationBlock
           trigger: [IncomingAttack]
           phase: Before
-          effects: [!type:MartialAddCounter { subject: User, counter: before, amount: 1 }]
+          cooldown: 5
+          effects: [!type:StaminaDamage { damage: 1 }]
 
         - type: sunriseMartialPassive
           id: SunriseIntegrationReceived
           trigger: [IncomingAttack]
-          conditions: [{ kind: DealtDamage }]
-          effects: [!type:MartialAddCounter { subject: User, counter: after, amount: 1 }]
+          conditions: [!type:MobStateCondition { mobstate: Alive }]
+          cooldown: 5
+          effects: [!type:StaminaDamage { damage: 1 }]
 
         - type: sunriseMartialArt
           id: SunriseIntegrationWait
           rules: SunriseBaseRules
-          name: sunrise-martial-judo
+          name: sunrise-martial-test-style
           moves: [SunriseIntegrationShort, SunriseIntegrationLong]
 
         - type: sunriseMartialMove
@@ -194,38 +95,47 @@ public sealed class MartialIntegrationTest : InteractionTest
           sequence: [Harm]
           matchMode: WaitForLonger
           waitTime: 3
-          effects: [!type:MartialSetFlag { flag: short }]
+          effects: [!type:StaminaDamage { damage: 1 }]
 
         - type: sunriseMartialMove
           id: SunriseIntegrationLong
           sequence: [Harm, Harm]
           priority: 10
-          effects: [!type:MartialSetFlag { flag: long }]
+          effects: [!type:StaminaDamage { damage: 1 }]
 
         - type: sunriseMartialArt
-          id: SunriseIntegrationBoth
+          id: SunriseIntegrationGrab
           rules: SunriseBaseRules
-          name: sunrise-martial-judo
-          moves: [SunriseIntegrationMove]
-          passives: [SunriseIntegrationReaction]
-
-        - type: sunriseMartialPassive
-          id: SunriseIntegrationReaction
-          trigger: [UnarmedHit]
-          effects:
-          - !type:MartialSpendStamina { subject: User, amount: 3 }
-          - !type:MartialDamage { damageType: Blunt, amount: 2 }
+          name: sunrise-martial-test-style
+          moves: [SunriseIntegrationRaise, SunriseIntegrationRelease, SunriseIntegrationThrow]
 
         - type: sunriseMartialMove
-          id: SunriseIntegrationMove
-          sequence: [Harm]
-          staminaCost: 4
-          effects: [!type:MartialDamage { damageType: Blunt, amount: 3 }]
+          id: SunriseIntegrationRaise
+          sequence: [{ kind: Grab, maxStage: Soft }]
+          userConditions: [!type:MobStateCondition { mobstate: Alive }]
+          conditions: [!type:MobStateCondition { mobstate: Alive }]
+          effects:
+          - !type:MartialSetGrabStage { stage: Hard }
+          - !type:StaminaDamage { damage: 5 }
+
+        - type: sunriseMartialMove
+          id: SunriseIntegrationRelease
+          sequence: [Hug]
+          targetPolicy: Held
+          effects:
+          - !type:MartialReleaseGrab {}
+          - !type:ModifyKnockdown { time: 2 }
+
+        - type: sunriseMartialMove
+          id: SunriseIntegrationThrow
+          sequence: [{ kind: Grab, minStage: Suffocate }]
+          effects:
+          - !type:MartialThrow { distance: 4, speed: 7 }
         """;
 
     [TestCase(false)]
     [TestCase(true)]
-    public async Task I02WideSwingUsesNearestTarget(bool reverse)
+    public async Task WideSwingUsesNearestTarget(bool reverse)
     {
         var far = await SpawnTarget("MobHuman");
         var near = await SpawnEntity("MobHuman", ToServer(PlayerCoords).Offset(new Vector2(0, 0.8f)));
@@ -236,7 +146,7 @@ public sealed class MartialIntegrationTest : InteractionTest
         await Server.WaitPost(() =>
         {
             SEntMan.EnsureComponent<TestListenerComponent>(SPlayer);
-            Grants.GrantPermanent(SPlayer, "SunriseJudo", false);
+            Grants.GrantPermanent(SPlayer, "SunriseIntegrationWait", false);
             Grants.GrantPermanent(near, "SunriseIntegrationGuard", false);
             Grants.GrantPermanent(ToServer(far), "SunriseIntegrationGuard", false);
         });
@@ -252,12 +162,11 @@ public sealed class MartialIntegrationTest : InteractionTest
             Assert.That(hits.Select(h => h.ActionId), Is.All.EqualTo(input.ActionId));
             var primary = hits.Single(h => h.Primary);
             Assert.That(primary.Target, Is.EqualTo(near));
-            Assert.That(primary.Damage.DamageDict["Blunt"].Value - hits.Single(h => !h.Primary).Damage.DamageDict["Blunt"].Value,
-                Is.EqualTo(500));
             foreach (var target in new[] { near, ToServer(far) })
             {
-                Assert.That(Runtime(target).Counters["before"], Is.EqualTo(1));
-                Assert.That(Runtime(target).Counters["after"], Is.EqualTo(1));
+                var cooldowns = Runtime(target).PassiveCooldowns;
+                Assert.That(cooldowns.ContainsKey("SunriseIntegrationBlock"), Is.True);
+                Assert.That(cooldowns.ContainsKey("SunriseIntegrationReceived"), Is.True);
             }
         });
     }
@@ -265,7 +174,7 @@ public sealed class MartialIntegrationTest : InteractionTest
     [TestCase("damage")]
     [TestCase("finisher")]
     [TestCase("impact")]
-    public async Task I03IndirectEffectsPreservePendingMove(string effect)
+    public async Task IndirectEffectsPreservePendingMove(string effect)
     {
         await AddAtmosphere();
         await AddGravity();
@@ -346,7 +255,7 @@ public sealed class MartialIntegrationTest : InteractionTest
 
     [TestCase(false)]
     [TestCase(true)]
-    public async Task I05OrdinaryCombatKeepsBaseStats(bool armed)
+    public async Task OrdinaryCombatKeepsBaseStats(bool armed)
     {
         await AddAtmosphere();
         var target = ToServer(await SpawnTarget("MobHuman"));
@@ -393,54 +302,49 @@ public sealed class MartialIntegrationTest : InteractionTest
             Assert.That(Speed(SPlayer).CurrentSprintSpeed, Is.EqualTo(sprint));
             foreach (var uid in new[] { SPlayer, target })
             {
-                Assert.That(SEntMan.HasComponent<MartialModifiersComponent>(uid), Is.False);
-                Assert.That(SEntMan.HasComponent<MartialPassiveComponent>(uid), Is.False);
-                Assert.That(SEntMan.HasComponent<MartialExecutionComponent>(uid), Is.False);
+                Assert.That(SEntMan.HasComponent<MartialRuntimeComponent>(uid), Is.False);
             }
         });
     }
 
-    [Test]
-    public async Task I06MoveAndReactionShareOneAction()
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task GrabEffectsUseRealHolderAndDoNotRepeatInput(bool throwTarget)
     {
+        await AddGravity();
         var target = ToServer(await SpawnTarget("MobHuman"));
-        var nested = MartialExecutionResult.Rejected;
+        var user = await SpawnEntity("MobHuman", ToServer(TargetCoords).Offset(new Vector2(0.5f, 0)));
         await Server.WaitPost(() =>
         {
-            PrepareFighter(SPlayer);
-            Grants.GrantPermanent(SPlayer, "SunriseIntegrationBoth", false);
-            SEntMan.EnsureComponent<TestListenerComponent>(target);
-            var listener = SEntMan.System<MartialExecutorTest.DamageListenerSystem>();
-            // Повторяем приём из обработчика его собственного урона.
-            void RepeatMove()
-            {
-                var match = GetListenerSystem<MartialMoveMatchedEvent>().GetEvents(SPlayer).SingleOrDefault();
-                if (match.Move == null)
-                {
-                    listener.AfterDamage = RepeatMove;
-                    return;
-                }
-                nested = SEntMan.System<MartialExecutorSystem>().TryExecute(match.Move, match.Context);
-            }
-            listener.AfterDamage = RepeatMove;
-            Melee.AttemptLightAttack(SPlayer, SPlayer, Weapon(SPlayer), target);
-            var replay = GetListenerSystem<SunriseCombatResolvedEvent>().GetEvents(SPlayer).Single();
-            SEntMan.EventBus.RaiseLocalEvent(SPlayer, ref replay);
-            listener.AfterDamage = null;
+            PrepareFighter(user);
+            Grants.GrantPermanent(user, "SunriseIntegrationGrab", false);
+            Grab(user, target);
         });
         await Server.WaitAssertion(() =>
         {
-            Assert.That(nested, Is.EqualTo(MartialExecutionResult.InProgress));
-            var input = GetEvents<MartialInputEvent>(SPlayer).Single().Context;
-            Assert.That(GetEvents<MartialMoveMatchedEvent>(SPlayer).Single().Context, Is.EqualTo(input));
-            Assert.That(Runtime(SPlayer).History, Is.Empty);
-            var results = SEntMan.GetComponent<MartialExecutionComponent>(SPlayer).Results;
-            Assert.That(results.Keys.Select(k => k.Ability), Is.EquivalentTo(new[] { "SunriseIntegrationMove", "SunriseIntegrationReaction" }));
-            Assert.That(results.Keys.Select(k => k.ActionId), Is.All.EqualTo(input.ActionId));
-            Assert.That(results.Values, Is.All.EqualTo(MartialExecutionResult.Completed));
-            Assert.That(SEntMan.System<SharedStaminaSystem>().GetStaminaDamage(SPlayer), Is.EqualTo(7));
-            Assert.That(GetEvents<DamageDealtEvent>(target).Select(e => e.Damage.DamageDict["Blunt"].Value),
-                Is.EqualTo(new[] { Blunt(SPlayer), 200, 300 }));
+            Assert.That(SEntMan.GetComponent<SunriseGrabbedComponent>(target).Stage, Is.EqualTo(SunriseGrabStage.Hard));
+            Assert.That(SEntMan.GetComponent<StaminaComponent>(target).StaminaDamage, Is.EqualTo(5f));
+            Assert.That(GetEvents<MartialInputEvent>(user).Count(), Is.EqualTo(1));
+            Assert.That(GetEvents<MartialMoveMatchedEvent>(user).Single().Move.ID, Is.EqualTo("SunriseIntegrationRaise"));
+        });
+
+        await Server.WaitPost(() =>
+        {
+            if (throwTarget)
+            {
+                Weapon(user).NextAttack = TimeSpan.Zero;
+                Grab(user, target);
+                return;
+            }
+
+            SEntMan.EventBus.RaiseLocalEvent(target, new InteractHandEvent(user, target));
+        });
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.HasComponent<SunriseGrabbedComponent>(target), Is.False);
+            Assert.That(SEntMan.HasComponent<ThrownItemComponent>(target), Is.EqualTo(throwTarget));
+            if (!throwTarget)
+                Assert.That(SEntMan.HasComponent<KnockedDownComponent>(target), Is.True);
         });
     }
 }

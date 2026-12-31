@@ -1,6 +1,0 @@
-- type: sunriseMartialPassive
-  id: SunriseJudoStrike
-  trigger: [UnarmedHit]
-  phase: Before
-  effects:
-  - !type:MartialDamage { damageType: Blunt, amount: 5 }

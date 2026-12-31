@@ -5,12 +5,10 @@ using System.Numerics;
 using Content.IntegrationTests.Tests.Helpers;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Server._Sunrise.Combat.MartialArts.Components;
-using Content.Server._Sunrise.Combat.MartialArts.Systems;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Server.Zombies;
 using Content.Shared._Sunrise.Combat;
-using Content.Shared._Sunrise.Combat.MartialArts.Components;
 using Content.Shared._Sunrise.Combat.MartialArts.Conditions;
 using Content.Shared._Sunrise.Combat.MartialArts.Events;
 using Content.Shared._Sunrise.Movement.Carrying;
@@ -24,6 +22,8 @@ using Content.Shared.Damage.Systems;
 using Content.Shared.Gravity;
 using Content.Shared.Stunnable;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Inventory;
+using Content.Shared.Item.ItemToggle;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.Projectiles;
@@ -43,11 +43,7 @@ namespace Content.IntegrationTests.Tests._Sunrise.Combat;
 public sealed class GrabTest : InteractionTest
 {
     private sealed class CombatListenerSystem : TestListenerSystem<SunriseCombatResolvedEvent>;
-    private sealed class DamageListenerSystem : TestListenerSystem<SunriseBeforeMeleeDamageEvent>
-    {
-        // Записываем итоговый пакет после пассивных способностей и до брони.
-        protected override Type[] AfterSystems => [typeof(MartialPassiveSystem)];
-    }
+    private sealed class DamageListenerSystem : TestListenerSystem<SunriseBeforeMeleeDamageEvent>;
 
     [Test]
     public async Task OnlyDirectWeaponHitCountsAsAnAttack()
@@ -124,8 +120,7 @@ public sealed class GrabTest : InteractionTest
             }));
             Assert.That(inputs.Select(i => i.StageChanged), Is.EqualTo(new[] { true, true, true, false, false }));
             Assert.That(inputs[3].Kind, Is.EqualTo(MartialInput.GrabRepeat));
-            var history = SEntMan.GetComponent<MartialInputComponent>(holder).History;
-            Assert.That(history, Is.EqualTo(inputs.TakeLast(4)));
+            Assert.That(SEntMan.HasComponent<MartialRuntimeComponent>(holder), Is.False);
             Assert.That(events[0].PreviousStage, Is.Null);
             Assert.That(events[2].PreviousStage, Is.EqualTo(SunriseGrabStage.Hard));
             Assert.That(events[2].Stage, Is.EqualTo(SunriseGrabStage.Suffocate));
@@ -809,8 +804,7 @@ public sealed class GrabTest : InteractionTest
             AssertEvent<MartialInputEvent>(user, count: shove ? 1 : 2);
             foreach (var uid in new[] { user, target })
             {
-                Assert.That(SEntMan.HasComponent<MartialModifiersComponent>(uid), Is.False);
-                Assert.That(SEntMan.HasComponent<MartialPassiveComponent>(uid), Is.False);
+                Assert.That(SEntMan.HasComponent<MartialRuntimeComponent>(uid), Is.False);
             }
             if (shove)
                 Assert.That(staminaDamage, Is.GreaterThan(initialDamage));
@@ -906,9 +900,80 @@ public sealed class GrabTest : InteractionTest
         });
     }
 
+    [TestCase(true, SunriseGrabStage.Hard)]
+    [TestCase(false, SunriseGrabStage.Soft)]
+    public async Task GuerillaGlovesOnlyBoostFirstGrabWhenWorn(bool worn, SunriseGrabStage expected)
+    {
+        var target = ToServer(await SpawnTarget("MobHuman"));
+        var holder = await SpawnEntity("MobHuman", ToServer(TargetCoords).Offset(new Vector2(0.5f, 0)));
+        var gloves = await SpawnEntity("SunriseClothingHandsGlovesGuerilla", ToServer(TargetCoords));
+        var equipped = false;
+        await Server.WaitPost(() =>
+        {
+            equipped = worn
+                ? SEntMan.System<InventorySystem>().TryEquip(holder, gloves, "gloves", force: true)
+                : HandSys.TryPickupAnyHand(holder, gloves);
+            SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(holder, true);
+            Grab(holder, target);
+        });
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(equipped, Is.True);
+            Assert.That(SEntMan.GetComponent<SunriseGrabbedComponent>(target).Stage, Is.EqualTo(expected));
+            Assert.That(HandSys.CountFreeHands(holder), Is.EqualTo(worn ? 1 : 0));
+        });
+        await Server.WaitPost(() => Grab(holder, target));
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.GetComponent<SunriseGrabbedComponent>(target).Stage, Is.EqualTo(expected + 1));
+            Assert.That(HandSys.CountFreeHands(holder), Is.Zero);
+        });
+    }
+
+    [TestCase("EnergyShield", true)]
+    [TestCase("SunriseEnergyShield", true)]
+    [TestCase("SunriseEnergyShieldSec", false)]
+    public async Task GrabProtectionTracksShieldToggle(string prototype, bool protects)
+    {
+        var target = ToServer(await SpawnTarget("MobHuman"));
+        var user = await SpawnEntity("MobHuman", ToServer(TargetCoords).Offset(new Vector2(0.5f, 0)));
+        var shield = await SpawnEntity(prototype, ToServer(TargetCoords));
+        var activated = false;
+        await Server.WaitPost(() =>
+        {
+            HandSys.TryPickupAnyHand(target, shield);
+            SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(user, true);
+            activated = SEntMan.System<ItemToggleSystem>().TryActivate(shield, target);
+            Grab(user, target);
+        });
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(activated, Is.True);
+            Assert.That(SEntMan.System<AlertsSystem>().IsShowingAlert(target, "SunriseMeleeHandsFull"), Is.EqualTo(protects));
+            Assert.That(SEntMan.HasComponent<SunriseGrabbedComponent>(target), Is.EqualTo(!protects));
+        });
+
+        if (!protects)
+            return;
+
+        var deactivated = false;
+        await Server.WaitPost(() =>
+        {
+            deactivated = SEntMan.System<ItemToggleSystem>().TryDeactivate(shield, target);
+            Grab(user, target);
+        });
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(deactivated, Is.True);
+            Assert.That(SEntMan.System<AlertsSystem>().IsShowingAlert(target, "SunriseMeleeHandsFull"), Is.False);
+            Assert.That(SEntMan.HasComponent<SunriseGrabbedComponent>(target), Is.True);
+        });
+    }
+
     [TestCase("WoodenBuckler", "", false, false)]
     [TestCase("RiotShield", "", false, true)]
-    [TestCase("SunriseEnergyShield", "", false, false)]
+    [TestCase("SunriseEnergyShield", "", false, true)]
+    [TestCase("EnergyShield", "", false, true)]
     [TestCase("SunriseEnergyShieldSec", "", false, true)]
     [TestCase("KitchenKnife", "CombatKnife", false, false)]
     [TestCase("FireAxe", "", true, false)]

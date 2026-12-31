@@ -183,7 +183,7 @@ public sealed class CombatActionTest : InteractionTest
             Assert.That(inputs[1].Target, Is.EqualTo(SPlayer));
             Assert.That(inputs[1].TargetState, Is.EqualTo(inputs[1].UserState));
             Assert.That(HandSys.IsHolding(SPlayer, held), Is.False);
-            Assert.That(SEntMan.GetComponent<MartialInputComponent>(SPlayer).History, Is.EqualTo(inputs));
+            Assert.That(SEntMan.HasComponent<MartialRuntimeComponent>(SPlayer), Is.False);
         });
     }
 
@@ -290,6 +290,7 @@ public sealed class CombatActionTest : InteractionTest
         await Server.WaitAssertion(() => AssertEvent<MartialInputEvent>(user, count: 0));
     }
 
+    [TestCase("MobHuman", true)]
     [TestCase("SunriseReviewCustomHug", true)]
     [TestCase("SunriseReviewNoHug", false)]
     [TestCase("MobSkeletonPerson", true)]

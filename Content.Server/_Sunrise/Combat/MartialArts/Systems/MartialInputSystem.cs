@@ -1,11 +1,7 @@
-using Content.Server._Sunrise.Combat.MartialArts.Components;
 using Content.Shared._Sunrise.Combat;
-using Content.Shared._Sunrise.Combat.MartialArts.Components;
 using Content.Shared._Sunrise.Combat.MartialArts.Conditions;
 using Content.Shared._Sunrise.Combat.MartialArts.Events;
 using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
-using Content.Shared._Sunrise.Combat.MartialArts.Systems;
-using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.Combat.MartialArts.Systems;
@@ -14,9 +10,6 @@ namespace Content.Server._Sunrise.Combat.MartialArts.Systems;
 public sealed partial class MartialInputSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private SharedMartialPrototypeSystem _styles = default!;
-
-    private static readonly ProtoId<MartialRulesPrototype> DefaultRules = "SunriseBaseRules";
 
     // Вложенные действия могут завершиться раньше исходного. Все они синхронны в пределах тика.
     private readonly HashSet<long> _registered = new();
@@ -28,18 +21,12 @@ public sealed partial class MartialInputSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<TransformComponent, SunriseCombatResolvedEvent>(OnResolved);
-        SubscribeLocalEvent<MartialInputComponent, MartialKnowledgeChangedEvent>(OnKnowledgeChanged);
     }
 
     private void OnResolved(Entity<TransformComponent> ent, ref SunriseCombatResolvedEvent args)
     {
         if (ent.Owner == args.User)
             TryRegister(args);
-    }
-
-    private void OnKnowledgeChanged(Entity<MartialInputComponent> ent, ref MartialKnowledgeChangedEvent args)
-    {
-        ent.Comp.History.Clear();
     }
 
     private void TryRegister(in SunriseCombatResolvedEvent result)
@@ -83,14 +70,6 @@ public sealed partial class MartialInputSystem : EntitySystem
 
         _highest = Math.Max(_highest, context.ActionId);
         _registered.Add(context.ActionId);
-
-        var limit = TryComp<MartialKnowledgeComponent>(context.User, out var knowledge) && knowledge.Active is { } style
-            ? _styles.ResolveSettings(style).HistorySize
-            : _styles.Catalog.Rules[DefaultRules].HistorySize;
-        var history = EnsureComp<MartialInputComponent>(context.User).History;
-        history.Enqueue(context);
-        while (history.Count > limit)
-            history.Dequeue();
 
         var ev = new MartialInputEvent(context);
         RaiseLocalEvent(context.User, ref ev);

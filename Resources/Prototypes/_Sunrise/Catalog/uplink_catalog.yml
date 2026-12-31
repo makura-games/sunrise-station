@@ -114,6 +114,14 @@
       - LoneOpsUplink
 
 - type: listing
+  id: SunriseUplinkGuerillaGloves
+  productEntity: SunriseClothingHandsGlovesGuerilla
+  cost:
+    Telecrystal: 8
+  categories:
+  - UplinkWearables
+
+- type: listing
   id: UplinkgClothingThievingGloves
   name: uplink-clothing-thieving-gloves-name
   description: uplink-clothing-thieving-gloves-desc

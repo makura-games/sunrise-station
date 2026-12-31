@@ -1,5 +1,4 @@
 #nullable enable
-using System.IO;
 using System.Linq;
 using Content.IntegrationTests.Tests.Helpers;
 using Content.IntegrationTests.Tests.Interaction;
@@ -10,20 +9,12 @@ using Content.Shared._Sunrise.Combat.MartialArts.Components;
 using Content.Shared.CombatMode;
 using Content.Shared._Sunrise.Combat.MartialArts.Conditions;
 using Content.Shared._Sunrise.Combat.MartialArts.Events;
-using Content.Shared._Sunrise.Combat.MartialArts.Modifiers;
 using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
 using Content.Shared._Sunrise.Combat.MartialArts.Systems;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.Hands.EntitySystems;
-using Content.Shared.Inventory;
-using Content.Shared.StatusEffectNew;
-using Content.Shared.Tag;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization.Manager;
-using Robust.Shared.Serialization.Markdown;
-using YamlDotNet.RepresentationModel;
 
 namespace Content.IntegrationTests.Tests._Sunrise.Combat;
 
@@ -35,8 +26,6 @@ public sealed class MartialComboTest : InteractionTest
     private const string DoubleDisarmMove = "SunriseReviewDoubleDisarm";
     private const string TargetChangeArt = "SunriseReviewTargetChangeArt";
     private const string AnyImmediateArt = "SunriseReviewAnyImmediateArt";
-    private static readonly ProtoId<TagPrototype> AreaTag = "Knife";
-    private static readonly EntProtoId LowStamina = "StatusEffectStaminaLow";
 
     private sealed class MartialMoveListenerSystem : TestListenerSystem<MartialMoveMatchedEvent>
     {
@@ -60,73 +49,72 @@ public sealed class MartialComboTest : InteractionTest
         - type: sunriseMartialMove
           id: SunriseReviewWaitPair
           sequence: [Disarm, Harm]
-          power: { source: RandomRange, range: { min: 2, max: 3 } }
           matchMode: WaitForLonger
           waitTime: 1
           priority: 10
-          effects: [!type:MartialSetFlag { flag: matched }]
+          effects: [!type:StaminaDamage { damage: 0 }]
 
         - type: sunriseMartialMove
           id: SunriseReviewLong
           sequence: [Disarm, Harm, Hug]
           priority: 20
-          effects: [!type:MartialSetFlag { flag: matched }]
+          effects: [!type:StaminaDamage { damage: 0 }]
 
         - type: sunriseMartialMove
           id: SunriseReviewOverlap
           sequence: [Harm, Hug]
           priority: 100
-          effects: [!type:MartialSetFlag { flag: matched }]
+          effects: [!type:StaminaDamage { damage: 0 }]
 
         - type: sunriseMartialMove
           id: SunriseReviewImpossibleLong
           sequence: [Disarm, Harm, { kind: Hug, minGap: 2 }]
-          effects: [!type:MartialSetFlag { flag: matched }]
+          effects: [!type:StaminaDamage { damage: 0 }]
 
         - type: sunriseMartialMove
           id: SunriseReviewImpossibleDurationLong
           sequence: [Disarm, Harm, { kind: Harm, minGap: 0.6 }, { kind: Harm, minGap: 0.6 }]
           maxDuration: 1
-          effects: [!type:MartialSetFlag { flag: matched }]
+          effects: [!type:StaminaDamage { damage: 0 }]
 
         - type: sunriseMartialMove
           id: SunriseReviewDoubleDisarm
           sequence: [Disarm, Disarm]
-          effects: [!type:MartialSetFlag { flag: matched }]
+          effects: [!type:StaminaDamage { damage: 0 }]
 
         - type: sunriseMartialMove
           id: SunriseReviewImmediate
           sequence: [SelfDisarm]
           cooldown: 10
-          effects: [!type:MartialSetFlag { flag: matched }]
+          effects: [!type:StaminaDamage { damage: 0 }]
 
         - type: sunriseMartialMove
           id: SunriseReviewDeadTarget
           sequence: [Hug]
-          effects: [!type:MartialSetFlag { flag: matched }]
+          effects: [!type:StaminaDamage { damage: 0 }]
 
         - type: sunriseMartialArt
           id: SunriseReviewWaitArt
           rules: SunriseBaseRules
-          name: sunrise-martial-judo
+          name: sunrise-martial-test-style
           moves: [SunriseReviewWaitPair, SunriseReviewLong, SunriseReviewOverlap, SunriseReviewDeadTarget]
 
         - type: sunriseMartialArt
           id: SunriseReviewImpossibleArt
           rules: SunriseBaseRules
-          name: sunrise-martial-judo
+          name: sunrise-martial-test-style
           moves: [SunriseReviewWaitPair, SunriseReviewImpossibleLong]
 
         - type: sunriseMartialArt
           id: SunriseReviewImpossibleDurationArt
           rules: SunriseBaseRules
-          name: sunrise-martial-judo
+          name: sunrise-martial-test-style
           moves: [SunriseReviewWaitPair, SunriseReviewImpossibleDurationLong]
 
         - type: sunriseMartialArt
           id: SunriseReviewHistoryArt
           rules: SunriseBaseRules
-          name: sunrise-martial-judo
+          name: sunrise-martial-test-style
           moves: [SunriseReviewImmediate]
 
         - type: sunriseMartialMove
@@ -136,37 +124,37 @@ public sealed class MartialComboTest : InteractionTest
           matchMode: WaitForLonger
           waitTime: 5
           priority: 10
-          effects: [!type:MartialSetFlag { flag: matched }]
+          effects: [!type:StaminaDamage { damage: 0 }]
 
         - type: sunriseMartialMove
           id: SunriseReviewTargetChangeLong
           sequence: [Disarm, Harm, Harm]
           targetPolicy: Any
           priority: 20
-          effects: [!type:MartialSetFlag { flag: matched }]
+          effects: [!type:StaminaDamage { damage: 0 }]
 
         - type: sunriseMartialArt
           id: SunriseReviewTargetChangeArt
           rules: SunriseBaseRules
-          name: sunrise-martial-judo
+          name: sunrise-martial-test-style
           moves: [SunriseReviewTargetChangePair, SunriseReviewTargetChangeLong, SunriseReviewAnySuffix]
 
         - type: sunriseMartialMove
           id: SunriseReviewAnySuffix
           sequence: [Harm, Hug]
           targetPolicy: Any
-          effects: [!type:MartialSetFlag { flag: matched }]
+          effects: [!type:StaminaDamage { damage: 0 }]
 
         - type: sunriseMartialMove
           id: SunriseReviewAnyImmediate
           sequence: [Disarm, Harm]
           targetPolicy: Any
-          effects: [!type:MartialSetFlag { flag: matched }]
+          effects: [!type:StaminaDamage { damage: 0 }]
 
         - type: sunriseMartialArt
           id: SunriseReviewAnyImmediateArt
           rules: SunriseBaseRules
-          name: sunrise-martial-judo
+          name: sunrise-martial-test-style
           moves: [SunriseReviewAnyImmediate]
 
         - type: sunriseMartialMove
@@ -176,104 +164,65 @@ public sealed class MartialComboTest : InteractionTest
           cooldownGroup: TestPair
           groupCooldown: 2
           consume: Matched
-          effects: [!type:MartialSetFlag { flag: matched }]
+          effects: [!type:StaminaDamage { damage: 0 }]
 
         - type: sunriseMartialMove
           id: SunriseReviewSecond
           sequence: [Hug]
           cooldownGroup: TestPair
           consume: Keep
-          effects: [!type:MartialSetFlag { flag: matched }]
+          effects: [!type:StaminaDamage { damage: 0 }]
 
         - type: sunriseMartialMove
           id: SunriseReviewHeld
           sequence: [Grab]
           targetPolicy: Held
-          effects: [!type:MartialSetFlag { flag: matched }]
+          effects: [!type:StaminaDamage { damage: 0 }]
 
         - type: sunriseMartialArt
           id: SunriseReviewPolicies
           rules: SunriseBaseRules
           exclusiveGroup: TestPolicies
-          name: sunrise-martial-judo
+          name: sunrise-martial-test-style
           moves: [SunriseReviewFirst, SunriseReviewSecond, SunriseReviewHeld, SunriseReviewImmediate]
-
-        - type: sunriseMartialMove
-          id: SunriseReviewPower
-          sequence: [Harm]
-          conditions:
-          - kind: All
-            conditions:
-            - { kind: Standing, subject: User }
-            - { kind: Stamina, subject: User, min: 1 }
-            - { kind: FreeHands, subject: User, min: 1 }
-            - kind: Any
-              conditions:
-              - { kind: Critical }
-              - { kind: Alive }
-            - kind: Not
-              conditions: [{ kind: Weapon, subject: User }]
-            - { kind: Distance, sample: Snapshot, max: 2 }
-            - { kind: Direction, sample: Snapshot, min: 135 }
-          power: { source: UserSpeed, scale: 0.6, min: 1, max: 4 }
-          effects: [!type:MartialSetFlag { flag: matched }]
-
-        - type: sunriseMartialArt
-          id: SunriseReviewPowerArt
-          rules: SunriseBaseRules
-          name: sunrise-martial-judo
-          moves: [SunriseReviewPower]
 
         - type: sunriseMartialMove
           id: SunriseReviewFourthGap
           sequence: [Disarm, Harm, { kind: Hug, minGap: 0.2 }, { kind: Harm, minGap: 1 }]
-          effects: [!type:MartialSetFlag { flag: matched }]
+          effects: [!type:StaminaDamage { damage: 0 }]
 
         - type: sunriseMartialArt
           id: SunriseReviewFourthGapArt
           rules: SunriseBaseRules
-          name: sunrise-martial-judo
+          name: sunrise-martial-test-style
           moves: [SunriseReviewWaitPair, SunriseReviewFourthGap]
-
-        - type: sunriseMartialMove
-          id: SunriseReviewNoStatus
-          sequence: [Harm]
-          priority: 100
-          power: { source: RemainingStatus, status: StatusEffectStaminaLow }
-          effects: [!type:MartialSetFlag { flag: matched }]
-
-        - type: sunriseMartialMove
-          id: SunriseReviewPairCounter
-          sequence: [Harm]
-          conditions:
-          - { kind: Counter, counter: hits, scope: Pair, min: 2 }
-          power: { source: Counter, counter: hits, scope: Pair }
-          effects: [!type:MartialSetFlag { flag: matched }]
 
         - type: sunriseMartialMove
           id: SunriseReviewOnlyDead
           sequence: [Hug]
-          conditions: [{ kind: Dead }]
-          effects: [!type:MartialSetFlag { flag: matched }]
+          allowDead: true
+          conditions: [!type:MobStateCondition { mobstate: Dead }]
+          effects: [!type:StaminaDamage { damage: 0 }]
 
         - type: sunriseMartialArt
           id: SunriseReviewKeepSeries
           rules: SunriseBaseRules
           resetOn: []
-          name: sunrise-martial-judo
+          name: sunrise-martial-test-style
           moves: [SunriseReviewGroupedDead]
 
         - type: sunriseMartialMove
           id: SunriseReviewGroupedDead
           sequence: [Hug]
-          conditions: [{ kind: All, conditions: [{ kind: Dead }] }]
-          effects: [!type:MartialSetFlag { flag: matched }]
+          allowDead: true
+          conditions: [!type:MobStateCondition { mobstate: Dead }]
+          effects: [!type:StaminaDamage { damage: 0 }]
 
         - type: sunriseMartialArt
-          id: SunriseReviewCounterArt
+          id: SunriseReviewDeadArt
           rules: SunriseBaseRules
-          name: sunrise-martial-judo
-          moves: [SunriseReviewNoStatus, SunriseReviewPairCounter, SunriseReviewOnlyDead]
+          name: sunrise-martial-test-style
+          moves: [SunriseReviewOnlyDead]
         """;
 
     protected override string PlayerPrototype => "MobHuman";
@@ -288,14 +237,6 @@ public sealed class MartialComboTest : InteractionTest
                 foreach (var error in move.Validate())
                     Assert.Fail(error);
             }
-
-            Assert.That(SProtoMan.TryGetMapping<MartialMovePrototype>(LongMove, out var mapping), Is.True);
-            var serializer = Server.ResolveDependency<ISerializationManager>();
-            var boundary = serializer.Read<MartialMovePrototype>(mapping!, notNullableOverride: true);
-            boundary.Effects = Enumerable.Repeat(boundary.Effects.Single(), MartialMovePrototype.MaxOperations).ToArray();
-            Assert.That(boundary.Validate(), Is.Empty);
-            boundary.StaminaCost = new MartialValue { Constant = 1 };
-            Assert.That(boundary.Validate(), Has.Some.Contains("Effects.Count including StaminaCost = 257"));
 
             var step = new MartialStep { Kind = MartialInput.Hug, MaxGap = float.MaxValue, RequireDamage = true };
             var errors = step.Validate("SunriseInvalid", 2).ToArray();
@@ -594,9 +535,6 @@ public sealed class MartialComboTest : InteractionTest
         {
             var grants = SEntMan.System<MartialGrantSystem>();
             grants.GrantPermanent(SPlayer, "SunriseReviewWaitArt", false);
-            var evaluation = SEntMan.System<MartialEvaluationSystem>();
-            evaluation.SetCounter(SPlayer, "hits", 3);
-            evaluation.SetCounter(SPlayer, "hits", 5, MapData.MapUid);
             RaiseInput(1, SPlayer, MartialInput.Disarm, SGameTiming.CurTime);
             RaiseInput(2, SPlayer, MartialInput.Harm, SGameTiming.CurTime);
         });
@@ -606,9 +544,6 @@ public sealed class MartialComboTest : InteractionTest
         await Server.WaitAssertion(() =>
         {
             Assert.That(SEntMan.GetComponent<MartialKnowledgeComponent>(SPlayer).Active?.Id, Is.EqualTo("SunriseReviewPolicies"));
-            var evaluation = SEntMan.System<MartialEvaluationSystem>();
-            Assert.That(evaluation.GetCounter(SPlayer, "hits"), Is.Zero);
-            Assert.That(evaluation.GetCounter(SPlayer, "hits", MapData.MapUid), Is.Zero);
             Assert.That(SEntMan.HasComponent<MartialPendingComponent>(SPlayer), Is.False);
             Assert.That(SEntMan.GetComponent<MartialRuntimeComponent>(SPlayer).History, Is.Empty);
         });
@@ -638,218 +573,11 @@ public sealed class MartialComboTest : InteractionTest
             var move = GetEvents<MartialMoveMatchedEvent>(holder).Single();
             Assert.That(move.Move.ID, Is.EqualTo("SunriseReviewHeld"));
             Assert.That(GetEvents<MartialMoveMatchedEvent>(SPlayer), Is.Empty);
-            var evaluation = SEntMan.System<MartialEvaluationSystem>();
-            var reverse = move.Context with
-            {
-                User = target, Target = holder, UserState = move.Context.TargetState!.Value,
-                TargetState = move.Context.UserState, Stage = null,
-            };
-            foreach (var sample in new[] { MartialSample.Snapshot, MartialSample.Current })
-            {
-                var condition = new MartialCondition
-                {
-                    Kind = MartialConditionKind.GrabStage, Subject = MartialSubject.User, Sample = sample,
-                    MinStage = SunriseGrabStage.Soft, MaxStage = SunriseGrabStage.Soft,
-                };
-                Assert.That(evaluation.Matches([condition], move.Context), Is.True);
-                Assert.That(evaluation.Matches([condition], reverse), Is.False);
-                condition.Subject = MartialSubject.Target;
-                Assert.That(evaluation.Matches([condition], reverse), Is.True);
-            }
         });
     }
 
-    [Test]
-    public async Task BehindTargetUsesAttackSpeedAndClampsPower()
-    {
-        var target = ToServer(await SpawnTarget("MobHuman"));
-        await Server.WaitPost(() =>
-        {
-            SEntMan.System<MartialGrantSystem>().GrantPermanent(SPlayer, "SunriseReviewPowerArt", false);
-            SEntMan.EnsureComponent<TestListenerComponent>(SPlayer);
-            var axis = System.Numerics.Vector2.UnitX;
-            var id = 0;
-            foreach (var speed in new[] { -1, 0, 5, 10 })
-            {
-                var context = Input(++id, SPlayer, target, MartialInput.Harm, SGameTiming.CurTime) with
-                {
-                    UserState = new(new(-axis, MapData.MapId), axis * speed, false),
-                    TargetState = new(new(default, MapData.MapId), default, false, Facing: speed < 0 ? -axis : axis),
-                };
-                var ev = new MartialInputEvent(context);
-                SEntMan.EventBus.RaiseLocalEvent(SPlayer, ref ev);
-            }
-        });
-        await Server.WaitAssertion(() =>
-        {
-            var matches = GetEvents<MartialMoveMatchedEvent>(SPlayer);
-            Assert.That(matches.Select(ev => ev.Context.ActionId), Is.EqualTo(new long[] { 2, 3, 4 }));
-            Assert.That(matches.Select(ev => ev.Power), Is.EqualTo(new float[] { 1, 3, 4 }));
-        });
-    }
-
-    [Test]
-    public async Task FormulaUsesCounterAndRejectsDivisionByZero()
-    {
-        float result = 0, random = 0;
-        bool valid = false, invalid = true, rolled = false;
-        await Server.WaitPost(() =>
-        {
-            var evaluation = SEntMan.System<MartialEvaluationSystem>();
-            var context = Input(1, SPlayer, null, MartialInput.Harm, SGameTiming.CurTime);
-            evaluation.SetCounter(SPlayer, "hits", 6);
-            var formula = new MartialValue
-            {
-                Source = MartialSource.Counter, Counter = "hits", Operation = MartialArithmetic.Divide,
-                Operand = new MartialValue { Constant = 2 }, Exponent = 2, Scale = 3, Offset = -1,
-            };
-            valid = evaluation.TryCalculate(formula, context, out result);
-            formula.Operand.Constant = 0;
-            invalid = evaluation.TryCalculate(formula, context, out _);
-            rolled = evaluation.TryCalculate(new MartialValue
-            {
-                Source = MartialSource.RandomRange, Range = new MartialLimit { Min = 2, Max = 4 },
-            }, context, out random);
-        });
-        await Server.WaitAssertion(() =>
-        {
-            Assert.That(valid, Is.True);
-            Assert.That(result, Is.EqualTo(26f));
-            Assert.That(invalid, Is.False);
-            Assert.That(rolled, Is.True);
-            Assert.That(random, Is.InRange(2f, 4f));
-        });
-    }
-
-    [Test]
-    public async Task TerritoryIgnoresWornMarkerAndChecksNearbyWorldMarker()
-    {
-        var target = ToServer(await SpawnTarget("MobHuman"));
-        var hat = await SpawnEntity("ClothingHeadHatBeret", ToServer(TargetCoords));
-        var knife = await SpawnEntity("KitchenKnife", ToServer(TargetCoords));
-        bool wornMarker = false, nearbyMarker = false, equipped = false, hasStatus = false;
-        await Server.WaitPost(() =>
-        {
-            var evaluation = SEntMan.System<MartialEvaluationSystem>();
-            var tags = SEntMan.System<TagSystem>();
-            var context = Input(1, SPlayer, target, MartialInput.Harm, SGameTiming.CurTime);
-            tags.AddTag(hat, AreaTag);
-            SEntMan.System<InventorySystem>().TryEquip(SPlayer, hat, "head", force: true);
-            SEntMan.System<SharedHandsSystem>().TryPickup(SPlayer, knife);
-            equipped = evaluation.Matches([
-                new() { Kind = MartialConditionKind.Equipped, Subject = MartialSubject.User, Slot = "head", Tag = AreaTag },
-                new() { Kind = MartialConditionKind.Weapon, Subject = MartialSubject.User },
-            ], context);
-            MartialCondition[] territory =
-            [
-                new() { Kind = MartialConditionKind.Territory, Subject = MartialSubject.User, Radius = 4, Tag = AreaTag },
-            ];
-            wornMarker = evaluation.Matches(territory, context);
-            tags.AddTag(target, AreaTag);
-            nearbyMarker = evaluation.Matches(territory, context);
-            SEntMan.System<StatusEffectsSystem>().TryAddStatusEffectDuration(target, LowStamina, TimeSpan.FromSeconds(5));
-            hasStatus = evaluation.Matches([
-                new() { Kind = MartialConditionKind.Tag, Tag = AreaTag },
-                new() { Kind = MartialConditionKind.Status, Status = LowStamina, Min = 4 },
-            ], context);
-        });
-        await Server.WaitAssertion(() =>
-        {
-            Assert.That(equipped, Is.True);
-            Assert.That(wornMarker, Is.False);
-            Assert.That(nearbyMarker, Is.True);
-            Assert.That(hasStatus, Is.True);
-        });
-    }
-
-    [Test]
-    public async Task MissingPowerFallsBackToCounterOfThisAttackerAndTarget()
-    {
-        var target = ToServer(await SpawnTarget("MobHuman"));
-        var other = await SpawnEntity("MobHuman", ToServer(TargetCoords));
-        await Server.WaitPost(() =>
-        {
-            var evaluation = SEntMan.System<MartialEvaluationSystem>();
-            foreach (var actor in new[] { SPlayer, other })
-            {
-                SEntMan.System<MartialGrantSystem>().GrantPermanent(actor, "SunriseReviewCounterArt", false);
-                SEntMan.EnsureComponent<TestListenerComponent>(actor);
-                evaluation.SetCounter(actor, "hits", 99);
-            }
-            evaluation.AddCounter(SPlayer, "hits", 2, target);
-            evaluation.AddCounter(SPlayer, "hits", 1, target);
-            evaluation.SetCounter(other, "hits", 1, target);
-            RaiseInput(1, target, MartialInput.Harm, SGameTiming.CurTime);
-            RaiseInput(2, other, MartialInput.Harm, SGameTiming.CurTime);
-            var second = new MartialInputEvent(Input(3, other, target, MartialInput.Harm, SGameTiming.CurTime));
-            SEntMan.EventBus.RaiseLocalEvent(other, ref second);
-        });
-        await Server.WaitAssertion(() =>
-        {
-            var match = GetEvents<MartialMoveMatchedEvent>(SPlayer).Single();
-            Assert.That(match.Move.ID, Is.EqualTo("SunriseReviewPairCounter"));
-            Assert.That(match.Context.ActionId, Is.EqualTo(1));
-            Assert.That(match.Power, Is.EqualTo(3f));
-            Assert.That(GetEvents<MartialMoveMatchedEvent>(other), Is.Empty);
-        });
-    }
-
-    [Test]
-    public async Task PairRequiresPartnerAndRespectsCounterOwner()
-    {
-        var target = ToServer(await SpawnTarget("MobHuman"));
-        var evaluation = SEntMan.System<MartialEvaluationSystem>();
-        await Server.WaitPost(() =>
-        {
-            evaluation.SetCounter(SPlayer, "hits", 7);
-            evaluation.SetCounter(SPlayer, "hits", 3, target);
-            evaluation.SetCounter(target, "hits", 5, SPlayer);
-            evaluation.ResetCounter(SPlayer, "hits", target);
-        });
-        await Server.WaitAssertion(() =>
-        {
-            var context = Input(1, SPlayer, target, MartialInput.Harm, SGameTiming.CurTime);
-            var value = new MartialValue
-            {
-                Source = MartialSource.Counter, Scope = MartialScope.Pair, Counter = "hits", Subject = MartialSubject.Target,
-            };
-            Assert.That(evaluation.TryCalculate(value, context, out var reverse), Is.True);
-            Assert.That(reverse, Is.EqualTo(5f));
-            Assert.That(evaluation.GetCounter(SPlayer, "hits", target), Is.Zero);
-            Assert.That(evaluation.GetCounter(SPlayer, "hits"), Is.EqualTo(7f));
-            value.Subject = MartialSubject.User;
-            Assert.That(evaluation.TryCalculate(value, context with { Target = null }, out _), Is.False);
-            Assert.That(evaluation.TryCalculate(value, context with { Target = SPlayer }, out _), Is.False);
-        });
-    }
-
-    [Test]
-    public async Task MissingPartnerCannotPassInversion()
-    {
-        await Server.WaitAssertion(() =>
-        {
-            var evaluation = SEntMan.System<MartialEvaluationSystem>();
-            var miss = Input(1, SPlayer, null, MartialInput.Miss, SGameTiming.CurTime);
-            foreach (var kind in new[] { MartialConditionKind.DifferentEntities, MartialConditionKind.Holding,
-                         MartialConditionKind.GrabStage, MartialConditionKind.Counter })
-            {
-                var check = new MartialCondition { Kind = kind, Subject = MartialSubject.User, Invert = true };
-                if (kind == MartialConditionKind.Counter)
-                {
-                    check.Scope = MartialScope.Pair;
-                    check.Counter = "hits";
-                    check.Min = 1;
-                }
-                Assert.That(evaluation.Matches([check], miss), Is.False, kind.ToString());
-                check.Invert = false;
-                Assert.That(evaluation.Matches([new() { Kind = MartialConditionKind.Not, Conditions = [check] }], miss),
-                    Is.False, kind.ToString());
-            }
-        });
-    }
-
-    [TestCase("SunriseReviewCounterArt", false, 0)]
-    [TestCase("SunriseReviewCounterArt", true, 0)]
+    [TestCase("SunriseReviewDeadArt", false, 0)]
+    [TestCase("SunriseReviewDeadArt", true, 0)]
     [TestCase("SunriseReviewKeepSeries", false, 1)]
     [TestCase("SunriseReviewKeepSeries", true, 1)]
     public async Task DeathRespectsResetPolicy(string style, bool throughCritical, int remaining)
@@ -901,7 +629,7 @@ public sealed class MartialComboTest : InteractionTest
         });
     }
 
-    [TestCase("SunriseReviewCounterArt")]
+    [TestCase("SunriseReviewDeadArt")]
     [TestCase("SunriseReviewKeepSeries")]
     public async Task ExplicitDeadConditionRequiresDeadTarget(string style)
     {
@@ -919,7 +647,7 @@ public sealed class MartialComboTest : InteractionTest
     }
 
     [Test]
-    public async Task PausePreservesDeadlineHistoryAndRolledPower()
+    public async Task PausePreservesDeadlineAndHistory()
     {
         var target = ToServer(await SpawnTarget("MobHuman"));
         var metadata = SEntMan.System<MetaDataSystem>();
@@ -948,37 +676,7 @@ public sealed class MartialComboTest : InteractionTest
         await RunTicks(100);
         await Server.WaitAssertion(() =>
         {
-            Assert.That(before.Power, Is.InRange(2f, 3f));
-            Assert.That(GetEvents<MartialMoveMatchedEvent>(SPlayer).Single().Power, Is.EqualTo(before.Power));
-        });
-    }
-
-    [Test]
-    public async Task InvalidYamlConditionsAreRejected()
-    {
-        var serializer = Server.ResolveDependency<ISerializationManager>();
-        await Server.WaitAssertion(() =>
-        {
-            var styles = SEntMan.System<SharedMartialPrototypeSystem>();
-            foreach (var yaml in new[]
-            {
-                "{ kind: Standing, tag: UnknownMartialReviewTag }",
-                "{ kind: Direction, min: 270 }",
-                "{ kind: Direction, max: -1 }",
-                "{ kind: FreeHands, min: 1.5 }",
-                "{ kind: Speed, max: -2 }",
-                "{ kind: All, subject: Target, conditions: [{ kind: Standing }] }",
-                "{ kind: Not, conditions: [] }",
-                "{ kind: Standing, scope: Pair }",
-                "{ kind: Counter, scope: Pair, subject: Weapon, counter: hits, min: 1 }",
-            })
-            {
-                var stream = new YamlStream();
-                stream.Load(new StringReader(yaml));
-                var condition = serializer.Read<MartialCondition>(stream.Documents.Single().RootNode.ToDataNode(),
-                    notNullableOverride: true);
-                Assert.Throws<InvalidOperationException>(() => styles.ValidateConditions("SunriseReviewInvalid", [condition]), yaml);
-            }
+            Assert.That(GetEvents<MartialMoveMatchedEvent>(SPlayer).Single().Move.ID, Is.EqualTo(WaitPairMove));
         });
     }
 
@@ -990,5 +688,5 @@ public sealed class MartialComboTest : InteractionTest
 
     private static MartialActionContext Input(long id, EntityUid user, EntityUid? target, MartialInput kind,
         TimeSpan time)
-        => new(id, time, user, target, user, kind, MartialTrigger.Combo, default, null, null, null, false, false);
+        => new(id, time, user, target, user, kind, MartialTrigger.UnarmedHit, default, null, null, null, false, false);
 }
