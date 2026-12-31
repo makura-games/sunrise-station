@@ -3,11 +3,13 @@ using System.Threading;
 using System.Threading.Tasks;
 using Content.Client.Parallax.Data;
 using Content.Shared.CCVar;
+using Robust.Client.Graphics; // Sunrise-Edit — shader-ресурсы слоёв.
 using Robust.Shared.Prototypes;
 using Robust.Shared.Configuration;
 
 namespace Content.Client.Parallax.Managers;
 
+// Sunrise-Edit — partial-расширение подготавливает и освобождает shader-ресурсы слоёв.
 public sealed partial class ParallaxManager : IParallaxManager
 {
     [Dependency] private IPrototypeManager _prototypeManager = default!;
@@ -47,21 +49,16 @@ public sealed partial class ParallaxManager : IParallaxManager
 
         _sawmill.Debug($"Unloading parallax {name}");
 
-        if (_parallaxesLQ.Remove(name, out var layers))
-        {
-            foreach (var layer in layers)
-            {
-                layer.Config.Texture.Unload(_deps);
-            }
-        }
+        // Sunrise added start - общий HQ/LQ-массив владеет ресурсами только один раз.
+        _parallaxesLQ.Remove(name, out var layersLq);
+        _parallaxesHQ.Remove(name, out var layersHq);
 
-        if (_parallaxesHQ.Remove(name, out layers))
-        {
-            foreach (var layer in layers)
-            {
-                layer.Config.Texture.Unload(_deps);
-            }
-        }
+        if (layersLq != null)
+            UnloadPreparedLayers(layersLq);
+
+        if (layersHq != null && !ReferenceEquals(layersLq, layersHq))
+            UnloadPreparedLayers(layersHq);
+        // Sunrise added end
     }
 
     public async void LoadDefaultParallax()
@@ -109,6 +106,8 @@ public sealed partial class ParallaxManager : IParallaxManager
 
             cancel.ThrowIfCancellationRequested();
 
+            layers = FinalizeLoadedLayers(name, layers); // Sunrise-Edit — пропуск сломанных слоёв, seed, uniforms и время появления.
+
             _loadingParallaxes.Remove(name);
 
             _parallaxesLQ[name] = layers[1];
@@ -119,15 +118,20 @@ public sealed partial class ParallaxManager : IParallaxManager
         catch (OperationCanceledException)
         {
             _sawmill.Verbose($"Loading parallax {name} cancelled");
-
-            foreach (var loadedLayer in loadedLayers)
-            {
-                loadedLayer.Config.Texture.Unload(_deps);
-            }
+            UnloadPreparedLayers(loadedLayers); // Sunrise-Edit — освобождаем уже подготовленные ресурсы слоя.
         }
         catch (Exception ex)
         {
-            _sawmill.Error($"Failed to loaded parallax {name}: {ex}");
+            _sawmill.Error($"Failed to load parallax {name}: {ex}");
+            UnloadPreparedLayers(loadedLayers); // Sunrise-Edit — ошибка не оставляет загруженные ресурсы и shader instances.
+        }
+        finally
+        {
+            // Sunrise-Edit — после ошибки загрузку можно повторить, а отменённая загрузка не снимает запись новой.
+            if (_loadingParallaxes.TryGetValue(name, out var current) && current == token)
+                _loadingParallaxes.Remove(name);
+
+            token.Dispose();
         }
     }
 
@@ -151,15 +155,65 @@ public sealed partial class ParallaxManager : IParallaxManager
         List<ParallaxLayerPrepared> loadedLayers,
         CancellationToken cancel = default)
     {
-        var prepared = new ParallaxLayerPrepared()
+        // Sunrise added start - обычные звёзды карт заменяются GPU-слоем, а сломанный слой не роняет весь параллакс.
+        var textureSource = config.Texture;
+        ShaderInstance? shader = null;
+        var ownsShader = false;
+        try
         {
-            Texture = await config.Texture.GenerateTexture(cancel),
-            Config = config
-        };
+            textureSource = ResolveLayerTextureSource(config, out var shaderId);
 
-        loadedLayers.Add(prepared);
+            // До подключения к серверу сетевых текстур нет: слой откладывается, а остальные рисуются сразу.
+            if (ShouldDeferLayer(textureSource))
+            {
+                return new ParallaxLayerPrepared
+                {
+                    Texture = Texture.Transparent,
+                    TextureSource = textureSource,
+                    Config = config,
+                    Failed = true,
+                    Deferred = true,
+                };
+            }
 
-        return prepared;
+            shader = CreateLayerShader(textureSource, shaderId, out ownsShader);
+
+            var texture = await textureSource.GenerateTexture(cancel);
+            var prepared = new ParallaxLayerPrepared
+            {
+                Texture = texture,
+                TextureSource = textureSource,
+                Config = config,
+                TextureSize = GetLayerTextureSize(textureSource, texture),
+                Shader = shader,
+                OwnsShader = ownsShader,
+            };
+
+            loadedLayers.Add(prepared);
+            return prepared;
+        }
+        catch (OperationCanceledException)
+        {
+            if (ownsShader)
+                shader?.Dispose();
+
+            throw;
+        }
+        catch (Exception ex)
+        {
+            if (ownsShader)
+                shader?.Dispose();
+
+            _sawmill.Error($"Failed to load parallax layer {textureSource.GetType().Name} (shader: {config.Shader ?? "none"}), the layer is skipped: {ex}");
+            return new ParallaxLayerPrepared
+            {
+                Texture = Texture.Transparent,
+                TextureSource = textureSource,
+                Config = config,
+                Failed = true,
+            };
+        }
+        // Sunrise added end
     }
 }
 

@@ -126,7 +126,7 @@ entities:
     - type: Broadphase
     - type: OccluderTree
     - type: Parallax
-      parallax: KettleStation
+      parallax: SunriseKettleStation
     - type: ChunkContainer
       chunkEntities: []
   - uid: 2

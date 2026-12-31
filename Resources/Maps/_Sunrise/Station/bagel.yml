@@ -186,7 +186,7 @@ entities:
     - type: Broadphase
     - type: OccluderTree
     - type: Parallax
-      parallax: BagelStation
+      parallax: SunriseBagelStation
     - type: ChunkContainer
       chunkEntities: []
   - uid: 2

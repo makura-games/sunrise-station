@@ -19,6 +19,7 @@
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/Asteroids.png"
+      drawDepth: 55 # Sunrise-Edit — глубина относительно эффектов неба.
       slowness: 0.990
       scale: "0.4, 0.4"
       worldHomePosition: "20.0, 100.0"
@@ -26,12 +27,14 @@
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/Asteroids.png"
+      drawDepth: 55 # Sunrise-Edit — глубина относительно эффектов неба.
       slowness: 0.987
       scale: "0.6, 0.6"
       scrolling: "-0.01, 0.0"
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/debris_large.png"
+      drawDepth: 55 # Sunrise-Edit — глубина относительно эффектов неба.
       slowness: 0.97
       scale: "0.45, 0.45"
       scrolling: "0.02, 0.0"
@@ -39,6 +42,7 @@
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/debris_small.png"
+      drawDepth: 55 # Sunrise-Edit — глубина относительно эффектов неба.
       slowness: 0.95
       scale: "0.50, 0.50"
       scrolling: "-0.02, 0.0"

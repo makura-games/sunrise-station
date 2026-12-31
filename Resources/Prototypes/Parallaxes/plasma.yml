@@ -29,6 +29,7 @@
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/planet.png"
+      drawDepth: 50 # Sunrise-Edit — глубина относительно эффектов неба.
       slowness: 0.998046875
       scale: "2, 2"
       controlHomePosition: "361, 292"
@@ -37,11 +38,13 @@
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/Asteroids.png"
+      drawDepth: 55 # Sunrise-Edit — глубина относительно эффектов неба.
       slowness: 0.968046875
       scale: "1.3, 1.3"
     - texture:
         !type:ImageParallaxTextureSource
         path: "/NetTextures/Parallaxes/Asteroids.png"
+      drawDepth: 55 # Sunrise-Edit — глубина относительно эффектов неба.
       slowness: 0.938046875
       scale: "1, 1"
   layersLQ:
