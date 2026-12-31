@@ -14,7 +14,6 @@ using Content.Shared.Effects;
 using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
-using Content.Shared.Interaction;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Mobs.Components;
@@ -43,8 +42,6 @@ namespace Content.Shared._Sunrise.Combat;
 
 public sealed partial class SharedGrabSystem : EntitySystem
 {
-    [Dependency] private SharedCombatActionSystem _actions = default!;
-    [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedPullingAnimationSystem _pullAnimation = default!;
     [Dependency] private PullingSystem _pull = default!;
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
@@ -261,72 +258,49 @@ public sealed partial class SharedGrabSystem : EntitySystem
             return;
 
         args.Cancelled = true;
-        // Обычный бросок из руки сохраняет правила уже установленного захвата.
-        TryCombatThrow(ent.Owner, target, args.Direction, new(GrabThrowDistance, GrabThrowSpeed, CheckGrabProtection: false));
+        TryThrowGrabbed(ent.Owner, target, args.Direction);
     }
 
-    /// <summary>
-    /// Бросает цель с обработкой столкновений. Длина вектора задаёт дальность до ограничения.
-    /// При броске без захвата нельзя разорвать чужое удержание.
-    /// </summary>
-    public bool TryCombatThrow(EntityUid user, EntityUid target, Vector2 direction,
-        SunriseCombatThrowSettings settings)
+    private bool TryThrowGrabbed(EntityUid user, EntityUid target, Vector2 direction)
     {
-        if (!CanCombatThrow(user, target, direction, settings, out var pulled))
+        if (!CanThrowGrabbed(user, target, direction, out var pulled))
             return false;
 
-        var length = MathF.Min(direction.Length(), settings.MaxDistance);
-        if (settings.ScaleByMass)
-            length *= _contest.ThrowRangeFactor(user, target);
-        length = MathF.Min(length, settings.MaxDistance);
-
-        // Проверяем заранее то, что может отказать до создания ThrownItemComponent.
-        if (!TryComp<Robust.Shared.Physics.Components.PhysicsComponent>(target, out var physics)
-            || (physics.BodyType & (Robust.Shared.Physics.BodyType.Dynamic | Robust.Shared.Physics.BodyType.KinematicController)) == 0)
-            return false;
-
-        if (!DoCombatThrow(user, target, direction.Normalized() * length, settings.Speed))
-            return false;
-
-        if (pulled.Puller == user && !_pull.TryStopPull(target, pulled, user))
-            return false;
-
-        return true;
+        var length = MathF.Min(direction.Length(), GrabThrowDistance);
+        return DoThrowGrabbed(user, (target, pulled), direction.Normalized() * length);
     }
 
-    /// <summary>Проверяет возможность броска по текущему состоянию захвата.</summary>
-    public bool CanCombatThrow(EntityUid user, EntityUid target, Vector2 direction,
-        SunriseCombatThrowSettings settings, out PullableComponent pulled)
+    private bool CanThrowGrabbed(EntityUid user, EntityUid target, Vector2 direction,
+        out PullableComponent pulled)
     {
         pulled = default!;
         if (_net.IsClient || user == target || !float.IsFinite(direction.LengthSquared())
-            || direction.LengthSquared() < 0.0001f || !float.IsFinite(settings.MaxDistance) || settings.MaxDistance <= 0
-            || !float.IsFinite(settings.Speed) || settings.Speed <= 0 || !_combat.IsInCombatMode(user)
+            || direction.LengthSquared() < 0.0001f || !_combat.IsInCombatMode(user)
             || !TryComp<PullableComponent>(target, out var pullable)
-            || !HasComp<MobStateComponent>(target) || HasComp<ThrownItemComponent>(target)
-            || Transform(target).Anchored || TryComp<BuckleComponent>(target, out var buckle) && buckle.Buckled
-            || !_blocker.CanAttack(user, target) || settings.CheckGrabProtection && HasGrabProtection(target))
+            || pullable.Puller != user || !TryComp<SunriseGrabbedComponent>(target, out var grab)
+            || grab.Stage < SunriseGrabStage.Hard || !HasComp<MobStateComponent>(target)
+            || HasComp<ThrownItemComponent>(target) || Transform(target).Anchored
+            || TryComp<BuckleComponent>(target, out var buckle) && buckle.Buckled
+            || !_blocker.CanAttack(user, target)
+            || !TryComp<Robust.Shared.Physics.Components.PhysicsComponent>(target, out var physics)
+            || (physics.BodyType & (Robust.Shared.Physics.BodyType.Dynamic | Robust.Shared.Physics.BodyType.KinematicController)) == 0)
             return false;
 
         pulled = pullable;
-        if (pullable.Puller == null)
-            return !settings.RequireGrab && _interaction.InRangeUnobstructed(user, target);
-
-        return pullable.Puller == user && TryComp<PullerComponent>(user, out var holder) && holder.Pulling == target
-            && TryComp<SunriseGrabbedComponent>(target, out var grab)
-            && grab.Stage >= SunriseGrabStage.Hard;
+        return true;
     }
 
-    private bool DoCombatThrow(EntityUid user, EntityUid target, Vector2 direction, float speed)
+    private bool DoThrowGrabbed(EntityUid user, Entity<PullableComponent> target, Vector2 direction)
     {
-        if (!_throwing.TryThrow(target, direction, speed, user, pushbackRatio: 0f, compensateFriction: false, doSpin: false)
-            || !TryComp<ThrownItemComponent>(target, out var thrown))
+        if (!_throwing.TryThrow(target.Owner, direction, GrabThrowSpeed, user,
+                pushbackRatio: 0f, compensateFriction: false, doSpin: false)
+            || !TryComp<ThrownItemComponent>(target.Owner, out var thrown))
             return false;
 
         thrown.SunriseCombatImpact = true;
-        Dirty(target, thrown);
+        Dirty(target.Owner, thrown);
         thrown.SunriseGrabContacts = [];
-        return true;
+        return target.Comp.Puller != user || _pull.TryStopPull(target.Owner, target.Comp, user);
     }
 
     private bool CanEscape(Entity<SunriseGrabbedComponent> ent, out EntityUid holder)
@@ -386,29 +360,9 @@ public sealed partial class SharedGrabSystem : EntitySystem
             _pull.TryStopPull(uid, pulled, uid);
     }
 
-    /// <summary>Усиливает собственный захват приёмом без повторного ввода и изменения отката атаки.</summary>
-    public bool TryTightenGrab(EntityUid user, EntityUid target, SunriseGrabStage stage)
+    private bool TryGrab(Entity<PullerComponent> ent, EntityUid target)
     {
-        return CanTightenGrab(user, target, stage) && TryComp<PullerComponent>(user, out var puller)
-            && TryGrab((user, puller), target, stage);
-    }
-
-    /// <summary>Проверяет принадлежность захвата, защиту и свободную руку до выполнения приёма.</summary>
-    public bool CanTightenGrab(EntityUid user, EntityUid target, SunriseGrabStage stage)
-    {
-        return _net.IsServer && TryComp<PullerComponent>(user, out var puller) && puller.Pulling == target
-            && TryComp<PullableComponent>(target, out var pulled) && pulled.Puller == user
-            && TryComp<SunriseGrabbedComponent>(target, out var grab) && stage > grab.Stage
-            && stage is SunriseGrabStage.Hard or SunriseGrabStage.Suffocate
-            && _interaction.InRangeUnobstructed(user, target)
-            && TryComp<MeleeWeaponComponent>(user, out var melee) && CanGrab((user, puller), target, melee, true)
-            && (!_hands.TryGetActiveItem(user, out var active) || !HasComp<HandcuffComponent>(active))
-            && (stage != SunriseGrabStage.Suffocate || _hands.TryGetEmptyHand(user, out _));
-    }
-
-    private bool TryGrab(Entity<PullerComponent> ent, EntityUid target, SunriseGrabStage? requested = null)
-    {
-        if (!TryComp<MeleeWeaponComponent>(ent, out var melee) || !CanGrab(ent, target, melee, requested != null))
+        if (!TryComp<MeleeWeaponComponent>(ent, out var melee) || !CanGrab(ent, target, melee))
             return false;
 
         if (_hands.TryGetActiveItem(ent.Owner, out var active) && HasComp<HandcuffComponent>(active))
@@ -419,7 +373,7 @@ public sealed partial class SharedGrabSystem : EntitySystem
 
         // Первую руку обычно занимает PullingSystem. При подтягивании хвостом обе руки свободны.
         var needsGrabHand = TryComp<SunriseGrabbedComponent>(target, out var grab)
-            ? grab.Stage != SunriseGrabStage.Suffocate && (requested == SunriseGrabStage.Suffocate || grab.Stage == SunriseGrabStage.Hard)
+            ? grab.Stage == SunriseGrabStage.Hard
             : !ent.Comp.NeedsHands;
         if (needsGrabHand && !_hands.TryGetEmptyHand(ent.Owner, out _))
         {
@@ -442,14 +396,14 @@ public sealed partial class SharedGrabSystem : EntitySystem
             return false;
         }
 
-        DoGrab(ent, target, pulled, melee, requested);
+        DoGrab(ent, target, pulled, melee);
         return true;
     }
 
-    private bool CanGrab(Entity<PullerComponent> ent, EntityUid target, MeleeWeaponComponent melee, bool internalChange)
+    private bool CanGrab(Entity<PullerComponent> ent, EntityUid target, MeleeWeaponComponent melee)
     {
         return ent.Owner != target && _combat.IsInCombatMode(ent.Owner)
-            && (internalChange || _timing.CurTime >= melee.NextAttack) && _mob.IsAlive(ent.Owner)
+            && _timing.CurTime >= melee.NextAttack && _mob.IsAlive(ent.Owner)
             && HasComp<MobStateComponent>(target) && HasComp<HandsComponent>(ent)
             && !HasComp<ActiveCarrierComponent>(ent) && !HasComp<ActiveCanBeCarriedComponent>(ent)
             && !HasComp<ActiveCanBeCarriedComponent>(target) && !HasComp<ActiveCarrierComponent>(target)
@@ -458,27 +412,21 @@ public sealed partial class SharedGrabSystem : EntitySystem
     }
 
     private void DoGrab(Entity<PullerComponent> ent, EntityUid target, PullableComponent pulled,
-        MeleeWeaponComponent melee, SunriseGrabStage? requested)
+        MeleeWeaponComponent melee)
     {
         var grab = EnsureComp<SunriseGrabbedComponent>(target);
-        if (requested == null)
-        {
-            melee.NextAttack = _timing.CurTime + TimeSpan.FromSeconds(1);
-            DirtyField(ent.Owner, melee, nameof(MeleeWeaponComponent.NextAttack));
-        }
+        melee.NextAttack = _timing.CurTime + TimeSpan.FromSeconds(1);
+        DirtyField(ent.Owner, melee, nameof(MeleeWeaponComponent.NextAttack));
         _audio.PlayPvs(GrabSound, target);
         if (grab.Stage == SunriseGrabStage.Suffocate)
         {
             _stamina.TakeStaminaDamage(target, 10f, source: ent.Owner);
-            _actions.ResolveAction(new(_actions.NextId(), ent.Owner, target, SunriseCombatAction.GrabRepeat,
-                PreviousStage: SunriseGrabStage.Suffocate, Stage: SunriseGrabStage.Suffocate));
             return;
         }
 
-        SunriseGrabStage? previous = grab.Stage == default ? null : grab.Stage;
-        var hardStart = previous == null && _inventory.TryGetSlotEntity(ent.Owner, "gloves", out var gloves)
+        var hardStart = grab.Stage == default && _inventory.TryGetSlotEntity(ent.Owner, "gloves", out var gloves)
             && HasComp<SunriseHardGrabComponent>(gloves);
-        grab.Stage = requested ?? (hardStart ? SunriseGrabStage.Hard : grab.Stage + 1);
+        grab.Stage = hardStart ? SunriseGrabStage.Hard : grab.Stage + 1;
         Dirty(target, grab);
         _pullAnimation.UpdateGrabVisuals(target, grab.Stage);
         _adminLogger.Add(LogType.Action,
@@ -499,9 +447,6 @@ public sealed partial class SharedGrabSystem : EntitySystem
         };
         // Выражение [target] вызывает запрещённый в песочнице CollectionsMarshal.SetCount.
         _flash.RaiseEffect(color, new List<EntityUid> { target }, Filter.Pvs(target, entityManager: EntityManager));
-        // Обработчик может сразу освободить цель и удалить компонент.
-        _actions.ResolveAction(new(_actions.NextId(), ent.Owner, target, SunriseCombatAction.Grab,
-            PreviousStage: previous, Stage: grab.Stage, Internal: requested != null));
     }
 
     private void ShowHeld(Entity<SunriseGrabbedComponent> ent)

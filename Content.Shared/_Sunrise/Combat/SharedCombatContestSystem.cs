@@ -67,12 +67,6 @@ public sealed partial class SharedCombatContestSystem : EntitySystem
         return standard > 0 ? Math.Clamp(MathF.Sqrt(MathF.Max(weight, 0) / standard), 0.85f, 1.15f) : 1f;
     }
 
-    public float ThrowRangeFactor(EntityUid user, EntityUid target)
-    {
-        var ratio = MassRatio(user, target);
-        return Math.Clamp(MathF.Sqrt(ratio), 0.85f, 1.15f);
-    }
-
     private float Fatigue(EntityUid uid)
     {
         return TryComp<StaminaComponent>(uid, out var stamina) && stamina.CritThreshold > 0

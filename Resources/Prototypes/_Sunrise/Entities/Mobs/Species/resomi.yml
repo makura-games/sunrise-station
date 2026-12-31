@@ -121,7 +121,6 @@
       types:
         Heat : 1.5 #per second, scales with temperature & other constants
   - type: InteractionPopup
-    countsAsHug: false # Sunrise added - поглаживание не является объятием
     successChance: 0.9
     interactSuccessString: petting-success-monkey
     interactFailureString: petting-failure-monkey

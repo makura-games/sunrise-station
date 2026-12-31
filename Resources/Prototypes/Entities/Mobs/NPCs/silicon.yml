@@ -500,7 +500,6 @@
     rootTask:
       task: HugBotCompound
   - type: InteractionPopup
-    countsAsHug: true # Sunrise added - успешное объятие влияет на настроение цели
     interactSuccessString: hugging-success-generic
     interactSuccessSound: /Audio/Effects/thudswoosh.ogg
     messagePerceivedByOthers: hugging-success-generic-others

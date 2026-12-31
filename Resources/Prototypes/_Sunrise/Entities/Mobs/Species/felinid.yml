@@ -152,7 +152,6 @@
   - type: InteractionPopup
     successChance: 1
     interactSuccessString: hugging-success-generic
-    countsAsHug: true # Sunrise added - связываем успешное объятие с боевым вводом
     interactSuccessSound: /Audio/Effects/thudswoosh.ogg
     messagePerceivedByOthers: hugging-success-generic-others
   - type: Reactive

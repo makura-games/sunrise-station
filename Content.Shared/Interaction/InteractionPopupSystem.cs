@@ -98,7 +98,17 @@ public sealed partial class InteractionPopupSystem : EntitySystem
             if (component.InteractSuccessString != null)
             {
                 msg = Loc.GetString(component.InteractSuccessString, ("target", Identity.Entity(uid, EntityManager))); // Success message (localized).
-            } // Sunrise edit - настроение и боевой ввод обрабатываются по InteractionSuccessEvent
+                if (component.InteractSuccessString == "hugging-success-generic")
+                {
+                    var moodEffectEvent = new MoodEffectEvent("BeingHugged");
+                    RaiseLocalEvent(target, moodEffectEvent);
+                }
+                else if (component.InteractSuccessString.Contains("petting-success-"))
+                {
+                    var moodEffectEvent = new MoodEffectEvent("PetAnimal");
+                    RaiseLocalEvent(user, moodEffectEvent);
+                }
+            }
             // Sunrise Edit
 
             if (component.InteractSuccessSound != null)

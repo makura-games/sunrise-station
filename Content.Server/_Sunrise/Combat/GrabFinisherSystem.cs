@@ -117,8 +117,6 @@ public sealed partial class GrabFinisherSystem : EntitySystem
         }
 
         hit.Handled = TryFinishOnObstacle(hit.User, target, stage, obstacle);
-        if (hit.Handled)
-            hit.SunriseFinisherTarget = target.Owner;
     }
 
     private bool CanFinishGrab(EntityUid user, EntityUid obstacle, out Entity<PullableComponent> target,
@@ -155,7 +153,6 @@ public sealed partial class GrabFinisherSystem : EntitySystem
             return;
         }
 
-        hit.SunriseFinisherTarget = target.Owner;
         // Штатный удар обработает сопротивления, событие попадания, звук и запись урона.
         if (!spear)
             hit.BonusDamage += hit.BaseDamage;

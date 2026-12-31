@@ -63,7 +63,7 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
 
         var entity = entityNull.Value;
 
-        if (!TryPrepareMeleeInput(entity, out var weaponUid, out var weapon, out var secondaryPressed)) // Sunrise edit - ПКМ с предметом без атаки
+        if (!TryGetWeapon(entity, out var weaponUid, out var weapon))
             return;
 
         if (!CombatMode.IsInCombatMode(entity) || !Blocker.CanAttack(entity, weapon: (weaponUid, weapon)))
@@ -98,10 +98,6 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
             return;
         }
 
-        // Sunrise added start - проверяем ПКМ по себе до выбора вида атаки
-        if (altDown == BoundKeyState.Down && TrySelfDisarm(entity, mousePos, secondaryPressed))
-            return;
-        // Sunrise added end
         EntityCoordinates coordinates;
 
         if (Maps.TryFindGridAt(mousePos, out var gridUid, out _))
