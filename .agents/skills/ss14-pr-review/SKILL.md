@@ -46,8 +46,11 @@ python Tools/_sunrise/ci/code_style/check_pr.py --base upstream/master --head re
 | `ss14-ui-dispose` | Очистка интерфейса в `Dispose` | Проси `ExitedTree()`. Проверь, что отписки перенесены, а не потеряны |
 | `ss14-ui-inline-style` | `StyleBox` с цветом в коде окна | Проси sheetlet и класс в `SunriseStyleClass` |
 | `large-ui-class` | PR расширил `xaml.cs` больше 400 строк | Назови контролы, которые можно вынести |
+| `locale-path-mismatch` | Перевод сущности лежит не по пути её прототипа | Проси перенести: скрипт автоперевода всё равно вернёт его на место |
+| `locale-string-in-prototypes` | Обычная строка в `_prototypes` | Проси перенести в `_strings`. Имя сущности без `ent-`: исправить ключ |
+| `locale-unknown-entity` | Перевод сущности, которой нет | Опечатка в id или прототип удалён. Прототип в другом PR: проси перенести перевод туда |
 
-Правила с `ss14-` и `large-ui-class` проверяет `check_code_style.py`, вместе с форматированием и ключами локализации. Ему нужны файлы PR на диске, поэтому смотри результат в CI или запусти по [инструкции](../../../Tools/_sunrise/ci/README.md).
+Правила с `ss14-`, `locale-` и `large-ui-class` проверяет `check_code_style.py`, вместе с форматированием и ключами локализации. Ему нужны файлы PR на диске, поэтому смотри результат в CI или запусти по [инструкции](../../../Tools/_sunrise/ci/README.md).
 
 Предупреждения компилятора и неиспользуемые `using` из изменённых строк показывает шаг `Show warnings of the pull request` в Build & Test Debug. Дубли подписок и песочницу на ревью не проверяй: с ними падают тесты. Автор находит их до отправки командой `dotnet run Tools/_sunrise/check_startup.cs`.
 
