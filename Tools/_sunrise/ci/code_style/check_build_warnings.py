@@ -10,10 +10,12 @@ from check_code_style import Finding, get_changed_lines, report
 
 # Путь берём от папки проекта: журнал может быть собран на другой машине.
 WARNING = re.compile(
-    r"(?:^|[\\/\s])(?P<path>Content\.[^\\/:]+[\\/][^:]+?)\((?P<line>\d+),[\d,]+\): "
+    r"(?:^|[\\/\s])(?P<path>Content\.[^\\/:]+[\\/][^:]+?)\((?P<line>\d+),\d+(?:,(?P<end>\d+),\d+)?\): "
     r"warning (?P<code>\w+): (?P<message>.*?)(?: \[[^\[\]]+\])?$",
     re.MULTILINE,
 )
+UNUSED_USING = "IDE0005"
+UNUSED_USING_MESSAGE = "Этот using не используется, удалите его."
 PATHSPECS = [":(glob)Content.*/**/*.cs", ":(glob)Content.*/**/*.xaml"]
 
 
@@ -21,9 +23,13 @@ def find_warnings(log: str, changed: dict[str, set[int]]) -> set[Finding]:
     findings = set()
     for match in WARNING.finditer(log.replace("\r", "")):
         path = match["path"].replace("\\", "/")
-        line = int(match["line"])
-        if line in changed.get(path, ()):
-            findings.add(Finding(path, line, match["code"], match["message"], False))
+        first = int(match["line"])
+        last, message = first, match["message"]
+        if match["code"] == UNUSED_USING:
+            # Соседние using анализатор объединяет в одно сообщение.
+            last, message = int(match["end"] or first), UNUSED_USING_MESSAGE
+        for line in changed.get(path, set()).intersection(range(first, last + 1)):
+            findings.add(Finding(path, line, match["code"], message, False))
     return findings
 
 

@@ -27,6 +27,15 @@ class CheckBuildWarningsTest(unittest.TestCase):
         log = f"  1:7>C:\\Git\\station\\{path}(10,5,10,9): warning RA0049: x [C:\\Git\\station\\A.csproj]\r\n"
         self.assertEqual({Finding(SYSTEM, 10, "RA0049", "x", False)}, find_warnings(log, {SYSTEM: {10}}))
 
+    def test_splits_group_of_unused_usings(self) -> None:
+        log = f"/home/runner/work/{SYSTEM}(2,1,4,30): warning IDE0005: Using directive is unnecessary. (https://example.com) [/home/runner/work/A.csproj]"
+        found = find_warnings(log, {SYSTEM: {1, 3, 4, 5}})
+        self.assertEqual([(3, "IDE0005"), (4, "IDE0005")], sorted((item.line, item.rule) for item in found))
+
+    def test_other_warnings_belong_to_first_line(self) -> None:
+        log = f"/home/runner/work/{SYSTEM}(2,1,4,30): warning CS0618: x [/home/runner/work/A.csproj]"
+        self.assertEqual(set(), find_warnings(log, {SYSTEM: {3, 4}}))
+
 
 if __name__ == "__main__":
     unittest.main()

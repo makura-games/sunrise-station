@@ -49,7 +49,7 @@ python Tools/_sunrise/ci/code_style/check_pr.py --base upstream/master --head re
 
 Правила с `ss14-` и `large-ui-class` проверяет `check_code_style.py`, вместе с форматированием и ключами локализации. Ему нужны файлы PR на диске, поэтому смотри результат в CI или запусти по [инструкции](../../../Tools/_sunrise/ci/README.md).
 
-Предупреждения компилятора из изменённых строк показывает шаг `Show warnings of the pull request` в Build & Test Debug. Дубли подписок и песочницу на ревью не проверяй: с ними падают тесты. Автор находит их до отправки командой `dotnet run Tools/_sunrise/check_startup.cs`.
+Предупреждения компилятора и неиспользуемые `using` из изменённых строк показывает шаг `Show warnings of the pull request` в Build & Test Debug. Дубли подписок и песочницу на ревью не проверяй: с ними падают тесты. Автор находит их до отправки командой `dotnet run Tools/_sunrise/check_startup.cs`.
 
 Замечание скрипта это повод посмотреть, а не готовый вывод. Перед тем как писать автору, проверь его по коду.
 

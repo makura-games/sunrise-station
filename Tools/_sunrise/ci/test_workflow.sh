@@ -22,9 +22,20 @@ restore_integration() {
 }
 
 build_integration() {
-    dotnet build Content.IntegrationTests/Content.IntegrationTests.csproj \
-        --configuration DebugOpt --no-restore /m \
-        "-flp:logfile=$BUILD_WARNINGS;warningsonly;encoding=utf-8"
+    local command=(
+        dotnet build Content.IntegrationTests/Content.IntegrationTests.csproj
+        --configuration DebugOpt --no-restore /m
+    )
+    if [[ "${GITHUB_EVENT_NAME:-}" != pull_request ]]; then
+        "${command[@]}"
+        return
+    fi
+
+    # Конец диапазона нужен только журналу: с ним GitHub не распознаёт ошибки сборки в консоли.
+    "${command[@]}" \
+        "-p:CustomAfterMicrosoftCommonTargets=$ROOT_DIR/Tools/_sunrise/ci/code_style/build_warnings.targets" \
+        "-flp:logfile=$BUILD_WARNINGS;warningsonly;encoding=utf-8" \
+        | sed -uE '/: warning IDE0005: /d; s/\(([0-9]+,[0-9]+),[0-9]+,[0-9]+\): (error|warning) /(\1): \2 /'
 }
 
 check_warnings() {

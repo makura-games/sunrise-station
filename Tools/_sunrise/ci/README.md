@@ -12,7 +12,7 @@
 | --- | --- |
 | `check_code_style.py` | Изменённые строки в папках форка: форматирование C# по `.editorconfig`, правила из `.coderabbit/ast-grep/rules`, наличие ключей локализации, размер классов `xaml.cs` |
 | `check_pr.py` | PR целиком: версия движка, маркеры правок в ванильных файлах, строки, которые Wizden уже изменил |
-| `check_build_warnings.py` | Предупреждения компилятора и анализаторов движка в изменённых строках. Запускается в Build & Test Debug после сборки |
+| `check_build_warnings.py` | Предупреждения компилятора и анализаторов движка, неиспользуемые `using` в изменённых строках. Запускается в Build & Test Debug после сборки |
 
 ### Запуск на своей машине
 
@@ -23,10 +23,10 @@ dotnet build Content.Client/Content.Client.csproj
 dotnet run Tools/_sunrise/check_startup.cs
 ```
 
-Предупреждения сборки только в своих строках. Без `--no-incremental` компилятор молчит о проектах, которые не пересобирал:
+Предупреждения сборки только в своих строках. Без `--no-incremental` компилятор молчит о проектах, которые не пересобирал, а неиспользуемые `using` включает `build_warnings.targets`:
 
 ```bash
-dotnet build Content.Server/Content.Server.csproj --no-incremental > build.log
+dotnet build Content.Server/Content.Server.csproj --no-incremental "-p:CustomAfterMicrosoftCommonTargets=$PWD/Tools/_sunrise/ci/code_style/build_warnings.targets" > build.log
 python Tools/_sunrise/ci/code_style/check_build_warnings.py --log build.log --base upstream/master
 ```
 
