@@ -13278,8 +13278,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 47064
-      configurators:
-      - invalid
 - proto: AirSensorBurnChamber
   entities:
   - uid: 921
@@ -209457,8 +209455,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 47064
-      configurators:
-      - invalid
     - type: AtmosPipeColor
       color: '#0000FFFF'
 - proto: GasVentScrubber
@@ -211877,8 +211873,6 @@ entities:
     - type: DeviceNetwork
       deviceLists:
       - 47064
-      configurators:
-      - invalid
     - type: AtmosPipeColor
       color: '#FF0000FF'
 - proto: Gauze
