@@ -93,6 +93,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     private string? _activeEyeCustomText;
     private int _eyeUiPhraseCount = 6;
     private EntityUid? _eyeDroneStream;
+    private TimeSpan _stalkerEndTime;
     private readonly Dictionary<ActionButton, TooltipSupplier?> _savedActionTooltips = new();
     private TimeSpan _sameFaceEndTime;
     private float _sameFaceRadius = 20f;
@@ -211,6 +212,13 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                 _pendingChaseSound = null;
             }
         }
+        if (_stalkerEndTime != TimeSpan.Zero && now >= _stalkerEndTime)
+        {
+            _stalkerEndTime = TimeSpan.Zero;
+            _stalkerChaseStartTime = TimeSpan.Zero;
+            _pendingChaseSound = null;
+            _stalkerAudioStream = _audio.Stop(_stalkerAudioStream);
+        }
 
         if (_crashOverlay != null && now >= _crashOverlay.EndTime)
         {
@@ -234,8 +242,14 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             if (!Exists(uid) || !Exists(clone))
                 continue;
 
-            var (worldPos, worldRot) = _transform.GetWorldPositionRotation(uid);
-            _transform.SetWorldPositionRotation(clone, worldPos, worldRot);
+            var targetMap = _transform.GetMapCoordinates(uid);
+            if (_transform.GetMapCoordinates(clone).MapId != targetMap.MapId)
+                _transform.SetMapCoordinates(clone, targetMap);
+            else
+            {
+                var (worldPos, worldRot) = _transform.GetWorldPositionRotation(uid);
+                _transform.SetWorldPositionRotation(clone, worldPos, worldRot);
+            }
         }
     }
 

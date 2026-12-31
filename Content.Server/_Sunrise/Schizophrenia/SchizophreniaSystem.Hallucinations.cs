@@ -229,7 +229,7 @@ public sealed partial class SchizophreniaSystem
     /// <returns>True, если силуэт успешно заспавнен.</returns>
     public bool SpawnShadowStalker(EntityUid target, SchizophreniaComponent comp, float duration)
     {
-        if (!TryGetOrAssignPersonalLayer(target, out _))
+        if (!CanAssignPersonalLayer(target))
             return false;
 
         // Ищем проходимую точку в радиусе края экрана, предпочтительно вне прямой видимости (за углом)
@@ -265,7 +265,7 @@ public sealed partial class SchizophreniaSystem
                 requireReachablePath: true);
         }
 
-        if (!found)
+        if (!found || !TryGetOrAssignPersonalLayer(target, out _))
             return false;
 
         var stalker = SpawnPhantomMob("MobHuman", spawnCoords, target, duration, despawnOnHit: false, despawnOnInteract: false);
@@ -299,7 +299,7 @@ public sealed partial class SchizophreniaSystem
             Dirty(stalker, hallu);
         }
 
-        // Оставляем коллизию ТОЛЬКО со стенами (WallLayer), чтобы проходить сквозь столы, стулья и перегородки
+        // Оставляем коллизию со стенами и стандартную маску моба для корректной работы навигации
         if (TryComp<FixturesComponent>(stalker, out var fixtures))
         {
             foreach (var (id, fixture) in fixtures.Fixtures)

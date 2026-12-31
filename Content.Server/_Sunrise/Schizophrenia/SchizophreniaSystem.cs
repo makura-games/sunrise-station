@@ -290,7 +290,10 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         _alerts.ClearAlert(ent.Owner, ent.Comp.SeverityAlert);
         EndCultistAbduction(ent.Owner, ent.Comp, screamOnWake: false);
         CleanupAllHallucinationsForViewer(ent.Owner);
+
+        _pendingShadowStalkers.Remove(ent.Owner);
         _pendingShadowStalkerDowns.Remove(ent.Owner);
+        _activeMuteHumans.Remove(ent.Owner);
 
         if (TryComp<ActorComponent>(ent.Owner, out var actor))
             RaiseNetworkEvent(new SchizophreniaClearEffectsEvent(), actor.PlayerSession);
@@ -448,9 +451,15 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     }
     private void OnPlayerDetached(PlayerDetachedEvent args)
     {
-        if (_tempAbductions.Remove(args.Entity, out var tempComp)) EndCultistAbduction(args.Entity, tempComp, screamOnWake: false);
+        if (_tempAbductions.Remove(args.Entity, out var tempComp))
+            EndCultistAbduction(args.Entity, tempComp, screamOnWake: false);
         if (TryComp<SchizophreniaComponent>(args.Entity, out var comp))
             EndCultistAbduction(args.Entity, comp, screamOnWake: false);
+
+        _pendingShadowStalkers.Remove(args.Entity);
+        _pendingShadowStalkerDowns.Remove(args.Entity);
+        _activeMuteHumans.Remove(args.Entity);
+        ClearSameFaceOverride(args.Entity);
 
         CleanupAllHallucinationsForViewer(args.Entity);
         RaiseNetworkEvent(new SchizophreniaClearEffectsEvent(), args.Player);
