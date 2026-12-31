@@ -25502,7 +25502,7 @@ entities:
       pos: -21.5,-36.5
       parent: 8
       type: Transform
-- proto: ComputerShipyard
+- proto: SunriseComputerShipyard
   entities:
   - uid: 1138
     components:

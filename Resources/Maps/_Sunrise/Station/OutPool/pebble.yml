@@ -22464,7 +22464,7 @@ entities:
     - pos: 4.5,36.5
       parent: 7
       type: Transform
-- proto: ComputerShipyard
+- proto: SunriseComputerShipyard
   entities:
   - uid: 10046
     components:

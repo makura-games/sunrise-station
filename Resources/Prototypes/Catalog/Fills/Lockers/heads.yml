@@ -10,6 +10,7 @@
       prob: 0.50
     - id: ClothingHeadsetAltCargo
     - id: DoorRemoteCargo
+    - id: SunriseShipyardEmergencyPhoneQuartermaster # Sunrise added - аварийная продажа шаттлов снабжения.
     - id: AstroNavCartridge
     - id: ClothingHandsKnuckleDustersQM
     - id: PlushieLizardJobQuartermaster
@@ -340,6 +341,7 @@
   id: LockerFillHeadOfSecurityNoHardsuit
   table: !type:AllSelector
     children:
+    - id: SunriseShipyardEmergencyPhoneHeadOfSecurity # Sunrise added - аварийная продажа охранных шаттлов.
     - id: WeaponEnergyMagnum
     - id: BookSpaceLaw
     - id: BoxEncryptionKeySecurity

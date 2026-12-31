@@ -59504,7 +59504,7 @@ entities:
     - pos: 44.5,10.5
       parent: 33
       type: Transform
-- proto: ComputerShipyard
+- proto: SunriseComputerShipyard
   entities:
   - uid: 27512
     components:

@@ -1354,6 +1354,9 @@ SyndieBreachingHammer: null
 SecBreachingHammer: null
 WeaponEnergyShotgun: SpawnPointWardenWeapon
 CargoTelepad: SunriseCargoTelepadInactive # TODO: Убрать 18.05.2027
+# 2026-12-29
+VendingMachineSalvageTicket: SunriseSalvageTicketShipyardSpawner # TODO: Убрать как только мапперы замапят консоли вручную.
+VendingMachineMiningTicket: SunriseMiningTicketShipyardSpawner
 # region Sunrise-End
 
 # 2026-07-16

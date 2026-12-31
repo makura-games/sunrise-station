@@ -1,0 +1,69 @@
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: SunriseShipyardEmergencyPhone
+  name: shipyard emergency phone
+  description: Calls a tug to retrieve an empty purchased shuttle. Examine the phone for the service terms.
+  components:
+  - type: ShipyardEmergencyPhone
+    minimumDistance: 128
+    sellRate: 0.15
+    saleDelay: 30
+  - type: Sprite
+    sprite: Objects/Fun/Instruments/otherinstruments.rsi
+    state: red_phone
+  - type: Item
+    size: Small
+    storedRotation: -90
+  - type: ActivatableUI
+    key: enum.ShipyardEmergencyPhoneUiKey.Key
+    inHandsOnly: true
+    singleUser: true
+  - type: UserInterface
+    interfaces:
+      enum.ShipyardEmergencyPhoneUiKey.Key:
+        type: ShipyardEmergencyPhoneBoundUserInterface
+  - type: EmitSoundOnLand
+    sound:
+      path: /Audio/Items/ring.ogg
+
+- type: entity
+  parent: SunriseShipyardEmergencyPhone
+  id: SunriseShipyardEmergencyPhoneQuartermaster
+  name: quartermaster's shipyard emergency phone
+  components:
+  - type: Sprite
+    color: "#A67548"
+    layers:
+    - state: red_phone
+      shader: Greyscale
+  - type: ShipyardEmergencyPhone
+    vesselGroup: salvage
+  - type: AccessReader
+    access: [[ Quartermaster ]]
+
+- type: entity
+  parent: SunriseShipyardEmergencyPhone
+  id: SunriseShipyardEmergencyPhoneHeadOfSecurity
+  name: head of security's shipyard emergency phone
+  components:
+  - type: ShipyardEmergencyPhone
+    vesselGroup: security
+  - type: AccessReader
+    access: [[ HeadOfSecurity ]]
+
+- type: entity
+  id: SunriseShipyardPhoneCallEffect
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    noRot: true
+  - type: Sprite
+    sprite: _Sunrise/Interface/Misc/smiles.rsi
+    state: telephone
+    scale: 0.6, 0.6
+    offset: 0, 1
+    drawdepth: Effects
+    noRot: true
+  - type: Tag
+    tags: [ HideContextMenu ]

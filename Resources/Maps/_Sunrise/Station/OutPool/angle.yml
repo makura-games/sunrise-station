@@ -38842,7 +38842,7 @@ entities:
     - pos: 80.5,-79.5
       parent: 9
       type: Transform
-- proto: ComputerShipyard
+- proto: SunriseComputerShipyard
   entities:
   - uid: 10869
     components:
