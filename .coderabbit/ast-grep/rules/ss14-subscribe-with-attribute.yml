@@ -1,0 +1,29 @@
+id: ss14-subscribe-with-attribute
+language: CSharp
+severity: warning
+message: "Subscribe with `[SubscribeLocalEvent]` on the handler instead of a call in `Initialize()`. The class must be `partial`."
+note: "Per `ss14-events`. Calls stay for generic handlers, lambdas, `virtual` handlers, handlers of a base event type, `Subs.BuiEvents` and `Subs.CVar`."
+files:
+  - "Content.*/**/*.cs"
+rule:
+  all:
+    - kind: method_declaration
+    - has:
+        field: name
+        regex: '^Initialize\w*$'
+    - has:
+        field: body
+        has:
+          kind: expression_statement
+          has:
+            kind: invocation_expression
+            all:
+              - has:
+                  field: function
+                  regex: '^Subscribe(?:Local|Network|All)Event<'
+              - has:
+                  field: arguments
+                  has:
+                    nthChild: 1
+                    kind: argument
+                    regex: '^\w+$'

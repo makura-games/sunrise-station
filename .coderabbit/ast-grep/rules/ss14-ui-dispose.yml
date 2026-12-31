@@ -1,0 +1,22 @@
+id: ss14-ui-dispose
+language: CSharp
+severity: warning
+message: "Do not clean up UI in `Dispose`: a control is only removed from the tree. Unsubscribe in `ExitedTree()`; in a BUI create windows with `this.CreateWindow<T>()`."
+note: "Per `ss14-ui-xaml` and `ss14-ui-bui`: `Control.Dispose` is obsolete and is not called by `RemoveAllChildren()` or `Orphan()`. Use `RemoveAllChildren()` instead of `DisposeAllChildren()` and `CreateDisposableControl<T>()` for other controls owned by a BUI."
+files:
+  - "Content.Client/**/*.cs"
+rule:
+  any:
+    - all:
+        - kind: method_declaration
+        - has:
+            field: name
+            regex: '^Dispose$'
+        - has:
+            kind: modifier
+            regex: '^override$'
+    - all:
+        - kind: invocation_expression
+        - has:
+            field: function
+            regex: '(?:^|\.)DisposeAllChildren$'
