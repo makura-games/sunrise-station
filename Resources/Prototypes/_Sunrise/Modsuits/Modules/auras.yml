@@ -35,7 +35,10 @@
         hard: false
         layer:
         - BulletImpassable
-  - type: ProjectileDampenerField
+  - type: TimeDilationField
+    radius: 1.8
+    projectileSpeedMultiplier: 0.15
+    projectilesAndThrownOnly: true
 
 - type: entity
   parent: SunriseBaseModsuitAura

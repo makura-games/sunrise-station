@@ -27,8 +27,8 @@ public sealed partial class SocketModsuitModuleSystem : EntitySystem
 
     private void OnInstallAttempt(Entity<SocketModsuitModuleComponent> ent, ref ModsuitModuleInstallAttemptEvent args)
     {
-        // Гнездо доступно только снаружи костюма, поэтому пустой модуль бесполезен.
-        if (IsFilled(ent))
+        // Пустое гнездо блокирует установку, если прототип не разрешил обратное.
+        if (ent.Comp.NoCoreInsert || IsFilled(ent))
             return;
 
         args.Cancelled = true;

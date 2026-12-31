@@ -20,6 +20,17 @@
       "name": "storage_holding"
     },
     {
+      "name": "storage_holding_core",
+      "delays": [
+        [
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      ]
+    },
+    {
       "name": "jetpack"
     },
     {

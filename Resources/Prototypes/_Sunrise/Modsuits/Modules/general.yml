@@ -44,10 +44,31 @@
   components:
   - type: Sprite
     state: storage_holding
+  - type: Appearance
   - type: ModsuitModule
     complexity: 4
   - type: StorageModsuitModule
-    rows: 8
+    rows: 4
+    rowsWithCore: 8
+  - type: SocketModsuitModule
+    noCoreInsert: true
+  - type: ItemMapper
+    containerWhitelist: [ socket ]
+    mapLayers:
+      storage_holding_core:
+        whitelist:
+          tags:
+          - AnomalyCoreBluespace
+  - type: ItemSlots
+    slots:
+      socket:
+        name: modsuit-slot-anomaly-core
+        whitelist:
+          tags:
+          - AnomalyCoreBluespace
+  - type: ContainerContainer
+    containers:
+      socket: !type:ContainerSlot
 # endregion
 
 # region Передвижение

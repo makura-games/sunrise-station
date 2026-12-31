@@ -189,7 +189,7 @@ public sealed partial class SharedTimeDilationSystem
         var query = EntityQueryEnumerator<TimeDilationFieldComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var field, out var transform))
         {
-            if (transform.MapID != map || field.ProjectileSpeedMultiplier == 1f)
+            if (transform.MapID != map || field.ProjectilesAndThrownOnly || field.ProjectileSpeedMultiplier == 1f)
                 continue;
 
             var radius = GetFieldRadius((uid, field), _timing.CurTime);

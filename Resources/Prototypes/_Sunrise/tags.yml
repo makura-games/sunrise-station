@@ -183,6 +183,9 @@
   id: AnomalyCore
 
 - type: Tag
+  id: AnomalyCoreBluespace
+
+- type: Tag
   id: PlutoniumCore
 
 - type: Tag

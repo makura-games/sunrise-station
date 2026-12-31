@@ -61,6 +61,10 @@ public sealed partial class TimeDilationFieldComponent : Component
     [DataField]
     public bool UseComponentLookup;
 
+    /// <summary>Замедлять только пули и летящие предметы, не затрагивая таймеры и локальные процессы.</summary>
+    [DataField]
+    public bool ProjectilesAndThrownOnly;
+
     /// <summary>Интервал поиска целей с модификатором передвижения.</summary>
     [DataField]
     public TimeSpan UpdateInterval = TimeSpan.FromSeconds(0.05);

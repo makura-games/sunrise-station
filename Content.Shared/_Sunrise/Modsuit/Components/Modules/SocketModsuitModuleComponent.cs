@@ -17,6 +17,12 @@ public sealed partial class SocketModsuitModuleComponent : Component
     public string SlotId = "socket";
 
     /// <summary>
+    /// Разрешить установку модуля с пустым гнездом.
+    /// </summary>
+    [DataField]
+    public bool NoCoreInsert;
+
+    /// <summary>
     /// Ключ локализации, который объясняет, чего не хватает в пустом гнезде.
     /// </summary>
     [DataField]

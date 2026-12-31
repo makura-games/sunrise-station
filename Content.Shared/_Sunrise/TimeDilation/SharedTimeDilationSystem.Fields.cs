@@ -94,7 +94,9 @@ public sealed partial class SharedTimeDilationSystem
             var center = _fieldTransform.GetMapCoordinates(uid, transform);
             var targets = field.CurrentTargets;
             targets.Clear();
-            var movement = new TimeDilationModifiers(field.MovementSpeedMultiplier, field.AttackRateMultiplier, 1f);
+            var movement = field.ProjectilesAndThrownOnly
+                ? TimeDilationModifiers.Normal
+                : new TimeDilationModifiers(field.MovementSpeedMultiplier, field.AttackRateMultiplier, 1f);
 
 
             if (refreshMovement)
@@ -178,7 +180,9 @@ public sealed partial class SharedTimeDilationSystem
                 continue;
 
             var contribution = TimeDilationModifiers.Normal;
-            if (process != TimeDilationModifiers.Normal && CanDilateProcess(target, field.Comp.MovementImmunity))
+            if (!field.Comp.ProjectilesAndThrownOnly &&
+                process != TimeDilationModifiers.Normal &&
+                CanDilateProcess(target, field.Comp.MovementImmunity))
             {
                 contribution = process;
             }
@@ -187,8 +191,9 @@ public sealed partial class SharedTimeDilationSystem
             {
                 var isProjectile = _projectileQuery.HasComp(target) || _slidingThrowQuery.HasComp(target) ||
                     (_thrownQuery.TryComp(target, out var thrown) && (!thrown.Landed || thrown.ThrownTime != null));
-                var hasTimer = _activeTimerQuery.HasComp(target) ||
-                    (_despawnQuery.HasComp(target) && !_fieldQuery.HasComp(target) && !_audioQuery.HasComp(target));
+                var hasTimer = !field.Comp.ProjectilesAndThrownOnly &&
+                    (_activeTimerQuery.HasComp(target) ||
+                     (_despawnQuery.HasComp(target) && !_fieldQuery.HasComp(target) && !_audioQuery.HasComp(target)));
 
                 if ((isProjectile || hasTimer) &&
                     !IsFieldImmune(target, field.Comp.MovementImmunity) &&

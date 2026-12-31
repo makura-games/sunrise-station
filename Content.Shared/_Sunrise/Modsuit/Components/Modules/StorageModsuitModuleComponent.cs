@@ -15,4 +15,10 @@ public sealed partial class StorageModsuitModuleComponent : Component
     /// </summary>
     [DataField]
     public int Rows = 2;
+
+    /// <summary>
+    /// Дополнительные ряды, пока в гнездо модуля вставлено ядро.
+    /// </summary>
+    [DataField]
+    public int RowsWithCore;
 }
