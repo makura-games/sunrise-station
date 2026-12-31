@@ -39,8 +39,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Test the check itself
-        run: python Tools/_sunrise/ci/code_style/test_check_pr.py
+      - name: Test the checks themselves
+        run: python -m unittest discover -s Tools/_sunrise/ci/code_style
 
       # Пока переменная репозитория CODE_STYLE_STRICT не равна true, замечания не блокируют PR.
       - name: Check pull request

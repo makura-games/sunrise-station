@@ -17,8 +17,20 @@ REPO_ROOT = Path(__file__).resolve().parents[4]
 AST_GREP_CONFIG = Path(__file__).with_name("sgconfig.yml")
 # Ванильный код не проверяем: его стиль задаёт апстрим, а правки в нём должны быть минимальными.
 FORK_DIRS = ("_Sunrise", "_Scp", "_Fish", "_Lust")
+FORK_PATHSPECS = [
+    spec
+    for fork in FORK_DIRS
+    for spec in (
+        f":(glob)Content.*/**/{fork}/**/*.cs",
+        f":(glob)Content.*/**/{fork}/**/*.xaml",
+        f":(glob)Resources/Prototypes/**/{fork}/**/*.yml",
+    )
+]
 FORMAT_RULE = "dotnet-format"
 FORMAT_MESSAGE = "Отступы, пробелы или пустые строки не соответствуют .editorconfig. Отформатируйте строку в IDE."
+UI_CLASS_LINES = 400
+# Мелкую правку в уже большом классе не трогаем: разделять его в чужом PR не просят.
+UI_CHANGED_LINES = 50
 # Ограничение длины командной строки в Windows.
 FILES_PER_RUN = 200
 SUMMARY_LIMIT = 200
@@ -69,17 +81,8 @@ def parse_changed_lines(diff: str) -> dict[str, set[int]]:
     return {path: lines for path, lines in changed.items() if lines}
 
 
-def get_changed_lines(base: str) -> dict[str, set[int]]:
+def get_changed_lines(base: str, pathspecs: list[str]) -> dict[str, set[int]]:
     merge_base = run(["git", "merge-base", base, "HEAD"]).strip()
-    pathspecs = [
-        spec
-        for fork in FORK_DIRS
-        for spec in (
-            f":(glob)Content.*/**/{fork}/**/*.cs",
-            f":(glob)Content.*/**/{fork}/**/*.xaml",
-            f":(glob)Resources/Prototypes/**/{fork}/**/*.yml",
-        )
-    ]
     return parse_changed_lines(run([
         "git", "-c", "core.quotePath=false", "diff", "--unified=0", "--no-color", "--no-ext-diff",
         "--find-renames", "--diff-filter=ACMR", "--src-prefix=a/", "--dst-prefix=b/", merge_base, "--", *pathspecs,
@@ -174,6 +177,21 @@ def check_locale(changed: dict[str, set[int]]) -> set[Finding]:
     }
 
 
+def check_ui_size(changed: dict[str, set[int]]) -> set[Finding]:
+    findings = set()
+    for path, lines in changed.items():
+        if not path.endswith(".xaml.cs") or len(lines) < UI_CHANGED_LINES:
+            continue
+        total = len(read_lines(REPO_ROOT / path))
+        if total > UI_CLASS_LINES:
+            message = (
+                f"В классе {total} строк. Вынесите самостоятельные элементы в отдельные контролы, "
+                "остальное разделите на partial-файлы по смыслу."
+            )
+            findings.add(Finding(path, min(lines), "large-ui-class", message, False))
+    return findings
+
+
 def escape(value: str, is_property: bool = False) -> str:
     value = value.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
     return value.replace(":", "%3A").replace(",", "%2C") if is_property else value
@@ -211,8 +229,10 @@ def main() -> int:
     parser.add_argument("--strict", action="store_true", help="завершиться с ошибкой, если есть блокирующие замечания")
     args = parser.parse_args()
 
-    changed = get_changed_lines(args.base)
-    findings = sorted(check_ast_grep(changed) | check_format(changed) | check_locale(changed))
+    changed = get_changed_lines(args.base, FORK_PATHSPECS)
+    findings = sorted(
+        check_ast_grep(changed) | check_format(changed) | check_locale(changed) | check_ui_size(changed)
+    )
     report("Стиль кода", findings, len(changed), args.strict)
     return int(args.strict and any(item.blocking for item in findings))
 

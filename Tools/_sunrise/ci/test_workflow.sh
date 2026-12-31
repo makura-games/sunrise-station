@@ -5,6 +5,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 SHARDING_SCRIPT="$ROOT_DIR/Tools/_sunrise/ci/sharding/test_shard_filter.py"
 RESULTS_DIR=/tmp/test-results
+BUILD_WARNINGS=/tmp/build-warnings.log
 PROFILE_SHARD_COUNT=8
 cd "$ROOT_DIR"
 
@@ -22,7 +23,12 @@ restore_integration() {
 
 build_integration() {
     dotnet build Content.IntegrationTests/Content.IntegrationTests.csproj \
-        --configuration DebugOpt --no-restore /m
+        --configuration DebugOpt --no-restore /m \
+        "-flp:logfile=$BUILD_WARNINGS;warningsonly;encoding=utf-8"
+}
+
+check_warnings() {
+    python3 Tools/_sunrise/ci/code_style/check_build_warnings.py --log "$BUILD_WARNINGS" --base HEAD^1
 }
 
 discover_shards() {
@@ -233,6 +239,7 @@ case "$command" in
     setup-engine-submodules) setup_engine_submodules "$@" ;;
     restore-integration) restore_integration "$@" ;;
     build-integration) build_integration "$@" ;;
+    check-warnings) check_warnings "$@" ;;
     discover-shards) discover_shards "$@" ;;
     discover-profile) discover_profile "$@" ;;
     prune-build) prune_build "$@" ;;
