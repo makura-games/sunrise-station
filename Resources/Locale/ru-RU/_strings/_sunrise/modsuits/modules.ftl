@@ -32,7 +32,7 @@ modsuit-sonar-result = { $count ->
 }
 
 # Мегафон
-modsuit-speech-verb-name-megaphone = Мегафон Р.И.Г-а
+modsuit-speech-verb-name-megaphone = Мегафон МОДа
 modsuit-speech-verb-megaphone-1 = гремит
 modsuit-speech-verb-megaphone-2 = объявляет на весь отсек
 modsuit-speech-verb-megaphone-3 = орёт в динамики
