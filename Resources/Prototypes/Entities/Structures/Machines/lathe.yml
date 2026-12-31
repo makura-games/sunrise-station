@@ -221,8 +221,6 @@
     - Instruments
     - Equipment
     # Sunrise-Start
-    - Modsuits
-    - PowerCages
     - SurgeryDynamicSunrise
     - NightVisionDevice
     # Sunrise-End
@@ -341,6 +339,7 @@
     - MechParts
     - MechEquipment
     # Sunrise-start
+    - Modsuits
     - BorgModulesSunrise
     - RoboticsDynamicSunrise
     - MedicalCyberlimbDynamic

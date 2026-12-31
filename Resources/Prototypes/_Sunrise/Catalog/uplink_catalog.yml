@@ -1668,7 +1668,7 @@
   cost:
     Telecrystal: 100
   categories:
-  - UplinkMechs
+  - UplinkAllies
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -1689,7 +1689,7 @@
   cost:
     Telecrystal: 30
   categories:
-  - UplinkMechs
+  - UplinkAllies
   conditions:
   - !type:ListingLimitedStockCondition
     stock: 1
@@ -1710,7 +1710,7 @@
   cost:
     Telecrystal: 45
   categories:
-  - UplinkMechs
+  - UplinkAllies
   conditions:
   - !type:ListingLimitedStockCondition
     stock: 1
@@ -1734,7 +1734,7 @@
   cost:
     Telecrystal: 150
   categories:
-  - UplinkMechs
+  - UplinkAllies
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -1809,7 +1809,7 @@
   cost:
     Telecrystal: 25
   categories:
-  - UplinkLootBoxes
+  - UplinkWeaponry
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:

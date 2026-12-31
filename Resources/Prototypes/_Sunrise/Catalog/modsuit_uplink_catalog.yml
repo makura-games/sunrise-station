@@ -5,7 +5,7 @@
   cost:
     Telecrystal: 8
   categories:
-  - UplinkWearables
+  - UplinkMechs
   conditions:
   - !type:StoreWhitelistCondition
     blacklist:
@@ -19,7 +19,7 @@
   cost:
     Telecrystal: 12
   categories:
-  - UplinkWearables
+  - UplinkMechs
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -33,7 +33,7 @@
   cost:
     Telecrystal: 2
   categories:
-  - UplinkWearables
+  - UplinkMechs
 
 - type: listing
   id: SunriseUplinkModsuitModulePlateCompression
@@ -41,7 +41,7 @@
   cost:
     Telecrystal: 1
   categories:
-  - UplinkWearables
+  - UplinkMechs
 
 - type: listing
   id: SunriseUplinkModsuitModuleDnaLockReinforced
@@ -49,7 +49,7 @@
   cost:
     Telecrystal: 1
   categories:
-  - UplinkWearables
+  - UplinkMechs
 
 - type: listing
   id: SunriseUplinkModsuitModuleEmpPulse
@@ -57,7 +57,7 @@
   cost:
     Telecrystal: 4
   categories:
-  - UplinkWearables
+  - UplinkMechs
 
 - type: listing
   id: SunriseUplinkModsuitModuleAdrenaline
@@ -65,7 +65,7 @@
   cost:
     Telecrystal: 4
   categories:
-  - UplinkWearables
+  - UplinkMechs
 
 - type: listing
   id: SunriseUplinkModsuitModuleStarDispenser
@@ -73,7 +73,7 @@
   cost:
     Telecrystal: 4
   categories:
-  - UplinkWearables
+  - UplinkMechs
 
 - type: listing
   id: SunriseUplinkModsuitModuleStealth
@@ -81,7 +81,7 @@
   cost:
     Telecrystal: 5
   categories:
-  - UplinkWearables
+  - UplinkMechs
 
 - type: listing
   id: SunriseUplinkModsuitModuleVisorThermal
@@ -89,7 +89,7 @@
   cost:
     Telecrystal: 4
   categories:
-  - UplinkWearables
+  - UplinkMechs
 
 - type: listing
   id: SunriseUplinkModsuitModuleJumpJet
@@ -97,7 +97,7 @@
   cost:
     Telecrystal: 3
   categories:
-  - UplinkWearables
+  - UplinkMechs
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
@@ -111,7 +111,7 @@
   cost:
     Telecrystal: 8
   categories:
-  - UplinkWearables
+  - UplinkMechs
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:

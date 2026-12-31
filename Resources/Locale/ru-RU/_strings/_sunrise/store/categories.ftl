@@ -33,6 +33,6 @@ store-category-ntmechs = Мехи
 store-category-ntexplosive = Взрывчатка
 store-category-ntammo = Боеприпасы
 store-category-ntequipment = Экипировка
-store-category-mechs = Мехи
+store-category-mechs = МОДы
 store-category-shuttle = Шаттл
 store-category-cybernetics = Кибернетика

@@ -33,7 +33,7 @@ public sealed partial class HarnessModsuitModuleComponent : Component
     /// Насколько далеко от владельца может лежать вещь.
     /// </summary>
     [DataField]
-    public float Range = 1.5f;
+    public float Range = 2f;
 
     /// <summary>
     /// Расход заряда костюма на один возврат в джоулях.

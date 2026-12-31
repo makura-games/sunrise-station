@@ -106,6 +106,21 @@
 
 - type: entity
   abstract: true
+  id: SunriseModsuitCoreSlotPlasma
+  components:
+  - type: ItemSlots
+    slots:
+      modsuit_core:
+        name: modsuit-slot-core
+        startingItem: SunriseModsuitCorePlasma
+        disableEject: true
+        swap: false
+        whitelist:
+          components:
+          - ModsuitCore
+
+- type: entity
+  abstract: true
   id: SunriseModsuitCoreSlotMicroreactor
   components:
   - type: ItemSlots

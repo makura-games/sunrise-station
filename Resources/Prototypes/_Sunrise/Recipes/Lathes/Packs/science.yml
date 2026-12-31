@@ -20,13 +20,6 @@
   - SlopDispenserMachineCircuitboard
 
 - type: latheRecipePack
-  id: PowerCages
-  recipes:
-  - PowerCageSmall
-  - PowerCageHigh
-  - PowerCageMedium
-
-- type: latheRecipePack
   id: NightVisionDevice
   recipes:
   - BasicNVD

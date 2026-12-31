@@ -320,9 +320,10 @@
     attackRate: 5
     damage:
       types:
-        Blunt: 3
-        Slash: 3
-        Piercing: 3
-        Structural: 25
+        Piercing: 9
+        Structural: 12
     bluntStaminaDamageFactor: 1.5
+  - type: Tag
+    tags:
+    - Pickaxe
 # Sunrise-end

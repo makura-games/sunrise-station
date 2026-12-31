@@ -26,7 +26,8 @@
     - SunriseModsuitModuleShockAbsorber
     - SunriseModsuitModuleEmpShield
     - SunriseModsuitModuleMagneticHarness
-    - SunriseModsuitModuleFlashlight
+    - SunriseModsuitModuleHolster
+    - SunriseModsuitModuleVisorNight
     - SunriseModsuitModuleDnaLock
 
 - type: entity
@@ -72,10 +73,10 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.55
-        Slash: 0.55
-        Piercing: 0.55
-        Heat: 0.55
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.5
+        Heat: 0.5
         Radiation: 0.5
         Caustic: 0.5
   - type: ExplosionResistance
@@ -100,6 +101,17 @@
     sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
   - type: Insulated
     coefficient: 0
+  - type: MeleeWeapon
+    autoAttack: true
+    attackRate: 2
+    damage:
+      types:
+        Blunt: 5
+    bluntStaminaDamageFactor: 4
+    soundHit:
+      collection: Punch
+    animation: WeaponArcFist
+    mustBeEquippedToUse: true
 
 - type: entity
   parent: SunriseBaseFullModsuitBoots
@@ -142,7 +154,8 @@
     - SunriseModsuitModuleShockAbsorber
     - SunriseModsuitModuleEmpShieldAdvanced
     - SunriseModsuitModuleMagneticHarness
-    - SunriseModsuitModuleFlashlight
+    - SunriseModsuitModuleHolster
+    - SunriseModsuitModuleVisorNight
     - SunriseModsuitModuleDnaLock
 
 - type: entity
@@ -220,6 +233,17 @@
     sprite: _Sunrise/Modsuits/Suits/elite.rsi
   - type: Insulated
     coefficient: 0
+  - type: MeleeWeapon
+    autoAttack: true
+    attackRate: 2
+    damage:
+      types:
+        Blunt: 5
+    bluntStaminaDamageFactor: 4
+    soundHit:
+      collection: Punch
+    animation: WeaponArcFist
+    mustBeEquippedToUse: true
 
 - type: entity
   parent: SunriseBaseFullModsuitBoots

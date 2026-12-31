@@ -56,6 +56,21 @@
     items: [ SunriseModsuitToolDrill ]
 
 - type: entity
+  parent: SunriseBaseModsuitModuleTool
+  id: SunriseModsuitModuleDrillAdvanced
+  name: advanced drill module
+  description: A mining drill that folds out of the gauntlet. Rock gives way politely, everything else does not.
+  components:
+  - type: Sprite
+    scale: 1.1,1.1
+    state: drill
+  - type: ModsuitModule
+    activeDraw: 0.5
+    requiredParts: [ gloves ]
+  - type: ItemModsuitModule
+    items: [ WeaponGauntletDrill ]
+
+- type: entity
   parent: [ SunriseBaseModsuitModule, BaseStorageItem ]
   id: SunriseModsuitModuleOreBag
   name: ore bag module

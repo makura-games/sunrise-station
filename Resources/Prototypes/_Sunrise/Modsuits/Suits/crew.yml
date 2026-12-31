@@ -448,6 +448,95 @@
     sprite: _Sunrise/Modsuits/Suits/mining.rsi
 # endregion
 
+# region Salvage
+- type: entity
+  parent: [ SunriseModsuitCoreSlotPlasma, SunriseBaseFullModsuit, BaseSalvageMiningContraband ]
+  id: SunriseModsuitSalvage
+  name: salvage modsuit
+  description: Thick plates against rocks, claws and tunnel collapses. The servos are strong and always hungry for power.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/salvage.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/salvage.rsi
+  - type: Modsuit
+    maxComplexity: 13
+    baseDraw: 0.6
+    parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsSalvage
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsSalvage
+    - slot: outerClothing
+      prototype: SunriseModsuitChestplateSalvage
+    - slot: head
+      prototype: SunriseModsuitHelmetSalvage
+    startingModules:
+    - SunriseModsuitModuleStorageCompact
+    - SunriseModsuitModuleTether
+    - SunriseModsuitModuleFlashlight
+    - SunriseModsuitModuleMagboots
+
+- type: entity
+  parent: SunriseBaseFullModsuitHelmet
+  id: SunriseModsuitHelmetSalvage
+  name: salvage modsuit helmet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/salvage.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/salvage.rsi
+
+- type: entity
+  parent: SunriseBaseFullModsuitChestplate
+  id: SunriseModsuitChestplateSalvage
+  name: salvage modsuit chestplate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/salvage.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/salvage.rsi
+  - type: ModsuitPart
+    sealedComponents:
+    - type: TemperatureProtection
+      coefficient: 0.01
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.7
+        Slash: 0.6
+        Piercing: 0.7
+        Heat: 0.7
+        Radiation: 0.5
+        Caustic: 0.7
+  - type: ExplosionResistance
+    damageCoefficient: 0.7
+
+- type: entity
+  parent: SunriseBaseFullModsuitGauntlets
+  id: SunriseModsuitGauntletsSalvage
+  name: salvage modsuit gauntlets
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/salvage.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/salvage.rsi
+
+- type: entity
+  parent: SunriseBaseFullModsuitBoots
+  id: SunriseModsuitBootsSalvage
+  name: salvage modsuit boots
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/salvage.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/salvage.rsi
+# endregion
+
 # region Medical
 - type: entity
   parent: [ SunriseBaseFullModsuit, BaseMedicalContraband ]
