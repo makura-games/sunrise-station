@@ -485,7 +485,7 @@ public sealed partial class SchizophreniaComponent : Component
     /// На сколько тайлов/сек скорость чёрного силуэта меньше скорости бега цели.
     /// </summary>
     [DataField]
-    public float ShadowStalkerSpeedOffset = 0.2f;
+    public float ShadowStalkerSpeedOffset = 0.02f;
 
     /// <summary>
     /// Минимальный радиус спавна чёрного силуэта от игрока (в тайлах, на краю обзора).
