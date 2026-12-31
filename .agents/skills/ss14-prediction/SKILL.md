@@ -1,6 +1,6 @@
 ---
 name: ss14-prediction
-description: Architecture guide for client-side prediction in Space Station 14 — prediction loop, timing properties, predicted entities, state reconciliation, randomness, and common pitfalls
+description: Architecture guide for client-side prediction in Space Station 14 — prediction loop, timing properties, predicted entities, state reconciliation, randomness, and common pitfalls. Use before adding a popup, sound, DoAfter, or interaction check, and when choosing between Content.Shared and Content.Server
 ---
 
 # Prediction (Client-Side Prediction) in SS14
@@ -157,6 +157,23 @@ if (_timing.IsFirstTimePredicted)
 
 ### Popups
 
+The popup API predicts only when the calling code runs on the client, so the call must live in `Content.Shared`.
+The same call in `Content.Server` compiles and works, but the player sees the popup after a network round trip.
+
+```csharp
+// ❌ Content.Server: ответ на действие игрока придёт с задержкой
+private void OnUseInHand(Entity<FooComponent> ent, ref UseInHandEvent args)
+{
+    _popup.PopupEntity(Loc.GetString("foo-empty"), ent, args.User);
+}
+
+// ✅ Content.Server: клиент не может предсказать момент, причина указана
+// Server-only: срабатывает по серверному таймеру.
+_popup.PopupEntity(Loc.GetString("foo-overheated"), ent);
+```
+
+In `Content.Shared`:
+
 ```csharp
 // ✅ Popup API самостоятельно обрабатывает предикт и подавление дублей.
 _popup.PopupEntity(message, uid, PopupType.Medium);
@@ -167,9 +184,13 @@ _popup.PopupEntity(message, uid, user);
 
 Use `PopupEntity`, `PopupCoordinates`, or `PopupCursor` directly. The old
 `PopupPredicted*` and `PopupClient` wrappers are obsolete. When replacing them,
-preserve their filtering semantics: a `PopupClient` recipient is a real audience
-filter, while the recipient argument of the old `PopupPredicted` overloads was
-only a prediction key and should not become a recipient filter.
+preserve the filtering semantics of the specific overload. The recipient of the
+single-message `PopupPredicted` overloads and `PopupPredictedCoordinates` was used
+for prediction and should not automatically become an audience filter. By contrast,
+`PopupClient`, `PopupPredictedCursor`, and the two-message
+`PopupPredicted(recipientMessage, othersMessage, ..., recipient)` overload use the
+recipient to select the actual audience. Preserve that filter and, for two messages,
+the distinction between the recipient's message and the message shown to others.
 
 ## Predicted randomness
 

@@ -16,6 +16,7 @@ Always-on rules for `sunrise-station`. Subsystem skills live in `.agents/skills/
 ## C# Invariants & Documentation
 
 - Interactions must follow `OnEvent -> TryDo -> CanDo -> Do` (`CanDo` must not mutate component state).
+- Feedback to a player action (popup, sound, `DoAfter`, `CanDo` checks) belongs in `Content.Shared`, otherwise it is not predicted. A popup or sound in `Content.Server` is allowed only when the client cannot predict the event: state why in a `// Server-only: ...` comment. Read `ss14-prediction` before adding one.
 - Declare `EntityQuery<T>` via `[Dependency]` only in `EntitySystem` / `GameRuleSystem` (never in commands, HTN operators, UI, overlays, or helpers), and do not mix it with `EntityQueryEnumerator`.
 - Read `ss14-ecs-systems` when writing or modifying C# systems or components.
 - Write comments, XML docs, and marker reason phrases in `_Sunrise` and `Sunrise edit`/`added` blocks in Russian; keep upstream comments, logs, identifiers, APIs, loc-keys, and canonical markers in English; use `"спонсор"` (not `donor`/`donator`) for `Sponsor*`.
@@ -28,4 +29,5 @@ Always-on rules for `sunrise-station`. Subsystem skills live in `.agents/skills/
 ## Verification
 
 - Verify changed areas at the end (run at most 1–2 tests at a time, and stop any launched processes).
+- Read `ss14-pr-review` when reviewing a PR or preparing one for review.
 - Read `.agents/TESTING.md` before running build, lint, client, test, or publish commands.

@@ -65,8 +65,8 @@ Dependencies are resolved automatically before `Initialize()` is called. Always 
 
 Keep a stable order of blocks in each `*System` so that the code is read quickly and equally in all subsystems :)
 
-1. Dependencies (`[Dependency]` fields).
-2. Constants + `static readonly` fields.
+1. Constants + `static readonly` fields.
+2. Dependencies (`[Dependency]` fields).
 3. Runtime-cached fields and long-lived status fields.
 4. `Initialize()`, `Shutdown()`.
 5. Event handlers (`On...`, `Handle...`, network and component events).
@@ -82,13 +82,13 @@ Example:
 ```csharp
 public sealed class ExampleSystem : EntitySystem
 {
-    // 1) Dependencies
-    [Dependency] private SharedPopupSystem _popup = default!;
-    [Dependency] private IGameTiming _timing = default!;
-
-    // 2) Constants + static readonly
+    // 1) Constants + static readonly
     private const float TimeoutSeconds = 1.0f;
     private static readonly ProtoId<TagPrototype> SpecialTag = "Special";
+
+    // 2) Dependencies
+    [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     // 3) Runtime cache/state
     private readonly Dictionary<EntityUid, TimeSpan> _cooldowns = new();
@@ -508,7 +508,7 @@ public bool TryWield(Entity<WieldableComponent?> wieldable, EntityUid user)
     var ev = new ItemWieldedEvent(user);
     RaiseLocalEvent(wieldable, ref ev);
 
-    _popup.PopupPredicted(Loc.GetString("wieldable-component-successful-wield", ("item", wieldable.Owner)), user, user);
+    _popup.PopupEntity(Loc.GetString("wieldable-component-successful-wield", ("item", wieldable.Owner)), user);
     return true;
 }
 
