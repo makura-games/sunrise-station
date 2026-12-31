@@ -158,7 +158,7 @@ entities:
       parent: 1
       pos: -50.94807,-66.956604
     - type: BecomesStation
-      id: FishSnowball
+      id: SunriseSnowball
     - type: MapGrid
       chunks:
         0,1:
