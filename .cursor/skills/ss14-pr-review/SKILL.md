@@ -1,0 +1,11 @@
+---
+name: ss14-pr-review
+description: Review of sunrise-station pull requests and self-check before opening one — choosing PRs from the queue, automated checks, maintainer norms from 1468 merged PRs, finding format, repeated review. Use when asked to review a PR or a diff, pick PRs to review, answer review comments, or prepare changes for review.
+---
+
+# Cursor Bridge
+
+Canonical source skill file:
+../../../.agents/skills/ss14-pr-review/SKILL.md.
+
+Use that file as the entrypoint and load resources from the same source skill directory.
