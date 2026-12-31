@@ -249,7 +249,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         if (args.SenderSession.AttachedEntity is not {} user)
             return;
 
-        if (TryGetWeapon(user, out var weaponUid, out var weapon))
+        if (TryGetDisarmWeapon(user, msg, out var weaponUid, out var weapon)) // Sunrise edit - сверяем предмет до расходования задержки
             AttemptAttack(user, weaponUid, weapon, msg, args.SenderSession);
     }
 
@@ -529,7 +529,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
                     $"{ToPrettyString(user):actor} melee attacked (light) using {ToPrettyString(meleeUid):tool} and missed");
             }
             var missEvent = new MeleeHitEvent(new List<EntityUid>(), user, meleeUid, damage, null);
-            RaiseLocalEvent(meleeUid, missEvent);
+            RaiseCombatHit(missEvent); // Sunrise edit - регистрируем промах после обработчиков
             _meleeSound.PlaySwingSound(user, meleeUid, component);
             return;
         }
@@ -538,7 +538,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
         // Raise event before doing damage so we can cancel damage if the event is handled
         var hitEvent = new MeleeHitEvent(new List<EntityUid> { target.Value }, user, meleeUid, damage, null);
-        RaiseLocalEvent(meleeUid, hitEvent);
+        var combatHit = RaiseCombatHit(hitEvent); // Sunrise edit - снимок до обработчиков попадания
 
         if (hitEvent.Handled)
             return;
@@ -562,9 +562,11 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         RaiseLocalEvent(target.Value, attackedEvent);
 
         var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
+        BeforeCombatDamage(hitEvent, target.Value, ref combatHit, ref modifiedDamage); // Sunrise added - до применения брони
 
         if (Damageable.TryChangeDamage(target.Value, modifiedDamage, out var damageResult, origin:user, ignoreResistances:resistanceBypass))
         {
+            combatHit.RecordDamage(target.Value, damageResult); // Sunrise added - прямой урон после брони
             // If the target has stamina and is taking blunt damage, they should also take stamina damage based on their blunt to stamina factor
             if (damageResult.DamageDict.TryGetValue("Blunt", out var bluntDamage))
             {
@@ -600,6 +602,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
                 UndamagedAttack((meleeUid, component), target.Value, user);
             }
         }
+        FinishCombatHit(hitEvent, combatHit); // Sunrise added - итог одиночного удара
     }
 
 
@@ -641,7 +644,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
                     $"{ToPrettyString(user):actor} melee attacked (heavy) using {ToPrettyString(meleeUid):tool} and missed");
             }
             var missEvent = new MeleeHitEvent(new List<EntityUid>(), user, meleeUid, damage, direction);
-            RaiseLocalEvent(meleeUid, missEvent);
+            RaiseCombatHit(missEvent); // Sunrise edit - регистрируем взмах без целей
 
             // immediate audio feedback
             _meleeSound.PlaySwingSound(user, meleeUid, component);
@@ -699,7 +702,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
         // Raise event before doing damage so we can cancel damage if the event is handled
         var hitEvent = new MeleeHitEvent(targets, user, meleeUid, damage, direction);
-        RaiseLocalEvent(meleeUid, hitEvent);
+        var combatHit = RaiseCombatHit(hitEvent); // Sunrise edit - снимки целей до обработчиков взмаха
 
         if (hitEvent.Handled)
             return true;
@@ -720,6 +723,9 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
         var appliedDamage = new DamageSpecifier();
 
+        // Sunrise added start - выбираем основную цель взмаха до реакций боевых искусств
+        PrepareWideCombatTargets(hitEvent, targets, weapon, component, ref combatHit);
+        // Sunrise added end
         for (var i = targets.Count - 1; i >= 0; i--)
         {
             var entity = targets[i];
@@ -727,7 +733,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             // primarily because this was an untargeted wideswing: if a subscriber to that event cared about
             // the potential target (such as for pacifism), they need to be made aware of the target here.
             // In that case, just continue.
-            if (!Blocker.CanAttack(user, entity, (weapon, component)))
+            if (!combatHit.TargetsChecked && !Blocker.CanAttack(user, entity, (weapon, component))) // Sunrise edit - не дублируем проверку взмаха
             {
                 targets.RemoveAt(i);
                 continue;
@@ -736,11 +742,16 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             var attackedEvent = new AttackedEvent(meleeUid, user, GetCoordinates(ev.Coordinates));
             RaiseLocalEvent(entity, attackedEvent);
             var modifiedDamage = DamageSpecifier.ApplyModifierSets(damage + hitEvent.BonusDamage + attackedEvent.BonusDamage, hitEvent.ModifiersList);
+            BeforeCombatDamage(hitEvent, entity, ref combatHit, ref modifiedDamage); // Sunrise added - общая атака по нескольким целям
 
             var damageResult = Damageable.ChangeDamage(entity, modifiedDamage, origin: user, ignoreResistances: resistanceBypass);
+            // Sunrise added start - защитная реакция дополнительной цели после брони
+            FinishSecondaryHit(hitEvent, entity, combatHit, damageResult);
+            // Sunrise added end
 
             if (damageResult.GetTotal() > FixedPoint2.Zero)
             {
+                combatHit.RecordDamage(entity, damageResult); // Sunrise added - учитываем урон выбранной цели
                 // If the target has stamina and is taking blunt damage, they should also take stamina damage based on their blunt to stamina factor
                 if (damageResult.DamageDict.TryGetValue("Blunt", out var bluntDamage))
                 {
@@ -786,6 +797,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             }
         }
 
+        FinishCombatHit(hitEvent, combatHit); // Sunrise added - один результат на весь взмах
         return true;
     }
 
@@ -885,8 +897,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
     {
         var target = GetEntity(ev.Target);
 
-        if (Deleted(target) ||
-            user == target)
+        if (Deleted(target)) // Sunrise edit - разоружение себя проверяем отдельно
         {
             return false;
         }
@@ -941,6 +952,10 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         if (attemptEvent.Cancelled)
             return false;
 
+        // Sunrise added start - действие по себе без толчка
+        if (user == target)
+            return DoSelfDisarm(user, meleeUid, inTargetHand);
+        // Sunrise added end
         // var chance = CalculateDisarmChance(user, target.Value, inTargetHand, combatMode); // Sunrise edit - обычный толчок всегда проходит
 
         // At this point we diverge
@@ -955,6 +970,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         // if (_random.Prob(chance))
         //     return false;
         // var eventArgs = new DisarmedEvent(target.Value, user, 1 - chance);
+        var snapshot = _combatActions.Capture(user, target);
         var eventArgs = DoSunriseShove(user, target.Value, inTargetHand);
         // Sunrise edit end
         RaiseLocalEvent(target.Value, ref eventArgs);
@@ -994,6 +1010,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             AdminLogger.Add(LogType.DisarmedKnockdown, LogImpact.Medium, $"{ToPrettyString(user):user} knocked down {ToPrettyString(target):target}");
         }
 
+        ResolveSunriseShove(user, target.Value, meleeUid, snapshot); // Sunrise added - успешный толчок даже без перемещения
         return true;
     }
 

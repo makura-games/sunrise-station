@@ -1,0 +1,7 @@
+- type: sunriseMartialRules
+  id: SunriseBaseRules
+  comboWindow: 5
+  historySize: 4
+  resetOn: [TargetChange, WeaponHit, LeaveCombat, Death]
+  consume: All
+  exclusiveGroup: SunriseMartialArts

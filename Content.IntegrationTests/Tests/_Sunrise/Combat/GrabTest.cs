@@ -2,11 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Content.IntegrationTests.Tests.Helpers;
 using Content.IntegrationTests.Tests.Interaction;
+using Content.Server._Sunrise.Combat.MartialArts.Components;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Server.Zombies;
 using Content.Shared._Sunrise.Combat;
+using Content.Shared._Sunrise.Combat.MartialArts.Conditions;
+using Content.Shared._Sunrise.Combat.MartialArts.Events;
 using Content.Shared._Sunrise.Movement.Carrying;
 using Content.Shared._Sunrise.Movement.Pulling;
 using Content.Shared.ActionBlocker;
@@ -38,24 +42,56 @@ namespace Content.IntegrationTests.Tests._Sunrise.Combat;
 
 public sealed class GrabTest : InteractionTest
 {
+    private sealed class CombatListenerSystem : TestListenerSystem<SunriseCombatResolvedEvent>;
+    private sealed class DamageListenerSystem : TestListenerSystem<SunriseBeforeMeleeDamageEvent>;
+
     [Test]
-    public async Task RepeatedChokeDrainsStaminaAndAllowsUnarmedAttack()
+    public async Task OnlyDirectWeaponHitCountsAsAnAttack()
+    {
+        var target = ToServer(await SpawnTarget("MobHuman"));
+        var coords = ToServer(TargetCoords);
+        var user = await SpawnEntity("MobHuman", coords.Offset(new Vector2(0.5f, 0)));
+        var weapon = await SpawnEntity("Crowbar", coords);
+        await Server.WaitPost(() =>
+        {
+            SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(user, true);
+            HandSys.TryPickupAnyHand(user, weapon);
+            SEntMan.EnsureComponent<TestListenerComponent>(user);
+            var melee = SEntMan.GetComponent<MeleeWeaponComponent>(weapon);
+            melee.NextAttack = TimeSpan.Zero;
+            SEntMan.System<SharedMeleeWeaponSystem>().AttemptLightAttack(user, weapon, melee, target);
+            var extra = new Content.Shared.Damage.DamageSpecifier { DamageDict = { ["Blunt"] = 1 } };
+            SEntMan.System<DamageableSystem>().ChangeDamage(target, extra, origin: user);
+        });
+        await Server.WaitAssertion(() =>
+        {
+            var result = GetEvents<SunriseCombatResolvedEvent>(user).Single();
+            Assert.That(result.Action, Is.EqualTo(SunriseCombatAction.WeaponHit));
+            Assert.That(result.Weapon, Is.EqualTo(weapon));
+            var input = GetEvents<MartialInputEvent>(user).Single().Context;
+            Assert.That(input.Source, Is.EqualTo(weapon));
+            Assert.That(input.Kind, Is.EqualTo(MartialInput.WeaponHit));
+            Assert.That(input.DealtDamage, Is.True);
+            AssertEvent<SunriseBeforeMeleeDamageEvent>(user);
+        });
+    }
+
+    [Test]
+    public async Task GrabStagesRepeatAndUnarmedHitHaveDistinctResults()
     {
         var target = ToServer(await SpawnTarget("MobHuman"));
         var holder = await SpawnEntity("MobHuman", ToServer(TargetCoords).Offset(new Vector2(0.6f, 0)));
         var attacked = false;
-        var staminaLoss = 0f;
         await Server.WaitPost(() =>
         {
+            SEntMan.EnsureComponent<TestListenerComponent>(holder);
             SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(holder, true);
             Grab(holder, target);
+            var blocked = new SunriseGrabInputEvent(target);
+            SEntMan.EventBus.RaiseLocalEvent(holder, ref blocked);
             Grab(holder, target);
             Grab(holder, target);
-
-            var stamina = SEntMan.GetComponent<StaminaComponent>(target);
-            var before = stamina.StaminaDamage;
             Grab(holder, target);
-            staminaLoss = stamina.StaminaDamage - before;
 
             var melee = SEntMan.System<SharedMeleeWeaponSystem>();
             if (!melee.TryGetWeapon(holder, out var weapon, out var component) || weapon != holder)
@@ -66,10 +102,98 @@ public sealed class GrabTest : InteractionTest
         });
         await Server.WaitAssertion(() =>
         {
-            Assert.That(staminaLoss, Is.EqualTo(10f).Within(0.01f));
-            Assert.That(SEntMan.GetComponent<SunriseGrabbedComponent>(target).Stage, Is.EqualTo(SunriseGrabStage.Suffocate));
-            Assert.That(HandSys.CountFreeHands(holder), Is.Zero);
+            var events = GetEvents<SunriseCombatResolvedEvent>(holder).ToArray();
             Assert.That(attacked, Is.True);
+            Assert.That(HandSys.CountFreeHands(holder), Is.Zero);
+            Assert.That(events.Select(e => e.Action), Is.EqualTo(new[]
+            {
+                SunriseCombatAction.Grab, SunriseCombatAction.Grab, SunriseCombatAction.Grab,
+                SunriseCombatAction.GrabRepeat, SunriseCombatAction.UnarmedHit,
+            }));
+            Assert.That(events.Select(e => e.ActionId), Is.Unique);
+            var inputs = GetEvents<MartialInputEvent>(holder).Select(e => e.Context).ToArray();
+            Assert.That(inputs.Select(i => i.ActionId), Is.EqualTo(events.Select(e => e.ActionId)));
+            Assert.That(inputs.Select(i => i.Stage), Is.EqualTo(new[]
+            {
+                SunriseGrabStage.Soft, SunriseGrabStage.Hard, SunriseGrabStage.Suffocate,
+                SunriseGrabStage.Suffocate, SunriseGrabStage.Suffocate,
+            }));
+            Assert.That(inputs.Select(i => i.StageChanged), Is.EqualTo(new[] { true, true, true, false, false }));
+            Assert.That(inputs[3].Kind, Is.EqualTo(MartialInput.GrabRepeat));
+            Assert.That(SEntMan.HasComponent<MartialRuntimeComponent>(holder), Is.False);
+            Assert.That(events[0].PreviousStage, Is.Null);
+            Assert.That(events[2].PreviousStage, Is.EqualTo(SunriseGrabStage.Hard));
+            Assert.That(events[2].Stage, Is.EqualTo(SunriseGrabStage.Suffocate));
+            var before = GetEvents<SunriseBeforeMeleeDamageEvent>(holder).Single();
+            Assert.That(before.ActionId, Is.EqualTo(events.Last().ActionId));
+            Assert.That(before.Target, Is.EqualTo(target));
+        });
+    }
+
+    [Test]
+    public async Task InternalGrabUpgradeChecksHandsAndOwner()
+    {
+        var target = ToServer(await SpawnTarget("MobHuman"));
+        var coords = ToServer(TargetCoords);
+        var holder = await SpawnEntity("MobHuman", coords.Offset(new Vector2(0.5f, 0)));
+        var other = await SpawnEntity("MobHuman", coords.Offset(new Vector2(-0.5f, 0)));
+        var item = await SpawnEntity("Crowbar", coords);
+        var attempts = new List<bool>();
+        await Server.WaitPost(() =>
+        {
+            var grabs = SEntMan.System<SharedGrabSystem>();
+            SEntMan.EnsureComponent<TestListenerComponent>(holder);
+            var combat = SEntMan.System<SharedCombatModeSystem>();
+            combat.SetInCombatMode(holder, true);
+            combat.SetInCombatMode(other, true);
+            Grab(holder, target);
+            HandSys.TryPickupAnyHand(holder, item);
+            attempts.Add(grabs.TryTightenGrab(holder, target, SunriseGrabStage.Suffocate));
+            HandSys.TryDrop(holder, item);
+            attempts.Add(grabs.TryTightenGrab(other, target, SunriseGrabStage.Suffocate));
+            attempts.Add(grabs.TryTightenGrab(holder, target, SunriseGrabStage.Suffocate));
+            attempts.Add(grabs.TryCombatThrow(other, target, Vector2.UnitX,
+                new SunriseCombatThrowSettings(4f, 7f, RequireGrab: false)));
+            attempts.Add(grabs.TryCombatThrow(holder, target, Vector2.Zero, new SunriseCombatThrowSettings(4f, 7f)));
+        });
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(attempts, Is.EqualTo(new[] { false, false, true, false, false }));
+            Assert.That(HandSys.CountFreeHands(holder), Is.Zero);
+            var events = GetEvents<SunriseCombatResolvedEvent>(holder).ToArray();
+            Assert.That(events, Has.Length.EqualTo(2));
+            Assert.That(events[1].Internal, Is.True);
+            Assert.That(GetEvents<MartialInputEvent>(holder).Single().Context.Stage, Is.EqualTo(SunriseGrabStage.Soft));
+            Assert.That(events[1].PreviousStage, Is.EqualTo(SunriseGrabStage.Soft));
+            Assert.That(events[1].Stage, Is.EqualTo(SunriseGrabStage.Suffocate));
+        });
+    }
+
+    [Test]
+    public async Task MissAndShoveAreNotMeleeHits()
+    {
+        var target = ToServer(await SpawnTarget("MobHuman"));
+        var coords = ToServer(TargetCoords);
+        var user = await SpawnEntity("MobHuman", coords);
+        await Server.WaitPost(() =>
+        {
+            SEntMan.EnsureComponent<TestListenerComponent>(user);
+            SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(user, true);
+            var melee = SEntMan.System<SharedMeleeWeaponSystem>();
+            var weapon = SEntMan.GetComponent<MeleeWeaponComponent>(user);
+            melee.AttemptLightAttackMiss(user, user, weapon, coords.Offset(Vector2.UnitY));
+            weapon.NextAttack = TimeSpan.Zero;
+            melee.AttemptDisarmAttack(user, user, weapon, target);
+        });
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(GetEvents<SunriseCombatResolvedEvent>(user).Select(e => e.Action),
+                Is.EqualTo(new[] { SunriseCombatAction.Miss, SunriseCombatAction.Disarm }));
+            var inputs = GetEvents<MartialInputEvent>(user).Select(e => e.Context).ToArray();
+            Assert.That(inputs.Select(input => input.Kind),
+                Is.EqualTo(new[] { MartialInput.Miss, MartialInput.Disarm }));
+            Assert.That(inputs[0].Target, Is.Null);
+            AssertEvent<SunriseBeforeMeleeDamageEvent>(user, count: 0);
         });
     }
 
@@ -222,6 +346,7 @@ public sealed class GrabTest : InteractionTest
             Grab(holder, target);
             Grab(holder, target);
             HandSys.TryPickupAnyHand(holder, spear);
+            SEntMan.EnsureComponent<TestListenerComponent>(holder);
             Hit(holder, spear, other);
             stillGrabbed = SEntMan.HasComponent<SunriseGrabbedComponent>(target);
             hitTarget = SEntMan.System<SharedMeleeWeaponSystem>().AttemptLightAttack(holder, spear,
@@ -230,6 +355,9 @@ public sealed class GrabTest : InteractionTest
         await Server.WaitAssertion(() =>
         {
             Assert.That(stillGrabbed, Is.True);
+            AssertEvent<SunriseBeforeMeleeDamageEvent>(holder, count: 0);
+            Assert.That(GetEvents<SunriseCombatResolvedEvent>(holder).Single().Action, Is.EqualTo(SunriseCombatAction.Finisher));
+            AssertEvent<MartialInputEvent>(holder, count: 0);
             Assert.That(hitTarget, Is.True);
             Assert.That(SEntMan.System<DamageableSystem>().GetTotalDamage(target).Float(), Is.Positive);
             Assert.That(HandSys.IsHolding(holder, spear), Is.True);
@@ -275,6 +403,7 @@ public sealed class GrabTest : InteractionTest
                 Grab(holder, target);
             }
 
+            SEntMan.EnsureComponent<TestListenerComponent>(holder);
             if (knifeStrike)
             {
                 pickupResult = HandSys.TryPickupAnyHand(holder, knife);
@@ -297,6 +426,10 @@ public sealed class GrabTest : InteractionTest
         {
             Assert.That(pickupResult, Is.True);
             Assert.That(attackSucceeded, Is.True);
+            var result = GetEvents<SunriseCombatResolvedEvent>(holder).Single();
+            Assert.That(result.Action, Is.EqualTo(SunriseCombatAction.Finisher));
+            Assert.That(result.Target, Is.EqualTo(target));
+            AssertEvent<SunriseBeforeMeleeDamageEvent>(holder, count: 0);
             Assert.That(SEntMan.System<DamageableSystem>().GetTotalDamage(target).Float(), Is.Positive);
             Assert.That(SEntMan.HasComponent<SunriseGrabbedComponent>(target), Is.False);
             Assert.That(SEntMan.GetComponent<PullableComponent>(target).Puller, Is.Null);
@@ -646,6 +779,7 @@ public sealed class GrabTest : InteractionTest
         await Server.WaitPost(() =>
         {
             SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(user, true);
+            SEntMan.EnsureComponent<TestListenerComponent>(user);
             if (shove)
             {
                 var melee = SEntMan.GetComponent<MeleeWeaponComponent>(user);
@@ -667,6 +801,11 @@ public sealed class GrabTest : InteractionTest
         await Server.WaitAssertion(() =>
         {
             var staminaDamage = SEntMan.GetComponent<StaminaComponent>(target).StaminaDamage;
+            AssertEvent<MartialInputEvent>(user, count: shove ? 1 : 2);
+            foreach (var uid in new[] { user, target })
+            {
+                Assert.That(SEntMan.HasComponent<MartialRuntimeComponent>(uid), Is.False);
+            }
             if (shove)
                 Assert.That(staminaDamage, Is.GreaterThan(initialDamage));
             else
