@@ -30,11 +30,11 @@ ingestion-verb-drink = Пить
         [true] { " " }Вам больше не хочется { $verb }.
        *[false] { "" }
     }
-edible-nom = Ням. { $flavors }{ -edible-satiated(satiated: $satiated, verb: "eat") }
+edible-nom = Ням. { $flavors }{ -edible-satiated(satiated: $satiated, verb: "есть") }
 edible-nom-other = Ням.
-edible-slurp = Слёрп. { $flavors }{ -edible-satiated(satiated: $satiated, verb: "drink") }
+edible-slurp = Слёрп. { $flavors }{ -edible-satiated(satiated: $satiated, verb: "пить") }
 edible-slurp-other = Слёрп.
-edible-swallow = Вы глотаете { $food }.{ -edible-satiated(satiated: $satiated, verb: "swallow") }
+edible-swallow = Вы глотаете { $food }.{ -edible-satiated(satiated: $satiated, verb: "глотать") }
 edible-gulp = Глоток. { $flavors }
 edible-gulp-other = Глоток.
 edible-has-used-storage = Вы не можете { $verb } { $food } с предметом внутри.
