@@ -38,7 +38,8 @@ public readonly record struct SunriseCombatThrowSettings(
     float MaxDistance,
     float Speed,
     bool RequireGrab = true,
-    bool ScaleByMass = false);
+    bool ScaleByMass = false,
+    bool CheckGrabProtection = true);
 
 /// <summary>Подтверждённое сервером действие. Взмах даёт один результат даже при нескольких попаданиях.</summary>
 [ByRefEvent]
@@ -64,7 +65,13 @@ public record struct SunriseBeforeMeleeDamageEvent(
     EntityUid Weapon,
     bool Wide,
     DamageSpecifier Damage,
-    CombatSnapshot? Snapshot = null);
+    CombatSnapshot? Snapshot = null,
+    bool Primary = true);
+
+/// <summary>Итог попадания по дополнительной цели взмаха для её защитных реакций.</summary>
+[ByRefEvent]
+public readonly record struct SunriseSecondaryHitEvent(long ActionId, EntityUid User, EntityUid Weapon,
+    CombatSnapshot Snapshot, bool DealtDamage);
 
 public sealed partial class SharedCombatActionSystem : EntitySystem
 {

@@ -10,6 +10,7 @@ using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Server.Zombies;
 using Content.Shared._Sunrise.Combat;
+using Content.Shared._Sunrise.Combat.MartialArts.Components;
 using Content.Shared._Sunrise.Combat.MartialArts.Conditions;
 using Content.Shared._Sunrise.Combat.MartialArts.Events;
 using Content.Shared._Sunrise.Movement.Carrying;
@@ -806,6 +807,11 @@ public sealed class GrabTest : InteractionTest
         {
             var staminaDamage = SEntMan.GetComponent<StaminaComponent>(target).StaminaDamage;
             AssertEvent<MartialInputEvent>(user, count: shove ? 1 : 2);
+            foreach (var uid in new[] { user, target })
+            {
+                Assert.That(SEntMan.HasComponent<MartialModifiersComponent>(uid), Is.False);
+                Assert.That(SEntMan.HasComponent<MartialPassiveComponent>(uid), Is.False);
+            }
             if (shove)
                 Assert.That(staminaDamage, Is.GreaterThan(initialDamage));
             else
@@ -839,6 +845,8 @@ public sealed class GrabTest : InteractionTest
             stage = SEntMan.GetComponent<SunriseGrabbedComponent>(target).Stage;
             if (throwVictim)
             {
+                // Защита, появившаяся после захвата, не запрещает обычный бросок из руки.
+                SEntMan.EnsureComponent<SunriseGrabProtectionComponent>(target).PreventsGrab = true;
                 throwResult = HandSys.ThrowHeldItem(holder, coords.Offset(new Vector2(-2f, 0)));
             }
             else

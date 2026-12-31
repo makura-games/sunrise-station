@@ -259,7 +259,8 @@ public sealed partial class SharedGrabSystem : EntitySystem
             return;
 
         args.Cancelled = true;
-        TryCombatThrow(ent.Owner, target, args.Direction, new(GrabThrowDistance, GrabThrowSpeed));
+        // Обычный бросок из руки сохраняет правила уже установленного захвата.
+        TryCombatThrow(ent.Owner, target, args.Direction, new(GrabThrowDistance, GrabThrowSpeed, CheckGrabProtection: false));
     }
 
     /// <summary>
@@ -303,7 +304,7 @@ public sealed partial class SharedGrabSystem : EntitySystem
             || !TryComp<PullableComponent>(target, out var pullable)
             || !HasComp<MobStateComponent>(target) || HasComp<ThrownItemComponent>(target)
             || Transform(target).Anchored || TryComp<BuckleComponent>(target, out var buckle) && buckle.Buckled
-            || !_blocker.CanAttack(user, target))
+            || !_blocker.CanAttack(user, target) || settings.CheckGrabProtection && IsProtectedFromGrab(user, target))
             return false;
 
         pulled = pullable;
@@ -395,6 +396,7 @@ public sealed partial class SharedGrabSystem : EntitySystem
     public bool CanTightenGrab(EntityUid user, EntityUid target, SunriseGrabStage stage)
     {
         return _net.IsServer && TryComp<PullerComponent>(user, out var puller) && puller.Pulling == target
+            && TryComp<PullableComponent>(target, out var pulled) && pulled.Puller == user
             && TryComp<SunriseGrabbedComponent>(target, out var grab) && stage > grab.Stage
             && stage is SunriseGrabStage.Hard or SunriseGrabStage.Suffocate
             && _interaction.InRangeUnobstructed(user, target)

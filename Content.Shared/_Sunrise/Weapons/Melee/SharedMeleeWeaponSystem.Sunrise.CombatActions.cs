@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._Sunrise.Combat;
+using Content.Shared._Sunrise.Combat.MartialArts.Components;
 using Content.Shared.Damage;
 using Content.Shared.Execution;
 using Content.Shared.FixedPoint;
@@ -11,7 +12,7 @@ namespace Content.Shared.Weapons.Melee;
 
 public abstract partial class SharedMeleeWeaponSystem
 {
-    // Номер атаки и первая подтверждённая цель живут только до завершения этого удара.
+    // Номер атаки и выбранная цель живут только до завершения этого удара.
     [Dependency] private SharedCombatActionSystem _combatActions = default!;
 
     private struct CombatHit
@@ -21,6 +22,7 @@ public abstract partial class SharedMeleeWeaponSystem
         public CombatSnapshot? Snapshot;
         public List<(EntityUid Target, CombatSnapshot Snapshot)>? Snapshots;
         public bool DealtDamage;
+        public bool TargetsChecked;
 
         public void RecordDamage(EntityUid target, DamageSpecifier result)
         {
@@ -53,23 +55,56 @@ public abstract partial class SharedMeleeWeaponSystem
         return attack;
     }
 
-    private void BeforeCombatDamage(MeleeHitEvent hit, EntityUid target, ref CombatHit attack, ref DamageSpecifier damage)
+    private void PrepareWideCombatTargets(MeleeHitEvent hit, List<EntityUid> targets, EntityUid weapon,
+        MeleeWeaponComponent component, ref CombatHit attack)
     {
-        if (_netMan.IsClient || hit.SunriseFinisherTarget != null || hit.User == target
-            || hit.Weapon == hit.User && !HasComp<MobStateComponent>(target)
-            || TryComp<ExecutionComponent>(hit.Weapon, out var execution) && execution.Executing)
+        if (_netMan.IsClient || targets.Count < 2)
             return;
 
-        if (attack.Target == null)
+        var active = HasActiveStyle(hit.User);
+        foreach (var target in targets)
         {
+            if (active)
+                break;
+            active = HasActiveStyle(target);
+        }
+        if (!active)
+            return;
+
+        // Сохраняем порядок обработки и исключаем запрещённые попадания до выбора цели.
+        for (var i = targets.Count - 1; i >= 0; i--)
+        {
+            var target = targets[i];
+            if (!Blocker.CanAttack(hit.User, target, (weapon, component)))
+            {
+                targets.RemoveAt(i);
+                continue;
+            }
+
+            if (IsCombatTarget(hit, target) && (attack.Target == null || IsPreferredCombatTarget(target, attack.Target.Value, attack)))
+                attack.Target = target;
+        }
+
+        attack.TargetsChecked = true;
+    }
+
+    private bool HasActiveStyle(EntityUid uid)
+        => TryComp<MartialKnowledgeComponent>(uid, out var knowledge) && knowledge.Active != null;
+
+    private bool IsCombatTarget(MeleeHitEvent hit, EntityUid target)
+        => hit.SunriseFinisherTarget == null && hit.User != target
+            && (hit.Weapon != hit.User || HasComp<MobStateComponent>(target))
+            && !(TryComp<ExecutionComponent>(hit.Weapon, out var execution) && execution.Executing);
+
+    private void BeforeCombatDamage(MeleeHitEvent hit, EntityUid target, ref CombatHit attack, ref DamageSpecifier damage)
+    {
+        if (_netMan.IsClient || !IsCombatTarget(hit, target))
+            return;
+
+        if (attack.Id == 0)
             attack.Id = _combatActions.NextId();
+        if (!attack.TargetsChecked && (attack.Target == null || hit.Direction != null && IsPreferredCombatTarget(target, attack.Target.Value, attack)))
             attack.Target = target;
-        }
-        else if (hit.Direction != null && IsPreferredCombatTarget(target, attack.Target.Value, attack))
-        {
-            // Выбираем цель по серверной позиции, а не по порядку списка от клиента.
-            attack.Target = target;
-        }
 
         if (attack.Target == target)
         {
@@ -78,9 +113,19 @@ public abstract partial class SharedMeleeWeaponSystem
         }
 
         var before = new SunriseBeforeMeleeDamageEvent(attack.Id, hit.User, target, hit.Weapon,
-            hit.Direction != null, damage, GetSnapshot(attack, target));
+            hit.Direction != null, damage, GetSnapshot(attack, target), attack.Target == target);
         RaiseLocalEvent(hit.User, ref before);
         damage = before.Damage;
+    }
+
+    private void FinishSecondaryHit(MeleeHitEvent hit, EntityUid target, CombatHit attack, DamageSpecifier result)
+    {
+        if (!attack.TargetsChecked || attack.Id == 0 || target == attack.Target || !HasActiveStyle(target)
+            || !IsCombatTarget(hit, target) || GetSnapshot(attack, target) is not { } snapshot)
+            return;
+
+        var ev = new SunriseSecondaryHitEvent(attack.Id, hit.User, hit.Weapon, snapshot, result.GetTotal() > FixedPoint2.Zero);
+        RaiseLocalEvent(target, ref ev);
     }
 
     private static CombatSnapshot? GetSnapshot(CombatHit attack, EntityUid target)

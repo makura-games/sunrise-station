@@ -723,6 +723,9 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
         var appliedDamage = new DamageSpecifier();
 
+        // Sunrise added start - выбираем основную цель взмаха до реакций боевых искусств
+        PrepareWideCombatTargets(hitEvent, targets, weapon, component, ref combatHit);
+        // Sunrise added end
         for (var i = targets.Count - 1; i >= 0; i--)
         {
             var entity = targets[i];
@@ -730,7 +733,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             // primarily because this was an untargeted wideswing: if a subscriber to that event cared about
             // the potential target (such as for pacifism), they need to be made aware of the target here.
             // In that case, just continue.
-            if (!Blocker.CanAttack(user, entity, (weapon, component)))
+            if (!combatHit.TargetsChecked && !Blocker.CanAttack(user, entity, (weapon, component))) // Sunrise edit - не дублируем проверку взмаха
             {
                 targets.RemoveAt(i);
                 continue;
@@ -742,6 +745,9 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             BeforeCombatDamage(hitEvent, entity, ref combatHit, ref modifiedDamage); // Sunrise added - общая атака по нескольким целям
 
             var damageResult = Damageable.ChangeDamage(entity, modifiedDamage, origin: user, ignoreResistances: resistanceBypass);
+            // Sunrise added start - защитная реакция дополнительной цели после брони
+            FinishSecondaryHit(hitEvent, entity, combatHit, damageResult);
+            // Sunrise added end
 
             if (damageResult.GetTotal() > FixedPoint2.Zero)
             {

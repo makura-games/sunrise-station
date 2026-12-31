@@ -1,4 +1,5 @@
 #nullable enable
+using System.Numerics;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.IntegrationTests.Tests.Helpers;
 using Content.IntegrationTests.Tests.Interaction;
@@ -29,13 +30,24 @@ public sealed class MartialExecutorTest : InteractionTest
 {
     protected override string PlayerPrototype => "MobHuman";
 
+    private sealed class BypassListenerSystem : TestListenerSystem<SunriseGrabProtectionBypassEvent>
+    {
+        public EntityUid? Allowed;
+
+        protected override void OnDirectedEvent(Entity<TestListenerComponent> ent, ref SunriseGrabProtectionBypassEvent args)
+        {
+            if (ent.Owner == Allowed && args.User == ent.Owner)
+                args.CanBypass = true;
+        }
+    }
+
     public MartialExecutorTest()
     {
         PreTestAddOverride(Side.Server, SunriseCCVars.DamagePositiveVariance.Name, 0f);
         PreTestAddOverride(Side.Server, SunriseCCVars.DamageNegativeVariance.Name, 0f);
     }
 
-    private sealed class DamageListenerSystem : TestListenerSystem<DamageDealtEvent>
+    internal sealed class DamageListenerSystem : TestListenerSystem<DamageDealtEvent>
     {
         public Action? AfterDamage;
 
@@ -80,6 +92,9 @@ public sealed class MartialExecutorTest : InteractionTest
           - SunriseExecutorControl
           - SunriseExecutorTransfer
           - SunriseExecutorThrow
+          - SunriseExecutorHeldThrow
+          - SunriseExecutorFreeThrow
+          - SunriseExecutorReleasedThrow
 
         - type: sunriseMartialMove
           id: SunriseExecutorDamage
@@ -182,7 +197,144 @@ public sealed class MartialExecutorTest : InteractionTest
           - !type:MartialSetGrabStage { stage: Hard }
           - !type:MartialReleaseGrab {}
           - !type:MartialThrow { distance: 2, speed: 4, requireGrab: false }
+
+        - type: sunriseMartialMove
+          id: SunriseExecutorHeldThrow
+          sequence: [Hug, Disarm]
+          staminaCost: 4
+          effects:
+          - !type:MartialDamage { damageType: Blunt, amount: 1 }
+          - !type:MartialThrow { distance: 2, speed: 4 }
+
+        - type: sunriseMartialEffectSet
+          id: SunriseExecutorFreeThrowSet
+          effects: [!type:MartialThrow { distance: 2, speed: 4, requireGrab: false }]
+
+        - type: sunriseMartialMove
+          id: SunriseExecutorFreeThrow
+          sequence: [Hug, Harm]
+          staminaCost: 4
+          effects:
+          - !type:MartialDamage { damageType: Blunt, amount: 1 }
+          - !type:MartialBranch
+            then: [!type:MartialRunSet { set: SunriseExecutorFreeThrowSet }]
+
+        - type: sunriseMartialMove
+          id: SunriseExecutorReleasedThrow
+          sequence: [Hug, Grab]
+          staminaCost: 4
+          effects:
+          - !type:MartialReleaseGrab {}
+          - !type:MartialRunSet { set: SunriseExecutorFreeThrowSet }
         """;
+
+    [TestCase("SunriseExecutorHeldThrow", true)]
+    [TestCase("SunriseExecutorReleasedThrow", true)]
+    [TestCase("SunriseExecutorFreeThrow", false)]
+    public async Task I04ProtectionAndPersonalBypass(string move, bool held)
+    {
+        await AddAtmosphere();
+        var target = ToServer(await SpawnTarget("MobHuman"));
+        var other = await SpawnEntity("MobHuman", ToServer(PlayerCoords));
+        var denied = MartialExecutionResult.Completed;
+        var allowed = MartialExecutionResult.Rejected;
+        var tightened = false;
+        var foreign = false;
+        var hands = 0;
+        DamageSpecifier before = new();
+        await Server.WaitPost(() =>
+        {
+            foreach (var user in new[] { SPlayer, other })
+            {
+                SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(user, true);
+                SEntMan.EnsureComponent<TestListenerComponent>(user);
+            }
+            if (held)
+            {
+                var grab = new SunriseGrabInputEvent(target);
+                SEntMan.EventBus.RaiseLocalEvent(SPlayer, ref grab);
+                SEntMan.System<SharedGrabSystem>().TryTightenGrab(SPlayer, target, SunriseGrabStage.Hard);
+            }
+            Grant(SPlayer);
+            hands = HandSys.CountFreeHands(SPlayer);
+            SEntMan.EnsureComponent<SunriseGrabProtectionComponent>(target).PreventsGrab = true;
+            before = Damage(target);
+            tightened = SEntMan.System<SharedGrabSystem>().TryTightenGrab(SPlayer, target, SunriseGrabStage.Suffocate);
+            denied = Execute(move, 100, target);
+        });
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(denied, Is.EqualTo(MartialExecutionResult.Rejected));
+            Assert.That(tightened, Is.False);
+            Assert.That(HandSys.CountFreeHands(SPlayer), Is.EqualTo(hands));
+            Assert.That(StaminaDamage(SPlayer), Is.Zero);
+            Assert.That(Damage(target), Is.EqualTo(before));
+            Assert.That(SEntMan.HasComponent<ThrownItemComponent>(target), Is.False);
+            if (held)
+            {
+                Assert.That(SEntMan.System<SharedCombatActionSystem>().HeldTarget(SPlayer), Is.EqualTo(target));
+                Assert.That(SEntMan.GetComponent<SunriseGrabbedComponent>(target).Stage, Is.EqualTo(SunriseGrabStage.Hard));
+            }
+        });
+        await Server.WaitPost(() =>
+        {
+            var bypass = SEntMan.System<BypassListenerSystem>();
+            bypass.Allowed = SPlayer;
+            try
+            {
+                var grabs = SEntMan.System<SharedGrabSystem>();
+                foreign = grabs.TryCombatThrow(other, target, Vector2.UnitX, new(2, 4, RequireGrab: false));
+                if (held)
+                    tightened = grabs.TryTightenGrab(SPlayer, target, SunriseGrabStage.Suffocate);
+                allowed = Execute(move, 101, target);
+            }
+            finally
+            {
+                bypass.Allowed = null;
+            }
+        });
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(foreign, Is.False);
+            Assert.That(tightened, Is.EqualTo(held));
+            Assert.That(allowed, Is.EqualTo(MartialExecutionResult.Completed));
+            Assert.That(StaminaDamage(SPlayer), Is.EqualTo(4));
+            Assert.That(SEntMan.GetComponent<ThrownItemComponent>(target).SunriseCombatImpact, Is.True);
+            Assert.That(SEntMan.System<SharedCombatActionSystem>().HeldTarget(SPlayer), Is.Null);
+            Assert.That(HandSys.CountFreeHands(SPlayer), Is.EqualTo(2));
+        });
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task I04ProtectionGainedDuringExecution(bool held)
+    {
+        var target = ToServer(await SpawnTarget("MobHuman"));
+        MartialExecutionResult result = default;
+        await Server.WaitPost(() =>
+        {
+            SEntMan.System<SharedCombatModeSystem>().SetInCombatMode(SPlayer, true);
+            if (held)
+            {
+                var grab = new SunriseGrabInputEvent(target);
+                SEntMan.EventBus.RaiseLocalEvent(SPlayer, ref grab);
+                SEntMan.System<SharedGrabSystem>().TryTightenGrab(SPlayer, target, SunriseGrabStage.Hard);
+            }
+            Grant(SPlayer);
+            SEntMan.EnsureComponent<TestListenerComponent>(target);
+            SEntMan.System<DamageListenerSystem>().AfterDamage =
+                () => SEntMan.EnsureComponent<SunriseGrabProtectionComponent>(target).PreventsGrab = true;
+            result = Execute(held ? "SunriseExecutorHeldThrow" : "SunriseExecutorFreeThrow", 100, target);
+        });
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(result, Is.EqualTo(MartialExecutionResult.Partial));
+            Assert.That(SEntMan.GetComponent<SunriseGrabProtectionComponent>(target).PreventsGrab, Is.True);
+            Assert.That(SEntMan.HasComponent<ThrownItemComponent>(target), Is.False);
+            Assert.That(HandSys.CountFreeHands(SPlayer), Is.EqualTo(held ? 1 : 2));
+            Assert.That(SEntMan.System<SharedCombatActionSystem>().HeldTarget(SPlayer), Is.EqualTo(held ? target : (EntityUid?) null));
+        });
+    }
 
     [Test]
     public async Task RepeatedActionDoesNotRepeatDamageOrCost()

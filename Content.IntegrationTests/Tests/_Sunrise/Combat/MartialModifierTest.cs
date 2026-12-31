@@ -663,10 +663,19 @@ public sealed class MartialModifierTest : InteractionTest
     [Test]
     public async Task M10ProjectedStacksAndOptionalRollback()
     {
+        // Пока клиент получает цель, в вакууме может пройти очередной тик баротравмы.
+        await AddAtmosphere();
         var target = ToServer(await SpawnTarget("MobHuman"));
         MartialExecutionResult result = default;
+        var delta = 0;
+
+        int Blunt() => SEntMan.System<DamageableSystem>()
+            .GetPositiveDamage((target, SEntMan.GetComponent<DamageableComponent>(target)))
+            .DamageDict.GetValueOrDefault("Blunt").Value;
+
         await Server.WaitPost(() =>
         {
+            SEntMan.EnsureComponent<TestListenerComponent>(target);
             Grant(SPlayer);
             SProtoMan.TryGetMapping<MartialMovePrototype>(MoveId, out var mapping);
             var move = Server.ResolveDependency<ISerializationManager>().Read<MartialMovePrototype>(mapping!, notNullableOverride: true);
@@ -682,15 +691,20 @@ public sealed class MartialModifierTest : InteractionTest
                 stack,
                 new MartialDamage { DamageType = "Blunt", Amount = new MartialValue { Constant = 10 } },
             ];
+            var before = Blunt();
             result = Execute(SPlayer, target, 1, move);
+            delta = Blunt() - before;
         });
         await Server.WaitAssertion(() =>
         {
             Assert.That(result, Is.EqualTo(MartialExecutionResult.Completed));
             Assert.That(Current.Entries.Single().Stacks, Is.EqualTo(2));
             Assert.That(Current.Stats.ExtraDamage, Is.EqualTo(4));
-            var damage = SEntMan.System<DamageableSystem>().GetPositiveDamage((target, SEntMan.GetComponent<DamageableComponent>(target)));
-            Assert.That(damage.DamageDict["Blunt"].Value, Is.EqualTo(1400));
+            // Проверяем единственный пакет приёма независимо от накопленного урона цели.
+            var packets = GetEvents<DamageDealtEvent>(target).Where(e => e.Origin == SPlayer).ToArray();
+            Assert.That(packets, Has.Length.EqualTo(1));
+            Assert.That(packets[0].Damage.DamageDict["Blunt"].Value, Is.EqualTo(1400));
+            Assert.That(delta, Is.EqualTo(1400));
         });
     }
 }

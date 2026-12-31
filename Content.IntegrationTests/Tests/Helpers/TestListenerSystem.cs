@@ -11,7 +11,9 @@ namespace Content.IntegrationTests.Tests.Helpers;
 /// </summary>
 public abstract partial class TestListenerSystem<TEvent> : EntitySystem where TEvent : notnull
 {
-    protected virtual System.Type[]? AfterSystems => null; // Sunrise added - порядок обработки тестового события
+    // Sunrise added start - записываем пакет после обработчиков, указанных в тесте
+    protected virtual System.Type[]? AfterSystems => null;
+    // Sunrise added end
 
     public override void Initialize()
     {

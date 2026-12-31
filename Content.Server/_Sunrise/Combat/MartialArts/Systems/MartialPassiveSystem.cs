@@ -44,6 +44,7 @@ public sealed partial class MartialPassiveSystem : EntitySystem
         SubscribeLocalEvent<MartialKnowledgeComponent, DownedEvent>((uid, comp, _) => Refresh((uid, comp), MartialDependency.Posture));
         SubscribeLocalEvent<MartialKnowledgeComponent, StoodEvent>((uid, comp, _) => Refresh((uid, comp), MartialDependency.Posture));
         SubscribeLocalEvent<TransformComponent, SunriseBeforeMeleeDamageEvent>(OnBefore);
+        SubscribeLocalEvent<MartialKnowledgeComponent, SunriseSecondaryHitEvent>(OnSecondaryHit);
         SubscribeLocalEvent<MetaDataComponent, SunriseCombatResolvedEvent>(OnResolved, before: [typeof(MartialInputSystem)]);
     }
 
@@ -80,8 +81,14 @@ public sealed partial class MartialPassiveSystem : EntitySystem
 
         DamageSpecifier? packet = args.Damage;
         TryHit(args.ActionId, args.User, args.Target, args.Weapon, args.Wide, false,
-            args.Snapshot ?? _actions.Capture(args.User, args.Target), ref packet);
+            args.Snapshot ?? _actions.Capture(args.User, args.Target), ref packet, args.Primary);
         args.Damage = packet!;
+    }
+
+    private void OnSecondaryHit(Entity<MartialKnowledgeComponent> ent, ref SunriseSecondaryHitEvent args)
+    {
+        DamageSpecifier? packet = null;
+        TryHit(args.ActionId, args.User, ent.Owner, args.Weapon, true, args.DealtDamage, args.Snapshot, ref packet, false);
     }
 
     private void OnResolved(Entity<MetaDataComponent> ent, ref SunriseCombatResolvedEvent args)
@@ -104,14 +111,15 @@ public sealed partial class MartialPassiveSystem : EntitySystem
     }
 
     private void TryHit(long id, EntityUid user, EntityUid target, EntityUid weapon, bool wide,
-        bool dealtDamage, CombatSnapshot snapshot, ref DamageSpecifier? packet)
+        bool dealtDamage, CombatSnapshot snapshot, ref DamageSpecifier? packet, bool primary = true)
     {
         var unarmed = user == weapon;
         var context = new MartialActionContext(id, _timing.CurTime, user, target, weapon,
             unarmed ? MartialInput.Harm : MartialInput.WeaponHit,
             unarmed ? MartialTrigger.UnarmedHit : MartialTrigger.WeaponHit,
             snapshot.User, snapshot.Target, snapshot.Stage, snapshot.Stage, wide, dealtDamage);
-        TryReact(context, ref packet);
+        if (primary)
+            TryReact(context, ref packet);
         if (snapshot.Target is not { } defender)
             return;
 
