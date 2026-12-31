@@ -93,8 +93,7 @@ public sealed partial class MartialModifierSystem
         });
 
         var catalog = _styles.Catalog;
-        Span<Channel> channels = stackalloc Channel[(int) MartialStat.IncomingDamage + 1];
-        channels.Clear();
+        var channels = new Channel[(int) MartialStat.IncomingDamage + 1];
         foreach (var (stat, limit) in catalog.Rules["SunriseBaseRules"].Limits)
             channels[(int) stat].Limit(limit);
 
