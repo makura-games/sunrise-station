@@ -30,6 +30,7 @@ Always-on rules for `sunrise-station`. Subsystem skills live in `.agents/skills/
 
 - Verify changed areas at the end (run at most 1–2 tests at a time, and stop any launched processes).
 - After changing C#, build the client and run `dotnet run Tools/_sunrise/check_startup.cs`. It finds duplicate subscriptions and code forbidden by the client sandbox: both compile, but crash the game at startup.
-- Fix compiler warnings in the lines you changed and remove `using` directives that became unused.
-- Read `ss14-pr-review` when reviewing a PR or preparing one for review.
+- Build with `-clp:ErrorsOnly`: a full build prints about a thousand old warnings.
+- Fix compiler warnings in the lines you changed and remove `using` directives that became unused. `check_build_warnings.py` lists only those.
+- Before opening a PR, follow `Before a PR` in `.agents/TESTING.md`. Read `ss14-pr-review` only to review a PR or a diff.
 - Read `.agents/TESTING.md` before running build, lint, client, test, or publish commands.

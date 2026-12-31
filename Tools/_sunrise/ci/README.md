@@ -19,14 +19,14 @@
 Перед отправкой PR. Находит то, что компилируется, но роняет игру при запуске: дубли подписок и код, запрещённый песочницей клиента. В CI отдельно не запускается, там с этим падают тесты:
 
 ```bash
-dotnet build Content.Client/Content.Client.csproj
+dotnet build Content.Client/Content.Client.csproj -clp:ErrorsOnly
 dotnet run Tools/_sunrise/check_startup.cs
 ```
 
 Предупреждения сборки только в своих строках. Без `--no-incremental` компилятор молчит о проектах, которые не пересобирал, а неиспользуемые `using` включает `build_warnings.targets`:
 
 ```bash
-dotnet build Content.Server/Content.Server.csproj --no-incremental "-p:CustomAfterMicrosoftCommonTargets=$PWD/Tools/_sunrise/ci/code_style/build_warnings.targets" > build.log
+dotnet build Content.Server/Content.Server.csproj --no-incremental -clp:ErrorsOnly "-flp:logfile=build.log;warningsonly;encoding=utf-8" "-p:CustomAfterMicrosoftCommonTargets=$PWD/Tools/_sunrise/ci/code_style/build_warnings.targets"
 python Tools/_sunrise/ci/code_style/check_build_warnings.py --log build.log --base upstream/master
 ```
 
