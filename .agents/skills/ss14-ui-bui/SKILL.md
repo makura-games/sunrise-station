@@ -143,9 +143,9 @@ Pattern:
 Anti-pattern:
 - direct `new Window().OpenCentered()` without `CreateWindow<T>()` and without linking the closure to the BUI.
 
-### No `Dispose` override
+### No `Dispose` override for windows
 
-A window from `this.CreateWindow<T>()` and a control from `this.CreateDisposableControl<T>()` are removed together with the BUI. An override that only calls `_window?.Dispose()` or `_window?.Close()` is not needed.
+A window from `this.CreateWindow<T>()` and a control from `this.CreateDisposableControl<T>()` are removed together with the BUI. An override that only calls `_window?.Dispose()` or `_window?.Close()` is not needed. It stays for what the BUI itself owns, such as a preview entity or a subscription to a system.
 Subscriptions of the window itself are removed in its `ExitedTree()`, see `ss14-ui-xaml`.
 
 ## Window data: component state (default)

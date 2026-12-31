@@ -21,9 +21,25 @@ static string GetScriptDirectory([CallerFilePath] string path = "") => Path.GetD
 
 static IEnumerable<string> EnumerateSources(string root, string project, string pattern = "*.cs")
 {
-    return Directory.EnumerateDirectories(Path.Combine(root, project))
+    var folder = Path.Combine(root, project);
+    var files = EnumerateFolder(folder, pattern);
+    var privateFolder = Path.Combine(root, "SunrisePrivate", project);
+    if (!Directory.Exists(privateFolder))
+        return files;
+
+    // Проект подключает приватные исходники и убирает файлы, которые они заменяют.
+    var replaced = Patterns.CompileRemove().Matches(File.ReadAllText(Path.Combine(folder, $"{project}.csproj")))
+        .Select(match => Path.Combine(folder, match.Groups["path"].Value.Replace('\\', Path.DirectorySeparatorChar)))
+        .ToHashSet();
+    return files.Where(file => !replaced.Contains(file)).Concat(EnumerateFolder(privateFolder, pattern));
+}
+
+static IEnumerable<string> EnumerateFolder(string folder, string pattern)
+{
+    return Directory.EnumerateDirectories(folder)
         .Where(directory => Path.GetFileName(directory) is not ("bin" or "obj"))
-        .SelectMany(directory => Directory.EnumerateFiles(directory, pattern, SearchOption.AllDirectories));
+        .SelectMany(directory => Directory.EnumerateFiles(directory, pattern, SearchOption.AllDirectories))
+        .Concat(Directory.EnumerateFiles(folder, pattern));
 }
 
 static bool HasDuplicateSubscriptions(string root)
@@ -66,7 +82,8 @@ static bool HasDuplicateSubscriptions(string root)
     return duplicates.Count > 0;
 }
 
-static string ShortName(Match match, string group) => match.Groups[group].Value.Split('.')[^1];
+// Один и тот же тип в разных файлах пишут с пространством имён и без него, в том числе внутри <>.
+static string ShortName(Match match, string group) => Patterns.Qualifier().Replace(match.Groups[group].Value, "");
 
 static bool IsRejectedBySandbox(string root)
 {
@@ -126,9 +143,21 @@ internal sealed record Subscription(string Component, string Event, string Side,
 
 internal static partial class Patterns
 {
-    [GeneratedRegex(@"(?<![\w.])(?:this\.|base\.)?SubscribeLocalEvent<\s*(?<comp>[\w.]+)\s*,\s*(?<event>[\w.]+(?:<[^<>]*>)?)\s*>\s*\(")]
+    // Пробелы и комментарии между атрибутами и методом.
+    private const string Gap = @"(?:\s|//[^\n]*\n|/\*[\s\S]*?\*/)*";
+    // Внутри атрибута бывают скобки: [SubscribeLocalEvent(before: [typeof(FooSystem)])].
+    private const string AttributeEnd = @"\b(?:[^\[\]]|\[[^\[\]]*\])*\]";
+    private const string EventType = @"(?<event>[\w.]+(?:<[^<>]*>)?)";
+
+    [GeneratedRegex(@"(?<![\w.])(?:this\.|base\.)?SubscribeLocalEvent\s*<\s*(?<comp>[\w.]+)\s*,\s*" + EventType + @"\s*>\s*\(")]
     public static partial Regex Call();
 
-    [GeneratedRegex(@"\[SubscribeLocalEvent\b[^\n]*\]\s*(?:\[[^\n]*\]\s*)*(?:\w+\s+)*void\s+\w+\s*\(\s*(?:Entity<\s*(?<comp>[\w.]+)\s*>\s*\w+|EntityUid\s+\w+\s*,\s*(?<comp>[\w.]+)\s+\w+)\s*,\s*(?:ref\s+|in\s+)?(?<event>[\w.]+(?:<[^<>]*>)?)\s+\w+")]
+    [GeneratedRegex(@"\[SubscribeLocalEvent" + AttributeEnd + Gap + @"(?:\[\w+" + AttributeEnd + Gap + @")*(?:\w+\s+)*void\s+\w+\s*\(\s*(?:Entity<\s*(?<comp>[\w.]+)\s*>\s*\w+|EntityUid\s+\w+\s*,\s*(?<comp>[\w.]+)\s+\w+)\s*,\s*(?:ref\s+|in\s+)?" + EventType + @"\s+\w+")]
     public static partial Regex Attribute();
+
+    [GeneratedRegex(@"(?:\w+\.)+|\s+")]
+    public static partial Regex Qualifier();
+
+    [GeneratedRegex("<Compile Remove=\"(?<path>[^\"]+)\"")]
+    public static partial Regex CompileRemove();
 }

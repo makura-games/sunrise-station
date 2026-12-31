@@ -19,10 +19,10 @@ Always-on rules for `sunrise-station`. Subsystem skills live in `.agents/skills/
 - Interactions must follow `OnEvent -> TryDo -> CanDo -> Do` (`CanDo` must not mutate component state).
 - Feedback to a player action (popup, sound, `DoAfter`, `CanDo` checks) belongs in `Content.Shared`, otherwise it is not predicted. A popup or sound in `Content.Server` is allowed only when the client cannot predict the event: state why in a `// Server-only: ...` comment. Read `ss14-prediction` before adding one.
 - Declare `EntityQuery<T>` via `[Dependency]` only in `EntitySystem` / `GameRuleSystem` (never in commands, HTN operators, UI, overlays, or helpers), and do not mix it with `EntityQueryEnumerator`.
-- Subscribe with `[SubscribeLocalEvent]` on the handler. Only one subscription per component and event may exist on each side: search the repository for the pair first. Read `ss14-events` before adding one.
+- Subscribe with `[SubscribeLocalEvent]` or `[SubscribeNetworkEvent]` on the handler. A call in `Initialize()` is only for what attributes do not support: generics, lambdas, a base event type, `Subs.*`. Only one subscription per component and event may exist on each side: search the repository for the pair first. Read `ss14-events` before adding one.
 - A class with `[Dependency]` fields must be `partial`, and the fields must not be `readonly`.
 - Do not use `Timer.Spawn`: store the time and check it in `Update()`. Use `try/finally` only to release a resource or with a `// Try-finally: ...` comment.
-- UI: styles live in `_Sunrise/Sheetlets` and `SunriseStyleClass`, cleanup in `ExitedTree()` and never in `Dispose()`, BUI data comes from component state. Read `ss14-ui-xaml` and `ss14-ui-bui` before writing UI.
+- UI: styles live in `_Sunrise/Sheetlets` and `SunriseStyleClass`, controls clean up in `ExitedTree()` and never in `Dispose()`, BUI data comes from component state. Read `ss14-ui-xaml` and `ss14-ui-bui` before writing UI.
 - Read `ss14-ecs-systems` when writing or modifying C# systems or components.
 - Write comments, XML docs, and marker reason phrases in `_Sunrise` and `Sunrise edit`/`added` blocks in Russian; keep upstream comments, logs, identifiers, APIs, loc-keys, and canonical markers in English; use `"спонсор"` (not `donor`/`donator`) for `Sponsor*`.
 - Read `ss14-documentation-writing` when documenting C#, SWSL, YAML, or FTL.

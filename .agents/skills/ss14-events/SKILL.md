@@ -54,7 +54,7 @@ The old call in `Initialize()` stays only where the attribute cannot work:
 * handler that takes a base type of the event;
 * `Subs.BuiEvents`, `Subs.CVar`.
 
-Do not leave an empty `Initialize()` and do not mix both formats in one new class. Existing systems, especially vanilla ones, are not rewritten just for this.
+Do not leave an empty `Initialize()`. In a new class, calls may stand next to attributes only for the cases above. Existing systems, especially vanilla ones, are not rewritten just for this.
 
 ### One subscription per component and event 🚨
 
@@ -65,6 +65,8 @@ Before adding a subscription, search for the pair in both formats:
 ```bash
 git grep -nE "SubscribeLocalEvent<DoorComponent, *DoorOpenedEvent>|Entity<DoorComponent> \w+, *(ref )?DoorOpenedEvent" -- "Content.*.cs"
 ```
+
+The search misses signatures split across lines, `check_startup.cs` finds them.
 
 If it already exists:
 1. The same system or its Shared base: extend that handler, or make it `virtual` and override it without subscribing again.

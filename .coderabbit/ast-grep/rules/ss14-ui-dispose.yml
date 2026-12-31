@@ -15,6 +15,26 @@ rule:
         - has:
             kind: modifier
             regex: '^override$'
+        # У элементов и BUI это `Dispose(bool)`, без параметра его переопределяют другие классы.
+        - has:
+            field: parameters
+            regex: 'bool'
+        # BUI может владеть не только окном, например сущностью для предпросмотра.
+        - not:
+            all:
+              - inside:
+                  kind: class_declaration
+                  stopBy: end
+                  has:
+                    kind: base_list
+                    regex: 'BoundUserInterface'
+              - has:
+                  kind: invocation_expression
+                  stopBy: end
+                  not:
+                    has:
+                      field: function
+                      regex: '\.(?:Dispose|Close|Orphan)$'
     - all:
         - kind: invocation_expression
         - has:

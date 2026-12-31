@@ -10,7 +10,9 @@ files:
 rule:
   all:
     - kind: invocation_expression
-    - regex: '^[\w.]+\.Popup(?:Entity|Coordinates|Cursor|Client|Predicted)\w*\s*\('
+    - has:
+        field: function
+        regex: '\.Popup(?:Entity|Coordinates|Cursor|Client|Predicted)\w*$'
     - has:
         field: arguments
         has:

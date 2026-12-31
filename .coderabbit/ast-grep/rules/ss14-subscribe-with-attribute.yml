@@ -1,8 +1,8 @@
 id: ss14-subscribe-with-attribute
 language: CSharp
 severity: warning
-message: "Subscribe with `[SubscribeLocalEvent]` on the handler instead of a call in `Initialize()`. The class must be `partial`."
-note: "Per `ss14-events`. Calls stay for generic handlers, lambdas, `virtual` handlers, handlers of a base event type, `Subs.BuiEvents` and `Subs.CVar`."
+message: "Subscribe with an attribute on the handler instead of a call in `Initialize()`: `[SubscribeLocalEvent]`, `[SubscribeNetworkEvent]`, or `[EventSubscription]` for `SubscribeAllEvent`. The class must be `partial`."
+note: "Per `ss14-events`. Calls stay for generic handlers and components, lambdas, handlers of a base event type, `Subs.BuiEvents` and `Subs.CVar`."
 files:
   - "Content.*/**/*.cs"
 rule:
@@ -21,6 +21,9 @@ rule:
               - has:
                   field: function
                   regex: '^Subscribe(?:Local|Network|All)Event<'
+                  # Параметр типа (`T`, `TComp`): атрибут его не поддерживает.
+                  not:
+                    regex: '\bT(?:[A-Z][a-z]\w*)?\b'
               - has:
                   field: arguments
                   has:

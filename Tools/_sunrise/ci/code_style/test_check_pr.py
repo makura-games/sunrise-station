@@ -85,8 +85,10 @@ class CheckPrTest(unittest.TestCase):
         cls.git("update-index", "--add", "--cacheinfo", f"160000,{cls.engines[name]},RobustToolbox")
         cls.git("commit", "-q", "-m", f"Движок {name}")
 
-    def check(self, files: dict[str, str] | None = None, engine: str | None = None, base: str = "master") -> tuple[list[str], int]:
-        """Создаёт PR и возвращает сработавшие правила и код завершения в строгом режиме."""
+    def check(
+        self, files: dict[str, str] | None = None, engine: str | None = None, base: str = "master", target: str = "master",
+    ) -> tuple[list[str], int]:
+        """Создаёт PR от base в target и возвращает сработавшие правила и код завершения в строгом режиме."""
         self.git("checkout", "-q", "-B", "pr", base)
         if files:
             self.commit(files, "PR")
@@ -94,7 +96,7 @@ class CheckPrTest(unittest.TestCase):
             self.set_engine(engine)
         env = {key: value for key, value in os.environ.items() if not key.startswith("GITHUB_")}
         result = subprocess.run(
-            [sys.executable, "Tools/_sunrise/ci/code_style/check_pr.py", "--base", "master", "--head", "pr", "--wizden", "wizden", "--strict"],
+            [sys.executable, "Tools/_sunrise/ci/code_style/check_pr.py", "--base", target, "--head", "pr", "--wizden", "wizden", "--strict"],
             cwd=self.repo, capture_output=True, text=True, encoding="utf-8", env=env,
         )
         self.assertEqual("", result.stderr)
@@ -116,8 +118,18 @@ class CheckPrTest(unittest.TestCase):
         self.assertEqual(([], 0), self.check({REMOVED: replace(LINES, 10, "    var value10 = ComputeFork(10);")}))
 
     def test_reports_vanilla_edit_without_marker(self) -> None:
-        text = replace(LINES, 25, "    var value25 = ComputeFork(25);")
-        self.assertEqual((["vanilla-edit-without-marker"], 0), self.check({SYSTEM: text}))
+        for name, lines in {"замена": ["    var value25 = ComputeFork(25);"], "удаление": []}.items():
+            with self.subTest(name):
+                self.assertEqual((["vanilla-edit-without-marker"], 0), self.check({SYSTEM: replace(LINES, 25, *lines)}))
+
+    def test_accepts_marked_or_moved_deletion(self) -> None:
+        for name, text in {
+            "с маркером": replace(LINES, 25, "    // Sunrise edit - причина"),
+            "перенос строки": replace(LINES, 25) + LINES[25] + "\n",
+            "удалено в Wizden": replace(LINES, 10),
+        }.items():
+            with self.subTest(name):
+                self.assertNotIn("vanilla-edit-without-marker", self.check({SYSTEM: text})[0])
 
     def test_accepts_every_marker_form(self) -> None:
         added = "    var fork = ComputeFork(25);"
@@ -130,10 +142,15 @@ class CheckPrTest(unittest.TestCase):
                 self.assertEqual(([], 0), self.check({SYSTEM: replace(LINES, 25, *lines)}))
 
     def test_accepts_edit_inside_existing_block(self) -> None:
-        block = ["    // Sunrise added start", *(f"    var fork{i} = ComputeFork({i});" for i in range(9)), "    // Sunrise added end"]
+        block = [
+            "    // Sunrise added start", *(f"    var fork{i} = ComputeFork({i});" for i in range(5)),
+            "    // Sunrise edit start", "    var nested = ComputeFork(5);", "    // Sunrise edit end",
+            *(f"    var fork{i} = ComputeFork({i});" for i in range(6, 16)), "    // Sunrise added end",
+        ]
         base = self.check({SYSTEM: replace(LINES, 20, *block)}) and self.git("rev-parse", "pr")
-        block[5] = "    var changed = ComputeFork(5);"
-        self.assertEqual(([], 0), self.check({SYSTEM: replace(LINES, 20, *block)}, base=base))
+        # Маркеры далеко от правки, в диффе их не видно.
+        block[14] = "    var changed = ComputeFork(5);"
+        self.assertEqual(([], 0), self.check({SYSTEM: replace(LINES, 20, *block)}, base=base, target=base))
 
     def test_ignores_xaml_and_fork_files(self) -> None:
         files = {WINDOW: '<Control\n    Name="B">\n</Control>\n', "Content.Shared/_Sunrise/Foo/BarSystem.cs": "public sealed class BarSystem;\n"}

@@ -9,47 +9,22 @@ files:
   - "Content.*/_Fish/**/*.cs"
   - "Content.*/_Lust/**/*.cs"
 rule:
-  any:
-    - pattern:
-        context: |
-          class Dummy
-          {
-              [Dependency] private $TYPE $NAME = $VALUE;
-          }
-        selector: field_declaration
-    - pattern:
-        context: |
-          class Dummy
-          {
-              [Dependency] private $TYPE $NAME;
-          }
-        selector: field_declaration
-    - pattern:
-        context: |
-          class Dummy
-          {
-              [Dependency, $$$REST] private $TYPE $NAME = $VALUE;
-          }
-        selector: field_declaration
-    - pattern:
-        context: |
-          class Dummy
-          {
-              [Dependency]
-              [$$$MORE]
-              private $TYPE $NAME = $VALUE;
-          }
-        selector: field_declaration
-    - pattern:
-        context: |
-          class Dummy
-          {
-              [Dependency, $$$REST]
-              [$$$MORE]
-              private $TYPE $NAME = $VALUE;
-          }
-        selector: field_declaration
-constraints:
-  NAME:
-    not:
-      regex: '^_'
+  all:
+    - kind: field_declaration
+    - has:
+        kind: attribute_list
+        has:
+          kind: attribute
+          has:
+            field: name
+            regex: '^Dependency$'
+    - has:
+        kind: modifier
+        regex: '^private$'
+    - has:
+        kind: variable_declaration
+        has:
+          kind: variable_declarator
+          has:
+            field: name
+            regex: '^[^_]'

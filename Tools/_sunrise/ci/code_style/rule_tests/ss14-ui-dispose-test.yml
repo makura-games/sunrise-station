@@ -15,7 +15,31 @@ valid:
     {
         public void Dispose() { _texture.Dispose(); }
     }
+  - |
+    public sealed class AUploadJob : UploadJob
+    {
+        public override void Dispose() { _texture.Dispose(); }
+    }
+  - |
+    public sealed class ABoundUserInterface : BoundUserInterface
+    {
+        protected override void Dispose(bool disposing)
+        {
+            base.Dispose(disposing);
+            EntMan.DeleteEntity(_preview);
+        }
+    }
 invalid:
+  - |
+    public sealed class ABoundUserInterface : BoundUserInterface
+    {
+        protected override void Dispose(bool disposing)
+        {
+            base.Dispose(disposing);
+            if (disposing)
+                _window?.Dispose();
+        }
+    }
   - |
     public sealed partial class AWindow : FancyWindow
     {

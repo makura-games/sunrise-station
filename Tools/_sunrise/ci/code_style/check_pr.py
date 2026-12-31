@@ -166,15 +166,16 @@ def check_engine(pr: PullRequest) -> set[Finding]:
 
 def get_marked_lines(content: list[str]) -> set[int]:
     marked = set()
-    in_block = False
+    # Блоки бывают вложенными: конец закрывает последний открытый.
+    starts = []
     for number, line in enumerate(content, 1):
-        is_marker = bool(MARKER.search(line))
-        if is_marker and MARKER_START.search(line):
-            in_block = True
-        if in_block or is_marker:
-            marked.add(number)
-        if is_marker and MARKER_END.search(line):
-            in_block = False
+        if not MARKER.search(line):
+            continue
+        marked.add(number)
+        if MARKER_START.search(line):
+            starts.append(number)
+        if MARKER_END.search(line) and starts:
+            marked.update(range(starts.pop(), number))
     return marked
 
 
@@ -189,10 +190,11 @@ def check_markers(pr: PullRequest, changes: dict[str, list[Change]]) -> set[Find
             continue
 
         marked, ported = get_marked_lines(content), significant(upstream)
+        deleted = ported - significant(content)
         unmarked = [
             change.line for change in file_changes
-            # Строки, которые есть в Wizden, перенесены из апстрима и маркера не требуют.
-            if change.added - ported
+            # Строки, которые есть в Wizden, перенесены из апстрима и маркера не требуют, а удалить их без маркера нельзя.
+            if (change.added - ported or not change.added and change.removed & deleted)
             # Маркер может стоять и на соседней строке.
             and not marked.intersection(range(change.line - 1, change.line + change.added_lines + 1))
         ]

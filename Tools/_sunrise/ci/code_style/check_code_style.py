@@ -82,6 +82,13 @@ def get_changed_lines(base: str, pathspecs: list[str]) -> dict[str, set[int]]:
     ]))
 
 
+def count_checked_lines(code: str) -> int:
+    # У класса или метода смотрим только заголовок, иначе правка в теле поднимет старое замечание.
+    # Скобки после `new` это инициализатор, он относится к замечанию целиком.
+    checked = code if code.startswith("new ") else code.split("{", 1)[0].rstrip()
+    return checked.count("\n") + 1
+
+
 def check_ast_grep(changed: dict[str, set[int]]) -> set[Finding]:
     findings = set()
     paths = sorted(path for path in changed if path.endswith((".cs", ".yml")))
@@ -93,9 +100,7 @@ def check_ast_grep(changed: dict[str, set[int]]) -> set[Finding]:
         for match in map(json.loads, filter(None, output.split("\n"))):
             path = match["file"].replace("\\", "/")
             start = match["range"]["start"]["line"] + 1
-            # У класса или метода смотрим только заголовок, иначе правка в теле поднимет старое замечание.
-            header = match["text"].split("{", 1)[0].rstrip()
-            touched = changed[path].intersection(range(start, start + header.count("\n") + 1))
+            touched = changed[path].intersection(range(start, start + count_checked_lines(match["text"])))
             if touched:
                 blocking = match["severity"] == "error"
                 findings.add(Finding(path, min(touched), match["ruleId"], match["message"], blocking))

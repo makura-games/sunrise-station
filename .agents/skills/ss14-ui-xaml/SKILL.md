@@ -109,7 +109,7 @@ A window class only assembles controls and passes their events outside. Everythi
 
 **Partial files.** If the class is still large (from about 400 lines), split it by meaning: `MessengerWindow.xaml.cs`, `MessengerWindow.Contacts.cs`, `MessengerWindow.Attachments.cs`. Parts such as `Helpers` or `Part2` do not count. First extract controls, and only then split: partial files do not reduce coupling.
 
-**Constants.** Sizes, margins, delays, limits and texture paths in C# are named `private const`, at the top of the class. A value used in both C# and XAML is declared once and read with `x:Static`. Margins inside the markup stay as numbers. Colors are never constants of a window, they belong to a sheetlet, see `ss14-ui-styles-palettes-sheetlets`.
+**Constants.** Sizes, margins, delays, limits and texture paths in C# are named `private const`, at the top of the class. A value used in both C# and XAML is declared once as `public const` and read with `x:Static`: it does not see private fields. Margins inside the markup stay as numbers. Colors are never constants of a window, they belong to a sheetlet, see `ss14-ui-styles-palettes-sheetlets`.
 
 ```csharp
 [GenerateTypedNameReferences]

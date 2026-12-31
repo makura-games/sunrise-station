@@ -76,6 +76,7 @@
 
 - **ND13.** Для TimeSpan-полей с абсолютным моментом времени использовать [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField] и AutoGenerateComponentPause на компоненте вместо ручного EntityUnpausedEvent.
   Когда: Поле хранит момент времени (NextUpdate, EndTime, Cooldown end), сравниваемый с CurTime.
+  Исключения: Поле, которое система заново вычисляет при старте компонента, сохранять не нужно: достаточно AutoPausedField (`EmpDisabledComponent.TargetTime`).
   Дополняет: `ss14-ecs-components`.
   Основание: Wizden 12 PR / 5 рев.; Sunrise 2 PR / 2 рев.
 

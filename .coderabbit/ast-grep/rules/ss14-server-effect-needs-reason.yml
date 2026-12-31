@@ -8,7 +8,9 @@ files:
 rule:
   all:
     - kind: invocation_expression
-    - regex: '^[\w.]+\.(?:Popup(?:Entity|Coordinates|Cursor)|PlayPvs)\s*\('
+    - has:
+        field: function
+        regex: '\.(?:Popup(?:Entity|Coordinates|Cursor)|PlayPvs)$'
     - not:
         inside:
           stopBy: end

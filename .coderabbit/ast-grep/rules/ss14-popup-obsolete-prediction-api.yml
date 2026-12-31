@@ -10,4 +10,6 @@ files:
 rule:
   all:
     - kind: invocation_expression
-    - regex: '^[\w.]+\.Popup(?:Predicted\w*|Client)\s*\('
+    - has:
+        field: function
+        regex: '\.Popup(?:Predicted\w*|Client)$'

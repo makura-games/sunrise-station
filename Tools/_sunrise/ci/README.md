@@ -46,7 +46,7 @@ python Tools/_sunrise/ci/code_style/check_pr.py --base upstream/master --wizden 
 git fetch upstream refs/pull/<номер>/head:refs/review/<номер>
 python Tools/_sunrise/ci/code_style/check_pr.py --base upstream/master --head refs/review/<номер> --wizden wizden/master
 
-git worktree add --detach ../ss14-review-<номер>
+git worktree add --detach ../ss14-review-<номер> upstream/master
 cd ../ss14-review-<номер>
 git merge --squash refs/review/<номер>
 python Tools/_sunrise/ci/code_style/check_code_style.py --base HEAD

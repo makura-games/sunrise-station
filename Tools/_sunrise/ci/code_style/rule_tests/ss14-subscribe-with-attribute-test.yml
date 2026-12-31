@@ -17,7 +17,23 @@ valid:
             Subs.BuiEvents<AComponent>(AUiKey.Key, subs => subs.Event<AMessage>(OnMessage));
         }
     }
+  - |
+    public abstract class ASystem<T, TEffect> : EntitySystem
+    {
+        public override void Initialize()
+        {
+            SubscribeLocalEvent<T, EffectEvent<TEffect>>(OnEffect);
+        }
+    }
 invalid:
+  - |
+    public sealed class ASystem : EntitySystem
+    {
+        public override void Initialize()
+        {
+            SubscribeLocalEvent<ThrownItemComponent, TTSEvent>(OnThrown);
+        }
+    }
   - |
     public sealed class ASystem : EntitySystem
     {

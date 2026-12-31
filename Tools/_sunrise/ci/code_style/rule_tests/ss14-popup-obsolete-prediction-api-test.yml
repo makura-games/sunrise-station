@@ -6,3 +6,5 @@ invalid:
   - class A { void F() { _popup.PopupPredicted(message, uid, user); } }
   - class A { void F() { _popup.PopupPredictedCoordinates(message, coordinates, user); } }
   - class A { void F() { _popup.PopupClient(message, uid, user); } }
+  - class A { void F() { EntityManager.System<SharedPopupSystem>().PopupClient(message, uid, user); } }
+  - class A { void F() { _popup?.PopupClient(message, uid, user); } }

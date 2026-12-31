@@ -58,7 +58,7 @@
 
 ## 2. Prediction
 
-- **NS11.** В shared-коде не использовать непредсказуемый _random: применять SharedRandomExtensions.PredictedRandom или обходной приём с seed по примеру ClumsySystem (HashCodeCombine).
+- **NS11.** В shared-коде не использовать непредсказуемый _random: применять SharedRandomExtensions.PredictedRandom, а для своего seed SharedRandomExtensions.HashCodeCombine.
   Когда: Когда случайное значение влияет на предсказываемое состояние клиента.
   Исключения: Если код выполняется только на сервере, достаточно комментария об этом.
   Дополняет: `ss14-prediction`.
