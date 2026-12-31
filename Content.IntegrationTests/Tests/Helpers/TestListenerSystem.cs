@@ -11,12 +11,14 @@ namespace Content.IntegrationTests.Tests.Helpers;
 /// </summary>
 public abstract partial class TestListenerSystem<TEvent> : EntitySystem where TEvent : notnull
 {
+    protected virtual System.Type[]? AfterSystems => null; // Sunrise added - порядок обработки тестового события
+
     public override void Initialize()
     {
         // TODO
         // supporting broadcast events requires cleanup on test finish, which will probably require  changes to the
         // test pair/pool manager and would conflict with #36797
-        SubscribeLocalEvent<TestListenerComponent, TEvent>(OnDirectedEvent);
+        SubscribeLocalEvent<TestListenerComponent, TEvent>(OnDirectedEvent, after: AfterSystems); // Sunrise edit - учитываем порядок подписок
     }
 
     protected virtual void OnDirectedEvent(Entity<TestListenerComponent> ent, ref TEvent args)

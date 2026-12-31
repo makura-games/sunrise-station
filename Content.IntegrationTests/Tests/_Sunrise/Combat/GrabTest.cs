@@ -45,9 +45,7 @@ public sealed class GrabTest : InteractionTest
     private sealed class DamageListenerSystem : TestListenerSystem<SunriseBeforeMeleeDamageEvent>
     {
         // Записываем итоговый пакет после пассивных способностей и до брони.
-        public override void Initialize()
-            => SubscribeLocalEvent<TestListenerComponent, SunriseBeforeMeleeDamageEvent>(OnDirectedEvent,
-                after: [typeof(MartialPassiveSystem)]);
+        protected override Type[] AfterSystems => [typeof(MartialPassiveSystem)];
     }
 
     [Test]
