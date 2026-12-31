@@ -53,25 +53,7 @@ public sealed partial class TraitsRequirement : JobRequirement
             }
             return false;
         }
-        else
-        {
-            // Sunrise added start - отображение в тултипе только запрещённых черт, выбранных у персонажа
-            var blockedTraits = new List<string>();
-            foreach (var trait in Traits)
-            {
-                if (profile.TraitPreferences.Contains(trait))
-                    blockedTraits.Add($"[color=yellow]{Loc.GetString(protoManager.Index(trait).Name)}[/color]");
-            }
 
-            if (blockedTraits.Count > 0)
-            {
-                reason = FormattedMessage.FromMarkupPermissive(
-                    $"{Loc.GetString("role-timer-blacklisted-traits")}\n{string.Join(", ", blockedTraits)}");
-                return false;
-            }
-            // Sunrise added end
-        }
-
-        return true;
+        return CheckBlacklistedTraits(protoManager, profile, out reason); // Sunrise edit - вывод в тултипе только запрещённых черт персонажа
     }
 }
