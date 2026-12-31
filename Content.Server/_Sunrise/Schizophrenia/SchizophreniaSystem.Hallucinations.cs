@@ -333,8 +333,11 @@ public sealed partial class SchizophreniaSystem
     /// Возвращает true, если у слушателя активна галлюцинация исчезновения людей и он не должен слышать речь и радио других персонажей.
     /// </summary>
     /// <returns>True, если звук речи/радио нужно заглушить для этого игрока.</returns>
-    public bool IsHumansMutedForListener(EntityUid listener)
+    public bool IsHumansMutedForListener(EntityUid listener, EntityUid? speaker = null)
     {
+        if (speaker != null && listener == speaker.Value)
+            return false;
+
         if (!_activeMuteHumans.TryGetValue(listener, out var endTime) || _timing.CurTime >= endTime)
             return false;
 
@@ -350,6 +353,7 @@ public sealed partial class SchizophreniaSystem
     private void HandleShadowStalkerCatch(EntityUid stalkerUid, EntityUid viewer, SchizophreniaComponent comp)
     {
         CleanupHallucination(stalkerUid);
+        _activeMuteHumans.Remove(viewer);
 
         // Ставим падение в стамина-крит и крик в очередь ровно через ShadowStalkerCrashDuration (1 сек, после caught.ogg)
         _pendingShadowStalkerDowns[viewer] = _timing.CurTime + TimeSpan.FromSeconds(comp.ShadowStalkerCrashDuration);

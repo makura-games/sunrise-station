@@ -129,7 +129,7 @@ public sealed partial class TTSSystem : EntitySystem
         RaiseLocalEvent(args.Source, accentEvent);
         var message = accentEvent.Text;
 
-        HandleRadio(args.Receivers, message, protoVoice, args.ChannelId, voiceEv.Effect);
+        HandleRadio(args.Receivers, message, protoVoice, args.ChannelId, voiceEv.Effect, args.Source);
     }
 
     private async void OnCollectiveMindSpokeEvent(CollectiveMindSpokeEvent args)
@@ -314,7 +314,7 @@ public sealed partial class TTSSystem : EntitySystem
             if (session.AttachedEntity is not { } listener)
                 continue;
 
-            if (_schizophrenia.IsHumansMutedForListener(listener))
+            if (_schizophrenia.IsHumansMutedForListener(listener, uid))
             {
                 recipients.RemovePlayer(session);
                 continue;
@@ -373,7 +373,7 @@ public sealed partial class TTSSystem : EntitySystem
                 continue;
 
             var listener = session.AttachedEntity.Value;
-            if (_schizophrenia.IsHumansMutedForListener(listener))
+            if (_schizophrenia.IsHumansMutedForListener(listener, uid))
                 continue;
 
             if (_schizophrenia.TryGetSameFaceVoice(listener, uid, out var fakeVoice) &&
@@ -440,7 +440,7 @@ public sealed partial class TTSSystem : EntitySystem
         }
     }
 
-    private async void HandleRadio(EntityUid[] uids, string message, TTSVoicePrototype voicePrototype, string channelId, string? effect = null)
+    private async void HandleRadio(EntityUid[] uids, string message, TTSVoicePrototype voicePrototype, string channelId, string? effect = null, EntityUid? source = null)
     {
         var soundData = await GenerateTTS(message, voicePrototype, _radioEffect);
         if (soundData is null)
@@ -448,7 +448,7 @@ public sealed partial class TTSSystem : EntitySystem
 
         foreach (var receiver in uids)
         {
-            if (_schizophrenia.IsHumansMutedForListener(receiver))
+            if (_schizophrenia.IsHumansMutedForListener(receiver, source))
                 continue;
 
             if (!TryComp<ActorComponent>(receiver, out var actor))

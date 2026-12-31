@@ -423,6 +423,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         var hasSchizo = TryComp<SchizophreniaComponent>(localPlayer.Value, out var existingComp);
         var comp = existingComp ?? new SchizophreniaComponent();
 
+        _status.HasStatusEffect(localPlayer.Value, comp.SuppressionStatusEffect);
         if (hasSchizo && _status.HasStatusEffect(localPlayer.Value, comp.SuppressionStatusEffect))
         {
             _speechReplaceEndTime = TimeSpan.Zero;
