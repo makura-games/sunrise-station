@@ -112,7 +112,7 @@
   parent: ClothingShoesBootsSpeed
   id: ClothingShoesBootsSpeedSyndicate
   name: syndicate speed boots
-  description: High-tech Syndicate boots woven with dark quantum fibers, able to convert electricity into superior speed!
+  description: A pair of boots for when you gotta go fast. Equipped with anti-slip soles, though you'll have to recharge the battery eventually.
   components:
   - type: Sprite
     sprite: _Sunrise/Clothing/Shoes/Boots/speedboots_syndicate.rsi
