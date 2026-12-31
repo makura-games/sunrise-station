@@ -71,8 +71,9 @@ reviews:
     - path: "Content.*/**/*System*.cs"
       instructions: |
         For `*System*.cs`, apply `ss14-ecs-systems`, `ss14-events`, `ss14-prediction`, `ss14-standard-optimizations`, and `ss14-upstream-maintenance` as mandatory review context.
-        Keep the stable system member order from `ss14-ecs-systems`: constants/static readonly, dependencies, runtime cache/state, `Initialize()` / `Shutdown()`, event handlers, main API, overrides, helpers, private nested types.
+        Keep the stable system member order from `ss14-ecs-systems`: constants/static readonly, dependencies, buffers/caches, `Initialize()` / `Shutdown()`, event handlers, main API, overrides, helpers, private nested types.
         `SubscribeLocalEvent` and `SubscribeNetworkEvent` belong in `Initialize()` or in `Initialize*` helpers called from it, not in runtime handlers or component lifecycle callbacks.
+        State of an entity belongs in a component, not in a system field such as `Dictionary<EntityUid, ...>`. When such a field misses cleanup on deletion, component removal, or player detach, ask to move the state to a component instead of asking for one more cleanup path. Reusable buffers, rebuildable caches, and per-player data keyed by `NetUserId` are fine.
         When `Update()` or frequently raised handlers do repeated component access, prefer cached `EntityQuery<T>` and allocation-light loops over repeated uncached `TryComp` / `HasComp`, LINQ, or per-tick collection allocation.
         In vanilla system files outside the active fork project folder, only minimal hooks should stay inline. Prefer moving new fork logic into active-fork partials or adjacent fork-only systems.
     - path: "**/*.{yml,yaml}"

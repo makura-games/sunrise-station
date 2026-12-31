@@ -67,7 +67,7 @@ Keep a stable order of blocks in each `*System` so that the code is read quickly
 
 1. Constants + `static readonly` fields.
 2. Dependencies (`[Dependency]` fields).
-3. Runtime-cached fields and long-lived status fields.
+3. Reusable buffers and caches. State of an entity does not go here, see "Where state lives".
 4. `Initialize()`, `Shutdown()`.
 5. Event handlers (`On...`, `Handle...`, network and component events).
 6. Main logic (public/protected API of the system).
@@ -90,26 +90,21 @@ public sealed class ExampleSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IGameTiming _timing = default!;
 
-    // 3) Runtime cache/state
-    private readonly Dictionary<EntityUid, TimeSpan> _cooldowns = new();
+    // 3) Reusable buffers and caches
+    private readonly HashSet<EntityUid> _nearbyBuffer = new();
 
     // 4) Init/Shutdown
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<MyComponent, ComponentInit>(OnInit);
-    }
-
-    public override void Shutdown()
-    {
-        base.Shutdown();
-        _cooldowns.Clear();
+        SubscribeLocalEvent<MyComponent, MapInitEvent>(OnMapInit);
     }
 
     // 5) Event handlers
-    private void OnInit(Entity<MyComponent> ent, ref ComponentInit args)
+    private void OnMapInit(Entity<MyComponent> ent, ref MapInitEvent args)
     {
-        _cooldowns[ent] = _timing.CurTime;
+        ent.Comp.NextUse = _timing.CurTime;
+        Dirty(ent);
     }
 
     // 6) Main logic
@@ -122,12 +117,48 @@ public sealed class ExampleSystem : EntitySystem
     }
 
     // 8) Helpers
-    private bool IsCoolingDown(EntityUid uid) => _cooldowns.ContainsKey(uid);
+    private bool IsCoolingDown(Entity<MyComponent> ent) => _timing.CurTime < ent.Comp.NextUse;
 
     // 9) Private nested types
     private sealed record DebugEntry(EntityUid Uid, TimeSpan Time);
 }
 ```
+
+## Where state lives
+
+A system has no memory about particular entities: everything that describes an entity is stored in its components.
+
+```csharp
+// ❌ State of an entity in the system
+private readonly Dictionary<EntityUid, TimeSpan> _cooldowns = new();
+
+// ✅ State on the entity
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
+public sealed partial class MyComponent : Component
+{
+    /// <summary>
+    /// Момент, после которого предмет снова можно использовать.
+    /// </summary>
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
+    public TimeSpan NextUse;
+}
+```
+
+A component is removed together with its entity, is saved with the map, pauses, reaches the client for prediction, and is visible in VV.
+A dictionary needs manual cleanup on deletion, component removal, player detach, and round restart, and one forgotten path leaves a leak or an effect that never ends.
+
+| What is stored | Where |
+| --- | --- |
+| Cooldown of an item | `UseDelayComponent` |
+| Temporary effect or phase of an entity | Separate component, see "State as component pattern" in `ss14-ecs-components` |
+| Link between two entities | Component on one of them |
+| Data of a round or a station | Component on the game rule or the station |
+| Data of a player regardless of the body | Dictionary by `NetUserId`, cleaned up on disconnect |
+| Buffer that is cleared on every use, cache that can be rebuilt | Field of the system with `Buffer` or `Cache` in its name |
+
+If the field still has to stay in the system, for example a queue flushed every tick, explain it: `// System state: причина`.
+
+If you are about to write a second cleanup handler for such a field, it should have been a component.
 
 ## Subscribe to events
 
