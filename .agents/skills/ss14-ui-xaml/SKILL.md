@@ -87,10 +87,75 @@ public partial class FancyWindow : BaseWindow
 Example for `UIController`:
 
 ```csharp
-public sealed class GuidebookUIController : UIController
+public sealed partial class GuidebookUIController : UIController
 {
     [UISystemDependency] private readonly GuidebookSystem _guidebookSystem = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
+}
+```
+
+A class with `[Dependency]` fields must be `partial`, and these fields must not be `readonly`.
+
+## Splitting UI into classes
+
+A window class only assembles controls and passes their events outside. Everything else is split.
+
+**Separate control** (`Control` + own `.xaml`), if at least one is true:
+- the block is repeated: list row, card, tab, header with a button;
+- the block has its own state or behaviour: search with filters, preview, color picker;
+- the markup is created in C# by a chain of `new BoxContainer { Children = { ... } }`.
+
+**Reusable control.** It takes data through a method such as `SetEntry(...)` and reports actions through `event Action<...>`. It does not know about its window, BUI, `EntityUid` of the console or other controls. Before writing one, look for a ready control in `Content.Client/UserInterface/Controls` and `Content.Client/_Sunrise`.
+
+**Partial files.** If the class is still large (from about 400 lines), split it by meaning: `MessengerWindow.xaml.cs`, `MessengerWindow.Contacts.cs`, `MessengerWindow.Attachments.cs`. Parts such as `Helpers` or `Part2` do not count. First extract controls, and only then split: partial files do not reduce coupling.
+
+**Constants.** Sizes, margins, delays, limits and texture paths in C# are named `private const`, at the top of the class. A value used in both C# and XAML is declared once and read with `x:Static`. Margins inside the markup stay as numbers. Colors are never constants of a window, they belong to a sheetlet, see `ss14-ui-styles-palettes-sheetlets`.
+
+```csharp
+[GenerateTypedNameReferences]
+public sealed partial class ContactRow : Control
+{
+    private const int MaxNameLength = 24;
+
+    public event Action<NetUserId>? Selected;
+
+    private NetUserId _contact;
+
+    public ContactRow()
+    {
+        RobustXamlLoader.Load(this);
+        SelectButton.OnPressed += _ => Selected?.Invoke(_contact);
+    }
+
+    public void SetContact(NetUserId contact, string name)
+    {
+        _contact = contact;
+        NameLabel.Text = name.Length > MaxNameLength ? name[..MaxNameLength] : name;
+    }
+}
+```
+
+## Cleanup: `ExitedTree`, not `Dispose`
+
+`Control.Dispose` is obsolete. `Orphan()`, `RemoveAllChildren()` and closing a window only remove a control from the tree and never call it, so cleanup written there may never run.
+
+- Own children and lambdas on them need no cleanup: they are collected together with the control.
+- Subscriptions to something that lives longer (managers, systems, controllers, CVar) are made in `EnteredTree()` and removed in `ExitedTree()`. The pair is needed because a window can be opened again.
+- `RemoveAllChildren()` instead of `DisposeAllChildren()`, `Orphan()` instead of `control.Dispose()`.
+- Streams, render targets and preview entities owned by the control are released in `ExitedTree()` as well and recreated in `EnteredTree()`.
+
+```csharp
+protected override void EnteredTree()
+{
+    base.EnteredTree();
+    _contacts.Updated += OnContactsUpdated;
+    OnContactsUpdated();
+}
+
+protected override void ExitedTree()
+{
+    base.ExitedTree();
+    _contacts.Updated -= OnContactsUpdated;
 }
 ```
 
@@ -137,6 +202,8 @@ public sealed class GuidebookUIController : UIController
 - Keep business logic directly in XAML.
 - Bulk mark `Access="Public"` elements for no reason.
 - Hardcode colors/strings instead of style classes and localization.
+- Override `Dispose` in a control or call it on another control.
+- Keep a window, its rows, tabs and dialogs in one class.
 - Copy old examples without checking the date and problematic comments ⚠️
 
 ## Code examples
@@ -226,4 +293,6 @@ public NanoTaskItemControl(NanoTaskItemAndId item)
 - A strict connection between the class name and the name `.xaml` has been maintained.
 - There is no visual hardcode, which should be in the style system.
 - Subscriptions to events are meaningful, without “extra noise.”
+- Everything subscribed in `EnteredTree()` is unsubscribed in `ExitedTree()`, there is no `Dispose`.
+- Repeated blocks are separate controls that know nothing about their window.
 - Only fresh and clean (without TODO/FIXME) code references are used 👍

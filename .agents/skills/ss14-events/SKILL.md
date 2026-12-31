@@ -38,19 +38,50 @@ public sealed class RequestStationNameEvent : EntityEventArgs {
 
 ## 🔗 Subscribe to Events
 
-Subscriptions are always processed in `EntitySystem.Initialize()`.
+Put an attribute on the handler. The engine generates the subscription from the method signature, so the system must be `partial`.
 
-### 1. Directed Subscription (`SubscribeLocalEvent`) 🎯
+| Subscription | Attribute | Handler arguments |
+| --- | --- | --- |
+| Directed local | `[SubscribeLocalEvent]` | `(Entity<T> ent, ref TEvent args)` |
+| Broadcast local | `[SubscribeLocalEvent]` | `(ref TEvent args)` or `(TEvent args)` |
+| Network | `[SubscribeNetworkEvent]` | `(TEvent msg, EntitySessionEventArgs args)` |
+| Local and network | `[EventSubscription]` | `(TEvent msg, EntitySessionEventArgs args)` |
+
+The order is set in the attribute: `[SubscribeLocalEvent(before: [typeof(IngestionSystem)])]`.
+
+The old call in `Initialize()` stays only where the attribute cannot work:
+* generic handler or generic component type, lambda;
+* handler that takes a base type of the event;
+* `Subs.BuiEvents`, `Subs.CVar`.
+
+Do not leave an empty `Initialize()` and do not mix both formats in one new class. Existing systems, especially vanilla ones, are not rewritten just for this.
+
+### One subscription per component and event 🚨
+
+The engine stores one handler for each pair of component and event. A second one throws `Duplicate Subscriptions` and the game does not start. The pair is shared by **all** systems of one side: `Content.Shared` conflicts with both `Content.Server` and `Content.Client`.
+
+Before adding a subscription, search for the pair in both formats:
+
+```bash
+git grep -nE "SubscribeLocalEvent<DoorComponent, *DoorOpenedEvent>|Entity<DoorComponent> \w+, *(ref )?DoorOpenedEvent" -- "Content.*.cs"
+```
+
+If it already exists:
+1. The same system or its Shared base: extend that handler, or make it `virtual` and override it without subscribing again.
+2. Another system: subscribe through your own component on the same entity. The key is a different component, so there is no conflict.
+3. A vanilla system: add a one-line hook with a marker to its handler, keep the logic in `_Sunrise`.
+
+`AutoGenerateComponentState` already subscribes to `ComponentGetState` and `ComponentHandleState`, `AutoGenerateComponentPause` to `EntityUnpausedEvent`.
+
+Check the result with `dotnet run Tools/_sunrise/check_startup.cs`.
+
+### 1. Directed Subscription 🎯
 Use when you want to listen to an event *on a specific entity* that has a specific component.
 
 **Modern format:** Use the `Entity<T>` wrapper to access the component and UID at the same time.
 
 ```csharp
-public override void Initialize() {
-    base.Initialize();
-    SubscribeLocalEvent<DoorComponent, DoorOpenedEvent>(OnDoorOpened);
-}
-
+[SubscribeLocalEvent]
 private void OnDoorOpened(Entity<DoorComponent> ent, ref DoorOpenedEvent args) {
     // ent.Owner is the EntityUid
     // ent.Comp is a DoorComponent
@@ -58,18 +89,20 @@ private void OnDoorOpened(Entity<DoorComponent> ent, ref DoorOpenedEvent args) {
 }
 ```
 
-### 2. Broadcast Subscription (`SubscribeEvent`) 📢
+### 2. Broadcast Subscription 📢
 Use for global events that are not tied to a specific entity.
 
 ```csharp
-SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
+[SubscribeLocalEvent]
+private void OnRoundRestart(RoundRestartCleanupEvent args) { ... }
 ```
 
 ### 3. Network Subscription (`SubscribeNetworkEvent`) 📡
 Use to process events sent from the other side (Client -> Server or Server -> Client).
 
 ```csharp
-SubscribeNetworkEvent<RequestStationNameEvent>(OnNameRequest);
+[SubscribeNetworkEvent]
+private void OnNameRequest(RequestStationNameEvent msg, EntitySessionEventArgs args) { ... }
 ```
 
 ## 🧩 Specific Patterns
@@ -148,10 +181,7 @@ public struct MoveEvent {
 You **MUST** use the `ref` keyword in the handler signature. ⚠️
 
 ```csharp
-SubscribeLocalEvent<PhysicsComponent, MoveEvent>(OnMove);
-```
-
-```csharp
+[SubscribeLocalEvent]
 private void OnMove(Entity<PhysicsComponent> ent, ref MoveEvent args) {
     // args is passed by reference, changes are visible everywhere
 }
@@ -192,7 +222,7 @@ private void OnEvent(EntityUid uid, MyComponent component, MyEvent args) { ... }
 ### 2. 🚫 Subscribe to `OnMapInit` or `Startup`
 **Error**: Subscribe to events inside component lifecycle methods.
 **Why**: This causes memory leaks and duplicate subscriptions.
-**Correct**: Always subscribe only to `Initialize()` of your `EntitySystem`.
+**Correct**: Use the attribute on the handler, or `Initialize()` where the attribute cannot work.
 
 ### 3. 🚫 Using `CancellableEntityEventArgs` for Structs
 **Error**: Trying to inherit structures from classes or using `CancellableEntityEventArgs` unnecessarily.

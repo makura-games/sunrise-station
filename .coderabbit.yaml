@@ -72,10 +72,21 @@ reviews:
       instructions: |
         For `*System*.cs`, apply `ss14-ecs-systems`, `ss14-events`, `ss14-prediction`, `ss14-standard-optimizations`, and `ss14-upstream-maintenance` as mandatory review context.
         Keep the stable system member order from `ss14-ecs-systems`: constants/static readonly, dependencies, buffers/caches, `Initialize()` / `Shutdown()`, event handlers, main API, overrides, helpers, private nested types.
-        `SubscribeLocalEvent` and `SubscribeNetworkEvent` belong in `Initialize()` or in `Initialize*` helpers called from it, not in runtime handlers or component lifecycle callbacks.
+        New systems subscribe with `[SubscribeLocalEvent]` / `[SubscribeNetworkEvent]` on the handler. Where the attribute cannot work (generic handlers, lambdas, base event types, `Subs.BuiEvents`, `Subs.CVar`), subscriptions belong in `Initialize()` or in `Initialize*` helpers called from it, not in runtime handlers or component lifecycle callbacks. Do not ask to convert existing systems.
+        A class with `[Dependency]` fields must be `partial`, and these fields must not be `readonly`.
+        `try/finally` that restores a flag or rolls back changes needs a `// Try-finally: ...` reason. Prefer passing the state as an argument and checking everything before changing it.
         State of an entity belongs in a component, not in a system field such as `Dictionary<EntityUid, ...>`. When such a field misses cleanup on deletion, component removal, or player detach, ask to move the state to a component instead of asking for one more cleanup path. Reusable buffers, rebuildable caches, and per-player data keyed by `NetUserId` are fine.
         When `Update()` or frequently raised handlers do repeated component access, prefer cached `EntityQuery<T>` and allocation-light loops over repeated uncached `TryComp` / `HasComp`, LINQ, or per-tick collection allocation.
         In vanilla system files outside the active fork project folder, only minimal hooks should stay inline. Prefer moving new fork logic into active-fork partials or adjacent fork-only systems.
+    - path: "Content.Client/**/*.{cs,xaml}"
+      instructions: |
+        For UI changes in the active fork project folder, apply `ss14-ui-xaml`, `ss14-ui-bui`, and `ss14-ui-styles-palettes-sheetlets`.
+        Ask to extract repeated blocks, list rows, tabs, and dialogs into separate reusable controls that receive data through a method and report actions through events. Ask to split a large `xaml.cs` class by meaning only after that.
+        Colors, borders, and fonts known in advance belong in a sheetlet with a class name in `SunriseStyleClass`. A `StyleBox` in code is fine when its color is known only at runtime.
+        Cleanup of a control belongs in `ExitedTree()`, paired with `EnteredTree()`. When a PR removes a `Dispose` override, verify that its unsubscriptions are moved, not lost.
+        A new BUI reads networked component fields in `Update()`. A new `BoundUserInterfaceState` needs a `// BUI state: ...` reason.
+        Repeated or unclear numbers in C# need a named constant. Do not ask for constants for margins inside XAML.
+        Vanilla UI outside the fork folder follows upstream style: do not request these changes there.
     - path: "**/*.{yml,yaml}"
       instructions: |
         For YAML changes, always apply `ss14-naming-conventions`, `ss14-ecs-prototypes`, and `ss14-upstream-maintenance`.

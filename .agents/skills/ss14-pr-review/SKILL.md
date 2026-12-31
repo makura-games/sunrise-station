@@ -39,8 +39,17 @@ python Tools/_sunrise/ci/code_style/check_pr.py --base upstream/master --head re
 | `ss14-popup-text-must-be-localized` | Русский текст в вызове попапа | Проси вынести в FTL |
 | `ss14-popup-obsolete-prediction-api` | `PopupPredicted*`, `PopupClient` | Проси заменить на `PopupEntity` с учётом получателя |
 | `ss14-fork-marker-only-in-vanilla` | Маркер внутри `_Sunrise` | Проси убрать |
+| `ss14-subscribe-with-attribute` | Новая система подписывается вызовом в `Initialize()` | Проси `[SubscribeLocalEvent]`, одним замечанием на PR |
+| `ss14-timer-spawn` | Отложенное действие через `Timer.Spawn` | Проси время в компоненте и проверку в `Update()` |
+| `ss14-try-finally-needs-reason` | `finally` не освобождает ресурс | Спроси, что бросает исключение. Флаг или откат: проси убрать |
+| `ss14-bui-state-needs-reason` | Новый `BoundUserInterfaceState` | Данные есть в компоненте: проси читать их оттуда. Только для открывшего: достаточно `// BUI state: причина` |
+| `ss14-ui-dispose` | Очистка интерфейса в `Dispose` | Проси `ExitedTree()`. Проверь, что отписки перенесены, а не потеряны |
+| `ss14-ui-inline-style` | `StyleBox` с цветом в коде окна | Проси sheetlet и класс в `SunriseStyleClass` |
+| `large-ui-class` | PR расширил `xaml.cs` больше 400 строк | Назови контролы, которые можно вынести |
 
-Правила с `ss14-` проверяет `check_code_style.py`, вместе с форматированием и ключами локализации. Ему нужны файлы PR на диске, поэтому смотри результат в CI или запусти по [инструкции](../../../Tools/_sunrise/ci/README.md).
+Правила с `ss14-` и `large-ui-class` проверяет `check_code_style.py`, вместе с форматированием и ключами локализации. Ему нужны файлы PR на диске, поэтому смотри результат в CI или запусти по [инструкции](../../../Tools/_sunrise/ci/README.md).
+
+Предупреждения компилятора из изменённых строк показывает шаг `Show warnings of the pull request` в Build & Test Debug. Дубли подписок и песочницу на ревью не проверяй: с ними падают тесты. Автор находит их до отправки командой `dotnet run Tools/_sunrise/check_startup.cs`.
 
 Замечание скрипта это повод посмотреть, а не готовый вывод. Перед тем как писать автору, проверь его по коду.
 
@@ -55,7 +64,7 @@ python Tools/_sunrise/ci/code_style/check_pr.py --base upstream/master --head re
 | Компоненты, `DataField`, сеть, время | [norms-component-data.md](references/norms-component-data.md) |
 | Новые системы, выбор Shared или Server, `Update` | [norms-system-design.md](references/norms-system-design.md), скилл `ss14-prediction` |
 | Прототипы, FTL, спрайты | [norms-content.md](references/norms-content.md), [prototype-semantics.md](references/prototype-semantics.md) |
-| Окна, verbs | [ui-lifecycle.md](references/ui-lifecycle.md) |
+| Окна, BUI, verbs | [ui-lifecycle.md](references/ui-lifecycle.md), раздел 5 в [fork-maintainers.md](references/fork-maintainers.md) |
 | Тесты | [test-contracts.md](references/test-contracts.md) |
 | Nullable, `FirstOrDefault`, whitelist | [value-contracts.md](references/value-contracts.md) |
 | `yield`, `using` вокруг обхода, изменение коллекции в цикле | [deferred-state.md](references/deferred-state.md) |

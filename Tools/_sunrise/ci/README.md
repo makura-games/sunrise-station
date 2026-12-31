@@ -6,14 +6,29 @@
 
 ## Проверки PR
 
-Два скрипта в `code_style/` комментируют PR, но не блокируют его. Чтобы замечания уровня `error` стали обязательными, задайте переменную репозитория `CODE_STYLE_STRICT=true`.
+Скрипты в `code_style/` комментируют PR, но не блокируют его. Чтобы замечания уровня `error` стали обязательными, задайте переменную репозитория `CODE_STYLE_STRICT=true`.
 
 | Скрипт | Что смотрит |
 | --- | --- |
-| `check_code_style.py` | Изменённые строки в папках форка: форматирование C# по `.editorconfig`, правила из `.coderabbit/ast-grep/rules`, наличие ключей локализации |
+| `check_code_style.py` | Изменённые строки в папках форка: форматирование C# по `.editorconfig`, правила из `.coderabbit/ast-grep/rules`, наличие ключей локализации, размер классов `xaml.cs` |
 | `check_pr.py` | PR целиком: версия движка, маркеры правок в ванильных файлах, строки, которые Wizden уже изменил |
+| `check_build_warnings.py` | Предупреждения компилятора и анализаторов движка в изменённых строках. Запускается в Build & Test Debug после сборки |
 
 ### Запуск на своей машине
+
+Перед отправкой PR. Находит то, что компилируется, но роняет игру при запуске: дубли подписок и код, запрещённый песочницей клиента. В CI отдельно не запускается, там с этим падают тесты:
+
+```bash
+dotnet build Content.Client/Content.Client.csproj
+dotnet run Tools/_sunrise/check_startup.cs
+```
+
+Предупреждения сборки только в своих строках. Без `--no-incremental` компилятор молчит о проектах, которые не пересобирал:
+
+```bash
+dotnet build Content.Server/Content.Server.csproj --no-incremental > build.log
+python Tools/_sunrise/ci/code_style/check_build_warnings.py --log build.log --base upstream/master
+```
 
 Свои изменения, добавленные в git:
 
@@ -45,5 +60,5 @@ python Tools/_sunrise/ci/code_style/check_code_style.py --base HEAD
 
 ```bash
 ast-grep test --config Tools/_sunrise/ci/code_style/sgconfig.yml --skip-snapshot-tests
-python Tools/_sunrise/ci/code_style/test_check_pr.py
+python -m unittest discover -s Tools/_sunrise/ci/code_style
 ```

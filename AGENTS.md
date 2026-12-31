@@ -18,16 +18,18 @@ Always-on rules for `sunrise-station`. Subsystem skills live in `.agents/skills/
 - Interactions must follow `OnEvent -> TryDo -> CanDo -> Do` (`CanDo` must not mutate component state).
 - Feedback to a player action (popup, sound, `DoAfter`, `CanDo` checks) belongs in `Content.Shared`, otherwise it is not predicted. A popup or sound in `Content.Server` is allowed only when the client cannot predict the event: state why in a `// Server-only: ...` comment. Read `ss14-prediction` before adding one.
 - Declare `EntityQuery<T>` via `[Dependency]` only in `EntitySystem` / `GameRuleSystem` (never in commands, HTN operators, UI, overlays, or helpers), and do not mix it with `EntityQueryEnumerator`.
+- Subscribe with `[SubscribeLocalEvent]` on the handler. Only one subscription per component and event may exist on each side: search the repository for the pair first. Read `ss14-events` before adding one.
+- A class with `[Dependency]` fields must be `partial`, and the fields must not be `readonly`.
+- Do not use `Timer.Spawn`: store the time and check it in `Update()`. Use `try/finally` only to release a resource or with a `// Try-finally: ...` comment.
+- UI: styles live in `_Sunrise/Sheetlets` and `SunriseStyleClass`, cleanup in `ExitedTree()` and never in `Dispose()`, BUI data comes from component state. Read `ss14-ui-xaml` and `ss14-ui-bui` before writing UI.
 - Read `ss14-ecs-systems` when writing or modifying C# systems or components.
 - Write comments, XML docs, and marker reason phrases in `_Sunrise` and `Sunrise edit`/`added` blocks in Russian; keep upstream comments, logs, identifiers, APIs, loc-keys, and canonical markers in English; use `"спонсор"` (not `donor`/`donator`) for `Sponsor*`.
 - Read `ss14-documentation-writing` when documenting C#, SWSL, YAML, or FTL.
 
-## Rider MCP
-
-- When Rider MCP is available, prefer it over shell/grep for navigation, reading, inspections (`get_file_problems`), and refactoring; never use its terminal, run-config, or project-module/dependency tools.
-
 ## Verification
 
 - Verify changed areas at the end (run at most 1–2 tests at a time, and stop any launched processes).
+- After changing C#, build the client and run `dotnet run Tools/_sunrise/check_startup.cs`. It finds duplicate subscriptions and code forbidden by the client sandbox: both compile, but crash the game at startup.
+- Fix compiler warnings in the lines you changed.
 - Read `ss14-pr-review` when reviewing a PR or preparing one for review.
 - Read `.agents/TESTING.md` before running build, lint, client, test, or publish commands.
