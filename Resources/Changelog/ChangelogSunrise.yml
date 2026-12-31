@@ -5568,3 +5568,115 @@
     message: Если режиму не хватило игроков или командования, раунд теперь начинается с запасным режимом, а не остаётся в лобби.
   id: 2095
   url: https://github.com/makura-games/sunrise-station/pull/5038
+- author: Vigers Ray
+  time: '2026-12-26T23:11:22.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Если режим не смог начаться, в космосе больше не остаётся его пустой корабль или аванпост, а в итогах раунда не пишут исход режима, которого не было.
+  id: 2096
+  url: https://github.com/makura-games/sunrise-station/pull/5039
+- author: VigersRay
+  time: '2026-12-27T00:09:38.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Исправлена ошибка, из-за которой часть игроков могла перестать остывать и нагреваться от окружающего воздуха.
+  id: 2097
+  url: https://github.com/makura-games/sunrise-station/pull/5029
+- author: VigersRay
+  time: '2026-12-27T16:51:35.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Исправлена задержка реакции икры королевы карпов на изменение объёма жидкости под ней.
+  id: 2098
+  url: https://github.com/makura-games/sunrise-station/pull/5049
+- author: Kaiten
+  time: '2026-12-28T07:11:17.0000000+00:00'
+  changes:
+  - type: Fix
+    message: В КПК ДО и из обучения больше нельзя класть любые предметы.
+  id: 2099
+  url: https://github.com/makura-games/sunrise-station/pull/5058
+- author: Hexe2014
+  time: '2026-12-28T07:22:14.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Настенные панели воздушной тревоги снова корректно отображают индикаторы состояния.
+  id: 2100
+  url: https://github.com/makura-games/sunrise-station/pull/5020
+  media:
+  - url: https://github.com/user-attachments/assets/607f2042-3163-4b3d-b1f1-047f7add0176
+    description: 'БЫЛО:'
+  - url: https://github.com/user-attachments/assets/24fba7e3-09b3-431e-bd7f-d6865378c71a
+    description: 'СТАЛО:'
+  - url: https://github.com/user-attachments/assets/622a08db-58f9-415a-9f37-b2d31f434c08
+    description: image
+  - url: https://github.com/user-attachments/assets/99bb3244-2a02-4bd8-8721-0815de0dcafa
+    description: image
+- author: NekutGit
+  time: '2026-12-28T07:25:11.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлен канал сервиса для гарнитуры гк.
+  id: 2101
+  url: https://github.com/makura-games/sunrise-station/pull/5002
+- author: Kaiten
+  time: '2026-12-28T07:26:51.0000000+00:00'
+  changes:
+  - type: Tweak
+    message: Растворители и имплант блюспейса можно прожимать из любого состояния,  в том числе из крита.
+  id: 2102
+  url: https://github.com/makura-games/sunrise-station/pull/4844
+- author: KrytoiChuvaaak
+  time: '2026-12-28T15:17:59.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Ручная активация редспейс-импланта теперь засчитывает цель «выжить».
+  id: 2103
+  url: https://github.com/makura-games/sunrise-station/pull/4950
+- author: Hexe2014
+  time: '2026-12-28T15:44:39.0000000+00:00'
+  changes:
+  - type: Add
+    message: В медицинский техфаб добавлен рецепт кресла-коляски.
+  id: 2104
+  url: https://github.com/makura-games/sunrise-station/pull/5035
+  media:
+  - url: https://github.com/user-attachments/assets/29cb7e88-7593-465a-bce6-48e855ab2e4e
+    description: image
+- author: VigersRay
+  time: '2026-12-28T16:13:48.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Ставни теперь не блокируются стеклом находящимся под ними.
+  id: 2105
+  url: https://github.com/makura-games/sunrise-station/pull/5059
+- author: NekutGit
+  time: '2026-12-29T22:43:46.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлены новые спрайты шахтерского комбинезона.
+  - type: Add
+    message: Добавлены вариации утилизаторского комбинезона со сложенным верхом и для мартышек.
+  id: 2106
+  url: https://github.com/makura-games/sunrise-station/pull/5000
+  media:
+  - url: https://github.com/user-attachments/assets/747db3b7-aa4c-491e-8e39-13cfd8f978f7
+    description: Screenshot 2026-12-20 175054
+  - url: https://github.com/user-attachments/assets/380e722a-b5dc-4eb2-9a96-03e4c913f027
+    description: Screenshot 2026-12-20 181012
+- author: Hexe2014
+  time: '2026-12-31T14:56:43.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Хотфикс СВТ.
+  id: 2107
+  url: https://github.com/makura-games/sunrise-station/pull/5133
+  media:
+  - url: https://github.com/user-attachments/assets/99f0b362-52be-48c7-88d8-2252b5a5ffad
+    description: image
+  - url: https://github.com/user-attachments/assets/9663348c-1db8-4f63-9322-ee580fb0a852
+    description: image
+  - url: https://github.com/user-attachments/assets/2849024d-8b9a-424c-a498-605079119318
+    description: image
+  - url: https://github.com/user-attachments/assets/330141ee-5073-40c8-89bf-3c4d3d237707
+    description: image

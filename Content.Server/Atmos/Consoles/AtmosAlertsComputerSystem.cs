@@ -77,7 +77,17 @@ public sealed partial class AtmosAlertsComputerSystem : SharedAtmosAlertsCompute
 
     private void OnFocusChangedMessage(EntityUid uid, AtmosAlertsComputerComponent component, AtmosAlertsComputerFocusChangeMessage args)
     {
-        component.FocusDevice = args.FocusDevice;
+        if (args.FocusDevice is not { } netEntity
+            || !TryGetEntity(netEntity, out var focus)
+            || !TryComp(focus.Value, out TransformComponent? focusXform)
+            || focusXform.GridUid != Transform(uid).GridUid
+            || !HasComp<AirAlarmComponent>(focus.Value))
+        {
+            component.FocusDevice = null;
+            return;
+        }
+
+        component.FocusDevice = netEntity;
     }
 
     private void OnGridSplit(ref GridSplitEvent args)
@@ -339,10 +349,8 @@ public sealed partial class AtmosAlertsComputerSystem : SharedAtmosAlertsCompute
 
     private AtmosAlertsFocusDeviceData? GetFocusAlarmData(EntityUid uid, EntityUid? focusDevice, EntityUid gridUid)
     {
-        if (focusDevice == null)
+        if (focusDevice == null || !TryComp(focusDevice.Value, out TransformComponent? focusDeviceXform))
             return null;
-
-        var focusDeviceXform = Transform(focusDevice.Value);
 
         if (!focusDeviceXform.Anchored ||
             focusDeviceXform.GridUid != gridUid ||
