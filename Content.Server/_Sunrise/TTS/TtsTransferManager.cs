@@ -53,6 +53,9 @@ public sealed partial class TtsTransferManager
 
     private ISawmill _sawmill = default!;
 
+    /// <summary>
+    /// Регистрирует канал передачи озвучки. Вызывается один раз при запуске сервера.
+    /// </summary>
     public void Initialize()
     {
         _sawmill = _logMan.GetSawmill("tts.transfer");
@@ -81,6 +84,8 @@ public sealed partial class TtsTransferManager
 
     private Packet CreatePacket(TtsTransferEvent ev, string type)
     {
+        ev.SourceTick = _timing.CurTick;
+
         using var stream = new MemoryStream();
         stream.SetLength(TtsTransferProtocol.PrefixSize);
         stream.Position = TtsTransferProtocol.PrefixSize;

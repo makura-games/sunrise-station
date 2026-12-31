@@ -1,4 +1,5 @@
 using Robust.Shared.Serialization;
+using Robust.Shared.Timing;
 
 namespace Content.Shared._Sunrise.TTS;
 
@@ -14,6 +15,12 @@ public abstract class TtsTransferEvent : EntityEventArgs
 {
     [NonSerialized]
     private byte[]? _data;
+
+    /// <summary>
+    /// Тик отправки. Клиент обрабатывает событие только после применения состояния этого тика,
+    /// иначе реплика может обогнать появление говорящего.
+    /// </summary>
+    public GameTick SourceTick;
 
     /// <summary>
     /// Запись в формате, который вернул сервис озвучки. Пустая у управляющих событий.

@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.IO;
 using System.Threading.Tasks;
 using Content.Shared._Sunrise.TTS;
+using Robust.Client.Timing;
 using Robust.Shared.Network;
 using Robust.Shared.Network.Transfer;
 using Robust.Shared.Serialization;
@@ -17,11 +18,17 @@ public sealed partial class TtsTransferManager
     [Dependency] private IRobustSerializer _serializer = default!;
     [Dependency] private IEntityManager _entities = default!;
     [Dependency] private IClientNetManager _net = default!;
+    [Dependency] private IClientGameTiming _timing = default!;
     [Dependency] private ILogManager _logMan = default!;
+
+    private static readonly TimeSpan TickPollInterval = TimeSpan.FromMilliseconds(5);
 
     private ISawmill _sawmill = default!;
     private Task _lastReceive = Task.CompletedTask;
 
+    /// <summary>
+    /// Регистрирует обработчик входящей озвучки. Вызывается один раз при запуске клиента.
+    /// </summary>
     public void Initialize()
     {
         _sawmill = _logMan.GetSawmill("tts.transfer");
@@ -51,6 +58,10 @@ public sealed partial class TtsTransferManager
 
         // Чтение идёт параллельно, но события сохраняют порядок отправки: остановка не обгонит свою реплику.
         await previous;
+
+        // Канал не связан с игровыми состояниями: ждём тик отправки, иначе говорящего может ещё не быть на клиенте.
+        while (ev != null && IsCurrent(transfer.Channel) && _timing.LastRealTick < ev.SourceTick)
+            await Task.Delay(TickPollInterval);
 
         if (ev == null || !IsCurrent(transfer.Channel))
             return;
