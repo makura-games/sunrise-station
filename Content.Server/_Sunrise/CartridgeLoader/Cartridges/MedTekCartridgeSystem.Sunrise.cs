@@ -2,6 +2,7 @@ using Content.Server._Sunrise.Medical.Components;
 using Content.Server.Medical.Components;
 using Content.Shared.CartridgeLoader;
 using Content.Shared.Hands.EntitySystems;
+using Robust.Server.GameObjects;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 
@@ -11,7 +12,9 @@ public sealed partial class MedTekCartridgeSystem
 {
     /* Расширение системы картриджа MedTek для поддержки химического анализа крови. */
 
+    [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private TransformSystem _transform = default!;
 
     private static readonly EntProtoId AdvancedCartridgeProto = "SunriseMedTekCartridgeAdvanced";
 
@@ -110,24 +113,33 @@ public sealed partial class MedTekCartridgeSystem
     /// <returns>Суммарная сущность, на которой было применено улучшение (для уведомлений и звука).</returns>
     public EntityUid DoUpgradeMedTek(EntityUid target, EntityUid user)
     {
-        // Если кликнули по физическому картриджу в мире/руке — заменяем его на продвинутый прототип,
-        // чтобы улучшение сохранялось при последующей установке программы в любой КПК.
+        // Если кликнули по физическому картриджу в мире/руке — освобождаем руку до спавна
+        // и заменяем картридж на продвинутый прототип.
         if (HasComp<MedTekCartridgeComponent>(target) && HasComp<CartridgeComponent>(target))
         {
-            var coords = Transform(target).Coordinates;
-            var isHeld = _hands.IsHolding(user, target, out _);
-            QueueDel(target);
+            var isHeld = _hands.IsHolding(user, target, out var handName);
+            var spawnCoords = isHeld
+                ? _transform.GetMapCoordinates(user)
+                : _transform.GetMapCoordinates(target);
 
-            var upgradedCartridge = Spawn(AdvancedCartridgeProto, coords);
             if (isHeld)
-                _hands.TryPickupAnyHand(user, upgradedCartridge);
+                _hands.TryDrop(user, target, checkActionBlocker: false, doDropInteraction: false);
+
+            Del(target);
+
+            var upgradedCartridge = Spawn(AdvancedCartridgeProto, spawnCoords);
+            if (isHeld && handName != null)
+                _hands.TryPickup(user, upgradedCartridge, handName, checkActionBlocker: false);
 
             return upgradedCartridge;
         }
 
-        // Если кликнули по КПК с установленными программами
+        // Если кликнули по КПК — заменяем вставленные картриджи MedTek на продвинутый прототип прямо в слоте.
         if (!TryComp<ContainerManagerComponent>(target, out var containerManager))
             return target;
+
+        var loaderCoords = _transform.GetMapCoordinates(target);
+        var toReplace = new List<(BaseContainer Container, EntityUid OldCartridge)>();
 
         foreach (var container in containerManager.Containers.Values)
         {
@@ -139,8 +151,18 @@ public sealed partial class MedTekCartridgeSystem
                     continue;
                 }
 
-                EnsureComp<BloodstreamCartridgeUpgradeComponent>(itemUid);
+                toReplace.Add((container, itemUid));
             }
+        }
+
+        foreach (var (container, oldCartridge) in toReplace)
+        {
+            _container.Remove(oldCartridge, container, force: true);
+            Del(oldCartridge);
+
+            var upgradedCartridge = Spawn(AdvancedCartridgeProto, loaderCoords);
+            if (!_container.Insert(upgradedCartridge, container, force: true))
+                Del(upgradedCartridge);
         }
 
         var analyzer = EnsureComp<HealthAnalyzerComponent>(target);
