@@ -5650,3 +5650,17 @@
     message: Ставни теперь не блокируются стеклом находящимся под ними.
   id: 2105
   url: https://github.com/makura-games/sunrise-station/pull/5059
+- author: NekutGit
+  time: '2026-12-29T22:43:46.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлены новые спрайты шахтерского комбинезона.
+  - type: Add
+    message: Добавлены вариации утилизаторского комбинезона со сложенным верхом и для мартышек.
+  id: 2106
+  url: https://github.com/makura-games/sunrise-station/pull/5000
+  media:
+  - url: https://github.com/user-attachments/assets/747db3b7-aa4c-491e-8e39-13cfd8f978f7
+    description: Screenshot 2026-12-20 175054
+  - url: https://github.com/user-attachments/assets/380e722a-b5dc-4eb2-9a96-03e4c913f027
+    description: Screenshot 2026-12-20 181012
