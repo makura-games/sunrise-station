@@ -107,3 +107,25 @@
     sprite: _Sunrise/Clothing/Shoes/Boots/redmist_shoes.rsi
   - type: Clothing
     sprite: _Sunrise/Clothing/Shoes/Boots/redmist_shoes.rsi
+
+- type: entity
+  parent: ClothingShoesBootsSpeed
+  id: ClothingShoesBootsSpeedSyndicate
+  name: syndicate speed boots
+  description: High-tech Syndicate boots woven with dark quantum fibers, able to convert electricity into superior speed!
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Shoes/Boots/speedboots_syndicate.rsi
+    layers:
+    - state: icon
+      map: [ "enum.ToggleableVisuals.Layer" ]
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Shoes/Boots/speedboots_syndicate.rsi
+  - type: ClothingSpeedModifier
+    walkModifier: 1.5
+    sprintModifier: 1.5
+    standing: true
+  - type: ContainerFill
+    containers:
+      cell_slot:
+      - PowerCellSyndicate
