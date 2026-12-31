@@ -1,0 +1,23 @@
+id: ss14-popup-text-must-be-localized
+language: CSharp
+severity: error
+message: "Popup text is hardcoded. Move it to FTL and use `Loc.GetString`."
+note: "Per `ss14-localization-code`, every string shown to a player must exist in both locales."
+files:
+  - "Content.Client/**/*.cs"
+  - "Content.Server/**/*.cs"
+  - "Content.Shared/**/*.cs"
+rule:
+  all:
+    - kind: invocation_expression
+    - regex: '^[\w.]+\.Popup(?:Entity|Coordinates|Cursor|Client|Predicted)\w*\s*\('
+    - has:
+        field: arguments
+        has:
+          stopBy: end
+          any:
+            - kind: string_literal
+            - kind: interpolated_string_expression
+            - kind: verbatim_string_literal
+            - kind: raw_string_literal
+          regex: '[А-Яа-яЁё]'

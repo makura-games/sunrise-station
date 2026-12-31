@@ -1,0 +1,8 @@
+id: ss14-popup-obsolete-prediction-api
+valid:
+  - class A { void F() { _popup.PopupEntity(message, uid, user); } }
+  - class A { void F() { _audio.PlayPredicted(sound, uid, user); } }
+invalid:
+  - class A { void F() { _popup.PopupPredicted(message, uid, user); } }
+  - class A { void F() { _popup.PopupPredictedCoordinates(message, coordinates, user); } }
+  - class A { void F() { _popup.PopupClient(message, uid, user); } }

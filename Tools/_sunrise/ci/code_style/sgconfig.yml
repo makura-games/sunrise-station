@@ -1,3 +1,5 @@
 # Те же правила, что использует CodeRabbit.
 ruleDirs:
   - ../../../../.coderabbit/ast-grep/rules
+testConfigs:
+  - testDir: rule_tests

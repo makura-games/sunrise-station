@@ -55,6 +55,9 @@ jobs:
       - name: Install ast-grep
         run: python -m pip install --disable-pip-version-check ast-grep-cli==0.51.4
 
+      - name: Test the rules themselves
+        run: ast-grep test --config Tools/_sunrise/ci/code_style/sgconfig.yml --skip-snapshot-tests
+
       # Пока переменная репозитория CODE_STYLE_STRICT не равна true, замечания не блокируют PR.
       - name: Check changed lines
         run: >-
