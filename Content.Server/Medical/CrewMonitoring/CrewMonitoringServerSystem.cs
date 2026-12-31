@@ -1,3 +1,4 @@
+using Content.Server.DeviceNetwork.Components; // Sunrise added
 using Content.Server.DeviceNetwork.Systems;
 using Content.Shared.DeviceNetwork.Events;
 using Robust.Shared.Timing;
@@ -33,12 +34,14 @@ public sealed partial class CrewMonitoringServerSystem : EntitySystem
             return;
         _updateDiff -= UpdateRate;
 
-        var servers = EntityQueryEnumerator<CrewMonitoringServerComponent>();
+        // Sunrise edit start - пропускаем сущности без SingletonDeviceNetServerComponent без спама ошибок Resolve
+        var servers = EntityQueryEnumerator<CrewMonitoringServerComponent, SingletonDeviceNetServerComponent>();
 
-        while (servers.MoveNext(out var id, out var server))
+        while (servers.MoveNext(out var id, out var server, out var singleton))
         {
-            if (!_singletonServerSystem.IsActiveServer(id))
+            if (!_singletonServerSystem.IsActiveServer(id, singleton))
                 continue;
+        // Sunrise edit end
 
             UpdateTimeout(id);
             BroadcastSensorStatus(id, server);

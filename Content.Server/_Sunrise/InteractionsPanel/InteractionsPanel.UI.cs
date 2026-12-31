@@ -53,6 +53,9 @@ public partial class InteractionsPanel
 
     private void OpenUI(Entity<UserInterfaceComponent?> user, EntityUid target)
     {
+        if (TerminatingOrDeleted(user.Owner) || TerminatingOrDeleted(target))
+            return;
+
         var state = PrepareUIState(user, target);
 
         if (_ui.TryOpenUi(user, InteractionWindowUiKey.Key, user))

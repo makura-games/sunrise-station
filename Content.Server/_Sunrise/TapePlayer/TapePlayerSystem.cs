@@ -8,6 +8,7 @@ using Robust.Shared.Audio;
 using Robust.Shared.Audio.Components;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
+using Robust.Shared.Enums;
 using Robust.Shared.Player;
 
 namespace Content.Server._Sunrise.TapePlayer;
@@ -17,8 +18,9 @@ public sealed partial class TapePlayerSystem : SharedTapePlayerSystem
     [Dependency] private SharedAudioSystem _audioSystem = default!;
     [Dependency] private ItemSlotsSystem _itemSlotsSystem = default!;
     [Dependency] private AppearanceSystem _appearanceSystem = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
 
-    private readonly List<ICommonSession> _ignoredRecipients = [];
+    private readonly HashSet<ICommonSession> _ignoredRecipients = [];
 
     public override void Initialize()
     {
@@ -36,9 +38,23 @@ public sealed partial class TapePlayerSystem : SharedTapePlayerSystem
 
         SubscribeLocalEvent<TapePlayerComponent, PowerChangedEvent>(OnPowerChanged);
         SubscribeNetworkEvent<ClientOptionTapePlayerEvent>(OnClientOptionTapePlayer);
+        _player.PlayerStatusChanged += OnPlayerStatusChanged;
     }
 
-    private async void OnClientOptionTapePlayer(ClientOptionTapePlayerEvent ev, EntitySessionEventArgs args)
+    public override void Shutdown()
+    {
+        base.Shutdown();
+        _player.PlayerStatusChanged -= OnPlayerStatusChanged;
+        _ignoredRecipients.Clear();
+    }
+
+    private void OnPlayerStatusChanged(object? sender, SessionStatusEventArgs args)
+    {
+        if (args.NewStatus == SessionStatus.Disconnected)
+            _ignoredRecipients.Remove(args.Session);
+    }
+
+    private void OnClientOptionTapePlayer(ClientOptionTapePlayerEvent ev, EntitySessionEventArgs args)
     {
         if (ev.Enabled)
             _ignoredRecipients.Remove(args.SenderSession);
@@ -108,11 +124,25 @@ public sealed partial class TapePlayerSystem : SharedTapePlayerSystem
     private void OnTapePlayerPause(Entity<TapePlayerComponent> ent, ref TapePlayerPauseMessage args)
     {
         _audioSystem.PlayPvs(ent.Comp.ButtonSound, ent.Owner);
+        if (ent.Comp.AudioStream != null && !Exists(ent.Comp.AudioStream))
+        {
+            ent.Comp.AudioStream = null;
+            Dirty(ent);
+            return;
+        }
+
         Audio.SetState(ent.Comp.AudioStream, AudioState.Paused);
     }
 
     private void OnTapePlayerSetTime(EntityUid uid, TapePlayerComponent component, TapePlayerSetTimeMessage args)
     {
+        if (component.AudioStream != null && !Exists(component.AudioStream))
+        {
+            component.AudioStream = null;
+            Dirty(uid, component);
+            return;
+        }
+
         if (TryComp(args.Actor, out ActorComponent? actorComp))
         {
             var offset = actorComp.PlayerSession.Channel.Ping * 1.5f / 1000f;
@@ -123,8 +153,16 @@ public sealed partial class TapePlayerSystem : SharedTapePlayerSystem
     private void OnTapePlayerSetVolume(EntityUid uid, TapePlayerComponent component, TapePlayerSetVolumeMessage args)
     {
         component.Volume = args.Volume;
-        var volume = SharedAudioSystem.GainToVolume(component.Volume) + component.IncreaceVolume;
-        Audio.SetVolume(component.AudioStream, volume);
+        if (component.AudioStream != null && !Exists(component.AudioStream))
+        {
+            component.AudioStream = null;
+        }
+        else
+        {
+            var volume = SharedAudioSystem.GainToVolume(component.Volume) + component.IncreaceVolume;
+            Audio.SetVolume(component.AudioStream, volume);
+        }
+
         Dirty(uid, component);
     }
 
@@ -149,7 +187,8 @@ public sealed partial class TapePlayerSystem : SharedTapePlayerSystem
 
     private void Stop(Entity<TapePlayerComponent> entity)
     {
-        Audio.SetState(entity.Comp.AudioStream, AudioState.Stopped);
+        // Сбрасываем ссылку на остановленный поток, чтобы AutoNetwork не вызывал GetNetEntity на удалённой сущности.
+        entity.Comp.AudioStream = Audio.Stop(entity.Comp.AudioStream);
         Dirty(entity);
     }
 

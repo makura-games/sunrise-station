@@ -754,24 +754,38 @@ internal sealed partial class PowerMonitoringConsoleSystem : SharedPowerMonitori
             node.ReachableNodes.Count == 0)
         {
             // Make a child the new master of the collection if necessary
-            if (device.ChildDevices.TryFirstOrNull(out var kvp))
+            // Sunrise edit start - пропускаем уже удалённых потомков при переназначении мастера коллекции
+            EntityUid? newMaster = null;
+            PowerMonitoringDeviceComponent? newMasterDevice = null;
+            foreach (var (child, childDevice) in device.ChildDevices)
             {
-                var newMaster = kvp.Value.Key;
-                var newMasterDevice = kvp.Value.Value;
+                if (TerminatingOrDeleted(child))
+                    continue;
 
-                newMasterDevice.CollectionMaster = newMaster;
+                newMaster = child;
+                newMasterDevice = childDevice;
+                break;
+            }
+
+            if (newMaster != null && newMasterDevice != null)
+            {
+                newMasterDevice.CollectionMaster = newMaster.Value;
                 newMasterDevice.ChildDevices.Clear();
 
                 foreach ((var child, var childDevice) in device.ChildDevices)
                 {
+                    if (TerminatingOrDeleted(child))
+                        continue;
+
                     newMasterDevice.ChildDevices.Add(child, childDevice);
 
-                    childDevice.CollectionMaster = newMaster;
-                    UpdateCollectionChildMetaData(child, newMaster);
+                    childDevice.CollectionMaster = newMaster.Value;
+                    UpdateCollectionChildMetaData(child, newMaster.Value);
                 }
 
-                UpdateCollectionMasterMetaData(newMaster, newMasterDevice.ChildDevices.Count);
+                UpdateCollectionMasterMetaData(newMaster.Value, newMasterDevice.ChildDevices.Count);
             }
+            // Sunrise edit end
 
             device.CollectionMaster = uid;
             device.ChildDevices.Clear();
@@ -832,8 +846,12 @@ internal sealed partial class PowerMonitoringConsoleSystem : SharedPowerMonitori
 
     private void UpdateCollectionChildMetaData(EntityUid child, EntityUid master)
     {
+        // Sunrise added start - пропуск удалённых устройств
+        if (TerminatingOrDeleted(child) || TerminatingOrDeleted(master) || !TryComp(child, out TransformComponent? xform))
+            return;
+        // Sunrise added end
+
         var netEntity = GetNetEntity(child);
-        var xform = Transform(child);
 
         var query = AllEntityQuery<PowerMonitoringConsoleComponent, TransformComponent>();
         while (query.MoveNext(out var ent, out var entConsole, out var entXform))
@@ -853,8 +871,12 @@ internal sealed partial class PowerMonitoringConsoleSystem : SharedPowerMonitori
 
     private void UpdateCollectionMasterMetaData(EntityUid master, int childCount)
     {
+        // Sunrise added start - пропуск удалённого мастера
+        if (TerminatingOrDeleted(master) || !TryComp(master, out TransformComponent? xform))
+            return;
+        // Sunrise added end
+
         var netEntity = GetNetEntity(master);
-        var xform = Transform(master);
 
         var query = AllEntityQuery<PowerMonitoringConsoleComponent, TransformComponent>();
         while (query.MoveNext(out var ent, out var entConsole, out var entXform))

@@ -158,6 +158,11 @@ public sealed partial class MindSystem : SharedMindSystem
             return;
 
         var owned = mind.OwnedEntity;
+        // Sunrise added start - не пытаемся привязать сессию или логировать уже удалённое тело
+        if (owned != null && TerminatingOrDeleted(owned.Value))
+            owned = null;
+        // Sunrise added end
+
         _players.SetAttachedEntity(session, owned);
 
         if (owned.HasValue)

@@ -202,7 +202,11 @@ public sealed class ExplosionGridTileFlood : ExplosionTileFlood
             if (required > _maxIntensity)
                 return; // blocker is never destroyed.
 
-            var clearIteration = iteration + (int) MathF.Ceiling((float)required / _intensityStepSize);
+            // Sunrise edit start - не допускаем clearIteration < iteration (при отрицательном пороге/шаге), чтобы не мутировать итерируемый HashSet
+            var clearIteration = _intensityStepSize > 0f
+                ? Math.Max(iteration, iteration + (int) MathF.Ceiling((float)required / _intensityStepSize))
+                : iteration;
+            // Sunrise edit end
             if (FreedTileLists.TryGetValue(clearIteration, out var list))
                 list.Add(tile);
             else
@@ -295,7 +299,11 @@ public sealed class ExplosionGridTileFlood : ExplosionTileFlood
                 continue;
 
             // At what explosion iteration would this blocker be destroyed?
-            var clearIteration = iteration + (int) MathF.Ceiling((float) sealIntegrity / _intensityStepSize);
+            // Sunrise edit start - гарантируем, что отложенные соседи не попадут в уже пройденную итерацию
+            var clearIteration = _intensityStepSize > 0f
+                ? Math.Max(iteration, iteration + (int) MathF.Ceiling((float) sealIntegrity / _intensityStepSize))
+                : iteration;
+            // Sunrise edit end
 
             // Get the delayed neighbours list
             if (!_delayedNeighbors.TryGetValue(clearIteration, out var list))

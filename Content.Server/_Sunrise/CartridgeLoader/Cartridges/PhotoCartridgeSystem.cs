@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Server.DeviceNetwork.Components;
 using Content.Server.DeviceNetwork.Systems;
 using Content.Server._Sunrise.Messenger;
 using Content.Server.Station.Systems;
@@ -283,10 +284,10 @@ public sealed partial class PhotoCartridgeSystem : EntitySystem
         if (!_singletonServer.TryGetActiveServerAddress<MessengerServerComponent>(station.Value, out var serverAddress))
             return null;
 
-        var serverQuery = EntityQueryEnumerator<MessengerServerComponent, DeviceNetworkComponent>();
-        while (serverQuery.MoveNext(out var uid, out _, out var deviceNetwork))
+        var serverQuery = EntityQueryEnumerator<MessengerServerComponent, DeviceNetworkComponent, SingletonDeviceNetServerComponent>();
+        while (serverQuery.MoveNext(out var uid, out _, out var deviceNetwork, out var singleton))
         {
-            if (deviceNetwork.Address == serverAddress && _singletonServer.IsActiveServer(uid))
+            if (deviceNetwork.Address == serverAddress && _singletonServer.IsActiveServer(uid, singleton))
             {
                 return uid;
             }

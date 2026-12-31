@@ -366,7 +366,7 @@ public sealed partial class AtmosAlertsComputerSystem : SharedAtmosAlertsCompute
             _atmosDevNet.Sync(focusDevice.Value, null);
 
             foreach ((var address, var _) in focusDeviceAirAlarm.SensorData)
-                _atmosDevNet.Register(uid, null);
+                _atmosDevNet.Register(uid, address); // Sunrise edit - регистрируемся по адресу сенсора, а не широковещательно N раз
         }
 
         // Get the sensor data
@@ -374,24 +374,37 @@ public sealed partial class AtmosAlertsComputerSystem : SharedAtmosAlertsCompute
         var pressureData = (_airAlarmSystem.CalculatePressureAverage(focusDeviceAirAlarm), AtmosAlarmType.Normal);
         var gasData = new Dictionary<Gas, (float, float, AtmosAlarmType)>();
 
+        // Sunrise added start - считаем сумму молей один раз вне цикла вместо LINQ на каждой итерации
+        var totalMoles = 0f;
+        foreach (var data in focusDeviceAirAlarm.SensorData.Values)
+            totalMoles += data.TotalMoles;
+        var hasGas = totalMoles > 1e-8f;
+        // Sunrise added end
+
         foreach ((var address, var sensorData) in focusDeviceAirAlarm.SensorData)
         {
-            if (sensorData.TemperatureThreshold.CheckThreshold(sensorData.Temperature, out var temperatureState) &&
+            // Sunrise edit start - защищаемся от null в порогах сенсора
+            if (sensorData.TemperatureThreshold != null &&
+                sensorData.TemperatureThreshold.CheckThreshold(sensorData.Temperature, out var temperatureState) &&
                 (int) temperatureState > (int) temperatureData.Item2)
             {
                 temperatureData = (temperatureData.Item1, temperatureState);
             }
 
-            if (sensorData.PressureThreshold.CheckThreshold(sensorData.Pressure, out var pressureState) &&
+            if (sensorData.PressureThreshold != null &&
+                sensorData.PressureThreshold.CheckThreshold(sensorData.Pressure, out var pressureState) &&
                 (int) pressureState > (int) pressureData.Item2)
             {
                 pressureData = (pressureData.Item1, pressureState);
             }
 
-            if (focusDeviceAirAlarm.SensorData.Sum(g => g.Value.TotalMoles) > 1e-8)
+            if (hasGas && sensorData.GasThresholds != null)
             {
                 foreach ((var gas, var threshold) in sensorData.GasThresholds)
                 {
+                    if (threshold == null)
+                        continue;
+
                     if (!gasData.ContainsKey(gas))
                     {
                         float mol = _airAlarmSystem.CalculateGasMolarConcentrationAverage(focusDeviceAirAlarm, gas, out var percentage);
@@ -409,6 +422,7 @@ public sealed partial class AtmosAlertsComputerSystem : SharedAtmosAlertsCompute
                     }
                 }
             }
+            // Sunrise edit end
         }
 
         return new AtmosAlertsFocusDeviceData(GetNetEntity(focusDevice.Value), temperatureData, pressureData, gasData);

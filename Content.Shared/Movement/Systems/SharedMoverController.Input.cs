@@ -338,7 +338,7 @@ namespace Content.Shared.Movement.Systems
         {
             // Relayed movement just uses the same keybinds given we're moving the relayed entity
             // the same as us.
-            if (!MoverQuery.Resolve(entity, ref entity.Comp))
+            if (!MoverQuery.Resolve(entity, ref entity.Comp, logMissing: false)) // Sunrise edit - не спамим StackTrace для сущностей без InputMoverComponent
                 return;
 
             // TODO: Should move this into HandleMobMovement itself.
