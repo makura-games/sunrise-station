@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Paradise Station contributors, state 'clown' exported unchanged from https://github.com/ss220-space/Paradise/blob/0b32d5e97f5738a3f5e8e67a2aa66f67e7d7973f/icons/mob/actions/actions.dmi",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "clown"
+    }
+  ]
+}

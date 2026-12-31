@@ -8,12 +8,8 @@
     temporary: true
     useDelay: 1
   - type: Sprite
-    sprite: Clothing/Mask/clown.rsi
+    sprite: _Sunrise/Actions/clown.rsi
     layers:
-    - state: icon
-      map: ["enum.ActionVisuals.Icon"]
-    - state: icon-opened
-      map: ["enum.ActionVisuals.IconToggled"]
-      visible: false
+    - state: clown
   - type: InstantAction
     event: !type:ToggleClownClumsinessEvent
