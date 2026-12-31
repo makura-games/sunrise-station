@@ -297,3 +297,132 @@
     - Recyclable
     - WhitelistChameleon
     - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckMantleCap
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckMantleCE
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckMantleCMO
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckMantleHOP
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckMantleHOS
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckMantleRD
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckMantleQM
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckMantle
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckMantleERTLeader
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckMantleAdjutant
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingHoSMantleCoat
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingBSMantle
+  components:
+  - type: Tag
+    tags:
+    - ClothMade
+    - Recyclable
+    - WhitelistChameleon
+    - CoversUniform
+
+- type: !PartialOnly entity
+  id: ClothingNeckCloakWhite
+  components:
+  - type: Tag
+    tags:
+    - OpenNeck
+    - ClothMade
+    - WhitelistChameleon

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Content.Shared._Sunrise.Clothing.Components;
 using Content.Shared.Clothing.Components;
 using Content.Shared.Clothing.EntitySystems;
@@ -26,18 +27,20 @@ public sealed partial class UniformOuterClothingVisualsSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnDidUnequip(Entity<InventoryComponent> wearer, ref DidUnequipEvent args)
     {
-        if (TryGetVisuals(args.Equipment, out var visuals))
-            _clothing.SetEquippedState(args.Equipment, visuals.UncoveredState);
+        ResetEquippedState(args.Equipment);
         RelayToClothing(wearer.Owner);
     }
 
     [SubscribeLocalEvent]
     private void OnChameleonVisualsChanged(Entity<ChameleonClothingComponent> ent, ref SunriseChameleonVisualsChangedEvent args)
     {
-        ResetEquippedState(ent.Owner);
-
         if (ent.Comp.User is { } wearer && HasComp<InventoryComponent>(wearer))
+        {
             RelayToClothing(wearer);
+            return;
+        }
+
+        ResetEquippedState(ent.Owner);
     }
 
     /// <summary>
@@ -49,11 +52,20 @@ public sealed partial class UniformOuterClothingVisualsSystem : EntitySystem
         var enumerator = _inventory.GetSlotEnumerator((wearer, null));
         while (enumerator.NextItem(out var item))
         {
-            if (!TryGetVisuals(item, out var visuals))
-                continue;
+            UpdateEquippedState(wearer, item);
+        }
+    }
 
+    private void UpdateEquippedState(EntityUid wearer, EntityUid item)
+    {
+        if (TryGetVisuals(item, out var visuals))
+        {
             var covered = IsCovered(wearer, visuals);
             _clothing.SetEquippedState(item, covered ? visuals.CoveredState : visuals.UncoveredState);
+        }
+        else
+        {
+            ResetEquippedState(item);
         }
     }
 
@@ -70,7 +82,7 @@ public sealed partial class UniformOuterClothingVisualsSystem : EntitySystem
         }
     }
 
-    private bool TryGetVisuals(EntityUid item, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out UniformOuterClothingVisualsComponent? visuals)
+    private bool TryGetVisuals(EntityUid item, [NotNullWhen(true)] out UniformOuterClothingVisualsComponent? visuals)
     {
         if (TryGetChameleonPrototype(item, out var prototype))
             return prototype.TryComp(out visuals, Factory);
@@ -78,12 +90,12 @@ public sealed partial class UniformOuterClothingVisualsSystem : EntitySystem
         return TryComp(item, out visuals);
     }
 
-    private bool TryGetChameleonPrototype(EntityUid item, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out EntityPrototype? prototype)
+    private bool TryGetChameleonPrototype(EntityUid item, [NotNullWhen(true)] out EntityPrototype? prototype)
     {
         prototype = null;
         return TryComp<ChameleonClothingComponent>(item, out var chameleon) &&
                !string.IsNullOrEmpty(chameleon.Default) &&
-               ProtoMan.Resolve(chameleon.Default, out prototype);
+               ProtoMan.TryIndex(chameleon.Default, out prototype);
     }
 
     private bool IsCovered(EntityUid wearer, UniformOuterClothingVisualsComponent comp)
@@ -93,21 +105,19 @@ public sealed partial class UniformOuterClothingVisualsSystem : EntitySystem
             var slots = _inventory.GetSlotEnumerator((wearer, null), rule.Slots);
             while (slots.NextItem(out var item))
             {
-                if (rule.RequiredTag == null)
+                if (rule.RequiredTag is not { } requiredTag || HasTag(item, requiredTag))
                     return true;
-
-                if (TryGetChameleonPrototype(item, out var prototype))
-                {
-                    if (prototype.TryComp<TagComponent>(out var tag, Factory) && _tag.HasTag(tag, rule.RequiredTag.Value))
-                        return true;
-                }
-                else if (_tag.HasTag(item, rule.RequiredTag.Value))
-                {
-                    return true;
-                }
             }
         }
 
         return false;
+    }
+
+    private bool HasTag(EntityUid item, ProtoId<TagPrototype> tag)
+    {
+        if (TryGetChameleonPrototype(item, out var prototype))
+            return prototype.TryComp<TagComponent>(out var tagComp, Factory) && _tag.HasTag(tagComp, tag);
+
+        return _tag.HasTag(item, tag);
     }
 }
