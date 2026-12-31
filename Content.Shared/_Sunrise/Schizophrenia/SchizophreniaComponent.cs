@@ -827,6 +827,13 @@ public sealed partial class SchizophreniaComponent : Component
     public FixedPoint2? SavedWakeThreshold;
 
     /// <summary>
+    /// Находился ли персонаж во сне до начала похищения культистами.
+    /// </summary>
+    [DataField]
+    public bool WasSleepingBeforeAbduction;
+
+
+    /// <summary>
     /// Кулдаун между проверками галлюцинации с культистами при засыпании, если шанс не сработал (в секундах). По умолчанию 300 секунд (5 минут).
     /// </summary>
     [DataField]

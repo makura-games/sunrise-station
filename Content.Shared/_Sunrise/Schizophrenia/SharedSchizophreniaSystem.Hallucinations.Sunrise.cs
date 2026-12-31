@@ -38,6 +38,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Network;
 using Robust.Shared.Physics;
+using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
@@ -125,7 +126,7 @@ public sealed partial class SharedSchizophreniaSystem
             return;
 
         if (TryComp<MeleeWeaponComponent>(ent.Owner, out var melee) && melee.HitSound != null)
-            _audio.PlayPredicted(melee.HitSound, args.HitEntities[0], ent.Comp.Viewer);
+            _audio.PlayEntity(melee.HitSound, ent.Comp.Viewer, args.HitEntities[0]);
     }
 
     [SubscribeLocalEvent]
@@ -185,17 +186,35 @@ public sealed partial class SharedSchizophreniaSystem
     }
 
     [SubscribeLocalEvent]
-    public void OnHallucinationThrowHit(Entity<HallucinationEntityComponent> ent, ref ThrowDoHitEvent args)
+    public void OnHallucinationThrowHitBy(Entity<HallucinationEntityComponent> ent, ref ThrowHitByEvent args)
     {
         if (ent.Comp.DespawnOnHit)
             CleanupHallucination(ent.Owner);
     }
 
     [SubscribeLocalEvent]
-    public void OnHallucinationProjectileHit(Entity<HallucinationEntityComponent> ent, ref ProjectileHitEvent args)
+    public void OnHallucinationDamageDealt(Entity<HallucinationEntityComponent> ent, ref DamageDealtEvent args)
     {
-        if (ent.Comp.DespawnOnHit)
-            CleanupHallucination(ent.Owner);
+        if (!ent.Comp.DespawnOnHit || args.Origin != ent.Comp.Viewer)
+            return;
+
+        CleanupHallucination(ent.Owner);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnHallucinationPreventCollide(Entity<HallucinationEntityComponent> ent, ref PreventCollideEvent args)
+    {
+        var other = args.OtherEntity;
+        if (other == ent.Comp.Viewer)
+            return;
+
+        if (TryComp<ProjectileComponent>(other, out var proj) && proj.Shooter == ent.Comp.Viewer)
+            return;
+
+        if (TryComp<ThrownItemComponent>(other, out var thrown) && thrown.Thrower == ent.Comp.Viewer)
+            return;
+
+        args.Cancelled = true;
     }
 
     [SubscribeLocalEvent]
@@ -329,12 +348,17 @@ public sealed partial class SharedSchizophreniaSystem
             return;
 
         var origin = args.Origin.Value;
+        if (!TryComp(origin, out TransformComponent? xform))
+            return;
+
         if (HasComp<HallucinationEntityComponent>(origin) ||
-            HasComp<HallucinationEntityComponent>(Transform(origin).ParentUid))
+            HasComp<HallucinationEntityComponent>(xform.ParentUid))
         {
             args.Damage = new();
         }
     }
+
+
 
     [SubscribeLocalEvent]
     private void OnHallucinationPointed(Entity<HallucinationEntityComponent> ent, ref PointingAttemptEvent args)

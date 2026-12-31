@@ -19,6 +19,7 @@ using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Humanoid;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Inventory;
+using Content.Shared.Medical.SuitSensors;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
@@ -39,6 +40,7 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
 using Robust.Shared.Physics;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -102,6 +104,13 @@ public sealed partial class SchizophreniaSystem
     private void OnPhantomCleanedUp(Entity<MetaDataComponent> ent, ref PhantomCleanedUpEvent args)
     {
         ReleaseViewerVisibilityIfEmpty(ent.Owner, args.DeletingUid);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnGetVisMask(Entity<SchizophreniaComponent> ent, ref GetVisMaskEvent args)
+    {
+        if (ent.Comp.PersonalVisibilityLayer != 0)
+            args.VisibilityMask |= ent.Comp.PersonalVisibilityLayer;
     }
 
     /// <summary>
@@ -498,6 +507,16 @@ public sealed partial class SchizophreniaSystem
     /// <returns>True, если заспавнен хотя бы один культист.</returns>
     public bool SpawnCultistAbduction(EntityUid target, SchizophreniaComponent comp)
     {
+        var hadActiveAbduction =
+            (TryComp<SchizophreniaComponent>(target, out var existingSchizo) &&
+             (existingSchizo.CultistAbductionEndTime != TimeSpan.Zero || existingSchizo.SavedWakeThreshold != null)) ||
+            (_tempAbductions.TryGetValue(target, out var existingTemp) &&
+             (existingTemp.CultistAbductionEndTime != TimeSpan.Zero || existingTemp.SavedWakeThreshold != null));
+
+        var wasAlreadySleeping = !hadActiveAbduction &&
+            (HasComp<SleepingComponent>(target) ||
+             _status.HasStatusEffect(target, SleepingSystem.StatusEffectForcedSleeping));
+
         // Завершаем активное похищение в компоненте на сущности (если есть)
         if (TryComp<SchizophreniaComponent>(target, out var ownedSchizo))
             EndCultistAbduction(target, ownedSchizo, screamOnWake: false, wakeUp: false);
@@ -519,7 +538,8 @@ public sealed partial class SchizophreniaSystem
 
             if (!HasComp<SleepingComponent>(target))
             {
-                _status.TryRemoveStatusEffect(target, SleepingSystem.StatusEffectForcedSleeping);
+                if (!wasAlreadySleeping)
+                    _status.TryRemoveStatusEffect(target, SleepingSystem.StatusEffectForcedSleeping);
                 return false;
             }
         }
@@ -537,11 +557,15 @@ public sealed partial class SchizophreniaSystem
 
         if (spawnPositions.Count == 0)
         {
-            _status.TryRemoveStatusEffect(target, SleepingSystem.StatusEffectForcedSleeping);
-            RemCompDeferred<SleepingComponent>(target);
+            if (!wasAlreadySleeping)
+            {
+                _status.TryRemoveStatusEffect(target, SleepingSystem.StatusEffectForcedSleeping);
+                RemCompDeferred<SleepingComponent>(target);
+            }
             return false;
         }
 
+        comp.WasSleepingBeforeAbduction = wasAlreadySleeping;
         comp.CultistAbductionEndTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
         if (TryComp<SchizophreniaComponent>(target, out var ownedComp) && ReferenceEquals(ownedComp, comp))
             Dirty(target, comp);
@@ -604,15 +628,25 @@ public sealed partial class SchizophreniaSystem
             return candidates;
         }
 
-        var query = EntityQueryEnumerator<HumanoidProfileComponent, MobStateComponent, ActorComponent>();
-        while (query.MoveNext(out var uid, out _, out var mobState, out _))
+        var targetMap = Transform(viewer).MapID;
+        if (targetMap == MapId.Nullspace)
+            return candidates;
+
+        var query = EntityQueryEnumerator<HumanoidProfileComponent, MobStateComponent, ActorComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var mobState, out _, out var xform))
         {
-            if (uid != viewer && !HasComp<HallucinationEntityComponent>(uid) && _mobState.IsAlive(uid, mobState))
+            if (uid != viewer &&
+                xform.MapID == targetMap &&
+                !HasComp<HallucinationEntityComponent>(uid) &&
+                _mobState.IsAlive(uid, mobState))
+            {
                 candidates.Add(uid);
+            }
         }
 
         return candidates;
     }
+
 
     private EntityUid SpawnPhantomMob(
         EntProtoId proto,
@@ -729,6 +763,7 @@ public sealed partial class SchizophreniaSystem
                 continue;
 
             var fakeItem = SpawnPhantomProp(itemProto, coords, viewer, duration);
+            RemComp<SuitSensorComponent>(fakeItem);
             if (!_inventory.TryEquip(destination, fakeItem, slot.Name, silent: true, force: true))
                 QueueDel(fakeItem);
         }
@@ -999,16 +1034,12 @@ public sealed partial class SchizophreniaSystem
         _activeViewerLayers.Remove(viewer);
 
         if (TryComp<SchizophreniaComponent>(viewer, out var schizoComp))
-            schizoComp.PersonalVisibilityLayer = 0;
-
-        if (TryComp<EyeComponent>(viewer, out var eye))
         {
-            var mask = eye.VisibilityMask;
-            foreach (var layer in VisibilityLayerPool)
-                mask &= (ushort)~layer;
-
-            _eye.SetVisibilityMask(viewer, mask, eye);
+            schizoComp.PersonalVisibilityLayer = 0;
+            Dirty(viewer, schizoComp);
         }
+
+        _eye.RefreshVisibilityMask(viewer);
     }
 
     private void SetupPhantomVisibility(
@@ -1032,8 +1063,7 @@ public sealed partial class SchizophreniaSystem
         var vis = EnsureComp<VisibilityComponent>(phantom);
         _visibility.SetLayer((phantom, vis), layer);
 
-        if (TryComp<EyeComponent>(viewer, out var eye))
-            _eye.SetVisibilityMask(viewer, eye.VisibilityMask | layer, eye);
+        _eye.RefreshVisibilityMask(viewer);
     }
 
     private void MarkStartingGearAsPhantom(EntityUid mob, EntityUid viewer, float duration)
@@ -1044,7 +1074,8 @@ public sealed partial class SchizophreniaSystem
     private void MarkEntityTreeAsPhantom(EntityUid root, EntityUid viewer, float duration)
     {
         SetupPhantomVisibility(root, viewer, duration, despawnOnHit: false, despawnOnInteract: false);
-        _physics.SetCanCollide(root, false);
+        if (TryComp<PhysicsComponent>(root, out var physics))
+            _physics.SetCanCollide(root, false, body: physics);
 
         if (!TryComp<ContainerManagerComponent>(root, out var containerMgr))
             return;

@@ -1,0 +1,25 @@
+- type: entity
+  parent: Pill
+  id: PillMannitol10
+  name: mannitol pill (10u)
+  description: A pill containing 10 units of mannitol.
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 20
+        reagents:
+        - ReagentId: Mannitol
+          Quantity: 10
+
+- type: entity
+  parent: PillCanister
+  id: PillCanisterSchizophreniaMannitol
+  name: mannitol pill canister
+  description: A prescription pill canister containing mannitol tablets.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase:
+        id: PillMannitol10
+        amount: 10

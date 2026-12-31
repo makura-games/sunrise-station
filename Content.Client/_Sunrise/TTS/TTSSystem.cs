@@ -1,3 +1,4 @@
+using Content.Client._Sunrise.Schizophrenia;
 using Content.Shared._Sunrise.AnnouncementSpeaker.Events;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared._Sunrise.TTS;
@@ -31,6 +32,7 @@ public sealed partial class TTSSystem : EntitySystem
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private IClientNetManager _netManager = default!;
     [Dependency] private SharedTransformSystem _xformSystem = default!;
+    [Dependency] private ClientSchizophreniaSystem _schizophrenia = default!;
 
     private ISawmill _sawmill = default!;
     private static readonly MemoryContentRoot ContentRoot = new();
@@ -183,6 +185,8 @@ public sealed partial class TTSSystem : EntitySystem
         var audioParams = AudioParams.Default.WithVolume(volume);
 
         var entity = GetEntity(ev.SourceUid);
+        if (_schizophrenia.ShouldSuppressTts(entity, ev.IsRadio))
+            return;
         var playing = PlayTTSBytes(ev.Data, entity, audioParams);
         TrackTtsPlaybackGroup(ev.PlaybackGroup, playing);
     }

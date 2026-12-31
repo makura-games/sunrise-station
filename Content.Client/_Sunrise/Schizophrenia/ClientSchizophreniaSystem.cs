@@ -387,6 +387,29 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         state.End = TimeSpan.Zero;
         state.FadeEnd = TimeSpan.Zero;
     }
+    /// <summary>
+    /// Проверяет, следует ли заглушить воспроизведение TTS от указанного источника из-за активных галлюцинаций.
+    /// </summary>
+    public bool ShouldSuppressTts(EntityUid? source, bool isRadio)
+    {
+        if (source == null)
+            return false;
+
+        var localPlayer = _playerManager.LocalEntity;
+        if (localPlayer == null || !Exists(localPlayer.Value))
+            return false;
+
+        if (!Exists(source.Value) || source.Value == localPlayer.Value || !HasComp<MobStateComponent>(source.Value))
+            return false;
+
+        if (IsLivingHiddenActive)
+            return true;
+
+        if (!isRadio && _timing.CurTime < _speechReplaceEndTime)
+            return true;
+
+        return false;
+    }
     private void OnChatModify(SunriseChatModifyEvent ev)
     {
         if (_isProcessingHallucinationChat)
@@ -423,7 +446,6 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         var hasSchizo = TryComp<SchizophreniaComponent>(localPlayer.Value, out var existingComp);
         var comp = existingComp ?? new SchizophreniaComponent();
 
-        _status.HasStatusEffect(localPlayer.Value, comp.SuppressionStatusEffect);
         if (hasSchizo && _status.HasStatusEffect(localPlayer.Value, comp.SuppressionStatusEffect))
         {
             _speechReplaceEndTime = TimeSpan.Zero;
@@ -433,6 +455,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         if (now >= _speechReplaceEndTime)
         {
             if (!hasSchizo ||
+                comp.SeverityStage <= 0 ||
                 _nextSpeechReplaceAvailableTime > now ||
                 HasActiveClientHallucination())
             {

@@ -2,11 +2,14 @@ using Content.Server.Chat.Systems;
 using Content.Server.Damage.Systems;
 using Content.Server.NPC.Components;
 using Content.Server.Popups;
+using Content.Server.Storage.EntitySystems;
+using Content.Server.Traits;
 using Content.Shared._Sunrise.Schizophrenia;
 using Content.Shared._Sunrise.TTS;
 using Content.Shared.Alert;
 using Content.Shared.Bed.Sleep;
 using Content.Shared.FixedPoint;
+using Content.Shared.GameTicking;
 using Content.Shared.Humanoid;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Medical;
@@ -15,12 +18,15 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Nutrition;
+using Content.Shared.Paper;
 using Content.Shared.Popups;
 using Content.Shared.StatusEffectNew;
 using Content.Shared.StatusEffectNew.Components;
 using Content.Shared.Stunnable;
+using Content.Shared.Tag;
 using Robust.Server.GameStates;
 using Robust.Shared.Enums;
+using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -45,13 +51,17 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     [Dependency] private SleepingSystem _sleeping = default!;
     [Dependency] private PvsOverrideSystem _pvs = default!;
     [Dependency] private StaminaSystem _stamina = default!;
+    [Dependency] private PaperSystem _paper = default!;
+    [Dependency] private NamingSystem _naming = default!;
     [Dependency] private MovementSpeedModifierSystem _moveSpeed = default!;
+    [Dependency] private StorageSystem _storage = default!;
 
     private readonly Dictionary<EntityUid, SchizophreniaComponent> _tempAbductions = new();
     private readonly Dictionary<EntityUid, (TimeSpan EndTime, ProtoId<TTSVoicePrototype>? VoiceId, EntityUid? Template, ICommonSession Session)> _activeSameFace = new();
     private readonly Dictionary<EntityUid, (TimeSpan SpawnTime, float ChaseDuration)> _pendingShadowStalkers = new();
     private readonly Dictionary<EntityUid, TimeSpan> _pendingShadowStalkerDowns = new();
     private readonly Dictionary<EntityUid, TimeSpan> _activeMuteHumans = new();
+    private static readonly ProtoId<TagPrototype> PrescriptionTag = "SchizophreniaPrescription";
 
 
     private enum HallucinationTier : byte
@@ -103,6 +113,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttached);
         SubscribeLocalEvent<PlayerDetachedEvent>(OnPlayerDetached);
         SubscribeNetworkEvent<SchizophreniaAdminActionEvent>(OnAdminActionEvent);
+        SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete, after: [typeof(TraitSystem)]);
     }
 
     public override void Update(float frameTime)
@@ -315,6 +326,32 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             QueueDel(ent.Owner);
     }
 
+    private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent ev)
+    {
+        if (!HasComp<SchizophreniaComponent>(ev.Mob))
+            return;
+
+        var coords = Transform(ev.Mob).Coordinates;
+
+        var canister = Spawn("PillCanisterSchizophreniaMannitol", coords);
+        if (!_inventory.TryGetSlotEntity(ev.Mob, "back", out var back) ||
+            !_storage.Insert(back.Value, canister, out _, playSound: false))
+        {
+            _hands.PickupOrDrop(ev.Mob, canister);
+        }
+
+        var paper = Spawn("PaperSchizophreniaPrescription", coords);
+        if (TryComp<PaperComponent>(paper, out var paperComp))
+        {
+            var doctorName = _naming.GetName("Human");
+            var variant = _random.Next(1, 4);
+            var text = Loc.GetString($"schizophrenia-prescription-{variant}", ("doctor", doctorName));
+            _paper.SetContent((paper, paperComp), text);
+        }
+
+        if (back == null || !_storage.Insert(back.Value, paper, out _, playSound: false))
+            _hands.PickupOrDrop(ev.Mob, paper);
+    }
 
     [SubscribeLocalEvent]
     private void OnSleepStateChanged(Entity<SchizophreniaComponent> ent, ref SleepStateChangedEvent args)
@@ -587,11 +624,16 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                     break;
                 }
 
+                var targetMap = Transform(target).MapID;
+                if (targetMap == MapId.Nullspace)
+                    return false;
+
                 var candidates = new List<EntityUid>();
-                var query = EntityQueryEnumerator<HumanoidProfileComponent, MobStateComponent>();
-                while (query.MoveNext(out var uid, out _, out var mobState))
+                var query = EntityQueryEnumerator<HumanoidProfileComponent, MobStateComponent, TransformComponent>();
+                while (query.MoveNext(out var uid, out _, out var mobState, out var xform))
                 {
                     if (uid != target &&
+                        xform.MapID == targetMap &&
                         !HasComp<HallucinationEntityComponent>(uid) &&
                         _mobState.IsAlive(uid, mobState))
                     {
@@ -619,6 +661,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                         templateEntity: GetNetEntity(template)),
                     session);
                 break;
+
             case HallucinationType.ShadowStalker:
                 if (!CanAssignPersonalLayer(target))
                     return false;
@@ -741,7 +784,8 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         if (!_alerts.IsShowingAlert(ent.Owner, comp.SeverityAlert))
             UpdateSeverityAlert(ent.Owner, comp);
 
-        if (_status.TryGetTime(ent.Owner, comp.SuppressionStatusEffect, out var effectData) &&
+        if (_status.HasStatusEffect(ent.Owner, comp.SuppressionStatusEffect) &&
+            _status.TryGetTime(ent.Owner, comp.SuppressionStatusEffect, out var effectData) &&
             effectData.EndEffectTime != null)
         {
             var endTime = effectData.EndEffectTime.Value;
@@ -792,7 +836,6 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                 ScheduleNextSocialSymptom(comp, now);
         }
     }
-
 
     private void ResetToStageZero(Entity<SchizophreniaComponent> ent, TimeSpan now)
     {
