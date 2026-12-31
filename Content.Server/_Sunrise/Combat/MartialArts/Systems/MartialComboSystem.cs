@@ -18,12 +18,12 @@ namespace Content.Server._Sunrise.Combat.MartialArts.Systems;
 public sealed partial class MartialComboSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SharedMartialPrototypeSystem _styles = default!;
     [Dependency] private SharedCombatActionSystem _actions = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private MartialEvaluationSystem _evaluation = default!;
+    [Dependency] private MartialModifierSystem _modifiers = default!;
     [Dependency] private MartialExecutorSystem _executor = default!;
 
     public override void Initialize()
@@ -35,7 +35,7 @@ public sealed partial class MartialComboSystem : EntitySystem
         SubscribeLocalEvent<MartialRuntimeComponent, MobStateChangedEvent>(OnMobStateChanged);
         SubscribeLocalEvent<MartialRuntimeComponent, EntityUnpausedEvent>(OnUnpaused);
         SubscribeLocalEvent<MartialKnowledgeComponent, ComponentShutdown>(OnShutdown);
-        SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnReload);
+        SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnReload, after: [typeof(SharedMartialPrototypeSystem)]);
     }
 
     private void OnInput(Entity<MartialKnowledgeComponent> ent, ref MartialInputEvent args)
@@ -69,6 +69,8 @@ public sealed partial class MartialComboSystem : EntitySystem
 
     private void OnShutdown(Entity<MartialKnowledgeComponent> ent, ref ComponentShutdown args)
     {
+        if (ent.Comp.Active is { } style)
+            _modifiers.Revoke(ent.Owner, style);
         _executor.ClearStatuses(ent.Owner);
         if (TryComp<MartialRuntimeComponent>(ent.Owner, out var runtime))
         {
@@ -138,7 +140,7 @@ public sealed partial class MartialComboSystem : EntitySystem
             var pending = pendingComponent.Pending;
             if (!TryComp<MartialKnowledgeComponent>(uid, out var knowledge) || knowledge.Active == null
                 || !_mobs.IsAlive(uid) || !TryGetPendingInput(runtime, pending, out var input)
-                || !_prototypes.TryIndex(pending.Move, out var waiting)
+                || !_styles.Catalog.Moves.TryGetValue(pending.Move, out var waiting)
                 || !TargetIsUsable(input.User, input.Target, true, AllowsDeadTarget(waiting.Conditions)))
             {
                 Reset(uid, runtime);
@@ -162,7 +164,7 @@ public sealed partial class MartialComboSystem : EntitySystem
         }
 
         if (input.Kind == MartialInput.Miss && !art.Moves.Any(id =>
-                _prototypes.Index(id).Sequence.Any(step => step.Kind == MartialInput.Miss)))
+                _styles.Catalog.Moves[id].Sequence.Any(step => step.Kind == MartialInput.Miss)))
             return;
 
         if (TryComp<MartialPendingComponent>(user, out var pending) && pending.Pending.Deadline <= input.Time)
@@ -230,7 +232,7 @@ public sealed partial class MartialComboSystem : EntitySystem
     {
         var pending = component.Pending;
         if (!TryGetPendingInput(runtime, pending, out _)
-            || !_prototypes.TryIndex(pending.Move, out var move)
+            || !_styles.Catalog.Moves.TryGetValue(pending.Move, out var move)
             || !CanExtend(runtime, candidates, pending.Start, move, window))
             return false;
 
@@ -261,7 +263,7 @@ public sealed partial class MartialComboSystem : EntitySystem
     private List<MartialMatchCandidate> GetCandidates(MartialRuntimeComponent runtime,
         MartialArtPrototype art, TimeSpan window, bool requireRange)
     {
-        var candidates = MartialMatcher.FindCandidates(art.Moves.Select(_prototypes.Index), runtime.History, window);
+        var candidates = MartialMatcher.FindCandidates(art.Moves.Select(id => _styles.Catalog.Moves[id]), runtime.History, window);
         for (var i = candidates.Count - 1; i >= 0; i--)
         {
             var candidate = candidates[i];
@@ -366,7 +368,7 @@ public sealed partial class MartialComboSystem : EntitySystem
     private void FinishPending(EntityUid user, MartialRuntimeComponent runtime, PendingMartialMove pending)
     {
         ClearPending(user);
-        if (!_prototypes.TryIndex(pending.Move, out var move) || !TryGetPendingInput(runtime, pending, out var input)
+        if (!_styles.Catalog.Moves.TryGetValue(pending.Move, out var move) || !TryGetPendingInput(runtime, pending, out var input)
             || !_mobs.IsAlive(input.User)
             || !Available(runtime, move, input.User, runtime.History[pending.Start].Time)
             || !CanSelect(runtime, move, pending.Start, pending.End, requireRange: true))

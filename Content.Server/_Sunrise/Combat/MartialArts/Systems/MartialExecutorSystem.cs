@@ -27,6 +27,7 @@ namespace Content.Server._Sunrise.Combat.MartialArts.Systems;
 /// <summary>Планирует и однократно выполняет эффекты выбранного сервером приёма.</summary>
 public sealed partial class MartialExecutorSystem : EntitySystem
 {
+    [Dependency] private MartialModifierSystem _modifiers = default!;
     [Dependency] private MartialEvaluationSystem _evaluation = default!;
     [Dependency] private SharedMartialPrototypeSystem _styles = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -140,7 +141,7 @@ public sealed partial class MartialExecutorSystem : EntitySystem
         out ProtoId<MartialArtPrototype> style, out ExecutionPlan plan)
     {
         style = default;
-        plan = new() { Power = power };
+        plan = new() { Power = power, Move = move.ID };
         if (!float.IsFinite(power) || !_mobs.IsAlive(input.User) || !_styles.CanUseMove(input.User, move.ID)
             || !TryComp<MartialKnowledgeComponent>(input.User, out var knowledge) || knowledge.Active is not { } active
             || input.Target is { } target && TerminatingOrDeleted(target)
@@ -158,7 +159,7 @@ public sealed partial class MartialExecutorSystem : EntitySystem
             if (!PrepareEffects([cost], input, style, plan, 1))
                 return false;
         }
-        return PrepareEffects(move.Effects, input, style, plan, 1);
+        return PrepareEffects(move.Effects, input, style, plan, 1) && !plan.Budget.Exceeded;
     }
 
     private MartialExecutionResult Execute(ExecutionPlan plan, in MartialActionContext input,
@@ -168,7 +169,9 @@ public sealed partial class MartialExecutorSystem : EntitySystem
         foreach (var operation in plan.Operations)
         {
             // События урона, рук и статусов могут удалить участников или отозвать знание.
-            if (TerminatingOrDeleted(input.User)
+            if (TerminatingOrDeleted(input.User) || !_mobs.IsAlive(input.User)
+                || input.Target is { } target && TerminatingOrDeleted(target)
+                || !_styles.CanUseMove(input.User, plan.Move)
                 || !TryComp<MartialKnowledgeComponent>(input.User, out var knowledge) || knowledge.Active != style)
                 return MartialExecutionResult.Partial;
 

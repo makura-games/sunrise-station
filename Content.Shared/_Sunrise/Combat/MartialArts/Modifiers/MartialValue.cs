@@ -3,9 +3,9 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.Combat.MartialArts.Modifiers;
 
-public enum MartialStat : byte { AttackRate, Damage, MovementSpeed, ExtraDamage, ExtraAttackRate }
+public enum MartialStat : byte { AttackRate, Damage, MovementSpeed, ExtraDamage, ExtraAttackRate, IncomingDamage }
 public enum MartialOperation : byte { Add, Multiply, Set }
-public enum MartialStacking : byte { Replace, Strongest, Refresh, Add, Multiply }
+public enum MartialStacking : byte { Refresh, Independent, Stack, Replace, Strongest, Add, Multiply }
 public enum MartialExpiry : byte { Shared, Independent }
 public enum MartialScope : byte { User, Pair }
 public enum MartialSource : byte

@@ -298,18 +298,26 @@ public sealed class MartialExecutorTest : InteractionTest
     public async Task JudoSlowExpiresAndReleasesTracking()
     {
         var target = ToServer(await SpawnTarget("MobHuman"));
-        await Server.WaitAssertion(() =>
+        MartialExecutionResult result = default;
+        await Server.WaitPost(() =>
         {
             SEntMan.System<MartialGrantSystem>().GrantPermanent(SPlayer, "SunriseJudo", false);
-            Assert.That(Execute("SunriseJudoDiscombobulate", 1, target), Is.EqualTo(MartialExecutionResult.Completed));
-            Assert.That(SEntMan.System<StatusEffectsSystem>().HasStatusEffect(target, "SunriseJudoSlowStatus"), Is.True);
-            Assert.That(SEntMan.GetComponent<MartialExecutionComponent>(SPlayer).Statuses, Has.Count.EqualTo(1));
+            result = Execute("SunriseJudoDiscombobulate", 1, target);
         });
-        await RunTicks(350);
         await Server.WaitAssertion(() =>
         {
-            Assert.That(SEntMan.System<StatusEffectsSystem>().HasStatusEffect(target, "SunriseJudoSlowStatus"), Is.False);
+            Assert.That(result, Is.EqualTo(MartialExecutionResult.Completed));
+            var modifiers = SEntMan.GetComponent<MartialModifiersComponent>(target);
+            Assert.That(modifiers.Entries, Has.Count.EqualTo(1));
+            Assert.That(modifiers.Entries[0].ModifierId.Id, Is.EqualTo("SunriseJudoSlow"));
+            Assert.That(modifiers.Stats.MovementSpeed, Is.EqualTo(0.5f));
             Assert.That(SEntMan.GetComponent<MartialExecutionComponent>(SPlayer).Statuses, Is.Empty);
+        });
+        await RunTicks((int) Math.Ceiling(5 / TickPeriod) + 1);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.HasComponent<MartialModifiersComponent>(target), Is.False);
+            Assert.That(SEntMan.HasComponent<MartialModifierTimerComponent>(target), Is.False);
         });
     }
 

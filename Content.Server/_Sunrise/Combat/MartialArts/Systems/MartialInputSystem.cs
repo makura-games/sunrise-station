@@ -15,7 +15,6 @@ public sealed partial class MartialInputSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedMartialPrototypeSystem _styles = default!;
-    [Dependency] private IPrototypeManager _prototypes = default!;
 
     private static readonly ProtoId<MartialRulesPrototype> DefaultRules = "SunriseBaseRules";
 
@@ -87,7 +86,7 @@ public sealed partial class MartialInputSystem : EntitySystem
 
         var limit = TryComp<MartialKnowledgeComponent>(context.User, out var knowledge) && knowledge.Active is { } style
             ? _styles.ResolveSettings(style).HistorySize
-            : _prototypes.Index(DefaultRules).HistorySize;
+            : _styles.Catalog.Rules[DefaultRules].HistorySize;
         var history = EnsureComp<MartialInputComponent>(context.User).History;
         history.Enqueue(context);
         while (history.Count > limit)

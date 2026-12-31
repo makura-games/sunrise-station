@@ -15,7 +15,7 @@
   sequence: [Disarm, Grab]
   fullOnly: true
   effects:
-  - !type:MartialApplyStatus { status: SunriseJudoSlowStatus, duration: 5 }
+  - !type:MartialApplyModifier { subject: Target, modifier: SunriseJudoSlow }
 
 - type: sunriseMartialMove
   id: SunriseKravLegSweep

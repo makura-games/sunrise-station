@@ -27,8 +27,8 @@ public sealed partial class MartialModifierPrototype : IPrototype, IInheritingPr
     [DataField] public MartialStacking Stacking;
     /// <summary>Максимальное число одновременно действующих наложений.</summary>
     [DataField] public int MaxStacks = 1;
-    /// <summary>Определяет, общий ли срок истечения у наложений или отдельный для каждого.</summary>
-    [DataField] public MartialExpiry Expiry;
-    /// <summary>Определяет, действует модификатор на пользователя или на пару участников.</summary>
-    [DataField] public MartialScope Scope;
+    /// <summary>Старое поле допускается только при совпадении с режимом наложения.</summary>
+    [DataField] public MartialExpiry? Expiry;
+    /// <summary>Устаревшее поле для диагностики. Носителя определяет операция.</summary>
+    [DataField] public MartialScope? Scope;
 }

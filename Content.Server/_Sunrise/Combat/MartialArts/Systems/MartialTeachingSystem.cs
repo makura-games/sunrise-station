@@ -2,6 +2,7 @@ using Content.Server._Sunrise.Combat.MartialArts.Components;
 using Content.Shared._Sunrise.Combat.MartialArts.Components;
 using Content.Shared._Sunrise.Combat.MartialArts.Conditions;
 using Content.Shared._Sunrise.Combat.MartialArts.Events;
+using Content.Shared._Sunrise.Combat.MartialArts.Systems;
 using Content.Shared.CombatMode;
 using Content.Shared.DoAfter;
 using Content.Shared.Hands.EntitySystems;
@@ -21,6 +22,7 @@ public sealed partial class MartialTeachingSystem : EntitySystem
 {
     [Dependency] private IComponentFactory _componentFactory = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private SharedMartialPrototypeSystem _styles = default!;
     [Dependency] private MartialGrantSystem _grant = default!;
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private IGameTiming _timing = default!;
@@ -41,7 +43,7 @@ public sealed partial class MartialTeachingSystem : EntitySystem
         SubscribeLocalEvent<SunriseTeachMartialArtComponent, ComponentShutdown>(OnBookShutdown);
         SubscribeLocalEvent<MartialReaderComponent, ComponentShutdown>(OnReaderShutdown);
         SubscribeLocalEvent<MartialReaderComponent, EntityUnpausedEvent>(OnReaderUnpaused);
-        SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnProgressPrototypesReloaded);
+        SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnProgressPrototypesReloaded, after: [typeof(SharedMartialPrototypeSystem)]);
     }
 
     private void OnRead(Entity<SunriseTeachMartialArtComponent> book, ref UseInHandEvent args)
@@ -101,7 +103,7 @@ public sealed partial class MartialTeachingSystem : EntitySystem
             return false;
         }
 
-        if (!_prototypes.TryIndex(book.Comp.Style, out var style))
+        if (!_styles.TryGetArt(book.Comp.Style, out var style))
             return false;
 
         if (!_grant.CanGrant(user, book.Comp.Style, book.Comp.Restricted, book.Comp.UpgradePolicy))
@@ -159,7 +161,7 @@ public sealed partial class MartialTeachingSystem : EntitySystem
         _grant.GrantPermanent(user, book.Comp.Style, book.Comp.Restricted);
         if (book.Comp.Popup is { } popup)
         {
-            var style = _prototypes.Index(book.Comp.Style);
+            var style = _styles.Catalog.Arts[book.Comp.Style];
             _popup.PopupEntity(Loc.GetString(popup, ("style", Loc.GetString(style.Name))), user, user);
         }
         if (book.Comp.SuccessSound != null)

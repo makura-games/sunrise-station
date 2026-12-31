@@ -30,6 +30,7 @@ public sealed partial class MartialExecutorSystem
 
     private void InitializeOperations()
     {
+        Register<MartialApplyModifier>(PrepareModifier, ApplyModifier);
         Register<MartialDamage>(PrepareDamage, ApplyDamage);
         Register<MartialStaminaDamage>(PrepareStamina, ApplyStaminaDamage);
         Register<MartialSpendStamina>(PrepareStamina, ApplySpendStamina);
@@ -90,14 +91,17 @@ public sealed partial class MartialExecutorSystem
         }
     }
 
+    private bool ApplyModifier(PreparedOperation op, in MartialActionContext input, ProtoId<MartialArtPrototype> style)
+        => _modifiers.TryApply(op.Subject, op.Source, style, ((MartialApplyModifier) op.Effect).Modifier, op.Amount);
+
     private bool ApplyDamage(PreparedOperation op, in MartialActionContext input, ProtoId<MartialArtPrototype> style)
     {
         var uid = op.Subject;
         var damage = (MartialDamage)op.Effect;
         if (!HasComp<DamageableComponent>(uid))
             return false;
-        return _damageable.TryChangeDamage(uid,
-            new DamageSpecifier { DamageDict = { [damage.DamageType] = op.Amount } }, origin: input.User);
+        var packet = new DamageSpecifier { DamageDict = { [damage.DamageType] = op.Amount } };
+        return _damageable.TryChangeDamage(uid, _modifiers.OutgoingDamage(input.User, packet), origin: input.User);
     }
 
     private bool ApplyStaminaDamage(PreparedOperation op, in MartialActionContext input, ProtoId<MartialArtPrototype> style)

@@ -21,7 +21,7 @@ public sealed partial class MartialGrantSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<MartialKnowledgeComponent, MobStateChangedEvent>(OnStateChanged);
-        SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
+        SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded, after: [typeof(SharedMartialPrototypeSystem)]);
     }
 
     private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)

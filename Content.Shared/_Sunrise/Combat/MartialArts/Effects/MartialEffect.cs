@@ -24,7 +24,10 @@ public sealed partial class MartialRunSet : MartialEffect
 
 public sealed partial class MartialApplyModifier : MartialEffect
 {
+    /// <summary>Прототип временного модификатора.</summary>
     [DataField(required: true)] public ProtoId<MartialModifierPrototype> Modifier;
+    /// <summary>Разделяет независимые источники внутри одного приёма.</summary>
+    [DataField] public string? SourceId;
 }
 
 public abstract partial class MartialStaminaEffect : MartialEffect

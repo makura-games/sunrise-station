@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared._Sunrise.Combat;
+using Content.Shared._Sunrise.Combat.MartialArts.Components;
 using Content.Shared._Sunrise.Combat.MartialArts.Conditions;
 using Content.Shared._Sunrise.Combat.MartialArts.Effects;
 using Content.Shared._Sunrise.Combat.MartialArts.Events;
@@ -23,12 +24,18 @@ public sealed partial class MartialExecutorSystem
         ProtoId<MartialArtPrototype> style, ExecutionPlan plan, int depth)
     {
         if (depth > MartialMovePrototype.MaxDepth)
+        {
+            plan.Budget.Exceeded = true;
             return false;
+        }
 
         foreach (var effect in effects)
         {
-            if (++plan.Budget.Visited > MartialMovePrototype.MaxOperations)
+            if (plan.Budget.Exceeded || ++plan.Budget.Visited > MartialMovePrototype.MaxOperations)
+            {
+                plan.Budget.Exceeded = true;
                 return false;
+            }
 
             // При обязательном отказе весь план отбрасывается вместе с резервами.
             var cosmetic = effect is MartialPlaySound or MartialPopup or MartialEmote;
@@ -59,7 +66,7 @@ public sealed partial class MartialExecutorSystem
         if (!matches)
             return false;
         if (effect is MartialRunSet run)
-            return _prototypes.TryIndex(run.Set, out var set) && _evaluation.Matches(set.Conditions, input)
+            return _styles.Catalog.Sets.TryGetValue(run.Set, out var set) && _evaluation.Matches(set.Conditions, input)
                 && PrepareEffects(set.Effects, input, style, plan, depth + 1);
         if (effect is MartialSetFlag flag)
         {
@@ -91,12 +98,37 @@ public sealed partial class MartialExecutorSystem
     private delegate bool PrepareOperation(PreparedOperation op, in MartialActionContext input,
         ProtoId<MartialArtPrototype> style, ExecutionPlan plan);
 
+    private bool PrepareModifier(PreparedOperation op, in MartialActionContext input,
+        ProtoId<MartialArtPrototype> style, ExecutionPlan plan)
+    {
+        var apply = (MartialApplyModifier) op.Effect;
+        if (!_styles.Catalog.Modifiers.TryGetValue(apply.Modifier, out var modifier))
+            return false;
+
+        op.Source = new(GetNetEntity(input.User), MartialAbilityKind.Move, plan.Move, apply.SourceId);
+        var key = (op.Subject, apply.Modifier, op.Source);
+        if (!plan.ModifierStacks.TryGetValue(key, out var stacks))
+            stacks = _modifiers.GetStacks(op.Subject, op.Source, style, apply.Modifier);
+
+        if (!_evaluation.TryCalculate(modifier.Value, input, out op.Amount, stacks, plan.Power)
+            || !_modifiers.CanApply(op.Subject, op.Source, style, apply.Modifier, op.Amount))
+            return false;
+
+        plan.LastStacks[op.Subject] = plan.ModifierStacks[key] = modifier.Stacking switch
+        {
+            MartialStacking.Stack => Math.Min(stacks, modifier.MaxStacks - 1) + 1,
+            MartialStacking.Independent => stacks + 1,
+            _ => 1,
+        };
+        return true;
+    }
+
     private bool PrepareDamage(PreparedOperation op, in MartialActionContext input,
         ProtoId<MartialArtPrototype> style, ExecutionPlan plan)
     {
         var uid = op.Subject;
         var damage = (MartialDamage)op.Effect;
-        return HasComp<DamageableComponent>(uid) && Calculate(damage.Amount, input, op, plan.Power)
+        return HasComp<DamageableComponent>(uid) && Calculate(damage.Amount, input, op, plan)
             && op.Amount >= 0 && op.Amount < FixedPoint2.MaxValue.Float();
     }
 
@@ -214,7 +246,7 @@ public sealed partial class MartialExecutorSystem
     {
         var uid = op.Subject;
         var counter = (MartialAddCounter)op.Effect;
-        return CounterPartner(uid, counter.Scope, input, out op.Partner) && Calculate(counter.Amount, input, op, plan.Power);
+        return CounterPartner(uid, counter.Scope, input, out op.Partner) && Calculate(counter.Amount, input, op, plan);
     }
 
     private bool PrepareResetCounter(PreparedOperation op, in MartialActionContext input,
@@ -229,7 +261,7 @@ public sealed partial class MartialExecutorSystem
         ProtoId<MartialArtPrototype> style, ExecutionPlan plan)
     {
         var effect = (MartialStaminaEffect)op.Effect;
-        if (!TryComp<StaminaComponent>(op.Subject, out var stamina) || !Calculate(effect.Amount, input, op, plan.Power)
+        if (!TryComp<StaminaComponent>(op.Subject, out var stamina) || !Calculate(effect.Amount, input, op, plan)
             || op.Amount < 0)
             return false;
         if (effect.FractionOfThreshold)
@@ -281,8 +313,9 @@ public sealed partial class MartialExecutorSystem
             && _statuses.CanAddStatusEffect(uid, status);
     }
 
-    private bool Calculate(MartialValue value, in MartialActionContext input, PreparedOperation operation, float power)
-        => _evaluation.TryCalculate(value, input, out operation.Amount, power: power);
+    private bool Calculate(MartialValue value, in MartialActionContext input, PreparedOperation operation, ExecutionPlan plan)
+        => _evaluation.TryCalculate(value, input, out operation.Amount,
+            plan.LastStacks.GetValueOrDefault(operation.Subject), plan.Power);
 
     private bool CounterPartner(EntityUid owner, MartialScope scope, in MartialActionContext input,
         out EntityUid? partner)
@@ -323,10 +356,14 @@ public sealed partial class MartialExecutorSystem
     private sealed class PreparationBudget
     {
         public int Visited;
+        public bool Exceeded;
     }
 
     private sealed class ExecutionPlan
     {
+        public required string Move;
+        public Dictionary<(EntityUid, ProtoId<MartialModifierPrototype>, MartialSourceKey), int> ModifierStacks = new();
+        public Dictionary<EntityUid, int> LastStacks = new();
         public float Power = 1;
         public PreparationBudget Budget = new();
         public List<PreparedOperation> Operations = new();
@@ -341,6 +378,9 @@ public sealed partial class MartialExecutorSystem
 
         public ExecutionPlan Copy() => new()
         {
+            Move = Move,
+            ModifierStacks = new(ModifierStacks),
+            LastStacks = new(LastStacks),
             Power = Power,
             Budget = Budget,
             Operations = new(Operations),
@@ -356,6 +396,8 @@ public sealed partial class MartialExecutorSystem
 
         public void Accept(ExecutionPlan other)
         {
+            ModifierStacks = other.ModifierStacks;
+            LastStacks = other.LastStacks;
             Operations = other.Operations;
             Flags = other.Flags;
             Stamina = other.Stamina;
@@ -373,6 +415,7 @@ public sealed partial class MartialExecutorSystem
         public readonly MartialEffect Effect = effect;
         public ApplyOperation? Apply;
         public readonly EntityUid Subject = subject;
+        public MartialSourceKey Source;
         public float Amount;
         public EntityUid? Item;
         public EntityUid? Partner;
