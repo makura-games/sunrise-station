@@ -1890,7 +1890,7 @@
 - type: listing
   id: UplinkSyndicateBombEMP
   description: uplink-exploding-syndicate-empbomb-desc
-  productEntity: SyndicateBombEMP
+  productEntity: BoxSyndicateBombEMP
   cost:
     Telecrystal: 7
   categories:
@@ -1907,7 +1907,7 @@
 - type: listing
   id: UplinkSyndicateBombNukieEMP
   description: uplink-exploding-syndicate-empbomb-desc
-  productEntity: SyndicateBombEMP
+  productEntity: BoxSyndicateBombEMP
   cost:
     Telecrystal: 9
   categories:
@@ -3539,20 +3539,6 @@
     Telecrystal: 10
   cost:
     Telecrystal: 12
-  categories:
-  - UplinkWeaponry
-
-- type: listing
-  id: UplinkWeaponBreachingHammer
-  name: uplink-SyndieBreachingHammer-name
-  description: uplink-SyndieBreachingHammer-desc
-  productEntity: SyndieBreachingHammer
-  icon: { sprite: _Sunrise/Objects/Weapons/Melee/syndie_breaching_hammer.rsi, state: icon }
-  discountCategory: rareDiscounts
-  discountDownTo:
-    Telecrystal: 5
-  cost:
-    Telecrystal: 7
   categories:
   - UplinkWeaponry
 

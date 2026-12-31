@@ -159,6 +159,7 @@
   - type: FootprintEmitter # Sunrise-Add
     leftBareFootState: [ footprint-suit-heavy ]
     rightBareFootState: [ footprint-suit-heavy ]
+  - type: NoSlip
   # Sunrise-End
   - type: Damageable
     damageModifierSet: SteelMod
