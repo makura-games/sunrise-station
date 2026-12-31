@@ -304,7 +304,7 @@ public sealed partial class SchizophreniaSystem
         {
             foreach (var (id, fixture) in fixtures.Fixtures)
             {
-                _physics.SetCollisionMask(stalker, id, fixture, (int)CollisionGroup.WallLayer, manager: fixtures);
+                _physics.SetCollisionMask(stalker, id, fixture, (int)(CollisionGroup.WallLayer | CollisionGroup.MobMask), manager: fixtures);
                 _physics.SetCollisionLayer(stalker, id, fixture, 0, manager: fixtures);
             }
         }
@@ -316,18 +316,33 @@ public sealed partial class SchizophreniaSystem
         var stalkerSpeed = Math.Max(1.0f, targetSprint - comp.ShadowStalkerSpeedOffset);
         _moveSpeed.ChangeBaseSpeed(stalker, stalkerSpeed * 0.6f, stalkerSpeed, 20f);
 
-        // Включаем ИИ преследования через HTN
+        // Убираем руки и боевой режим, чтобы силуэт не подбирал инструменты и не бил/обнимал игрока
+        RemComp<HandsComponent>(stalker);
+        RemComp<MeleeWeaponComponent>(stalker);
+        _combat.SetInCombatMode(stalker, false);
+
         EnsureComp<InputMoverComponent>(stalker);
         EnsureComp<MobMoverComponent>(stalker);
         _tag.RemoveTag(stalker, FootstepSoundTag);
 
-        var factionComp = EnsureComp<NpcFactionMemberComponent>(stalker);
-        _faction.ClearFactions((stalker, factionComp));
-        _faction.AggroEntity((stalker, EnsureComp<FactionExceptionComponent>(stalker)), target);
+        StartPhantomSteering(stalker, target, 0.3f);
 
-        var htn = EnsureComp<HTNComponent>(stalker);
-        htn.RootTask = new HTNCompoundTask { Task = HostileCritterTask };
-        _npc.WakeNPC(stalker, htn);
+        return true;
+    }
+    /// <summary>
+    /// Возвращает true, если у слушателя активна галлюцинация исчезновения людей и он не должен слышать речь и радио других персонажей.
+    /// </summary>
+    /// <returns>True, если звук речи/радио нужно заглушить для этого игрока.</returns>
+    public bool IsHumansMutedForListener(EntityUid listener)
+    {
+        if (!_activeMuteHumans.TryGetValue(listener, out var endTime) || _timing.CurTime >= endTime)
+            return false;
+
+        if (TryComp<SchizophreniaComponent>(listener, out var comp) &&
+            _status.HasStatusEffect(listener, comp.SuppressionStatusEffect))
+        {
+            return false;
+        }
 
         return true;
     }

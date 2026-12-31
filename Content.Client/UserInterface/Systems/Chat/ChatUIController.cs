@@ -917,6 +917,8 @@ public sealed partial class ChatUIController : UIController
         // Sunrise start - событие модификации входящего сообщения чата
         var modifyEv = new SunriseChatModifyEvent(msg);
         _ent.EventBus.RaiseEvent(EventSource.Local, modifyEv);
+        if (modifyEv.Cancelled)
+            return;
         msg = modifyEv.Message;
         // Sunrise end
         // color the name unless it's something like "the old man"

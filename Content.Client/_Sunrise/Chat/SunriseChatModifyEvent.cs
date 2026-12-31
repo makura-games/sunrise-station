@@ -8,6 +8,7 @@ namespace Content.Client._Sunrise.Chat;
 public sealed class SunriseChatModifyEvent : EntityEventArgs
 {
     public ChatMessage Message;
+    public bool Cancelled;
 
     public SunriseChatModifyEvent(ChatMessage message)
     {

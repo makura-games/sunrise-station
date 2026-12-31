@@ -158,7 +158,9 @@ public sealed partial class TTSSystem : EntitySystem
         if (soundData is null)
             return;
 
-        var recipients = Filter.Entities(args.Receivers.ToArray()).RemovePlayers(_ignoredRecipients);
+        var recipients = Filter.Entities(args.Receivers.ToArray())
+            .RemovePlayers(_ignoredRecipients)
+            .RemoveWhereAttachedEntity(ent => _schizophrenia.IsHumansMutedForListener(ent));
         RaiseNetworkEvent(new PlayTTSEvent(soundData, null, false), recipients);
     }
 
@@ -309,8 +311,16 @@ public sealed partial class TTSSystem : EntitySystem
 
         foreach (var session in recipients.Recipients.ToArray())
         {
-            if (session.AttachedEntity is { } listener &&
-                _schizophrenia.TryGetSameFaceVoice(listener, uid, out var fakeVoice) &&
+            if (session.AttachedEntity is not { } listener)
+                continue;
+
+            if (_schizophrenia.IsHumansMutedForListener(listener))
+            {
+                recipients.RemovePlayer(session);
+                continue;
+            }
+
+            if (_schizophrenia.TryGetSameFaceVoice(listener, uid, out var fakeVoice) &&
                 GetVoicePrototype(fakeVoice, out var fakeProto))
             {
                 recipients.RemovePlayer(session);
@@ -326,6 +336,9 @@ public sealed partial class TTSSystem : EntitySystem
         var allTasks = new List<Task>(voiceTasks.Values);
         if (defaultTask != null)
             allTasks.Add(defaultTask);
+
+        if (allTasks.Count == 0)
+            return;
 
         await Task.WhenAll(allTasks);
 
@@ -360,6 +373,9 @@ public sealed partial class TTSSystem : EntitySystem
                 continue;
 
             var listener = session.AttachedEntity.Value;
+            if (_schizophrenia.IsHumansMutedForListener(listener))
+                continue;
+
             if (_schizophrenia.TryGetSameFaceVoice(listener, uid, out var fakeVoice) &&
                 GetVoicePrototype(fakeVoice, out var fakeProto))
             {
@@ -432,6 +448,9 @@ public sealed partial class TTSSystem : EntitySystem
 
         foreach (var receiver in uids)
         {
+            if (_schizophrenia.IsHumansMutedForListener(receiver))
+                continue;
+
             if (!TryComp<ActorComponent>(receiver, out var actor))
                 continue;
 

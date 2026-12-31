@@ -1,5 +1,6 @@
 using Content.Server.Chat.Systems;
 using Content.Server.Damage.Systems;
+using Content.Server.NPC.Components;
 using Content.Server.Popups;
 using Content.Shared._Sunrise.Schizophrenia;
 using Content.Shared._Sunrise.TTS;
@@ -50,6 +51,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     private readonly Dictionary<EntityUid, (TimeSpan EndTime, ProtoId<TTSVoicePrototype>? VoiceId, EntityUid? Template, ICommonSession Session)> _activeSameFace = new();
     private readonly Dictionary<EntityUid, (TimeSpan SpawnTime, float ChaseDuration)> _pendingShadowStalkers = new();
     private readonly Dictionary<EntityUid, TimeSpan> _pendingShadowStalkerDowns = new();
+    private readonly Dictionary<EntityUid, TimeSpan> _activeMuteHumans = new();
 
 
     private enum HallucinationTier : byte
@@ -119,6 +121,18 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                 continue;
             }
 
+            // Обновляем цель навигации только при смещении игрока > 0.8 тайла, чтобы не сбрасывать маршрут каждый тик
+            if (TryComp<NPCSteeringComponent>(stalkerUid, out var steering))
+            {
+                var newCoords = Transform(hallu.Viewer).Coordinates;
+                if (!steering.Coordinates.IsValid(EntityManager) ||
+                    steering.Coordinates.EntityId != newCoords.EntityId ||
+                    (steering.Coordinates.Position - newCoords.Position).LengthSquared() > 0.64f)
+                {
+                    steering.Coordinates = newCoords;
+                }
+            }
+
             var viewerComp = CompOrNull<SchizophreniaComponent>(hallu.Viewer) ?? new SchizophreniaComponent();
             var viewerPos = _transform.GetMapCoordinates(hallu.Viewer);
             var stalkerPos = _transform.GetMapCoordinates(stalkerUid);
@@ -181,6 +195,24 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             {
                 foreach (var uid in expiredSameFace)
                     ClearSameFaceOverride(uid);
+            }
+        }
+        if (_activeMuteHumans.Count > 0)
+        {
+            List<EntityUid>? expiredMute = null;
+            foreach (var (uid, endTime) in _activeMuteHumans)
+            {
+                if (!Exists(uid) || now >= endTime)
+                {
+                    expiredMute ??= new List<EntityUid>();
+                    expiredMute.Add(uid);
+                }
+            }
+
+            if (expiredMute != null)
+            {
+                foreach (var uid in expiredMute)
+                    _activeMuteHumans.Remove(uid);
             }
         }
         if (_pendingShadowStalkers.Count > 0)
@@ -504,8 +536,10 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                 if (!SpawnBloodyCorpses(target, comp, corpsesDuration))
                     return false;
                 RaiseNetworkEvent(new SchizophreniaHallucinationEvent(type, GetNetEntity(target), corpsesDuration), session);
+                _activeMuteHumans[target] = _timing.CurTime + TimeSpan.FromSeconds(corpsesDuration);
                 duration = corpsesDuration + comp.CorpsesFadeOutDuration;
                 break;
+
 
             case HallucinationType.PhantomAirlockSteps:
                 duration = 0.45f + comp.PhantomStepCount * comp.PhantomStepInterval + 1.5f;
@@ -583,13 +617,13 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                 var introTotal = comp.ShadowStalkerInitialDuration + comp.ShadowStalkerSilenceDelay;
                 var chaseDur = comp.ShadowStalkerChaseDuration;
                 _pendingShadowStalkers[target] = (_timing.CurTime + TimeSpan.FromSeconds(introTotal), chaseDur);
+                _activeMuteHumans[target] = _timing.CurTime + TimeSpan.FromSeconds(introTotal + chaseDur);
 
                 RaiseNetworkEvent(
                     new SchizophreniaHallucinationEvent(type, GetNetEntity(target), introTotal + chaseDur),
                     session);
                 duration = introTotal + chaseDur + comp.ShadowStalkerFadeOutDuration;
                 break;
-
             default:
                 duration = 4f;
                 RaiseNetworkEvent(new SchizophreniaHallucinationEvent(type, GetNetEntity(target), 0f, customText), session);

@@ -83,6 +83,11 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
     #region Состояние визуальных оверлеев и звука
 
+    /// <summary>
+    /// Возвращает true, если у игрока сейчас активна галлюцинация с исчезновением людей (трупы или теневой силуэт).
+    /// </summary>
+    public bool IsLivingHiddenActive => _hideLivingEndTime != TimeSpan.Zero && _timing.CurTime < _hideLivingEndTime;
+    private bool _isProcessingHallucinationChat;
     private VignetteState _eyeVignette;
     private SpriteSpecifier? _activeEyeSprite;
     private string? _activeEyeCustomText;
@@ -370,11 +375,30 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     }
     private void OnChatModify(SunriseChatModifyEvent ev)
     {
-        if (ev.Message.Channel != ChatChannel.Local && ev.Message.Channel != ChatChannel.Whisper)
+        if (_isProcessingHallucinationChat)
             return;
 
         var localPlayer = _playerManager.LocalEntity;
         if (localPlayer == null || !Exists(localPlayer.Value))
+            return;
+
+        // 1. Во время исчезновения людей блокируем ВСЕ каналы от других персонажей (включая рацию и коллективный разум)
+        if (IsLivingHiddenActive)
+        {
+            var msgSender = GetEntity(ev.Message.SenderEntity);
+            if (msgSender != localPlayer.Value &&
+                (ev.Message.Channel == ChatChannel.Local ||
+                 ev.Message.Channel == ChatChannel.Whisper ||
+                 ev.Message.Channel == ChatChannel.Radio ||
+                 ev.Message.Channel == ChatChannel.CollectiveMind))
+            {
+                ev.Cancelled = true;
+                return;
+            }
+        }
+
+        // 2. Дальше идёт логика подмены речи — она работает только для локального чата и шёпота
+        if (ev.Message.Channel != ChatChannel.Local && ev.Message.Channel != ChatChannel.Whisper)
             return;
 
         var sender = GetEntity(ev.Message.SenderEntity);
@@ -513,7 +537,15 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
         var wrapped = FormatWrappedChat(MetaData(speaker).EntityName, fakeSpeech);
         var chatController = _uiManager.GetUIController<ChatUIController>();
-        chatController.ProcessChatMessage(new ChatMessage(ChatChannel.Local, fakeSpeech, wrapped, GetNetEntity(speaker), null));
+        _isProcessingHallucinationChat = true;
+        try
+        {
+            chatController.ProcessChatMessage(new ChatMessage(ChatChannel.Local, fakeSpeech, wrapped, GetNetEntity(speaker), null));
+        }
+        finally
+        {
+            _isProcessingHallucinationChat = false;
+        }
     }
 
     private void TriggerVoiceInHead(EntityUid player, SchizophreniaComponent comp, string? customText = null)
@@ -538,7 +570,15 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         }
 
         var chatController = _uiManager.GetUIController<ChatUIController>();
-        chatController.ProcessChatMessage(new ChatMessage(ChatChannel.Emotes, text, text, NetEntity.Invalid, null));
+        _isProcessingHallucinationChat = true;
+        try
+        {
+            chatController.ProcessChatMessage(new ChatMessage(ChatChannel.Emotes, text, text, NetEntity.Invalid, null));
+        }
+        finally
+        {
+            _isProcessingHallucinationChat = false;
+        }
 
         if (comp.WhisperSound != null)
             _audio.PlayGlobal(comp.WhisperSound, Filter.Local(), false);
@@ -1232,11 +1272,11 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                     ? 1f - Math.Clamp((float)((now - timeBox.End).TotalSeconds / (timeBox.FadeEnd - timeBox.End).TotalSeconds), 0f, 1f)
                     : 1f;
                 alpha = MathF.Min(fadeIn, fadeOut);
-                innerRadius = minSide * 0.25f;
-                outerRadius = maxPixelRadius * 0.88f;
+                innerRadius = minSide * 0.16f;
+                outerRadius = maxPixelRadius * 0.78f;
 
-                // Общее лёгкое затемнение всего экрана
-                handle.DrawRect(bounds, Color.Black.WithAlpha(0.32f * alpha));
+                // Усиленное общее затемнение всего экрана
+                handle.DrawRect(bounds, Color.Black.WithAlpha(0.55f * alpha));
             }
             else if (timeBox.End > now)
             {

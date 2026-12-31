@@ -66,11 +66,13 @@ void fragment() {
         col = mix(col, vec3(0.18, 0.0, 0.02), vignette);
     } else {
         // Режим 4: Высокая яркость + агрессивное усиление красного при поимке силуэтом
-        highp vec3 bright = pow(clamp(col, 0.0, 1.0), vec3(0.62)) * 1.35;
+        highp vec3 bright = pow(clamp(col, 0.0, 1.0), vec3(0.58)) * 1.45;
+        // Повышаем контраст относительно средней точки 0.45
+        bright = clamp((bright - 0.45) * 1.85 + 0.45, 0.0, 1.0);
         col = vec3(
-            clamp(bright.r * 1.65 + 0.22, 0.0, 1.0),
-            clamp(bright.g * 0.48, 0.0, 1.0),
-            clamp(bright.b * 0.48, 0.0, 1.0));
+            clamp(bright.r * 1.85 + 0.18, 0.0, 1.0),
+            clamp(bright.g * 0.24, 0.0, 1.0),
+            clamp(bright.b * 0.24, 0.0, 1.0));
     }
 
     highp vec3 finalRgb = mix(baseCol.rgb, clamp(col, 0.0, 1.0), intensity);
