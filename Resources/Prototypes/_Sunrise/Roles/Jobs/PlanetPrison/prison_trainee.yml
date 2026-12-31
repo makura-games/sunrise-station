@@ -6,6 +6,13 @@
   requirements:
     - !type:OverallPlaytimeRequirement
       time: 36000 # 10h общего времени
+    - !type:TraitsRequirement
+      inverted: true
+      traits:
+      - Blindness
+      - Narcolepsy
+      - Muted
+      - ImpairedMobility
   alwaysUseSpawner: true
   startingGear: PrisonTraineeGear
   icon: "JobIconPrisonTrainee"

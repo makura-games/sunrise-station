@@ -7,6 +7,13 @@
     - !type:DepartmentTimeRequirement
       department: Security
       time: 18000 #5 hrs
+    - !type:TraitsRequirement
+      inverted: true
+      traits:
+      - Blindness
+      - Narcolepsy
+      - Muted
+      - ImpairedMobility
   startingGear: PrisonPilotGear
   icon: "JobIconPrisonPilot"
   setPreference: false

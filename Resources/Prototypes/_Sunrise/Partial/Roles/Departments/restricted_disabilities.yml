@@ -1,3 +1,4 @@
+#region Отделовые запреты
 - type: !PartialOnly department
   id: Command
   requirements:
@@ -28,3 +29,4 @@
   id: Law
   requirements:
   - *restrictedDisabilities
+#endregion
