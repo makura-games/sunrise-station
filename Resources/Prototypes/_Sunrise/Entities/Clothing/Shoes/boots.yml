@@ -125,6 +125,7 @@
     walkModifier: 1.5
     sprintModifier: 1.5
     standing: true
+  - type: NoSlip
   - type: ContainerFill
     containers:
       cell_slot:
