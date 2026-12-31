@@ -4,15 +4,46 @@
 
 [Настройка переменных окружения](how-to-env.md). [Распределение тестов по группам](sharding/README.md).
 
-## Стиль кода
+## Проверки PR
 
-`code_style/check_code_style.py` проверяет в папках форка только строки, изменённые в PR: форматирование C# по `.editorconfig`, правила ast-grep из `.coderabbit/ast-grep/rules` и наличие ключей локализации, на которые ссылаются C# и XAML.
+Два скрипта в `code_style/` комментируют PR, но не блокируют его. Чтобы замечания уровня `error` стали обязательными, задайте переменную репозитория `CODE_STYLE_STRICT=true`.
 
-По умолчанию замечания не блокируют PR. Чтобы сделать нарушения уровня `error` и форматирования обязательными к исправлению, задайте переменную репозитория `CODE_STYLE_STRICT=true`.
+| Скрипт | Что смотрит |
+| --- | --- |
+| `check_code_style.py` | Изменённые строки в папках форка: форматирование C# по `.editorconfig`, правила из `.coderabbit/ast-grep/rules`, наличие ключей локализации |
+| `check_pr.py` | PR целиком: версия движка, маркеры правок в ванильных файлах, строки, которые Wizden уже изменил |
 
-Запуск на своей машине из корня репозитория, изменения должны быть добавлены в git:
+### Запуск на своей машине
+
+Свои изменения, добавленные в git:
 
 ```bash
 pip install ast-grep-cli==0.51.4
 python Tools/_sunrise/ci/code_style/check_code_style.py --base upstream/master
+python Tools/_sunrise/ci/code_style/check_pr.py --base upstream/master --wizden wizden/master
+```
+
+Чужой PR. `check_pr.py` берёт всё из истории, а для `check_code_style.py` нужны файлы, поэтому он запускается в отдельной рабочей копии:
+
+```bash
+git fetch upstream refs/pull/<номер>/head:refs/review/<номер>
+python Tools/_sunrise/ci/code_style/check_pr.py --base upstream/master --head refs/review/<номер> --wizden wizden/master
+
+git worktree add --detach ../ss14-review-<номер>
+cd ../ss14-review-<номер>
+git merge --squash refs/review/<номер>
+python Tools/_sunrise/ci/code_style/check_code_style.py --base HEAD
+```
+
+### Как добавить проверку
+
+Проверка нужна, если ошибка встречалась хотя бы дважды и видна по диффу без понимания логики. То, что уже ловят компилятор, анализаторы движка, YAML-линтер или SandboxTest, повторять не нужно.
+
+1. Ошибка видна в одном файле: правило ast-grep в `.coderabbit/ast-grep/rules` и примеры в `code_style/rule_tests`. Его увидит и CI, и CodeRabbit.
+2. Нужна история или несколько файлов: функция в `check_pr.py` и сценарий в `test_check_pr.py`.
+3. Прогоните проверку на открытых PR. Если больше трети срабатываний ложные, сузьте её. Код с ложным срабатыванием добавьте в `valid` теста.
+
+```bash
+ast-grep test --config Tools/_sunrise/ci/code_style/sgconfig.yml --skip-snapshot-tests
+python Tools/_sunrise/ci/code_style/test_check_pr.py
 ```

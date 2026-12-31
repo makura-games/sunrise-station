@@ -179,7 +179,7 @@ def escape(value: str, is_property: bool = False) -> str:
     return value.replace(":", "%3A").replace(",", "%2C") if is_property else value
 
 
-def report(findings: list[Finding], files: int, strict: bool) -> None:
+def report(title: str, findings: list[Finding], files: int, strict: bool) -> None:
     for item in findings:
         if os.environ.get("GITHUB_ACTIONS") == "true":
             level = "error" if strict and item.blocking else "warning"
@@ -193,7 +193,7 @@ def report(findings: list[Finding], files: int, strict: bool) -> None:
 
     # GitHub показывает только первые аннотации шага, поэтому полный список кладём в сводку.
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
-        lines = ["## Стиль кода", "", total, ""]
+        lines = [f"## {title}", "", total, ""]
         if findings:
             lines += ["| Строка | Правило | Описание |", "| --- | --- | --- |"]
             for item in findings[:SUMMARY_LIMIT]:
@@ -213,7 +213,7 @@ def main() -> int:
 
     changed = get_changed_lines(args.base)
     findings = sorted(check_ast_grep(changed) | check_format(changed) | check_locale(changed))
-    report(findings, len(changed), args.strict)
+    report("Стиль кода", findings, len(changed), args.strict)
     return int(args.strict and any(item.blocking for item in findings))
 
 
