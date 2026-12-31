@@ -739,7 +739,6 @@ public abstract partial class SharedRoleSystem : EntitySystem
         return AppendDepartmentRequirements(job, job.Requirements); // Sunrise edit - учёт общих требований отделов
     }
 
-
     // TODO ROLES Change to readonly?
     /// <inheritdoc cref="GetRoleRequirements(JobPrototype)"/>
     public HashSet<JobRequirement>? GetRoleRequirements(AntagPrototype antag)
