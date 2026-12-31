@@ -1,7 +1,7 @@
 <DefaultWindow xmlns="https://spacestation14.io"
                Title="{Loc 'schizophrenia-ui-title'}"
                MinSize="360 300"
-               SetSize="400 540">
+               SetSize="450 540">
     <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="8">
         <Label Text="{Loc 'schizophrenia-ui-custom-text-label'}" />
         <LineEdit Name="CustomTextEdit" PlaceHolder="{Loc 'schizophrenia-ui-custom-text-placeholder'}" />
