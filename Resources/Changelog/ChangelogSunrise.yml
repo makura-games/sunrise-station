@@ -5664,3 +5664,19 @@
     description: Screenshot 2026-12-20 175054
   - url: https://github.com/user-attachments/assets/380e722a-b5dc-4eb2-9a96-03e4c913f027
     description: Screenshot 2026-12-20 181012
+- author: Hexe2014
+  time: '2026-12-31T14:56:43.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Хотфикс СВТ.
+  id: 2107
+  url: https://github.com/makura-games/sunrise-station/pull/5133
+  media:
+  - url: https://github.com/user-attachments/assets/99f0b362-52be-48c7-88d8-2252b5a5ffad
+    description: image
+  - url: https://github.com/user-attachments/assets/9663348c-1db8-4f63-9322-ee580fb0a852
+    description: image
+  - url: https://github.com/user-attachments/assets/2849024d-8b9a-424c-a498-605079119318
+    description: image
+  - url: https://github.com/user-attachments/assets/330141ee-5073-40c8-89bf-3c4d3d237707
+    description: image
