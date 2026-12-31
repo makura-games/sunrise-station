@@ -3,6 +3,7 @@ using Content.Shared._Sunrise.Combat.MartialArts.Components;
 using Content.Shared._Sunrise.Combat.MartialArts.Events;
 using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
 using Content.Shared._Sunrise.Combat.MartialArts.Systems;
+using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -20,6 +21,8 @@ public sealed partial class MartialGrantSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<MartialKnowledgeComponent, MindRemovedMessage>(OnMindRemoved);
+        SubscribeLocalEvent<MartialKnowledgeComponent, MindAddedMessage>(OnMindAdded);
         SubscribeLocalEvent<MartialKnowledgeComponent, MobStateChangedEvent>(OnStateChanged);
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded, after: [typeof(SharedMartialPrototypeSystem)]);
     }
@@ -44,6 +47,18 @@ public sealed partial class MartialGrantSystem : EntitySystem
 
             RecomputeActive((uid, knowledge), !_mobs.IsAlive(uid));
         }
+    }
+
+    private void OnMindRemoved(Entity<MartialKnowledgeComponent> ent, ref MindRemovedMessage args)
+    {
+        ent.Comp.MindDetached = true;
+        RecomputeActive(ent, true);
+    }
+
+    private void OnMindAdded(Entity<MartialKnowledgeComponent> ent, ref MindAddedMessage args)
+    {
+        ent.Comp.MindDetached = false;
+        RecomputeActive(ent, !_mobs.IsAlive(ent.Owner));
     }
 
     private void OnStateChanged(Entity<MartialKnowledgeComponent> ent, ref MobStateChangedEvent args)
@@ -118,7 +133,7 @@ public sealed partial class MartialGrantSystem : EntitySystem
     private void RecomputeActive(Entity<MartialKnowledgeComponent> ent, bool unavailable)
     {
         var groups = new Dictionary<string, MartialGrant>();
-        if (!unavailable)
+        if (!unavailable && !ent.Comp.MindDetached)
         {
             foreach (var grant in ent.Comp.Grants.OrderBy(grant => grant.Id))
             {

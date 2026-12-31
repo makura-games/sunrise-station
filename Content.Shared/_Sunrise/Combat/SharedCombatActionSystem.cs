@@ -63,7 +63,8 @@ public record struct SunriseBeforeMeleeDamageEvent(
     EntityUid Target,
     EntityUid Weapon,
     bool Wide,
-    DamageSpecifier Damage);
+    DamageSpecifier Damage,
+    CombatSnapshot? Snapshot = null);
 
 public sealed partial class SharedCombatActionSystem : EntitySystem
 {
@@ -76,9 +77,11 @@ public sealed partial class SharedCombatActionSystem : EntitySystem
 
     private long _nextId;
 
-    internal long NextId() => ++_nextId;
+    /// <summary>Общий номер исходного действия или перехода движения без регистрации боевого шага.</summary>
+    public long NextId() => ++_nextId;
 
-    internal CombatSnapshot Capture(EntityUid user, EntityUid? target)
+    /// <summary>Сохраняет состояние участников до изменения мира.</summary>
+    public CombatSnapshot Capture(EntityUid user, EntityUid? target)
     {
         var actor = Sample(user);
         var stage = actor.HeldTarget == target ? actor.HeldStage : null;

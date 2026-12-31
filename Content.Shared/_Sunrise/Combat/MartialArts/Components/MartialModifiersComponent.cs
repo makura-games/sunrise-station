@@ -24,7 +24,7 @@ public sealed partial class MartialModifiersComponent : Component
 public sealed partial class MartialModifierTimerComponent : Component;
 
 [Serializable, NetSerializable]
-public enum MartialAbilityKind : byte { Move, StatePassive }
+public enum MartialAbilityKind : byte { Move, StatePassive, ReactivePassive }
 
 /// <summary>Постоянный ключ способности без номера конкретного удара.</summary>
 [Serializable, NetSerializable]

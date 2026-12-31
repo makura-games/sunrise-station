@@ -13,6 +13,8 @@ public sealed partial class MartialKnowledgeComponent : Component
     public readonly List<MartialGrant> Grants = [];
     [AutoNetworkedField] public ProtoId<MartialArtPrototype>? Active;
     [AutoNetworkedField] public bool Restricted;
+    /// <summary>После переноса разума старое тело не активирует источники до возвращения владельца.</summary>
+    public bool MindDetached;
 }
 
 public readonly record struct MartialGrant(long Id, ProtoId<MartialArtPrototype> Style,

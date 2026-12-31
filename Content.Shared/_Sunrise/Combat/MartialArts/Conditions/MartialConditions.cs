@@ -13,7 +13,7 @@ public enum MartialConditionKind : byte
 {
     Standing, Down, Alive, Holding, DifferentEntities, Unarmed, Dead, Critical,
     Stamina, FreeHands, Weapon, Equipped, GrabStage, Speed, Direction, Distance,
-    Status, Tag, Territory, Counter, All, Any, Not,
+    Status, Tag, Territory, Counter, All, Any, Not, DealtDamage,
 }
 
 [DataDefinition]

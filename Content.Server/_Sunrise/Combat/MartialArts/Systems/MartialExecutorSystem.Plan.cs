@@ -7,6 +7,7 @@ using Content.Shared._Sunrise.Combat.MartialArts.Events;
 using Content.Shared._Sunrise.Combat.MartialArts.Modifiers;
 using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
 using Content.Shared.Bed.Sleep;
+using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.FixedPoint;
 using Content.Shared.Inventory.VirtualItem;
@@ -76,10 +77,10 @@ public sealed partial class MartialExecutorSystem
                 plan.Flags.Remove(flag.Flag);
             return true;
         }
-        if (Subject(effect.Subject, input) is not { } uid || TerminatingOrDeleted(uid))
+        if (MartialEvaluationSystem.Subject(effect.Subject, input) is not { } uid || TerminatingOrDeleted(uid))
             return false;
 
-        var operation = new PreparedOperation(effect, uid);
+        var operation = new PreparedOperation(effect, uid) { Source = plan.Source };
         if (effect is not (MartialPlaySound or MartialPopup or MartialEmote))
         {
             if (!_operations.TryGetValue(effect.GetType(), out var handler))
@@ -89,6 +90,16 @@ public sealed partial class MartialExecutorSystem
             }
             if (!handler.Prepare(operation, input, style, plan))
                 return false;
+            if (effect is MartialDamage damage && plan.Packet != null)
+            {
+                // До брони дополняем копию исходного пакета без второго вызова системы урона.
+                var old = plan.Packet.DamageDict.GetValueOrDefault(damage.DamageType);
+                FixedPoint2 bonus = operation.Amount;
+                if ((long) old.Value + bonus.Value > FixedPoint2.MaxValue.Value)
+                    return false;
+                plan.Packet.DamageDict[damage.DamageType] = old + bonus;
+                return true;
+            }
             operation.Apply = handler.Apply;
         }
         plan.Operations.Add(operation);
@@ -105,7 +116,7 @@ public sealed partial class MartialExecutorSystem
         if (!_styles.Catalog.Modifiers.TryGetValue(apply.Modifier, out var modifier))
             return false;
 
-        op.Source = new(GetNetEntity(input.User), MartialAbilityKind.Move, plan.Move, apply.SourceId);
+        op.Source = plan.Source with { SourceId = apply.SourceId };
         var key = (op.Subject, apply.Modifier, op.Source);
         if (!plan.ModifierStacks.TryGetValue(key, out var stacks))
             stacks = _modifiers.GetStacks(op.Subject, op.Source, style, apply.Modifier);
@@ -289,7 +300,7 @@ public sealed partial class MartialExecutorSystem
         op.Item = item.Value;
         if (op.Effect is not MartialTransferItem transfer)
             return true;
-        if (Subject(transfer.Recipient, input) is not { } recipient || recipient == op.Subject
+        if (MartialEvaluationSystem.Subject(transfer.Recipient, input) is not { } recipient || recipient == op.Subject
             || TerminatingOrDeleted(recipient) || !_interaction.InRangeUnobstructed(op.Subject, recipient)
             || !_hands.CanPickupAnyHand(recipient, item.Value))
             return false;
@@ -344,15 +355,6 @@ public sealed partial class MartialExecutorSystem
     private static SunriseCombatThrowSettings ThrowSettings(MartialThrow effect)
         => new(effect.Distance, effect.Speed, effect.RequireGrab, effect.ScaleByMass);
 
-    private static EntityUid? Subject(MartialSubject subject, in MartialActionContext input)
-        => subject switch
-        {
-            MartialSubject.User => input.User,
-            MartialSubject.Target => input.Target,
-            MartialSubject.Weapon when input.Source != input.User => input.Source,
-            _ => null,
-        };
-
     private sealed class PreparationBudget
     {
         public int Visited;
@@ -361,7 +363,8 @@ public sealed partial class MartialExecutorSystem
 
     private sealed class ExecutionPlan
     {
-        public required string Move;
+        public required MartialSourceKey Source;
+        public DamageSpecifier? Packet;
         public Dictionary<(EntityUid, ProtoId<MartialModifierPrototype>, MartialSourceKey), int> ModifierStacks = new();
         public Dictionary<EntityUid, int> LastStacks = new();
         public float Power = 1;
@@ -378,7 +381,8 @@ public sealed partial class MartialExecutorSystem
 
         public ExecutionPlan Copy() => new()
         {
-            Move = Move,
+            Source = Source,
+            Packet = Packet == null ? null : new DamageSpecifier(Packet),
             ModifierStacks = new(ModifierStacks),
             LastStacks = new(LastStacks),
             Power = Power,
@@ -396,6 +400,7 @@ public sealed partial class MartialExecutorSystem
 
         public void Accept(ExecutionPlan other)
         {
+            Packet = other.Packet;
             ModifierStacks = other.ModifierStacks;
             LastStacks = other.LastStacks;
             Operations = other.Operations;

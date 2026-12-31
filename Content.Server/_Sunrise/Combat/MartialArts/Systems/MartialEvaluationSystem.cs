@@ -113,12 +113,13 @@ public sealed partial class MartialEvaluationSystem : EntitySystem
         return result;
     }
 
-    private static EntityUid? Subject(MartialSubject subject, in MartialActionContext input)
+    // При входящей атаке оружие остаётся исходным, а безоружный атакующий теперь является целью.
+    internal static EntityUid? Subject(MartialSubject subject, in MartialActionContext input)
         => subject switch
         {
             MartialSubject.User => input.User,
             MartialSubject.Target => input.Target,
-            MartialSubject.Weapon when input.Source != input.User => input.Source,
+            MartialSubject.Weapon when input.Source != input.User && input.Source != input.Target => input.Source,
             _ => null,
         };
 
@@ -143,6 +144,7 @@ public sealed partial class MartialEvaluationSystem : EntitySystem
 
         return c.Kind switch
         {
+            Kind.DealtDamage => input.DealtDamage,
             Kind.Standing => !(state?.Down ?? _standing.IsDown(uid)),
             Kind.Down => state?.Down ?? _standing.IsDown(uid),
             Kind.Alive => state?.Alive ?? _mobs.IsAlive(uid),

@@ -36,7 +36,6 @@ public sealed partial class MartialModifierSystem : EntitySystem
             return;
 
         SubscribeLocalEvent<MartialKnowledgeComponent, MartialKnowledgeChangedEvent>(OnKnowledgeChanged);
-        SubscribeLocalEvent<MartialKnowledgeComponent, MindRemovedMessage>(OnMindRemoved);
         SubscribeLocalEvent<MartialModifiersComponent, MobStateChangedEvent>(OnMobStateChanged);
         SubscribeLocalEvent<MartialModifiersComponent, MindRemovedMessage>(OnTargetMindRemoved);
     }
@@ -45,12 +44,6 @@ public sealed partial class MartialModifierSystem : EntitySystem
     {
         if (args.Previous is { } previous)
             Revoke(ent.Owner, previous, previous == args.Active);
-    }
-
-    private void OnMindRemoved(Entity<MartialKnowledgeComponent> ent, ref MindRemovedMessage args)
-    {
-        if (ent.Comp.Active is { } style)
-            Revoke(ent.Owner, style);
     }
 
     private void OnTargetMindRemoved(Entity<MartialModifiersComponent> ent, ref MindRemovedMessage args)
@@ -92,7 +85,8 @@ public sealed partial class MartialModifierSystem : EntitySystem
     private void OnReload(PrototypesReloadedEventArgs args)
     {
         if (!_net.IsServer || !(args.WasModified<MartialModifierPrototype>() || args.WasModified<MartialRulesPrototype>()
-            || args.WasModified<MartialArtPrototype>() || args.WasModified<MartialMovePrototype>()))
+            || args.WasModified<MartialArtPrototype>() || args.WasModified<MartialMovePrototype>()
+            || args.WasModified<MartialPassivePrototype>() || args.WasModified<MartialEffectSetPrototype>()))
             return;
 
         var query = AllEntityQuery<MartialModifiersComponent>();
@@ -100,7 +94,7 @@ public sealed partial class MartialModifierSystem : EntitySystem
         {
             var entries = new List<ActiveMartialModifier>(comp.Entries);
             entries.RemoveAll(entry => !_styles.Catalog.Modifiers.ContainsKey(entry.ModifierId)
-                || !HasSource(entry.SourceKey, entry.Style));
+                || !HasSource(entry.SourceKey, entry.Style, entry.ModifierId));
             Commit((uid, comp), entries);
         }
     }
@@ -113,7 +107,8 @@ public sealed partial class MartialModifierSystem : EntitySystem
     public bool CanApply(EntityUid target, MartialSourceKey source, ProtoId<MartialArtPrototype> style,
         ProtoId<MartialModifierPrototype> modifier, float amount)
         => _net.IsServer && float.IsFinite(amount) && !TerminatingOrDeleted(target) && !_mobs.IsDead(target)
-            && _styles.Catalog.Modifiers.ContainsKey(modifier) && HasSource(source, style);
+            && _styles.Catalog.Modifiers.ContainsKey(modifier) && HasSource(source, style, modifier)
+            && (source.Kind != MartialAbilityKind.StatePassive || source.User == GetNetEntity(target));
 
     /// <summary>Применяет уже вычисленное сервером значение. Повторное состояние не накапливает стаки.</summary>
     public bool TryApply(EntityUid target, MartialSourceKey source, ProtoId<MartialArtPrototype> style,
@@ -143,6 +138,36 @@ public sealed partial class MartialModifierSystem : EntitySystem
 
         Commit((target, comp), entries);
         return true;
+    }
+
+    /// <summary>Согласует бессрочную запись владельца. Без изменений не копирует список и не обновляет скорость.</summary>
+    public void SetState(EntityUid user, MartialSourceKey source, ProtoId<MartialArtPrototype> style,
+        ProtoId<MartialModifierPrototype> modifier, float? amount)
+    {
+        if (!_net.IsServer || source.Kind != MartialAbilityKind.StatePassive || source.User != GetNetEntity(user))
+            return;
+
+        if (TryComp<MartialModifiersComponent>(user, out var comp))
+        {
+            for (var i = 0; i < comp.Entries.Count; i++)
+            {
+                var entry = comp.Entries[i];
+                if (entry.SourceKey != source || entry.ModifierId != modifier || entry.Style != style)
+                    continue;
+                if (entry.Amount == amount)
+                    return;
+                if (amount == null)
+                {
+                    var remaining = new List<ActiveMartialModifier>(comp.Entries);
+                    remaining.RemoveAt(i);
+                    Commit((user, comp), remaining);
+                    return;
+                }
+                break;
+            }
+        }
+        if (amount is { } value)
+            TryApply(user, source, style, modifier, value);
     }
 
     /// <summary>Число активных наложений данного источника перед следующим применением.</summary>
@@ -186,7 +211,8 @@ public sealed partial class MartialModifierSystem : EntitySystem
 
     private TimeSpan CurrentTime(EntityUid target) => _timing.CurTime - _metaData.GetPauseTime(target);
 
-    private bool HasSource(MartialSourceKey source, ProtoId<MartialArtPrototype> style)
+    private bool HasSource(MartialSourceKey source, ProtoId<MartialArtPrototype> style,
+        ProtoId<MartialModifierPrototype> modifier)
     {
         if (string.IsNullOrWhiteSpace(source.Ability) || source.SourceId != null && string.IsNullOrWhiteSpace(source.SourceId)
             || !TryGetEntity(source.User, out var user) || TerminatingOrDeleted(user.Value) || !_mobs.IsAlive(user.Value)
@@ -197,8 +223,10 @@ public sealed partial class MartialModifierSystem : EntitySystem
         {
             MartialAbilityKind.Move => _styles.CanUseMove(user.Value, source.Ability),
             MartialAbilityKind.StatePassive => _styles.CanUsePassive(user.Value, source.Ability)
-                && _styles.Catalog.Passives[source.Ability].Trigger.Any(t => t is MartialTrigger.StateChanged
-                    or MartialTrigger.Movement or MartialTrigger.Stationary),
+                && _styles.Catalog.Passives[source.Ability].Mode == MartialPassiveMode.State
+                && Array.IndexOf(_styles.Catalog.Passives[source.Ability].Modifiers, modifier) >= 0,
+            MartialAbilityKind.ReactivePassive => _styles.CanUsePassive(user.Value, source.Ability)
+                && _styles.Catalog.Passives[source.Ability].Mode == MartialPassiveMode.Reactive,
             _ => false,
         };
     }
@@ -216,7 +244,7 @@ public sealed partial class MartialModifierSystem : EntitySystem
 
             var entries = new List<ActiveMartialModifier>(comp.Entries);
             if (entries.RemoveAll(entry => entry.SourceKey.User == source && entry.Style == style
-                && (!keepAllowed || !HasSource(entry.SourceKey, style))) > 0)
+                && (!keepAllowed || !HasSource(entry.SourceKey, style, entry.ModifierId))) > 0)
                 Commit((target, comp), entries);
         }
     }

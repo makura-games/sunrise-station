@@ -78,7 +78,7 @@ public abstract partial class SharedMeleeWeaponSystem
         }
 
         var before = new SunriseBeforeMeleeDamageEvent(attack.Id, hit.User, target, hit.Weapon,
-            hit.Direction != null, damage);
+            hit.Direction != null, damage, GetSnapshot(attack, target));
         RaiseLocalEvent(hit.User, ref before);
         damage = before.Damage;
     }

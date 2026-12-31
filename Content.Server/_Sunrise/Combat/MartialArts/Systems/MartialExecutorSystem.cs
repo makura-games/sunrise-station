@@ -10,7 +10,9 @@ using Content.Shared._Sunrise.Combat.MartialArts.Systems;
 using Content.Shared.Chat;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Bed.Sleep;
+using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Mind.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Mobs.Systems;
@@ -21,10 +23,12 @@ using Content.Shared.StatusEffectNew;
 using Content.Shared.Stunnable;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
+using Robust.Shared.Timing;
 
 namespace Content.Server._Sunrise.Combat.MartialArts.Systems;
 
-/// <summary>Планирует и однократно выполняет эффекты выбранного сервером приёма.</summary>
+/// <summary>Планирует и однократно выполняет эффекты приёмов и реакций.</summary>
 public sealed partial class MartialExecutorSystem : EntitySystem
 {
     [Dependency] private MartialModifierSystem _modifiers = default!;
@@ -49,15 +53,18 @@ public sealed partial class MartialExecutorSystem : EntitySystem
     [Dependency] private SleepingSystem _sleeping = default!;
     [Dependency] private ActionBlockerSystem _blocker = default!;
 
-    private const int MaxResults = 256;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
-    // Вложенные события не должны запускать второе исполнение посреди незавершённого плана.
-    private bool _executing;
+    private const int MaxResults = 256;
 
     public override void Initialize()
     {
         base.Initialize();
         InitializeOperations();
+        SubscribeLocalEvent<MartialExecutionComponent, EntityUnpausedEvent>(OnUnpaused);
+        SubscribeLocalEvent<MartialExecutionComponent, MindRemovedMessage>(OnMindRemoved);
+        SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnReload, after: [typeof(SharedMartialPrototypeSystem)]);
         SubscribeLocalEvent<MartialExecutionComponent, MartialKnowledgeChangedEvent>(OnKnowledgeChanged);
         SubscribeLocalEvent<MartialExecutionComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<MartialStatusSourceComponent, ComponentShutdown>(OnStatusShutdown);
@@ -65,7 +72,30 @@ public sealed partial class MartialExecutorSystem : EntitySystem
     }
 
     private void OnKnowledgeChanged(Entity<MartialExecutionComponent> ent, ref MartialKnowledgeChangedEvent args)
-        => ClearStatuses(ent.Comp);
+        => ClearStatuses(ent.Comp, ent.Owner);
+
+    private void OnUnpaused(Entity<MartialExecutionComponent> ent, ref EntityUnpausedEvent args)
+    {
+        foreach (var key in ent.Comp.Cooldowns.Keys)
+            ent.Comp.Cooldowns[key] += args.PausedTime;
+    }
+
+    private void OnMindRemoved(Entity<MartialExecutionComponent> ent, ref MindRemovedMessage args)
+    {
+        ent.Comp.Cooldowns.Clear();
+        ClearStatuses(ent.Comp);
+    }
+
+    private void OnReload(PrototypesReloadedEventArgs args)
+    {
+        if (!args.WasModified<MartialPassivePrototype>() && !args.WasModified<MartialArtPrototype>()
+            && !args.WasModified<MartialMovePrototype>())
+            return;
+
+        var query = AllEntityQuery<MartialExecutionComponent>();
+        while (query.MoveNext(out var uid, out var execution))
+            ClearStatuses(execution, uid);
+    }
 
     private void OnShutdown(Entity<MartialExecutionComponent> ent, ref ComponentShutdown args)
         => ClearStatuses(ent.Comp);
@@ -92,25 +122,64 @@ public sealed partial class MartialExecutorSystem : EntitySystem
     /// </summary>
     public MartialExecutionResult TryExecute(MartialMovePrototype move, in MartialActionContext input, float power = 1)
     {
-        if (_executing || TerminatingOrDeleted(input.User))
+        DamageSpecifier? packet = null;
+        return TryExecute(input, move, null, power, ref packet);
+    }
+
+    internal void TryReact(MartialPassivePrototype passive, in MartialActionContext input, ref DamageSpecifier? packet)
+    {
+        if (CanReact(passive, input, packet))
+            TryExecute(input, null, passive, 1, ref packet);
+    }
+
+    private bool CanReact(MartialPassivePrototype passive, in MartialActionContext input, DamageSpecifier? packet)
+        => (passive.Phase == MartialPhase.Before) == (packet != null)
+            && _styles.CanUsePassive(input.User, passive.ID) && _mobs.IsAlive(input.User)
+            && (input.Target is not { } target || !TerminatingOrDeleted(target) && (passive.AllowDead || !_mobs.IsDead(target)))
+            && _evaluation.Matches(passive.Conditions, input);
+
+    private MartialExecutionResult TryExecute(in MartialActionContext input, MartialMovePrototype? move,
+        MartialPassivePrototype? passive, float power, ref DamageSpecifier? packet)
+    {
+        if (TerminatingOrDeleted(input.User) || !TryComp<MartialKnowledgeComponent>(input.User, out var knowledge)
+            || knowledge.Active is not { } style)
             return MartialExecutionResult.Rejected;
 
+        var kind = passive == null ? MartialAbilityKind.Move : MartialAbilityKind.ReactivePassive;
+        var key = new MartialExecutionKey(input.ActionId, kind, passive?.ID ?? move!.ID, style);
         var execution = EnsureComp<MartialExecutionComponent>(input.User);
-        var key = new MartialExecutionKey(input.ActionId, move.ID);
         if (execution.Results.TryGetValue(key, out var previous))
             return previous;
         if (input.ActionId <= execution.RetiredActionId)
             return MartialExecutionResult.Rejected;
 
-        _executing = true;
-        // Запись предшествует даже проверочным событиям, чтобы рекурсивный вызов не перебросил формулы.
+        // Ключ резервируется до вероятности, случайных формул и любых вложенных событий.
         execution.Results[key] = MartialExecutionResult.InProgress;
         try
         {
-            if (!TryPrepare(move, input, power, out var style, out var plan))
+            var source = new MartialSourceKey(GetNetEntity(input.User), kind, key.Ability);
+            ExecutionPlan plan;
+            if (passive != null)
+            {
+                if (execution.Cooldowns.GetValueOrDefault((style, passive.ID)) > _timing.CurTime
+                    || passive.Chance <= 0 || passive.Chance < 1 && !_random.Prob(passive.Chance))
+                    return execution.Results[key] = MartialExecutionResult.Rejected;
+
+                plan = new() { Source = source, Packet = packet == null ? null : new DamageSpecifier(packet) };
+                if (!PrepareEffects(passive.Effects, input, style, plan, 1) || plan.Budget.Exceeded)
+                    return execution.Results[key] = MartialExecutionResult.Rejected;
+            }
+            else if (!TryPrepare(move!, input, power, source, out plan))
                 return execution.Results[key] = MartialExecutionResult.Rejected;
 
-            return execution.Results[key] = Execute(plan, input, style);
+            var result = Execute(plan, input, style);
+            if (passive != null && result is MartialExecutionResult.Completed or MartialExecutionResult.Partial)
+            {
+                packet = plan.Packet;
+                if (passive.Cooldown > 0)
+                    execution.Cooldowns[(style, passive.ID)] = _timing.CurTime + TimeSpan.FromSeconds(passive.Cooldown);
+            }
+            return execution.Results[key] = result;
         }
         catch
         {
@@ -119,7 +188,6 @@ public sealed partial class MartialExecutorSystem : EntitySystem
         }
         finally
         {
-            _executing = false;
             if (execution.Results.Count > MaxResults)
             {
                 var oldest = execution.Results.Keys.Min(k => k.ActionId);
@@ -138,17 +206,16 @@ public sealed partial class MartialExecutorSystem : EntitySystem
     }
 
     private bool TryPrepare(MartialMovePrototype move, in MartialActionContext input, float power,
-        out ProtoId<MartialArtPrototype> style, out ExecutionPlan plan)
+        MartialSourceKey source, out ExecutionPlan plan)
     {
-        style = default;
-        plan = new() { Power = power, Move = move.ID };
+        plan = new() { Power = power, Source = source };
         if (!float.IsFinite(power) || !_mobs.IsAlive(input.User) || !_styles.CanUseMove(input.User, move.ID)
             || !TryComp<MartialKnowledgeComponent>(input.User, out var knowledge) || knowledge.Active is not { } active
             || input.Target is { } target && TerminatingOrDeleted(target)
             || !_evaluation.Matches(move.Conditions, input))
             return false;
 
-        style = active;
+        var style = active;
         if (move.StaminaCost != null)
         {
             var cost = new MartialSpendStamina
@@ -171,7 +238,7 @@ public sealed partial class MartialExecutorSystem : EntitySystem
             // События урона, рук и статусов могут удалить участников или отозвать знание.
             if (TerminatingOrDeleted(input.User) || !_mobs.IsAlive(input.User)
                 || input.Target is { } target && TerminatingOrDeleted(target)
-                || !_styles.CanUseMove(input.User, plan.Move)
+                || !CanUse(input.User, plan.Source)
                 || !TryComp<MartialKnowledgeComponent>(input.User, out var knowledge) || knowledge.Active != style)
                 return MartialExecutionResult.Partial;
 
@@ -191,14 +258,24 @@ public sealed partial class MartialExecutorSystem : EntitySystem
         return partial ? MartialExecutionResult.Partial : MartialExecutionResult.Completed;
     }
 
-    private void ClearStatuses(MartialExecutionComponent execution)
+    private bool CanUse(EntityUid user, MartialSourceKey source)
+        => source.Kind == MartialAbilityKind.Move
+            ? _styles.CanUseMove(user, source.Ability)
+            : _styles.CanUsePassive(user, source.Ability)
+                && _styles.Catalog.Passives[source.Ability].Mode == MartialPassiveMode.Reactive;
+
+    private void ClearStatuses(MartialExecutionComponent execution, EntityUid? keepAllowed = null)
     {
         foreach (var status in execution.Statuses.ToArray())
         {
+            if (keepAllowed is { } user && TryComp<MartialStatusSourceComponent>(status, out var source)
+                && TryComp<MartialKnowledgeComponent>(user, out var knowledge) && knowledge.Active == source.Style
+                && CanUse(user, source.Ability))
+                continue;
             if (!TerminatingOrDeleted(status))
                 QueueDel(status);
+            execution.Statuses.Remove(status);
         }
-        execution.Statuses.Clear();
     }
 
 }

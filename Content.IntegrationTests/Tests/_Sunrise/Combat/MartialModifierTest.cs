@@ -123,9 +123,14 @@ public sealed class MartialModifierTest : InteractionTest
 
         - type: sunriseMartialPassive
           id: SunriseTestTimerless
-          trigger: [StateChanged]
-          effects:
-          - !type:MartialApplyModifier { subject: User, modifier: SunriseTestRate }
+          mode: State
+          fullOnly: true
+          modifiers: [SunriseTestTimerlessRate]
+
+        - type: sunriseMartialModifier
+          parent: SunriseTestRate
+          id: SunriseTestTimerlessRate
+          value: 2
         """;
 
     private const string MoveId = "SunriseJudoDiscombobulate";
@@ -399,8 +404,6 @@ public sealed class MartialModifierTest : InteractionTest
         await Server.WaitPost(() =>
         {
             Grant(SPlayer, style);
-            var key = new MartialSourceKey(Player, MartialAbilityKind.StatePassive, "SunriseTestTimerless");
-            Modifiers.TryApply(SPlayer, key, style, "SunriseTestRate", 2);
             Execute(SPlayer, target, 1);
         });
         await RunTicks(Ticks(2));

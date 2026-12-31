@@ -5,6 +5,7 @@ using System.Numerics;
 using Content.IntegrationTests.Tests.Helpers;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Server._Sunrise.Combat.MartialArts.Components;
+using Content.Server._Sunrise.Combat.MartialArts.Systems;
 using Content.Server.Body.Components;
 using Content.Server.Body.Systems;
 using Content.Server.Zombies;
@@ -41,7 +42,13 @@ namespace Content.IntegrationTests.Tests._Sunrise.Combat;
 public sealed class GrabTest : InteractionTest
 {
     private sealed class CombatListenerSystem : TestListenerSystem<SunriseCombatResolvedEvent>;
-    private sealed class DamageListenerSystem : TestListenerSystem<SunriseBeforeMeleeDamageEvent>;
+    private sealed class DamageListenerSystem : TestListenerSystem<SunriseBeforeMeleeDamageEvent>
+    {
+        // Записываем итоговый пакет после пассивных способностей и до брони.
+        public override void Initialize()
+            => SubscribeLocalEvent<TestListenerComponent, SunriseBeforeMeleeDamageEvent>(OnDirectedEvent,
+                after: [typeof(MartialPassiveSystem)]);
+    }
 
     [Test]
     public async Task OnlyDirectWeaponHitCountsAsAnAttack()

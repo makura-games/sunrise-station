@@ -1,5 +1,6 @@
 - type: sunriseMartialRules
   id: SunriseBaseRules
+  stationaryThreshold: 0.01
   comboWindow: 5
   historySize: 4
   resetOn: [TargetChange, WeaponHit, LeaveCombat, Death]

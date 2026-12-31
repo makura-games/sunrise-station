@@ -155,7 +155,7 @@ public sealed partial class MartialExecutorSystem
     {
         var uid = op.Subject;
         var sleep = (MartialSleep)op.Effect;
-        if (!ApplyStatus(uid, SleepingSystem.StatusEffectForcedSleeping, sleep, input.User, style))
+        if (!ApplyStatus(uid, SleepingSystem.StatusEffectForcedSleeping, sleep, input.User, style, op.Source))
             return false;
         if (HasComp<SleepingComponent>(uid))
             return true;
@@ -167,7 +167,7 @@ public sealed partial class MartialExecutorSystem
     {
         var uid = op.Subject;
         var apply = (MartialApplyStatus)op.Effect;
-        return ApplyStatus(uid, apply.Status, apply, input.User, style);
+        return ApplyStatus(uid, apply.Status, apply, input.User, style, op.Source);
     }
 
     private bool ApplyRemoveStatus(PreparedOperation op, in MartialActionContext input, ProtoId<MartialArtPrototype> style)
@@ -264,7 +264,7 @@ public sealed partial class MartialExecutorSystem
             && source.User == user && source.Style == style;
 
     private bool ApplyStatus(EntityUid uid, EntProtoId status, MartialTimedEffect effect, EntityUid user,
-        ProtoId<MartialArtPrototype> style)
+        ProtoId<MartialArtPrototype> style, MartialSourceKey ability)
     {
         if (TerminatingOrDeleted(user) || TerminatingOrDeleted(uid))
             return false;
@@ -283,6 +283,7 @@ public sealed partial class MartialExecutorSystem
         var source = EnsureComp<MartialStatusSourceComponent>(statusUid);
         source.User = user;
         source.Style = style;
+        source.Ability = ability;
         source.WakeOnRemoval |= wakeOnRemoval;
         if (TerminatingOrDeleted(user) || !TryComp<MartialKnowledgeComponent>(user, out var knowledge)
             || knowledge.Active != style)

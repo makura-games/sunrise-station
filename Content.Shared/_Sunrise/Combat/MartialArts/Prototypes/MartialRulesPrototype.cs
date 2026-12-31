@@ -15,6 +15,8 @@ public sealed partial class MartialRulesPrototype : IPrototype, IInheritingProto
     /// <summary>Определяет, что прототип служит только шаблоном для наследования.</summary>
     [NeverPushInheritance, AbstractDataField] public bool Abstract { get; private set; }
 
+    /// <summary>Скорость относительно карты, выше которой начинается движение в м/с.</summary>
+    [DataField] public float StationaryThreshold = 0.01f;
     /// <summary>Максимальное время между действиями комбинации, в секундах.</summary>
     [DataField(required: true)] public float ComboWindow;
     /// <summary>Максимальное количество действий, сохраняемых в истории комбинации.</summary>

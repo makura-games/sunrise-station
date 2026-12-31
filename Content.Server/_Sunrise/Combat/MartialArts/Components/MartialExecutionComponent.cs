@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Combat.MartialArts.Components;
 using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
 using Robust.Shared.Prototypes;
 
@@ -11,12 +12,15 @@ public sealed partial class MartialExecutionComponent : Component
     public readonly Dictionary<MartialExecutionKey, MartialExecutionResult> Results = new();
     /// <summary>Номера не выше этой границы больше не принимаются даже после очистки журнала.</summary>
     public long RetiredActionId = long.MinValue;
+    /// <summary>Откаты реакций на этом теле, независимо от истории приёмов.</summary>
+    public readonly Dictionary<(ProtoId<MartialArtPrototype> Style, string Passive), TimeSpan> Cooldowns = new();
     /// <summary>Статусы, созданные исполнителем, для отзыва вместе со знанием.</summary>
     public readonly HashSet<EntityUid> Statuses = new();
 }
 
-/// <summary>Один выбранный приём одного подтверждённого действия.</summary>
-public readonly record struct MartialExecutionKey(long ActionId, ProtoId<MartialMovePrototype> Move);
+/// <summary>Действие и способность выбранной школы. Само тело владеет журналом.</summary>
+public readonly record struct MartialExecutionKey(long ActionId, MartialAbilityKind Kind, string Ability,
+    ProtoId<MartialArtPrototype> Style);
 
 /// <summary>Partial означает, что выполненная часть и стоимость больше не повторяются.</summary>
 public enum MartialExecutionResult : byte { Rejected, InProgress, Completed, Partial }
@@ -29,6 +33,8 @@ public sealed partial class MartialStatusSourceComponent : Component
     public EntityUid User;
     /// <summary>Школа, которой принадлежит статус.</summary>
     public ProtoId<MartialArtPrototype> Style;
+    /// <summary>Способность, которой принадлежит последний срок статуса.</summary>
+    public MartialSourceKey Ability;
     /// <summary>Сон начался этой операцией; после удаления статуса можно попытаться пробудить участника.</summary>
     public bool WakeOnRemoval;
 }
