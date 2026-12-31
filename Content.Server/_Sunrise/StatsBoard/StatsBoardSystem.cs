@@ -23,7 +23,6 @@ using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Nutrition.EntitySystems;
 using Content.Shared.Slippery;
-using Content.Shared.StatusEffectNew;
 using Content.Shared.StatusEffectNew.Components;
 using Content.Shared.Tag;
 using Robust.Shared.Network;
@@ -43,11 +42,10 @@ public sealed partial class StatsBoardSystem : EntitySystem
     [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private GameTicker _gameTicker = default!;
     [Dependency] private ISharedPlayerManager _player = default!;
-    [Dependency] private StatusEffectsSystem _statusEffects = default!;
 
     private static readonly ProtoId<TagPrototype> HamsterTag = "Hamster";
     private static readonly ProtoId<TagPrototype> MouseTag = "Mouse";
-    private static readonly EntProtoId<StatusEffectComponent> ClumsyClownStatusEffect = "StatusEffectClumsyClown";
+    private static readonly EntProtoId ClumsyClownStatusEffect = "StatusEffectClumsyClown";
 
     private (EntityUid? killer, EntityUid? victim, TimeSpan time) _firstMurder = (null, null, TimeSpan.Zero);
     private EntityUid? _hamsterKiller;
@@ -132,7 +130,8 @@ public sealed partial class StatsBoardSystem : EntitySystem
         value.CuffedCount += 1;
         if (_clownCuffed.clown != null)
             return;
-        if (!_statusEffects.HasStatusEffect(uid, ClumsyClownStatusEffect))
+        if (!TryComp<PermanentStatusEffectsComponent>(uid, out var permanent) ||
+            !permanent.StatusEffects.Contains(ClumsyClownStatusEffect))
             return;
         _clownCuffed.clown = uid;
         _clownCuffed.time = _gameTiming.CurTime.Subtract(_gameTicker.RoundStartTimeSpan);

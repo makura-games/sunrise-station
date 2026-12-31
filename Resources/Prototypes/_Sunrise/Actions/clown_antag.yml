@@ -1,0 +1,19 @@
+- type: entity
+  parent: BaseAction
+  id: SunriseActionToggleClownClumsiness
+  name: Toggle clumsiness
+  description: Focus to suppress your natural clumsiness. Use again to bring it back.
+  components:
+  - type: Action
+    temporary: true
+    useDelay: 1
+  - type: Sprite
+    sprite: Clothing/Mask/clown.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+    - state: icon-opened
+      map: ["enum.ActionVisuals.IconToggled"]
+      visible: false
+  - type: InstantAction
+    event: !type:ToggleClownClumsinessEvent
