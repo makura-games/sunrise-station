@@ -10,7 +10,8 @@
 
 | Скрипт | Что смотрит |
 | --- | --- |
-| `check_code_style.py` | Изменённые строки в папках форка: форматирование C# по `.editorconfig`, правила из `.coderabbit/ast-grep/rules`, наличие ключей локализации, размер классов `xaml.cs`. Новые ключи во всех файлах FTL: совпадает ли путь перевода с путём прототипа, нет ли обычных строк в `_prototypes` |
+| `check_code_style.py` | Изменённые строки в папках форка: форматирование C# по `.editorconfig`, правила из `.coderabbit/ast-grep/rules`, размер классов `xaml.cs` |
+| `check_locale.py` | Локализация: ключи из кода существуют, новые строки лежат в своей папке, есть на обоих языках и где-то используются, у новых предметов форка есть русское имя, в русских FTL нет маркеров |
 | `check_pr.py` | PR целиком: версия движка, маркеры правок в ванильных файлах, строки, которые Wizden уже изменил |
 | `check_build_warnings.py` | Предупреждения компилятора и анализаторов движка, неиспользуемые `using` в изменённых строках. Запускается в Build & Test Debug после сборки |
 
@@ -35,10 +36,11 @@ python Tools/_sunrise/ci/code_style/check_build_warnings.py --log build.log --ba
 ```bash
 pip install ast-grep-cli==0.51.4
 python Tools/_sunrise/ci/code_style/check_code_style.py --base upstream/master
+python Tools/_sunrise/ci/code_style/check_locale.py --base upstream/master --wizden wizden/master
 python Tools/_sunrise/ci/code_style/check_pr.py --base upstream/master --wizden wizden/master
 ```
 
-Чужой PR. `check_pr.py` берёт всё из истории, а для `check_code_style.py` нужны файлы, поэтому он запускается в отдельной рабочей копии:
+Чужой PR. `check_pr.py` берёт всё из истории, а для `check_code_style.py` и `check_locale.py` нужны файлы, поэтому они запускаются в отдельной рабочей копии:
 
 ```bash
 git fetch upstream refs/pull/<номер>/head:refs/review/<номер>
@@ -48,6 +50,7 @@ git worktree add --detach ../ss14-review-<номер>
 cd ../ss14-review-<номер>
 git merge --squash refs/review/<номер>
 python Tools/_sunrise/ci/code_style/check_code_style.py --base HEAD
+python Tools/_sunrise/ci/code_style/check_locale.py --base HEAD --wizden wizden/master
 ```
 
 ### Как добавить проверку
@@ -55,7 +58,7 @@ python Tools/_sunrise/ci/code_style/check_code_style.py --base HEAD
 Проверка нужна, если ошибка встречалась хотя бы дважды и видна по диффу без понимания логики. То, что уже ловят компилятор, анализаторы движка, YAML-линтер или SandboxTest, повторять не нужно.
 
 1. Ошибка видна в одном файле: правило ast-grep в `.coderabbit/ast-grep/rules` и примеры в `code_style/rule_tests`. Его увидит и CI, и CodeRabbit.
-2. Нужна история или несколько файлов: функция в `check_pr.py` и сценарий в `test_check_pr.py`.
+2. Нужна история или несколько файлов: функция в `check_pr.py`, для локализации в `check_locale.py`, и сценарий в тесте рядом.
 3. Прогоните проверку на открытых PR. Если больше трети срабатываний ложные, сузьте её. Код с ложным срабатыванием добавьте в `valid` теста.
 
 ```bash

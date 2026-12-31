@@ -32,7 +32,15 @@ The `.ftl` files are located in `Resources/Locale/{CultureCode}/...`. For Russia
 * **Everything else** (popups, interface, reagents, recipes, tags) goes to `_strings`, for new fork strings to `_strings/_sunrise/<topic>`. Such keys must not appear in `_prototypes`.
     * Example: `Resources/Locale/ru-RU/_strings/_sunrise/medical/surgery.ftl`
 
-`check_code_style.py` reports violations in changed files, see `Before a PR` in `.agents/TESTING.md`.
+### Fork strings
+
+* Never append a fork string to a vanilla FTL file, create or extend a file in `_strings/_sunrise`.
+* No `Sunrise edit` / `Sunrise added` markers in `ru-RU` files. A wrong vanilla translation is corrected in place, without a marker.
+* Add every string to both `ru-RU` and `en-US`, with the same key and the same path.
+* A new fork entity with a `name` needs `ent-<Id>` in `ru-RU`, otherwise players see the English name.
+* Remove keys that nothing uses.
+
+`check_locale.py` reports violations in the lines you changed, see `Before a PR` in `.agents/TESTING.md`.
 
 ## 2. String format and FTL syntax
 

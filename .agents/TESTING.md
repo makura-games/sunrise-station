@@ -76,10 +76,11 @@ Run the scripts that CI uses. They print only findings in changed lines:
 
 ```bash
 python Tools/_sunrise/ci/code_style/check_code_style.py --base upstream/master
+python Tools/_sunrise/ci/code_style/check_locale.py --base upstream/master --wizden wizden/master
 python Tools/_sunrise/ci/code_style/check_pr.py --base upstream/master --wizden wizden/master
 ```
 
-- The first one needs `pip install ast-grep-cli==0.51.4` and new files added to git. The second one checks commits only.
+- The first one needs `pip install ast-grep-cli==0.51.4`. New files must be added to git, `check_pr.py` sees commits only.
 - Then compare the diff with [fork-maintainers.md](skills/ss14-pr-review/references/fork-maintainers.md). Do not load the rest of `ss14-pr-review`: it is meant for reviewing.
 
 ## Publish

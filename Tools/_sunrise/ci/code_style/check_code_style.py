@@ -1,4 +1,4 @@
-"""Проверяет строки, изменённые относительно базовой ревизии: форматирование C#, правила ast-grep, локализацию."""
+"""Проверяет строки, изменённые относительно базовой ревизии: форматирование C#, правила ast-grep, размер окон."""
 
 import argparse
 import json
@@ -34,26 +34,6 @@ UI_CHANGED_LINES = 50
 # Ограничение длины командной строки в Windows.
 FILES_PER_RUN = 200
 SUMMARY_LIMIT = 200
-LOCALE_DIRS = ("Resources/Locale", "RobustToolbox/Resources/Locale")
-LOCALE_KEY = re.compile(r"^([A-Za-z][\w-]*)\s*=", re.MULTILINE)
-# Склейку вида GetString("prefix-" + id) не проверяем: полный ключ известен только во время игры.
-LOCALE_USAGE = {
-    ".cs": re.compile(r'(?<![\w.])(?:Loc|_loc\w*)\.GetString\(\s*"([\w-]+)"\s*[,)]'),
-    ".xaml": re.compile(r"\{Loc\s+'?([\w-]+)'?\s*\}"),
-}
-LOCALE_PATHSPEC = ":(glob)Resources/Locale/**/*.ftl"
-LOCALE_FILE = re.compile(r"Resources/Locale/[^/]+/(?P<path>.+)")
-PROTOTYPES = "Resources/Prototypes/"
-PROTOTYPE_ITEM = re.compile(r"^-( +)")
-SHOWN_KEYS = 3
-LOCALE_MESSAGES = {
-    "locale-path-mismatch": "Путь перевода не совпадает с путём прототипа: {keys}. Перенесите в `{target}`.",
-    "locale-string-in-prototypes": (
-        "В `_prototypes` лежат только переводы сущностей с ключом `ent-…`, а это обычные строки: {keys}. "
-        "Перенесите в `{target}`."
-    ),
-    "locale-unknown-entity": "Нет прототипа сущности, перевод не появится в игре: {keys}. Проверьте id или удалите строки.",
-}
 HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 
@@ -162,118 +142,6 @@ def check_format(changed: dict[str, set[int]]) -> set[Finding]:
     return findings
 
 
-def check_locale(changed: dict[str, set[int]]) -> set[Finding]:
-    usages = []
-    for path, lines in changed.items():
-        if not (pattern := LOCALE_USAGE.get(Path(path).suffix)):
-            continue
-        content = read_lines(REPO_ROOT / path)
-        text = "\n".join(content)
-        for match in pattern.finditer(text):
-            line = text.count("\n", 0, match.start(1)) + 1
-            if line in lines and not content[line - 1].lstrip().startswith("//"):
-                usages.append((path, line, match[1]))
-    if not usages:
-        return set()
-
-    keys = set()
-    for directory in LOCALE_DIRS:
-        for file in (REPO_ROOT / directory).rglob("*.ftl"):
-            keys.update(LOCALE_KEY.findall("\n".join(read_lines(file))))
-    if not keys:
-        raise RuntimeError(f"Не найдены ключи локализации в {', '.join(LOCALE_DIRS)}")
-
-    return {
-        Finding(path, line, "missing-locale-key", f"Ключа `{key}` нет ни в одном языке, игрок увидит сам ключ.", True)
-        for path, line, key in usages
-        if key not in keys
-    }
-
-
-def get_new_locale_keys(base: str) -> dict[str, dict[str, int]]:
-    """Возвращает для каждого файла FTL ключи, которых в нём раньше не было, и номера их строк."""
-    merge_base = run(["git", "merge-base", base, "HEAD"]).strip()
-    # Без --no-renames у перенесённого файла не было бы изменённых строк.
-    diff = run([
-        "git", "-c", "core.quotePath=false", "diff", "--unified=0", "--no-color", "--no-ext-diff", "--no-renames",
-        "--diff-filter=AM", "--src-prefix=a/", "--dst-prefix=b/", merge_base, "--", LOCALE_PATHSPEC,
-    ])
-    old = {}
-    for section in re.split(r"^diff --git ", diff, flags=re.MULTILINE)[1:]:
-        if match := re.search(r"^\+\+\+ b/(.+?)[\t\r]*$", section, re.MULTILINE):
-            old[match[1]] = set(re.findall(r"^-([A-Za-z][\w-]*)\s*=", section, re.MULTILINE))
-
-    result = {}
-    for path, lines in parse_changed_lines(diff).items():
-        content = read_lines(REPO_ROOT / path)
-        keys = {match[1]: line for line in sorted(lines) if (match := LOCALE_KEY.match(content[line - 1]))}
-        if new := {key: line for key, line in keys.items() if key not in old[path]}:
-            result[path] = new
-    return result
-
-
-def find_entities(ids: set[str]) -> dict[str, str]:
-    """Возвращает файлы прототипов сущностей относительно Resources/Prototypes."""
-    # Сначала ищем подходящие id через git: читать все прототипы с диска долго.
-    output = run(["git", "-c", "core.quotePath=false", "grep", "-E", "^(-| ) *id: ", "--", f"{PROTOTYPES}*.yml"], (0, 1))
-    files = {
-        path for path, _, text in (line.partition(":") for line in output.splitlines())
-        if text.partition("id:")[2].split("#")[0].strip(" \t\r\"'") in ids
-    }
-    entities = {}
-    for path in files:
-        item, indent = {}, ""
-        for line in [*read_lines(REPO_ROOT / path), "- "]:
-            if match := PROTOTYPE_ITEM.match(line):
-                if item.get("type") == "entity" and item.get("id") in ids:
-                    entities[item["id"]] = path.removeprefix(PROTOTYPES)
-                item, indent = {}, " " + match[1]
-                line = indent + line[match.end():]
-            if field := re.match(rf"{indent}(type|id): *[\"']?([^\s\"'#]+)", line) if indent else None:
-                item[field[1]] = field[2]
-    return entities
-
-
-def get_locale_path(prototype: str) -> str:
-    return "_prototypes/" + prototype.lower().removesuffix(".yml") + ".ftl"
-
-
-def is_locale_path_allowed(locale: str, prototype: str) -> bool:
-    if locale.lower() == get_locale_path(prototype):
-        return True
-    # Переводы для чужих форков, например _Starlight, можно держать в своей папке.
-    project = prototype.lower().split("/")[0]
-    return project.startswith("_") and project != "_sunrise" and locale.lower().startswith("_prototypes/_sunrise/")
-
-
-def check_locale_paths(base: str) -> set[Finding]:
-    keys = get_new_locale_keys(base)
-    entities = find_entities({key[4:] for new in keys.values() for key in new if key.startswith("ent-")})
-
-    findings = set()
-    for path, new in keys.items():
-        locale = LOCALE_FILE.match(path)["path"]
-        root = path.removesuffix(locale)
-        places: dict[tuple[str, str], list[str]] = {}
-        for key in new:
-            if not key.startswith("ent-"):
-                if "/_prototypes/" in path:
-                    target = path.replace("/_prototypes/", "/_strings/")
-                    places.setdefault(("locale-string-in-prototypes", target), []).append(key)
-            elif not (prototype := entities.get(key[4:])):
-                places.setdefault(("locale-unknown-entity", ""), []).append(key)
-            elif not is_locale_path_allowed(locale, prototype):
-                places.setdefault(("locale-path-mismatch", root + get_locale_path(prototype)), []).append(key)
-
-        for (rule, target), names in places.items():
-            shown = ", ".join(f"`{name}`" for name in names[:SHOWN_KEYS])
-            if len(names) > SHOWN_KEYS:
-                shown += f" и ещё {len(names) - SHOWN_KEYS}"
-            message = LOCALE_MESSAGES[rule].format(keys=shown, target=target)
-            findings.add(Finding(path, new[names[0]], rule, message, False))
-    return findings
-
-
 def check_ui_size(changed: dict[str, set[int]]) -> set[Finding]:
     findings = set()
     for path, lines in changed.items():
@@ -327,12 +195,8 @@ def main() -> int:
     args = parser.parse_args()
 
     changed = get_changed_lines(args.base, FORK_PATHSPECS)
-    findings = sorted(
-        check_ast_grep(changed) | check_format(changed) | check_locale(changed) | check_ui_size(changed)
-        | check_locale_paths(args.base)
-    )
-    files = len(get_changed_lines(args.base, [*FORK_PATHSPECS, LOCALE_PATHSPEC]))
-    report("Стиль кода", findings, files, args.strict)
+    findings = sorted(check_ast_grep(changed) | check_format(changed) | check_ui_size(changed))
+    report("Стиль кода", findings, len(changed), args.strict)
     return int(args.strict and any(item.blocking for item in findings))
 
 
