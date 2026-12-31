@@ -46,6 +46,15 @@ public sealed partial class HarnessModsuitModuleSystem : EntitySystem
                 && harness.DroppedItem is { } item
                 && harness.ReturnTime <= _timing.CurTime)
             {
+                if (TerminatingOrDeleted(item))
+                {
+                    harness.DroppedItem = null;
+                    continue;
+                }
+
+                if (HasComp<ThrownItemComponent>(item))
+                    continue;
+
                 harness.DroppedItem = null;
                 TryReturnItem((wearer.Module, harness), uid, item);
             }

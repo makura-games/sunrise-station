@@ -18,6 +18,7 @@ using Content.Shared.Polymorph;
 using Content.Shared.Power.EntitySystems;
 using Content.Shared.PowerCell;
 using Content.Shared.Slippery;
+using Content.Shared.Standing;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
@@ -304,6 +305,29 @@ public sealed class ModsuitTest : ModsuitTestBase
         {
             Assert.That(module.Comp.Enabled, Is.False);
             Assert.That(SEntMan.HasComponent<NoSlipComponent>(SPlayer), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task MagneticHarness_ReturnsGunDroppedByFall()
+    {
+        var suit = await EquipSuit();
+        await InsertModule(suit, "SunriseModsuitModuleMagneticHarness");
+        await Activate(suit);
+
+        var gun = await PlaceInHands("WeaponPistolViper", 1, false);
+        await Server.WaitAssertion(() =>
+        {
+            var ev = new DropHandItemsEvent();
+            SEntMan.EventBus.RaiseLocalEvent(SPlayer, ref ev);
+        });
+
+        await RunSeconds(1);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(Inventory.TryGetSlotEntity(SPlayer, "suitstorage", out var returned));
+            Assert.That(returned, Is.EqualTo(ToServer(gun)));
         });
     }
 
