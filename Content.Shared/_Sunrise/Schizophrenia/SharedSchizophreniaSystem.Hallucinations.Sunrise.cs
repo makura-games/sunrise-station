@@ -203,6 +203,9 @@ public sealed partial class SharedSchizophreniaSystem
     [SubscribeLocalEvent]
     private void OnHallucinationPreventCollide(Entity<HallucinationEntityComponent> ent, ref PreventCollideEvent args)
     {
+        if (ent.Comp.IsShadowStalker && (args.OtherFixture.CollisionLayer & (int)CollisionGroup.WallLayer) != 0)
+            return;
+
         var other = args.OtherEntity;
         if (other == ent.Comp.Viewer)
             return;
@@ -212,7 +215,7 @@ public sealed partial class SharedSchizophreniaSystem
 
         if (TryComp<ThrownItemComponent>(other, out var thrown) && thrown.Thrower == ent.Comp.Viewer)
             return;
-        args.OtherFixture.CollisionLayer
+
         args.Cancelled = true;
     }
 

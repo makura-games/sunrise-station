@@ -506,9 +506,10 @@ public sealed partial class SchizophreniaSystem
             (_tempAbductions.TryGetValue(target, out var existingTemp) &&
              (existingTemp.CultistAbductionEndTime != TimeSpan.Zero || existingTemp.SavedWakeThreshold != null));
 
+        var hadForcedSleeping = !hadActiveAbduction &&
+            _status.HasStatusEffect(target, SleepingSystem.StatusEffectForcedSleeping);
         var wasAlreadySleeping = !hadActiveAbduction &&
-            (HasComp<SleepingComponent>(target) ||
-             _status.HasStatusEffect(target, SleepingSystem.StatusEffectForcedSleeping));
+            (hadForcedSleeping || HasComp<SleepingComponent>(target));
 
         // Завершаем активное похищение в компоненте на сущности (если есть)
         if (TryComp<SchizophreniaComponent>(target, out var ownedSchizo))
@@ -531,7 +532,7 @@ public sealed partial class SchizophreniaSystem
 
             if (!HasComp<SleepingComponent>(target))
             {
-                if (!wasAlreadySleeping)
+                if (!hadForcedSleeping)
                     _status.TryRemoveStatusEffect(target, SleepingSystem.StatusEffectForcedSleeping);
                 return false;
             }
@@ -550,11 +551,12 @@ public sealed partial class SchizophreniaSystem
 
         if (spawnPositions.Count == 0)
         {
-            if (!wasAlreadySleeping)
-            {
+            if (!hadForcedSleeping)
                 _status.TryRemoveStatusEffect(target, SleepingSystem.StatusEffectForcedSleeping);
+
+            if (!wasAlreadySleeping)
                 RemCompDeferred<SleepingComponent>(target);
-            }
+
             return false;
         }
 
