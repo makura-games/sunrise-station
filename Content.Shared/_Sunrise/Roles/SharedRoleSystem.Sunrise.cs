@@ -16,9 +16,6 @@ public abstract partial class SharedRoleSystem
         JobPrototype job,
         HashSet<JobRequirement>? baseRequirements)
     {
-        if (!job.SetPreference)
-            return baseRequirements;
-
         HashSet<JobRequirement>? combined = null;
 
         foreach (var dept in ProtoMan.EnumeratePrototypes<DepartmentPrototype>())
