@@ -8,7 +8,7 @@ description: Guide to working with Space Station 14 forks with project-folder pa
 This skill describes the standards and patterns adopted in Space Station 14 forks with project-folder isolation (`_Sunrise`, `_Scp`, `_Fish`, `_Lust`) for working with code inherited from the upstream.
 **Main goal:** Maintain the ability to easily receive updates from the upstream (merge), minimizing manual edits in case of conflicts.
 
-Before making changes, check the active codebase prefix (`Sunrise`), project folder (`_Sunrise`), and edit markers (`Sunrise edit`, `Sunrise added`, `Sunrise edit start/end`, `Sunrise added start/end`) in `AGENTS.md`.
+Before making changes, check the active codebase prefix (`Sunrise`), project folder (`_Sunrise`), and edit markers (`Sunrise edit`, `Sunrise added`, `Sunrise edit start/end`, `Sunrise added start/end`) in `AGENTS.md`. `ru-RU` FTL files take no markers: see `Fork strings` in `ss14-localization-strings`.
 
 Keep all new fork-owned code in the active fork's project folder (`_Sunrise`). Do not switch folders because the touched behavior is vanilla or looks "not fork-specific".
 
@@ -102,28 +102,25 @@ Instead, create a `partial` class in your project folder (`_Scp`, `_Sunrise`, `_
    - `<UpstreamFile>.cs` → `<UpstreamFile>.<Fork>.cs`;
    - `<UpstreamFile>.<Section>.cs` → `<UpstreamFile>.<Section>.<Fork>.cs`.
 3. Declare the class as `partial` with the same namespace.
-4. **Important:** Suppress the namespace mismatch warning if necessary.
+4. In `_Sunrise` do not suppress the namespace mismatch warning: `.editorconfig` already turns it off there, so neither `#pragma warning disable IDE0130` nor `ReSharper disable CheckNamespace` is needed. Other project folders are not covered, keep the suppression in them.
 
 **Example:**
-*Vanilla file (`Content.Shared/Scp106/Systems/SharedScp106System.cs`):*
+*Vanilla file (`Content.Shared/Bed/BedSystem.cs`):*
 ```csharp
-namespace Content.Shared.Scp106.Systems;
+namespace Content.Shared.Bed;
 
-public abstract partial class SharedScp106System : EntitySystem
+public sealed partial class BedSystem : EntitySystem
 {
     // Ванильный код...
 }
 ```
 
-*Your file (`Content.Shared/_Scp/Scp106/Systems/SharedScp106System.Fire.cs`):*
+*Your file (`Content.Shared/_Sunrise/Bed/BedSystem.Sunrise.cs`):*
 ```csharp
-using Content.Shared.Scp106.Systems; // Используем ванильное пространство имён
+// Используем ванильное пространство имён
+namespace Content.Shared.Bed;
 
-// Подавляем предупреждение, так как файл физически находится в другой папке
-// ReSharper disable once CheckNamespace
-namespace Content.Shared.Scp106.Systems;
-
-public abstract partial class SharedScp106System
+public sealed partial class BedSystem
 {
     // Ваша новая логика, доступная «как будто» внутри оригинального класса
     public void MyNewMethod() { ... }

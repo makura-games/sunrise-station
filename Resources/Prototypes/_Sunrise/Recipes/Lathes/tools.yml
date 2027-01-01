@@ -8,6 +8,7 @@
     Silver: 250
     Plasma: 500
     Uranium: 200
+    Bluecrystal: 100
 
 - type: latheRecipe
   parent: BaseToolRecipe
@@ -36,3 +37,4 @@
     Plastic: 400
     Gold: 100
     Plasma: 50
+    

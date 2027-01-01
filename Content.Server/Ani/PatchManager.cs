@@ -77,12 +77,12 @@ public sealed class PatchManager
                 catch (Exception ex)
                 {
                     // Логируем ошибку, но продолжаем применять патчи к другим типам
-                    sawmill.Warning($"Failed to patch type {type.FullName}: {ex.GetType().Name}: {ex.Message}");
+                    sawmill.Error($"Failed to patch type {type.FullName}: {ex.GetType().Name}: {ex.Message}");
                     if (ex.InnerException != null)
                     {
-                        sawmill.Warning($"Inner exception: {ex.InnerException.GetType().Name}: {ex.InnerException.Message}");
+                        sawmill.Error($"Inner exception: {ex.InnerException.GetType().Name}: {ex.InnerException.Message}");
                     }
-                    sawmill.Warning($"Stack trace: {ex.StackTrace}");
+                    sawmill.Error($"Stack trace: {ex.StackTrace}");
                     failedCount++;
                 }
             }

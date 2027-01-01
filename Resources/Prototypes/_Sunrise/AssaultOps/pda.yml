@@ -8,3 +8,7 @@
       id: AgentIDCard
       penSlot:
         startingItem: Hypopen
+        priority: -1
+        whitelist:
+          tags:
+          - Write

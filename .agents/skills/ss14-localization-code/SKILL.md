@@ -44,7 +44,7 @@ The only correct way to work with localization in systems (`EntitySystem`) and c
 ```csharp
 using Robust.Shared.Localization;
 
-public sealed class MyNotSystem : SomeBaseClass
+public sealed partial class MyNotSystem : SomeBaseClass
 {
     // We implement the manager through the [Dependency] attribute
     [Dependency] private ILocalizationManager _loc = default!;
@@ -142,7 +142,7 @@ public sealed partial class VendingMachineComponent : Component
 ### Use in the system
 
 ```csharp
-public sealed class VendingMachineSystem : EntitySystem
+public sealed partial class VendingMachineSystem : EntitySystem
 {
     // We do not import ILocalizationManager, since it is built into EntitySystem as Loc
     [Dependency] private SharedPopupSystem _popup = default!;

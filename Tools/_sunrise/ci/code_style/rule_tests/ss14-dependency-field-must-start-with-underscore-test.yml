@@ -1,0 +1,10 @@
+id: ss14-dependency-field-must-start-with-underscore
+valid:
+  - class A { [Dependency] private IFoo _foo = default!; }
+  - class A { [Dependency] public IFoo Foo = default!; }
+  - class A { [ViewVariables] private IFoo foo = default!; }
+invalid:
+  - class A { [Dependency] private IFoo foo = default!; }
+  - class A { [Dependency] private readonly IFoo Foo; }
+  - class A { [Dependency, ViewVariables] private readonly IFoo Foo = default!; }
+  - class A { [Dependency] [ViewVariables] private IFoo foo = default!; }
