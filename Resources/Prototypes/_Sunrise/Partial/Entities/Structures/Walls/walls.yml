@@ -191,6 +191,8 @@
 - type: !PartialOnly entity
   id: WallDiagonalBase
   components:
+  - type: Bullethole
+    diagonal: true
   - type: Tag
     tags:
     - ForceNoTileWalls

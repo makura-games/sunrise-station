@@ -159,6 +159,8 @@
   id: BulletEMP
   categories: [ HideSpawnMenu ]
   components:
+  - type: BulletholeGenerator
+    mark: SunriseElectricMark
   - type: Sprite
     sprite: Effects/emp.rsi
     layers:
@@ -184,6 +186,8 @@
   id: BulletEMPMedium
   categories: [ HideSpawnMenu ]
   components:
+  - type: BulletholeGenerator
+    mark: SunriseElectricMark
   - type: Sprite
     sprite: Effects/emp.rsi
     layers:
@@ -215,6 +219,8 @@
   id: BulletEMPLarge
   categories: [ HideSpawnMenu ]
   components:
+  - type: BulletholeGenerator
+    mark: SunriseElectricMark
   - type: Sprite
     sprite: Effects/emp.rsi
     layers:
@@ -311,6 +317,8 @@
   name: radiation particle
   categories: [ HideSpawnMenu ]
   components:
+  - type: BulletholeGenerator
+    mark: null
   - type: PointLight
     enabled: true
     color: "#32CD32"
@@ -391,6 +399,8 @@
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
+  - type: BulletholeGenerator
+    mark: null
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
     layers:
@@ -1256,6 +1266,8 @@
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
+  - type: BulletholeGenerator
+    mark: SunrisePlasmaMark
   - type: Sprite
     noRot: false
     sprite: Objects/Weapons/Guns/Projectiles/magic.rsi
@@ -1533,6 +1545,8 @@
   name: destroying bolt
   categories: [ HideSpawnMenu ]
   components:
+  - type: BulletholeGenerator
+    mark: SunriseLaserMark
   - type: FlyBySound
     sound:
       collection: EnergyMiss

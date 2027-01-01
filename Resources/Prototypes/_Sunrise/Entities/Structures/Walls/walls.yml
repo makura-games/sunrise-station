@@ -5,6 +5,8 @@
   id: WallDiagonalBaseSunrise
   suffix: Diagonal
   components:
+  - type: Bullethole
+    diagonal: true
   - type: Tag
     tags:
     - Diagonal
@@ -44,6 +46,8 @@
     snap:
     - Wall
   components:
+  - type: Bullethole
+    diagonal: true
   - type: Transform
     anchored: true
   - type: Clickable

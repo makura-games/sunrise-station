@@ -4,6 +4,8 @@
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
+    - type: BulletholeGenerator
+      mark: null
     - type: Projectile
       damage:
         types:
