@@ -65,8 +65,6 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     private readonly Dictionary<EntityUid, (TimeSpan EndTime, TimeSpan NextEmoteTime)> _activeBrainTickle4 = new();
     private static readonly ProtoId<EmotePrototype>[] DefaultBrainTickle4Emotes = ["Scream", "Crying"];
     private static readonly ProtoId<TagPrototype> PrescriptionTag = "SchizophreniaPrescription";
-
-
     private enum HallucinationTier : byte
     {
         Light,
@@ -149,11 +147,12 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             }
 
             var viewerComp = CompOrNull<SchizophreniaComponent>(hallu.Viewer) ?? new SchizophreniaComponent();
+            var viewerCfg = _proto.Index(viewerComp.Config);
             var viewerPos = _transform.GetMapCoordinates(hallu.Viewer);
             var stalkerPos = _transform.GetMapCoordinates(stalkerUid);
 
             if (viewerPos.MapId == stalkerPos.MapId &&
-                (viewerPos.Position - stalkerPos.Position).Length() <= viewerComp.ShadowStalkerCatchDistance)
+                (viewerPos.Position - stalkerPos.Position).Length() <= viewerCfg.ShadowStalkerCatchDistance)
             {
                 HandleShadowStalkerCatch(stalkerUid, hallu.Viewer, viewerComp);
             }
@@ -250,7 +249,8 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                     if (_pendingShadowStalkers.Remove(uid, out var data) && Exists(uid))
                     {
                         var stalkerComp = CompOrNull<SchizophreniaComponent>(uid) ?? new SchizophreniaComponent();
-                        if (!_status.HasStatusEffect(uid, stalkerComp.SuppressionStatusEffect))
+                        var stalkerCfg = _proto.Index(stalkerComp.Config);
+                        if (!_status.HasStatusEffect(uid, stalkerCfg.SuppressionStatusEffect))
                             SpawnShadowStalker(uid, stalkerComp, data.ChaseDuration);
                     }
                 }
@@ -277,22 +277,23 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                         continue;
 
                     var downComp = CompOrNull<SchizophreniaComponent>(uid) ?? new SchizophreniaComponent();
-                    _stamina.TakeStaminaDamage(uid, downComp.ShadowStalkerStaminaDamage, visual: false);
-                    _chat.TryEmoteWithChat(uid, downComp.ShadowStalkerScreamEmote, ignoreActionBlocker: true);
+                    var downCfg = _proto.Index(downComp.Config);
+                    _stamina.TakeStaminaDamage(uid, downCfg.ShadowStalkerStaminaDamage, visual: false);
+                    _chat.TryEmoteWithChat(uid, downCfg.ShadowStalkerScreamEmote, ignoreActionBlocker: true);
                 }
             }
         }
     }
 
-
     [SubscribeLocalEvent]
     private void OnStartup(Entity<SchizophreniaComponent> ent, ref ComponentStartup args)
     {
         var now = _timing.CurTime;
+        var cfg = _proto.Index(ent.Comp.Config);
         ent.Comp.SeverityStage = 0;
-        ent.Comp.NextLightEpisodeTime = now + TimeSpan.FromSeconds(ent.Comp.InitialGracePeriod);
-        ent.Comp.NextMediumEpisodeTime = now + TimeSpan.FromSeconds(ent.Comp.MediumEpisodeInterval);
-        ent.Comp.NextHeavyEpisodeTime = now + TimeSpan.FromSeconds(ent.Comp.HeavyEpisodeInterval);
+        ent.Comp.NextLightEpisodeTime = now + TimeSpan.FromSeconds(cfg.InitialGracePeriod);
+        ent.Comp.NextMediumEpisodeTime = now + TimeSpan.FromSeconds(cfg.MediumEpisodeInterval);
+        ent.Comp.NextHeavyEpisodeTime = now + TimeSpan.FromSeconds(cfg.HeavyEpisodeInterval);
 
         ScheduleNextStageIncrease(ent.Comp, now);
         RollNextHallucinationFlavor(ent);
@@ -303,7 +304,8 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnShutdown(Entity<SchizophreniaComponent> ent, ref ComponentShutdown args)
     {
-        _alerts.ClearAlert(ent.Owner, ent.Comp.SeverityAlert);
+        var cfg = _proto.Index(ent.Comp.Config);
+        _alerts.ClearAlert(ent.Owner, cfg.SeverityAlert);
         EndCultistAbduction(ent.Owner, ent.Comp, screamOnWake: false);
         CleanupAllHallucinationsForViewer(ent.Owner);
         ClearSameFaceOverride(ent.Owner);
@@ -370,25 +372,27 @@ public sealed partial class SchizophreniaSystem : EntitySystem
 
         var comp = ent.Comp;
         var now = _timing.CurTime;
+        var cfg = _proto.Index(comp.Config);
 
-        if (comp.SeverityStage < comp.CultistAbductionMinStage)
+        if (comp.SeverityStage < cfg.MaxSeverityStage)
             return;
 
-        if (now < comp.NextCultistAbductionCheckTime || _status.HasStatusEffect(ent.Owner, comp.SuppressionStatusEffect) || _sharedSchizo.HasActiveHallucination(ent.Owner, comp, now))
+        if (now < comp.NextCultistAbductionCheckTime || _status.HasStatusEffect(ent.Owner, cfg.SuppressionStatusEffect) || _sharedSchizo.HasActiveHallucination(ent.Owner, comp, now))
             return;
 
         if (!TryComp<ActorComponent>(ent.Owner, out var actor))
             return;
 
-        comp.NextCultistAbductionCheckTime = now + TimeSpan.FromSeconds(comp.CultistAbductionCooldown);
+        comp.NextCultistAbductionCheckTime = now + TimeSpan.FromSeconds(cfg.CultistAbductionCooldown);
 
-        if (!_random.Prob(comp.CultistAbductionChance))
+        if (!_random.Prob(cfg.CultistAbductionChance))
             return;
 
         TriggerHallucinationByType(ent.Owner, comp, actor.PlayerSession, HallucinationType.CultistAbduction);
     }
     private void EndCultistAbduction(EntityUid uid, SchizophreniaComponent comp, bool screamOnWake, bool wakeUp = true)
     {
+        var cfg = _proto.Index(comp.Config);
         if (comp.CultistAbductionEndTime == TimeSpan.Zero && comp.SavedWakeThreshold == null)
             return;
 
@@ -414,7 +418,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         RemCompDeferred<SleepingComponent>(uid);
 
         if (screamOnWake)
-            _chat.TryEmoteWithChat(uid, comp.CultistWakeEmote, ignoreActionBlocker: true);
+            _chat.TryEmoteWithChat(uid, cfg.CultistWakeEmote, ignoreActionBlocker: true);
     }
 
     [SubscribeLocalEvent]
@@ -429,7 +433,9 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnTargetDefibrillated(Entity<SchizophreniaComponent> ent, ref TargetDefibrillatedEvent args)
     {
-        if (ent.Comp.SeverityStage < ent.Comp.MaxSeverityStage)
+        var comp = ent.Comp;
+        var cfg = _proto.Index(comp.Config);
+        if (comp.SeverityStage < cfg.MaxSeverityStage)
             return;
 
         if (!TryComp<SleepingComponent>(ent.Owner, out var sleeping))
@@ -438,15 +444,15 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         sleeping.WakeThreshold = FixedPoint2.New(2);
         Dirty(ent.Owner, sleeping);
 
-        ent.Comp.EctShocksApplied++;
+        comp.EctShocksApplied++;
 
-        if (ent.Comp.EctShocksApplied < ent.Comp.EctShocksRequired)
+        if (comp.EctShocksApplied < cfg.EctShocksRequired)
         {
             _popup.PopupEntity(
                 Loc.GetString("schizophrenia-ect-progress",
                     ("target", Identity.Entity(ent.Owner, EntityManager)),
-                    ("current", ent.Comp.EctShocksApplied),
-                    ("required", ent.Comp.EctShocksRequired)),
+                    ("current", comp.EctShocksApplied),
+                    ("required", cfg.EctShocksRequired)),
                 ent.Owner,
                 PopupType.Medium);
             return;
@@ -463,8 +469,10 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnBeforeDefibrillatorZaps(Entity<SchizophreniaComponent> ent, ref TargetBeforeDefibrillatorZapsEvent args)
     {
+        var comp = ent.Comp;
+        var cfg = _proto.Index(comp.Config);
         // Временно повышаем порог пробуждения от урона, чтобы пациент не просыпался от разряда во время ЭСТ
-        if (ent.Comp.SeverityStage == ent.Comp.MaxSeverityStage && TryComp<SleepingComponent>(ent.Owner, out var sleeping))
+        if (comp.SeverityStage == cfg.MaxSeverityStage && TryComp<SleepingComponent>(ent.Owner, out var sleeping))
         {
             sleeping.WakeThreshold = FixedPoint2.New(20);
             Dirty(ent.Owner, sleeping);
@@ -476,19 +484,21 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     {
         RollNextHallucinationFlavor(ent);
     }
+
     /// <summary>
     /// Выбирает случайный галлюцинаторный вкус из списка <see cref="SchizophreniaComponent.HallucinationFlavors"/> с вероятностью <see cref="SchizophreniaComponent.FlavorHallucinationChance"/>.
     /// </summary>
     public void RollNextHallucinationFlavor(Entity<SchizophreniaComponent> ent)
     {
         var comp = ent.Comp;
-        if (comp.HallucinationFlavors.Count == 0 || !_random.Prob(comp.FlavorHallucinationChance))
+        var cfg = _proto.Index(comp.Config);
+        if (cfg.HallucinationFlavors.Count == 0 || !_random.Prob(cfg.FlavorHallucinationChance))
         {
             comp.NextHallucinationFlavor = null;
         }
         else
         {
-            comp.NextHallucinationFlavor = _random.Pick(comp.HallucinationFlavors);
+            comp.NextHallucinationFlavor = _random.Pick(cfg.HallucinationFlavors);
         }
 
         Dirty(ent);
@@ -523,46 +533,47 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     {
         var duration = 0f;
         var variant = 0;
+        var cfg = _proto.Index(comp.Config);
 
         switch (type)
         {
             case HallucinationType.SpaceTeleport:
-                duration = _random.NextFloat(comp.MinSpaceDuration, comp.MaxSpaceDuration);
+                duration = _random.NextFloat(cfg.MinSpaceDuration, cfg.MaxSpaceDuration);
                 RaiseNetworkEvent(new SchizophreniaHallucinationEvent(type, GetNetEntity(target), duration), session);
                 break;
 
             case HallucinationType.EnemyAppear:
-                duration = comp.MaxAttackerDuration;
+                duration = cfg.MaxAttackerDuration;
                 if (!TrySpawnServerAttacker(target, comp, isCritter: false))
                     return false;
                 break;
 
             case HallucinationType.CritterAttack:
-                duration = comp.MaxAttackerDuration;
+                duration = cfg.MaxAttackerDuration;
                 if (!TrySpawnServerAttacker(target, comp, isCritter: true))
                     return false;
                 break;
 
             case HallucinationType.FakeSuicide:
-                duration = comp.FakeSuicideWaitTimeout;
+                duration = cfg.FakeSuicideWaitTimeout;
                 if (!SpawnFakeSuicide(target, comp))
                     return false;
                 break;
 
             case HallucinationType.EyeInterface:
-                duration = _random.NextFloat(comp.MinEyeUiDuration, comp.MaxEyeUiDuration);
+                duration = _random.NextFloat(cfg.MinEyeUiDuration, cfg.MaxEyeUiDuration);
                 RaiseNetworkEvent(new SchizophreniaHallucinationEvent(type, GetNetEntity(target), duration, customText), session);
-                duration += comp.EyeUiFadeOutDuration;
+                duration += cfg.EyeUiFadeOutDuration;
                 break;
 
             case HallucinationType.RusherPhantom:
-                duration = comp.RusherMaxDuration;
+                duration = cfg.RusherMaxDuration;
                 if (!SpawnRusherPhantom(target, comp))
                     return false;
                 break;
 
             case HallucinationType.SpeechReplace:
-                duration = comp.SpeechReplaceDuration;
+                duration = cfg.SpeechReplaceDuration;
                 RaiseNetworkEvent(new SchizophreniaHallucinationEvent(type, GetNetEntity(target), duration, customText), session);
                 break;
 
@@ -570,60 +581,60 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                 variant = PickAvailableBrainTickleVariant(comp, recordRoundLimit);
                 duration = variant switch
                 {
-                    1 => comp.BrainTickle1Duration,
-                    2 => comp.BrainTickle2Duration,
-                    3 => comp.BrainTickle3Duration,
-                    _ => comp.BrainTickle4Duration
+                    1 => cfg.BrainTickle1Duration,
+                    2 => cfg.BrainTickle2Duration,
+                    3 => cfg.BrainTickle3Duration,
+                    _ => cfg.BrainTickle4Duration
                 };
                 RaiseNetworkEvent(new SchizophreniaHallucinationEvent(type, GetNetEntity(target), duration, customText, variant), session);
 
                 if (variant == 4)
                 {
                     _vomit.Vomit(target);
-                    _stun.TryUpdateParalyzeDuration(target, TimeSpan.FromSeconds(comp.BrainTickle4StunDuration));
-                    duration = Math.Max(duration, comp.BrainTickle4StunDuration);
+                    _stun.TryUpdateParalyzeDuration(target, TimeSpan.FromSeconds(cfg.BrainTickle4StunDuration));
+                    duration = Math.Max(duration, cfg.BrainTickle4StunDuration);
 
                     var now = _timing.CurTime;
                     _activeBrainTickle4[target] = (
                         now + TimeSpan.FromSeconds(duration),
-                        now + TimeSpan.FromSeconds(comp.BrainTickle4EmoteInterval));
+                        now + TimeSpan.FromSeconds(cfg.BrainTickle4EmoteInterval));
                 }
                 break;
 
             case HallucinationType.BloodyCorpses:
-                var corpsesDuration = _random.NextFloat(comp.MinCorpsesDuration, comp.MaxCorpsesDuration);
+                var corpsesDuration = _random.NextFloat(cfg.MinCorpsesDuration, cfg.MaxCorpsesDuration);
                 if (!SpawnBloodyCorpses(target, comp, corpsesDuration))
                     return false;
                 RaiseNetworkEvent(new SchizophreniaHallucinationEvent(type, GetNetEntity(target), corpsesDuration), session);
                 _activeMuteHumans[target] = _timing.CurTime + TimeSpan.FromSeconds(corpsesDuration);
-                duration = corpsesDuration + comp.CorpsesFadeOutDuration;
+                duration = corpsesDuration + cfg.CorpsesFadeOutDuration;
                 break;
 
 
             case HallucinationType.PhantomAirlockSteps:
-                duration = 0.45f + comp.PhantomStepCount * comp.PhantomStepInterval + 1.5f;
+                duration = 0.45f + cfg.PhantomStepCount * cfg.PhantomStepInterval + 1.5f;
                 RaiseNetworkEvent(new SchizophreniaHallucinationEvent(type, GetNetEntity(target), 0f, customText), session);
                 break;
 
             case HallucinationType.TeslaApproach:
-                duration = comp.PhantomTeslaMaxDuration;
+                duration = cfg.PhantomTeslaMaxDuration;
                 RaiseNetworkEvent(new SchizophreniaHallucinationEvent(type, GetNetEntity(target), 0f, customText), session);
                 break;
             case HallucinationType.CultistAbduction:
-                duration = comp.CultistAbductionDuration;
+                duration = cfg.CultistAbductionDuration;
                 if (!SpawnCultistAbduction(target, comp))
                     return false;
                 break;
 
             case HallucinationType.SameFace:
                 ClearSameFaceOverride(target);
-                duration = _random.NextFloat(comp.MinSameFaceDuration, comp.MaxSameFaceDuration);
+                duration = _random.NextFloat(cfg.MinSameFaceDuration, cfg.MaxSameFaceDuration);
 
-                if (comp.SeverityStage >= comp.MaxSeverityStage &&
-                    comp.EnemyPrototypes.Count > 0 &&
-                    _random.Prob(comp.SameFaceMonsterChance))
+                if (comp.SeverityStage >= cfg.MaxSeverityStage &&
+                    cfg.EnemyPrototypes.Count > 0 &&
+                    _random.Prob(cfg.SameFaceMonsterChance))
                 {
-                    var monsterProto = _random.Pick(comp.EnemyPrototypes);
+                    var monsterProto = _random.Pick(cfg.EnemyPrototypes);
                     _activeSameFace[target] = (_timing.CurTime + TimeSpan.FromSeconds(duration), null, null, session);
 
                     RaiseNetworkEvent(
@@ -679,15 +690,15 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                 if (!CanAssignPersonalLayer(target))
                     return false;
 
-                var introTotal = comp.ShadowStalkerInitialDuration + comp.ShadowStalkerSilenceDelay;
-                var chaseDur = comp.ShadowStalkerChaseDuration;
+                var introTotal = cfg.ShadowStalkerInitialDuration + cfg.ShadowStalkerSilenceDelay;
+                var chaseDur = cfg.ShadowStalkerChaseDuration;
                 _pendingShadowStalkers[target] = (_timing.CurTime + TimeSpan.FromSeconds(introTotal), chaseDur);
                 _activeMuteHumans[target] = _timing.CurTime + TimeSpan.FromSeconds(introTotal + chaseDur);
 
                 RaiseNetworkEvent(
                     new SchizophreniaHallucinationEvent(type, GetNetEntity(target), introTotal + chaseDur),
                     session);
-                duration = introTotal + chaseDur + comp.ShadowStalkerFadeOutDuration;
+                duration = introTotal + chaseDur + cfg.ShadowStalkerFadeOutDuration;
                 break;
             default:
                 duration = 4f;
@@ -706,23 +717,24 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     private void ProcessTierTimers(Entity<SchizophreniaComponent> ent, ICommonSession session, TimeSpan now)
     {
         var comp = ent.Comp;
+        var cfg = _proto.Index(comp.Config);
         if (comp.SeverityStage <= 0)
             return;
 
         // Пока действует лекарство — галлюцинации и социальные попапы заглушены
-        if (_status.HasStatusEffect(ent.Owner, comp.SuppressionStatusEffect))
+        if (_status.HasStatusEffect(ent.Owner, cfg.SuppressionStatusEffect))
             return;
 
         // Социальные попапы для окружающих на 4-й стадии
-        if (comp.SeverityStage >= comp.MaxSeverityStage &&
+        if (comp.SeverityStage >= cfg.MaxSeverityStage &&
             comp.NextSocialSymptomTime != TimeSpan.Zero &&
             now >= comp.NextSocialSymptomTime)
         {
             ScheduleNextSocialSymptom(comp, now);
 
-            if (_sharedSchizo.CanTriggerEpisode(ent) && !_sharedSchizo.HasActiveHallucination(ent.Owner, comp, now) && comp.SocialSymptomPhraseCount > 0)
+            if (_sharedSchizo.CanTriggerEpisode(ent) && !_sharedSchizo.HasActiveHallucination(ent.Owner, comp, now) && cfg.SocialSymptomPhraseCount > 0)
             {
-                var idx = _random.Next(1, comp.SocialSymptomPhraseCount + 1);
+                var idx = _random.Next(1, cfg.SocialSymptomPhraseCount + 1);
                 _popup.PopupEntity(
                     Loc.GetString($"schizophrenia-social-popup-{idx}", ("target", Identity.Entity(ent.Owner, EntityManager))),
                     ent.Owner,
@@ -730,16 +742,16 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             }
         }
 
-        var heavyReady = comp.SeverityStage >= 3 && now >= comp.NextHeavyEpisodeTime;
-        var mediumReady = comp.SeverityStage >= 2 && now >= comp.NextMediumEpisodeTime;
-        var lightReady = comp.SeverityStage >= 1 && now >= comp.NextLightEpisodeTime;
+        var heavyReady = comp.SeverityStage >= 2 && now >= comp.NextHeavyEpisodeTime;
+        var mediumReady = comp.SeverityStage >= 1 && now >= comp.NextMediumEpisodeTime;
+        var lightReady = comp.SeverityStage >= 0 && now >= comp.NextLightEpisodeTime;
 
         if (!heavyReady && !mediumReady && !lightReady)
             return;
 
         if (!_sharedSchizo.CanTriggerEpisode(ent) || _sharedSchizo.HasActiveHallucination(ent.Owner, comp, now))
         {
-            var retry = now + TimeSpan.FromSeconds(comp.OverlapRetryDelay);
+            var retry = now + TimeSpan.FromSeconds(cfg.OverlapRetryDelay);
             if (heavyReady)
                 comp.NextHeavyEpisodeTime = retry;
             if (mediumReady)
@@ -749,35 +761,35 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             return;
         }
 
-        var intervalMult = comp.SeverityStage >= comp.MaxSeverityStage ? comp.Stage4IntervalMultiplier : 1f;
+        var intervalMult = comp.SeverityStage >= cfg.MaxSeverityStage ? cfg.Stage4IntervalMultiplier : 1f;
 
         if (heavyReady)
         {
-            comp.NextHeavyEpisodeTime = now + TimeSpan.FromSeconds(comp.HeavyEpisodeInterval * intervalMult);
+            comp.NextHeavyEpisodeTime = now + TimeSpan.FromSeconds(cfg.HeavyEpisodeInterval * intervalMult);
             if (TryTriggerTierEpisode(ent, session, HallucinationTier.Heavy))
             {
                 if (mediumReady)
-                    comp.NextMediumEpisodeTime = now + TimeSpan.FromSeconds(comp.OverlapRetryDelay);
+                    comp.NextMediumEpisodeTime = now + TimeSpan.FromSeconds(cfg.MediumEpisodeInterval * intervalMult);
                 if (lightReady)
-                    comp.NextLightEpisodeTime = now + TimeSpan.FromSeconds(comp.OverlapRetryDelay);
+                    comp.NextLightEpisodeTime = now + TimeSpan.FromSeconds(cfg.LightEpisodeInterval * intervalMult);
                 return;
             }
         }
 
         if (mediumReady)
         {
-            comp.NextMediumEpisodeTime = now + TimeSpan.FromSeconds(comp.MediumEpisodeInterval * intervalMult);
+            comp.NextMediumEpisodeTime = now + TimeSpan.FromSeconds(cfg.MediumEpisodeInterval * intervalMult);
             if (TryTriggerTierEpisode(ent, session, HallucinationTier.Medium))
             {
                 if (lightReady)
-                    comp.NextLightEpisodeTime = now + TimeSpan.FromSeconds(comp.OverlapRetryDelay);
+                    comp.NextLightEpisodeTime = now + TimeSpan.FromSeconds(cfg.LightEpisodeInterval * intervalMult);
                 return;
             }
         }
 
         if (lightReady)
         {
-            comp.NextLightEpisodeTime = now + TimeSpan.FromSeconds(comp.LightEpisodeInterval * intervalMult);
+            comp.NextLightEpisodeTime = now + TimeSpan.FromSeconds(cfg.LightEpisodeInterval * intervalMult);
             TryTriggerTierEpisode(ent, session, HallucinationTier.Light);
         }
     }
@@ -800,17 +812,25 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             if (now < state.NextEmoteTime)
                 continue;
 
-            if (TryComp<SchizophreniaComponent>(uid, out var comp) &&
-                _status.HasStatusEffect(uid, comp.SuppressionStatusEffect))
+            var schizoComp = TryComp<SchizophreniaComponent>(uid, out var comp);
+            if (!schizoComp)
             {
                 _activeBrainTickle4.Remove(uid);
                 continue;
             }
 
-            var emotes = comp != null && comp.BrainTickle4Emotes.Count > 0
-                ? comp.BrainTickle4Emotes
-                : (IReadOnlyList<ProtoId<EmotePrototype>>)DefaultBrainTickle4Emotes;
-            var interval = comp?.BrainTickle4EmoteInterval ?? 2f;
+            if (comp == null) return; // 确保 comp 不为 null
+
+            var cfg = _proto.Index(comp.Config);
+
+            if (_status.HasStatusEffect(uid, cfg.SuppressionStatusEffect))
+            {
+                _activeBrainTickle4.Remove(uid);
+                continue;
+            }
+
+            var emotes = cfg.BrainTickle4Emotes;
+            var interval = cfg.BrainTickle4EmoteInterval;
 
             var emote = _random.Pick(emotes);
             _chat.TryEmoteWithChat(uid, emote, ignoreActionBlocker: true);
@@ -836,37 +856,38 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     private void UpdateSeverityAndTreatment(Entity<SchizophreniaComponent> ent, TimeSpan now, float frameTime)
     {
         var comp = ent.Comp;
-        if (!_alerts.IsShowingAlert(ent.Owner, comp.SeverityAlert))
+        var cfg = _proto.Index(comp.Config);
+        if (!_alerts.IsShowingAlert(ent.Owner, cfg.SeverityAlert))
             UpdateSeverityAlert(ent.Owner, comp);
 
-        if (_status.HasStatusEffect(ent.Owner, comp.SuppressionStatusEffect) &&
-            _status.TryGetTime(ent.Owner, comp.SuppressionStatusEffect, out var effectData) &&
+        if (_status.HasStatusEffect(ent.Owner, cfg.SuppressionStatusEffect) &&
+            _status.TryGetTime(ent.Owner, cfg.SuppressionStatusEffect, out var effectData) &&
             effectData.EndEffectTime != null)
         {
             var endTime = effectData.EndEffectTime.Value;
             var prevEnd = comp.LastSuppressionEndTime != TimeSpan.Zero ? comp.LastSuppressionEndTime : now;
 
             // Если метаболизм добавил время защиты на 4-й стадии — урезаем даже первый прирост (например, 60с -> 10с)
-            if (comp.SeverityStage >= comp.MaxSeverityStage && endTime > prevEnd)
+            if (comp.SeverityStage >= cfg.MaxSeverityStage && endTime > prevEnd)
             {
                 var added = endTime - prevEnd;
-                var scaledAdded = TimeSpan.FromSeconds(added.TotalSeconds * comp.Stage4SuppressionGainMultiplier);
+                var scaledAdded = TimeSpan.FromSeconds(added.TotalSeconds * cfg.Stage4SuppressionGainMultiplier);
                 endTime = prevEnd + scaledAdded;
-                _status.TrySetTime(ent.Owner, comp.SuppressionStatusEffect, endTime);
+                _status.TrySetTime(ent.Owner, cfg.SuppressionStatusEffect, endTime);
             }
 
             // Ограничиваем максимальное накопление защиты от большой дозы
-            var maxEnd = now + TimeSpan.FromSeconds(comp.MaxSuppressionDuration);
+            var maxEnd = now + TimeSpan.FromSeconds(cfg.MaxSuppressionDuration);
             if (endTime > maxEnd)
             {
                 endTime = maxEnd;
-                _status.TrySetTime(ent.Owner, comp.SuppressionStatusEffect, endTime);
+                _status.TrySetTime(ent.Owner, cfg.SuppressionStatusEffect, endTime);
             }
 
             comp.LastSuppressionEndTime = endTime;
 
             // Пока лекарство активно, болезнь не прогрессирует на 0–1 стадиях и замедляется на 2–3
-            if (comp.NextStageIncreaseTime != TimeSpan.Zero && comp.SeverityStage < comp.MaxSeverityStage)
+            if (comp.NextStageIncreaseTime != TimeSpan.Zero && comp.SeverityStage < cfg.MaxSeverityStage)
             {
                 var delay = comp.SeverityStage <= 1 ? frameTime : frameTime * 0.5f;
                 comp.NextStageIncreaseTime += TimeSpan.FromSeconds(delay);
@@ -877,7 +898,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             comp.LastSuppressionEndTime = TimeSpan.Zero;
         }
 
-        if (comp.SeverityStage >= comp.MaxSeverityStage)
+        if (comp.SeverityStage >= cfg.MaxSeverityStage)
             return;
 
         if (now >= comp.NextStageIncreaseTime)
@@ -887,7 +908,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             ScheduleNextStageIncrease(comp, now);
             UpdateSeverityAlert(ent.Owner, comp);
 
-            if (comp.SeverityStage >= comp.MaxSeverityStage)
+            if (comp.SeverityStage >= cfg.MaxSeverityStage)
                 ScheduleNextSocialSymptom(comp, now);
         }
     }
@@ -895,13 +916,14 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     private void ResetToStageZero(Entity<SchizophreniaComponent> ent, TimeSpan now)
     {
         var comp = ent.Comp;
+        var cfg = _proto.Index(comp.Config);
         comp.SeverityStage = 0;
         comp.EctShocksApplied = 0;
         comp.NextSocialSymptomTime = TimeSpan.Zero;
-        comp.NextLightEpisodeTime = now + TimeSpan.FromSeconds(comp.InitialGracePeriod);
-        comp.NextMediumEpisodeTime = now + TimeSpan.FromSeconds(comp.MediumEpisodeInterval);
-        comp.NextHeavyEpisodeTime = now + TimeSpan.FromSeconds(comp.HeavyEpisodeInterval);
-        _status.TryRemoveStatusEffect(ent.Owner, comp.SuppressionStatusEffect);
+        comp.NextLightEpisodeTime = now + TimeSpan.FromSeconds(cfg.InitialGracePeriod);
+        comp.NextMediumEpisodeTime = now + TimeSpan.FromSeconds(cfg.MediumEpisodeInterval);
+        comp.NextHeavyEpisodeTime = now + TimeSpan.FromSeconds(cfg.HeavyEpisodeInterval);
+        _status.TryRemoveStatusEffect(ent.Owner, cfg.SuppressionStatusEffect);
 
         Dirty(ent.Owner, comp);
         ScheduleNextStageIncrease(comp, now);
@@ -910,31 +932,36 @@ public sealed partial class SchizophreniaSystem : EntitySystem
 
     private void ScheduleNextSocialSymptom(SchizophreniaComponent comp, TimeSpan now)
     {
-        var delay = _random.NextFloat(comp.MinSocialSymptomInterval, comp.MaxSocialSymptomInterval);
+        var cfg = _proto.Index(comp.Config);
+        var delay = _random.NextFloat(cfg.MinSocialSymptomInterval, cfg.MaxSocialSymptomInterval);
         comp.NextSocialSymptomTime = now + TimeSpan.FromSeconds(delay);
     }
 
     private void ScheduleNextStageIncrease(SchizophreniaComponent comp, TimeSpan now)
     {
-        if (comp.SeverityStage >= comp.MaxSeverityStage || comp.StageProgressionIntervals.Count == 0)
+        var cfg = _proto.Index(comp.Config);
+        if (comp.SeverityStage >= cfg.MaxSeverityStage || cfg.StageProgressionIntervals.Count == 0)
         {
             comp.NextStageIncreaseTime = TimeSpan.Zero;
             return;
         }
 
-        var idx = Math.Clamp((int)comp.SeverityStage, 0, comp.StageProgressionIntervals.Count - 1);
-        comp.NextStageIncreaseTime = now + TimeSpan.FromSeconds(comp.StageProgressionIntervals[idx]);
+        var idx = Math.Clamp((int)comp.SeverityStage, 0, cfg.StageProgressionIntervals.Count - 1);
+        comp.NextStageIncreaseTime = now + TimeSpan.FromSeconds(cfg.StageProgressionIntervals[idx]);
     }
 
     private void UpdateSeverityAlert(EntityUid uid, SchizophreniaComponent comp)
     {
-        _alerts.ShowAlert(uid, comp.SeverityAlert, comp.SeverityStage);
+        var cfg = _proto.Index(comp.Config);
+        if (!_alerts.IsShowingAlert(uid, cfg.SeverityAlert))
+            _alerts.ShowAlert(uid, cfg.SeverityAlert, comp.SeverityStage);
     }
 
 
     private void UpdateCultistAbduction(Entity<SchizophreniaComponent> ent, TimeSpan now)
     {
         var comp = ent.Comp;
+        var cfg = _proto.Index(comp.Config);
         if (comp.CultistAbductionEndTime == TimeSpan.Zero || now < comp.CultistAbductionEndTime)
             return;
 
@@ -948,11 +975,12 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         bool ignoreChance = false)
     {
         var comp = ent.Comp;
+        var cfg = _proto.Index(comp.Config);
         var chance = tier switch
         {
-            HallucinationTier.Light => comp.LightEpisodeChance,
-            HallucinationTier.Medium => comp.MediumEpisodeChance,
-            HallucinationTier.Heavy => comp.HeavyEpisodeChance,
+            HallucinationTier.Light => cfg.LightEpisodeChance,
+            HallucinationTier.Medium => cfg.MediumEpisodeChance,
+            HallucinationTier.Heavy => cfg.HeavyEpisodeChance,
             _ => 1f
         };
 
@@ -989,10 +1017,12 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             if (type == HallucinationType.BrainTickle && comp.UsedBrainTickleVariants.Count >= 4)
                 continue;
 
-            if (type == HallucinationType.PhantomAirlockSteps && _sharedSchizo.HasOtherPlayersNearby(viewer, comp.EmptyAreaRadius))
+            var cfg = _proto.Index(comp.Config);
+
+            if (type == HallucinationType.PhantomAirlockSteps && _sharedSchizo.HasOtherPlayersNearby(viewer, cfg.EmptyAreaRadius))
                 continue;
 
-            if (type == HallucinationType.SpaceTeleport && !_random.Prob(comp.SpaceHallucinationWeightChance))
+            if (type == HallucinationType.SpaceTeleport && !_random.Prob(cfg.SpaceHallucinationWeightChance))
                 continue;
 
             result.Add(type);
@@ -1011,6 +1041,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
 
     private int PickAvailableBrainTickleVariant(SchizophreniaComponent comp, bool recordRoundLimit)
     {
+        var cfg = _proto.Index(comp.Config);
         var available = new List<int>(4);
         for (var i = 1; i <= 4; i++)
         {
