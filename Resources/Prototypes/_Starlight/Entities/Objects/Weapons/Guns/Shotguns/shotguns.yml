@@ -175,7 +175,7 @@
 
 - type: entity
   name: "AS-12 'Minotaur' Shotgun"
-  parent: [BaseWeaponShotgunAny, BaseGunWieldable, BaseSyndicateContraband]
+  parent: [BaseSyndicateFiringPin, BaseWeaponShotgunAny, BaseGunWieldable, BaseSyndicateContraband] # Sunrise edit - синдикатский ударник
   id: WeaponShotgunMinotaur
   description: Smooth, powerful, highly illegal. The newest full auto shotgun available at the market, utilizes standard 12g drum mags. Property of Gorlex Marauders.
   components:

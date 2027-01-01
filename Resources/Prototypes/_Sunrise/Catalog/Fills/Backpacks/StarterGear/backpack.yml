@@ -9,7 +9,7 @@
       storagebase: !type:AllSelector
         children:
         - id: PouchBackpackPockets
-        - id: WeaponAJ100Biocode
+        - id: WeaponAJ100
         - id: MagazinePistolSubMachineGun
         - id: MagazinePistol40SubMachineGunSP
         - id: MagazineRifleSP
@@ -29,6 +29,6 @@
       storagebase: !type:AllSelector
         children:
         - id: PouchBackpackPockets
-        - id: WeaponSIAR52Biocode
+        - id: WeaponSIAR52
         - id: CaselessAmmoKit
         - id: CaselessAmmoKit

@@ -1,0 +1,349 @@
+- type: !PartialOnly entity
+  id: WeaponRifleFoam
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinMakeshift
+  - type: FiringPinHolder
+    supportedPins: [ Makeshift ]
+
+- type: !PartialOnly entity
+  id: BaseWeaponSniper
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPin
+  - type: FiringPinHolder
+    supportedPins: [ Rifle, GunUpgrade ]
+
+- type: !PartialOnly entity
+  id: BaseWeaponSubMachineGun
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinPistol
+  - type: FiringPinHolder
+    supportedPins: [ Pistol, GunUpgrade ]
+
+- type: !PartialOnly entity
+  id: BaseWeaponShotgunAny
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPin
+  - type: FiringPinHolder
+    supportedPins: [ Rifle, GunUpgrade ]
+
+- type: !PartialOnly entity
+  id: WeaponShotgunImprovised
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinMakeshift
+  - type: FiringPinHolder
+    supportedPins: [ Makeshift, GunUpgrade ]
+
+- type: !PartialOnly entity
+  id: BaseWeaponRifle
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPin
+  - type: FiringPinHolder
+    supportedPins: [ Rifle, GunUpgrade ]
+
+- type: !PartialOnly entity
+  id: BaseWeaponLightMachineGun
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPin
+  - type: FiringPinHolder
+    supportedPins: [ Rifle ]
+
+- type: !PartialOnly entity
+  id: BaseWeaponPistol
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinPistol
+  - type: FiringPinHolder
+    supportedPins: [ Pistol, GunUpgrade ]
+
+- type: !PartialOnly entity
+  id: BaseLaserRifle
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinLaser
+  - type: FiringPinHolder
+    supportedPins: [ Laser ]
+
+- type: !PartialOnly entity
+  id: WeaponLaserGun
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinLaser
+  - type: FiringPinHolder
+    supportedPins: [ Laser ]
+
+- type: !PartialOnly entity
+  id: WeaponAntiqueLaser
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinAdvancedLaser
+  - type: FiringPinHolder
+    supportedPins: [ AdvancedLaser ]
+
+- type: !PartialOnly entity
+  id: WeaponEnergyMagnum
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinAdvancedLaser
+  - type: FiringPinHolder
+    supportedPins: [ AdvancedLaser ]
+
+- type: !PartialOnly entity
+  id: WeaponSniperHristov
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinSyndicate
+  - type: FiringPinHolder
+    supportedPins: [ Syndicate, Rifle, Pistol, GunUpgrade ]
+    pinExtractionDelay: 45
+
+- type: !PartialOnly entity
+  id: WeaponSubMachineGunC20r
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinSyndicate
+  - type: FiringPinHolder
+    supportedPins: [ Syndicate, Rifle, Pistol, GunUpgrade ]
+    pinExtractionDelay: 45
+
+- type: !PartialOnly entity
+  id: WeaponShotgunBulldog
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinSyndicate
+  - type: FiringPinHolder
+    supportedPins: [ Syndicate, Rifle, Pistol, GunUpgrade ]
+    pinExtractionDelay: 45
+
+- type: !PartialOnly entity
+  id: WeaponShotgunHushpup
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinSyndicate
+  - type: FiringPinHolder
+    supportedPins: [ Syndicate, Rifle, Pistol, GunUpgrade ]
+    pinExtractionDelay: 45
+
+- type: !PartialOnly entity
+  id: WeaponRifleEstoc
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinSyndicate
+  - type: FiringPinHolder
+    supportedPins: [ Syndicate, Rifle, Pistol, GunUpgrade ]
+    pinExtractionDelay: 45
+
+- type: !PartialOnly entity
+  id: WeaponRevolverPython
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinSyndicate
+  - type: FiringPinHolder
+    supportedPins: [ Syndicate, Rifle, Pistol, GunUpgrade ]
+    pinExtractionDelay: 45
+
+- type: !PartialOnly entity
+  id: WeaponLightMachineGunL6
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinSyndicate
+  - type: FiringPinHolder
+    supportedPins: [ Syndicate, Rifle, Pistol, GunUpgrade ]
+    pinExtractionDelay: 45
+
+- type: !PartialOnly entity
+  id: WeaponLauncherChinaLake
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinSyndicate
+  - type: FiringPinHolder
+    supportedPins: [ Syndicate, Rifle, Pistol, GunUpgrade ]
+    pinExtractionDelay: 45
+
+- type: !PartialOnly entity
+  id: WeaponPistolViper
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinSyndicate
+  - type: FiringPinHolder
+    supportedPins: [ Syndicate, Rifle, Pistol, GunUpgrade ]
+    pinExtractionDelay: 45
+
+- type: !PartialOnly entity
+  id: WeaponPistolEchis
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinSyndicate
+  - type: FiringPinHolder
+    supportedPins: [ Syndicate, Rifle, Pistol, GunUpgrade ]
+    pinExtractionDelay: 45
+
+- type: !PartialOnly entity
+  id: WeaponPistolCobra
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinSyndicate
+  - type: FiringPinHolder
+    supportedPins: [ Syndicate, Rifle, Pistol, GunUpgrade ]
+    pinExtractionDelay: 45
+
+- type: !PartialOnly entity
+  id: WeaponPistolCHIMPUpgraded
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinSyndicate
+  - type: FiringPinHolder
+    supportedPins: [ Syndicate, Rifle, Pistol, GunUpgrade ]
+    pinExtractionDelay: 45
+
+- type: !PartialOnly entity
+  id: WeaponEnergyCrossbow
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinSyndicate
+  - type: FiringPinHolder
+    supportedPins: [ Syndicate, Rifle, Pistol, GunUpgrade ]
+    pinExtractionDelay: 45
+
+- type: !PartialOnly entity
+  id: WeaponRifleLecter
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+
+- type: !PartialOnly entity
+  id: WeaponProtoKineticAcceleratorBase
+  parent: [BaseWeaponExpeditionFiringPin, BaseItem]
+

@@ -1,0 +1,290 @@
+- type: entity
+  parent: [BaseItem, BaseSecurityContraband]
+  id: FiringPin
+  name: firing pin
+  description: Somebody probably really needs this right now...
+  components:
+  - type: Item
+    size: Small
+  - type: Appearance
+  - type: Sprite
+    sprite: _Sunrise/Objects/Weapons/Guns/Pins/firing_pins.rsi
+    state: rifle
+  - type: EmitSoundOnLand
+    sound:
+      path: /Audio/Weapons/Guns/Casings/casing_fall_2.ogg
+      params:
+        volume: -1
+  - type: StaticPrice
+    price: 500
+  - type: FiringPin
+    pinType: Rifle
+  - type: StealTarget
+    stealGroup: FiringPin
+
+- type: entity
+  parent: FiringPin
+  id: FiringPinPistol
+  name: pistol firing pin
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Weapons/Guns/Pins/firing_pins.rsi
+    state: pistol
+  - type: FiringPin
+    pinType: Pistol
+
+- type: entity
+  parent: FiringPin
+  id: FiringPinMakeshift
+  name: makeshift firing pin
+  description: It's a nail. Welded to a bottle cap.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Weapons/Guns/Pins/firing_pins.rsi
+    state: makeshift
+  - type: FiringPin
+    pinType: Makeshift
+  - type: StaticPrice
+    price: 10
+
+- type: entity
+  parent: FiringPin
+  id: FiringPinLaser
+  name: laser crystal
+  description: Fragile, not unlike the assistants killed by it.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Weapons/Guns/Pins/firing_pins.rsi
+    state: laser
+  - type: FiringPin
+    pinType: Laser
+  - type: StaticPrice
+    price: 50
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: DamageOnLand
+    damage:
+      types:
+        Blunt: 5
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Blunt: 5
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 5
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: GlassBreak
+          params:
+            volume: -8
+      - !type:DoActsBehavior
+        acts: [ "Breakage" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 10
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: GlassBreak
+          params:
+            volume: -8
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          ShardGlass:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: FiringPinLaser
+  id: FiringPinAdvancedLaser
+  name: prototype laser crystal
+  description: DO NOT DROP is inscribed on the side. whatever.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Weapons/Guns/Pins/firing_pins.rsi
+    state: adv-laser
+  - type: FiringPin
+    pinType: AdvancedLaser
+  - type: StealTarget
+    stealGroup: FiringPinAdvancedLaser
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 5
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: GlassBreak
+          params:
+            volume: -8
+      - !type:DoActsBehavior
+        acts: [ "Breakage" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 10
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: GlassBreak
+          params:
+            volume: -8
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          ShardGlassPlasma:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+# Ударники с дополнительными ограничениями.
+- type: entity
+  parent: FiringPin
+  id: FiringPinExpedition
+  name: expedition firing pin
+  description: A compact firing pin with a small electronic module. you see small gps antenna on the side.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Weapons/Guns/Pins/firing_pins.rsi
+    state: exped
+  - type: FiringPin
+    pinType: GunUpgrade
+  - type: FiringPinExpedition
+  - type: FiringPinShotCounter
+
+- type: entity
+  parent: FiringPin
+  id: FiringPinGamma
+  name: gamma firing pin
+  description: A compact hi-tech firing pin fitted with an electronic module.
+  components:
+  - type: FiringPin
+    pinType: Gamma
+  - type: GammaFiringPin
+  - type: FiringPinShotCounter
+
+- type: entity
+  parent: WeaponLightMachineGunM492
+  id: WeaponLightMachineGunM492Gamma
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinGamma
+  - type: FiringPinHolder
+    supportedPins: [ Gamma ]
+    pinLocked: true
+
+- type: entity
+  parent: BaseItem
+  id: FiringPinTestRange
+  name: test range firing pin
+  description: Allows firing near a test range beacon or target.
+  components:
+  - type: Item
+    size: Small
+  - type: Sprite
+    sprite: _Sunrise/Objects/Weapons/Guns/Pins/firing_pins.rsi
+    state: exped
+  - type: Appearance
+  - type: FiringPin
+    pinType: GunUpgrade
+    universal: true
+  - type: TestRangeFiringPin
+  - type: FiringPinShotCounter
+
+- type: entity
+  parent: FiringPin
+  id: FiringPinMindShield
+  name: mindshield firing pin
+  description: A firing pin with a small electronic sensor.
+  components:
+  - type: FiringPin
+    pinType: GunUpgrade
+    universal: true
+  - type: MindShieldFiringPin
+
+- type: entity
+  parent: BoxCardboard
+  id: BoxFiringPinTestRange
+  name: test range firing pin box
+  description: A cardboard box marked for use at the firing range.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: FiringPinTestRange
+          amount: 3
+        - id: Screwdriver
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: StationBeaconFiringRange
+  name: firing range beacon
+  suffix: Firing range
+  components:
+  - type: FiringRange
+    radius: 15
+    requireAnchored: true
+
+- type: entity
+  parent: [BaseSyndicateContraband, FiringPin]
+  id: FiringPinSyndicate
+  name: syndicate firing pin
+  description: A compact firing pin with an electronic module. you can see a smal blood-red letter "S" engraved on the side.
+  components:
+  - type: FiringPin
+    pinType: Syndicate
+  - type: SyndicateFiringPin
+
+- type: entity
+  id: BaseSyndicateFiringPin
+  abstract: true
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinSyndicate
+  - type: FiringPinHolder
+    supportedPins: [ Syndicate, Rifle, Pistol, GunUpgrade ]
+    pinExtractionDelay: 45
+
+- type: entity
+  id: BaseWeaponExpeditionFiringPin
+  abstract: true
+  components:
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPinExpedition
+  - type: FiringPinHolder
+    supportedPins: [ Rifle, GunUpgrade ]

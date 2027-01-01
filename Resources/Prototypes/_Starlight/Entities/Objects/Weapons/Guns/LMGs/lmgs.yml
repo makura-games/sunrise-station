@@ -51,10 +51,6 @@
         whitelist:
           tags:
             - LightRifleHeavy
-  - type: Biocode # delete after port
-    factions:
-    - NanoTrasen
-  - type: FactionClothingBlocker
 
 - type: entity
   name: M492 "Incinerator"
@@ -86,6 +82,17 @@
         whitelist:
           tags:
             - LightRifleHeavy
+  - type: ContainerContainer
+    containers:
+      firing_pin: !type:Container
+      gun_magazine: !type:ContainerSlot
+      gun_chamber: !type:ContainerSlot
+  - type: ContainerFill
+    containers:
+      firing_pin:
+      - FiringPin
+  - type: FiringPinHolder
+    supportedPins: [ Rifle, GunUpgrade ]
 
 - type: entity
   name: DP-28 LMG

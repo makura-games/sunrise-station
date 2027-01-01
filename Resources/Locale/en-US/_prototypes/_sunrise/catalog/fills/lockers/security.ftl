@@ -70,13 +70,7 @@ ent-GunSafeSuperweaponSmartGun = sMART safe
     .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
     .suffix = SMART, Gamma
 
-ent-GunSafeSuperweaponLWAP = lWAP safe
-    .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
-    .suffix = LWAP, Gamma
 
-ent-GunSafeSuperweaponRocketLauncher = rPG safe
-    .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
-    .suffix = RPG, Gamma
 
 ent-GunSafeSuperweaponDisposableRocketLauncher = disposable launcher safe
     .desc = { ent-GunSafeSuperweaponSecureGamma.desc }
