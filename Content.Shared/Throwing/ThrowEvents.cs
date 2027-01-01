@@ -22,4 +22,7 @@ public readonly record struct ThrowHitByEvent(EntityUid Thrown, EntityUid Target
 /// Raised directed on the thrown entity that hits another.
 /// </summary>
 [ByRefEvent]
-public readonly record struct ThrowDoHitEvent(EntityUid Thrown, EntityUid Target, ThrownItemComponent Component);
+// Sunrise edit start - единое решение об отмене урона и встраивания для обработчиков попадания
+// public readonly record struct ThrowDoHitEvent(EntityUid Thrown, EntityUid Target, ThrownItemComponent Component);
+public readonly record struct ThrowDoHitEvent(EntityUid Thrown, EntityUid Target, ThrownItemComponent Component, bool DamageCancelled = false, bool PreventEmbedding = false);
+// Sunrise edit end
