@@ -776,13 +776,6 @@ public sealed partial class SchizophreniaSystem
         }
     }
 
-    private void TryDespawnOnHit(Entity<HallucinationEntityComponent> ent)
-    {
-        if (ent.Comp.DespawnOnHit)
-            CleanupHallucination(ent.Owner);
-    }
-
-
     private void StartPhantomSteering(EntityUid uid, EntityUid target, float stopDistance)
     {
         EnsureComp<ActiveNPCComponent>(uid);
