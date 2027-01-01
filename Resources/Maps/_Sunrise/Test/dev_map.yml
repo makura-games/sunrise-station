@@ -12111,6 +12111,23 @@ entities:
     - type: Transform
       parent: 1
       pos: 66.5,64.5
+- proto: ComputerShipyard
+  entities:
+  - uid: 3823
+    components:
+    - type: Transform
+      pos: 25.5,13.5
+      parent: 1
+- proto: ComputerShipyardSecurity
+  entities:
+  - uid: 3824
+    components:
+    - type: Transform
+      pos: 24.5,13.5
+      parent: 1
+    - type: AccessReader
+      accessListsOriginal:
+      - - HeadOfSecurity
 - proto: ComputerShuttle
   entities:
   - uid: 2638

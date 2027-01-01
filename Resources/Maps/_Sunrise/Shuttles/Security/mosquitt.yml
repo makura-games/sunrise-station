@@ -1168,7 +1168,7 @@ entities:
     - type: Transform
       parent: 1
       pos: 0.5,-1.5
-- proto: MagazineGrenadeBlast
+- proto: MagazineGrenadeFrag
   entities:
   - uid: 130
     components:
@@ -1202,7 +1202,7 @@ entities:
       canCollide: False
     - type: InsideEntityStorage
       storage: 128
-- proto: MagazineGrenadeEMPExtended
+- proto: MagazineGrenadeEMP
   entities:
   - uid: 129
     components:
