@@ -1,7 +1,7 @@
 id: ss14-popup-obsolete-prediction-api
 language: CSharp
 severity: error
-message: "`PopupPredicted*` and `PopupClient` are obsolete. Use `PopupEntity`, `PopupCoordinates` or `PopupCursor`: they predict and deduplicate on their own."
+message: "`PopupPredicted*` и `PopupClient` устарели. Используйте `PopupEntity`, `PopupCoordinates` или `PopupCursor`, предикт у них встроен."
 note: "Check the audience when replacing: the recipient of `PopupClient` is a real filter, the recipient of single-message `PopupPredicted` is not. See `ss14-prediction`."
 files:
   - "Content.Client/**/*.cs"

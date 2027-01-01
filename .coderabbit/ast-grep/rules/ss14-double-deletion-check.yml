@@ -1,7 +1,7 @@
 id: ss14-double-deletion-check
 language: CSharp
 severity: warning
-message: "`TerminatingOrDeleted` is enough here. `IsQueuedForDeletion` matters only if the entity could be passed to `QueueDel` earlier in the same tick."
+message: "Здесь хватит `TerminatingOrDeleted`. `IsQueuedForDeletion` нужен, только если сущность могли передать в `QueueDel` раньше в этом же тике."
 files:
   - "Content.*/**/_Sunrise/**/*.cs"
 rule:
