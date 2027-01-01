@@ -16,6 +16,32 @@ knowledge_base:
       - "**/.agent/skills/*/SKILL.md"
       - "**/.agents/rules/*.md"
       - "**/.agents/skills/*/SKILL.md"
+      - files: ".agents/skills/ss14-pr-review/references/fork-maintainers.md"
+        applyTo: "Content.*/**/*.cs, Content.*/**/*.xaml, Resources/**/*.yml, Resources/Locale/**/*.ftl"
+      - files: ".agents/skills/ss14-pr-review/references/norms-ecs-api.md"
+        applyTo: "Content.*/**/*.cs"
+      - files: ".agents/skills/ss14-pr-review/references/norms-component-data.md"
+        applyTo: "Content.*/**/*.cs"
+      - files: ".agents/skills/ss14-pr-review/references/norms-system-design.md"
+        applyTo: "Content.*/**/*.cs"
+      - files: ".agents/skills/ss14-pr-review/references/norms-readability-docs.md"
+        applyTo: "Content.*/**/*.cs"
+      - files: ".agents/skills/ss14-pr-review/references/system-contracts.md"
+        applyTo: "Content.*/**/*.cs"
+      - files: ".agents/skills/ss14-pr-review/references/deferred-state.md"
+        applyTo: "Content.*/**/*.cs"
+      - files: ".agents/skills/ss14-pr-review/references/value-contracts.md"
+        applyTo: "Content.*/**/*.cs, Resources/Prototypes/**/*.yml"
+      - files: ".agents/skills/ss14-pr-review/references/prototype-semantics.md"
+        applyTo: "Content.*/**/*.cs, Resources/Prototypes/**/*.yml, Resources/migration.yml"
+      - files: ".agents/skills/ss14-pr-review/references/norms-content.md"
+        applyTo: "Resources/Prototypes/**/*.yml, Resources/Locale/**/*.ftl, Resources/Textures/**/meta.json, Resources/migration.yml"
+      - files: ".agents/skills/ss14-pr-review/references/norms-formatting.md"
+        applyTo: "Content.*/**/*.cs, Resources/**/*.yml, Resources/Locale/**/*.ftl, Resources/Textures/**/meta.json"
+      - files: ".agents/skills/ss14-pr-review/references/test-contracts.md"
+        applyTo: "Content.Tests/**/*.cs, Content.IntegrationTests/**/*.cs"
+      - files: ".agents/skills/ss14-pr-review/references/ui-lifecycle.md"
+        applyTo: "Content.Client/**/*.cs, Content.Client/**/*.xaml, Content.Shared/**/*.cs, Content.Server/**/*.cs"
 
 reviews:
   profile: assertive
@@ -47,10 +73,22 @@ reviews:
     - path: "Content.*/**/*System*.cs"
       instructions: |
         For `*System*.cs`, apply `ss14-ecs-systems`, `ss14-events`, `ss14-prediction`, `ss14-standard-optimizations`, and `ss14-upstream-maintenance` as mandatory review context.
-        Keep the stable system member order from `ss14-ecs-systems`: dependencies, constants/static readonly, runtime cache/state, `Initialize()` / `Shutdown()`, event handlers, main API, overrides, helpers, private nested types.
-        `SubscribeLocalEvent` and `SubscribeNetworkEvent` belong in `Initialize()` only, not in lifecycle callbacks, startup code, or ad-hoc helper methods.
+        Keep the stable system member order from `ss14-ecs-systems`: dependencies, constants/static readonly, buffers/caches, `Initialize()` / `Shutdown()`, event handlers, main API, overrides, helpers, private nested types.
+        New systems subscribe with `[SubscribeLocalEvent]` / `[SubscribeNetworkEvent]` on the handler. Where the attribute cannot work (generic handlers, lambdas, base event types, `Subs.BuiEvents`, `Subs.CVar`), subscriptions belong in `Initialize()` or in `Initialize*` helpers called from it, not in runtime handlers or component lifecycle callbacks. Do not ask to convert existing systems.
+        A class with `[Dependency]` fields must be `partial`, and these fields must not be `readonly`.
+        `try/finally` that restores a flag or rolls back changes needs a `// Try-finally: ...` reason. Prefer passing the state as an argument and checking everything before changing it.
+        State of an entity belongs in a component, not in a system field such as `Dictionary<EntityUid, ...>`. When such a field misses cleanup on deletion, component removal, or player detach, ask to move the state to a component instead of asking for one more cleanup path. Reusable buffers, rebuildable caches, and per-player data keyed by `NetUserId` are fine.
         When `Update()` or frequently raised handlers do repeated component access, prefer cached `EntityQuery<T>` and allocation-light loops over repeated uncached `TryComp` / `HasComp`, LINQ, or per-tick collection allocation.
         In vanilla system files outside the active fork project folder, only minimal hooks should stay inline. Prefer moving new fork logic into active-fork partials or adjacent fork-only systems.
+    - path: "Content.Client/**/*.{cs,xaml}"
+      instructions: |
+        For UI changes in the active fork project folder, apply `ss14-ui-xaml`, `ss14-ui-bui`, and `ss14-ui-styles-palettes-sheetlets`.
+        Ask to extract repeated blocks, list rows, tabs, and dialogs into separate reusable controls that receive data through a method and report actions through events. Ask to split a large `xaml.cs` class by meaning only after that.
+        Colors, borders, and fonts known in advance belong in a sheetlet with a class name in `SunriseStyleClass`. A `StyleBox` in code is fine when its color is known only at runtime.
+        Cleanup of a control belongs in `ExitedTree()`, paired with `EnteredTree()`. When a PR removes a `Dispose` override, verify that its unsubscriptions are moved, not lost.
+        A new BUI reads networked component fields in `Update()`. A new `BoundUserInterfaceState` needs a `// BUI state: ...` reason.
+        Repeated or unclear numbers in C# need a named constant. Do not ask for constants for margins inside XAML.
+        Vanilla UI outside the fork folder follows upstream style: do not request these changes there.
     - path: "**/*.{yml,yaml}"
       instructions: |
         For YAML changes, always apply `ss14-naming-conventions`, `ss14-ecs-prototypes`, and `ss14-upstream-maintenance`.
@@ -70,9 +108,12 @@ reviews:
         Use `## Group Name` headers sparingly and only as real FTL comment headers that improve grouping; do not ask for decorative or excessive headers.
         Flag duplicate keys in touched locale files because Fluent override order is easy to miss in review.
         Keep comments in the locale of the file when practical, and do not complain about a leading UTF-8 BOM by itself.
-    - path: "Content.IntegrationTests/**"
+        Never ask for fork edit markers in `ru-RU` files. New fork strings belong in `_strings/_sunrise`, `ent-*` keys in `_prototypes` under the path of the prototype (entities of other forks such as `_Starlight` may also stay in `_prototypes/_sunrise`), and a vanilla translation is corrected in place without a marker.
+    - path: "{Content.Tests,Content.IntegrationTests}/**"
       instructions: |
-        Apply `ss14-tests-authoring` as mandatory review context for integration tests.
+        Apply `ss14-tests-authoring` as mandatory review context for tests.
+        First decide whether each new test is worth keeping. Ask to remove tests that compare constants, counts, or prototype contents with the same values, check that a prototype from YAML, a string, or a spawned entity exists, repeat the formula of the method, set the state that they assert, or reach private members through reflection. Put all useless tests of a PR into one comment.
+        Do not ask for a new test for every change or bug fix. Suggest one only for a bug that would come back unnoticed or for a rule that is expensive to check by hand, and name the mistake it would catch.
         Mutations should normally live in `WaitPost(...)` and assertions in `WaitAssertion(...)`.
         Pooled server/client pairs should explicitly return through `CleanReturnAsync()`.
         Flag unexplained magic waits such as `RunTicks(123)` / `WaitRunTicks(123)` when the tick count has no synchronization reason or comment.
@@ -155,7 +196,7 @@ reviews:
           - non-entity FTL keys not using `kebab-case`
           - multiline FTL values whose first content line is an indented continuation line starting with an unescaped tag, for example `key =` followed by `    [bold]...`; inline `key = [bold]...[/bold]`, even with later continuation lines, is valid for this rule
           - broad direct rewrites of vanilla prototypes where a parent-based active-fork override plus `Resources/migration.yml` is the expected upstream-friendly pattern
-          Do not fail a PR only because an FTL comment is written in the locale of the file, do not require block edit markers when a single-line active-fork marker is sufficient for a one-line content change, and do not fail or comment solely because a text file starts with a UTF-8 BOM (`U+FEFF`).
+          Do not fail a PR only because an FTL comment is written in the locale of the file, do not require fork markers in `ru-RU` FTL files, do not require block edit markers when a single-line active-fork marker is sufficient for a one-line content change, and do not fail or comment solely because a text file starts with a UTF-8 BOM (`U+FEFF`).
           Pass only if none of these problems appear in the changed `.yml`, `.yaml`, or `.ftl` files.
       - mode: error
         name: "SS14 Prototype ↔ FTL parity"
@@ -173,14 +214,18 @@ reviews:
       - mode: error
         name: "SS14 Prediction Safety"
         instructions: |
-          Run this check only when the PR changes `Content.Shared/**`, predicted input handling, or shared gameplay paths that can run on both client and server.
+          Run this check when the PR changes `Content.Shared/**`, predicted input handling, or adds interaction feedback or `CanDo` checks in `Content.Server/**`.
           Apply `ss14-prediction`, `ss14-ecs-systems`, `ss14-events`, `ss14-ecs-entities`, and `ss14-standard-optimizations` as mandatory review context.
-          Fail if changed predicted/shared code introduces deterministic prediction hazards.
+          Fail if changed code introduces deterministic prediction hazards.
           Deterministic failing examples include:
           - using `IRobustRandom` / `_random.Next...` in shared predicted logic instead of a deterministic predicted random source or an explicit deterministic seed
-          - adding predicted side effects such as `PlayPvs`, `PopupEntity`, or similar one-shot UX effects without `IsFirstTimePredicted`, `ApplyingState`, or a predicted helper such as `PlayPredicted` / `PopupPredicted`
+          - adding a popup or sound that answers a player action in `Content.Server/**` without a `// Server-only: ...` comment that explains why the client cannot predict it
+          - adding a `GetVerbsEvent` handler in `Content.Server/**` without a `// Server-only: ...` comment, unless the handler itself checks admin rights; the verb and its checks belong in `Content.Shared`, and a server-only result is called from `Act` through a `protected virtual` method
+          - adding one-shot side effects such as `PlayPvs` to shared predicted code without `IsFirstTimePredicted`, `ApplyingState`, or a predicted helper such as `PlayPredicted`
           - deleting or queue-deleting a networked server entity from predicted client/shared code instead of using predicted spawn patterns or state-as-component transitions
           - moving predicted gameplay logic out of `Content.Shared` into a server-only path while the client still needs to simulate it
+          `PopupEntity`, `PopupCoordinates`, and `PopupCursor` predict and deduplicate on their own when called from `Content.Shared`. Do not ask for an outer guard around them and never suggest the obsolete `PopupPredicted*` / `PopupClient`.
+          When a PR replaces the obsolete API, check the audience: the recipient of `PopupClient`, `PopupPredictedCursor`, and the two-message `PopupPredicted` is a real filter, while the recipient of single-message `PopupPredicted` and `PopupPredictedCoordinates` was used only for prediction.
           Pass only if the changed shared/predicted code remains deterministic and replay-safe.
   tools:
     ast-grep:

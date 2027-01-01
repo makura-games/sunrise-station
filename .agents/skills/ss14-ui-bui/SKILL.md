@@ -22,7 +22,7 @@ Don't choose BUI when you need a global admin/session interface without being ti
 
 BUI consists of 4 layers:
 
-1. `UiKey` + typed messages (`BoundUserInterfaceMessage`) + optional `BoundUserInterfaceState` in shared.
+1. `UiKey` + typed messages (`BoundUserInterfaceMessage`) in shared. Data for the window is taken from networked fields of the component, not from a separate state.
 2. Prototypical interface registration (`UserInterface.interfaces`) and `ActivatableUI.key`.
 3. Server-side processing of events/messages via `SharedUserInterfaceSystem` and the feature system.
 4. Client `BoundUserInterface`, which creates a window, sends messages and updates the UI.
@@ -42,15 +42,6 @@ public enum BatteryUiKey : byte
 public sealed class BatterySetInputBreakerMessage(bool on) : BoundUserInterfaceMessage
 {
     public bool On = on;
-}
-
-// Full UI-state (if you really need a separate BUI-state).
-[Serializable, NetSerializable]
-public sealed class BatteryBuiState : BoundUserInterfaceState
-{
-    public bool CanCharge;
-    public float Charge;
-    public float Capacity;
 }
 ```
 
@@ -110,7 +101,7 @@ Recommendation:
 ## Client-side BUI: lifecycle
 
 ```csharp
-public sealed class GasVolumePumpBoundUserInterface : BoundUserInterface
+public sealed class GasVolumePumpBoundUserInterface(EntityUid owner, Enum uiKey) : BoundUserInterface(owner, uiKey)
 {
     private GasVolumePumpWindow? _window;
 
@@ -124,6 +115,16 @@ public sealed class GasVolumePumpBoundUserInterface : BoundUserInterface
         _window.ToggleStatusButtonPressed += OnToggle;
         _window.PumpTransferRateChanged += OnRateChanged;
         Update();
+    }
+
+    // Called on opening, on a new component state and after a predicted change.
+    public override void Update()
+    {
+        if (_window == null || !EntMan.TryGetComponent(Owner, out GasVolumePumpComponent? pump))
+            return;
+
+        _window.SetPumpStatus(pump.Enabled);
+        _window.SetTransferRate(pump.TransferRate);
     }
 
     private void OnToggle()
@@ -142,9 +143,14 @@ Pattern:
 Anti-pattern:
 - direct `new Window().OpenCentered()` without `CreateWindow<T>()` and without linking the closure to the BUI.
 
-## Prediction: modern way (preferred)
+### No `Dispose` override for windows
 
-Priority approach: the UI already reads the network fields of the component, and does not duplicate everything in `BoundUserInterfaceState`.
+A window from `this.CreateWindow<T>()` and a control from `this.CreateDisposableControl<T>()` are removed together with the BUI. An override that only calls `_window?.Dispose()` or `_window?.Close()` is not needed. It stays for what the BUI itself owns, such as a preview entity or a subscription to a system.
+Subscriptions of the window itself are removed in its `ExitedTree()`, see `ss14-ui-xaml`.
+
+## Window data: component state (default)
+
+Every new BUI reads the networked fields of the component and does not copy them to `BoundUserInterfaceState`. The reference implementation is the gas pump: `GasPressurePumpBoundUserInterface` and both `GasPressurePumpSystem`.
 
 ### 1) The component raises `AfterAutoHandleStateEvent`
 
@@ -163,18 +169,20 @@ public sealed partial class GasVolumePumpComponent : Component
 ### 2) The client system updates the open BUI from the component state
 
 ```csharp
-public override void Initialize()
+[SubscribeLocalEvent]
+private void OnPumpState(Entity<GasVolumePumpComponent> ent, ref AfterAutoHandleStateEvent args)
 {
-    base.Initialize();
-    SubscribeLocalEvent<GasVolumePumpComponent, AfterAutoHandleStateEvent>(OnPumpState);
+    UpdateUi(ent);
 }
 
-private void OnPumpState(Entity<GasVolumePumpComponent> ent, ref AfterAutoHandleStateEvent args)
+protected override void UpdateUi(Entity<GasVolumePumpComponent> ent)
 {
     if (_ui.TryGetOpenUi(ent.Owner, GasVolumePumpUiKey.Key, out var bui))
         bui.Update(); // UI reads the actual component
 }
 ```
+
+The state arrives only from the server. After a predicted change the shared handler calls `UpdateUi(ent)` itself, right after `Dirty(ent)`: in shared it is an empty `protected virtual` method. Without this call the window lags by the ping.
 
 ### 3) BUI sends input via `SendPredictedMessage`
 
@@ -188,13 +196,24 @@ private void OnPumpTransferRatePressed(string value)
 
 ## When you need `BoundUserInterfaceState`
 
-Use `SetUiState(...)` if:
+A component state goes to every client that sees the entity. Use `SetUiState(...)` only if:
 
-- the state is difficult/expensive to collect on the client from existing component fields;
-- you need a server-authoritative snapshot of a complex aggregated model;
-- you need to distribute the state only to the actors who opened the interface.
+- the data must be seen only by those who opened the interface: records, logs, balance, coordinates;
+- the data is collected on the server from many entities and the client cannot collect it;
+- the API requires it, as with PDA cartridges.
 
-If everything you need is already `AutoNetworkedField`, prefer the component path.
+Explain the choice in one line above the class:
+
+```csharp
+// BUI state: записи видит только открывший консоль.
+[Serializable, NetSerializable]
+public sealed class RecordsConsoleState(List<RecordEntry> records) : BoundUserInterfaceState
+{
+    public readonly List<RecordEntry> Records = records;
+}
+```
+
+"Several fields at once" and "the window needs all of it" are not reasons: `AutoNetworkedField` covers both.
 
 ## High frequency input (sliders, etc.)
 
@@ -246,14 +265,15 @@ Anti-pattern:
 
 - Keep `UiKey`/messages/state in shared and make it strictly typed.
 - UI buttons raise messages; business logic lives in the system, not in the window.
-- For prediction, first try component-state + `AfterAutoHandleStateEvent`.
+- Window data comes from component state + `AfterAutoHandleStateEvent`; after a predicted change the shared system calls `UpdateUi(ent)`.
 - Update the UI only if it is actually open (`TryGetOpenUi`).
 - Use `this.CreateWindow<T>()` for the correct lifecycle window.
 - Group subscriptions to BUI events using `Subs.BuiEvents`.
 
 ## Anti-patterns
 
-- Duplicate the same data in both the component and the large BUI-state for no reason.
+- Create a `BoundUserInterfaceState` for data that is already in the component or may be networked there.
+- Override `Dispose` of the BUI to close its window.
 - Directly change components from the window/control, bypassing messages.
 - Spam `SetUiState` every frame without guard change checks.
 - Ignore input validation and range restrictions.
@@ -266,4 +286,4 @@ Anti-pattern:
 - The server system validates and processes messages through BUI-events.
 - The client BUI does not contain business logic, only displaying and sending input.
 - For prediction, `SendPredictedMessage` is used where necessary.
-- There is no unnecessary network duplication of state data.
+- There is no `BoundUserInterfaceState`, or its necessity is explained with `// BUI state: ...`.

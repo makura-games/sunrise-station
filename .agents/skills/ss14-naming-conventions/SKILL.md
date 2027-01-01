@@ -155,7 +155,7 @@ public sealed partial class ClickableComponent : Component
 {
 }
 
-public sealed class ClickableSystem : EntitySystem
+public sealed partial class ClickableSystem : EntitySystem
 {
     [Dependency] private SharedTransformSystem _transforms = default!;
 }
@@ -177,7 +177,7 @@ Comment: The short canonical alias `_whitelist` is used, not `_whitelistSystem`.
 ### Example 3: correct dependency alias for transform
 
 ```csharp
-public sealed class EntityPickupAnimationSystem : EntitySystem
+public sealed partial class EntityPickupAnimationSystem : EntitySystem
 {
     [Dependency] private TransformSystem _transform = default!;
 }
@@ -188,7 +188,7 @@ Comment: the base of type `Transform` is moved to `_transform`.
 ### Example 4: correct dependency alias for random/player
 
 ```csharp
-public sealed class DrugOverlaySystem : EntitySystem
+public sealed partial class DrugOverlaySystem : EntitySystem
 {
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IRobustRandom _random = default!;

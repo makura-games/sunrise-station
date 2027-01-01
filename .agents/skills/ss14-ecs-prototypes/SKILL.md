@@ -333,9 +333,12 @@ if (_proto.TryIndex<MyPrototype>("protoId", out var proto))
 Names and descriptions are specified **not** in YAML, but through localization files (`.ftl`):
 
 ```text
-Resources/Locale/en-US/_prototypes/.../myentity.ftl
-Resources/Locale/ru-RU/_prototypes/.../myentity.ftl
+Resources/Prototypes/_Sunrise/Entities/Mobs/my_entity.yml
+Resources/Locale/en-US/_prototypes/_sunrise/entities/mobs/my_entity.ftl
+Resources/Locale/ru-RU/_prototypes/_sunrise/entities/mobs/my_entity.ftl
 ```
+
+The FTL path repeats the prototype path in lowercase. Only `ent-*` keys belong there, other strings go to `_strings`.
 
 FTL format:
 ```ftl

@@ -1,0 +1,14 @@
+id: ss14-timer-spawn
+language: CSharp
+severity: warning
+message: "`Timer.Spawn` переживает удаление сущности, не учитывает паузу и теряется при сохранении. Храните время в компоненте и проверяйте его в `Update()`."
+note: "Per `ss14-ecs-systems`: `[AutoPausedField] TimeSpan`, compared with `_timing.CurTime`. In a UI control use `FrameUpdate()`."
+files:
+  - "Content.Client/**/*.cs"
+  - "Content.Server/**/*.cs"
+  - "Content.Shared/**/*.cs"
+rule:
+  kind: invocation_expression
+  has:
+    field: function
+    regex: '(?:Timer\.(?:Spawn|SpawnRepeating|Delay)|\.(?:SpawnTimer|SpawnRepeatingTimer))$'

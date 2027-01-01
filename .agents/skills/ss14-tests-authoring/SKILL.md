@@ -1,222 +1,146 @@
 ---
-name: SS14 Tests Authoring
-description: Practical workflow for writing your own unit/integration tests in the Space Station 14 architecture: from choosing a strategy to stable assertions and test maintenance.
+name: ss14-tests-authoring
+description: Deciding whether a test is worth adding in Space Station 14 and writing it — which tests are useless, GameTest and InteractionTest samples, choice of environment, tick synchronization, stable assertions. Use before adding, changing, or reviewing any unit or integration test.
 ---
 
 # Writing your own tests in SS14
 
-## When to use
+`PoolManager` and `TestPair` internals are in `ss14-tests-poolmanager`. This skill decides whether the test should exist and how to write it.
 
-Use this skill when needed:
-- design a new test script from scratch;
-- select the test type (unit, server-only integration, server+client integration);
-- design the test so that it is stable and does not break the pool;
-- quickly review the test for anti-patterns before launching CI.
+## Do not add a test by default
 
-The internals of `PoolManager/TestPair` are discussed in detail in `ss14-tests-poolmanager`. Here the emphasis is on the author's workflow and the quality of tests as an artifact.
+Every integration test makes CI slower for everybody and has to be repaired after each refactoring or balance change. In #4589 the fork deleted 19 files of its own generated tests: they had the form of a test without its point, and only slowed down CI.
 
-## Short decision tree
+Add a test only when one of these is true:
 
-1. Are you testing pure logic without network/tick/IoC?
-- Yes: unit test.
-- No: integration test.
+1. The user asked for it.
+2. A bug is fixed that would come back unnoticed. The test must fail without the fix.
+3. The rule is expensive to check by hand, and a mistake in it costs a lot: saves and the database, money and limits, several systems reacting to one event, client and server agreeing on a state, reconnecting, round start and end.
 
-2. Do you need real synchronization client↔server, UI/BUI, prediction or input?
-- Yes: server+client integration.
-- No: server-only integration may be simpler and faster.
+In all other cases write in the answer or in the PR how to check the change by hand: what to spawn, what to do, what must happen.
 
-3. Does the test change the global state, which does not survive reuse well?
-- Yes: `Dirty = true` or dotted `Pool = false` for isolation.
-- No: leave reuse, it greatly speeds up the wound.
+### Three questions before writing
 
-## Basic workflow of the author 🧪
+1. Which plausible bug will make this test fail? Name the line that somebody could break. "If the feature is deleted" does not count.
+2. Will the test stay green after a refactoring or a balance change that keeps the behavior?
+3. Does anything else already find it: the compiler, the YAML linter, `check_locale.py`, `check_startup.cs`, the tests that spawn every prototype?
 
-1. Fix the invariants:
-- what needs to change;
-- what should not change;
-- on which side (server/client) each condition is checked.
+If the first answer is vague, the second is "no", or the third is "yes", do not write the test.
 
-2. Select minimal environment settings:
-- `Connected`, if you need a live client;
-- `DummyTicker = false`, if you need real round-flow;
-- `InLobby = true`, if the lobby logic is checked;
-- `Dirty = true`, only if the test really spoils the reuse state.
+### Useless tests
 
-3. Arrange:
-- create a map/entities/components in `WaitPost(...)`;
-- if necessary, connect test prototypes (`[TestPrototypes]` or `ExtraPrototypes`).
+| Test | Why it is useless | Do instead |
+| --- | --- | --- |
+| `Limit` equals `12`, a crate contains 24 bags, a prototype has these parents | Copies the data. Fails on every balance change and never finds a bug | Nothing. To protect a relation, check the relation, for example that every listed item can be bought |
+| `HasIndex("MyItem")`, `HasString("my-key")` | The YAML linter and `check_locale.py` do it. CI reports it as `ss14-test-checks-data` | Nothing |
+| Spawns an entity and checks that it exists or has a component from its own YAML | Checks the engine | Check what happens after the player acts |
+| Repeats the formula of the method, or a method made `public static` only for the test | Both copies contain the same mistake | Check the result in the game world |
+| Sets `comp.Active = true`, then checks that `Active` is `true` | The code under test never runs | Raise the event or perform the interaction that must set it |
+| Reads private fields or calls private methods through reflection | Breaks on refactoring, skips the real path | Use the public API or the player's action |
+| The name promises one thing, the assertions check another | Gives false confidence | Assert exactly what the name says |
+| Several tests that fail together from the same change | One signal, several times the cost | One test, or `[TestCase]` when the inputs lead to different branches |
 
-4. Act:
-- perform an action through the system/input/UI;
-- after the action, give the necessary ticks for processing.
+One feature rarely needs more than two or three tests.
 
-5. Assert:
-- check in `WaitAssertion(...)` or outside the callback after synchronization;
-- for server+client always take into account the tick delta.
+## Writing the test
 
-6. Cleanup:
-- always `CleanReturnAsync()` for pairs from the pool;
-- if you raised separate server/client instances, disconnect/shutdown correctly.
+1. State the behavior in one sentence and use it as the name: `ZeroAttackRateDoesNotThrow`, `DeathTriggerWithoutActivationFailsSurviveObjective`.
+2. Choose the base class:
+   - a player interacts with something: `InteractionTest`;
+   - anything else that needs entities, systems, or prototypes: `GameTest`;
+   - pure calculation without IoC and ticks: a plain NUnit test in `Content.Tests`.
+3. Put the smallest prototype that reproduces the situation in `[TestPrototypes]`. Use a real prototype only when its own settings are what you check.
+4. Act through the same entry point as the game: an interaction, an event, a public method of the system.
+5. Assert the result that a player or another system would notice.
+6. Run it with the fix disabled and make sure it fails for the expected reason, then with the fix. A test that has never been red proves nothing.
 
-## Pattern 1: standard content integration test
+Fork tests live in `Content.IntegrationTests/Tests/_Sunrise/<Feature>`, the class is `sealed`.
+
+### Sample 1: a fixed bug
+
+`1 / attackRate` threw an exception for an NPC whose weapon cannot attack, and all other NPCs stopped moving.
 
 ```csharp
-[Test]
-public async Task MyScenario_Works()
+[TestOf(typeof(NPCJukeSystem))]
+public sealed class JukeZeroAttackRateTest : GameTest
 {
-    await using var pair = await PoolManager.GetServerClient(new PoolSettings
-    {
-        Connected = true,
-        Dirty = false,
-    });
+    private const string Npc = "SunriseJukeTestNpc";
 
-    var server = pair.Server;
-    EntityUid subject = default;
-
-    await server.WaitPost(() =>
-    {
-        // Arrange: create a test entity.
-        subject = server.EntMan.SpawnEntity("MobHuman", MapCoordinates.Nullspace);
-    });
-
-    await pair.RunTicksSync(5);
-    await pair.SyncTicks(targetDelta: 1);
-
-    await server.WaitAssertion(() =>
-    {
-        // Assert: check after stabilization.
-        Assert.That(server.EntMan.EntityExists(subject), Is.True);
-    });
-
-    await pair.CleanReturnAsync();
-}
-```
-
-## Pattern 2: inline prototypes inside a test
-
-```csharp
-[TestPrototypes]
-private const string Prototypes = @"
+    [TestPrototypes]
+    private const string Prototypes = $@"
 - type: entity
-  id: MyTestTarget
+  id: {Npc}
   components:
-  - type: Physics
+  - type: MeleeWeapon
+    attackRate: 0
+    damage:
+      types:
+        Blunt: 1
+  - type: NPCJuke
+    jukeType: Away
+  - type: NPCMeleeCombat
+  - type: NPCSteering
 ";
 
-[Test]
-public async Task UsesInlinePrototype()
-{
-    await using var pair = await PoolManager.GetServerClient();
-
-    await pair.Server.WaitAssertion(() =>
+    [Test]
+    public async Task ZeroAttackRateDoesNotThrow()
     {
-        Assert.That(pair.Server.ProtoMan.HasIndex<EntityPrototype>("MyTestTarget"), Is.True);
-    });
+        var map = await Pair.CreateTestMap();
 
-    await pair.CleanReturnAsync();
+        await Server.WaitAssertion(() =>
+        {
+            var npc = SSpawnAtPosition(Npc, map.GridCoords);
+            var target = SSpawnAtPosition(null, map.GridCoords.Offset(new Vector2(1f, 0f)));
+            SComp<NPCMeleeCombatComponent>(npc).Target = target;
+
+            var ev = new NPCSteeringEvent(SComp<NPCSteeringComponent>(npc), SComp<TransformComponent>(npc), Vector2.Zero, Angle.Zero);
+            Assert.DoesNotThrow(() => SEntMan.EventBus.RaiseLocalEvent(npc, ref ev));
+        });
+    }
 }
 ```
 
-## Pattern 3: isolated special case without a pool
+Why it is useful: it breaks if somebody removes the check for zero, and it does not depend on any number in the game.
 
-Use when the case involves global registrations/deep isolation.
-
-```csharp
-var server = StartServer(new ServerIntegrationOptions
-{
-    Pool = false,
-    ExtraPrototypes = Prototypes,
-});
-var client = StartClient(new ClientIntegrationOptions
-{
-    Pool = false,
-    ExtraPrototypes = Prototypes,
-});
-
-await Task.WhenAll(server.WaitIdleAsync(), client.WaitIdleAsync());
-Assert.DoesNotThrow(() => client.SetConnectTarget(server));
-await client.WaitPost(() => client.ResolveDependency<IClientNetManager>().ClientConnect(null!, 0, null!));
-```
-
-## Good test patterns :)
-
-- Each test checks 1 behavioral contract (not “all at once”).
-- Arrange/Act/Assert are visually separated.
-- All mutations are wrapped in `WaitPost`, all checks are wrapped in `WaitAssertion`.
-- There is an explicit synchronization of ticks before cross-side assertions.
-- Complex scripts rely on helper methods (input, do-after, UI) instead of copy-paste.
-- The test name describes the observed behavior (`X_WhenY_ShouldZ` or equivalent).
-
-## Anti-patterns
-
-- “Giant” test with dozens of independent goals.
-- Magical `RunTicks(123)` without explanation why exactly so much.
-- `Dirty = true` and `Pool = false` default for no reason.
-- Assertions in `Post(...)` and mutations in `WaitAssertion(...)`.
-- Reliance on documentation contrary to current code.
-- Ignoring cleanup and hoping for automatic dispose 😬
-
-## Examples from actual code
-
-### Example A: scenario where lobby/in-round transitions are needed
+### Sample 2: a player action
 
 ```csharp
-await using var pair = await PoolManager.GetServerClient(new PoolSettings
+public sealed class WeldableTests : InteractionTest
 {
-    Dirty = true,       // the test changes the phase of the game
-    DummyTicker = false,
-    Connected = true,
-    InLobby = true,
-});
+    public const string Locker = "LockerFreezer";
 
-var ticker = pair.Server.System<GameTicker>();
-await pair.Server.WaitAssertion(() =>
-{
-    Assert.That(ticker.RunLevel, Is.EqualTo(GameRunLevel.PreRoundLobby));
-});
+    [Test]
+    public async Task WeldLocker()
+    {
+        await SpawnTarget(Locker);
+        var comp = Comp<WeldableComponent>();
+        Assert.That(comp.IsWelded, Is.False);
+
+        await InteractUsing(Weld);
+        Assert.That(comp.IsWelded, Is.True);
+    }
+}
 ```
 
-### Example B: Testing Interaction via System Call
+`InteractionTest` spawns the player, sends real input, waits for `DoAfter` and synchronizes both sides. Alt-click is `Interact(altInteract: true)`, windows are `SendBui(...)` and `IsUiOpen(...)`.
 
-```csharp
-await server.WaitPost(() =>
-{
-    // Act: server-side user interaction with the target.
-    interactionSystem.UserInteraction(user, server.Transform(target).Coordinates, target);
-});
+### Sample 3: two outcomes that are easy to confuse
 
-await server.WaitAssertion(() =>
-{
-    // Assert: the expected handler actually worked.
-    Assert.That(interactHand, Is.True);
-});
-```
+`RedspaceImplantSurviveTest` has one scenario method and two tests: the owner activated the implant and survived, or died and the same implant removed the body. In both cases the body is deleted, but the objective must be completed only in the first one. A pair of tests is justified when similar inputs must give different results.
 
-### Example C: UI/BUI steps considering network RTT
+## Environment
 
-```csharp
-await client.WaitPost(() => bui.SendMessage(message));
+- `GameTest` takes the pair from the pool, injects `SEntMan`, `SProtoMan`, `CEntMan` and returns the pair. Do not call `PoolManager.GetServerClient()` in new tests.
+- Override `PoolSettings` only for a reason: `DummyTicker = false` for a real round, `InLobby = true` for the lobby, `Dirty = true` when the test changes state that the pool cannot restore.
+- Create entities with `SSpawn`, `SSpawnAtPosition` or `Spawn`: `GameTest` deletes them after the test and does not track entities from `SEntMan.SpawnEntity`.
+- Change the game in `WaitPost(...)`, check it in `WaitAssertion(...)`. A scenario without ticks may act and check in one `WaitAssertion(...)`.
+- Before checking the other side, run the ticks that it needs: `await Pair.RunTicksSync(5)`, for UI about 15 (client → server → client). Explain any other number in a comment.
+- For durations use `SGameTiming.TickPeriod`, and check the state both before and after the moment.
 
-// We give time for client->server->client processing.
-await pair.RunTicksSync(15);
+## Checklist
 
-await client.WaitAssertion(() =>
-{
-    Assert.That(expectedUiState, Is.True);
-});
-```
-
-## Mini checklist before PR
-
-- The test runs locally for at least 3 runs in a row.
-- There is no direct dependence on the order in which other tests are performed.
-- No hidden mutation of global state without rollback.
-- Cleanup is explicit and correct.
-- The environment parameters are minimal (nothing extra).
-
-## Practical notes from docs
-
-- `COMPlus_gcServer=1` usually speeds up integration wounds.
-- User data is in in-memory integration mode and is not saved between runs.
-
-Use this as an operational note, but always check the final decision against the current implementation of the code.
+- The bug that the test finds is named in the `<summary>` or in the PR.
+- The test failed without the change.
+- Nothing from the table of useless tests.
+- It passes three times in a row and does not depend on other tests.
+- No extra pool settings, magic waits, or random values.

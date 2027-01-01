@@ -87,10 +87,10 @@ public EntProtoId EntityId;   // Required, error if not specified
 
 > **⚠️ Anti-pattern: DataField on runtime fields**
 >
-> `[DataField]` is needed **only** for fields that are specified via YAML prototypes. Fields that are generated in code during the game **should not** have `[DataField]`:
+> `[DataField]` is needed for fields that are specified via YAML prototypes and for state that must survive map save/load. Transient fields that are generated in code during the game and can be rebuilt (caches, current targets, temporary links) **should not** have `[DataField]`:
 >
 > ```csharp
-> // ❌ Wrong - EntityUid is generated in code, not in YAML
+> // ❌ Wrong - transient EntityUid generated in code, not in YAML, safe to lose on save/load
 > [DataField]
 > public EntityUid? CurrentTarget;
 >
@@ -116,7 +116,17 @@ public EntProtoId EntityId;   // Required, error if not specified
 >
 > [DataField]
 > public TimeSpan RageDuration = TimeSpan.FromMinutes(4);  // Configured in YAML
+>
+> // ✅ Correct - runtime state that must not be lost when the map is saved and loaded
+> [DataField, AutoNetworkedField]
+> public int ChargesLeft;
+>
+> [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoPausedField]
+> public TimeSpan NextUpdate;
 > ```
+>
+> Without `[DataField]` a field is not serialized: after a map save/load it silently returns to its default.
+> Decide per field whether losing the value on save/load is acceptable; if not, it is not a "runtime-only" field.
 
 ### `[AutoNetworkedField]`
 
@@ -348,7 +358,7 @@ public sealed partial class TargetMarkerComponent : Component
 5. **Reasonable defaults** - fields should have default values so that the prototype can omit optional fields
 6. **`[NonSerialized]` for runtime data** - audio streams, cached links to entities, temporary data
 7. **Organizing Fields** - Use `#region` blocks to group related fields in large components
-8. **`[DataField]` only for YAML configuration** - do not put on runtime fields (`EntityUid`, timestamps, caches)
+8. **`[DataField]` for YAML configuration and persisted state** - put it on fields configured from prototypes and on state that must survive map save/load; do not put it on transient runtime fields (caches, temporary entity links)
 9. **Do not specify a string name in `[DataField]`** - the name is derived automatically from the field name
 
 ## Optimization through Active components (add-on)

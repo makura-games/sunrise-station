@@ -1,0 +1,14 @@
+id: ss14-fork-marker-only-in-vanilla
+valid:
+  - |
+    // Обычный комментарий про Sunrise.
+    class A;
+invalid:
+  - |
+    // Sunrise added start
+    class A;
+  - |
+    class A
+    {
+        public int Value; // Sunrise-Edit
+    }

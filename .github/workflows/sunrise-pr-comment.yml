@@ -1,0 +1,44 @@
+name: PR Findings Comment
+
+# Публикует замечания проверок одним комментарием: запуск из форка получает токен только на чтение.
+on:
+  workflow_run:
+    workflows: [PR Review Checks, Code Style, "Build & Test Debug"]
+    types: [completed]
+
+permissions:
+  actions: read # Запуски проверок и их артефакты.
+  contents: read
+  issues: write # Обновление комментария.
+  pull-requests: write # Создание комментария: с одним issues GitHub отвечает 403.
+
+# Проверки заканчиваются в разное время. По очереди, чтобы два запуска не создали два комментария.
+concurrency:
+  group: pr-findings-comment-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  comment:
+    name: Comment
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion != 'cancelled' &&
+      github.event.workflow_run.conclusion != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Скрипт берётся из master. Из PR приходит только список замечаний, он публикуется как текст.
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          sparse-checkout: /Tools/_sunrise/ci/code_style/
+          sparse-checkout-cone-mode: false
+
+      - name: Create or update comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          HEAD: ${{ github.event.workflow_run.head_repository.owner.login }}:${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: python3 Tools/_sunrise/ci/code_style/comment_findings.py --repository "$REPOSITORY" --head "$HEAD" --sha "$HEAD_SHA"

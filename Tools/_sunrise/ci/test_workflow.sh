@@ -5,6 +5,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 SHARDING_SCRIPT="$ROOT_DIR/Tools/_sunrise/ci/sharding/test_shard_filter.py"
 RESULTS_DIR=/tmp/test-results
+BUILD_WARNINGS=/tmp/build-warnings.log
 PROFILE_SHARD_COUNT=8
 cd "$ROOT_DIR"
 
@@ -21,8 +22,24 @@ restore_integration() {
 }
 
 build_integration() {
-    dotnet build Content.IntegrationTests/Content.IntegrationTests.csproj \
+    local command=(
+        dotnet build Content.IntegrationTests/Content.IntegrationTests.csproj
         --configuration DebugOpt --no-restore /m
+    )
+    if [[ "${GITHUB_EVENT_NAME:-}" != pull_request ]]; then
+        "${command[@]}"
+        return
+    fi
+
+    # Конец диапазона нужен только журналу: с ним GitHub не распознаёт ошибки сборки в консоли.
+    "${command[@]}" \
+        "-p:CustomAfterMicrosoftCommonTargets=$ROOT_DIR/Tools/_sunrise/ci/code_style/build_warnings.targets" \
+        "-flp:logfile=$BUILD_WARNINGS;warningsonly;encoding=utf-8" \
+        | sed -uE '/: warning IDE0005: /d; s/\(([0-9]+,[0-9]+),[0-9]+,[0-9]+\): (error|warning) /(\1): \2 /'
+}
+
+check_warnings() {
+    python3 Tools/_sunrise/ci/code_style/check_build_warnings.py --log "$BUILD_WARNINGS" --base HEAD^1
 }
 
 discover_shards() {
@@ -233,6 +250,7 @@ case "$command" in
     setup-engine-submodules) setup_engine_submodules "$@" ;;
     restore-integration) restore_integration "$@" ;;
     build-integration) build_integration "$@" ;;
+    check-warnings) check_warnings "$@" ;;
     discover-shards) discover_shards "$@" ;;
     discover-profile) discover_profile "$@" ;;
     prune-build) prune_build "$@" ;;

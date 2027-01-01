@@ -1,6 +1,6 @@
 ---
-name: SS14 Prediction
-description: Architecture guide for client-side prediction in Space Station 14 — prediction loop, timing properties, predicted entities, state reconciliation, randomness, and common pitfalls
+name: ss14-prediction
+description: Architecture guide for client-side prediction in Space Station 14 — prediction loop, timing properties, predicted entities, state reconciliation, randomness, and common pitfalls. Use before adding a popup, sound, verb, DoAfter, or interaction check, and when choosing between Content.Shared and Content.Server
 ---
 
 # Prediction (Client-Side Prediction) in SS14
@@ -157,6 +157,23 @@ if (_timing.IsFirstTimePredicted)
 
 ### Popups
 
+The popup API predicts only when the calling code runs on the client, so the call must live in `Content.Shared`.
+The same call in `Content.Server` compiles and works, but the player sees the popup after a network round trip.
+
+```csharp
+// ❌ Content.Server: ответ на действие игрока придёт с задержкой
+private void OnUseInHand(Entity<FooComponent> ent, ref UseInHandEvent args)
+{
+    _popup.PopupEntity(Loc.GetString("foo-empty"), ent, args.User);
+}
+
+// ✅ Content.Server: клиент не может предсказать момент, причина указана
+// Server-only: срабатывает по серверному таймеру.
+_popup.PopupEntity(Loc.GetString("foo-overheated"), ent);
+```
+
+In `Content.Shared`:
+
 ```csharp
 // ✅ Popup API самостоятельно обрабатывает предикт и подавление дублей.
 _popup.PopupEntity(message, uid, PopupType.Medium);
@@ -167,9 +184,55 @@ _popup.PopupEntity(message, uid, user);
 
 Use `PopupEntity`, `PopupCoordinates`, or `PopupCursor` directly. The old
 `PopupPredicted*` and `PopupClient` wrappers are obsolete. When replacing them,
-preserve their filtering semantics: a `PopupClient` recipient is a real audience
-filter, while the recipient argument of the old `PopupPredicted` overloads was
-only a prediction key and should not become a recipient filter.
+preserve the filtering semantics of the specific overload. The recipient of the
+single-message `PopupPredicted` overloads and `PopupPredictedCoordinates` was used
+for prediction and should not automatically become an audience filter. By contrast,
+`PopupClient`, `PopupPredictedCursor`, and the two-message
+`PopupPredicted(recipientMessage, othersMessage, ..., recipient)` overload use the
+recipient to select the actual audience. Preserve that filter and, for two messages,
+the distinction between the recipient's message and the message shown to others.
+
+## Predicted verbs
+
+The client asks the server for its verbs and at the same time collects its own. A handler of `GetVerbsEvent<T>` in `Content.Server` works, but:
+
+- the menu item appears only after the answer of the server;
+- the result of the click waits for a network round trip;
+- Alt-click takes the first `AlternativeVerb` known to the client. It either does nothing until the server answers or predicts another verb.
+
+So the handler and its checks live in `Content.Shared`:
+
+```csharp
+[SubscribeLocalEvent]
+private void OnGetVerbs(Entity<FooComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
+{
+    if (!args.CanAccess || !args.CanInteract || !ent.Comp.Enabled)
+        return;
+
+    var user = args.User;
+    args.Verbs.Add(new AlternativeVerb
+    {
+        Text = Loc.GetString("foo-verb-toggle"),
+        Act = () => TryToggle(ent, user),
+    });
+}
+```
+
+1. **Check only what the client knows**: networked fields and shared systems. A condition on server data either hides the verb on the client or shows one that does nothing.
+2. **Both sides must build the same verb.** The server finds the clicked verb by type, `Priority`, category, `Text`, and icon. If one of them depends on a field that is not networked, the menu shows two items and one of them does not work.
+3. **`Act` runs on the client several times**: the rules for sounds, popups, and `Dirty()` are the same as for other predicted code.
+4. **Only the result needs the server** (EUI, database, atmosphere): keep the verb in `Content.Shared` and call a `protected virtual` method that `Content.Server` overrides. Example: `SharedSurveillanceCameraSystem.OpenSetupInterface`.
+5. **The action is purely visual**, such as opening a local window: set `ClientExclusive = true`, then the server is not asked.
+
+A verb may stay in `Content.Server` when the client cannot know that it is available: admin tools, ghost roles, hidden information. State the reason, unless the handler itself checks admin rights:
+
+```csharp
+// Server-only: список ролей призраков хранится на сервере.
+[SubscribeLocalEvent]
+private void OnGetVerbs(Entity<FooComponent> ent, ref GetVerbsEvent<Verb> args)
+```
+
+Existing server verbs are not a model for new ones.
 
 ## Predicted randomness
 
