@@ -9,8 +9,8 @@ on:
 permissions:
   actions: read # Запуски проверок и их артефакты.
   contents: read
-  issues: write # Комментарий в PR.
-  pull-requests: read # Поиск PR по коммиту.
+  issues: write # Обновление комментария.
+  pull-requests: write # Создание комментария: с одним issues GitHub отвечает 403.
 
 # Проверки заканчиваются в разное время. По очереди, чтобы два запуска не создали два комментария.
 concurrency:
