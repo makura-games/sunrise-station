@@ -74,8 +74,8 @@ public sealed partial class TTSManager
         try
         {
             var timeout = _cfg.GetCVar(SunriseCCVars.TTSApiTimeout);
-            var cts = new CancellationTokenSource(TimeSpan.FromSeconds(timeout));
-            var response = await _httpClient.GetAsync(request, cts.Token);
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(timeout));
+            using var response = await _httpClient.GetAsync(request, cts.Token);
             if (!response.IsSuccessStatusCode)
             {
                 if (response.StatusCode == HttpStatusCode.TooManyRequests)
@@ -120,7 +120,7 @@ public sealed partial class TTSManager
         query["rate"] = body.Rate;
         query["file"] = "1";
         query["ext"] = "ogg";
-        if (body.Effect != null)
+        if (!string.IsNullOrWhiteSpace(body.Effect))
             query["effect"] = body.Effect;
 
         uriBuilder.Query = query.ToString();

@@ -1,4 +1,6 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using Runtime = System.Runtime.CompilerServices;
+using Robust.Shared.Timing;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading.Tasks;
 using Content.Server._Sunrise.AnnouncementSpeaker;
@@ -13,6 +15,7 @@ using Content.Shared._Sunrise.AnnouncementSpeaker.Events;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
+using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -24,10 +27,14 @@ namespace Content.Server._Sunrise.TTS;
 // ReSharper disable once InconsistentNaming
 public sealed partial class TTSSystem : EntitySystem
 {
+    [Dependency] private IGameTiming _timing = default!;
+    private readonly Runtime.ConditionalWeakTable<ICommonSession, Runtime.StrongBox<TimeSpan>> _sampleCooldowns = new();
+
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private TTSManager _ttsManager = default!;
     [Dependency] private SharedTransformSystem _xforms = default!;
     [Dependency] private IRobustRandom _rng = default!;
+    [Dependency] private ISharedPlayerManager _player = default!;
     [Dependency] private SharedAudioSystem _audioSystem = default!;
     [Dependency] private AnnouncementSpeakerSystem _announcementSpeakerSystem = default!;
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
@@ -53,11 +60,11 @@ public sealed partial class TTSSystem : EntitySystem
     private const int MaxMessageChars = 100 * 2; // same as SingleBubbleCharLimit * 2
     private bool _isEnabled;
     private string _defaultAnnounceVoice = "Hanson";
-    private List<ICommonSession> _ignoredRecipients = new();
+    private readonly HashSet<ICommonSession> _ignoredRecipients = new();
     private const float AnnouncementTtsVolumeModifier = 0.68f; // громкость объявлений в динамиках по сравнению с обычной речью
     private const int MaxAnnouncementTtsSources = 4;
     private const float WhisperVoiceVolumeModifier = 0.6f; // how far whisper goes in world units
-    private const int WhisperVoiceRange = 3; // how far whisper goes in world units
+    private const int WhisperVoiceRangeSquared = 3;
     private string _radioEffect = string.Empty;
 
     public override void Initialize()
@@ -71,8 +78,25 @@ public sealed partial class TTSSystem : EntitySystem
         SubscribeLocalEvent<CollectiveMindSpokeEvent>(OnCollectiveMindSpokeEvent);
         SubscribeLocalEvent<AnnouncementSpeakerEvent>(OnAnnouncementSpeaker);
 
-        SubscribeNetworkEvent<RequestPreviewTTSEvent>(OnRequestPreviewTTS);
+        SubscribeNetworkEvent<RequestTtsSampleEvent>(OnRequestTtsSample);
         SubscribeNetworkEvent<ClientOptionTTSEvent>(OnClientOptionTTS);
+
+        _player.PlayerStatusChanged += OnPlayerStatusChanged;
+    }
+
+    public override void Shutdown()
+    {
+        base.Shutdown();
+
+        _player.PlayerStatusChanged -= OnPlayerStatusChanged;
+        _ignoredRecipients.Clear();
+    }
+
+    private void OnPlayerStatusChanged(object? sender, SessionStatusEventArgs args)
+    {
+        // Клиент заново присылает настройку при каждом подключении.
+        if (args.NewStatus == SessionStatus.Disconnected)
+            _ignoredRecipients.Remove(args.Session);
     }
 
     private void OnRadioEffectChanged(string value)
@@ -80,21 +104,41 @@ public sealed partial class TTSSystem : EntitySystem
         _radioEffect = value;
     }
 
-    private async void OnRequestPreviewTTS(RequestPreviewTTSEvent ev, EntitySessionEventArgs args)
+    private async void OnRequestTtsSample(RequestTtsSampleEvent ev, EntitySessionEventArgs args)
     {
-        if (!_isEnabled ||
-            !ProtoMan.TryIndex<TTSVoicePrototype>(ev.VoiceId, out var protoVoice))
+        if (!Enum.IsDefined(ev.Source))
             return;
 
-        var previewText = _rng.Pick(_sampleText);
-        var soundData = await GenerateTTS(previewText, protoVoice);
-        if (soundData is null)
+        var session = args.SenderSession;
+        var next = _sampleCooldowns.GetOrCreateValue(session);
+        var now = _timing.RealTime;
+        if (now < next.Value)
+        {
+            RaiseNetworkEvent(new TtsSampleEvent(ev.Id, []), session);
             return;
+        }
 
-        RaiseNetworkEvent(new PlayTTSEvent(soundData), Filter.SinglePlayer(args.SenderSession));
+        next.Value = now + TimeSpan.FromSeconds(RequestTtsSampleEvent.CooldownSeconds);
+        var voice = ev.Source == TtsSampleSource.Announcement ? _defaultAnnounceVoice : ev.VoiceId;
+        byte[]? data = null;
+        if (_isEnabled && GetVoicePrototype(voice, out var prototype))
+        {
+            var effect = ev.Source switch
+            {
+                TtsSampleSource.Radio => _radioEffect,
+                TtsSampleSource.Announcement => _cfg.GetCVar(SunriseCCVars.TTSAnnounceEffect),
+                _ => null,
+            };
+            // При подборе голоса меняем реплики, при сравнении громкости оставляем одну фразу.
+            var text = ev.Source == TtsSampleSource.Character ? _rng.Pick(_sampleText) : _sampleText[0];
+            data = await GenerateTTS(text, prototype, effect);
+        }
+
+        if (session.Status != Robust.Shared.Enums.SessionStatus.Disconnected)
+            RaiseNetworkEvent(new TtsSampleEvent(ev.Id, data ?? []), Filter.SinglePlayer(session));
     }
 
-    private async void OnClientOptionTTS(ClientOptionTTSEvent ev, EntitySessionEventArgs args)
+    private void OnClientOptionTTS(ClientOptionTTSEvent ev, EntitySessionEventArgs args)
     {
         if (ev.Enabled)
             _ignoredRecipients.Remove(args.SenderSession);
@@ -307,8 +351,11 @@ public sealed partial class TTSSystem : EntitySystem
 
         var soundData = await GenerateTTS(message, voicePrototype, effect);
 
-        if (soundData is null)
+        if (soundData is null || TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))
             return;
+
+        // За время синтеза игрок мог выключить озвучку.
+        recipients.RemovePlayers(_ignoredRecipients);
 
         var netEntity = GetNetEntity(uid);
 
@@ -317,14 +364,25 @@ public sealed partial class TTSSystem : EntitySystem
 
     private async void HandleWhisper(EntityUid uid, string message, TTSVoicePrototype voicePrototype)
     {
+        // Шёпот слышен только вблизи, поэтому игроки дальше этого радиуса не повод запрашивать синтез.
+        var listeners = Filter.Empty()
+            .AddInRange(_xforms.GetMapCoordinates(uid), MathF.Sqrt(WhisperVoiceRangeSquared), _player, EntityManager)
+            .RemovePlayers(_ignoredRecipients);
+
+        if (listeners.Count == 0)
+            return;
+
         // If it's a whisper into a radio, generate speech without whisper
         // attributes to prevent an additional speech synthesis event
         var soundData = await GenerateTTS(message, voicePrototype);
-        if (soundData is null)
+
+        // За время синтеза говорящий мог быть удалён.
+        if (soundData is null || TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid) ||
+            !_xformQuery.TryComp(uid, out var sourceXform))
             return;
 
         // TODO: Check obstacles
-        var sourcePos = _xforms.GetWorldPosition(_xformQuery.GetComponent(uid), _xformQuery);
+        var sourcePos = _xforms.GetWorldPosition(sourceXform, _xformQuery);
         var receptions = Filter.Pvs(uid).Recipients;
         foreach (var session in receptions)
         {
@@ -332,48 +390,73 @@ public sealed partial class TTSSystem : EntitySystem
                 continue;
 
             if (_ignoredRecipients.Contains(session))
-                return;
+                continue;
 
-            var xform = _xformQuery.GetComponent(session.AttachedEntity.Value);
-            var distance = (sourcePos - _xforms.GetWorldPosition(xform, _xformQuery)).LengthSquared();
+            if (!_xformQuery.TryComp(session.AttachedEntity.Value, out var xform))
+                continue;
 
-            if (distance > WhisperVoiceRange)
+            // Сохраняем прежний порог слышимости и кривую затухания шёпота.
+            var distanceSquared = (sourcePos - _xforms.GetWorldPosition(xform, _xformQuery)).LengthSquared();
+
+            if (distanceSquared > WhisperVoiceRangeSquared)
                 continue;
 
             var ttsEvent = new PlayTTSEvent(
                 soundData,
                 GetNetEntity(uid),
                 false,
-                WhisperVoiceVolumeModifier * (1f - distance / WhisperVoiceRange));
+                WhisperVoiceVolumeModifier * (1f - distanceSquared / WhisperVoiceRangeSquared));
             RaiseNetworkEvent(ttsEvent, session);
         }
     }
 
     private async void HandleRadio(EntityUid[] uids, string message, TTSVoicePrototype voicePrototype, string channelId, string? effect = null)
     {
+        if (!HasRadioListener(uids, channelId))
+            return;
+
         var soundData = await GenerateTTS(message, voicePrototype, _radioEffect);
         if (soundData is null)
             return;
 
         foreach (var receiver in uids)
         {
-            if (!TryComp<ActorComponent>(receiver, out var actor))
-                continue;
-
-            if (_ignoredRecipients.Contains(actor.PlayerSession))
-                continue;
-
-            float volume = 1.0f;
-            if (TryComp<WearingHeadsetComponent>(receiver, out var wearing) && TryComp<HeadsetComponent>(wearing.Headset, out var headset))
-            {
-                volume = headset.ChannelVolumes.GetValueOrDefault(channelId, 1.0f);
-            }
-
-            if (volume <= 0f)
-                continue;
-
-            RaiseNetworkEvent(new PlayTTSEvent(soundData, null, true, volume), actor.PlayerSession);
+            if (TryGetRadioListener(receiver, channelId, out var session, out var volume))
+                RaiseNetworkEvent(new PlayTTSEvent(soundData, null, true, volume), session);
         }
+    }
+
+    private bool HasRadioListener(EntityUid[] uids, string channelId)
+    {
+        foreach (var receiver in uids)
+        {
+            if (TryGetRadioListener(receiver, channelId, out _, out _))
+                return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Возвращает сессию и громкость канала, если получатель должен услышать озвучку рации.
+    /// </summary>
+    private bool TryGetRadioListener(
+        EntityUid receiver,
+        string channelId,
+        [NotNullWhen(true)] out ICommonSession? session,
+        out float volume)
+    {
+        session = null;
+        volume = 1f;
+
+        if (!TryComp<ActorComponent>(receiver, out var actor) || _ignoredRecipients.Contains(actor.PlayerSession))
+            return false;
+
+        if (TryComp<WearingHeadsetComponent>(receiver, out var wearing) && TryComp<HeadsetComponent>(wearing.Headset, out var headset))
+            volume = headset.ChannelVolumes.GetValueOrDefault(channelId, 1f);
+
+        session = actor.PlayerSession;
+        return volume > 0f;
     }
 
     // ReSharper disable once InconsistentNaming
