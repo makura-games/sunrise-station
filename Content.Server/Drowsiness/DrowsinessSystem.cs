@@ -16,6 +16,7 @@ public sealed partial class DrowsinessSystem : SharedDrowsinessSystem
     /// <inheritdoc/>
     public override void Initialize()
     {
+        InitializeTimeDilation(); // Sunrise added - эпизоды сонливости следуют времени цели
         SubscribeLocalEvent<DrowsinessStatusEffectComponent, StatusEffectAppliedEvent>(OnEffectApplied);
     }
 
@@ -35,6 +36,8 @@ public sealed partial class DrowsinessSystem : SharedDrowsinessSystem
             if (!statusEffect.Applied || statusEffect.AppliedTo is not { } target ||
                 statusEffect.EndEffectTime <= _timing.CurTime)
                 continue;
+
+            DelayDrowsinessIncident(drowsiness, target); // учитываем скорость времени цели
             // Sunrise added end
 
             if (_timing.CurTime < drowsiness.NextIncidentTime)

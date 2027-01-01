@@ -18,6 +18,7 @@ public abstract partial class SharedBatterySystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        InitializeTimeDilation(); // Sunrise added - встроенная подзарядка боеприпасов зависит от времени оружия
 
         SubscribeLocalEvent<BatteryComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<BatteryComponent, MapInitEvent>(OnMapInit);
@@ -109,7 +110,7 @@ public abstract partial class SharedBatterySystem : EntitySystem
         if (_timing.CurTime < ent.Comp.NextAutoRecharge)
             return; // Still on cooldown
 
-        args.NewChargeRate += ent.Comp.AutoRechargeRate;
+        args.NewChargeRate += GetSelfRechargeRate(ent); // Sunrise edit - масштабируем только вклад встроенной подзарядки
     }
 
     public override void Update(float frameTime)

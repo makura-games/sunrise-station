@@ -42,6 +42,7 @@ public abstract partial class SharedAnomalySystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        InitializeAnomalyTimeDilation(); // Sunrise added - порядок обновления замедления времени
 
         SubscribeLocalEvent<AnomalyComponent, MeleeThrowOnHitStartEvent>(OnAnomalyThrowStart);
         SubscribeLocalEvent<AnomalyComponent, LandEvent>(OnLand);
@@ -336,11 +337,17 @@ public abstract partial class SharedAnomalySystem : EntitySystem
         var anomalyQuery = EntityQueryEnumerator<AnomalyComponent>();
         while (anomalyQuery.MoveNext(out var ent, out var anomaly))
         {
+            // Sunrise added start - собственное время аномалии
+            var elapsed = AdvanceAnomalyTime(ent, anomaly, frameTime);
+            if (elapsed == 0f)
+                continue;
+            // Sunrise added end
+
             // if the stability is under the death threshold,
             // update it every second to start killing it slowly.
             if (anomaly.Stability < anomaly.DecayThreshold)
             {
-                ChangeAnomalyHealth(ent, anomaly.HealthChangePerSecond * frameTime, anomaly);
+                ChangeAnomalyHealth(ent, anomaly.HealthChangePerSecond * elapsed, anomaly); // Sunrise edit - замедление распада аномалии
             }
 
             var secondsUntilNextPulse = (anomaly.NextPulseTime - Timing.CurTime).TotalSeconds;

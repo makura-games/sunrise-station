@@ -42,6 +42,14 @@ public record struct HitscanTraceEvent
     /// </summary>
     public List<HitscanTrace>? OutputTrace;
     // Sunrise edit end
+
+    // Sunrise added start - проверка отрезка летящего импульса
+    public float? SegmentDistance;
+    public bool SegmentHit;
+
+    /// <summary>Остаток дальности перехваченного выстрела перед трассировкой.</summary>
+    public float? DistanceLimit;
+    // Sunrise added end
 }
 
 /// <summary>
@@ -53,6 +61,11 @@ public record struct HitscanRaycastFiredData
     /// Direction that the ray was fired towards.
     /// </summary>
     public Vector2 ShotDirection;
+
+    // Sunrise added start - переносим остаток дальности перехваченного луча в отражение
+    /// <summary>Остаток дальности перехваченного выстрела после столкновения.</summary>
+    public float? RemainingRange;
+    // Sunrise added end
 
     /// <summary>
     /// The entity that got hit, if null the raycast didn't hit anyone.
@@ -145,3 +158,24 @@ public record struct HitscanDamageDealtEvent
     /// </summary>
     public DamageSpecifier DamageDealt;
 }
+
+// Sunrise added start - перехват hitscan-лучей куполом остановки времени
+/// <summary>
+/// Вызывается до применения эффектов и урона hitscan, позволяя системам, например
+/// куполам временного стазиса, отменить или укоротить луч.
+/// </summary>
+[ByRefEvent]
+public struct BeforeHitscanRaycastEvent
+{
+    public EntityCoordinates FromCoordinates;
+    public Vector2 ShotDirection;
+    public EntityUid Gun;
+    public EntityUid? Shooter;
+    public EntityUid? Target;
+    public EntityUid Hitscan;
+    public float MaxDistance;
+    public float HitDistance;
+    public bool Cancel;
+    public float? TruncateDistance;
+}
+// Sunrise added end

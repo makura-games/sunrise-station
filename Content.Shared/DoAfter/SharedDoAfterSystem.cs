@@ -34,6 +34,7 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        InitializeTimeDilation(); // Sunrise edit - порядок обновления прогресса
 
         SubscribeLocalEvent<DoAfterComponent, DamageChangedEvent>(OnDamage);
         SubscribeLocalEvent<DoAfterComponent, EntityUnpausedEvent>(OnUnpaused);
@@ -69,6 +70,7 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
         foreach (var doAfter in component.DoAfters.Values)
         {
             doAfter.StartTime += args.PausedTime;
+            AdjustProgressForPause(doAfter, args.PausedTime); // Sunrise edit - сохраняем прогресс при паузе сущности
             if (doAfter.CancelledTime != null)
                 doAfter.CancelledTime = doAfter.CancelledTime.Value + args.PausedTime;
         }
@@ -268,6 +270,7 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
 
         id = new DoAfterId(args.User, comp.NextId++);
         var doAfter = new DoAfter(id.Value.Index, args, GameTiming.CurTime);
+        doAfter.ProgressSpeed = _timeDilation.GetTimerSpeed(args.User); // Sunrise edit - скорость времени исполнителя
 
         // Networking yay
         args.NetTarget = GetNetEntity(args.Target);

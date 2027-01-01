@@ -17,6 +17,7 @@ public sealed partial class RechargeBasicEntityAmmoSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        InitializeTimeDilation(); // Sunrise edit - восстановление боеприпасов следует времени оружия
 
         SubscribeLocalEvent<RechargeBasicEntityAmmoComponent, MapInitEvent>(OnInit);
         SubscribeLocalEvent<RechargeBasicEntityAmmoComponent, ExaminedEvent>(OnExamined);

@@ -7,6 +7,7 @@ using Content.Server.Chat.Systems;
 using Content.Shared._Sunrise.CollectiveMind;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared._Sunrise.TTS;
+using Content.Shared._Sunrise.TimeDilation;
 using Content.Shared.Radio.Components;
 using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
@@ -24,6 +25,7 @@ public sealed partial class TTSSystem : EntitySystem
     private readonly Runtime.ConditionalWeakTable<ICommonSession, Runtime.StrongBox<TimeSpan>> _sampleCooldowns = new();
 
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private SharedTimeDilationSystem _timeDilation = default!;
     [Dependency] private TTSManager _ttsManager = default!;
     [Dependency] private TtsTransferManager _transfer = default!;
     [Dependency] private SharedTransformSystem _xforms = default!;
@@ -172,7 +174,10 @@ public sealed partial class TTSSystem : EntitySystem
         RaiseLocalEvent(args.Source, accentEvent);
         var message = accentEvent.Text;
 
-        HandleRadio(args.Receivers, message, protoVoice, args.ChannelId, voiceEv.Effect);
+        // Скорость фиксируем в момент передачи, до ожидания синтеза речи.
+        var speed = _timeDilation.GetAudioSpeed(_xforms.GetMapCoordinates(args.Source));
+        if (speed > 0f)
+            HandleRadio(args.Receivers, message, protoVoice, args.ChannelId, speed, voiceEv.Effect);
     }
 
     private async void OnCollectiveMindSpokeEvent(CollectiveMindSpokeEvent args)
@@ -319,7 +324,7 @@ public sealed partial class TTSSystem : EntitySystem
         }
     }
 
-    private async void HandleRadio(EntityUid[] uids, string message, TTSVoicePrototype voicePrototype, string channelId, string? effect = null)
+    private async void HandleRadio(EntityUid[] uids, string message, TTSVoicePrototype voicePrototype, string channelId, float speed, string? effect = null)
     {
         if (!HasRadioListener(uids, channelId))
             return;
@@ -331,7 +336,7 @@ public sealed partial class TTSSystem : EntitySystem
         foreach (var receiver in uids)
         {
             if (TryGetRadioListener(receiver, channelId, out var session, out var volume))
-                _transfer.Send(new PlayTTSEvent(soundData, null, true, volume), session, "radio");
+                _transfer.Send(new PlayTTSEvent(soundData, null, true, volume) { PlaybackSpeed = speed }, session, "radio");
         }
     }
 

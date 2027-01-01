@@ -20,6 +20,7 @@ namespace Content.Shared.StatusEffect
             base.Initialize();
 
             UpdatesOutsidePrediction = true;
+            InitializeTimeDilation(); // Sunrise edit - сроки личных эффектов следуют времени цели
 
             SubscribeLocalEvent<StatusEffectsComponent, ComponentGetState>(OnGetState);
             SubscribeLocalEvent<StatusEffectsComponent, ComponentHandleState>(OnHandleState);
