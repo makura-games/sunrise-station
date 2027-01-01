@@ -157,14 +157,69 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
             {
                 _isMoving = true;
                 _rotationSteps = 0;
+                RestoreMissingPreviews(ent, user);
                 _popup.PopupEntity(Loc.GetString("construction-blueprint-moving"), user, user);
             }
 
             return;
         }
 
-        ClearActiveGhosts();
+        foreach (var item in _activeGhosts)
+        {
+            if (!item.IsDeployed && Exists(item.GhostUid))
+                Del(item.GhostUid);
+        }
+
+        _activeGhosts.Clear();
+        _activeBlueprint = null;
+        _isMoving = false;
+        _rotationSteps = 0;
+
         TryDeploy(ent, user);
+    }
+
+    private void RestoreMissingPreviews(Entity<ConstructionBlueprintComponent> ent, EntityUid user)
+    {
+        if (!CanUseBlueprint(user, out var gridUid))
+            return;
+
+        var anchor = CalculateAnchor(ent.Comp.Entries);
+        var userCoords = Transform(user).Coordinates;
+
+        foreach (var entry in ent.Comp.Entries)
+        {
+            var offset = entry.Position - anchor;
+
+            var alreadyExists = false;
+            foreach (var active in _activeGhosts)
+            {
+                if (Exists(active.GhostUid) &&
+                    active.Prototype.ID == entry.Prototype &&
+                    active.OriginalDir == entry.Direction &&
+                    active.AnchorOffset.EqualsApprox(offset))
+                {
+                    alreadyExists = true;
+                    break;
+                }
+            }
+
+            if (alreadyExists)
+                continue;
+
+            if (!_proto.TryIndex<ConstructionPrototype>(entry.Prototype, out var proto))
+                continue;
+
+            if (_construction.TrySpawnGhost(proto, userCoords, entry.Direction, out var ghostUid))
+            {
+                _activeGhosts.Add(new ActiveBlueprintGhost(
+                    ghostUid.Value,
+                    proto,
+                    userCoords,
+                    entry.Direction,
+                    offset,
+                    IsDeployed: false));
+            }
+        }
     }
 
 
