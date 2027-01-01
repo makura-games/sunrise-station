@@ -56,7 +56,7 @@ public sealed partial class MartialThrowSystem : EntityEffectSystem<PullableComp
                 MartialThrow toss => _grab.CanCombatThrow(ent.Owner, target, Direction(ent.Owner, target, toss),
                     Settings(toss), out _),
                 MartialSetGrabStage tighten => _grab.CanTightenGrab(ent.Owner, target, tighten.Stage),
-                MartialReleaseGrab => TryComp<SunriseGrabbedComponent>(target, out _)
+                MartialReleaseGrab { Optional: false } => TryComp<SunriseGrabbedComponent>(target, out _)
                     && TryComp<PullableComponent>(target, out var pulled) && pulled.Puller == ent.Owner,
                 _ => true,
             };

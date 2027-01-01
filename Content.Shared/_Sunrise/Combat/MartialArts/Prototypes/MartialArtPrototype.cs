@@ -29,6 +29,16 @@ public sealed partial class MartialArtPrototype : IPrototype, IInheritingPrototy
     [DataField] public MartialConsume? Consume;
     /// <summary>Переопределяет события сброса истории; null использует значение из Rules, заданный список заменяет унаследованный.</summary>
     [DataField] public MartialReset[]? ResetOn;
+    /// <summary>Общий перерыв после любой успешной серии школы в секундах.</summary>
+    [DataField] public float SeriesCooldown;
+    /// <summary>Допустимое семейство перчаток вместо голого кулака.</summary>
+    [DataField] public string? GloveFamily;
+    /// <summary>Разрешает разоружение себя пустой рукой для акробатического подъёма.</summary>
+    [DataField] public bool EmptySelfDisarm;
+    /// <summary>Накапливать силу приёма при попаданиях по неподвижному бойцу.</summary>
+    [DataField] public bool ChargeWhileStill;
+    /// <summary>Пауза между действиями для внезапного нападения в секундах.</summary>
+    [DataField] public float? SurpriseDelay;
     /// <summary>Ссылки на доступные приёмы; заданный список заменяет унаследованный, а не дополняет его.</summary>
     [DataField] public ProtoId<MartialMovePrototype>[] Moves = [];
     /// <summary>Ссылки на пассивные способности; заданный список заменяет унаследованный, а не дополняет его.</summary>

@@ -1,6 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Shared._Sunrise.Combat;
+using Content.Shared._Sunrise.Combat.MartialArts.Components;
+using Content.Shared._Sunrise.Combat.MartialArts.Systems;
 using Content.Shared.Buckle.Components;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage.Components;
@@ -16,6 +18,7 @@ namespace Content.Shared.Weapons.Melee;
 
 public abstract partial class SharedMeleeWeaponSystem
 {
+    [Dependency] private SharedMartialPrototypeSystem _martialStyles = default!;
     [Dependency] private SharedCombatContestSystem _contest = default!;
     [Dependency] private PullingSystem _shovePulling = default!;
     [Dependency] private ThrowingSystem _shoveThrowing = default!;
@@ -28,6 +31,9 @@ public abstract partial class SharedMeleeWeaponSystem
 
         weaponUid = user;
         weapon = null;
+        if (msg.ExpectedItem == null)
+            return _hands.GetActiveItem(user) == null && CanSelfDisarm(user) && TryComp(user, out weapon);
+
         return msg.ExpectedItem is { } expected && TryGetEntity(expected, out var item)
             && _hands.GetActiveItem(user) == item && CanSelfDisarm(user)
             && TryComp(user, out weapon);
@@ -35,12 +41,19 @@ public abstract partial class SharedMeleeWeaponSystem
 
     /// <summary>Проверяет доступность сброса предмета из активной руки.</summary>
     protected bool CanSelfDisarm(EntityUid user)
-        => HasActiveStyle(user) && _hands.GetActiveItem(user) is { } held && !HasComp<VirtualItemComponent>(held)
-            && (!TryComp<GunComponent>(held, out var gun) || gun.UseKey);
+    {
+        if (!TryComp<MartialKnowledgeComponent>(user, out var knowledge) || knowledge.Active is not { } style)
+            return false;
+
+        if (_hands.GetActiveItem(user) is not { } held)
+            return _martialStyles.TryGetArt(style, out var art) && art.EmptySelfDisarm;
+
+        return !HasComp<VirtualItemComponent>(held) && (!TryComp<GunComponent>(held, out var gun) || gun.UseKey);
+    }
 
     private bool DoSelfDisarm(EntityUid user, EntityUid source, EntityUid? held)
     {
-        if (held is not { } item || HasComp<VirtualItemComponent>(item) || !_hands.TryDrop(user, item))
+        if (!CanSelfDisarm(user) || held is { } item && !_hands.TryDrop(user, item))
             return false;
 
         if (_netMan.IsServer)

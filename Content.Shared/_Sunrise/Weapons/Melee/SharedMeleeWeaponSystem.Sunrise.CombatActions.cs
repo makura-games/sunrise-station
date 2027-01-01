@@ -18,6 +18,7 @@ public abstract partial class SharedMeleeWeaponSystem
     private struct CombatHit
     {
         public long Id;
+        public bool Unarmed;
         public EntityUid? Target;
         public CombatSnapshot? Snapshot;
         public List<(EntityUid Target, CombatSnapshot Snapshot)>? Snapshots;
@@ -36,6 +37,8 @@ public abstract partial class SharedMeleeWeaponSystem
         var attack = new CombatHit();
         if (_netMan.IsServer && hit.HitEntities.Count > 0)
         {
+            attack.Unarmed = hit.Weapon == hit.User ||
+                TryComp<MeleeWeaponComponent>(hit.Weapon, out var weapon) && weapon.MustBeEquippedToUse;
             if (hit.Direction == null)
                 attack.Snapshot = _combatActions.Capture(hit.User, hit.HitEntities[0]);
             else
@@ -81,7 +84,7 @@ public abstract partial class SharedMeleeWeaponSystem
                 continue;
             }
 
-            if (IsCombatTarget(hit, target) && (attack.Target == null || IsPreferredCombatTarget(target, attack.Target.Value, attack)))
+            if (IsCombatTarget(hit, target, attack.Unarmed) && (attack.Target == null || IsPreferredCombatTarget(target, attack.Target.Value, attack)))
                 attack.Target = target;
         }
 
@@ -92,14 +95,14 @@ public abstract partial class SharedMeleeWeaponSystem
     protected bool HasActiveStyle(EntityUid uid)
         => TryComp<MartialKnowledgeComponent>(uid, out var knowledge) && knowledge.Active != null;
 
-    private bool IsCombatTarget(MeleeHitEvent hit, EntityUid target)
+    private bool IsCombatTarget(MeleeHitEvent hit, EntityUid target, bool unarmed)
         => hit.SunriseFinisherTarget == null && hit.User != target
-            && (hit.Weapon != hit.User || HasComp<MobStateComponent>(target))
+            && (!unarmed || HasComp<MobStateComponent>(target))
             && !(TryComp<ExecutionComponent>(hit.Weapon, out var execution) && execution.Executing);
 
     private void BeforeCombatDamage(MeleeHitEvent hit, EntityUid target, ref CombatHit attack, ref DamageSpecifier damage)
     {
-        if (_netMan.IsClient || !IsCombatTarget(hit, target))
+        if (_netMan.IsClient || !IsCombatTarget(hit, target, attack.Unarmed))
             return;
 
         if (attack.Id == 0)
@@ -114,7 +117,7 @@ public abstract partial class SharedMeleeWeaponSystem
         }
 
         var before = new SunriseBeforeMeleeDamageEvent(attack.Id, hit.User, target, hit.Weapon,
-            hit.Direction != null, damage, GetSnapshot(attack, target), attack.Target == target);
+            hit.Direction != null, damage, attack.Unarmed, GetSnapshot(attack, target), attack.Target == target);
         RaiseLocalEvent(hit.User, ref before);
         damage = before.Damage;
     }
@@ -122,7 +125,7 @@ public abstract partial class SharedMeleeWeaponSystem
     private void FinishSecondaryHit(MeleeHitEvent hit, EntityUid target, CombatHit attack, DamageSpecifier result)
     {
         if (!attack.TargetsChecked || attack.Id == 0 || target == attack.Target || !HasActiveStyle(target)
-            || !IsCombatTarget(hit, target) || GetSnapshot(attack, target) is not { } snapshot)
+            || !IsCombatTarget(hit, target, attack.Unarmed) || GetSnapshot(attack, target) is not { } snapshot)
             return;
 
         var ev = new SunriseSecondaryHitEvent(attack.Id, hit.User, hit.Weapon, snapshot, result.GetTotal() > FixedPoint2.Zero);
@@ -179,7 +182,7 @@ public abstract partial class SharedMeleeWeaponSystem
         else if (hit.Handled)
             return;
         else if (attack.Target != null)
-            action = hit.Weapon == hit.User ? SunriseCombatAction.UnarmedHit : SunriseCombatAction.WeaponHit;
+            action = attack.Unarmed ? SunriseCombatAction.UnarmedHit : SunriseCombatAction.WeaponHit;
         else if (missed)
             action = SunriseCombatAction.Miss;
         else

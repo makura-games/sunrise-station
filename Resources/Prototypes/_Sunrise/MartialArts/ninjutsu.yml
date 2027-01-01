@@ -1,0 +1,53 @@
+- type: sunriseMartialArt
+  id: SunriseNinjutsu
+  rules: SunriseBaseRules
+  name: sunrise-martial-ninjutsu
+  surpriseDelay: 5
+  moves:
+  - SunriseNinjutsuBiteTheDust
+  - SunriseNinjutsuDirtyKill
+  - SunriseNinjutsuTakedown
+  - SunriseNinjutsuAssassinate
+  - SunriseNinjutsuSwiftStrike
+
+- type: sunriseMartialMove
+  id: SunriseNinjutsuBiteTheDust
+  sequence: [Harm, Grab]
+  targetDown: false
+  effects:
+  - !type:MartialReleaseGrab {}
+  - !type:MartialImpact { blunt: 10, knockdown: 9, doubleOnSurprise: true }
+
+- type: sunriseMartialMove
+  id: SunriseNinjutsuDirtyKill
+  sequence: [Disarm, Disarm]
+  targetDown: true
+  effects:
+  - !type:MartialImpact { blunt: 20, stun: 7, limitToKnockdown: true, doubleOnSurprise: true }
+
+- type: sunriseMartialMove
+  id: SunriseNinjutsuTakedown
+  sequence: [Hug]
+  surprise: true
+  targetDown: false
+  effects:
+  - !type:MartialSlow { status: SunriseMartialSlow, duration: 5, factor: 0.2, silence: 10 }
+
+- type: sunriseMartialMove
+  id: SunriseNinjutsuAssassinate
+  sequence: [Harm]
+  surprise: true
+  consume: None
+  effects:
+  - !type:MartialImpact { ambush: true, blunt: 115, slash: 180 }
+
+- type: sunriseMartialMove
+  id: SunriseNinjutsuSwiftStrike
+  sequence: [Harm]
+  surprise: false
+  targetDown: true
+  priority: 1
+  consume: None
+  effects:
+  - !type:MartialImpact { stamina: 30 }
+  - !type:MartialManeuver { nextAttack: 0.5 }

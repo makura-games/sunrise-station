@@ -3,12 +3,16 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Shared._Sunrise.Combat.MartialArts.Components;
 using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
+using Content.Shared.StatusEffectNew;
+using Content.Shared.Weapons.Melee;
+using Content.Shared.Weapons.Melee.Events;
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.Combat.MartialArts.Systems;
 
 public sealed partial class SharedMartialPrototypeSystem : EntitySystem
 {
+    [Dependency] private StatusEffectsSystem _statuses = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
 
     /// <summary>Последняя целиком проверенная версия прототипов. При ошибке перезагрузки остаётся прежней.</summary>
@@ -18,7 +22,14 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
+        SubscribeLocalEvent<MeleeWeaponComponent, GetMeleeAttackRateEvent>(OnAttackRate);
         ReloadCatalog();
+    }
+
+    private void OnAttackRate(Entity<MeleeWeaponComponent> ent, ref GetMeleeAttackRateEvent args)
+    {
+        if (_statuses.HasStatusEffect(args.User, "SunriseMartialHaste"))
+            args.Multipliers *= 1.5f;
     }
 
     private void OnPrototypesReloaded(PrototypesReloadedEventArgs args)
@@ -117,6 +128,8 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
             Check(ValidDuration(settings.ComboWindow), art.ID, $"ComboWindow = {settings.ComboWindow}");
             Check(settings.HistorySize > 0, art.ID, $"HistorySize = {settings.HistorySize}");
             Check(!string.IsNullOrWhiteSpace(settings.Group), art.ID, $"ExclusiveGroup = '{settings.Group}'");
+            Check(MartialMovePrototype.ValidTime(art.SeriesCooldown), art.ID, "invalid series cooldown");
+            Check(art.SurpriseDelay == null || ValidDuration(art.SurpriseDelay.Value), art.ID, "invalid surprise delay");
             Check(art.Moves.Length > 0 || art.Passives.Length > 0, art.ID, "expected at least one move or passive");
             Check(art.Moves.Distinct().Count() == art.Moves.Length, art.ID, "duplicate move references");
             Check(art.Passives.Distinct().Count() == art.Passives.Length, art.ID, "duplicate passive references");
@@ -165,6 +178,8 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
         MartialMovePrototype longer, MartialSettings settings)
     {
         if (shorter.Sequence.Length >= longer.Sequence.Length
+            || shorter.UserDown != null || shorter.TargetDown != null || shorter.Surprise != null
+            || shorter.RequireExhaustedHold || shorter.MinSpeed > 0
             || shorter.FullOnly || longer.FullOnly || shorter.Conditions.Length != 0 || longer.Conditions.Length != 0
             || shorter.UserConditions.Length != 0 || longer.UserConditions.Length != 0
             || shorter.TargetPolicy != longer.TargetPolicy || shorter.Cooldown > 0

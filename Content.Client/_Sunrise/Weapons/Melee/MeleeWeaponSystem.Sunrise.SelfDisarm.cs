@@ -45,8 +45,13 @@ public sealed partial class MeleeWeaponSystem
             return false;
 
         var held = _selfDisarmHands.GetActiveItem(user);
-        if (pressed && held is { } item && CanSelfDisarm(user) && (!_guns.TryGetGun(user, out var gun) || gun.Comp.UseKey))
-            RaisePredictiveEvent(new DisarmAttackEvent(GetNetEntity(user), GetNetCoordinates(Transform(user).Coordinates), GetNetEntity(item)));
+        if (pressed && CanSelfDisarm(user) && (!_guns.TryGetGun(user, out var gun) || gun.Comp.UseKey))
+        {
+            var coordinates = GetNetCoordinates(Transform(user).Coordinates);
+            RaisePredictiveEvent(held is { } item
+                ? new DisarmAttackEvent(GetNetEntity(user), coordinates, GetNetEntity(item))
+                : new DisarmAttackEvent(GetNetEntity(user), coordinates));
+        }
 
         return true;
     }

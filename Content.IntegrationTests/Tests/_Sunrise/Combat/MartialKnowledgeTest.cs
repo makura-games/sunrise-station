@@ -182,6 +182,14 @@ public sealed class MartialKnowledgeTest : InteractionTest
             SEntMan.GetComponent<MartialKnowledgeComponent>(body).Active?.Id, Is.EqualTo("SunriseTestSecondArt")));
     }
 
+    [TestCase("SunriseManualPTSR", "SunrisePTSR")]
+    [TestCase("SunriseManualCQC", "SunriseCQC")]
+    [TestCase("SunriseManualSleepingCarp", "SunriseSleepingCarp")]
+    [TestCase("SunriseManualCapoeira", "SunriseCapoeira")]
+    [TestCase("SunriseManualKungFuDragon", "SunriseKungFuDragon")]
+    [TestCase("SunriseManualNinjutsu", "SunriseNinjutsu")]
+    [TestCase("SunriseManualKravMaga", "SunriseKravMaga")]
+    [TestCase("SunriseManualBoxing", "SunriseBoxing")]
     [TestCase("SunriseJudoManual", "SunriseCorporateJudo")]
     [TestCase("SunriseTestFirstManual", "SunriseTestFirstArt")]
     [TestCase("SunriseTestSecondManual", "SunriseTestSecondArt")]

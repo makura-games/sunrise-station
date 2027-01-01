@@ -1,0 +1,28 @@
+- type: sunriseMartialArt
+  id: SunriseKravMaga
+  rules: SunriseBaseRules
+  name: sunrise-martial-krav-maga
+  moves:
+  - SunriseKravLegSweep
+  - SunriseKravNeckChop
+  - SunriseKravLungPunch
+
+- type: sunriseMartialMove
+  id: SunriseKravLegSweep
+  sequence: [Disarm, Harm]
+  targetDown: false
+  effects:
+  - !type:MartialImpact { knockdown: 4 }
+
+- type: sunriseMartialMove
+  id: SunriseKravNeckChop
+  sequence: [{ kind: Grab, stageChanged: true }, Harm]
+  effects:
+  - !type:ModifyStatusEffect { effectProto: SunriseMartialMuted, time: 20, type: Set }
+
+- type: sunriseMartialMove
+  id: SunriseKravLungPunch
+  sequence: [Harm, Harm]
+  effects:
+  - !type:StaminaDamage { damage: 40 }
+  - !type:ModifyStatusEffect { effectProto: SunriseMartialBreathless, time: 10, type: Set }

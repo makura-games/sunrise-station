@@ -2,3 +2,10 @@
   id: SunriseGrabFinishers
   name: guide-entry-sunrise-grab-finishers
   text: "/ServerInfo/Guidebook/_Sunrise/Combat/GrabFinishers.xml"
+  children:
+  - SunriseMartialArts
+
+- type: guideEntry
+  id: SunriseMartialArts
+  name: guide-entry-sunrise-martial-arts
+  text: "/ServerInfo/Guidebook/_Sunrise/Combat/MartialArts.xml"

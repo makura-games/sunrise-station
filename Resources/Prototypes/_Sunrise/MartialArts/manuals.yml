@@ -1,0 +1,106 @@
+# Учебники для административного спавна.
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: SunriseMartialManualBase
+  components:
+  - type: Tag
+    tags: [Book]
+  - type: GuideHelp
+    guides: [SunriseMartialArts]
+
+- type: entity
+  parent: SunriseMartialManualBase
+  id: SunriseManualPTSR
+  name: PTSR manual
+  description: Shove and grab a standing opponent to trip them.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Books/martial_arts_books.rsi
+    state: ptsr
+  - type: SunriseTeachMartialArt
+    style: SunrisePTSR
+
+- type: entity
+  parent: SunriseMartialManualBase
+  id: SunriseManualCQC
+  name: CQC manual
+  description: Grab a standing opponent and strike to slam them down.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Books/cqcmanual.rsi
+    state: icon
+  - type: SunriseTeachMartialArt
+    style: SunriseCQC
+
+- type: entity
+  parent: SunriseMartialManualBase
+  id: SunriseManualSleepingCarp
+  name: scroll of the sleeping carp
+  description: Strike twice to deal slashing damage. Repeat without delay to increase it.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Books/carpscroll.rsi
+    state: scroll
+  - type: SunriseTeachMartialArt
+    style: SunriseSleepingCarp
+
+- type: entity
+  parent: SunriseMartialManualBase
+  id: SunriseManualCapoeira
+  name: capoeira manual
+  description: Keep moving to power up your kicks. Shove twice and strike for a circle kick.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Books/capoeira.rsi
+    state: capoeira
+  - type: SunriseTeachMartialArt
+    style: SunriseCapoeira
+
+- type: entity
+  parent: SunriseMartialManualBase
+  id: SunriseManualKungFuDragon
+  name: dragon kung fu manual
+  description: Two shoves in a row slow your opponent and drain their stamina.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Books/capoeira.rsi
+    state: dragon
+  - type: SunriseTeachMartialArt
+    style: SunriseKungFuDragon
+
+- type: entity
+  parent: SunriseMartialManualBase
+  id: SunriseManualNinjutsu
+  name: ninjutsu scroll
+  description: Wait five seconds without attacking to catch your opponent by surprise.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Books/capoeira.rsi
+    state: ninjutsu
+  - type: SunriseTeachMartialArt
+    style: SunriseNinjutsu
+
+- type: entity
+  parent: SunriseMartialManualBase
+  id: SunriseManualKravMaga
+  name: krav maga manual
+  description: Grab and strike to silence an opponent temporarily.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Books/martial_arts_books.rsi
+    state: kvm
+  - type: SunriseTeachMartialArt
+    style: SunriseKravMaga
+
+- type: entity
+  parent: SunriseMartialManualBase
+  id: SunriseManualBoxing
+  name: boxing manual
+  description: Strike twice within two seconds for a double jab. Use bare fists or boxing gloves.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Books/boxing.rsi
+    state: icon
+  - type: SunriseTeachMartialArt
+    style: SunriseBoxing

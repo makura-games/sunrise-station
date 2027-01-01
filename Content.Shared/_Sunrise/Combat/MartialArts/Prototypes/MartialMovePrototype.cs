@@ -51,6 +51,16 @@ public sealed partial class MartialMovePrototype : IPrototype, IInheritingProtot
     /// <summary>Разрешает приём по мёртвой цели.</summary>
     [DataField]
     public bool AllowDead;
+    /// <summary>Поза исполнителя перед завершающим действием.</summary>
+    [DataField] public bool? UserDown;
+    /// <summary>Поза противника перед завершающим действием.</summary>
+    [DataField] public bool? TargetDown;
+    /// <summary>Минимальная скорость исполнителя в тайлах в секунду.</summary>
+    [DataField] public float MinSpeed;
+    /// <summary>Требуемая готовность внезапной атаки.</summary>
+    [DataField] public bool? Surprise;
+    /// <summary>Нужен собственный удушающий захват живой истощённой цели.</summary>
+    [DataField] public bool RequireExhaustedHold;
     /// <summary>Эффекты для цели последнего шага или самого исполнителя, если цели нет.</summary>
     [DataField(required: true)]
     public EntityEffect[] Effects = default!;
@@ -71,6 +81,8 @@ public sealed partial class MartialMovePrototype : IPrototype, IInheritingProtot
             yield return $"{ID}.TargetPolicy = {TargetPolicy}";
         if (Consume is { } consume && !Enum.IsDefined(consume))
             yield return $"{ID}.Consume = {consume}";
+        if (!float.IsFinite(MinSpeed) || MinSpeed < 0)
+            yield return $"{ID}.MinSpeed = {MinSpeed}";
         if (!ValidTime(Cooldown))
             yield return $"{ID}.Cooldown = {Cooldown}";
         if (MaxGap is { } maxGap && !ValidTime(maxGap))

@@ -1,5 +1,6 @@
 using System.Numerics;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Mobs.Systems;
@@ -26,7 +27,8 @@ public enum SunriseCombatAction
 
 public readonly record struct CombatParticipant(MapCoordinates Position, Vector2 Velocity, bool Down,
     bool Alive = false, bool Unarmed = false, EntityUid? HeldTarget = null,
-    bool Dead = false, bool Critical = false, Vector2 Facing = default, SunriseGrabStage? HeldStage = null)
+    bool Dead = false, bool Critical = false, Vector2 Facing = default, SunriseGrabStage? HeldStage = null,
+    bool Exhausted = false)
 {
     public float Speed => Velocity.Length();
 }
@@ -65,6 +67,7 @@ public record struct SunriseBeforeMeleeDamageEvent(
     EntityUid Weapon,
     bool Wide,
     DamageSpecifier Damage,
+    bool Unarmed,
     CombatSnapshot? Snapshot = null,
     bool Primary = true);
 
@@ -111,7 +114,8 @@ public sealed partial class SharedCombatActionSystem : EntitySystem
         return new(_transform.GetMapCoordinates(uid), _physics.GetMapLinearVelocity(uid), _standing.IsDown(uid),
             _mobs.IsAlive(uid), IsUnarmed(uid), held, _mobs.IsDead(uid), _mobs.IsCritical(uid),
             _transform.GetWorldRotation(uid).ToWorldVec(),
-            held is { } target ? Comp<SunriseGrabbedComponent>(target).Stage : null);
+            held is { } target ? Comp<SunriseGrabbedComponent>(target).Stage : null,
+            TryComp<StaminaComponent>(uid, out var stamina) && stamina.Critical);
     }
 
     internal void ResolveAction(SunriseCombatResolvedEvent result)

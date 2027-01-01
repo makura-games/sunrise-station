@@ -1,0 +1,36 @@
+- type: sunriseMartialArt
+  id: SunriseBoxing
+  rules: SunriseBaseRules
+  name: sunrise-martial-boxing
+  comboWindow: 2
+  seriesCooldown: 3
+  gloveFamily: ClothingHandsGlovesBoxingBase
+  moves:
+  - SunriseBoxingDoubleJab
+  - SunriseBoxingBodyShot
+  - SunriseBoxingBreakaway
+
+- type: sunriseMartialMove
+  id: SunriseBoxingDoubleJab
+  sequence: [Harm, Harm]
+  userDown: false
+  targetDown: false
+  effects:
+  - !type:MartialImpact { gloved: false, blunt: 2 }
+  - !type:MartialImpact { gloved: true, stamina: 3 }
+
+- type: sunriseMartialMove
+  id: SunriseBoxingBodyShot
+  sequence: [Disarm, Harm]
+  userDown: false
+  targetDown: false
+  effects:
+  - !type:StaminaDamage { damage: 6 }
+
+- type: sunriseMartialMove
+  id: SunriseBoxingBreakaway
+  sequence: [Harm, Disarm]
+  userDown: false
+  targetDown: false
+  effects:
+  - !type:MartialSlow { status: SunriseBoxingSlow, duration: 1, factor: 0.9 }

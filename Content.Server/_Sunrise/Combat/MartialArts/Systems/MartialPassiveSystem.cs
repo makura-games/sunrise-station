@@ -35,7 +35,7 @@ public sealed partial class MartialPassiveSystem : EntitySystem
             return;
 
         if (args.Primary)
-            TryReact(args.User, args.Target, args.User == args.Weapon ? MartialTrigger.UnarmedHit : MartialTrigger.WeaponHit,
+            TryReact(args.User, args.Target, args.Unarmed ? MartialTrigger.UnarmedHit : MartialTrigger.WeaponHit,
                 MartialPhase.Before);
         TryReact(args.Target, args.User, MartialTrigger.IncomingAttack, MartialPhase.Before);
     }

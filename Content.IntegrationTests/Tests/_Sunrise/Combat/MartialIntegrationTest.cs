@@ -9,6 +9,8 @@ using Content.Server._Sunrise.Combat.MartialArts.Components;
 using Content.Server._Sunrise.Combat.MartialArts.Systems;
 using Content.Shared._Sunrise.Combat;
 using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
+using Content.Shared._Sunrise.Combat.MartialArts.Components;
+using Content.Shared.StatusEffectNew;
 using Content.Shared._Sunrise.Combat.MartialArts.Events;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared.CombatMode;
@@ -16,6 +18,7 @@ using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Interaction;
+using Content.Shared.Inventory;
 using Content.Shared.Movement.Components;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
@@ -36,6 +39,58 @@ public sealed class MartialIntegrationTest : InteractionTest
         PreTestAddOverride(Side.Server, SunriseCCVars.DamageNegativeVariance.Name, 0f);
         PreTestAddOverride(Side.Server, SunriseCCVars.MoodIncreasesSpeed.Name, false);
         PreTestAddOverride(Side.Server, SunriseCCVars.MoodDecreasesSpeed.Name, false);
+    }
+
+    [Test]
+    public async Task CapoeiraKickUpUsesTwoEmptyHandSelfDisarms()
+    {
+        await AddAtmosphere();
+        await AddGravity();
+        await SetCombatMode(true);
+        await Server.WaitPost(() =>
+        {
+            PrepareFighter(SPlayer);
+            Grants.GrantPermanent(SPlayer, "SunriseCapoeira", false);
+            SEntMan.System<SharedStunSystem>().TryKnockdown(SPlayer, TimeSpan.FromSeconds(10), force: true);
+        });
+        await RunTicks(5);
+        for (var i = 0; i < 2; i++)
+        {
+            await Client.WaitPost(() => CEntMan.RaisePredictiveEvent(new DisarmAttackEvent(Player, TargetCoords)));
+            await RunTicks(Ticks(1.5));
+        }
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(GetEvents<MartialMoveMatchedEvent>(SPlayer).Single().Move.ID, Is.EqualTo("SunriseCapoeiraKickUp"));
+            Assert.That(SEntMan.HasComponent<KnockedDownComponent>(SPlayer), Is.False);
+        });
+    }
+
+    [Test]
+    public async Task NeckSnapRequiresExhaustionBeforeTheHit()
+    {
+        await AddAtmosphere();
+        var target = ToServer(await SpawnTarget("MobHuman"));
+        var actions = SEntMan.System<SharedCombatActionSystem>();
+        await Server.WaitPost(() =>
+        {
+            PrepareFighter(SPlayer);
+            Grab(SPlayer, target);
+            SEntMan.System<SharedGrabSystem>().TryTightenGrab(SPlayer, target, SunriseGrabStage.Suffocate);
+            Grants.GrantPermanent(SPlayer, "SunriseCQC", false);
+            var snapshot = actions.Capture(SPlayer, target);
+            SEntMan.System<SharedStaminaSystem>().TakeStaminaDamage(target, 500);
+            var ev = new SunriseCombatResolvedEvent(actions.NextId(), SPlayer, target, SunriseCombatAction.UnarmedHit,
+                SPlayer, Snapshot: snapshot, DealtDamage: true);
+            SEntMan.EventBus.RaiseLocalEvent(SPlayer, ref ev);
+        });
+        await Server.WaitAssertion(() =>
+        {
+            var state = actions.Capture(SPlayer, target);
+            Assert.That(state.Stage, Is.EqualTo(SunriseGrabStage.Suffocate));
+            Assert.That(state.Target?.Exhausted, Is.True);
+            Assert.That(GetEvents<MartialMoveMatchedEvent>(SPlayer), Is.Empty);
+        });
     }
 
     private SharedMeleeWeaponSystem Melee => SEntMan.System<SharedMeleeWeaponSystem>();
@@ -389,44 +444,283 @@ public sealed class MartialIntegrationTest : InteractionTest
         });
     }
 
-    [TestCase("Heavy", "Light", 2.3f)]
-    [TestCase("Light", "Heavy", 1.7f)]
-    [TestCase("Average", "Average", 2f)]
-    public async Task JudoLockAndThrowUseRelativeMass(string attacker, string victim, float distance)
+    [TestCase("ClothingHandsGlovesBoxingRed")]
+    [TestCase("ClothingHandsGlovesCombat")]
+    [TestCase("ClothingHandsGlovesNorthStar")]
+    [TestCase("ClothingHandsGlovesColorYellow")]
+    public async Task JudoEyePokeWorksWithEquippedGloves(string prototype)
     {
-        await AddGravity();
-        var target = ToServer(await SpawnTarget("SunriseCombatUrist" + victim));
-        var user = await SpawnEntity("SunriseCombatUrist" + attacker, ToServer(TargetCoords).Offset(new Vector2(0.6f, 0)));
+        await AddAtmosphere();
+        var target = ToServer(await SpawnTarget("MobHuman"));
+        var gloves = await SpawnEntity(prototype, ToServer(TargetCoords));
+        var equipped = false;
         await Server.WaitPost(() =>
         {
-            PrepareFighter(user);
-            Grants.GrantPermanent(user, "SunriseCorporateJudo", false);
-            Melee.AttemptLightAttack(user, user, Weapon(user), target);
-            Weapon(user).NextAttack = TimeSpan.Zero;
-            Grab(user, target);
+            PrepareFighter(SPlayer);
+            Grants.GrantPermanent(SPlayer, "SunriseCorporateJudo", false);
+            equipped = SEntMan.System<InventorySystem>().TryEquip(SPlayer, gloves, "gloves", force: true);
+            if (!Melee.TryGetWeapon(SPlayer, out var weapon, out var melee))
+                return;
+
+            melee.NextAttack = TimeSpan.Zero;
+            Melee.AttemptLightAttack(SPlayer, weapon, melee, target);
+            melee.NextAttack = TimeSpan.Zero;
+            Melee.AttemptDisarmAttack(SPlayer, weapon, melee, target);
+            melee.NextAttack = TimeSpan.Zero;
+            Melee.AttemptLightAttack(SPlayer, weapon, melee, target);
         });
         await Server.WaitAssertion(() =>
         {
-            Assert.That(SEntMan.GetComponent<SunriseGrabbedComponent>(target).Stage, Is.EqualTo(SunriseGrabStage.Hard));
-            Assert.That(Runtime(user).Cooldowns.ContainsKey("SunriseJudoLock"), Is.True);
+            Assert.That(equipped, Is.True);
+            var hit = GetEvents<MartialInputEvent>(SPlayer).First().Context;
+            Assert.That(hit.Source, Is.EqualTo(prototype == "ClothingHandsGlovesColorYellow" ? SPlayer : gloves));
+            Assert.That(GetEvents<SunriseBeforeMeleeDamageEvent>(SPlayer).First().Unarmed, Is.True);
+            Assert.That(hit.Kind, Is.EqualTo(MartialInput.Harm));
+            Assert.That(hit.DealtDamage, Is.True);
+            Assert.That(GetEvents<MartialMoveMatchedEvent>(SPlayer).Single().Move.ID, Is.EqualTo("SunriseJudoEyePoke"));
+            Assert.That(SEntMan.System<StatusEffectsSystem>().TryGetTime(target, "StatusEffectBlindness", out var time), Is.True);
+            Assert.That((time.EndEffectTime!.Value - SGameTiming.CurTime).TotalSeconds, Is.EqualTo(15).Within(0.2));
         });
+    }
 
+    [TestCase("ClothingHandsGlovesBoxingRed", true)]
+    [TestCase("ClothingHandsGlovesCombat", false)]
+    [TestCase("ClothingHandsGlovesColorYellow", true)]
+    public async Task BoxingGloveFilterAndCooldown(string prototype, bool allowed)
+    {
+        await AddAtmosphere();
+        var target = ToServer(await SpawnTarget("MobHuman"));
+        var gloves = await SpawnEntity(prototype, ToServer(TargetCoords));
         await Server.WaitPost(() =>
         {
-            for (var i = 0; i < 2; i++)
+            PrepareFighter(SPlayer);
+            Grants.GrantPermanent(SPlayer, "SunriseBoxing", false);
+            SEntMan.System<InventorySystem>().TryEquip(SPlayer, gloves, "gloves", force: true);
+            if (!Melee.TryGetWeapon(SPlayer, out var weapon, out var melee))
+                return;
+
+            for (var i = 0; i < 3; i++)
             {
-                Weapon(user).NextAttack = TimeSpan.Zero;
-                Melee.AttemptLightAttack(user, user, Weapon(user), target);
+                melee.NextAttack = TimeSpan.Zero;
+                Melee.AttemptLightAttack(SPlayer, weapon, melee, target);
             }
         });
         await Server.WaitAssertion(() =>
         {
-            Assert.That(Runtime(user).Cooldowns.ContainsKey("SunriseJudoThrow"), Is.True);
-            Assert.That(Runtime(user).History, Is.Empty);
+            Assert.That(GetEvents<MartialInputEvent>(SPlayer).Count(), Is.EqualTo(3));
+            Assert.That(GetEvents<MartialMoveMatchedEvent>(SPlayer).Count(), Is.EqualTo(allowed ? 1 : 0));
+            var runtime = Runtime(SPlayer);
+            Assert.That(runtime.History, Is.Empty);
+            if (!allowed)
+                return;
+
+            var until = runtime.Cooldowns["SunriseBoxingDoubleJab"];
+            Assert.That((until - SGameTiming.CurTime).TotalSeconds, Is.EqualTo(3).Within(0.2));
+            Assert.That(runtime.Cooldowns["SunriseBoxingBreakaway"], Is.EqualTo(until));
+            Assert.That(runtime.Cooldowns["SunriseBoxingBodyShot"], Is.EqualTo(until));
+        });
+    }
+
+    [Test]
+    public async Task JudoThrowUsesShoveAndClearsIndicator()
+    {
+        await AddAtmosphere();
+        var target = ToServer(await SpawnTarget("MobHuman"));
+        await SetCombatMode(true);
+        await Server.WaitPost(() =>
+        {
+            PrepareFighter(SPlayer);
+            Grants.GrantPermanent(SPlayer, "SunriseCorporateJudo", false);
+            Grab(SPlayer, target);
+        });
+        await RunTicks(5);
+        await Client.WaitAssertion(() =>
+        {
+            var knowledge = CEntMan.GetComponent<MartialKnowledgeComponent>(CEntMan.GetEntity(Player));
+            Assert.That(knowledge.ComboSteps, Is.EqualTo(1));
+            Assert.That((knowledge.ComboEnds - SGameTiming.CurTime).TotalSeconds, Is.InRange(4d, 5d));
+        });
+        await Server.WaitPost(() =>
+        {
+            Weapon(SPlayer).NextAttack = TimeSpan.Zero;
+            Melee.AttemptDisarmAttack(SPlayer, SPlayer, Weapon(SPlayer), target);
+        });
+        await RunTicks(5);
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(SEntMan.HasComponent<KnockedDownComponent>(target), Is.True);
             Assert.That(SEntMan.HasComponent<SunriseGrabbedComponent>(target), Is.False);
-            var flight = SEntMan.GetComponent<ThrownItemComponent>(target);
-            var duration = (flight.LandTime - flight.ThrownTime)!.Value.TotalSeconds;
-            Assert.That(duration * 7, Is.EqualTo(distance).Within(0.001));
+            Assert.That(Runtime(SPlayer).History, Is.Empty);
+        });
+        await Client.WaitAssertion(() => Assert.That(
+            CEntMan.GetComponent<MartialKnowledgeComponent>(CEntMan.GetEntity(Player)).ComboSteps, Is.Zero));
+    }
+
+    [TestCase("SunriseCorporateJudo", "GD", "SunriseJudoThrow")]
+    [TestCase("SunriseCorporateJudo", "DG", "SunriseJudoDiscombobulate")]
+    [TestCase("SunriseCorporateJudo", "HDH", "SunriseJudoEyePoke")]
+    [TestCase("SunriseCorporateJudo", "DDG", "SunriseJudoWheel")]
+    [TestCase("SunrisePTSR", "DG", "SunrisePtsrSweep")]
+    [TestCase("SunrisePTSR", "HGD", "SunrisePtsrArmTwist")]
+    [TestCase("SunrisePTSR", "HDD", "SunrisePtsrBootKick")]
+    [TestCase("SunriseCQC", "GH", "SunriseCqcSlam")]
+    [TestCase("SunriseCQC", "HH", "SunriseCqcKick")]
+    [TestCase("SunriseCQC", "GG", "SunriseCqcRestrain")]
+    [TestCase("SunriseCQC", "DG", "SunriseCqcPressure")]
+    [TestCase("SunriseCQC", "DDH", "SunriseCqcConsecutive")]
+    [TestCase("SunriseCQC", "H", "SunriseCqcLegSweep")]
+    [TestCase("SunriseCQC", "H", "SunriseCqcNeckSnap")]
+    [TestCase("SunriseSleepingCarp", "HH", "SunriseCarpGnashingTeeth")]
+    [TestCase("SunriseSleepingCarp", "HG", "SunriseCarpKneeHaul")]
+    [TestCase("SunriseSleepingCarp", "HD", "SunriseCarpCrashingWaves")]
+    [TestCase("SunriseCapoeira", "GHH", "SunriseCapoeiraPushKick")]
+    [TestCase("SunriseCapoeira", "DDH", "SunriseCapoeiraCircleKick")]
+    [TestCase("SunriseCapoeira", "HHD", "SunriseCapoeiraSweepKick")]
+    [TestCase("SunriseCapoeira", "GHDH", "SunriseCapoeiraSpinKick")]
+    [TestCase("SunriseCapoeira", "SS", "SunriseCapoeiraKickUp")]
+    [TestCase("SunriseKungFuDragon", "DD", "SunriseDragonClaw")]
+    [TestCase("SunriseKungFuDragon", "DGH", "SunriseDragonTail")]
+    [TestCase("SunriseKungFuDragon", "DHH", "SunriseDragonStrike")]
+    [TestCase("SunriseNinjutsu", "HG", "SunriseNinjutsuBiteTheDust")]
+    [TestCase("SunriseNinjutsu", "DD", "SunriseNinjutsuDirtyKill")]
+    [TestCase("SunriseNinjutsu", "U", "SunriseNinjutsuTakedown")]
+    [TestCase("SunriseNinjutsu", "H", "SunriseNinjutsuAssassinate")]
+    [TestCase("SunriseNinjutsu", "H", "SunriseNinjutsuSwiftStrike")]
+    [TestCase("SunriseKravMaga", "DH", "SunriseKravLegSweep")]
+    [TestCase("SunriseKravMaga", "GH", "SunriseKravNeckChop")]
+    [TestCase("SunriseKravMaga", "HH", "SunriseKravLungPunch")]
+    [TestCase("SunriseBoxing", "HH", "SunriseBoxingDoubleJab")]
+    [TestCase("SunriseBoxing", "DH", "SunriseBoxingBodyShot")]
+    [TestCase("SunriseBoxing", "HD", "SunriseBoxingBreakaway")]
+    public async Task StyleComboAppliesEffects(string style, string sequence, string move)
+    {
+        await AddAtmosphere();
+        await AddGravity();
+        var target = ToServer(await SpawnTarget("MobHuman"));
+        var user = await SpawnEntity("MobHuman", ToServer(TargetCoords).Offset(new Vector2(0.6f, 0)));
+        var actions = SEntMan.System<SharedCombatActionSystem>();
+        var status = SEntMan.System<StatusEffectsSystem>();
+        var stun = SEntMan.System<SharedStunSystem>();
+        var stamina = SEntMan.System<SharedStaminaSystem>();
+        var item = await SpawnEntity("Crowbar", ToServer(TargetCoords));
+        await RunTicks(5);
+        await Server.WaitPost(() =>
+        {
+            PrepareFighter(user);
+            if (move == "SunriseCqcNeckSnap")
+            {
+                Grab(user, target);
+                SEntMan.System<SharedGrabSystem>().TryTightenGrab(user, target, SunriseGrabStage.Suffocate);
+                stamina.TakeStaminaDamage(target, 500);
+            }
+            if (move is "SunriseCqcLegSweep" or "SunriseCapoeiraKickUp")
+                stun.TryKnockdown(user, TimeSpan.FromSeconds(10), force: true);
+            if (move is "SunriseJudoWheel" or "SunrisePtsrBootKick" or "SunriseDragonStrike"
+                or "SunriseNinjutsuDirtyKill" or "SunriseNinjutsuSwiftStrike")
+                stun.TryKnockdown(target, TimeSpan.FromSeconds(10), force: true);
+            if (move == "SunriseCqcPressure")
+                HandSys.TryPickupAnyHand(target, item);
+
+            Grants.GrantPermanent(user, style, false);
+            if (move is "SunriseNinjutsuSwiftStrike" or "SunriseNinjutsuBiteTheDust")
+                SEntMan.EnsureComponent<MartialRuntimeComponent>(user).SurpriseReady = SGameTiming.CurTime + TimeSpan.FromSeconds(5);
+
+            // Захват проводим через систему подтягивания. Остальные шаги подаём после базового действия,
+            // чтобы измерять только добавку приёма и не сдвигать цель штатными толчками.
+            foreach (var key in sequence)
+            {
+                Weapon(user).NextAttack = TimeSpan.Zero;
+                if (key == 'G')
+                {
+                    Grab(user, target);
+                    continue;
+                }
+
+                var kind = key switch
+                {
+                    'H' => SunriseCombatAction.UnarmedHit,
+                    'D' => SunriseCombatAction.Disarm,
+                    'S' => SunriseCombatAction.SelfDisarm,
+                    'U' => SunriseCombatAction.Hug,
+                    _ => throw new ArgumentOutOfRangeException(nameof(sequence)),
+                };
+                var victim = key == 'S' ? user : target;
+                var snapshot = actions.Capture(user, victim);
+                if (style == "SunriseCapoeira")
+                    snapshot = snapshot with { User = snapshot.User with { Velocity = new Vector2(5, 0) } };
+                var ev = new SunriseCombatResolvedEvent(actions.NextId(), user, victim, kind, user,
+                    Snapshot: snapshot, DealtDamage: key == 'H');
+                SEntMan.EventBus.RaiseLocalEvent(user, ref ev);
+            }
+        });
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(GetEvents<MartialMoveMatchedEvent>(user).Last().Move.ID, Is.EqualTo(move));
+            var loss = stamina.GetStaminaDamage(target);
+            var damage = Damage(target).GetTotal().Float();
+            var down = SEntMan.HasComponent<KnockedDownComponent>(target);
+            switch (move)
+            {
+                case "SunriseNinjutsuDirtyKill":
+                    Assert.That(damage, Is.EqualTo(40).Within(0.1));
+                    break;
+                case "SunriseJudoWheel":
+                    Assert.That(SEntMan.GetComponent<SunriseGrabbedComponent>(target).Stage, Is.EqualTo(SunriseGrabStage.Suffocate));
+                    Assert.That(loss, Is.EqualTo(60).Within(0.1));
+                    break;
+                case "SunriseJudoEyePoke":
+                    Assert.That(status.HasStatusEffect(target, "StatusEffectBlindness"), Is.True);
+                    break;
+                case "SunriseJudoDiscombobulate":
+                case "SunriseDragonClaw":
+                case "SunriseCapoeiraCircleKick":
+                case "SunriseNinjutsuTakedown":
+                    Assert.That(status.HasStatusEffect(target, "SunriseMartialSlow"), Is.True);
+                    break;
+                case "SunriseBoxingBreakaway":
+                    Assert.That(status.HasStatusEffect(target, "SunriseBoxingSlow"), Is.True);
+                    break;
+                case "SunriseKravLungPunch":
+                    Assert.That(status.HasStatusEffect(target, "SunriseMartialBreathless"), Is.True);
+                    break;
+                case "SunriseKravNeckChop":
+                    Assert.That(status.HasStatusEffect(target, "SunriseMartialMuted"), Is.True);
+                    Assert.That(actions.HeldTarget(user), Is.EqualTo(target));
+                    break;
+                case "SunriseCqcPressure":
+                    Assert.That(HandSys.IsHolding(user, item), Is.True);
+                    break;
+                case "SunriseCqcRestrain":
+                    Assert.That(actions.HeldTarget(user), Is.EqualTo(target));
+                    Assert.That(down, Is.True);
+                    break;
+                case "SunriseCqcLegSweep":
+                case "SunriseCapoeiraKickUp":
+                    Assert.That(SEntMan.HasComponent<KnockedDownComponent>(user), Is.False);
+                    break;
+                case "SunriseCqcKick":
+                case "SunrisePtsrBootKick":
+                case "SunriseCarpCrashingWaves":
+                case "SunriseCapoeiraPushKick":
+                    Assert.That(SEntMan.HasComponent<ThrownItemComponent>(target), Is.True);
+                    break;
+                case "SunriseCqcNeckSnap":
+                case "SunriseCarpGnashingTeeth":
+                case "SunriseBoxingDoubleJab":
+                case "SunriseNinjutsuAssassinate":
+                case "SunriseDragonStrike":
+                    Assert.That(damage, Is.Positive);
+                    break;
+                case "SunrisePtsrArmTwist":
+                case "SunriseBoxingBodyShot":
+                case "SunriseNinjutsuSwiftStrike":
+                case "SunriseCqcConsecutive":
+                    Assert.That(loss, Is.Positive);
+                    break;
+                default:
+                    Assert.That(down, Is.True);
+                    break;
+            }
         });
     }
 }

@@ -1,0 +1,56 @@
+- type: sunriseMartialArt
+  id: SunriseCapoeira
+  rules: SunriseBaseRules
+  name: sunrise-martial-capoeira
+  emptySelfDisarm: true
+  moves:
+  - SunriseCapoeiraPushKick
+  - SunriseCapoeiraCircleKick
+  - SunriseCapoeiraSweepKick
+  - SunriseCapoeiraSpinKick
+  - SunriseCapoeiraKickUp
+
+- type: sunriseMartialMove
+  id: SunriseCapoeiraPushKick
+  sequence: [Grab, Harm, Harm]
+  userDown: false
+  targetDown: false
+  effects:
+  - !type:MartialReleaseGrab {}
+  - !type:MartialManeuver { distance: 1, scaleBySpeed: true }
+  - !type:MartialImpact { recover: 30, knockdown: 2, scaleBySpeed: true, expose: true }
+
+- type: sunriseMartialMove
+  id: SunriseCapoeiraCircleKick
+  sequence: [Disarm, Disarm, Harm]
+  userDown: false
+  effects:
+  - !type:MartialImpact { recover: 40, blunt: 15, scaleBySpeed: true }
+  - !type:MartialSlow { status: SunriseMartialSlow, duration: 2, scaleBySpeed: true }
+
+- type: sunriseMartialMove
+  id: SunriseCapoeiraSweepKick
+  sequence: [Harm, Harm, Disarm]
+  userDown: false
+  minSpeed: 2
+  effects:
+  - !type:MartialImpact { recover: 60, blunt: 10, knockdown: 1, scaleBySpeed: true, haste: 5 }
+
+- type: sunriseMartialMove
+  id: SunriseCapoeiraSpinKick
+  sequence: [Grab, Harm, Disarm, Harm]
+  userDown: false
+  targetDown: false
+  minSpeed: 2
+  effects:
+  - !type:MartialReleaseGrab {}
+  - !type:MartialManeuver { flip: true }
+  - !type:MartialImpact { recover: 100, blunt: 25, knockdown: 2, scaleBySpeed: true, haste: 5 }
+
+- type: sunriseMartialMove
+  id: SunriseCapoeiraKickUp
+  sequence: [SelfDisarm, SelfDisarm]
+  targetPolicy: Self
+  userDown: true
+  effects:
+  - !type:MartialManeuver { stand: true }

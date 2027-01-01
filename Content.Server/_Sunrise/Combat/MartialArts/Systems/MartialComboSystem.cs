@@ -6,6 +6,7 @@ using Content.Shared._Sunrise.Combat.MartialArts.Events;
 using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
 using Content.Shared._Sunrise.Combat.MartialArts.Systems;
 using Content.Shared.CombatMode;
+using Content.Shared.Weapons.Melee;
 using Content.Shared.EntityConditions;
 using Content.Shared.EntityEffects;
 using Content.Shared.Mobs;
@@ -17,6 +18,7 @@ namespace Content.Server._Sunrise.Combat.MartialArts.Systems;
 
 public sealed partial class MartialComboSystem : EntitySystem
 {
+    [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedMartialPrototypeSystem _styles = default!;
     [Dependency] private SharedCombatActionSystem _actions = default!;
@@ -27,6 +29,7 @@ public sealed partial class MartialComboSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        InitializeTechniques();
         SubscribeLocalEvent<MartialKnowledgeComponent, MartialInputEvent>(OnInput);
         SubscribeLocalEvent<MartialRuntimeComponent, MartialKnowledgeChangedEvent>(OnChanged);
         SubscribeLocalEvent<MartialRuntimeComponent, CombatModeChangedEvent>(OnCombat);
@@ -42,17 +45,43 @@ public sealed partial class MartialComboSystem : EntitySystem
             && _styles.TryGetArt(style, out var art) && art.Moves.Length > 0 && _mobs.IsAlive(ent.Owner))
         {
             var runtime = EnsureComp<MartialRuntimeComponent>(ent.Owner);
-            if (!runtime.Executing)
-                TryMatch(ent.Owner, runtime, art, args.Context);
+            if (runtime.Executing)
+                return;
+
+            var input = args.Context;
+            if (art.SurpriseDelay is { } delay)
+            {
+                input = input with { Surprise = input.Time >= runtime.SurpriseReady };
+                runtime.SurpriseReady = input.Time + TimeSpan.FromSeconds(delay);
+                Reveal(ent.Owner);
+            }
+
+            // Удар режущим оружием допускает одиночный приём, но прерывает безоружную серию.
+            if (input.Kind == MartialInput.WeaponHit && art.SurpriseDelay != null
+                && TryComp<MeleeWeaponComponent>(input.Source, out var weapon)
+                && weapon.Damage.DamageDict.TryGetValue("Slash", out var slash) && slash > 0)
+            {
+                Reset(runtime);
+                input = input with { Kind = MartialInput.Harm, Cutting = true };
+            }
+
+            TryMatch(ent.Owner, runtime, art, input);
+            if (input.Cutting)
+                Reset(runtime);
+            UpdateIndicator(ent.Owner, runtime);
         }
     }
 
     private void OnChanged(Entity<MartialRuntimeComponent> ent, ref MartialKnowledgeChangedEvent args)
     {
+        ent.Comp.Repetitions = 0;
+        ent.Comp.Power = 1;
+        ent.Comp.SurpriseReady = TimeSpan.Zero;
         if (args.Active == null && args.Previous is { } previous && !_mobs.IsAlive(ent.Owner)
             && _styles.TryGetArt(previous, out _))
         {
             ent.Comp.SuspendedStyle = previous;
+            ClearIndicator(ent.Owner);
             if (_mobs.IsDead(ent.Owner))
                 ResetOnDeath(ent.Comp, previous);
             return;
@@ -61,9 +90,11 @@ public sealed partial class MartialComboSystem : EntitySystem
         if (args.Active != null && args.Active == ent.Comp.SuspendedStyle)
         {
             ent.Comp.SuspendedStyle = null;
+            UpdateIndicator(ent.Owner, ent.Comp);
             return;
         }
         Reset(ent.Comp);
+        ClearIndicator(ent.Owner);
     }
 
     private void OnShutdown(Entity<MartialKnowledgeComponent> ent, ref ComponentShutdown args)
@@ -76,7 +107,10 @@ public sealed partial class MartialComboSystem : EntitySystem
     {
         if (!args.IsInCombatMode && TryComp<MartialKnowledgeComponent>(ent.Owner, out var knowledge)
             && knowledge.Active is { } style && _styles.ResolveSettings(style).ResetOn.Contains(MartialReset.LeaveCombat))
+        {
             Reset(ent.Comp);
+            ClearIndicator(ent.Owner);
+        }
     }
 
     private void OnMobStateChanged(Entity<MartialRuntimeComponent> ent, ref MobStateChangedEvent args)
@@ -101,14 +135,21 @@ public sealed partial class MartialComboSystem : EntitySystem
             return;
 
         var query = AllEntityQuery<MartialRuntimeComponent>();
-        while (query.MoveNext(out _, out var runtime))
+        while (query.MoveNext(out var uid, out var runtime))
+        {
             Reset(runtime);
+            ClearIndicator(uid);
+        }
     }
 
     private void OnUnpaused(Entity<MartialRuntimeComponent> ent, ref EntityUnpausedEvent args)
     {
         var runtime = ent.Comp;
         var pause = args.PausedTime;
+        runtime.SurpriseReady += pause;
+        runtime.PowerEnds += pause;
+        runtime.StillSince += pause;
+        runtime.LastStrike += pause;
         for (var i = 0; i < runtime.History.Count; i++)
         {
             var step = runtime.History[i];
@@ -118,13 +159,18 @@ public sealed partial class MartialComboSystem : EntitySystem
             runtime.Cooldowns[move] = time + pause;
         foreach (var (passive, time) in runtime.PassiveCooldowns)
             runtime.PassiveCooldowns[passive] = time + pause;
+        UpdateIndicator(ent.Owner, runtime);
     }
 
     private void TryMatch(EntityUid user, MartialRuntimeComponent runtime, MartialArtPrototype art,
         MartialActionContext input)
     {
         var settings = _styles.ResolveSettings(art.ID);
-        if (input.Kind == MartialInput.WeaponHit && settings.ResetOn.Contains(MartialReset.WeaponHit)
+        if (art.SeriesCooldown > 0 && runtime.Cooldowns.GetValueOrDefault(art.Moves[0]) > input.Time
+            || input.Kind == MartialInput.Harm && input.Source != user && art.GloveFamily is { } family
+                && (!TryPrototype(input.Source, out var source) ||
+                    !_prototypes.EnumerateAllParents<EntityPrototype>(source.ID, true).Any(p => p.id == family))
+            || input.Kind == MartialInput.WeaponHit && settings.ResetOn.Contains(MartialReset.WeaponHit)
             || input.Kind == MartialInput.Miss && settings.ResetOn.Contains(MartialReset.Miss))
         {
             Reset(runtime);
@@ -136,6 +182,13 @@ public sealed partial class MartialComboSystem : EntitySystem
             return;
 
         var window = TimeSpan.FromSeconds(settings.ComboWindow);
+        if (input.Kind == MartialInput.Harm)
+        {
+            if (input.Time - runtime.LastStrike >= window || runtime.History.Count > 0 && runtime.History[^1].Target != input.Target)
+                runtime.Repetitions = 0;
+            runtime.LastStrike = input.Time;
+        }
+
         var targetChanged = AppendInput(runtime, input, window, settings.HistorySize);
         var candidates = GetCandidates(runtime, art, window);
         if (targetChanged && settings.ResetOn.Contains(MartialReset.TargetChange)
@@ -191,6 +244,15 @@ public sealed partial class MartialComboSystem : EntitySystem
     private bool CanSelect(MartialRuntimeComponent runtime, MartialMovePrototype move, int start, int end)
     {
         var input = runtime.History[end - 1];
+        if (input.Cutting && move.Surprise == null
+            || move.UserDown is { } down && input.UserState.Down != down
+            || move.TargetDown is { } prone && input.TargetState?.Down != prone
+            || input.UserState.Speed < move.MinSpeed
+            || move.Surprise is { } ready && input.Surprise != ready
+            || move.RequireExhaustedHold && (input.Stage != SunriseGrabStage.Suffocate
+                || input.TargetState is not { Alive: true, Exhausted: true } || _actions.HeldTarget(input.User) != input.Target))
+            return false;
+
         if (input.Target is { } target && (TerminatingOrDeleted(target) || !move.AllowDead && _mobs.IsDead(target)))
             return false;
 
@@ -214,6 +276,7 @@ public sealed partial class MartialComboSystem : EntitySystem
 
         var input = runtime.History[end - 1];
         var ev = new MartialMoveMatchedEvent(move, input);
+        runtime.SurpriseOpener = runtime.History[start].Surprise;
         runtime.Executing = true;
         try
         {
@@ -229,8 +292,16 @@ public sealed partial class MartialComboSystem : EntitySystem
         finally
         {
             runtime.Executing = false;
+            runtime.SurpriseOpener = false;
         }
 
+        var art = _styles.Catalog.Arts[style];
+        if (art.SeriesCooldown > 0)
+        {
+            var until = _timing.CurTime + TimeSpan.FromSeconds(art.SeriesCooldown);
+            foreach (var id in art.Moves)
+                runtime.Cooldowns[id] = until;
+        }
         if (move.Cooldown > 0)
             runtime.Cooldowns[move.ID] = _timing.CurTime + TimeSpan.FromSeconds(move.Cooldown);
 
@@ -249,6 +320,60 @@ public sealed partial class MartialComboSystem : EntitySystem
                 break;
         }
         return true;
+    }
+
+    private void UpdateIndicator(EntityUid user, MartialRuntimeComponent runtime)
+    {
+        if (!TryComp<MartialKnowledgeComponent>(user, out var knowledge) || knowledge.Active is not { } style)
+            return;
+
+        if (runtime.History.Count == 0 || !_styles.TryGetArt(style, out var art))
+        {
+            ClearIndicator(user);
+            return;
+        }
+
+        var window = TimeSpan.FromSeconds(_styles.ResolveSettings(style).ComboWindow);
+        var steps = 0;
+        // Для шкалы достаточно незавершённых серий. Условия эффектов повторно не проверяем.
+        var history = runtime.History;
+        foreach (var id in art.Moves)
+        {
+            var move = _styles.Catalog.Moves[id];
+            if (move.Sequence.Length <= steps + 1 || !_styles.CanUseMove(user, id))
+                continue;
+
+            for (var length = Math.Min(history.Count, move.Sequence.Length - 1); length > steps; length--)
+            {
+                var start = history.Count - length;
+                if (runtime.Cooldowns.GetValueOrDefault(id) > history[start].Time
+                    || !MartialMatcher.Matches(move, history, start, history.Count, window))
+                    continue;
+
+                steps = length;
+                break;
+            }
+        }
+
+        if (steps == 0)
+        {
+            ClearIndicator(user);
+            return;
+        }
+
+        knowledge.ComboSteps = steps;
+        knowledge.ComboEnds = runtime.History[^1].Time + window;
+        Dirty(user, knowledge);
+    }
+
+    private void ClearIndicator(EntityUid user)
+    {
+        if (!TryComp<MartialKnowledgeComponent>(user, out var knowledge) || knowledge.ComboSteps == 0)
+            return;
+
+        knowledge.ComboSteps = 0;
+        knowledge.ComboEnds = TimeSpan.Zero;
+        Dirty(user, knowledge);
     }
 
     private static void Reset(MartialRuntimeComponent runtime)

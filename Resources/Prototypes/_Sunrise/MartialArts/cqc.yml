@@ -1,0 +1,67 @@
+- type: sunriseMartialArt
+  id: SunriseCQC
+  rules: SunriseBaseRules
+  name: sunrise-martial-cqc
+  moves:
+  - SunriseCqcSlam
+  - SunriseCqcKick
+  - SunriseCqcRestrain
+  - SunriseCqcPressure
+  - SunriseCqcConsecutive
+  - SunriseCqcLegSweep
+  - SunriseCqcNeckSnap
+
+- type: sunriseMartialMove
+  id: SunriseCqcSlam
+  sequence: [Grab, Harm]
+  targetDown: false
+  effects:
+  - !type:MartialReleaseGrab {}
+  - !type:MartialImpact { blunt: 10, knockdown: 12 }
+
+- type: sunriseMartialMove
+  id: SunriseCqcKick
+  sequence: [Harm, Harm]
+  effects:
+  - !type:MartialReleaseGrab { optional: true }
+  - !type:MartialManeuver { distance: 3 }
+  - !type:MartialImpact { down: false, stamina: 25 }
+  - !type:MartialImpact { down: true, blunt: 10, stamina: 55, sleepExhausted: 10 }
+
+- type: sunriseMartialMove
+  id: SunriseCqcRestrain
+  sequence: [Grab, Grab]
+  effects:
+  - !type:MartialImpact { stamina: 30, knockdown: 10 }
+
+- type: sunriseMartialMove
+  id: SunriseCqcPressure
+  sequence: [Disarm, Grab]
+  effects:
+  - !type:MartialManeuver { disarm: true, take: true }
+  - !type:StaminaDamage { damage: 65 }
+
+- type: sunriseMartialMove
+  id: SunriseCqcConsecutive
+  sequence: [Disarm, Disarm, Harm]
+  effects:
+  - !type:MartialImpact { blunt: 10, stamina: 70 }
+
+- type: sunriseMartialMove
+  id: SunriseCqcLegSweep
+  sequence: [Harm]
+  userDown: true
+  targetDown: false
+  priority: 5
+  effects:
+  - !type:MartialManeuver { stand: true }
+  - !type:MartialImpact { knockdown: 5 }
+
+- type: sunriseMartialMove
+  id: SunriseCqcNeckSnap
+  sequence: [Harm]
+  requireExhaustedHold: true
+  priority: 10
+  effects:
+  - !type:MartialReleaseGrab {}
+  - !type:MartialImpact { lethal: true }

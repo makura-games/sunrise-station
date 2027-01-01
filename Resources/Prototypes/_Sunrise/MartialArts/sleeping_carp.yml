@@ -1,0 +1,31 @@
+- type: sunriseMartialArt
+  id: SunriseSleepingCarp
+  rules: SunriseBaseRules
+  name: sunrise-martial-sleeping-carp
+  moves:
+  - SunriseCarpGnashingTeeth
+  - SunriseCarpKneeHaul
+  - SunriseCarpCrashingWaves
+
+- type: sunriseMartialMove
+  id: SunriseCarpGnashingTeeth
+  sequence: [Harm, Harm]
+  effects:
+  - !type:MartialImpact { slash: 20, increment: 5 }
+
+- type: sunriseMartialMove
+  id: SunriseCarpKneeHaul
+  sequence: [Harm, Grab]
+  effects:
+  - !type:MartialReleaseGrab {}
+  - !type:MartialImpact { down: false, blunt: 10, stamina: 60, knockdown: 6 }
+  - !type:MartialImpact { down: true, blunt: 5, stamina: 40 }
+  - !type:MartialManeuver { disarm: true }
+
+- type: sunriseMartialMove
+  id: SunriseCarpCrashingWaves
+  sequence: [Harm, Disarm]
+  targetDown: false
+  effects:
+  - !type:MartialReleaseGrab { optional: true }
+  - !type:MartialManeuver { distance: 4, speed: 7 }

@@ -1,0 +1,29 @@
+- type: entity
+  parent: StatusEffectSlowdown
+  id: SunriseMartialSlow
+  name: martial slowdown
+
+- type: entity
+  parent: StatusEffectSlowdown
+  id: SunriseBoxingSlow
+  name: boxing slowdown
+
+- type: entity
+  parent: [ MutedStatusEffectBase, MobStatusEffectDebuff ]
+  id: SunriseMartialMuted
+  name: throat strike
+
+- type: entity
+  parent: MobStatusEffectDebuff
+  id: SunriseMartialBreathless
+  name: winded
+
+- type: entity
+  parent: MobStatusEffectBase
+  id: SunriseMartialHaste
+  name: accelerated attacks
+
+- type: entity
+  parent: MobStatusEffectDebuff
+  id: SunriseMartialExposed
+  name: melee vulnerability

@@ -16,7 +16,9 @@ public readonly record struct MartialActionContext(
     SunriseGrabStage? PreviousStage,
     SunriseGrabStage? Stage,
     bool Wide,
-    bool DealtDamage)
+    bool DealtDamage,
+    bool Surprise = false,
+    bool Cutting = false)
 {
     public bool StageChanged => PreviousStage != Stage;
 }
