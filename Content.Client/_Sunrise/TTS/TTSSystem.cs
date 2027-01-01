@@ -346,7 +346,7 @@ public sealed partial class TTSSystem : EntitySystem
         if (_volume == 0)
             return;
 
-        var audioRes = AddTtsAudioResource(ev.SoundData);
+        var audioRes = AddTtsAudioResource(ev.Data);
 
         if (audioRes == null)
             return;

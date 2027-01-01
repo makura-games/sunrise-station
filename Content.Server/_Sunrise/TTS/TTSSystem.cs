@@ -32,6 +32,7 @@ public sealed partial class TTSSystem : EntitySystem
 
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private TTSManager _ttsManager = default!;
+    [Dependency] private TtsTransferManager _transfer = default!;
     [Dependency] private SharedTransformSystem _xforms = default!;
     [Dependency] private IRobustRandom _rng = default!;
     [Dependency] private ISharedPlayerManager _player = default!;
@@ -201,7 +202,7 @@ public sealed partial class TTSSystem : EntitySystem
             return;
 
         var recipients = Filter.Entities(args.Receivers.ToArray()).RemovePlayers(_ignoredRecipients);
-        RaiseNetworkEvent(new PlayTTSEvent(soundData, null, false), recipients);
+        _transfer.Send(new PlayTTSEvent(soundData, null, false), recipients, "collective_mind");
     }
 
     private bool GetVoicePrototype(ProtoId<TTSVoicePrototype>? voiceId, [NotNullWhen(true)] out TTSVoicePrototype? voicePrototype)
@@ -305,7 +306,7 @@ public sealed partial class TTSSystem : EntitySystem
             if (heardSpeakers.Count > 0)
             {
                 var evMulti = new PlayMultiSpeakerTTSEvent(heardSpeakers, ev.TtsData, volumeModifier: AnnouncementTtsVolumeModifier);
-                RaiseNetworkEvent(evMulti, actor.PlayerSession);
+                _transfer.Send(evMulti, actor.PlayerSession, "announcement");
             }
         }
     }
@@ -359,7 +360,7 @@ public sealed partial class TTSSystem : EntitySystem
 
         var netEntity = GetNetEntity(uid);
 
-        RaiseNetworkEvent(new PlayTTSEvent(soundData, netEntity), recipients);
+        _transfer.Send(new PlayTTSEvent(soundData, netEntity), recipients, "say");
     }
 
     private async void HandleWhisper(EntityUid uid, string message, TTSVoicePrototype voicePrototype)
@@ -406,7 +407,7 @@ public sealed partial class TTSSystem : EntitySystem
                 GetNetEntity(uid),
                 false,
                 WhisperVoiceVolumeModifier * (1f - distanceSquared / WhisperVoiceRangeSquared));
-            RaiseNetworkEvent(ttsEvent, session);
+            _transfer.Send(ttsEvent, session, "whisper");
         }
     }
 
@@ -422,7 +423,7 @@ public sealed partial class TTSSystem : EntitySystem
         foreach (var receiver in uids)
         {
             if (TryGetRadioListener(receiver, channelId, out var session, out var volume))
-                RaiseNetworkEvent(new PlayTTSEvent(soundData, null, true, volume), session);
+                _transfer.Send(new PlayTTSEvent(soundData, null, true, volume), session, "radio");
         }
     }
 
