@@ -15,10 +15,12 @@ public struct IsRoleAllowedEvent(
     ICommonSession player,
     List<ProtoId<JobPrototype>>? jobs,
     List<ProtoId<AntagPrototype>>? antags,
-    bool cancelled = false)
+    bool cancelled = false,
+    bool isGhostRole = false) // Sunrise edit - добавление флага гост-роли
 {
     public readonly ICommonSession Player = player;
     public readonly List<ProtoId<JobPrototype>>? Jobs = jobs;
     public readonly List<ProtoId<AntagPrototype>>? Antags = antags;
     public bool Cancelled = cancelled;
+    public readonly bool IsGhostRole = isGhostRole; // Sunrise edit - флаг проверки гост-роли
 }

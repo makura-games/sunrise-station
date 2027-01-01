@@ -10,13 +10,6 @@
     - !type:DepartmentTimeRequirement
       department: Security
       time: 7200 # 2 hrs
-    - !type:TraitsRequirement
-      inverted: true
-      traits:
-      - Blindness
-      - Narcolepsy
-      - Muted
-      - ImpairedMobility
   icon: "JobIconPrisonChef"
   startingGear: PrisonChefGear
   overrideConsoleVisibility: false

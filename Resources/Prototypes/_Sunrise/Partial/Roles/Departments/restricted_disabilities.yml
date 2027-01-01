@@ -29,4 +29,9 @@
   id: Law
   requirements:
   - *restrictedDisabilities
+
+- type: !PartialOnly department
+  id: PlanetPrisonSecurity
+  requirements:
+  - *restrictedDisabilities
 #endregion

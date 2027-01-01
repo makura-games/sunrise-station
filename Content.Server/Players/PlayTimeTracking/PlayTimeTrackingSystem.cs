@@ -186,7 +186,10 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
 
     private void OnIsRoleAllowed(ref IsRoleAllowedEvent ev)
     {
-        if (!IsAllowed(ev.Player, ev.Jobs) || !IsAllowed(ev.Player, ev.Antags))
+        // Sunrise added start - передача флага гост-роли при проверке требований
+        // if (!IsAllowed(ev.Player, ev.Jobs) || !IsAllowed(ev.Player, ev.Antags))
+        if (!IsAllowed(ev.Player, ev.Jobs, ev.IsGhostRole) || !IsAllowed(ev.Player, ev.Antags))
+        // Sunrise added end
             ev.Cancelled = true;
     }
 
@@ -201,14 +204,14 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
     /// <param name="player">The player.</param>
     /// <param name="jobs">A list of role prototype IDs</param>
     /// <returns>Returns true if all requirements were met or there were no requirements.</returns>
-    public bool IsAllowed(ICommonSession player, List<ProtoId<JobPrototype>>? jobs)
+    public bool IsAllowed(ICommonSession player, List<ProtoId<JobPrototype>>? jobs, bool isGhostRole = false) // Sunrise edit - добавление флага гост-роли
     {
         if (jobs is null)
             return true;
 
         foreach (var job in jobs)
         {
-            if (!IsAllowed(player, job))
+            if (!IsAllowed(player, job, isGhostRole)) // Sunrise edit - передача флага гост-роли
                 return false;
         }
 
@@ -241,7 +244,7 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
     /// <param name="player">The player.</param>
     /// <param name="job">A list of role prototype IDs</param>
     /// <returns>Returns true if all requirements were met or there were no requirements.</returns>
-    public bool IsAllowed(ICommonSession player, ProtoId<JobPrototype> job)
+    public bool IsAllowed(ICommonSession player, ProtoId<JobPrototype> job, bool isGhostRole = false) // Sunrise edit - добавление флага гост-роли
     {
         if (!_cfg.GetCVar(CCVars.GameRoleTimers))
             return true;
@@ -258,6 +261,12 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
             : [];
         // Sunrise-Sponsors-End
 
+        // Sunrise added start - не проверять черты профиля для гост-ролей
+        var profile = isGhostRole
+            ? null
+            : (HumanoidCharacterProfile?) _preferencesManager.GetPreferences(player.UserId).SelectedCharacter;
+        // Sunrise added end
+
         var requirements = _roles.GetRoleRequirements(job);
         return JobRequirements.TryRequirementsMet(
             requirements,
@@ -265,8 +274,7 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
             out _,
             EntityManager,
             ProtoMan,
-            (HumanoidCharacterProfile?)
-            _preferencesManager.GetPreferences(player.UserId).SelectedCharacter,
+            profile, // Sunrise edit - передача null вместо профиля для гост-ролей
             job.Id,
             sponsorPrototypes);
     }

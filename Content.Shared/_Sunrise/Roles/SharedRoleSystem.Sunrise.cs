@@ -1,6 +1,4 @@
 using System.Linq;
-using Content.Shared.Roles.Jobs;
-using Robust.Shared.Prototypes;
 
 // ReSharper disable once CheckNamespace
 namespace Content.Shared.Roles;
