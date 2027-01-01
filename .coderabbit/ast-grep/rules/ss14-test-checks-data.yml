@@ -1,7 +1,7 @@
 id: ss14-test-checks-data
 language: CSharp
 severity: warning
-message: "This assertion only checks that a prototype or a string exists. Remove it or test the behavior that depends on it."
+message: "Проверка смотрит только, что прототип или строка существует. Удалите её или проверьте поведение, которое от них зависит."
 note: "Per `ss14-tests-authoring`, the YAML linter and `check_locale.py` already find missing prototypes and strings. Loops that check all prototypes are not reported."
 files:
   - "Content.Tests/**/*.cs"

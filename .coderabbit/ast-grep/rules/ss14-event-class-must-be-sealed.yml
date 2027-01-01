@@ -1,7 +1,7 @@
 id: ss14-event-class-must-be-sealed
 language: CSharp
 severity: error
-message: "Event classes should be `sealed`."
+message: "Сделайте класс события `sealed`."
 note: "Per `ss14-events`, classes deriving from `EntityEventArgs`, `HandledEntityEventArgs`, or `CancellableEntityEventArgs` should be sealed for performance and clarity."
 files:
   - "Content.*/**/*.cs"

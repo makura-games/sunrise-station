@@ -1,7 +1,7 @@
 id: ss14-bui-state-needs-reason
 language: CSharp
 severity: warning
-message: "Read networked component fields in `BoundUserInterface.Update()` instead of sending a separate state, or explain with `// BUI state: ...`."
+message: "Читайте сетевые поля компонента в `BoundUserInterface.Update()`, отдельное состояние не нужно. Если без него нельзя, объясните: `// BUI state: причина`."
 note: "Per `ss14-ui-bui`: `AfterAutoHandleStateEvent` -> `TryGetOpenUi` -> `bui.Update()`, as in the gas pumps. A separate state fits data that the client must not see or cannot collect. PDA cartridges are skipped: their API requires a state."
 files:
   - "Content.Shared/**/*.cs"

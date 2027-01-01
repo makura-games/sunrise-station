@@ -45,8 +45,21 @@ jobs:
 
       # Пока переменная репозитория CODE_STYLE_STRICT не равна true, замечания не блокируют PR.
       - name: Check pull request
+        env:
+          FINDINGS_DIR: /tmp/pr-findings
         run: >-
           python Tools/_sunrise/ci/code_style/check_pr.py
           --base HEAD^1
           --wizden wizden/master
           ${{ vars.CODE_STYLE_STRICT == 'true' && '--strict' || '' }}
+
+      # Комментарий в PR публикует sunrise-pr-comment.yml: у запуска из форка нет прав на запись.
+      - name: Upload findings
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pr-findings
+          path: /tmp/pr-findings
+          if-no-files-found: ignore
+          retention-days: 7
+          overwrite: true
