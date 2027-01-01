@@ -1,6 +1,9 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
 using Content.Server.Popups;
 using Content.Shared.Pinpointer;
 using Content.Shared.Verbs;
+using Robust.Shared.Map;
 using Robust.Shared.Random;
 using Robust.Shared.Utility;
 
@@ -18,35 +21,84 @@ public sealed partial class PinpointerSystem
         SubscribeLocalEvent<PinpointerComponent, GetVerbsEvent<AlternativeVerb>>(AddSwitchVerb);
     }
 
+    /// <summary>Включает указатель на сущность или точку. Без цели выключает его.</summary>
+    public void PointAt(Entity<PinpointerComponent> ent, EntityUid? target, EntityCoordinates? coordinates = null, string? name = null)
+    {
+        var pointer = ent.AsNullable();
+        AssignTarget(ent.Comp, target);
+        if (target == null && coordinates is { } point)
+            SetCoordinateTarget(ent.Comp, point, name);
+
+        var active = target != null || coordinates != null;
+        var wasActive = ent.Comp.IsActive;
+        var oldDistance = ent.Comp.DistanceToTarget;
+        SetActive(pointer, active);
+        if (!active)
+        {
+            SetDistance(pointer, Distance.Unknown);
+            UpdateAppearance(pointer);
+            return;
+        }
+
+        UpdateDirectionToTarget(pointer);
+        // При смене расстояния экран уже обновился вместе с направлением.
+        if (!wasActive && oldDistance == ent.Comp.DistanceToTarget)
+            UpdateAppearance(pointer);
+    }
+
+    private Vector2? GetTargetDirection(Entity<PinpointerComponent> ent)
+    {
+        if (ent.Comp.CoordinateTarget is not { } point)
+            return ent.Comp.Target is { } target && Exists(target) ? CalculateDirection(ent.Owner, target) : null;
+
+        if (!point.IsValid(EntityManager))
+            return null;
+
+        var destination = _transform.ToMapCoordinates(point);
+        var source = _transform.GetMapCoordinates(ent.Owner);
+        if (source.MapId == MapId.Nullspace || source.MapId != destination.MapId)
+            return null;
+
+        return destination.Position - source.Position;
+    }
+
     private void AddSwitchVerb(Entity<PinpointerComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
     {
-        if (!args.CanInteract || !args.CanAccess)
+        if (!args.CanInteract || !args.CanAccess || !CanSwitchTarget(ent.Comp, out _))
             return;
 
         var user = args.User;
         args.Verbs.Add(new AlternativeVerb
         {
-            Act = () => SwitchTarget(ent, user),
+            Act = () => TrySwitchTarget(ent, user),
             Text = Loc.GetString("pinpointer-switch-target"),
             Priority = 2,
         });
     }
 
-    private void SwitchTarget(Entity<PinpointerComponent> ent, EntityUid user)
+    private static bool CanSwitchTarget(PinpointerComponent pointer, [NotNullWhen(true)] out string? component)
     {
-        if (ent.Comp.IsActive && ent.Comp.Component != null)
-        {
-            if (!EntityManager.ComponentFactory.TryGetRegistration(ent.Comp.Component, out var registration))
-            {
-                Log.Error($"Unable to find component registration for {ent.Comp.Component} for pinpointer!");
-                DebugTools.Assert(false);
-                return;
-            }
+        component = pointer.Component;
+        return pointer.IsActive && component != null;
+    }
 
-            var target = FindNextSunriseTargetFromComponent(ent.Owner, registration.Type, ent.Comp.Target);
-            SetTarget(ent.AsNullable(), target);
+    private void TrySwitchTarget(Entity<PinpointerComponent> ent, EntityUid user)
+    {
+        if (!CanSwitchTarget(ent.Comp, out var component))
+            return;
+
+        if (!EntityManager.ComponentFactory.TryGetRegistration(component, out var registration))
+        {
+            Log.Error($"Unable to find component registration for {component} for pinpointer!");
+            DebugTools.Assert(false);
+            return;
         }
 
+        var target = FindNextSunriseTargetFromComponent(ent.Owner, registration.Type, ent.Comp.Target);
+        if (target == null || target == ent.Comp.Target)
+            return;
+
+        SetTarget(ent.AsNullable(), target);
         _popups.PopupEntity(Loc.GetString("pinpointer-target-switched"), user, user);
     }
 
