@@ -61,18 +61,6 @@ public sealed partial class ExtraTab : Control
         Control.AddOptionCheckBox(SunriseCCVars.VoteMusicDisable, VoteMusicDisableCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.RoundEndMusicEnabled, RoundEndMusicCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.MuteGhostRoleNotification, MuteGhostRoleNotificationCheckBox);
-        Control.AddOptionCheckBox(SunriseCCVars.EnhancedPopups, EnhancedPopups);
-        Control.AddOptionCheckBox(SunriseCCVars.EnhancedEmotePopups, EnhancedEmotePopups);
-        Control.AddOptionDropDown(SunriseCCVars.PopupTheme, PopupTheme,
-        [
-            new("pixel", _loc.GetString("sunrise-popup-settings-pixel")),
-            new("minimal", _loc.GetString("sunrise-popup-settings-minimal")),
-        ]);
-        Control.AddOptionPercentSlider(SunriseCCVars.PopupScale, PopupScale, min: 0.75f, max: 1.5f);
-        Control.AddOptionPercentSlider(SunriseCCVars.PopupTextOpacity, PopupOpacity);
-        Control.AddOptionPercentSlider(SunriseCCVars.PopupDuration, PopupDuration, min: 0.5f, max: 2f);
-        Control.AddOptionCheckBox(SunriseCCVars.PopupAnimations, PopupAnimations);
-        Control.AddOptionCheckBox(SunriseCCVars.PopupAvoidOverlap, PopupAvoidOverlap);
         Control.AddOptionCheckBox(SunriseCCVars.HoldLookUp, HoldLookUpCheckBox);
 
         Control.AddOptionCheckBox(SunriseCCVars.PlayHeartBeatSound, PlayHeartbeatSound);
@@ -106,24 +94,36 @@ public sealed partial class ExtraTab : Control
 
         Control.AddOptionPercentSlider(SunriseCCVars.LobbyOpacity, LobbyOpacitySlider);
         Control.AddOptionCheckBox(SunriseCCVars.LobbyUnloadResources, LobbyUnloadResourcesCheckBox);
+        Control.AddOptionCheckBox(SunriseCCVars.EnhancedPopups, EnhancedPopups);
         Control.AddOptionCheckBox(SunriseCCVars.EnhancedDamagePopups, EnhancedDamagePopups);
+        Control.AddOptionCheckBox(SunriseCCVars.EnhancedEmotePopups, EnhancedEmotePopups);
+        Control.AddOptionDropDown(SunriseCCVars.PopupTheme, PopupTheme,
+        [
+            new("pixel", _loc.GetString("sunrise-popup-settings-pixel")),
+            new("minimal", _loc.GetString("sunrise-popup-settings-minimal")),
+        ]);
         Control.AddOptionDropDown(SunriseCCVars.DamageTheme, DamageTheme,
         [
             new("pixel", _loc.GetString("sunrise-popup-settings-pixel")),
             new("minimal", _loc.GetString("sunrise-popup-settings-minimal")),
         ]);
+        Control.AddOptionPercentSlider(SunriseCCVars.PopupScale, PopupScale, min: 0.75f, max: 1.5f);
         Control.AddOptionPercentSlider(SunriseCCVars.PopupNumberScale, PopupNumberScale, min: 0.75f, max: 2f);
+        Control.AddOptionPercentSlider(SunriseCCVars.PopupTextOpacity, PopupOpacity);
         Control.AddOptionPercentSlider(SunriseCCVars.DamagePopupsBackgroundOpacity, DamageOpacity);
         Control.AddOptionPercentSlider(SunriseCCVars.DamageDuration, DamageDuration, min: 0.5f, max: 2f);
         Control.AddOptionCheckBox(SunriseCCVars.DamageAnimations, DamageAnimations);
         Control.AddOptionCheckBox(SunriseCCVars.DamageAvoidOverlap, DamageAvoidOverlap);
+        Control.AddOptionPercentSlider(SunriseCCVars.PopupDuration, PopupDuration, min: 0.5f, max: 2f);
         Control.AddOptionCheckBox(SunriseCCVars.PopupIcons, PopupIcons);
+        Control.AddOptionCheckBox(SunriseCCVars.PopupAnimations, PopupAnimations);
+        Control.AddOptionCheckBox(SunriseCCVars.PopupAvoidOverlap, PopupAvoidOverlap);
         Control.AddOptionCheckBox(SunriseCCVars.PopupFractions, PopupFractions);
         Control.AddOptionCheckBox(SunriseCCVars.PopupHealing, PopupHealing);
-
         Control.AddOptionCheckBox(SunriseCCVars.DamageOverlayEnable, DamageOverlayEnableCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.DamageOverlaySelf, DamageOverlaySelfCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.DamageOverlayStructures, DamageOverlayStructuresCheckBox);
+
         Control.AddOptionCheckBox(SunriseCCVars.ChatIconsEnabled, ChatIconsEnableCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.ChatPointingVisualsEnabled, ChatPointingVisualsEnableCheckBox);
 
@@ -148,12 +148,14 @@ public sealed partial class ExtraTab : Control
     protected override void EnteredTree()
     {
         base.EnteredTree();
+        UpdatePreviewPage();
 
         _cfg.OnValueChanged(SunriseCCVars.LobbyBackgroundPreset, OnLobbyBackgroundPresetChanged, true);
     }
 
     protected override void ExitedTree()
     {
+        ClearPreview();
         base.ExitedTree();
 
         _cfg.UnsubValueChanged(SunriseCCVars.LobbyBackgroundPreset, OnLobbyBackgroundPresetChanged);

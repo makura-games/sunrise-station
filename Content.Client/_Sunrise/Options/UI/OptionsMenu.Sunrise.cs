@@ -211,7 +211,7 @@ public sealed partial class OptionsMenu
     {
         foreach (var child in root.Children)
         {
-            if (!child.Visible)
+            if (!child.Visible || child is SettingsPreviewPanel)
                 continue;
 
             var text = child switch

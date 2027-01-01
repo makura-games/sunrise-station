@@ -1,3 +1,4 @@
+sunrise-popup-settings-title = Floating text
 sunrise-popup-settings-heading = Floating text and world display
 sunrise-popup-settings-enhanced = New notification panels (above entities and at cursor)
 sunrise-popup-settings-enhanced-hint = Regular popup messages appear on a dark panel. Turn this off to restore the original italic text.

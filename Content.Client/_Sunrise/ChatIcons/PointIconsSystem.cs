@@ -67,14 +67,7 @@ public sealed partial class PointIconsSystem : EntitySystem
         if (!_examine.InRangeUnOccluded(_player.LocalEntity.Value, Transform(ent).Coordinates, 10))
             return;
 
-        var fontsize = _fontSizeDict.GetValueOrDefault(args.Type, FontSize);
-        var fontcolor = args.Type is PopupType.LargeCaution or PopupType.MediumCaution or PopupType.SmallCaution
-            ? CautionColor
-            : BaseColor;
-
-        var tag = Loc.GetString("ent-texture-tag-short", ("id", ent.Owner.Id));
-        var wrappedMessage = $"[font size={fontsize}][color=#{fontcolor}]{args.Message + tag}[/color][/font]";
-
+        var wrappedMessage = FormatPoint(ent.Owner, args.Message, args.Type);
         var chatMsg = new ChatMessage(ChatChannel.Emotes,
             args.Message,
             wrappedMessage,
@@ -82,6 +75,17 @@ public sealed partial class PointIconsSystem : EntitySystem
             null);
 
         _ui.GetUIController<ChatUIController>().ProcessChatMessage(chatMsg);
+    }
+
+    internal string FormatPoint(EntityUid target, string message, PopupType type)
+    {
+        var fontsize = _fontSizeDict.GetValueOrDefault(type, FontSize);
+        var fontcolor = type is PopupType.LargeCaution or PopupType.MediumCaution or PopupType.SmallCaution
+            ? CautionColor
+            : BaseColor;
+
+        var tag = Loc.GetString("ent-texture-tag-short", ("id", target.Id));
+        return $"[font size={fontsize}][color=#{fontcolor}]{message + tag}[/color][/font]";
     }
 }
 

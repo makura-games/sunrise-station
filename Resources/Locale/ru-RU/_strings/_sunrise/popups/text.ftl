@@ -1,3 +1,4 @@
+sunrise-popup-settings-title = Всплывающий текст
 sunrise-popup-settings-heading = Всплывающий текст и отображение в мире
 sunrise-popup-settings-enhanced = Новые плашки уведомлений (над объектами и у курсора)
 sunrise-popup-settings-enhanced-hint = Обычные сообщения над персонажами, предметами и у курсора появляются в тёмной плашке. Если выключить, вернётся ванильный курсивный текст.
