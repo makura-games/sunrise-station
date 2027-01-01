@@ -17,6 +17,7 @@ using Content.Shared.Medical;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Nutrition;
 using Content.Shared.Paper;
@@ -143,6 +144,15 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                     (steering.Coordinates.Position - newCoords.Position).LengthSquared() > 0.64f)
                 {
                     steering.Coordinates = newCoords;
+                }
+
+                // Если патфайндинг упёрся в мебель/шлюз и встал (NoPath) — двигаем силуэт напрямую к игроку
+                if (steering.Status == SteeringStatus.NoPath)
+                {
+                    var stalkerSpeed = TryComp<MovementSpeedModifierComponent>(stalkerUid, out var stalkerMove)
+                        ? stalkerMove.CurrentSprintSpeed
+                        : 4.0f;
+                    _sharedSchizo.TryMovePhantomToViewer(stalkerUid, hallu, stalkerSpeed, 0.3f, frameTime);
                 }
             }
 
@@ -838,6 +848,13 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             _activeBrainTickle4[uid] = (state.EndTime, now + TimeSpan.FromSeconds(interval));
         }
     }
+    /// <summary>
+    /// Проверяет, может ли персонаж в текущем состоянии получить эпизод галлюцинации.
+    /// </summary>
+    public bool CanTriggerEpisode(Entity<SchizophreniaComponent> ent)
+    {
+        return !_mobState.IsIncapacitated(ent.Owner);
+    }
     private void OnGetVisMask(Entity<EyeComponent> ent, ref GetVisMaskEvent args)
     {
         if (_activeViewerLayers.TryGetValue(ent.Owner, out var layer) && layer != 0)
@@ -953,8 +970,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     private void UpdateSeverityAlert(EntityUid uid, SchizophreniaComponent comp)
     {
         var cfg = _proto.Index(comp.Config);
-        if (!_alerts.IsShowingAlert(uid, cfg.SeverityAlert))
-            _alerts.ShowAlert(uid, cfg.SeverityAlert, comp.SeverityStage);
+        _alerts.ShowAlert(uid, cfg.SeverityAlert, comp.SeverityStage);
     }
 
 

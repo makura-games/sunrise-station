@@ -13,6 +13,7 @@ public sealed partial class SharedSchizophreniaSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private StatusEffectsSystem _status = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
 
     public override void Update(float frameTime)
     {
@@ -27,9 +28,10 @@ public sealed partial class SharedSchizophreniaSystem : EntitySystem
             return;
 
         var comp = ent.Comp;
-        if (comp.SeverityStage < comp.MinFlavorHallucinationStage ||
-            comp.SeverityStage > comp.MaxSeverityStage ||
-            _status.HasStatusEffect(ent.Owner, comp.SuppressionStatusEffect))
+        var cfg = _proto.Index(comp.Config);
+        if (comp.SeverityStage < cfg.MinFlavorHallucinationStage ||
+            comp.SeverityStage > cfg.MaxSeverityStage ||
+            _status.HasStatusEffect(ent.Owner, cfg.SuppressionStatusEffect))
         {
             return;
         }
@@ -42,5 +44,12 @@ public sealed partial class SharedSchizophreniaSystem : EntitySystem
 
         args.Flavors.Clear();
         args.Flavors.Add(comp.NextHallucinationFlavor.Value);
+    }
+    /// <summary>
+    /// Проверяет, может ли персонаж в текущем состоянии получить эпизод галлюцинации.
+    /// </summary>
+    public bool CanTriggerEpisode(Entity<SchizophreniaComponent> ent)
+    {
+        return !_mobState.IsIncapacitated(ent.Owner);
     }
 }

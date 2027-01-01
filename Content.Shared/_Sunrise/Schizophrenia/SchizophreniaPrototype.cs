@@ -93,7 +93,7 @@ public sealed partial class SchizophreniaPrototype : IPrototype
     [DataField] public float MinShadowStalkerSpawnRadius = 6f;
     [DataField] public float MaxShadowStalkerSpawnRadius = 8f;
     [DataField] public float ShadowStalkerHideRadius = 20f;
-    [DataField] public float ShadowStalkerCatchDistance = 0.9f;
+    [DataField] public float ShadowStalkerCatchDistance = 0.5f;
     [DataField] public float ShadowStalkerStaminaDamage = 150f;
     [DataField] public float ShadowStalkerCrashDuration = 1f;
     [DataField] public ProtoId<EmotePrototype> ShadowStalkerScreamEmote = "Scream";

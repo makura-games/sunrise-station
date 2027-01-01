@@ -55,7 +55,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IOverlayManager _overlayManager = default!;
     [Dependency] private IPlayerManager _playerManager = default!;
-    [Dependency] private IPrototypeManager _protoManager = default!;
+    [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IResourceCache _resCache = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IUserInterfaceManager _uiManager = default!;
@@ -267,6 +267,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             return;
 
         var comp = CompOrNull<SchizophreniaComponent>(player) ?? new SchizophreniaComponent();
+        var cfg = _proto.Index(comp.Config);
 
         switch (ev.Type)
         {
@@ -285,7 +286,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             case HallucinationType.EyeInterface:
                 var duration = ev.Duration > 0f
                     ? ev.Duration
-                    : _random.NextFloat(comp.MinEyeUiDuration, comp.MaxEyeUiDuration);
+                    : _random.NextFloat(cfg.MinEyeUiDuration, cfg.MaxEyeUiDuration);
                 TriggerEyeUiIllusion(comp, duration, ev.CustomText);
                 break;
 
@@ -298,17 +299,17 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                 break;
 
             case HallucinationType.SpeechReplace:
-                TriggerSpeechReplace(comp, ev.Duration > 0f ? ev.Duration : comp.SpeechReplaceDuration, ev.CustomText);
+                TriggerSpeechReplace(comp, ev.Duration > 0f ? ev.Duration : cfg.SpeechReplaceDuration, ev.CustomText);
                 break;
 
             case HallucinationType.BrainTickle:
                 var variant = ev.Variant is >= 1 and <= 4 ? ev.Variant : _random.Next(1, 5);
                 var (sound, defaultDur) = variant switch
                 {
-                    1 => (comp.BrainTickle1Sound, comp.BrainTickle1Duration),
-                    2 => (comp.BrainTickle2Sound, comp.BrainTickle2Duration),
-                    3 => (comp.BrainTickle3Sound, comp.BrainTickle3Duration),
-                    _ => (comp.BrainTickle4Sound, comp.BrainTickle4Duration),
+                    1 => (cfg.BrainTickle1Sound, cfg.BrainTickle1Duration),
+                    2 => (cfg.BrainTickle2Sound, cfg.BrainTickle2Duration),
+                    3 => (cfg.BrainTickle3Sound, cfg.BrainTickle3Duration),
+                    _ => (cfg.BrainTickle4Sound, cfg.BrainTickle4Duration),
                 };
                 TriggerBrainTickle(sound, ev.Duration > 0f ? ev.Duration : defaultDur, variant - 1);
                 break;
@@ -316,20 +317,20 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             case HallucinationType.BloodyCorpses:
                 var corpseDur = ev.Duration > 0f
                     ? ev.Duration
-                    : _random.NextFloat(comp.MinCorpsesDuration, comp.MaxCorpsesDuration);
+                    : _random.NextFloat(cfg.MinCorpsesDuration, cfg.MaxCorpsesDuration);
                 TriggerHideLivingIllusion(comp, corpseDur);
                 break;
 
             case HallucinationType.FakeSuicide:
-                var shockDur = ev.Duration > 0f ? ev.Duration : comp.FakeSuicideVignetteDuration;
+                var shockDur = ev.Duration > 0f ? ev.Duration : cfg.FakeSuicideVignetteDuration;
                 EndVignette(ref _suicideVignette);
-                StartVignette(ref _suicideVignette, comp.FakeSuicideVignetteInDuration, shockDur, staticEdges: false);
+                StartVignette(ref _suicideVignette, cfg.FakeSuicideVignetteInDuration, shockDur, staticEdges: false);
                 break;
 
             case HallucinationType.SameFace:
                 var sameFaceDur = ev.Duration > 0f
                     ? ev.Duration
-                    : _random.NextFloat(comp.MinSameFaceDuration, comp.MaxSameFaceDuration);
+                    : _random.NextFloat(cfg.MinSameFaceDuration, cfg.MaxSameFaceDuration);
                 var template = ev.TemplateEntity != null ? GetEntity(ev.TemplateEntity.Value) : EntityUid.Invalid;
                 TriggerSameFaceIllusion(comp, sameFaceDur, template, ev.TemplatePrototype);
                 break;
@@ -339,7 +340,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                 break;
 
             case HallucinationType.ShadowStalkerCaught:
-                TriggerShadowStalkerCrash(comp, ev.Duration > 0f ? ev.Duration : comp.ShadowStalkerCrashDuration);
+                TriggerShadowStalkerCrash(comp, ev.Duration > 0f ? ev.Duration : cfg.ShadowStalkerCrashDuration);
                 break;
         }
     }
@@ -366,7 +367,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         {
             var box = new VignetteTimeBox();
             state.TimeBox = box;
-            state.Overlay = new SchizophreniaVignetteOverlay(_timing, _protoManager, box, staticEdges);
+            state.Overlay = new SchizophreniaVignetteOverlay(_timing, _proto, box, staticEdges);
             _overlayManager.AddOverlay(state.Overlay);
         }
 
@@ -398,8 +399,12 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         var localPlayer = _playerManager.LocalEntity;
         if (localPlayer == null || !Exists(localPlayer.Value))
             return false;
-        if (TryComp<SchizophreniaComponent>(localPlayer.Value, out var comp)
-        && _status.HasStatusEffect(localPlayer.Value, comp.SuppressionStatusEffect)) return false;
+
+        if (TryComp<SchizophreniaComponent>(localPlayer.Value, out var comp) &&
+            _status.HasStatusEffect(localPlayer.Value, _proto.Index(comp.Config).SuppressionStatusEffect))
+        {
+            return false;
+        }
 
         if (!Exists(source.Value) || source.Value == localPlayer.Value || !HasComp<MobStateComponent>(source.Value))
             return false;
@@ -447,8 +452,9 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         var now = _timing.CurTime;
         var hasSchizo = TryComp<SchizophreniaComponent>(localPlayer.Value, out var existingComp);
         var comp = existingComp ?? new SchizophreniaComponent();
+        var cfg = _proto.Index(comp.Config);
 
-        if (hasSchizo && _status.HasStatusEffect(localPlayer.Value, comp.SuppressionStatusEffect))
+        if (hasSchizo && _status.HasStatusEffect(localPlayer.Value, cfg.SuppressionStatusEffect))
         {
             _speechReplaceEndTime = TimeSpan.Zero;
             return;
@@ -464,17 +470,17 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
                 return;
             }
 
-            if (!_random.Prob(comp.SpeechReplaceChance))
+            if (!_random.Prob(cfg.SpeechReplaceChance))
                 return;
 
-            TriggerSpeechReplace(comp, comp.SpeechReplaceDuration);
+            TriggerSpeechReplace(comp, cfg.SpeechReplaceDuration);
         }
 
         var playerName = MetaData(localPlayer.Value).EntityName;
         var speakerName = Identity.Name(sender, EntityManager);
         var replacedText = !string.IsNullOrWhiteSpace(_speechReplaceCustomText)
             ? _speechReplaceCustomText
-            : Loc.GetString($"schizophrenia-replace-{_speechReplaceListId}-{_random.Next(1, comp.SpeechReplacePhrasesPerList + 1)}", ("name", playerName));
+            : Loc.GetString($"schizophrenia-replace-{_speechReplaceListId}-{_random.Next(1, cfg.SpeechReplacePhrasesPerList + 1)}", ("name", playerName));
 
         var isWhisper = ev.Message.Channel == ChatChannel.Whisper;
         ev.Message.Message = replacedText;
@@ -538,6 +544,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
     private void TriggerFakeSpeech(EntityUid player, SchizophreniaComponent comp, string? customText = null)
     {
+        var cfg = _proto.Index(comp.Config);
         var hasCustom = !string.IsNullOrWhiteSpace(customText);
 
         if (!hasCustom)
@@ -545,7 +552,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             if (!_speechPoolInitialized)
             {
                 _speechPoolInitialized = true;
-                for (var i = 1; i <= comp.SpeechPhraseCount; i++)
+                for (var i = 1; i <= cfg.SpeechPhraseCount; i++)
                     _unusedSpeechIndices.Add(i);
             }
 
@@ -556,7 +563,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             }
         }
 
-        if (!_sharedSchizo.TryPickNearbyMob(player, comp.FakeSpeechRadius, requireHumanoid: false, out var speaker))
+        if (!_sharedSchizo.TryPickNearbyMob(player, cfg.FakeSpeechRadius, requireHumanoid: false, out var speaker))
         {
             TriggerVoiceInHead(player, comp, customText);
             return;
@@ -590,15 +597,16 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
     private void TriggerVoiceInHead(EntityUid player, SchizophreniaComponent comp, string? customText = null)
     {
+        var cfg = _proto.Index(comp.Config);
         string text;
         if (!string.IsNullOrWhiteSpace(customText))
         {
             text = customText;
         }
-        else if (_random.Prob(comp.VoiceKillTargetChance) &&
-                _sharedSchizo.TryPickNearbyMob(player, comp.FakeSpeechRadius, requireHumanoid: true, out var target))
+        else if (_random.Prob(cfg.VoiceKillTargetChance) &&
+                _sharedSchizo.TryPickNearbyMob(player, cfg.FakeSpeechRadius, requireHumanoid: true, out var target))
         {
-            var phraseId = _random.Next(1, comp.VoiceKillPhraseCount + 1);
+            var phraseId = _random.Next(1, cfg.VoiceKillPhraseCount + 1);
             text = Loc.GetString(
                 $"schizophrenia-voice-kill-{phraseId}",
                 ("player", MetaData(player).EntityName),
@@ -620,15 +628,16 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             _isProcessingHallucinationChat = false;
         }
 
-        if (comp.WhisperSound != null)
-            _audio.PlayGlobal(comp.WhisperSound, Filter.Local(), false);
+        if (cfg.WhisperSound != null)
+            _audio.PlayGlobal(cfg.WhisperSound, Filter.Local(), false);
     }
 
     private void TriggerSpeechReplace(SchizophreniaComponent comp, float duration, string? customText = null)
     {
+        var cfg = _proto.Index(comp.Config);
         _speechReplaceEndTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
-        _nextSpeechReplaceAvailableTime = _timing.CurTime + TimeSpan.FromSeconds(comp.SpeechReplaceCooldown);
-        _speechReplaceListId = _random.Next(1, comp.SpeechReplaceListCount + 1);
+        _nextSpeechReplaceAvailableTime = _timing.CurTime + TimeSpan.FromSeconds(cfg.SpeechReplaceCooldown);
+        _speechReplaceListId = _random.Next(1, cfg.SpeechReplaceListCount + 1);
         _speechReplaceCustomText = customText;
     }
 
@@ -662,22 +671,24 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     }
     private void TriggerEyeUiIllusion(SchizophreniaComponent comp, float duration, string? customText = null)
     {
+        var cfg = _proto.Index(comp.Config);
         ClearHudEyeOnly();
-        _activeEyeSprite = comp.EyeUiSprite;
+        _activeEyeSprite = cfg.EyeUiSprite;
         _activeEyeCustomText = customText;
-        _eyeUiPhraseCount = comp.EyeUiPhraseCount;
+        _eyeUiPhraseCount = cfg.EyeUiPhraseCount;
 
         _eyeDroneStream = _audio.Stop(_eyeDroneStream);
         _eyeDroneStream = _audio.PlayGlobal(
-            comp.EyeUiDroneSound,
+            cfg.EyeUiDroneSound,
             Filter.Local(),
             recordReplay: false,
             AudioParams.Default.WithLoop(true).WithVolume(-24f))?.Entity;
 
-        StartVignette(ref _eyeVignette, duration, comp.EyeUiFadeOutDuration, staticEdges: false);
+        StartVignette(ref _eyeVignette, duration, cfg.EyeUiFadeOutDuration, staticEdges: false);
         _savedActionTooltips.Clear();
         SetHudEyeState(true);
     }
+
 
     private void UpdateEyeUiIllusion(TimeSpan now)
     {
@@ -840,6 +851,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     }
     private void TriggerPhantomAirlockSteps(EntityUid player, SchizophreniaComponent comp)
     {
+        var cfg = _proto.Index(comp.Config);
         var playerCoords = _transform.GetMapCoordinates(player);
         var hasOccludedSource = _sharedSchizo.TryFindOccludedWallSource(player, out var startCoords);
 
@@ -854,7 +866,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
         if (hasOccludedSource)
         {
-            var airlockResolved = _audio.ResolveSound(comp.PhantomAirlockSound);
+            var airlockResolved = _audio.ResolveSound(cfg.PhantomAirlockSound);
             if (airlockResolved != default)
             {
                 _audio.PlayStatic(
@@ -870,15 +882,16 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         var distToPlayer = dirToPlayer.Length();
         var stepDir = distToPlayer > 0.01f ? dirToPlayer / distToPlayer : Vector2.Zero;
 
-        for (var i = 1; i <= comp.PhantomStepCount; i++)
+        for (var i = 1; i <= cfg.PhantomStepCount; i++)
         {
             var progress = Math.Min(i * 0.55f, Math.Max(0f, distToPlayer - 2.5f));
             var stepPos = startCoords.Position + stepDir * progress;
-            var playTime = _timing.CurTime + TimeSpan.FromSeconds(0.45f + i * comp.PhantomStepInterval);
+            var playTime = _timing.CurTime + TimeSpan.FromSeconds(0.45f + i * cfg.PhantomStepInterval);
 
-            _pendingWallSteps.Add((new MapCoordinates(stepPos, startCoords.MapId), playTime, comp.PhantomFootstepSound));
+            _pendingWallSteps.Add((new MapCoordinates(stepPos, startCoords.MapId), playTime, cfg.PhantomFootstepSound));
         }
     }
+
 
     private void UpdatePendingWallSteps(TimeSpan now)
     {
@@ -915,15 +928,17 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         if (templatePrototype == null && !Exists(template))
             return;
 
-        if (comp.SameFaceSound != null)
-            _audio.PlayGlobal(comp.SameFaceSound, Filter.Local(), recordReplay: false, AudioParams.Default.WithVolume(2f));
+        var cfg = _proto.Index(comp.Config);
+        if (cfg.SameFaceSound != null)
+            _audio.PlayGlobal(cfg.SameFaceSound, Filter.Local(), recordReplay: false, AudioParams.Default.WithVolume(2f));
 
         _sameFaceTemplate = templatePrototype == null ? template : null;
         _sameFacePrototype = templatePrototype;
-        _sameFaceRadius = comp.SameFaceRadius;
+        _sameFaceRadius = cfg.SameFaceRadius;
         _sameFaceEndTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
         UpdateSameFaceIllusion();
     }
+
 
     private void UpdateSameFaceIllusion()
     {
@@ -1072,7 +1087,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
         _brainTickleOverlay = new BrainTickleOverlay(
             _timing,
-            _protoManager,
+            _proto,
             now,
             now + TimeSpan.FromSeconds(duration),
             mode);
@@ -1089,63 +1104,67 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
     private void TriggerHideLivingIllusion(SchizophreniaComponent comp, float duration)
     {
+        var cfg = _proto.Index(comp.Config);
         EndHideLivingIllusion();
         EndVignette(ref _corpsesVignette);
 
-        if (comp.BloodyCorpsesSound != null)
+        if (cfg.BloodyCorpsesSound != null)
         {
             _bloodyCorpsesStream = _audio.PlayGlobal(
-                comp.BloodyCorpsesSound,
+                cfg.BloodyCorpsesSound,
                 Filter.Local(),
                 recordReplay: false,
                 AudioParams.Default.WithVolume(2f))?.Entity;
         }
 
-        StartVignette(ref _corpsesVignette, duration, comp.CorpsesFadeOutDuration, staticEdges: true);
-        _hideLivingRadius = comp.HideLivingRadius;
+        StartVignette(ref _corpsesVignette, duration, cfg.CorpsesFadeOutDuration, staticEdges: true);
+        _hideLivingRadius = cfg.HideLivingRadius;
         _hideLivingEndTime = _corpsesVignette.End;
         UpdateHideLivingIllusion();
     }
 
     private void TriggerShadowStalkerIllusion(SchizophreniaComponent comp, float totalDuration)
     {
+        var cfg = _proto.Index(comp.Config);
         EndHideLivingIllusion();
         EndVignette(ref _corpsesVignette);
         _stalkerAudioStream = _audio.Stop(_stalkerAudioStream);
 
-        var introTotal = comp.ShadowStalkerInitialDuration + comp.ShadowStalkerSilenceDelay;
-        var duration = totalDuration > 0f ? totalDuration : introTotal + comp.ShadowStalkerChaseDuration;
+        var introTotal = cfg.ShadowStalkerInitialDuration + cfg.ShadowStalkerSilenceDelay;
+        var duration = totalDuration > 0f ? totalDuration : introTotal + cfg.ShadowStalkerChaseDuration;
 
-        if (comp.ShadowStalkerInitialSound != null)
+        if (cfg.ShadowStalkerInitialSound != null)
         {
             _stalkerAudioStream = _audio.PlayGlobal(
-                comp.ShadowStalkerInitialSound,
+                cfg.ShadowStalkerInitialSound,
                 Filter.Local(),
                 recordReplay: false,
                 AudioParams.Default.WithVolume(2f))?.Entity;
         }
 
-        _pendingChaseSound = comp.ShadowStalkerChaseSound;
+        _pendingChaseSound = cfg.ShadowStalkerChaseSound;
         _stalkerChaseStartTime = _timing.CurTime + TimeSpan.FromSeconds(introTotal);
 
         // Затемнение и виньетка по углам на всё время вступления и погони
-        StartVignette(ref _corpsesVignette, duration, comp.ShadowStalkerFadeOutDuration, staticEdges: true);
-        _hideLivingRadius = comp.ShadowStalkerHideRadius;
+        StartVignette(ref _corpsesVignette, duration, cfg.ShadowStalkerFadeOutDuration, staticEdges: true);
+        _hideLivingRadius = cfg.ShadowStalkerHideRadius;
         _hideLivingEndTime = _corpsesVignette.End;
         UpdateHideLivingIllusion();
     }
+
     private void TriggerShadowStalkerCrash(SchizophreniaComponent comp, float crashDuration)
     {
+        var cfg = _proto.Index(comp.Config);
         EndHideLivingIllusion();
         EndVignette(ref _corpsesVignette);
         _stalkerChaseStartTime = TimeSpan.Zero;
         _pendingChaseSound = null;
         _stalkerAudioStream = _audio.Stop(_stalkerAudioStream);
 
-        if (comp.ShadowStalkerCrashSound != null)
+        if (cfg.ShadowStalkerCrashSound != null)
         {
             _audio.PlayGlobal(
-                comp.ShadowStalkerCrashSound,
+                cfg.ShadowStalkerCrashSound,
                 Filter.Local(),
                 recordReplay: false,
                 AudioParams.Default.WithVolume(2.5f));
@@ -1154,7 +1173,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         RemoveOverlay(_crashOverlay);
         _crashOverlay = new ScreenCrashOverlay(
             _timing,
-            _protoManager,
+            _proto,
             _clyde,
             _timing.CurTime + TimeSpan.FromSeconds(crashDuration));
         _overlayManager.AddOverlay(_crashOverlay);
@@ -1198,27 +1217,28 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     {
         EndTeslaIllusion();
 
+        var cfg = _proto.Index(comp.Config);
         var origin = _transform.GetMapCoordinates(player);
         var angle = _random.NextAngle();
-        var dist = _random.NextFloat(comp.MinTeslaSpawnRadius, comp.MaxTeslaSpawnRadius);
+        var dist = _random.NextFloat(cfg.MinTeslaSpawnRadius, cfg.MaxTeslaSpawnRadius);
         var startPos = origin.Position + angle.ToVec() * dist;
 
-        var frames = comp.PhantomTeslaSprite is SpriteSpecifier.Rsi rsi &&
+        var frames = cfg.PhantomTeslaSprite is SpriteSpecifier.Rsi rsi &&
                      _resCache.TryGetResource<RSIResource>(SpriteSystem.TextureRoot / rsi.RsiPath, out var rsiRes) &&
                      rsiRes.RSI.TryGetState(rsi.RsiState, out var state)
             ? state.GetFrames(RsiDirection.South)
-            : [_sprite.Frame0(comp.PhantomTeslaSprite)];
+            : new[] { _sprite.Frame0(cfg.PhantomTeslaSprite) };
 
         _teslaOverlay = new TeslaApproachOverlay(
             _timing,
-            _protoManager,
+            _proto,
             frames,
             origin.MapId,
             startPos,
             player,
-            comp.PhantomTeslaSpeed,
-            _timing.CurTime + TimeSpan.FromSeconds(comp.PhantomTeslaMaxDuration),
-            comp.PhantomTeslaImpactSound);
+            cfg.PhantomTeslaSpeed,
+            _timing.CurTime + TimeSpan.FromSeconds(cfg.PhantomTeslaMaxDuration),
+            cfg.PhantomTeslaImpactSound);
 
         _overlayManager.AddOverlay(_teslaOverlay);
     }

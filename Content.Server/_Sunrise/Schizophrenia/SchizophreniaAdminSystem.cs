@@ -88,9 +88,10 @@ public sealed partial class SchizophreniaSystem
                     return;
                 }
 
+                var cfg = _proto.Index(comp.Config);
                 var delta = ev.Action == SchizophreniaAdminAction.StageUp ? 1 : -1;
                 var oldStage = comp.SeverityStage;
-                var newStage = (short)Math.Clamp(oldStage + delta, 0, comp.MaxSeverityStage);
+                var newStage = (short)Math.Clamp(oldStage + delta, 0, cfg.MaxSeverityStage);
                 if (newStage == oldStage)
                     return;
 
@@ -98,7 +99,7 @@ public sealed partial class SchizophreniaSystem
                 comp.SeverityStage = newStage;
                 comp.EctShocksApplied = 0;
 
-                if (newStage >= comp.MaxSeverityStage)
+                if (newStage >= cfg.MaxSeverityStage)
                 {
                     comp.NextStageIncreaseTime = TimeSpan.Zero;
                     ScheduleNextSocialSymptom(comp, now);

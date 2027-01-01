@@ -65,10 +65,11 @@ public sealed partial class SharedSchizophreniaSystem
     [Dependency] private StandingStateSystem _standing = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private SharedEyeSystem _eye = default!;
+
     /// <summary>
     /// Обновляет состояние активных фантомных сущностей, их движение и время жизни.
     /// </summary>
-    public void UpdateHallucinations(float frameTime)
+        public void UpdateHallucinations(float frameTime)
     {
         if (_net.IsClient)
             return;
@@ -87,7 +88,9 @@ public sealed partial class SharedSchizophreniaSystem
             if (comp.IsRusher)
             {
                 var baseSprint = moveQuery.TryGetComponent(uid, out var moveMod) ? moveMod.BaseSprintSpeed : 4.5f;
-                var multiplier = schizoQuery.TryGetComponent(comp.Viewer, out var viewerSchizo) ? viewerSchizo.RusherSpeedMultiplier : 2.7f;
+                var multiplier = schizoQuery.TryGetComponent(comp.Viewer, out var viewerSchizo)
+                    ? _proto.Index(viewerSchizo.Config).RusherSpeedMultiplier
+                    : 2.7f;
 
                 if (!TryMovePhantomToViewer(uid, comp, baseSprint * multiplier, 0.85f, frameTime))
                     continue;
@@ -103,7 +106,9 @@ public sealed partial class SharedSchizophreniaSystem
 
             if (comp.IsCultistApproacher)
             {
-                var speed = schizoQuery.TryGetComponent(comp.Viewer, out var viewerSchizo) ? viewerSchizo.CultistApproachSpeed : 0.32f;
+                var speed = schizoQuery.TryGetComponent(comp.Viewer, out var viewerSchizo)
+                    ? _proto.Index(viewerSchizo.Config).CultistApproachSpeed
+                    : 0.32f;
                 TryMovePhantomToViewer(uid, comp, speed, 0f, frameTime);
                 continue;
             }
@@ -115,6 +120,7 @@ public sealed partial class SharedSchizophreniaSystem
             }
         }
     }
+
     #region Обработчики событий
 
     [SubscribeLocalEvent]
@@ -375,15 +381,13 @@ public sealed partial class SharedSchizophreniaSystem
         if (!args.IsInDetailsRange)
             return;
 
-        if (ent.Comp.SeverityStage != ent.Comp.MaxSeverityStage)
+        var cfg = _proto.Index(ent.Comp.Config);
+        if (ent.Comp.SeverityStage != cfg.MaxSeverityStage)
             return;
 
         args.PushMarkup(Loc.GetString("schizophrenia-examine-critical", ("target", Identity.Entity(ent.Owner, EntityManager))));
     }
-    public bool CanTriggerEpisode(Entity<SchizophreniaComponent> ent)
-    {
-        return !_mobState.IsIncapacitated(ent.Owner);
-    }
+
 
     public bool HasActiveHallucination(EntityUid viewer, SchizophreniaComponent comp, TimeSpan now)
     {
@@ -590,7 +594,7 @@ public sealed partial class SharedSchizophreniaSystem
         return true;
     }
 
-    private bool TryMovePhantomToViewer(EntityUid uid, HallucinationEntityComponent comp, float speed, float stopDistance, float frameTime)
+    public bool TryMovePhantomToViewer(EntityUid uid, HallucinationEntityComponent comp, float speed, float stopDistance, float frameTime)
     {
         if (!Exists(comp.Viewer))
         {

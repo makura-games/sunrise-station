@@ -64,40 +64,34 @@ public sealed partial class SpaceHallucinationOverlay : Overlay
                 handle.UseShader(shader);
                 var tex = layer.Texture;
 
-                var worldSize = (tex.Size / (float)EyeManager.PixelsPerMeter) * layer.Config.Scale;
+                // Ванильный расчёт размера и смещения в пикселях экрана (без искажения от зума мира)
+                var texSize = tex.Size * layer.Config.Scale;
+                if (texSize.X <= 1f || texSize.Y <= 1f)
+                    continue;
+
+                var ourSize = screenBounds.Size;
                 var home = layer.Config.WorldHomePosition + _parallax.ParallaxAnchor;
                 var scrolled = layer.Config.Scrolling * realTime;
 
-                var originWorld = (position - home) * layer.Config.Slowness + scrolled + home + layer.Config.WorldAdjustPosition - worldSize / 2f;
-
-                // Преобразуем нижний левый и верхний правый углы через ViewportControl,
-                // чтобы учесть RenderScale, растяжение viewport и инверсию оси Y на экране
-                var screenBL = args.ViewportControl.WorldToScreen(originWorld);
-                var screenTR = args.ViewportControl.WorldToScreen(originWorld + worldSize);
-
-                var topLeft = new Vector2(MathF.Min(screenBL.X, screenTR.X), MathF.Min(screenBL.Y, screenTR.Y));
-                var bottomRight = new Vector2(MathF.Max(screenBL.X, screenTR.X), MathF.Max(screenBL.Y, screenTR.Y));
-                var screenSize = bottomRight - topLeft;
-
-                if (screenSize.X <= 1f || screenSize.Y <= 1f)
-                    continue;
+                var origin = ((position - home) * layer.Config.Slowness + scrolled) * EyeManager.PixelsPerMeter;
+                var topLeft = (ourSize - texSize) / 2f - origin + screenBounds.TopLeft;
 
                 if (layer.Config.Tiled)
                 {
-                    var startX = screenBounds.Left + ((topLeft.X - screenBounds.Left) % screenSize.X) - screenSize.X;
-                    var startY = screenBounds.Top + ((topLeft.Y - screenBounds.Top) % screenSize.Y) - screenSize.Y;
+                    var startX = screenBounds.Left + ((topLeft.X - screenBounds.Left) % texSize.X) - texSize.X;
+                    var startY = screenBounds.Top + ((topLeft.Y - screenBounds.Top) % texSize.Y) - texSize.Y;
 
-                    for (var x = startX; x < screenBounds.Right; x += screenSize.X)
+                    for (var x = startX; x < screenBounds.Right; x += texSize.X)
                     {
-                        for (var y = startY; y < screenBounds.Bottom; y += screenSize.Y)
+                        for (var y = startY; y < screenBounds.Bottom; y += texSize.Y)
                         {
-                            handle.DrawTextureRect(tex, UIBox2.FromDimensions(new Vector2(x, y), screenSize));
+                            handle.DrawTextureRect(tex, UIBox2.FromDimensions(new Vector2(x, y), texSize));
                         }
                     }
                 }
                 else
                 {
-                    handle.DrawTextureRect(tex, new UIBox2(topLeft, bottomRight));
+                    handle.DrawTextureRect(tex, UIBox2.FromDimensions(topLeft, texSize));
                 }
             }
 
