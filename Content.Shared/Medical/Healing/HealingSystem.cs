@@ -55,6 +55,11 @@ public sealed partial class HealingSystem : EntitySystem
         if (!TryComp(args.Used, out HealingComponent? healing))
             return;
 
+        // Sunrise added start - повторная проверка вайтлистов перед лечением
+        if (!PassesWhitelists(healing, target.Owner, args.User))
+            return;
+        // Sunrise added end
+
         if (!TryComp<InjurableComponent>(target, out var injurable))
             return;
 
@@ -66,6 +71,19 @@ public sealed partial class HealingSystem : EntitySystem
         }
 
         TryComp<BloodstreamComponent>(target, out var bloodstream);
+
+        // Sunrise added start - за время действия цель могли уже вылечить, а стак израсходовать
+        TryComp<StackComponent>(args.Used.Value, out var stackComp);
+        if (stackComp != null && (!HasRequiredStack((args.Used.Value, healing), stackComp, target.Owner, args.User) ||
+                                  !HasDamage((args.Used.Value, healing), target)))
+            return;
+
+        var previousDamage = stackComp != null ? _damageable.GetPositiveDamage(target).GetTotal() : default;
+        var previousBleed = bloodstream?.BleedAmount;
+        var previousBlood = bloodstream != null && healing.ModifyBloodLevel != 0
+            ? _bloodstreamSystem.GetBloodLevel((target.Owner, bloodstream))
+            : 0f;
+        // Sunrise added end
 
         // Heal some bloodloss damage.
         if (healing.BloodlossModifier != 0 && bloodstream != null)
@@ -85,20 +103,25 @@ public sealed partial class HealingSystem : EntitySystem
         if (healing.ModifyBloodLevel != 0 && bloodstream != null)
             _bloodstreamSystem.TryModifyBloodLevel((target.Owner, bloodstream), healing.ModifyBloodLevel);
 
-        if (!_damageable.TryChangeDamage(target.Owner, healing.Damage * _damageable.UniversalTopicalsHealModifier, out var healed, true, origin: args.Args.User) && healing.BloodlossModifier != 0)
-            return;
-
+        // Sunrise edit start - оплачиваем успешное лечение, включая остановку кровотечения без изменения урона
+        var changed = _damageable.TryChangeDamage(target.Owner, healing.Damage * _damageable.UniversalTopicalsHealModifier,
+            out var healed, true, origin: args.Args.User);
         var total = healed.GetTotal();
-
-        // Re-verify that we can heal the damage.
         var dontRepeat = false;
-        if (TryComp<StackComponent>(args.Used.Value, out var stackComp))
+        if (stackComp != null)
         {
-            _stacks.ReduceCount((args.Used.Value, stackComp), 1);
+            var bloodChanged = previousBleed != bloodstream?.BleedAmount ||
+                               (bloodstream != null && healing.ModifyBloodLevel != 0 &&
+                                previousBlood != _bloodstreamSystem.GetBloodLevel((target.Owner, bloodstream)));
+            if (!bloodChanged && (!changed || _damageable.GetPositiveDamage(target).GetTotal() >= previousDamage))
+                return;
 
-            if (_stacks.GetCount((args.Used.Value, stackComp)) <= 0)
-                dontRepeat = true;
+            if (!TryConsumeRequiredStack((args.Used.Value, healing), stackComp, target.Owner, args.User, out dontRepeat))
+                return;
         }
+        else if (!changed && healing.BloodlossModifier != 0)
+            return;
+        // Sunrise edit end
         // Starlight start
         else if (healing.SolutionDrain)
         {
@@ -212,6 +235,11 @@ public sealed partial class HealingSystem : EntitySystem
 
     private bool TryHeal(Entity<HealingComponent> healing, Entity<DamageableComponent?> target, EntityUid user)
     {
+        // Sunrise added start - фильтрация пользователя и цели по вайтлистам
+        if (!PassesWhitelists(healing.Comp, target.Owner, user))
+            return false;
+        // Sunrise added end
+
         if (!Resolve(target, ref target.Comp, false))
             return false;
 
@@ -228,7 +256,10 @@ public sealed partial class HealingSystem : EntitySystem
         if (user != target.Owner && !_interactionSystem.InRangeUnobstructed(user, target.Owner, popup: true))
             return false;
 
-        if (TryComp<StackComponent>(healing, out var stack) && stack.Count < 1)
+        // Sunrise edit start - проверка требуемого числа единиц стака до запуска DoAfter
+        // if (TryComp<StackComponent>(healing, out var stack) && stack.Count < 1)
+        if (TryComp<StackComponent>(healing, out var stack) && !HasRequiredStack(healing, stack, target.Owner, user))
+        // Sunrise edit end
             return false;
 
         //Sunrise-Start
