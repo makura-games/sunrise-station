@@ -32,6 +32,7 @@ using Content.Shared.Nutrition.Components;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.Standing;
+using Content.Shared.Starlight.Medical.Surgery;
 using Content.Shared.Tag;
 using Content.Shared.Weapons.Melee;
 using Robust.Server.GameObjects;
@@ -934,6 +935,7 @@ public sealed partial class SchizophreniaSystem
         RemComp<GhostRoleComponent>(uid);
         RemComp<GhostTakeoverAvailableComponent>(uid);
         RemComp<ButcherableComponent>(uid);
+        RemComp<SurgeryTargetComponent>(uid);
         RemComp<BloodstreamComponent>(uid);
         RemComp<NukeOperativeComponent>(uid);
         _sharedSchizo.PrepareCommonPhantomComponents(uid);
