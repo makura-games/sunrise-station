@@ -5,7 +5,7 @@
   maxRandomOffset: 0
   randomRotation: false
   minPlayers: 0
-  maxPlayers: 60
+  maxPlayers: 55
   stations:
     Train:
       stationProto: StandardNanotrasenStation
@@ -50,25 +50,25 @@
             SeniorEngineer: [ 1, 1 ]
             AtmosphericTechnician: [ 2, 2 ]
             StationEngineer: [ 4, 4 ]
-            TechnicalAssistant: [ 3, 3 ] #intern, not counted
+            TechnicalAssistant: [ 2, 3 ] #intern, not counted
             #medical (5)
             SeniorPhysician: [ 1, 1 ]
-            Chemist: [ 2, 2 ]
+            Chemist: [ 1, 1 ]
             MedicalPathologist: [ 1, 1 ]
-            MedicalDoctor: [ 2, 2 ]
-            MedicalIntern: [ 2, 2 ] #intern, not counted
+            MedicalDoctor: [ 2, 3 ]
+            MedicalIntern: [ 1, 2 ] #intern, not counted
             Paramedic: [ 1, 1 ]
             Psychologist: [ 1, 1 ]
             #science (4)
             SeniorResearcher: [ 1, 1 ]
-            Roboticist: [ 2, 3 ]
-            Scientist: [ 4, 4 ]
+            Roboticist: [ 1, 1 ]
+            Scientist: [ 4, 5 ]
             ResearchAssistant: [ 2, 2 ] #intern, not counted
             #security (9 - 10)
             Warden: [ 1, 1 ]
             SeniorOfficer: [ 1, 1 ]
             Brigmedic: [ 1, 2 ]
-            SecurityOfficer: [ 6, 6 ]
+            SecurityOfficer: [ 6, 7 ]
             SecurityCadet: [ 3, 3 ] #intern, not counted
             Detective: [ 1, 1 ]
             SecurityPilot: [ 1, 1 ]
@@ -95,3 +95,4 @@
             ServiceBorg: [ 1, 1 ]
             ClownBorg: [ 1, 1 ]
             PeaceBorg: [ 1, 1 ]
+            SecurityBorg: [ 1, 1 ]

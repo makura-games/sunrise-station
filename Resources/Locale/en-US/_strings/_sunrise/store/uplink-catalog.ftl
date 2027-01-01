@@ -1,4 +1,4 @@
-﻿uplink-core-extraction-toolbox-name = Core Extraction Toolbox
+uplink-core-extraction-toolbox-name = Core Extraction Toolbox
 uplink-core-extraction-toolbox-desc = A toolbox containing everything you need to remove a nuclear bomb's plutonium core. Instructions not included.
 uplink-exploding-syndicate-empbomb-desc = A big, anchored EMP bomb that cripples electronics if not defused in time. Adjustable timer with a minimum setting of 180 seconds; perfect for knocking out infrastructure.
 
@@ -128,8 +128,6 @@ uplink-syndie-maid-raid-desc = Syndicate developed this specifically for female 
 
 uplink-clothing-backpack-syndie-aj100-name = AJ-100 SMG Kit
 uplink-clothing-backpack-syndie-aj100-desc = Includes an AJ-100 submachine gun and two magazines.
-uplink-type88-amr-name = Type 88 AMR Case
-uplink-type88-amr-desc = A secure case containing a Type 88 anti-materiel rifle, two 13mm magazines and ammunition.
 uplink-weapon-syndie-laser-pistol-name = SAM-300
 uplink-clothing-backpack-syndie-siar52-name = SIAR-52 Kit
 uplink-clothing-backpack-syndie-siar52-desc = Includes a SIAR-52 machine gun and two magazines.
@@ -141,8 +139,6 @@ uplink-uzi-name = Uzi Submachine Gun
 uplink-uzi-desc = A lightweight and iconic submachine gun with a large magazine and high rate of fire.
 uplink-stechkin-aps-name = Stechkin APS
 uplink-stechkin-aps-desc = A high-quality firearm in a powerful caliber, created for truly special agents.
-uplink-SyndieBreachingHammer-name = breaching hammer
-uplink-SyndieBreachingHammer-desc = A big, heavy hammer with a long handle. For rocks, skulls, walls, bones — no difference. The last thing you'll hear is a crunch or a grind. Opens airlocks better than SB's ram. Competitors have crash tests and certificates. We have a low-budget snuff parody of American Psycho.
 uplink-goldendeagle-name = Golden Desert Eagle
 uplink-goldendeagle-desc = Uses .45 magnum rounds. Engraved: "All I have left of him in my memory are two gold-plated Desert Eagle .45s."
 uplink-cornivoregloves-name = Cornivore Crimson Harvest Gloves
@@ -241,8 +237,8 @@ uplink-mech-equipment-ion-name = Mk.IV Ion Heavy Cannon
 uplink-mech-equipment-ion-desc = Mounted ion cannon with a high energy cost. Extremely effective against synthetics, robots, and other mechs.
 uplink-mech-equipment-chain-sword-name = exosuit chainsword
 uplink-mech-equipment-chain-sword-desc = A brutal melee attachment for cutting through targets that get too close to the mech.
-uplink-mech-equipment-kord-name = Kord weapon crate
-uplink-mech-equipment-kord-desc = A crate containing a mounted 12.7 x 108 mm Kord machine gun and two spare ammunition belts.
+uplink-mech-equipment-kord-name = "Kord" machine gun
+uplink-mech-equipment-kord-desc = A heavy machine gun chambered for the 13 mm cartridge, featuring high recoil and a dense, sustained rate of fire.
 uplink-mech-equipment-amlg90-name = AMLG90
 uplink-mech-equipment-amlg90-desc = Burst-fire laser machine gun for combat mechs.
 uplink-mech-equipment-vindictor-name = mounted MG-100 Vindicator minigun

@@ -20,6 +20,7 @@
     Gold: 50
 
 # Blueprints
+# .40 Pistol (.45 ACP)
 - type: latheRecipe
   parent: BaseEmptyAmmoRecipe
   id: MagazinePistol40Empty
@@ -58,24 +59,25 @@
     Plasteel: 55
     Uranium: 20
 
+# 13 mm
 - type: latheRecipe
   parent: BaseAmmoRecipe
-  id: MagazineAsh13
-  result: MagazineAsh13
+  id: SunriseMagazineAsh13
+  result: SunriseMagazineAsh13
   materials:
     Steel: 400
 
 - type: latheRecipe
   parent: BaseAmmoRecipe
-  id: MagazineBoxHeavyRifle13mm
-  result: MagazineBoxHeavyRifle13mm
+  id: SunriseMagazineBoxHeavyRifle13mm
+  result: SunriseMagazineBoxHeavyRifle13mm
   materials:
     Steel: 325
 
 - type: latheRecipe
   parent: BaseAmmoRecipe
-  id: MagazineBoxHeavyRifle13mmHP
-  result: MagazineBoxHeavyRifle13mmHP
+  id: SunriseMagazineBoxHeavyRifle13mmHP
+  result: SunriseMagazineBoxHeavyRifle13mmHP
   materials:
     Steel: 250
     Plasteel: 25
@@ -83,14 +85,12 @@
 
 - type: latheRecipe
   parent: BaseAmmoRecipe
-  id: MagazineBoxHeavyRifle13mmAP
-  result: MagazineBoxHeavyRifle13mmAP
+  id: SunriseMagazineBoxHeavyRifle13mmAP
+  result: SunriseMagazineBoxHeavyRifle13mmAP
   materials:
     Steel: 250
     Plasteel: 100
     Uranium: 50
-
-# .40 Pistol (.45 ACP)
 
 # .40 Pistol Box
 - type: latheRecipe

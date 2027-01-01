@@ -59,23 +59,3 @@
     impactFlash:
       sprite: Objects/Weapons/Guns/Projectiles/projectiles.rsi
       state: impact_laser
-- type: entity
-  id: BulletRifleHeavy127mm
-  parent: BulletRifleTraceHeavyPractice
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Projectile
-    armorPenetration: 0.25
-    damage:
-      types:
-        Piercing: 35
-        Structural: 50
-    penetrationThreshold: 360
-    penetrationDamageTypeRequirement:
-    - Structural
-  - type: ProjectilePierce
-    chance: 0.6
-    deviation: 0.05
-    pierceLevel: Rock
-  - type: ProjectileRicochet
-    chance: 0.4

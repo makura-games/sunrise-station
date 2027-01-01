@@ -91,9 +91,9 @@
       storagebase: !type:AllSelector
         children:
         - id: WeaponRifleType88AMR
-        - id: MagazineAsh13AP
-        - id: MagazineAsh13
-        - id: MagazineBoxHeavyRifle13mm
+        - id: SunriseMagazineAsh13AP
+        - id: SunriseMagazineAsh13
+        - id: SunriseMagazineBoxHeavyRifle13mm
           amount: 2
 
 - type: entity

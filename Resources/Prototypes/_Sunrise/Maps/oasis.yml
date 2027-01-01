@@ -2,7 +2,7 @@
   id: SunriseOasis
   mapName: 'Oasis'
   mapPath: /Maps/_Sunrise/Station/OutPool/oasis.yml
-  minPlayers: 40
+  minPlayers: 60
   stations:
     Oasis:
       stationProto: StandardNanotrasenStation
@@ -32,10 +32,10 @@
             Bartender: [ 2, 2 ]
             Botanist: [ 3, 3 ]
             Chef: [ 2, 2 ]
-            Janitor: [ 4, 4 ]
+            Janitor: [ 3, 4 ]
             Chaplain: [ 1, 1 ]
             Librarian: [ 1, 1 ]
-            ServiceWorker: [ 5, 5 ]
+            ServiceWorker: [ 2, 3 ]
             Reporter: [ 2, 2 ]
             Barber: [ 1, 1 ]
             #engineering
@@ -43,11 +43,11 @@
             SeniorEngineer: [ 1, 1 ]
             AtmosphericTechnician: [ 3, 3 ]
             StationEngineer: [ 5, 5 ]
-            TechnicalAssistant: [ 5, 5 ]
+            TechnicalAssistant: [ 2, 3 ]
             #medical
             ChiefMedicalOfficer: [ 1, 1 ]
             SeniorPhysician: [ 1, 1 ]
-            Chemist: [ 2, 3 ]
+            Chemist: [ 2, 2 ]
             MedicalDoctor: [ 4, 4 ]
             Paramedic: [ 2, 2 ]
             MedicalIntern: [ 5, 5 ]
@@ -56,9 +56,9 @@
             #science
             ResearchDirector: [ 1, 1 ]
             SeniorResearcher: [ 1, 1 ]
-            Scientist: [ 5, 5 ]
-            ResearchAssistant: [ 5, 5 ]
-            Roboticist: [ 4, 4 ]
+            Scientist: [ 5, 6 ]
+            ResearchAssistant: [ 2, 3 ]
+            Roboticist: [ 1, 2 ]
             #security
             HeadOfSecurity: [ 1, 1 ]
             Warden: [ 1, 2 ]
@@ -71,7 +71,7 @@
             #supply
             Quartermaster: [ 1, 1 ]
             SalvageSpecialist: [ 3, 3 ]
-            MiningSpecialist: [ 1, 2 ]
+            MiningSpecialist: [ 1, 1 ]
             CargoTechnician: [ 3, 3 ]
             MailCarrier: [ 1, 2 ]
             #civilian
@@ -95,7 +95,7 @@
             ClownBorg: [ 1, 1 ]
             PeaceBorg: [ 1, 1 ]
             MedicalBorg: [ 1, 1 ]
-            SecurityBorg: [ 1, 1 ]
+            SecurityBorg: [ 1, 2 ]
         - type: StationGoal
           goals:
           - Shuttle

@@ -54,6 +54,13 @@
     uiWindowPos: 2,2
     strippingWindowPos: 2,-1 # Sunrise-edit
     displayName: Ears
+  - name: eyes
+    slotTexture: glasses
+    slotFlags: EYES
+    stripTime: 3
+    uiWindowPos: 0,3
+    strippingWindowPos: 0,0
+    displayName: Eyes
   - name: head
     slotTexture: head
     slotFlags: HEAD
@@ -146,10 +153,4 @@
     blacklist:
       tags:
       - NoXeno
-  - name: eyes
-    slotTexture: glasses
-    slotFlags: EYES
-    stripTime: 3
-    uiWindowPos: 0,3
-    strippingWindowPos: 0,0
-    displayName: Eyes
+

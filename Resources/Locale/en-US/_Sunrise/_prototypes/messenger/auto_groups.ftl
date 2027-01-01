@@ -1,0 +1,9 @@
+messenger-auto-group-common-name = Common
+department-engineering = Engineering
+department-security = Security
+department-medical = Medical
+department-science = Science
+department-cargo = Cargo
+department-civilian = Civilian
+department-command = Command
+department-service = Service

@@ -1013,7 +1013,7 @@ RandomHumanoidSpawnerERTLeaderGammaVeteran: RandomHumanoidSpawnerERTLeaderGamma
 VendingMachineMayson: null
 DrinkLukin: null
 DrinkFourteenLokoPlusCan: null
-MagazineAsh12: MagazineAsh13
+MagazineAsh12: SunriseMagazineAsh13
 ClothingHeadHelmetSpaceNinjaBiocode: null
 ClothingHandsGlovesSpaceNinjaBiocode: null
 ClothingOuterSuitSpaceNinjaBiocode: null
@@ -1219,10 +1219,10 @@ GunSafeEnergyPistolDominator: GunSafeEnergyGunMini
 GunSafeSubMachineGunSkorpion: GunSafeSubMachineGunWt550
 WeaponSubMachineGunSkorpion: WeaponSubMachineGunWt550
 MagazineScorpion: MagazinePistolSubMachineGunTopMounted
-BlueprintMagAsh12Slug: BlueprintAmmo13mm
+BlueprintMagAsh12Slug: SunriseBlueprintAmmo13mm
 BlueprintMagAsh12Beanbag: null
 BlueprintMagAsh12Flare: null
-ClothingBackpackDuffelWeaponRifleAsh12: Ash13Box
+ClothingBackpackDuffelWeaponRifleAsh12: SunriseAsh13Box
 WeaponRifleM90GrenadeLauncherBiocode: WeaponRifleM90GrenadeLauncher
 ClothingOuterEliteHardsuitUSSP: null
 GasMinerPlasma: null
@@ -1349,6 +1349,38 @@ EnergyDomeGeneratorBackpackNT: SunriseEnergyDomeGrenadeERT
 EnergyDomeGeneratorPersonalSyndieBiocode: EnergyDomeGeneratorPersonalSyndie
 EnergyShieldBiocode: SunriseEnergyShield
 
+# 2026-12-10
+SyndieBreachingHammer: null
+SecBreachingHammer: null
+SunriseCrateSyndicateKordBundle: null
+WeaponEnergyShotgun: SpawnPointWardenWeapon
+CargoTelepad: SunriseCargoTelepadInactive # TODO: Убрать 18.05.2027
+# Sunrise added start - совместимость боеприпасов и оружия калибра 13 мм
+WeaponRifleAsh12: SunriseWeaponRifleAsh13
+CartridgeRifleHeavy127mm: SunriseCartridgeRifleHeavy13mm
+BlueprintMagAsh12Basic: SunriseBlueprintAmmo13mm
+MagazineAsh12Slug: SunriseMagazineAsh13
+MagazineAsh12Beanbag: null
+MagazineAsh12Flare: null
+Ash12Box: SunriseAsh13Box
+MagazineBoxBeltLight127: null
+MagazineBoxBeltLight127Empty: null
+Ash13Box: SunriseAsh13Box
+MatebaNewBox: SunriseMatebaNewBox
+WeaponRifleAsh13: SunriseWeaponRifleAsh13
+MagazineAsh13: SunriseMagazineAsh13
+MagazineAsh13HP: SunriseMagazineAsh13HP
+MagazineAsh13AP: SunriseMagazineAsh13AP
+MagazineBoxHeavyRifle13mm: SunriseMagazineBoxHeavyRifle13mm
+MagazineBoxHeavyRifle13mmHP: SunriseMagazineBoxHeavyRifle13mmHP
+MagazineBoxHeavyRifle13mmAP: SunriseMagazineBoxHeavyRifle13mmAP
+CartridgeRifleHeavy13mm: SunriseCartridgeRifleHeavy13mm
+CartridgeRifleHeavy13mmHP: SunriseCartridgeRifleHeavy13mmHP
+CartridgeRifleHeavy13mmAP: SunriseCartridgeRifleHeavy13mmAP
+BulletRifleHeavy13mm: SunriseBulletRifleHeavy13mm
+BulletRifleHeavy13mmHP: SunriseBulletRifleHeavy13mmHP
+BulletRifleHeavy13mmAP: SunriseBulletRifleHeavy13mmAP
+# Sunrise added end
 # region Sunrise-End
 
 # 2026-07-16
