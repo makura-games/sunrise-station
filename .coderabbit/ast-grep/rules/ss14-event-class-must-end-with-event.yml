@@ -1,7 +1,7 @@
 id: ss14-event-class-must-end-with-event
 language: CSharp
 severity: error
-message: "Event classes should end with the `Event` suffix."
+message: "Имя события должно заканчиваться на `Event`."
 note: "Per `ss14-events` and `ss14-naming-conventions`, event classes should advertise their role through the `Event` suffix."
 files:
   - "Content.*/**/*.cs"

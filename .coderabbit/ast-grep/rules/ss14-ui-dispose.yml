@@ -1,0 +1,42 @@
+id: ss14-ui-dispose
+language: CSharp
+severity: warning
+message: "Не очищайте интерфейс в `Dispose`: контрол просто убирают из дерева. Отписывайтесь в `ExitedTree()`, а окно BUI создавайте через `this.CreateWindow<T>()`."
+note: "Per `ss14-ui-xaml` and `ss14-ui-bui`: `Control.Dispose` is obsolete and is not called by `RemoveAllChildren()` or `Orphan()`. Use `RemoveAllChildren()` instead of `DisposeAllChildren()` and `CreateDisposableControl<T>()` for other controls owned by a BUI."
+files:
+  - "Content.Client/**/*.cs"
+rule:
+  any:
+    - all:
+        - kind: method_declaration
+        - has:
+            field: name
+            regex: '^Dispose$'
+        - has:
+            kind: modifier
+            regex: '^override$'
+        # У элементов и BUI это `Dispose(bool)`, без параметра его переопределяют другие классы.
+        - has:
+            field: parameters
+            regex: 'bool'
+        # BUI может владеть не только окном, например сущностью для предпросмотра.
+        - not:
+            all:
+              - inside:
+                  kind: class_declaration
+                  stopBy: end
+                  has:
+                    kind: base_list
+                    regex: 'BoundUserInterface'
+              - has:
+                  kind: invocation_expression
+                  stopBy: end
+                  not:
+                    has:
+                      field: function
+                      regex: '\.(?:Dispose|Close|Orphan)$'
+    - all:
+        - kind: invocation_expression
+        - has:
+            field: function
+            regex: '(?:^|\.)DisposeAllChildren$'

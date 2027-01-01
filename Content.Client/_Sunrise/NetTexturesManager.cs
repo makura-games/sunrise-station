@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading;
 using Content.Shared._Sunrise.CartridgeLoader.Cartridges;
@@ -100,6 +101,43 @@ public sealed partial class NetTexturesManager
 
         return false;
     }
+
+    /// <summary>
+    /// Проверяет наличие загруженного файла в памяти NetTextures или в общем корне <c>/Uploaded</c>.
+    /// </summary>
+    private bool UploadedFileExists(ResPath relativePath)
+    {
+        var normalized = relativePath.Clean().ToRelativePath();
+        if (_netTexturesContentRoot.FileExists(normalized))
+            return true;
+
+        var uploadedPath = (new ResPath(UploadedPrefix) / normalized).ToRootedPath();
+        return _resourceManager.ContentFileExists(uploadedPath);
+    }
+
+    /// <summary>
+    /// Открывает поток чтения загруженного файла из памяти NetTextures или из общего корня <c>/Uploaded</c>.
+    /// </summary>
+    private bool TryOpenUploadedFile(ResPath relativePath, [NotNullWhen(true)] out Stream? stream)
+    {
+        var normalized = relativePath.Clean().ToRelativePath();
+        if (_netTexturesContentRoot.TryGetFile(normalized, out stream))
+            return true;
+
+        var uploadedPath = (new ResPath(UploadedPrefix) / normalized).ToRootedPath();
+        return _resourceManager.TryContentFileRead(uploadedPath, out stream);
+    }
+
+    /// <summary>
+    /// Открывает поток чтения загруженного файла или выбрасывает <see cref="FileNotFoundException"/>, если файла нет.
+    /// </summary>
+    private Stream OpenUploadedFile(ResPath relativePath)
+    {
+        if (TryOpenUploadedFile(relativePath, out var stream))
+            return stream;
+
+        throw new FileNotFoundException($"NetTexture file not found: {relativePath}", relativePath.ToString());
+    }
     #endregion
 
     #region Events
@@ -111,7 +149,7 @@ public sealed partial class NetTexturesManager
 
     #region Lifecycle
     /// <summary>
-    /// Регистрирует обработчики передачи и монтирует in-memory корень для загруженных ресурсов.
+    /// Регистрирует обработчики передачи сетевых текстур.
     /// </summary>
     public void Initialize()
     {
@@ -121,7 +159,6 @@ public sealed partial class NetTexturesManager
         _initialized = true;
         _sawmill = _logManager.GetSawmill("network.textures");
 
-        _resourceManager.AddRoot(new ResPath(UploadedPrefix), _netTexturesContentRoot);
         _transferManager.RegisterTransferMessage(TransferKeyNetTextures, ReceiveNetTexturesTransfer);
         _netManager.RegisterNetMessage<PdaPhotoCaptureMessage>(accept: NetMessageAccept.Server);
         _netManager.RegisterNetMessage<NetTextureResourceChunkMessage>(ReceiveFallbackChunk, accept: NetMessageAccept.Server);

@@ -1,0 +1,44 @@
+id: ss14-entity-state-belongs-in-component
+valid:
+  - |
+    public sealed class ASystem : EntitySystem
+    {
+        // Переиспользуемый буфер обхода.
+        private readonly Dictionary<EntityUid, int> _loadsBuffer = new();
+        private Dictionary<EntityUid, string> _cachedNames = new();
+    }
+  - |
+    public sealed class ASystem : EntitySystem
+    {
+        // System state: копится за тик и очищается в Update,
+        // после обхода ничего не остаётся.
+        private readonly Dictionary<EntityUid, FixedPoint2> _pending = new();
+    }
+  - |
+    public sealed class ASystem : EntitySystem
+    {
+        private readonly Dictionary<NetUserId, TimeSpan> _nextRequest = new();
+    }
+  - |
+    public sealed partial class AComponent : Component
+    {
+        [DataField]
+        public Dictionary<EntityUid, int> Damage = new();
+    }
+  - |
+    public sealed class ASystem : EntitySystem
+    {
+        private void F() { Dictionary<EntityUid, int> loads = new(); }
+    }
+invalid:
+  - |
+    public sealed class ASystem : EntitySystem
+    {
+        private readonly Dictionary<EntityUid, TimeSpan> _cooldowns = new();
+    }
+  - |
+    public sealed partial class ASystem
+    {
+        // Кулдауны.
+        private Dictionary<Entity<FooComponent>, (TimeSpan End, float Power)> _active = [];
+    }
