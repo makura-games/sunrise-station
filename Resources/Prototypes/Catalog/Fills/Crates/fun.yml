@@ -369,7 +369,6 @@
         - id: ClothingHandsGlovesBoxingBlue
         - id: ClothingHandsGlovesBoxingYellow
         - id: ClothingHandsGlovesBoxingGreen
-        - id: SunriseJudoManual # Sunrise added - учебник дзюдо для станций без боксёрского гардероба
         - id: UniformShortsRed
           amount: 3
         - id: UniformShortsRedWithTop
