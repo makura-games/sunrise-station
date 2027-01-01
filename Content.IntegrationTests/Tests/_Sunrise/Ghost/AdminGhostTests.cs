@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Linq;
+using Content.Client.Actions;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.Administration.Managers;
 using Content.Server.Administration.Systems;
@@ -99,6 +100,7 @@ public sealed class AdminGhostTests : GameTest
         await pair.RunUntilSynced();
 
         EntityUid ghost = default;
+        NetEntity netGhost = default;
         EntityUid item = default;
         EntityUid uniform = default;
         EntityUid singleUserUi = default;
@@ -106,7 +108,10 @@ public sealed class AdminGhostTests : GameTest
         await server.WaitPost(() =>
         {
             if (player.AttachedEntity is { } attached)
+            {
                 ghost = attached;
+                netGhost = entMan.GetNetEntity(attached);
+            }
 
             item = entMan.SpawnEntity("ClothingBackpack", testMap.GridCoords);
             uniform = entMan.SpawnEntity("ClothingUniformJumpsuitColorGrey", testMap.GridCoords);
@@ -212,16 +217,22 @@ public sealed class AdminGhostTests : GameTest
             Assert.That(restrictedVerbs.Any(v => v.Text == openStorageText), Is.False);
         });
 
-        // Нажатие переключает состояние сразу, но кнопка уходит в кулдаун.
-        await server.WaitPost(() =>
-        {
-            var comp = entMan.GetComponent<InteractionRestrictionComponent>(ghost);
-            var actionUid = comp.InteractionToggleActionEntity!.Value;
-            var action = new Entity<ActionComponent>(actionUid, entMan.GetComponent<ActionComponent>(actionUid));
-            var performer = new Entity<ActionsComponent?>(ghost, entMan.GetComponent<ActionsComponent>(ghost));
+        // Нажатие через клиентский запрос действия (RequestPerformActionEvent) переключает состояние сразу
+        // и запускает кулдаун (useDelay) с полной проверкой ActionValidateEvent.
+        var client = pair.Client;
 
-            entMan.System<SharedActionsSystem>().PerformAction(performer, action);
+        await client.WaitPost(() =>
+        {
+            var clientEntMan = client.EntMan;
+            var clientGhost = clientEntMan.GetEntity(netGhost);
+            var comp = clientEntMan.GetComponent<InteractionRestrictionComponent>(clientGhost);
+            var actionUid = comp.InteractionToggleActionEntity!.Value;
+            var action = new Entity<ActionComponent>(actionUid, clientEntMan.GetComponent<ActionComponent>(actionUid));
+
+            clientEntMan.System<ActionsSystem>().TriggerAction(action);
         });
+
+        await pair.RunUntilSynced();
 
         await server.WaitAssertion(() =>
         {
@@ -278,20 +289,27 @@ public sealed class AdminGhostTests : GameTest
             Assert.That(allowedVerbs.Any(v => v.Text == openStorageText), Is.True);
         });
 
-        // Повторное нажатие во время кулдауна не должно переключать самозапрет обратно.
-        await server.WaitPost(() =>
+        // Повторное нажатие через клиентский запрос во время кулдауна должно отклоняться TryPerformAction.
+        await client.WaitPost(() =>
         {
-            var comp = entMan.GetComponent<InteractionRestrictionComponent>(ghost);
+            var clientEntMan = client.EntMan;
+            var clientGhost = clientEntMan.GetEntity(netGhost);
+            var comp = clientEntMan.GetComponent<InteractionRestrictionComponent>(clientGhost);
             var actionUid = comp.InteractionToggleActionEntity!.Value;
-            var action = new Entity<ActionComponent>(actionUid, entMan.GetComponent<ActionComponent>(actionUid));
-            var performer = new Entity<ActionsComponent?>(ghost, entMan.GetComponent<ActionsComponent>(ghost));
+            var action = new Entity<ActionComponent>(actionUid, clientEntMan.GetComponent<ActionComponent>(actionUid));
 
-            entMan.System<SharedActionsSystem>().PerformAction(performer, action);
+            clientEntMan.System<ActionsSystem>().TriggerAction(action);
         });
+
+        await pair.RunUntilSynced();
 
         await server.WaitAssertion(() =>
         {
             var comp = entMan.GetComponent<InteractionRestrictionComponent>(ghost);
+            var actionUid = comp.InteractionToggleActionEntity!.Value;
+            var action = entMan.GetComponent<ActionComponent>(actionUid);
+
+            Assert.That(entMan.System<SharedActionsSystem>().IsCooldownActive(action), Is.True);
             Assert.That(comp.InteractionRestricted, Is.False);
         });
 
