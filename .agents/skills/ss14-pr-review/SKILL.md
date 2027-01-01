@@ -21,12 +21,12 @@ description: Review of sunrise-station pull requests — choosing PRs from the q
 
 ## Автоматические проверки
 
-Запуск из корня репозитория, рабочая копия не меняется:
+Запуск из корня репозитория, рабочая копия не меняется. Нужен ast-grep: `pip install ast-grep-cli==0.51.4`.
 
 ```bash
 git fetch upstream master refs/pull/<номер>/head:refs/review/<номер>
 git fetch wizden master
-python Tools/_sunrise/ci/code_style/check_pr.py --base upstream/master --head refs/review/<номер> --wizden wizden/master
+python Tools/_sunrise/ci/code_style/check_open_prs.py --pr <номер>
 ```
 
 | Правило | Что значит | Что делать на ревью |
@@ -55,7 +55,7 @@ python Tools/_sunrise/ci/code_style/check_pr.py --base upstream/master --head re
 | `locale-unused-key` | Ключа нет ни в коде, ни в прототипах | Спроси, где он нужен. Код может собирать ключ на ходу |
 | `locale-fork-marker` | Маркер Sunrise в русском FTL | Проси удалить маркер. Обычную строку форка ещё и перенести в `_strings/_sunrise`, ключ `ent-…` остаётся на месте |
 
-Правила с `ss14-` и `large-ui-class` проверяет `check_code_style.py` вместе с форматированием, правила с `locale-` проверяет `check_locale.py`. Им нужны файлы PR на диске, поэтому смотри результат в CI или запусти по [инструкции](../../../Tools/_sunrise/ci/README.md).
+Правила с `ss14-` и `large-ui-class` проверяет `check_code_style.py` вместе с форматированием, правила с `locale-` проверяет `check_locale.py`.
 
 Предупреждения компилятора и неиспользуемые `using` из изменённых строк показывает шаг `Show warnings of the pull request` в Build & Test Debug. Дубли подписок и песочницу на ревью не проверяй: с ними падают тесты. Автор находит их до отправки командой `dotnet run Tools/_sunrise/check_startup.cs`.
 
@@ -143,6 +143,8 @@ python Tools/_sunrise/ci/code_style/check_pr.py --base upstream/master --head re
 
 ## Как выбирать PR из очереди
 
+Таблицу замечаний по всем открытым PR даёт тот же скрипт без `--pr`, сохраняй её через `--output <файл>`. PR, где ошибка подтвердилась по коду, сначала возвращай автору, а ручное ревью начинай с остальных.
+
 Сначала те, что блокируют другие PR, и исправления потерь и падений. Затем PR с уже закрытыми замечаниями, затем крупные механики. Черновики и PR, где ход за автором, откладывай. Для каждого укажи ссылку, главный риск и следующий шаг.
 
 ## Как пополнять скилл
@@ -157,4 +159,4 @@ python Tools/_sunrise/ci/code_style/check_pr.py --base upstream/master --head re
 | Показательный разбор | Короткая запись в [cases.md](references/cases.md) |
 | Норма спорная или её отклонил мейнтейнер | Исключение в норму либо удаление нормы |
 
-Новое правило прогони на открытых PR и посмотри каждое срабатывание. Больше трети ложных: сузь его или оставь нормой. Не добавляй то, что уже ловят компилятор, анализаторы движка, YAML-линтер или SandboxTest. Этот файл держи коротким, подробности клади в `references/`.
+Новое правило прогони на открытых PR через `check_open_prs.py` и посмотри каждое срабатывание. Больше трети ложных: сузь его или оставь нормой. Не добавляй то, что уже ловят компилятор, анализаторы движка, YAML-линтер или SandboxTest. Этот файл держи коротким, подробности клади в `references/`.

@@ -13,6 +13,7 @@
 | `check_code_style.py` | Изменённые строки в папках форка: форматирование C# по `.editorconfig`, правила из `.coderabbit/ast-grep/rules`, размер классов `xaml.cs` |
 | `check_locale.py` | Локализация: ключи из кода существуют, новые строки лежат в своей папке, есть на обоих языках и где-то используются, у новых предметов форка есть русское имя, в русских FTL нет маркеров |
 | `check_pr.py` | PR целиком: версия движка, маркеры правок в ванильных файлах, строки, которые Wizden уже изменил |
+| `check_open_prs.py` | Запускает `check_pr.py`, `check_code_style.py` и `check_locale.py` по всем открытым PR и собирает одну таблицу |
 | `check_build_warnings.py` | Предупреждения компилятора и анализаторов движка, неиспользуемые `using` в изменённых строках. Запускается в Build & Test Debug после сборки |
 
 ### Запуск на своей машине
@@ -40,18 +41,15 @@ python Tools/_sunrise/ci/code_style/check_locale.py --base upstream/master --wiz
 python Tools/_sunrise/ci/code_style/check_pr.py --base upstream/master --wizden wizden/master
 ```
 
-Чужой PR. `check_pr.py` берёт всё из истории, а для `check_code_style.py` и `check_locale.py` нужны файлы, поэтому они запускаются в отдельной рабочей копии:
+Чужие PR в `master`. Ветки PR скрипт не меняет, код из них не запускает. Проверяет и PR с конфликтом, в них GitHub проверки не запускает. Без `--pr` берёт все открытые PR, в таблице сверху те, которые уже можно смотреть:
 
 ```bash
-git fetch upstream refs/pull/<номер>/head:refs/review/<номер>
-python Tools/_sunrise/ci/code_style/check_pr.py --base upstream/master --head refs/review/<номер> --wizden wizden/master
-
-git worktree add --detach ../ss14-review-<номер> upstream/master
-cd ../ss14-review-<номер>
-git merge --squash refs/review/<номер>
-python Tools/_sunrise/ci/code_style/check_code_style.py --base HEAD
-python Tools/_sunrise/ci/code_style/check_locale.py --base HEAD --wizden wizden/master
+git fetch wizden master
+python Tools/_sunrise/ci/code_style/check_open_prs.py --pr <номер> <номер>
+python Tools/_sunrise/ci/code_style/check_open_prs.py --output open-prs.md
 ```
+
+То же на GitHub: Actions, `Check Open PRs`, `Run workflow`. Таблица появится в сводке запуска.
 
 ### Как добавить проверку
 
@@ -59,7 +57,7 @@ python Tools/_sunrise/ci/code_style/check_locale.py --base HEAD --wizden wizden/
 
 1. Ошибка видна в одном файле: правило ast-grep в `.coderabbit/ast-grep/rules` и примеры в `code_style/rule_tests`. Его увидит и CI, и CodeRabbit.
 2. Нужна история или несколько файлов: функция в `check_pr.py`, для локализации в `check_locale.py`, и сценарий в тесте рядом.
-3. Прогоните проверку на открытых PR. Если больше трети срабатываний ложные, сузьте её. Код с ложным срабатыванием добавьте в `valid` теста.
+3. Прогоните проверку на открытых PR: `check_open_prs.py`. Если больше трети срабатываний ложные, сузьте её. Код с ложным срабатыванием добавьте в `valid` теста.
 
 ```bash
 ast-grep test --config Tools/_sunrise/ci/code_style/sgconfig.yml --skip-snapshot-tests

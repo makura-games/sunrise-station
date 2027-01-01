@@ -13,7 +13,8 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 
-REPO_ROOT = Path(__file__).resolve().parents[4]
+# check_open_prs.py проверяет чужие PR в отдельных копиях, а сами скрипты и правила берёт отсюда.
+REPO_ROOT = Path(os.environ.get("CHECKED_ROOT") or Path(__file__).resolve().parents[4])
 AST_GREP_CONFIG = Path(__file__).with_name("sgconfig.yml")
 # Ванильный код не проверяем: его стиль задаёт апстрим, а правки в нём должны быть минимальными.
 FORK_DIRS = ("_Sunrise", "_Scp", "_Fish", "_Lust")
