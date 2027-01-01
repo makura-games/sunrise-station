@@ -1,7 +1,7 @@
 id: ss14-component-class-must-end-with-component
 language: CSharp
 severity: error
-message: "Registered component classes must end with `Component` per `ss14-naming-conventions`."
+message: "Имя компонента должно заканчиваться на `Component`."
 note: "This encodes the repository rule that C# component types are named `XxxComponent` and linked to YAML as `- type: Xxx`."
 files:
   - "Content.*/**/*.cs"

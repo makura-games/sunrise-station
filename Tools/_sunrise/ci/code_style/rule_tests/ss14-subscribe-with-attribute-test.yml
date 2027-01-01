@@ -1,0 +1,72 @@
+id: ss14-subscribe-with-attribute
+valid:
+  - |
+    public sealed partial class ASystem : EntitySystem
+    {
+        [SubscribeLocalEvent]
+        private void OnMapInit(Entity<AComponent> ent, ref MapInitEvent args) { }
+    }
+  - |
+    public sealed partial class ASystem : EntitySystem
+    {
+        public override void Initialize()
+        {
+            base.Initialize();
+            SubscribeLocalEvent<AComponent, BEvent>((ent, ref args) => F(ent));
+            Subs.CVar(_cfg, CCVars.Foo, SetFoo, true);
+            Subs.BuiEvents<AComponent>(AUiKey.Key, subs => subs.Event<AMessage>(OnMessage));
+        }
+    }
+  - |
+    public abstract class ASystem<T, TEffect> : EntitySystem
+    {
+        public override void Initialize()
+        {
+            SubscribeLocalEvent<T, EffectEvent<TEffect>>(OnEffect);
+        }
+    }
+  - |
+    public sealed class AUIController : UIController
+    {
+        public override void Initialize()
+        {
+            SubscribeNetworkEvent<AEvent>(OnA);
+        }
+    }
+  - |
+    public sealed partial class ASystem
+    {
+        private void InitializeRelay()
+        {
+            SubscribeLocalEvent<AComponent, AEvent>(RelayEvent);
+        }
+
+        private void RelayEvent<T>(Entity<AComponent> ent, ref T args) where T : notnull { }
+    }
+invalid:
+  - |
+    public sealed class ASystem : EntitySystem
+    {
+        public override void Initialize()
+        {
+            SubscribeLocalEvent<ThrownItemComponent, TTSEvent>(OnThrown);
+        }
+    }
+  - |
+    public sealed class ASystem : EntitySystem
+    {
+        public override void Initialize()
+        {
+            base.Initialize();
+            SubscribeLocalEvent<AComponent, MapInitEvent>(OnMapInit);
+        }
+    }
+  - |
+    public sealed partial class ASystem
+    {
+        private void InitializeFoo()
+        {
+            SubscribeLocalEvent<AComponent, BEvent>(OnB, before: [typeof(BSystem)]);
+            SubscribeNetworkEvent<CEvent>(OnC);
+        }
+    }

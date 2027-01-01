@@ -1,7 +1,7 @@
 id: ss14-event-handler-must-use-entity-wrapper
 language: CSharp
 severity: error
-message: "Directed event handlers should use `Entity<T>` instead of the legacy `(EntityUid uid, Comp comp, args)` signature."
+message: "Принимайте в обработчике `Entity<T>` вместо старой пары `(EntityUid uid, Comp comp, args)`."
 note: "Per `ss14-events` and `ss14-ecs-entities`, modern handlers keep the UID and component coupled through `Entity<T>`."
 files:
   - "Content.*/**/*System*.cs"

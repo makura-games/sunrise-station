@@ -1,0 +1,13 @@
+id: ss14-test-checks-data
+valid:
+  - Assert.That(SProtoMan.HasIndex(item.Sprite), $"{item.Gear}");
+  - Assert.That(protoMan.HasIndex(materialId), "Material does not exist");
+  - Assert.That(SProtoMan.HasIndex<EntityPrototype>(RemovedBoard), Is.False);
+  - Assert.That(SProtoMan.TryIndex<EntityPrototype>(Device, out var device), Is.True);
+  - Assert.That(SEntMan.EntityCount, Is.EqualTo(1));
+invalid:
+  - Assert.That(SProtoMan.HasIndex<EntityPrototype>(Device), Is.True);
+  - Assert.That(SProtoMan.HasIndex<EntityPrototype>("Device"), "Device is missing");
+  - Assert.That(Server.ProtoMan.TryIndex<EntityPrototype>(Device, out _), Is.True);
+  - Assert.That(localization.HasString("research-grant-received"));
+  - Assert.IsTrue(loc.HasString(FooText.TitleKey));
