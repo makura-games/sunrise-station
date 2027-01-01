@@ -1,4 +1,5 @@
-﻿using Content.Server.MassMedia.Systems;
+﻿using Content.Shared._Sunrise.Photography; // Sunrise added - ссылки на снимки
+using Content.Server.MassMedia.Systems;
 using Robust.Shared.Audio;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
@@ -35,9 +36,6 @@ public sealed partial class NewsWriterComponent : Component
     [DataField, ViewVariables]
     public string DraftContent = "";
 
-    /// <summary>
-    /// This stores the working photo paths of the current article
-    /// </summary>
-    [DataField, ViewVariables]
-    public List<string>? DraftPhotoPaths;
+    // Sunrise edit - ссылки черновика действуют только в текущем раунде
+    public List<PhotoLink>? DraftPhotos;
 }

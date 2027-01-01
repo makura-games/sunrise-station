@@ -491,7 +491,7 @@ public sealed partial class MessengerServerSystem
                         ["recipient_id"] = string.Empty,
                         ["is_read"] = false,
                         ["message_id"] = systemMessage.MessageId,
-                        ["image_path"] = systemMessage.ImagePath ?? string.Empty
+                        ["photo"] = systemMessage.Photo.GetValueOrDefault()
                     };
 
                     foreach (var memberId in group.Members)
@@ -538,7 +538,7 @@ public sealed partial class MessengerServerSystem
                             ["is_read"] = msg.IsRead,
                             ["message_id"] = msg.MessageId,
                             ["sender_job_icon_id"] = msg.SenderJobIconId?.Id ?? string.Empty,
-                            ["image_path"] = msg.ImagePath ?? string.Empty
+                            ["photo"] = msg.Photo.GetValueOrDefault()
                         });
                     }
 

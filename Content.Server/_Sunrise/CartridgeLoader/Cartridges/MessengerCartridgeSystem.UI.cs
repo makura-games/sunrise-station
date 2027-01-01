@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Photography;
 using System.Linq;
 using Content.Shared._Sunrise.CartridgeLoader.Cartridges;
 using Content.Shared.CartridgeLoader;
@@ -9,7 +10,7 @@ namespace Content.Server._Sunrise.CartridgeLoader.Cartridges;
 /// </summary>
 public sealed partial class MessengerCartridgeSystem
 {
-    private void UpdateUiState(EntityUid uid, EntityUid loaderUid, MessengerCartridgeComponent? component, Dictionary<string, PhotoMetadata>? photoGallery = null)
+    private void UpdateUiState(EntityUid uid, EntityUid loaderUid, MessengerCartridgeComponent? component, List<PhotoEntry>? photoGallery = null)
     {
         if (!Resolve(uid, ref component))
             return;
@@ -63,8 +64,7 @@ public sealed partial class MessengerCartridgeSystem
             unreadCounts,
             component.ActiveInvites,
             component.PinnedChats,
-            photoGallery,
-            _photoUploadEnabled
+            photoGallery
         );
 
         _cartridgeLoader.UpdateCartridgeUiState(loaderUid, state);

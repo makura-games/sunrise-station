@@ -26,8 +26,8 @@ public struct NewsArticle
     [ViewVariables]
     public TimeSpan ShareTime;
 
-    [ViewVariables(VVAccess.ReadWrite)]
-    public List<string>? PhotoPaths;
+    // Sunrise edit - статья хранит ссылки на снимки вместо путей к файлам
+    public List<Content.Shared._Sunrise.Photography.PhotoLink>? Photos;
 }
 
 [ByRefEvent]
