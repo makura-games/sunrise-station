@@ -33,9 +33,9 @@ KINDS = (
 )
 SHOWN_GROUPS = 8
 SHOWN_PLACES = 3
-# Комментарий на GitHub не может быть длиннее 65536 символов.
-MAX_GROUPS = 30
 MAX_MESSAGE = 600
+# Комментарий на GitHub не может быть длиннее 65536 символов, остаток нужен для заголовка и ссылок.
+MAX_LIST = 60000
 COMMIT = re.compile(r"[0-9a-f]{40}")
 # Единственная ссылка, которую пропускаем из текста замечания.
 WIZDEN_COMMIT = re.compile(r"https:\u200b(//github\.com/space-wizards/space-station-14/commit/([0-9a-f]{12,40}))\b")
@@ -70,8 +70,9 @@ def load_result(path: Path, result: Result) -> None:
         ]
         if COMMIT.fullmatch(data["commit"]):
             result.commit, result.findings = data["commit"], findings
-    except (OSError, ValueError, KeyError, TypeError):
-        return
+    # Испортить файл можно по-разному: бесконечность вместо строки, слишком глубокая вложенность.
+    except Exception as error:
+        print(f"{path.name} не прочитан: {type(error).__name__}", file=sys.stderr)
 
 
 def get_results(repository: str, sha: str) -> list[Result]:
@@ -113,7 +114,8 @@ def count_kinds(findings: list[Finding]) -> str:
 
 def format_message(message: str) -> str:
     """Оставляет от разметки только код в обратных кавычках: текст пришёл из PR и не должен звать людей или давать ссылки."""
-    message = " ".join(message.split())
+    # Несколько кавычек подряд закрываются только такой же серией, поэтому оставляем одиночные.
+    message = re.sub("`+", "`", " ".join(message.split()))
     if len(message) > MAX_MESSAGE:
         message = message[:MAX_MESSAGE] + "…"
     if message.count("`") % 2:
@@ -150,6 +152,16 @@ def format_groups(results: list[Result], repository: str) -> list[tuple[str, lis
     return lines
 
 
+def take_fitting(groups: list[tuple[str, list[Finding]]]) -> list[tuple[str, list[Finding]]]:
+    """Возвращает первые пункты, которые поместятся в комментарий."""
+    length = 0
+    for i, (text, _) in enumerate(groups):
+        length += len(text) + 1
+        if length > MAX_LIST:
+            return groups[:i]
+    return groups
+
+
 def render(results: list[Result], repository: str, sha: str, has_comment: bool) -> str | None:
     """Возвращает текст комментария или None, если писать не о чем."""
     findings = [item for result in results for item in result.findings]
@@ -170,11 +182,12 @@ def render(results: list[Result], repository: str, sha: str, has_comment: bool) 
             "исправлять его не нужно, ответьте здесь, почему.", "",
         ]
         groups = format_groups(results, repository)
-        lines += [text for text, _ in groups[:SHOWN_GROUPS]]
-        if hidden := groups[SHOWN_GROUPS:]:
+        fitting = take_fitting(groups)
+        lines += [text for text, _ in fitting[:SHOWN_GROUPS]]
+        if hidden := groups[len(fitting[:SHOWN_GROUPS]):]:
             rest = count_kinds([item for _, items in hidden for item in items])
-            lines += ["", f"<details><summary>Остальное: {rest}</summary>", "", *(text for text, _ in hidden[:MAX_GROUPS])]
-            if len(hidden) > MAX_GROUPS:
+            lines += ["", f"<details><summary>Остальное: {rest}</summary>", "", *(text for text, _ in fitting[SHOWN_GROUPS:])]
+            if len(fitting) < len(groups):
                 lines.append("- Остальные замечания есть в полных списках.")
             lines += ["", "</details>"]
         lines.append("")

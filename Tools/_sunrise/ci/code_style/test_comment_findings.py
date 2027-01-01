@@ -35,6 +35,11 @@ class CommentFindingsTest(unittest.TestCase):
         body = self.render([Finding("Content.Shared/A.cs", 1, f"rule-{i}", "Совет", False) for i in range(SHOWN_GROUPS + 2)])
         self.assertIn("<summary>Остальное: 2 предупреждения</summary>", body)
 
+    def test_fits_into_comment(self) -> None:
+        body = self.render([Finding("Content.Shared/A.cs", 1, f"rule-{i}", "*" * 590, False) for i in range(99)])
+        self.assertLess(len(body), 65536)
+        self.assertIn("есть в полных списках", body)
+
     def test_writes_only_when_needed(self) -> None:
         self.assertIsNone(self.render([]))
         self.assertIn("всё исправлено", self.render([], True))
@@ -48,6 +53,7 @@ class CommentFindingsTest(unittest.TestCase):
         body = self.render([Finding("Content.Shared/a](https://evil.example).cs", 1, "rule`@owner", text, False)])
         for harmful in ("@owner", "#12", "://evil", " <img", " [тут]"):
             self.assertNotIn(harmful, body)
+        self.assertIn("`\\[a\\]", self.render([Finding("A.cs", 1, "rule", "x`` ```[a](b)`", False)]))
 
     def test_keeps_link_to_wizden_commit(self) -> None:
         url = "https://github.com/space-wizards/space-station-14/commit/6057b4dae348"
@@ -57,7 +63,8 @@ class CommentFindingsTest(unittest.TestCase):
     def test_broken_file_means_no_result(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             path = Path(temp_dir, "check_pr.json")
-            for text in ("{", "[]", '{"commit": null, "findings": []}', json.dumps({"commit": MERGE, "findings": [{"path": 1}]})):
+            infinite = {"path": "A.cs", "line": float("inf"), "rule": "rule", "message": "", "blocking": False}
+            for text in ("{", "[]", '{"commit": null, "findings": []}', json.dumps({"commit": MERGE, "findings": [infinite]})):
                 with self.subTest(text):
                     path.write_text(text, encoding="utf-8")
                     result = Result("check_pr")
