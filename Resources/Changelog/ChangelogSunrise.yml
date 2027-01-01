@@ -5787,3 +5787,10 @@
     description: image
   - url: https://github.com/user-attachments/assets/ab1030e5-1bdd-46ce-99d4-32bb9585bda3
     description: image
+- author: KaiserMaus
+  time: '2027-01-01T22:01:13.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлены патроны 6-го калибра и новый двуствольный дробовик под них.
+  id: 2113
+  url: https://github.com/makura-games/sunrise-station/pull/4934
