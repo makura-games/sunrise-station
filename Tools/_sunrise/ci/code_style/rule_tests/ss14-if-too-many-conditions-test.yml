@@ -1,0 +1,63 @@
+id: ss14-if-too-many-conditions
+valid:
+  - |
+    class A
+    {
+        void F()
+        {
+            if (args.Handled || !args.CanReach || !comp.IsHost || args.Target == null || !TryComp(target, out FooComponent? foo) || foo.IsHost)
+                return;
+        }
+    }
+  - |
+    class A
+    {
+        void F()
+        {
+            if (a || b || c || d)
+                return;
+
+            if (e && f && g && h)
+                return;
+        }
+    }
+  - |
+    class A
+    {
+        bool F() => a && b && c && d && e && f && g && h;
+    }
+invalid:
+  - |
+    class A
+    {
+        bool F()
+        {
+            if (input.Kind != step.Kind || step.RequireDamage && !input.DealtDamage
+                || move.TargetPolicy is Policy.Same or Policy.Held && input.Target != first.Target
+                || step.StageChanged is { } changed && input.StageChanged != changed
+                || input.Stage < step.MinStage || input.Stage > step.MaxStage)
+                return false;
+
+            return true;
+        }
+    }
+  - |
+    class A
+    {
+        void F()
+        {
+            if (!(a && b && c && d && e && f && g))
+                return;
+        }
+    }
+  - |
+    class A
+    {
+        void F()
+        {
+            if (a)
+                return;
+            else if (a || b || c || d || e || f || g)
+                Foo();
+        }
+    }

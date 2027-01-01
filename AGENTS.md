@@ -21,6 +21,7 @@ Always-on rules for `sunrise-station`. Subsystem skills live in `.agents/skills/
 - Declare `EntityQuery<T>` via `[Dependency]` only in `EntitySystem` / `GameRuleSystem` (never in commands, HTN operators, UI, overlays, or helpers), and do not mix it with `EntityQueryEnumerator`.
 - Subscribe with `[SubscribeLocalEvent]` or `[SubscribeNetworkEvent]` on the handler. A call in `Initialize()` is only for what attributes do not support: generics, lambdas, a base event type, `Subs.*`. Only one subscription per component and event may exist on each side: search the repository for the pair first. Read `ss14-events` before adding one.
 - A class with `[Dependency]` fields must be `partial`, and the fields must not be `readonly`.
+- At most six conditions in one `if`: split a longer one into early returns grouped by meaning or into a named method. Omit braces of a loop only when its body is a single line.
 - Do not use `Timer.Spawn`: store the time and check it in `Update()`. Use `try/finally` only to release a resource or with a `// Try-finally: ...` comment.
 - UI: styles live in `_Sunrise/Sheetlets` and `SunriseStyleClass`, controls clean up in `ExitedTree()` and never in `Dispose()`, BUI data comes from component state. Read `ss14-ui-xaml` and `ss14-ui-bui` before writing UI.
 - Read `ss14-ecs-systems` when writing or modifying C# systems or components.

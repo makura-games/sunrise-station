@@ -34,8 +34,8 @@ UI_CLASS_LINES = 400
 UI_CHANGED_LINES = 50
 # Ограничение длины командной строки в Windows.
 FILES_PER_RUN = 200
-# Нарушение здесь само тело метода.
-BODY_RULES = {"ss14-ui-dispose"}
+# Нарушение здесь весь найденный код, а не только строки до первой скобки.
+BODY_RULES = {"ss14-ui-dispose", "ss14-if-too-many-conditions", "ss14-loop-multiline-needs-braces"}
 # Такие строки идут пачкой, хватит одного замечания на файл.
 ONCE_PER_FILE_RULES = {"ss14-subscribe-with-attribute", "ss14-server-verb-needs-reason", "ss14-test-checks-data"}
 SUMMARY_LIMIT = 200

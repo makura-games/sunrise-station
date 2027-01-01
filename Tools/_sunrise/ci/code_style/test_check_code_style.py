@@ -33,6 +33,11 @@ class CheckCodeStyleTest(unittest.TestCase):
         code = "protected override void Dispose(bool disposing)\n{\n    _window?.Dispose();\n}"
         self.assertEqual([(12, "ss14-ui-dispose")], self.check({12}, ("ss14-ui-dispose", 10, code)))
 
+    def test_reports_change_after_braces_in_condition(self) -> None:
+        code = "input.Stage is { } stage && stage < step.Min\n    || input.Stage == null"
+        rule = "ss14-if-too-many-conditions"
+        self.assertEqual([(11, rule)], self.check({11}, (rule, 10, code)))
+
     def test_reports_only_changed_subscriptions_once(self) -> None:
         rule = "ss14-subscribe-with-attribute"
         matches = [(rule, line, "SubscribeLocalEvent<AComponent, BEvent>(OnB)") for line in (10, 11, 12)]
