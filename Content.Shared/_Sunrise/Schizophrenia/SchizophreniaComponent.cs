@@ -408,6 +408,18 @@ public sealed partial class SchizophreniaComponent : Component
     public float BrainTickle1Duration = 8f;
 
     /// <summary>
+    /// Интервал между криками и плачем во время четвёртого варианта щекотки мозга (в секундах).
+    /// </summary>
+    [DataField]
+    public float BrainTickle4EmoteInterval = 2f;
+
+    /// <summary>
+    /// Список эмоутов (крик, плач), которые персонаж издаёт во время четвёртого варианта щекотки мозга.
+    /// </summary>
+    [DataField]
+    public List<ProtoId<EmotePrototype>> BrainTickle4Emotes = ["Scream", "Crying"];
+
+    /// <summary>
     /// Звук второго психотического фильтра (длительность 8 секунд).
     /// </summary>
     [DataField]
@@ -452,8 +464,6 @@ public sealed partial class SchizophreniaComponent : Component
 
 
     #endregion
-
-    #region Чёрный силуэт (Преследователь)
 
     #region Чёрный силуэт (Преследователь)
 
@@ -1128,4 +1138,3 @@ public sealed partial class SchizophreniaAdminActionEvent(
     public HallucinationType Type = type;
     public string? CustomText = customText;
 }
-    #endregion

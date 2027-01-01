@@ -8,6 +8,7 @@ using Content.Shared._Sunrise.Schizophrenia;
 using Content.Shared._Sunrise.TTS;
 using Content.Shared.Alert;
 using Content.Shared.Bed.Sleep;
+using Content.Shared.Chat.Prototypes;
 using Content.Shared.FixedPoint;
 using Content.Shared.GameTicking;
 using Content.Shared.Humanoid;
@@ -61,6 +62,8 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     private readonly Dictionary<EntityUid, (TimeSpan SpawnTime, float ChaseDuration)> _pendingShadowStalkers = new();
     private readonly Dictionary<EntityUid, TimeSpan> _pendingShadowStalkerDowns = new();
     private readonly Dictionary<EntityUid, TimeSpan> _activeMuteHumans = new();
+    private readonly Dictionary<EntityUid, (TimeSpan EndTime, TimeSpan NextEmoteTime)> _activeBrainTickle4 = new();
+    private static readonly ProtoId<EmotePrototype>[] DefaultBrainTickle4Emotes = ["Scream", "Crying"];
     private static readonly ProtoId<TagPrototype> PrescriptionTag = "SchizophreniaPrescription";
 
 
@@ -113,6 +116,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttached);
         SubscribeLocalEvent<PlayerDetachedEvent>(OnPlayerDetached);
         SubscribeNetworkEvent<SchizophreniaAdminActionEvent>(OnAdminActionEvent);
+        SubscribeLocalEvent<EyeComponent, GetVisMaskEvent>(OnGetVisMask);
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete, after: [typeof(TraitSystem)]);
     }
 
@@ -168,6 +172,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             ProcessTierTimers((uid, comp), actor.PlayerSession, now);
             UpdateCultistAbduction((uid, comp), now);
         }
+        UpdateBrainTickle4Emotes(now);
 
         if (_tempAbductions.Count > 0)
         {
@@ -574,6 +579,11 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                     _vomit.Vomit(target);
                     _stun.TryUpdateParalyzeDuration(target, TimeSpan.FromSeconds(comp.BrainTickle4StunDuration));
                     duration = Math.Max(duration, comp.BrainTickle4StunDuration);
+
+                    var now = _timing.CurTime;
+                    _activeBrainTickle4[target] = (
+                        now + TimeSpan.FromSeconds(duration),
+                        now + TimeSpan.FromSeconds(comp.BrainTickle4EmoteInterval));
                 }
                 break;
 
@@ -767,6 +777,48 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             comp.NextLightEpisodeTime = now + TimeSpan.FromSeconds(comp.LightEpisodeInterval * intervalMult);
             TryTriggerTierEpisode(ent, session, HallucinationTier.Light);
         }
+    }
+    private void UpdateBrainTickle4Emotes(TimeSpan now)
+    {
+        if (_activeBrainTickle4.Count == 0)
+            return;
+
+        foreach (var uid in new List<EntityUid>(_activeBrainTickle4.Keys))
+        {
+            if (!_activeBrainTickle4.TryGetValue(uid, out var state))
+                continue;
+
+            if (!Exists(uid) || now >= state.EndTime)
+            {
+                _activeBrainTickle4.Remove(uid);
+                continue;
+            }
+
+            if (now < state.NextEmoteTime)
+                continue;
+
+            if (TryComp<SchizophreniaComponent>(uid, out var comp) &&
+                _status.HasStatusEffect(uid, comp.SuppressionStatusEffect))
+            {
+                _activeBrainTickle4.Remove(uid);
+                continue;
+            }
+
+            var emotes = comp != null && comp.BrainTickle4Emotes.Count > 0
+                ? comp.BrainTickle4Emotes
+                : (IReadOnlyList<ProtoId<EmotePrototype>>)DefaultBrainTickle4Emotes;
+            var interval = comp?.BrainTickle4EmoteInterval ?? 2f;
+
+            var emote = _random.Pick(emotes);
+            _chat.TryEmoteWithChat(uid, emote, ignoreActionBlocker: true);
+
+            _activeBrainTickle4[uid] = (state.EndTime, now + TimeSpan.FromSeconds(interval));
+        }
+    }
+    private void OnGetVisMask(Entity<EyeComponent> ent, ref GetVisMaskEvent args)
+    {
+        if (_activeViewerLayers.TryGetValue(ent.Owner, out var layer) && layer != 0)
+            args.VisibilityMask |= layer;
     }
     private void OnPlayerAttached(PlayerAttachedEvent args)
     {

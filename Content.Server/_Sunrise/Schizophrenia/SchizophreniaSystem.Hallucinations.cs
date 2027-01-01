@@ -106,13 +106,6 @@ public sealed partial class SchizophreniaSystem
         ReleaseViewerVisibilityIfEmpty(ent.Owner, args.DeletingUid);
     }
 
-    [SubscribeLocalEvent]
-    private void OnGetVisMask(Entity<SchizophreniaComponent> ent, ref GetVisMaskEvent args)
-    {
-        if (ent.Comp.PersonalVisibilityLayer != 0)
-            args.VisibilityMask |= ent.Comp.PersonalVisibilityLayer;
-    }
-
     /// <summary>
     /// Пытается заспавнить агрессивного фантома рядом с целью.
     /// </summary>
@@ -981,11 +974,15 @@ public sealed partial class SchizophreniaSystem
             return false;
 
         if (TryComp<SchizophreniaComponent>(viewer, out var schizoComp))
+        {
             schizoComp.PersonalVisibilityLayer = layer;
+            Dirty(viewer, schizoComp);
+        }
 
         _activeViewerLayers[viewer] = layer;
         return true;
     }
+
 
     private void CleanupHallucination(EntityUid uid)
     {
