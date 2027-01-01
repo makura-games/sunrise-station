@@ -43,6 +43,7 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
 
     private EntityUid? _activeBlueprint;
     private readonly List<ActiveBlueprintGhost> _activeGhosts = new();
+    private readonly HashSet<EntityUid> _activeGhostUids = new();
     private int _rotationSteps;
     private bool _isMoving;
 
@@ -621,17 +622,7 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
             if (ghostXform.GridUid != gridUid)
                 continue;
 
-            var isOwnPreview = false;
-            foreach (var active in _activeGhosts)
-            {
-                if (active.GhostUid == ghostUid)
-                {
-                    isOwnPreview = true;
-                    break;
-                }
-            }
-
-            if (isOwnPreview)
+            if (_activeGhostUids.Contains(ghostUid))
                 continue;
 
             if (_map.CoordinatesToTile(gridUid, grid, ghostXform.Coordinates) == targetTile)
