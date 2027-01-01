@@ -1,5 +1,5 @@
 ---
-name: ss14-prediction
+name: SS14 Prediction
 description: Architecture guide for client-side prediction in Space Station 14 — prediction loop, timing properties, predicted entities, state reconciliation, randomness, and common pitfalls
 ---
 

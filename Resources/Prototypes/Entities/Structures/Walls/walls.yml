@@ -56,7 +56,6 @@
   parent: BaseStructureWall
   id: BaseWall
   components:
-  - type: Bullethole # Sunrise added - ограничиваем следы попаданий стенами.
   - type: Occluder # Breaks on diagonal walls
   - type: PlacementReplacement
     key: walls

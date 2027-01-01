@@ -204,17 +204,11 @@ public abstract partial class SharedDoAfterSystem : EntitySystem
         if (args.EventTarget is { Valid: true } eventTarget && !Exists(eventTarget))
             return true;
 
-        if (args.Target is { Valid: true } doAfterTarget && !Exists(doAfterTarget))
-            return true;
-
         // TODO: Re-use existing xform query for these calculations.
         if (args.BreakOnMove && !(!args.BreakOnWeightlessMove && _gravity.IsWeightless(args.User)))
         {
             var movementEntity = doAfter.MovementEntity;
-            // Sunrise edit start - удалённая во время действия сущность отменяет его, а не роняет обновление
-            if (!TryComp(movementEntity, out TransformComponent? movementXform))
-                return true;
-            // Sunrise edit end
+            var movementXform = Transform(movementEntity);
 
             // Whether the effective movement entity has moved too much from its original position.
             if (!_transform.InRange(movementXform.Coordinates, doAfter.UserPosition, args.MovementThreshold))

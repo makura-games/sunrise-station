@@ -361,14 +361,14 @@ namespace Content.Server.Cargo.Systems
                 ("unit", product.Cost),
                 ("amount", args.Amount),
                 ("cost", product.Cost * args.Amount),
-                ("orderer", FormattedMessage.EscapeText(args.Requester ?? string.Empty)),
-                ("reason", FormattedMessage.EscapeText(args.Reason ?? string.Empty))));
+                ("orderer", args.Requester),
+                ("reason", args.Reason)));
             _paperSystem.SetContent((label, paper), msg.ToMarkup());
 
             var slip = EnsureComp<CargoSlipComponent>(label);
             slip.Product = product.ID;
-            slip.Requester = args.Requester ?? string.Empty;
-            slip.Reason = args.Reason ?? string.Empty;
+            slip.Requester = args.Requester;
+            slip.Reason = args.Reason;
             slip.OrderQuantity = args.Amount;
             slip.Account = component.Account;
         }
@@ -683,11 +683,11 @@ namespace Content.Server.Cargo.Systems
                         ("orderNumber", order.OrderId),
                         ("itemName", product.Name),
                         ("orderQuantity", order.OrderQuantity),
-                        ("requester", FormattedMessage.EscapeText(order.Requester ?? string.Empty)),
-                        ("reason", string.IsNullOrWhiteSpace(order.Reason) ? Loc.GetString("cargo-console-paper-reason-default") : FormattedMessage.EscapeText(order.Reason)),
+                        ("requester", order.Requester),
+                        ("reason", string.IsNullOrWhiteSpace(order.Reason) ? Loc.GetString("cargo-console-paper-reason-default") : order.Reason),
                         ("account", Loc.GetString(accountProto.Name)),
                         ("accountcode", Loc.GetString(accountProto.Code)),
-                        ("approver", string.IsNullOrWhiteSpace(order.Approver) ? Loc.GetString("cargo-console-paper-approver-default") : FormattedMessage.EscapeText(order.Approver))));
+                        ("approver", string.IsNullOrWhiteSpace(order.Approver) ? Loc.GetString("cargo-console-paper-approver-default") : order.Approver)));
 
                 // attempt to attach the label to the item
                 if (TryComp<PaperLabelComponent>(item, out var label))

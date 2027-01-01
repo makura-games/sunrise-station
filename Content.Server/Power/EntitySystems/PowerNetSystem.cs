@@ -341,11 +341,8 @@ namespace Content.Server.Power.EntitySystems
 
         private void UpdateApcPowerReceiver(float frameTime)
         {
-            // Sunrise edit start - приёмники без батареи обходим отдельно, без поиска компонентов на каждый
-            UpdateBatterylessReceivers();
-            var enumerator = AllEntityQuery<ApcPowerReceiverBatteryComponent, ApcPowerReceiverComponent>();
-            while (enumerator.MoveNext(out var uid, out _, out var apcReceiver))
-            // Sunrise edit end
+            var enumerator = AllEntityQuery<ApcPowerReceiverComponent>();
+            while (enumerator.MoveNext(out var uid, out var apcReceiver))
             {
                 var mapId = Transform(uid).MapUid;
                 var isAlwaysPowered = HasComp<AlwaysPoweredMapComponent>(mapId);

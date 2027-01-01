@@ -1,6 +1,5 @@
-department-Law = Law
-department-blueshield = Blue Shield
-department-PlanetPrison = Planet Prison
-department-PlanetPrisonSecurity = Planet Prison Security
+department-Law = Юридический отдел
+department-Blueshield = Синий Щит
+department-PlanetPrison = Планетарная тюрьма
+department-PlanetPrisonSecurity = охране ПТ
 department-TSF = Trans-Solar Federation
-department-SpecialOperations = Special Operations

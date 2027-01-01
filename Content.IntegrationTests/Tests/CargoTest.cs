@@ -24,7 +24,6 @@ public sealed class CargoTest : GameTest
     [
         // This is ignored because it is explicitly intended to be able to sell for more than it costs.
         new("FunCrateGambling"),
-        new("FunToyBox"), // Sunrise added - содержимое случайное, с редкими игрушками ящик изредка дороже покупки
     ];
 
     [SidedDependency(Side.Server)]

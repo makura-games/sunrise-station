@@ -386,9 +386,9 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
         return _whitelistSystem.CheckBoth(toInsert, component.Blacklist, component.Whitelist);
     }
 
-    public bool TryOpenStorage(EntityUid user, EntityUid target, bool silent = false, bool requireHandsOverride = false)
+    public bool TryOpenStorage(EntityUid user, EntityUid target, bool silent = false)
     {
-        if (!CanOpen(user, target, silent, requireHandsOverride: requireHandsOverride))
+        if (!CanOpen(user, target, silent))
             return false;
 
         OpenStorage(target, user);
@@ -414,14 +414,13 @@ public abstract partial class SharedEntityStorageSystem : EntitySystem
         return component.Open;
     }
 
-    public bool CanOpen(EntityUid user, EntityUid target, bool silent = false, EntityStorageComponent? component = null, bool requireHandsOverride = false)
+    public bool CanOpen(EntityUid user, EntityUid target, bool silent = false, EntityStorageComponent? component = null)
     {
         if (!Resolve(target, ref component))
             return false;
 
         if (!component.Contents.Contains(user) &&
-            !HasComp<HandsComponent>(user)
-            && !requireHandsOverride)
+            !HasComp<HandsComponent>(user))
             return false;
 
         if (_weldable.IsWelded(target))

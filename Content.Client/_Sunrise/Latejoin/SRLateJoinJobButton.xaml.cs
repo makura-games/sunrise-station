@@ -5,7 +5,6 @@ using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.XAML;
 using Robust.Client.Utility;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Localization;
 
 namespace Content.Client._Sunrise.Latejoin;
 
@@ -51,10 +50,7 @@ public sealed partial class SRLateJoinJobButton : Button
         JobIcon.Texture = jobIcon.Icon.Frame0();
 
         var displayName = _alternativeTitle ?? prototype.LocalizedName;
-        var slots = obj[_station][_jobId];
-        JobText.Text = slots != null
-            ? Loc.GetString("late-join-gui-job-slot-capped", ("jobName", (object) displayName), ("amount", slots.Value))
-            : Loc.GetString("late-join-gui-job-slot-uncapped", ("jobName", (object) displayName));
+        JobText.Text = $"{displayName} ({obj[_station][_jobId]?.ToString() ?? "Unlimited"})";
 
         Disabled = obj[_station][_jobId] == 0;
     }

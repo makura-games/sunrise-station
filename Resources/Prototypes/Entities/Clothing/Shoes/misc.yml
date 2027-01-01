@@ -130,8 +130,8 @@
   - type: ToggleClothing
     action: ActionToggleSpeedBoots
   - type: ClothingSpeedModifier
-    walkModifier: 1.3 # Sunrise-Edit
-    sprintModifier: 1.3 # Sunrise-Edit
+    walkModifier: 1.1 # Sunrise-Edit
+    sprintModifier: 1.1 # Sunrise-Edit
     standing: true
   - type: Appearance
   - type: GenericVisualizer
@@ -143,7 +143,7 @@
   - type: StaticPrice
     price: 500
   - type: PowerCellDraw
-    drawRate: 24 # Sunrise-Edit
+    drawRate: 80 # Sunrise-Edit
   - type: ToggleCellDraw
   - type: ItemSlots
     slots:

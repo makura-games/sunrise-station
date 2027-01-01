@@ -8,7 +8,6 @@
   - type: HitscanBasicRaycast
   - type: HitscanReflect
   - type: HitscanBasicEffects
-  - type: BulletholeGenerator # Sunrise added
 
 - type: entity
   id: EnergyTrace

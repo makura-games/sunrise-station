@@ -432,11 +432,6 @@ public sealed partial class GameTicker
         var query = EntityQueryEnumerator<GameRuleComponent>();
         while (query.MoveNext(out var uid, out var gameRule))
         {
-            // Sunrise added start - завершённые правила сорвавшегося режима не должны отменять запуск запасного
-            if (HasComp<EndedGameRuleComponent>(uid))
-                continue;
-            // Sunrise added end
-
             var minPlayers = gameRule.MinPlayers;
             var name = ToPrettyString(uid);
 

@@ -70,13 +70,6 @@ public sealed partial class EmagSystem : EntitySystem
 
         var typeToUse = customEmagType ?? ent.Comp.EmagType;
 
-        // Sunrise added start - цель может отклонить попытку до применения эффектов ЭМАГа.
-        var attempt = new BeforeGotEmaggedEvent(user, typeToUse, ent.Owner);
-        RaiseLocalEvent(target, ref attempt);
-        if (attempt.Cancelled)
-            return false;
-        // Sunrise added end
-
         var emaggedEvent = new GotEmaggedEvent(user, typeToUse, EmagUid: ent.Owner); // Sunrise Edit
         RaiseLocalEvent(target, ref emaggedEvent);
 

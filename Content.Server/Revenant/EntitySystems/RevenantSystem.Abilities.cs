@@ -269,7 +269,7 @@ public sealed partial class RevenantSystem
             _tile.PryTile(value);
         }
 
-        var lookup = _lookup.GetEntitiesInRange(uid, component.DefileRadius, LookupFlags.Approximate | LookupFlags.Static | LookupFlags.Dynamic);
+        var lookup = _lookup.GetEntitiesInRange(uid, component.DefileRadius, LookupFlags.Approximate | LookupFlags.Static);
         foreach (var ent in lookup)
         {
             //break windows
@@ -285,10 +285,7 @@ public sealed partial class RevenantSystem
                 continue;
 
             //randomly opens some lockers and such.
-            // Sunrise edit start - в радиус попадают стены и окна, без проверки TryOpenStorage пишет ошибку в лог
-            if (HasComp<EntityStorageComponent>(ent))
-                _entityStorage.TryOpenStorage(args.Performer, ent, requireHandsOverride: true);
-            // Sunrise edit end
+            _entityStorage.OpenStorage(ent, args.Performer);
 
             //chucks shit
             if (_itemQuery.HasComp(ent) &&

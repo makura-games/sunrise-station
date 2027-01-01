@@ -1101,10 +1101,8 @@
         maxAmount: 5
         maxRange: 5
       spawns:
-      # - PresentRandomUnsafe # Sunrise edit - замена небезопасных подарков на безопасные
+      - PresentRandomUnsafe
       - PresentRandom
-      - SunrisePresentChristmasGiftSafe # Sunrise added - новогодний безопасный подарок
-      - SunrisePresentChristmasSock # Sunrise added - новогодний носок со сладостями
       - PresentRandomCoal
       - PresentRandomCash
       - ClothingHeadHatSantahat
@@ -1115,10 +1113,7 @@
         maxAmount: 20
         maxRange: 6
       spawns:
-      # - PresentRandomInsane # Sunrise edit - замена небезопасных подарков на безопасные
-      - PresentRandom # Sunrise added - безопасный подарок вместо случайной сущности
-      - SunrisePresentChristmasGiftSafe # Sunrise added - новогодний безопасный подарок
-      - SunrisePresentChristmasSock # Sunrise added - новогодний носок со сладостями
+      - PresentRandomInsane
   - type: ProjectileAnomaly
     projectilePrototype: DrinkLemonLimeCranberryCan
     minProjectiles: 1

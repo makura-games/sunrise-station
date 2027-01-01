@@ -388,22 +388,19 @@ public sealed partial class DecalSystem : SharedDecalSystem
     }
 
     private static void FreeDecalId(DecalChunkComponent chunk, ushort decalId)
-        // Sunrise edit start - возвращаем ID без полной сортировки списка
-        => InsertFreeDecalId(chunk, decalId);
-    // {
-    //     if (decalId > DecalChunkComponent.MaxServerDecalId || chunk.FreeDecalIds.Contains(decalId))
-    //         return;
-    //
-    //     chunk.FreeDecalIds.Add(decalId);
-    //     SortFreeDecalIds(chunk);
-    // }
-    //
-    // private static void SortFreeDecalIds(DecalChunkComponent chunk)
-    // {
-    //     // Allocation uses RemoveAt(Count - 1), so descending order pops the lowest id first.
-    //     chunk.FreeDecalIds.Sort((x, y) => y.CompareTo(x));
-    // }
-    // Sunrise edit end
+    {
+        if (decalId > DecalChunkComponent.MaxServerDecalId || chunk.FreeDecalIds.Contains(decalId))
+            return;
+
+        chunk.FreeDecalIds.Add(decalId);
+        SortFreeDecalIds(chunk);
+    }
+
+    private static void SortFreeDecalIds(DecalChunkComponent chunk)
+    {
+        // Allocation uses RemoveAt(Count - 1), so descending order pops the lowest id first.
+        chunk.FreeDecalIds.Sort((x, y) => y.CompareTo(x));
+    }
 
     private void DirtyChunk(Entity<ChunkEntityComponent, DecalChunkComponent> chunk)
     {

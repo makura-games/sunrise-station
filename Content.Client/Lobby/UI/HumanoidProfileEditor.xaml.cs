@@ -430,7 +430,6 @@ namespace Content.Client.Lobby.UI
         protected override void EnteredTree()
         {
             base.EnteredTree();
-            SubscribeSpawnPriority(); // Sunrise added - учитываем настройки текущего сервера.
             ReloadPreview();
         }
 

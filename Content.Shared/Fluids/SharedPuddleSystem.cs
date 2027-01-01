@@ -1,6 +1,5 @@
 using System.Linq;
 using Content.Shared.Administration.Logs;
-using Content.Shared._Sunrise.Fluids; // Sunrise added - уведомление об изменении лужи
 using Content.Shared.Chemistry;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.EntitySystems;
@@ -122,14 +121,6 @@ public abstract partial class SharedPuddleSystem : EntitySystem
 
         if (args.Solution.Comp.Id != entity.Comp.SolutionName)
             return;
-
-        // Sunrise added start - сообщаем об изменении лужи до обработки пустого раствора.
-        if (_net.IsServer)
-        {
-            var changed = new PuddleSolutionChangedEvent();
-            RaiseLocalEvent(entity.Owner, ref changed);
-        }
-        // Sunrise added end
 
         if (args.Solution.Comp.Solution.Volume <= 0)
         {

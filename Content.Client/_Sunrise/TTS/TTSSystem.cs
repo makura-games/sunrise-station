@@ -1,17 +1,19 @@
-using System.IO;
 using Content.Shared._Sunrise.AnnouncementSpeaker.Events;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared._Sunrise.TTS;
 using Content.Shared.Ghost.Components;
 using Robust.Client.Audio;
 using Robust.Client.Player;
+using Robust.Client.ResourceManagement;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Components;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
+using Robust.Shared.ContentPack;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
+using Robust.Shared.Utility;
 
 namespace Content.Client._Sunrise.TTS;
 
@@ -22,16 +24,17 @@ namespace Content.Client._Sunrise.TTS;
 public sealed partial class TTSSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IResourceManager _res = default!;
     [Dependency] private AudioSystem _audio = default!;
-    [Dependency] private IAudioManager _audioManager = default!;
+    [Dependency] private IResourceCache _resourceCache = default!;
+    [Dependency] private IDependencyCollection _dependencyCollection = default!;
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private IClientNetManager _netManager = default!;
     [Dependency] private SharedTransformSystem _xformSystem = default!;
 
-    private const int WavSignatureStart = 8;
-    private const int MaxSignatureLength = 12;
-
     private ISawmill _sawmill = default!;
+    private static readonly MemoryContentRoot ContentRoot = new();
+    private static readonly ResPath Prefix = ResPath.Root / "TTS";
 
     private float _volume;
     private float _radioVolume;
@@ -42,7 +45,7 @@ public sealed partial class TTSSystem : EntitySystem
     private readonly Queue<QueuedTts> _ttsQueue = new();
     private (EntityUid Entity, AudioComponent Component)? _currentPlaying;
     private readonly Dictionary<TTSPlaybackGroup, (EntityUid Entity, AudioComponent Component)> _groupedPlaying = new();
-    private readonly List<(AudioStream Stream, List<EntityUid> Entities)> _activeStreams = new();
+    private static readonly AudioResource EmptyAudioResource = new();
 
     public sealed class QueuedTts(byte[] data, TtsType ttsType)
     {
@@ -59,6 +62,7 @@ public sealed partial class TTSSystem : EntitySystem
     public override void Initialize()
     {
         _sawmill = Logger.GetSawmill("tts");
+        _res.AddRoot(Prefix, ContentRoot);
         _cfg.OnValueChanged(SunriseCCVars.TTSVolume, OnTtsVolumeChanged, true);
         _cfg.OnValueChanged(SunriseCCVars.TTSRadioVolume, OnTtsRadioVolumeChanged, true);
         _cfg.OnValueChanged(SunriseCCVars.TTSClientEnabled, OnTtsClientEnabledChanged, true);
@@ -79,7 +83,7 @@ public sealed partial class TTSSystem : EntitySystem
         _cfg.UnsubValueChanged(SunriseCCVars.TTSClientQueueEnabled, OnTTSQueueOptionChanged);
         _cfg.UnsubValueChanged(SunriseCCVars.TTSRadioGhostEnabled, OnTtsRadioGhostChanged);
 
-        DisposeAllStreams();
+        ContentRoot.Clear();
         _currentPlaying = null;
         _groupedPlaying.Clear();
         _ttsQueue.Clear();
@@ -209,120 +213,60 @@ public sealed partial class TTSSystem : EntitySystem
         _audio.Stop(playing.Entity, playing.Component);
     }
 
-    private static bool HasOggSignature(byte[] data)
+    private (AudioResource Resource, ResPath FilePath)? AddTtsAudioResource(byte[] data)
     {
-        return data[0] == (byte) 'O' &&
-               data[1] == (byte) 'g' &&
-               data[2] == (byte) 'g' &&
-               data[3] == (byte) 'S';
-    }
-
-    private static bool HasWavSignature(byte[] data)
-    {
-        return data[0] == (byte) 'R' &&
-               data[1] == (byte) 'I' &&
-               data[2] == (byte) 'F' &&
-               data[3] == (byte) 'F' &&
-               data[WavSignatureStart] == (byte) 'W' &&
-               data[WavSignatureStart + 1] == (byte) 'A' &&
-               data[WavSignatureStart + 2] == (byte) 'V' &&
-               data[WavSignatureStart + 3] == (byte) 'E';
-    }
-
-    private AudioStream? LoadTtsAudioStream(byte[] data)
-    {
-        if (data.Length < MaxSignatureLength)
+        if (data.Length == 0)
             return null;
 
-        var name = $"/TTS/{_fileIdx++}.ogg";
+        var filePath = new ResPath($"{_fileIdx}.ogg");
         try
         {
-            using var stream = new MemoryStream(data, writable: false);
-
-            if (HasOggSignature(data))
-                return _audioManager.LoadAudioOggVorbis(stream, name);
-
-            if (HasWavSignature(data))
-                return _audioManager.LoadAudioWav(stream, name);
-
-            _sawmill.Error("Unsupported TTS audio format: expected Ogg Vorbis or WAV");
-            return null;
+            ContentRoot.AddOrUpdateFile(filePath, data);
         }
         catch (Exception ex)
         {
-            _sawmill.Error($"Failed to decode TTS audio: {ex.Message}");
+            _sawmill.Error($"Failed to add or update file: {ex.Message}");
+            _fileIdx++;
             return null;
         }
+        var res = new AudioResource();
+        res.Load(_dependencyCollection, Prefix / filePath);
+        _resourceCache.CacheResource(Prefix / filePath, res);
+        return (res, filePath);
     }
 
-    private (EntityUid Entity, AudioComponent Component)? PlayTTSStream(
-        AudioStream stream,
-        EntityUid? sourceUid = null,
-        AudioParams? audioParams = null,
-        bool globally = false)
+    private (EntityUid Entity, AudioComponent Component)? PlayTTSResource(AudioResource res, ResPath filePath, EntityUid? sourceUid = null, AudioParams? audioParams = null, bool globally = false)
     {
         var finalParams = audioParams ?? AudioParams.Default;
         (EntityUid Entity, AudioComponent Component)? playing;
         if (globally)
         {
-            playing = _audio.PlayGlobal(stream, null, finalParams);
-        }
-        else if (sourceUid != null)
-        {
-            playing = _audio.PlayEntity(stream, sourceUid.Value, null, finalParams);
+            playing = _audio.PlayGlobal(res.AudioStream, null, finalParams);
         }
         else
         {
-            playing = _audio.PlayGlobal(stream, null, finalParams);
+            if (sourceUid != null)
+            {
+                playing = _audio.PlayEntity(res.AudioStream, sourceUid.Value, null, finalParams);
+            }
+            else
+            {
+                playing = _audio.PlayGlobal(res.AudioStream, null, finalParams);
+            }
         }
-
-        if (playing is { } started)
-            _activeStreams.Add((stream, new List<EntityUid>(1) { started.Entity }));
-        else
-            stream.Dispose();
-
+        FinalizeTtsResource(filePath);
         return playing;
     }
 
-    private (EntityUid Entity, AudioComponent Component)? PlayTTSStreamAtCoordinates(
-        AudioStream stream,
-        EntityCoordinates coordinates,
-        AudioParams? audioParams = null)
+    private (EntityUid Entity, AudioComponent Component)? PlayTTSResourceAtCoordinates(AudioResource res, EntityCoordinates coordinates, AudioParams? audioParams = null)
     {
-        return _audio.PlayStatic(stream, coordinates, null, audioParams);
+        return _audio.PlayStatic(res.AudioStream, coordinates, null, audioParams);
     }
 
-    private void CleanupFinishedStreams()
+    private void FinalizeTtsResource(ResPath filePath)
     {
-        for (var i = _activeStreams.Count - 1; i >= 0; i--)
-        {
-            var (stream, entities) = _activeStreams[i];
-            var anyAlive = false;
-            for (var j = 0; j < entities.Count; j++)
-            {
-                if (!Deleted(entities[j]))
-                {
-                    anyAlive = true;
-                    break;
-                }
-            }
-
-            if (anyAlive)
-                continue;
-
-            stream.Dispose();
-            _activeStreams.RemoveAt(i);
-        }
-    }
-
-    private void DisposeAllStreams()
-    {
-        foreach (var (stream, _) in _activeStreams)
-        {
-            stream.Dispose();
-        }
-
-        _activeStreams.Clear();
+        RemoveFileCursed(filePath);
+        _fileIdx++;
     }
 
     private void OnPlayMultiSpeakerTTS(PlayMultiSpeakerTTSEvent ev)
@@ -330,12 +274,10 @@ public sealed partial class TTSSystem : EntitySystem
         if (_volume == 0)
             return;
 
-        var stream = LoadTtsAudioStream(ev.SoundData);
+        var audioRes = AddTtsAudioResource(ev.SoundData);
 
-        if (stream == null)
+        if (audioRes == null)
             return;
-
-        var startedEntities = new List<EntityUid>(ev.Speakers.Count);
 
         foreach (var speaker in ev.Speakers)
         {
@@ -356,15 +298,10 @@ public sealed partial class TTSSystem : EntitySystem
                 .WithVolume(SharedAudioSystem.GainToVolume(_volume * volumeModifier))
                 .WithMaxDistance(ev.MaxDistance ?? speaker.MaxDistance);
 
-            var playing = PlayTTSStreamAtCoordinates(stream, coordinates, audioParams);
-            if (playing is { } started)
-                startedEntities.Add(started.Entity);
+            PlayTTSResourceAtCoordinates(audioRes.Value.Resource, coordinates, audioParams);
         }
 
-        if (startedEntities.Count > 0)
-            _activeStreams.Add((stream, startedEntities));
-        else
-            stream.Dispose();
+        FinalizeTtsResource(audioRes.Value.FilePath);
     }
 
     private (EntityUid Entity, AudioComponent Component)? PlayTTSBytes(byte[] data, EntityUid? sourceUid = null, AudioParams? audioParams = null, bool globally = false)
@@ -378,17 +315,24 @@ public sealed partial class TTSSystem : EntitySystem
 
         _sawmill.Debug($"Play TTS audio {data.Length} bytes from {sourceUid} entity");
 
-        var stream = LoadTtsAudioStream(data);
-        if (stream == null)
+        var audioRes = AddTtsAudioResource(data);
+        if (audioRes == null)
             return null;
 
-        return PlayTTSStream(stream, sourceUid, audioParams, globally);
+        return PlayTTSResource(audioRes.Value.Resource, audioRes.Value.FilePath, sourceUid, audioParams, globally);
+    }
+
+    private void RemoveFileCursed(ResPath resPath)
+    {
+        ContentRoot.RemoveFile(resPath);
+
+        // Push old audio out of the cache to save memory. It is cursed, but should work.
+        _resourceCache.CacheResource(Prefix / resPath, EmptyAudioResource);
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-        CleanupFinishedStreams();
 
         if (_currentPlaying.HasValue)
         {

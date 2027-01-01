@@ -176,8 +176,6 @@
   description: Activates your death-acidifier, completely melting you and your equipment
   components:
   - type: Action
-    checkCanInteract: false
-    checkConsciousness: false
     itemIconStyle: BigAction
     priority: -20
   - type: Sprite

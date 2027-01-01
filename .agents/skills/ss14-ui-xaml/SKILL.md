@@ -1,5 +1,5 @@
 ---
-name: ss14-ui-xaml
+name: SS14 UI XAML
 description: A practical guide to SS14 XAML interfaces: window structure, GenerateTypedNameReferences, loading via RobustXamlLoader, layout containers, localization and style classes. Use it when creating, refactoring and visually polishing UI windows.
 ---
 

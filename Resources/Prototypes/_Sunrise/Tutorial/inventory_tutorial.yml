@@ -1462,10 +1462,6 @@
   - type: Pda
     penSlot:
       startingItem: null
-      priority: -1
-      whitelist:
-        tags:
-        - Write
 
 - type: entity
   id: InventoryTutorialWardrobe

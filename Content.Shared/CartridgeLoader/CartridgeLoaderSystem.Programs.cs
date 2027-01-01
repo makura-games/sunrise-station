@@ -154,9 +154,6 @@ public sealed partial class CartridgeLoaderSystem
         if (MetaData(cartridge).EntityPrototype is not { } cartridgeProto)
             return false;
 
-        if (_itemSlotsSystem.GetItemOrNull(ent.Owner, CartridgeLoaderComponent.CartridgeSlotId) != cartridge)
-            return false;
-
         foreach (var program in GetDiskPrograms(ent))
         {
             if (MetaData(program).EntityPrototype is { } programProto && programProto == cartridgeProto)

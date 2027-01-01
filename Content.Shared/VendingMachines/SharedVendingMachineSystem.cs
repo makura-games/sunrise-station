@@ -153,8 +153,6 @@ public abstract partial class SharedVendingMachineSystem : EntitySystem
         if (component.Contraband)
             inventory.AddRange(component.ContrabandInventory.Values);
 
-        inventory.RemoveAll(entry => string.IsNullOrEmpty(entry.ID)); // Sunrise added - запись без прототипа нельзя ни показать, ни выдать
-
         return inventory;
     }
 

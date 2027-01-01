@@ -3,20 +3,15 @@
 - type: !PartialOnly entity
   id: AirAlarm
   components:
-  - type: AtmosAlarmableVisuals
-    hideOnDepowered: !Clear []
-    setOnDepowered:
-      airAlarmState: alarmp
   - type: Sprite
     sprite: _Sunrise/Structures/Wallmounts/air_monitors.rsi
     offset: 0, 0
     layers: !Clear
-    - !Index:0
-      state: alarm0
+    - state: alarmp
+      map: ["airAlarmBase"]
+    - state: alarm0
       map: ["airAlarmState"]
-    - !Index:1
-      state: alarmx
-      visible: false
+    - state: alarmx
       map: ["enum.WiresVisualLayers.MaintenancePanel"]
 
 - type: !PartialOnly entity

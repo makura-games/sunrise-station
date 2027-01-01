@@ -1,5 +1,5 @@
 ---
-name: ss14-ui-eui-and-ui-manager
+name: SS14 UI EUI and UI Manager
 description: An in-depth practical guide to the combination of EUI, UserInterfaceSystem and UserInterfaceManager in SS14: choosing an approach, lifecycle, state/message exchange, window management via UIController and secure network patterns.
 ---
 

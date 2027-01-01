@@ -957,12 +957,15 @@ public sealed partial class GhostRoleSystem : EntitySystem
 
     public void OnGhostRoleRadioMessage(Entity<GhostRoleMobSpawnerComponent> entity, ref GhostRoleRadioMessage args)
     {
-        // if the prototype chosen isn't actually part of the selectable options, ignore it
-        if (!entity.Comp.SelectablePrototypes.Contains(args.ProtoId))
-            return;
-
         if (!ProtoMan.Resolve(args.ProtoId, out var ghostRoleProto))
             return;
+
+        // if the prototype chosen isn't actually part of the selectable options, ignore it
+        foreach (var selectableProto in entity.Comp.SelectablePrototypes)
+        {
+            if (selectableProto == ghostRoleProto.EntityPrototype.Id)
+                return;
+        }
 
         SetMode(entity.Owner, ghostRoleProto, ghostRoleProto.Name, entity.Comp);
     }

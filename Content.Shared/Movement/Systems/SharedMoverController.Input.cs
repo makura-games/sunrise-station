@@ -146,12 +146,10 @@ namespace Content.Shared.Movement.Systems
 
         private void OnMoverGetState(Entity<InputMoverComponent> entity, ref ComponentGetState args)
         {
-            TryGetNetEntity(entity.Comp.RelativeEntity, out var relativeEntity); // Sunrise added - грид могли удалить, например улетевший шаттл
-
             args.State = new InputMoverComponentState()
             {
                 CanMove = entity.Comp.CanMove,
-                RelativeEntity = relativeEntity, // Sunrise edit - без ошибки в логе на удалённую сущность
+                RelativeEntity = GetNetEntity(entity.Comp.RelativeEntity),
                 LerpTarget = entity.Comp.LerpTarget,
                 HeldMoveButtons = entity.Comp.HeldMoveButtons,
                 RelativeRotation = entity.Comp.RelativeRotation,

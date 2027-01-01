@@ -52,8 +52,6 @@ public sealed partial class TemperatureSystem : SharedTemperatureSystem
             if (diff < 0.1f)
                 continue;
 
-            RestoreInternalTemperature(comp, temp); // Sunrise added - на старых картах теплоёмкость не сохранена, деление на ноль давало NaN
-
             ConductHeat((uid, temp), ref comp, frameTime, comp.Conductance, true);
         }
 
@@ -66,8 +64,6 @@ public sealed partial class TemperatureSystem : SharedTemperatureSystem
 
         if (transform.MapUid == null)
             return;
-
-        ResetInvalidTemperature(entity); // Sunrise added - NaN у одной сущности портил воздух на тайле и останавливал обмен у остальных
 
         // TODO ATMOS: Atmos heat containers!!!
         var atmosContainer = new HeatContainer(_atmosphere.GetHeatCapacity(args.GasMixture, false), args.GasMixture.Temperature);

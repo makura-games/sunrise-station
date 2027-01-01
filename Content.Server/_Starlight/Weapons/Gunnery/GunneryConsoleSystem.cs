@@ -32,12 +32,6 @@ public sealed partial class GunneryConsoleSystem : EntitySystem
 
     private const float UpdateInterval = 0.25f;
     private float _updateTimer;
-
-    /// <summary>
-    /// Стыковки, общие для всех консолей одного обновления. Вне обновления null.
-    /// </summary>
-    private Dictionary<NetEntity, List<DockingPortState>>? _sharedDocks;
-
     private readonly Dictionary<EntityUid, PendingFireContext> _pendingFireContexts = new();
 
     public override void Initialize()
@@ -49,7 +43,6 @@ public sealed partial class GunneryConsoleSystem : EntitySystem
 
         Subs.BuiEvents<GunneryConsoleComponent>(GunneryConsoleUiKey.Key, subs =>
         {
-            subs.Event<BoundUIOpenedEvent>(OnUiOpened);
             subs.Event<GunneryConsoleFireStartMessage>(OnFireStartMessage);
             subs.Event<GunneryConsoleFireStopMessage>(OnFireStopMessage);
             subs.Event<GunneryConsoleGuidanceMessage>(OnGuidanceMessage);
@@ -73,31 +66,14 @@ public sealed partial class GunneryConsoleSystem : EntitySystem
 
         _updateTimer = 0f;
 
-        // Прошлое обновление могло прерваться исключением и оставить старые стыковки.
-        _sharedDocks = null;
-
         var query = AllEntityQuery<GunneryConsoleComponent>();
         while (query.MoveNext(out var uid, out var comp))
-        {
-            // Закрытую консоль никто не видит, при открытии состояние обновит OnUiOpened.
-            if (!_ui.IsUiOpen(uid, GunneryConsoleUiKey.Key))
-                continue;
-
-            _sharedDocks ??= _console.GetAllDocks();
             UpdateState(uid, comp);
-        }
-
-        _sharedDocks = null;
     }
 
     // ── Event handlers ─────────────────────────────────────────────────────
 
     private void OnStartup(EntityUid uid, GunneryConsoleComponent comp, ComponentStartup args)
-    {
-        UpdateState(uid, comp);
-    }
-
-    private void OnUiOpened(EntityUid uid, GunneryConsoleComponent comp, BoundUIOpenedEvent args)
     {
         UpdateState(uid, comp);
     }
@@ -272,7 +248,7 @@ public sealed partial class GunneryConsoleSystem : EntitySystem
             angle       = xform.LocalRotation;
         }
 
-        var docks    = _sharedDocks ?? _console.GetAllDocks();
+        var docks    = _console.GetAllDocks();
         NavInterfaceState navState;
 
         if (coordinates != null && angle != null)

@@ -5,9 +5,9 @@ using Content.Server.NPC.HTN;
 using Content.Server.NPC.Systems;
 using Content.Server.Popups;
 using Content.Shared._Sunrise.CarpQueen;
-using Content.Shared._Sunrise.Fluids;
 using Content.Shared.Chemistry.Components;
 using Content.Shared.Chemistry.Reagent;
+using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Destructible;
 using Content.Shared.FixedPoint;
 using Content.Shared.Fluids.Components;
@@ -53,7 +53,7 @@ public sealed partial class CarpEggSystem : CarpQueenAccessSystem
         SubscribeLocalEvent<CarpEggComponent, MapInitEvent>(OnEggMapInit);
         SubscribeLocalEvent<CarpEggComponent, AnchorStateChangedEvent>(OnAnchorChanged);
         SubscribeLocalEvent<CarpEggComponent, EntGotRemovedFromContainerMessage>(OnRemovedFromContainer);
-        SubscribeLocalEvent<PuddleComponent, PuddleSolutionChangedEvent>(OnPuddleSolutionChanged);
+        SubscribeLocalEvent<SolutionChangedEvent>(OnSolutionChanged);
         SubscribeLocalEvent<CarpQueenServantComponent, ComponentStartup>(OnServantStartup);
         SubscribeLocalEvent<PuddleComponent, MapInitEvent>(OnPuddleMapInit);
         SubscribeLocalEvent<TileChangedEvent>(OnTileChanged);
@@ -158,46 +158,63 @@ public sealed partial class CarpEggSystem : CarpQueenAccessSystem
         TryHatchCheck(uid, egg);
     }
 
-    private void OnPuddleSolutionChanged(Entity<PuddleComponent> puddle, ref PuddleSolutionChangedEvent args)
+    private void OnSolutionChanged(ref SolutionChangedEvent args)
     {
-        CheckEggsAtPuddle(puddle.Owner);
-    }
-
-    private void OnPuddleMapInit(EntityUid uid, PuddleComponent puddle, MapInitEvent args)
-    {
-        CheckEggsAtPuddle(uid);
-    }
-
-    private void CheckEggsAtPuddle(EntityUid uid)
-    {
-        if (Count<CarpEggComponent>() == 0 || TerminatingOrDeleted(uid))
+        // Если лужа изменилась, перепроверяем яйца на этом тайле.
+        // Пропускаем сущность, если она удаляется или не имеет нужных компонентов.
+        if (!TryComp<PuddleComponent>(args.Solution.Owner, out var _))
             return;
 
-        var xform = Transform(uid);
-        if (xform.GridUid is not { } gridUid || !TryComp<MapGridComponent>(gridUid, out var grid))
+        // Дополнительная проверка безопасности: сущность должна быть валидной.
+        if (TerminatingOrDeleted(args.Solution.Owner))
             return;
 
-        CheckEggsOnTile(_map.GetTileRef(gridUid, grid, xform.Coordinates));
-    }
-
-    private void OnTileChanged(ref TileChangedEvent ev)
-    {
-        if (Count<CarpEggComponent>() == 0 || !TryComp<MapGridComponent>(ev.Entity, out var grid))
+        var xform = Transform(args.Solution.Owner);
+        if (xform.GridUid == null)
             return;
-
-        foreach (var change in ev.Changes)
-            CheckEggsOnTile(_map.GetTileRef(ev.Entity, grid, change.GridIndices));
-    }
-
-    private void CheckEggsOnTile(TileRef tile)
-    {
-        // Икра на полу может быть незакреплённой. Содержимое контейнеров не участвует в вылуплении.
-        foreach (var ent in _lookup.GetEntitiesInTile(tile, LookupFlags.Uncontained))
+        if (!TryComp<MapGridComponent>(xform.GridUid.Value, out var grid))
+            return;
+        var tile = _map.GetTileRef(xform.GridUid.Value, grid, xform.Coordinates);
+        foreach (var ent in _lookup.GetEntitiesInTile(tile))
         {
             if (TryComp<CarpEggComponent>(ent, out var egg))
                 TryHatchCheck(ent, egg);
         }
     }
+
+    private void OnPuddleMapInit(EntityUid uid, PuddleComponent puddle, MapInitEvent args)
+    {
+        // Появилась новая лужа: проверяем яйца на этом тайле.
+        var xform = Transform(uid);
+        if (xform.GridUid == null)
+            return;
+        if (!TryComp<MapGridComponent>(xform.GridUid.Value, out var grid))
+            return;
+        var tile = _map.GetTileRef(xform.GridUid.Value, grid, xform.Coordinates);
+        foreach (var ent in _lookup.GetEntitiesInTile(tile))
+        {
+            if (TryComp<CarpEggComponent>(ent, out var egg))
+                TryHatchCheck(ent, egg);
+        }
+    }
+
+    private void OnTileChanged(ref TileChangedEvent ev)
+    {
+        if (!TryComp<MapGridComponent>(ev.Entity, out var grid))
+            return;
+
+        foreach (var change in ev.Changes)
+        {
+            var tile = _map.GetTileRef(ev.Entity, grid, change.GridIndices);
+            foreach (var ent in _lookup.GetEntitiesInTile(tile))
+            {
+                if (TryComp<CarpEggComponent>(ent, out var egg))
+                    TryHatchCheck(ent, egg);
+            }
+        }
+    }
+
+
 
     private void TryHatchCheck(EntityUid uid, CarpEggComponent egg)
     {
@@ -398,7 +415,8 @@ public sealed partial class CarpEggSystem : CarpQueenAccessSystem
 
         foreach (var entity in nearbyEntities)
         {
-            // Проверяем гуманоида аналогично MobTomatoKiller (по HumanoidProfileComponent), чтобы учитывать и игроков, и ИИ.
+            // Check if it's a humanoid (same as MobTomatoKiller uses whitelist with HumanoidAppearanceComponent)
+            // This will match both players and AI with humanoid appearance
             if (HasComp<HumanoidProfileComponent>(entity))
             {
                 memory.RememberedFriends.Add(entity);

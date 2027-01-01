@@ -206,7 +206,7 @@ public sealed partial class ChatSystem
         var wrappedMessage = Loc.GetString("chat-manager-entity-me-wrap-message",
             ("entityName", isFormatted ? string.Empty : name), // Sunrise-Edit
             ("entity", ent),
-            ("message", isFormatted ? action : FormattedMessage.EscapeText(FormattedMessage.RemoveMarkupPermissive(action)))); // Sunrise-Edit - после снятия разметки текст нужно экранировать, иначе \[тег] снова становится разметкой
+            ("message", isFormatted ? action : FormattedMessage.RemoveMarkupOrThrow(action))); // Sunrise-Edit
 
         if (checkEmote &&
             !TryEmoteChatInput(source, action))
