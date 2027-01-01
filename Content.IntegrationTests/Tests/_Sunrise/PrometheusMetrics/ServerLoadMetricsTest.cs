@@ -60,6 +60,8 @@ public sealed class ServerLoadMetricsTest : AtmosTest
         EntityUid second = default;
         ServerLoad before = default;
         ServerLoad awake = default;
+        ServerLoad paused = default;
+        ServerLoad unpaused = default;
         ServerLoad asleep = default;
 
         await Server.WaitPost(() =>
@@ -75,6 +77,10 @@ public sealed class ServerLoadMetricsTest : AtmosTest
         await Server.WaitPost(() =>
         {
             awake = _metrics.GetLoad();
+            _maps.SetPaused(map, true);
+            paused = _metrics.GetLoad();
+            _maps.SetPaused(map, false);
+            unpaused = _metrics.GetLoad();
             _physics.SetAwake((first, SComp<PhysicsComponent>(first)), false);
             _physics.SetAwake((second, SComp<PhysicsComponent>(second)), false);
             asleep = _metrics.GetLoad();
@@ -87,6 +93,9 @@ public sealed class ServerLoadMetricsTest : AtmosTest
         {
             Assert.That(awake.AwakeBodies, Is.GreaterThanOrEqualTo(before.AwakeBodies + 2));
             Assert.That(awake.AwakeBodyContacts, Is.GreaterThanOrEqualTo(before.AwakeBodyContacts + 2));
+            Assert.That(paused.AwakeBodies, Is.EqualTo(awake.AwakeBodies - 2));
+            Assert.That(paused.AwakeBodyContacts, Is.EqualTo(awake.AwakeBodyContacts));
+            Assert.That(unpaused, Is.EqualTo(awake));
             Assert.That(asleep.AwakeBodies, Is.EqualTo(awake.AwakeBodies - 2));
         });
     }

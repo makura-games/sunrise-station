@@ -1,0 +1,13 @@
+id: ss14-test-checks-data
+language: CSharp
+severity: warning
+message: "This assertion only checks that a prototype or a string exists. Remove it or test the behavior that depends on it."
+note: "Per `ss14-tests-authoring`, the YAML linter and `check_locale.py` already find missing prototypes and strings. Loops that check all prototypes are not reported."
+files:
+  - "Content.Tests/**/*.cs"
+  - "Content.IntegrationTests/**/*.cs"
+rule:
+  kind: invocation_expression
+  any:
+    - regex: '^Assert\.(?:That|IsTrue|True)\(\s*[\w.]+\.(?:HasIndex|HasString)(?:<\w+>)?\(\s*(?:"[^"]*"|[A-Z][\w.]*)\s*\)\s*(?:,\s*(?:Is\.True|\$?")[\s\S]*)?\)$'
+    - regex: '^Assert\.(?:That|IsTrue|True)\(\s*[\w.]+\.TryIndex(?:<\w+>)?\(\s*(?:"[^"]*"|[A-Z][\w.]*)\s*,\s*out\s+_\s*\)\s*(?:,\s*(?:Is\.True|\$?")[\s\S]*)?\)$'

@@ -29,6 +29,8 @@
   - type: LimitedCharges
     maxCharges: 1
   - type: Action
+    checkCanInteract: false
+    checkConsciousness: false
     itemIconStyle: BigAction
     priority: -20
 
