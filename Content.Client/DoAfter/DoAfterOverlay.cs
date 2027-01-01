@@ -133,8 +133,10 @@ public sealed class DoAfterOverlay : Overlay
 
                 var alpha = MathHelper.Lerp(0f, maxAlpha, (float)Math.Clamp(elapsed / MaxAlphaTime, 0.0, 1.0));
                 // fade out if doafter finished
-                if (elapsed >= doAfter.Args.Delay)
-                    alpha = MathHelper.Lerp(maxAlpha, 0f, (float)Math.Clamp((elapsed - doAfter.Args.Delay) / FadeoutAlphaTime, 0.0, 1.0));
+                // Sunrise edit start - отсчитываем затухание от фактического завершения
+                if (SharedDoAfterSystem.GetCompletionTime(doAfter) is { } completed)
+                    alpha = MathHelper.Lerp(maxAlpha, 0f, (float)Math.Clamp((time - completed) / FadeoutAlphaTime, 0.0, 1.0));
+                // Sunrise edit end
 
                 // Use the sprite itself if we know its bounds. This means short or tall sprites don't get overlapped
                 // by the bar.
@@ -152,20 +154,17 @@ public sealed class DoAfterOverlay : Overlay
                 handle.DrawTexture(_barTexture, position, Color.White.WithAlpha(alpha));
 
                 Color color;
-                float elapsedRatio;
+                var elapsedRatio = SharedDoAfterSystem.GetProgress(doAfter, time); // Sunrise edit - отображаем накопленный прогресс
 
                 // if we're cancelled then flick red / off.
                 if (doAfter.CancelledTime != null)
                 {
-                    elapsed = doAfter.CancelledTime.Value - doAfter.StartTime;
-                    elapsedRatio = (float)Math.Min(1, elapsed.TotalSeconds / doAfter.Args.Delay.TotalSeconds);
                     var cancelElapsed = (time - doAfter.CancelledTime.Value).TotalSeconds;
                     var flash = Math.Floor(cancelElapsed / FlashTime) % 2 == 0;
                     color = GetProgressColor(0, flash ? alpha : 0);
                 }
                 else
                 {
-                    elapsedRatio = (float)Math.Min(1, elapsed.TotalSeconds / doAfter.Args.Delay.TotalSeconds);
                     color = GetProgressColor(elapsedRatio, alpha);
                 }
 

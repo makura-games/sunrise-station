@@ -23,7 +23,13 @@ public sealed partial class MeleeWeaponSystem
         if (!Timing.IsFirstTimePredicted)
             return;
 
-        var lunge = GetLungeAnimation(localPos);
+        // Sunrise edit start - согласуем выпад и взмах со скоростью атаки
+        var speed = GetSwingSpeed(user);
+        if (speed <= 0f)
+            return;
+
+        var lunge = GetLungeAnimation(localPos, 0.1f / speed);
+        // Sunrise edit end
 
         // Stop any existing lunges on the user.
         _animation.Stop(user, MeleeLungeKey);
@@ -62,6 +68,10 @@ public sealed partial class MeleeWeaponSystem
             length = (1 / meleeWeaponComponent.AttackRate) * 0.6f;
             offset = meleeWeaponComponent.AnimationOffset;
         }
+        // Sunrise added start - продлеваем визуальный эффект на время замедленного взмаха
+        length /= speed;
+        ApplySwingSpeed(animationUid, speed);
+        // Sunrise added end
         _sprite.SetRotation((animationUid, sprite), localPos.ToWorldAngle());
 
         var xform = Transform(animationUid);
@@ -89,7 +99,7 @@ public sealed partial class MeleeWeaponSystem
                 var newLocalPos = Vector2.Transform(worldPos, TransformSystem.GetInvWorldMatrix(xform.ParentUid));
                 TransformSystem.SetLocalPositionNoLerp(animationUid, newLocalPos, xform);
                 if (arcComponent.Fadeout)
-                    _animation.Play(animationUid, GetFadeAnimation(sprite, 0f, 0.15f), FadeAnimationKey);
+                    _animation.Play(animationUid, GetFadeAnimation(sprite, 0f, 0.15f / speed), FadeAnimationKey); // Sunrise edit - замедление удара
                 break;
         }
     }
@@ -206,10 +216,8 @@ public sealed partial class MeleeWeaponSystem
     /// Get the sprite offset animation to use for mob lunges.
     /// This is applied to the attacker to show who is attacking.
     /// </summary>
-    private Animation GetLungeAnimation(Vector2 direction)
+    private Animation GetLungeAnimation(Vector2 direction, float length) // Sunrise edit - длительность зависит от скорости атаки
     {
-        const float length = 0.1f;
-
         return new Animation
         {
             Length = TimeSpan.FromSeconds(length),

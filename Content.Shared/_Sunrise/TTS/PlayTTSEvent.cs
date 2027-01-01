@@ -9,6 +9,7 @@ public sealed class PlayTTSEvent : EntityEventArgs
     public byte[] Data { get; }
     public NetEntity? SourceUid { get; }
     public bool IsRadio { get; }
+    public float PlaybackSpeed { get; init; } = 1f;
     public float VolumeModifier { get; set; }
     public TTSPlaybackGroup PlaybackGroup { get; }
 

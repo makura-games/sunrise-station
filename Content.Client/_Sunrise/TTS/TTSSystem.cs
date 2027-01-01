@@ -12,6 +12,7 @@ using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
+using Robust.Shared.Spawners;
 
 namespace Content.Client._Sunrise.TTS;
 
@@ -39,22 +40,10 @@ public sealed partial class TTSSystem : EntitySystem
     private bool _isQueueEnabled;
     private bool _ghostRadioEnabled;
     private bool _ttsClientEnable;
-    private readonly Queue<QueuedTts> _ttsQueue = new();
+    private readonly Queue<PlayTTSEvent> _ttsQueue = new();
     private (EntityUid Entity, AudioComponent Component)? _currentPlaying;
     private readonly Dictionary<TTSPlaybackGroup, (EntityUid Entity, AudioComponent Component)> _groupedPlaying = new();
     private readonly List<(AudioStream Stream, List<EntityUid> Entities)> _activeStreams = new();
-
-    public sealed class QueuedTts(byte[] data, TtsType ttsType)
-    {
-        public byte[] Data = data;
-        public TtsType TtsType = ttsType;
-    }
-
-    public enum TtsType
-    {
-        Voice,
-        Radio
-    }
 
     public override void Initialize()
     {
@@ -126,27 +115,15 @@ public sealed partial class TTSSystem : EntitySystem
 
     private void PlayNextInQueue()
     {
-        if (_ttsQueue.Count == 0)
-        {
-            return;
-        }
+        if (_ttsQueue.TryDequeue(out var entry))
+            _currentPlaying = PlayRadio(entry);
+    }
 
-        var entry = _ttsQueue.Dequeue();
-
-        var volume = 0f;
-        switch (entry.TtsType)
-        {
-            case TtsType.Radio:
-                volume = _radioVolume;
-                break;
-            case TtsType.Voice:
-                volume = _volume;
-                break;
-        }
-
-        var finalParams = AudioParams.Default.WithVolume(SharedAudioSystem.GainToVolume(volume));
-
-        _currentPlaying = PlayTTSBytes(entry.Data, null, finalParams, true);
+    private (EntityUid Entity, AudioComponent Component)? PlayRadio(PlayTTSEvent ev)
+    {
+        var volume = SharedAudioSystem.GainToVolume(_radioVolume * ev.VolumeModifier);
+        var parameters = AudioParams.Default.WithVolume(volume).WithPitchScale(ev.PlaybackSpeed);
+        return PlayTTSBytes(ev.Data, audioParams: parameters, globally: true);
     }
 
     private void OnPlayTTS(PlayTTSEvent ev)
@@ -167,11 +144,12 @@ public sealed partial class TTSSystem : EntitySystem
 
             if (_isQueueEnabled && ev.PlaybackGroup == TTSPlaybackGroup.None)
             {
-                var entry = new QueuedTts(ev.Data, TtsType.Radio);
-
-                _ttsQueue.Enqueue(entry);
+                _ttsQueue.Enqueue(ev);
                 return;
             }
+
+            TrackTtsPlaybackGroup(ev.PlaybackGroup, PlayRadio(ev));
+            return;
         }
 
         volume = SharedAudioSystem.GainToVolume(volume * ev.VolumeModifier);
@@ -277,10 +255,21 @@ public sealed partial class TTSSystem : EntitySystem
         }
 
         if (playing is { } started)
-            _activeStreams.Add((stream, new List<EntityUid>(1) { started.Entity }));
-        else
-            stream.Dispose();
+        {
+            // Движок рассчитывает срок жизни потока по исходной длительности записи.
+            if (finalParams.Pitch is > 0f and < 1f &&
+                TryComp<TimedDespawnComponent>(started.Entity, out var despawn))
+            {
+                despawn.Lifetime = (float) stream.Length.TotalSeconds / finalParams.Pitch +
+                    SharedAudioSystem.AudioDespawnBuffer;
+            }
 
+            _activeStreams.Add((stream, new List<EntityUid>(1) { started.Entity }));
+        }
+        else
+        {
+            stream.Dispose();
+        }
         return playing;
     }
 

@@ -28,6 +28,11 @@ public sealed partial class ThrownItemVisualizerSystem : EntitySystem
         if (!TryComp<SpriteComponent>(uid, out var sprite) || !component.Animate)
             return;
 
+        // Sunrise added start - после замедления ведём дугу по часам полёта
+        if (TryStartDilatedFlight(uid, component, sprite))
+            return;
+        // Sunrise added end
+
         var animationPlayer = EnsureComp<AnimationPlayerComponent>(uid);
 
         if (_anim.HasRunningAnimation(uid, animationPlayer, AnimationKey))
@@ -43,6 +48,7 @@ public sealed partial class ThrownItemVisualizerSystem : EntitySystem
 
     private void OnShutdown(EntityUid uid, ThrownItemComponent component, ComponentShutdown args)
     {
+        ResetFlightVisual(uid); // Sunrise added - возвращаем масштаб после замедленного броска
         if (!_anim.HasRunningAnimation(uid, AnimationKey))
             return;
 

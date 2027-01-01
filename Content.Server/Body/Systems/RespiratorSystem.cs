@@ -50,6 +50,7 @@ public sealed partial class RespiratorSystem : EntitySystem
 
         // We want to process lung reagents before we inhale new reagents.
         UpdatesAfter.Add(typeof(MetabolizerSystem));
+        InitializeRespirationTimeDilation(); // Sunrise added - порядок обработки замедленного дыхания
         SubscribeLocalEvent<RespiratorComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<RespiratorComponent, ApplyMetabolicMultiplierEvent>(OnApplyMetabolicMultiplier);
 
@@ -102,6 +103,11 @@ public sealed partial class RespiratorSystem : EntitySystem
         var query = EntityQueryEnumerator<RespiratorComponent>();
         while (query.MoveNext(out var uid, out var respirator))
         {
+            // Sunrise added start - замедление циклов дыхания
+            if (DelayRespiration(uid, respirator))
+                continue;
+            // Sunrise added end
+
             if (_gameTiming.CurTime < respirator.NextUpdate || respirator.HasImmunity) // Sunrise-Edit
                 continue;
 
