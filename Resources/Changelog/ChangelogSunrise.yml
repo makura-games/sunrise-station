@@ -5695,3 +5695,15 @@
     message: Удален портал дорматориев со станции Бокс.
   id: 2108
   url: https://github.com/makura-games/sunrise-station/pull/5139
+- author: Hexe2014
+  time: '2027-01-01T05:22:03.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлены скороходы синдиката в аплинк.
+  - type: Tweak
+    message: Бафф скороходов.
+  id: 2109
+  url: https://github.com/makura-games/sunrise-station/pull/5135
+  media:
+  - url: https://github.com/user-attachments/assets/1fabdf22-153b-4bdd-b690-c229ac4dc188
+    description: image
