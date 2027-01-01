@@ -24,8 +24,18 @@ public sealed partial class PathfindingSystem
         // First run
         if (!request.Started)
         {
+            // Sunrise edit start - инициализируем Frontier и startNode только при первом запуске, не сбрасывая продолженный поиск
+            var startNode = GetPoly(request.Start);
+            if (startNode == null)
+            {
+                return PathResult.NoPath;
+            }
+
             request.Frontier = new PriorityQueue<(float, PathPoly)>(PathPolyComparer);
+            request.Frontier.Add((0.0f, startNode));
+            request.CostSoFar[startNode] = 0.0f;
             request.Started = true;
+            // Sunrise edit end
         }
         // Re-validate nodes
         else
@@ -53,17 +63,15 @@ public sealed partial class PathfindingSystem
         DebugTools.Assert(!request.Task.IsCompleted);
         request.Stopwatch.Restart();
 
-        var startNode = GetPoly(request.Start);
+        // Sunrise edit start - не перезапускаем поиск из startNode на тиках продолжения
         var endNode = GetPoly(request.End);
 
-        if (startNode == null || endNode == null)
+        if (endNode == null)
         {
             return PathResult.NoPath;
         }
+        // Sunrise edit end
 
-        currentNode = startNode;
-        request.Frontier.Add((0.0f, startNode));
-        request.CostSoFar[startNode] = 0.0f;
         var count = 0;
         var arrived = false;
 
@@ -124,7 +132,7 @@ public sealed partial class PathfindingSystem
             }
         }
 
-        if (!arrived)
+        if (!arrived || currentNode == null) // Sunrise edit - проверяем currentNode для null-safety после фикса продолжения поиска
         {
             return PathResult.NoPath;
         }

@@ -1,10 +1,9 @@
-using System;
-using System.Collections.Generic;
 using System.Numerics;
 using Content.Server.NPC;
 using Content.Server.NPC.HTN;
 using Content.Server.NPC.Systems;
 using Content.Shared._Sunrise.NPC;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Tag;
 using Robust.Shared.Map;
@@ -22,12 +21,16 @@ public sealed partial class NpcVeteranFollowerSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private NPCSystem _npc = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TagSystem _tag = default!;
+
+    [Dependency] private EntityQuery<HTNComponent> _htnQuery = default!;
+    [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
 
     private static readonly TimeSpan UpdateCooldown = TimeSpan.FromSeconds(1);
     private TimeSpan _nextUpdate = TimeSpan.Zero;
 
-    private readonly HashSet<EntityUid> _nearby = [];
+    private readonly HashSet<Entity<MobStateComponent>> _nearbyMobs = [];
 
     public override void Initialize()
     {
@@ -44,10 +47,10 @@ public sealed partial class NpcVeteranFollowerSystem : EntitySystem
 
         _nextUpdate = _timing.CurTime + UpdateCooldown;
 
-        var query = EntityQueryEnumerator<NpcVeteranFollowerComponent>();
-        while (query.MoveNext(out var uid, out var comp))
+        var query = EntityQueryEnumerator<NpcVeteranFollowerComponent, MobStateComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var comp, out var mobState, out var xform))
         {
-            if (_tag.HasTag(uid, comp.BossTag) || !_mobState.IsAlive(uid))
+            if (_tag.HasTag(uid, comp.BossTag) || !_mobState.IsAlive(uid, mobState))
                 continue;
 
             comp.RecheckAccumulator -= (float) UpdateCooldown.TotalSeconds;
@@ -55,7 +58,7 @@ public sealed partial class NpcVeteranFollowerSystem : EntitySystem
                 continue;
 
             comp.RecheckAccumulator = comp.RecheckCooldown;
-            TryAssignFollowTarget(uid, comp);
+            TryAssignFollowTarget(uid, comp, xform);
         }
     }
 
@@ -64,25 +67,24 @@ public sealed partial class NpcVeteranFollowerSystem : EntitySystem
         if (_tag.HasTag(ent, ent.Comp.BossTag) || !_mobState.IsAlive(ent))
             return;
 
-        var foundTarget = TryAssignFollowTarget(ent, ent.Comp);
+        var xform = _xformQuery.GetComponent(ent);
+        var foundTarget = TryAssignFollowTarget(ent, ent.Comp, xform);
         if (ent.Comp.RecheckCooldown <= 0f)
             return;
 
-        // If no leader was found during MapInit, retry quickly once.
         var maxDelay = foundTarget
             ? ent.Comp.RecheckCooldown
             : MathF.Min(ent.Comp.RecheckCooldown, FastAcquireDelay);
         ent.Comp.RecheckAccumulator = _random.NextFloat() * maxDelay;
     }
 
-    private bool TryAssignFollowTarget(EntityUid uid, NpcVeteranFollowerComponent comp)
+    private bool TryAssignFollowTarget(EntityUid uid, NpcVeteranFollowerComponent comp, TransformComponent ownXform)
     {
-        _nearby.Clear();
-        _lookup.GetEntitiesInRange(uid, comp.SearchRadius, _nearby);
+        var ownCoords = _transform.GetMapCoordinates(uid, ownXform);
+        var ownPos = ownCoords.Position;
 
-        var ownXform = Transform(uid);
-        var ownMap = ownXform.MapID;
-        var ownPos = ownXform.MapPosition.Position;
+        _nearbyMobs.Clear();
+        _lookup.GetEntitiesInRange(ownCoords, comp.SearchRadius, _nearbyMobs);
 
         var isVeteran = _tag.HasTag(uid, comp.VeteranLeaderTag);
 
@@ -91,54 +93,46 @@ public sealed partial class NpcVeteranFollowerSystem : EntitySystem
         EntityUid? closestBoss = null;
         var closestBossDistance = float.MaxValue;
 
-        foreach (var candidate in _nearby)
+        foreach (var candidate in _nearbyMobs)
         {
-            if (candidate == uid)
+            var candidateUid = candidate.Owner;
+            if (candidateUid == uid)
                 continue;
 
-            if (!_mobState.IsAlive(candidate))
+            if (!_mobState.IsAlive(candidateUid, candidate.Comp))
                 continue;
 
-            var candidateXform = Transform(candidate);
-            if (candidateXform.MapID != ownMap)
+            var candidateCoords = _transform.GetMapCoordinates(candidateUid, _xformQuery.GetComponent(candidateUid));
+            if (candidateCoords.MapId != ownCoords.MapId)
                 continue;
 
-            var distance = (candidateXform.MapPosition.Position - ownPos).LengthSquared();
-            if (_tag.HasTag(candidate, comp.BossTag))
+            var distance = (candidateCoords.Position - ownPos).LengthSquared();
+            if (_tag.HasTag(candidateUid, comp.BossTag))
             {
                 if (distance >= closestBossDistance)
                     continue;
 
                 closestBossDistance = distance;
-                closestBoss = candidate;
+                closestBoss = candidateUid;
                 continue;
             }
 
-            if (_tag.HasTag(candidate, comp.VeteranLeaderTag))
+            if (!isVeteran && _tag.HasTag(candidateUid, comp.VeteranLeaderTag))
             {
                 if (distance >= closestVeteranDistance)
                     continue;
 
                 closestVeteranDistance = distance;
-                closestVeteran = candidate;
+                closestVeteran = candidateUid;
             }
         }
 
-        EntityUid? followTarget;
-        if (isVeteran)
-        {
-            // Veterans group up on the nearest boss.
-            followTarget = closestBoss;
-        }
-        else
-        {
-            // Regular pirates group up on veterans; fallback to boss.
-            followTarget = closestVeteran ?? closestBoss;
-        }
+        var followTarget = isVeteran
+            ? closestBoss
+            : closestVeteran ?? closestBoss;
 
         if (followTarget == null)
         {
-            // Drop stale follow target to avoid moving to a dead leader's last known position.
             ClearFollowTarget(uid);
             return false;
         }
@@ -149,7 +143,7 @@ public sealed partial class NpcVeteranFollowerSystem : EntitySystem
 
     private void ClearFollowTarget(EntityUid uid)
     {
-        if (!TryComp<HTNComponent>(uid, out var htn))
+        if (!_htnQuery.TryGetComponent(uid, out var htn))
             return;
 
         htn.Blackboard.Remove<EntityCoordinates>(NPCBlackboard.FollowTarget);

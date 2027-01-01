@@ -7,7 +7,33 @@ namespace Content.Server.Power.EntitySystems;
 
 public sealed partial class PowerNetSystem
 {
-    [Dependency] private EntityQuery<AlwaysPoweredMapComponent> _alwaysPoweredMapQuery = default!;
+    [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
+
+    private readonly HashSet<EntityUid> _alwaysPoweredMaps = new();
+
+    private void InitializeSunrise()
+    {
+        SubscribeLocalEvent<AlwaysPoweredMapComponent, ComponentStartup>(OnAlwaysPoweredMapStartup);
+        SubscribeLocalEvent<AlwaysPoweredMapComponent, ComponentShutdown>(OnAlwaysPoweredMapShutdown);
+    }
+
+    private void OnAlwaysPoweredMapStartup(Entity<AlwaysPoweredMapComponent> ent, ref ComponentStartup args)
+    {
+        _alwaysPoweredMaps.Add(ent.Owner);
+    }
+
+    private void OnAlwaysPoweredMapShutdown(Entity<AlwaysPoweredMapComponent> ent, ref ComponentShutdown args)
+    {
+        _alwaysPoweredMaps.Remove(ent.Owner);
+    }
+
+    private bool IsOnAlwaysPoweredMap(EntityUid uid)
+    {
+        return _alwaysPoweredMaps.Count > 0
+            && _xformQuery.TryComp(uid, out var xform)
+            && xform.MapUid is { } mapUid
+            && _alwaysPoweredMaps.Contains(mapUid);
+    }
 
     /// <summary>
     /// Обновляет приёмники без внутренней батареи. Их тысячи, и почти у всех питание не меняется,
@@ -15,11 +41,12 @@ public sealed partial class PowerNetSystem
     /// </summary>
     private void UpdateBatterylessReceivers()
     {
+        var hasAlwaysPoweredMaps = _alwaysPoweredMaps.Count > 0;
         var enumerator = AllEntityQuery<ApcPowerReceiverComponent>();
         while (enumerator.MoveNext(out var uid, out var receiver))
         {
             var powered = IsPoweredCalculate(receiver)
-                || _alwaysPoweredMapQuery.HasComp(Transform(uid).MapUid);
+                || (hasAlwaysPoweredMaps && _xformQuery.TryComp(uid, out var xform) && xform.MapUid is { } mapUid && _alwaysPoweredMaps.Contains(mapUid));
 
             if (receiver.Powered == powered)
                 continue;

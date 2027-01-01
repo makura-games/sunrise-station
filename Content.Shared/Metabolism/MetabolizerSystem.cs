@@ -62,11 +62,12 @@ public sealed partial class MetabolizerSystem : EntitySystem
         base.Update(frameTime);
 
         var query = EntityQueryEnumerator<MetabolizerComponent>();
+        var curTime = _gameTiming.CurTime; // Sunrise edit - кэшируем текущее время вне цикла
 
         while (query.MoveNext(out var uid, out var comp))
         {
             // Only update as frequently as it should
-            if (_gameTiming.CurTime < comp.NextUpdate)
+            if (curTime < comp.NextUpdate)
                 continue;
 
             comp.NextUpdate += comp.AdjustedUpdateInterval;
@@ -137,25 +138,35 @@ public sealed partial class MetabolizerSystem : EntitySystem
         if (solution.Contents.Count == 0)
             return;
 
-        LookupSolution(ent, solutionData, true, out var transferSolution, out var transferSolutionEntity, out _);
-
-        // Copy the solution do not edit the original solution list
-        var list = solution.Contents.ToList();
-
         // Collecting blood reagent for filtering
         var ev = new MetabolismExclusionEvent();
         RaiseLocalEvent(solutionOwner.Value, ref ev);
 
+        // Sunrise added start - для 1 реагента (обычно кровь) выходим до создания RNG, списка и UpdateChemicals
+        if (solution.Contents.Count == 1 && ev.Reagents.Contains(solution.Contents[0].Reagent))
+            return;
+        // Sunrise added end
+
+        LookupSolution(ent, solutionData, true, out var transferSolution, out var transferSolutionEntity, out _);
+
+        // Sunrise edit start - копируем раствор в переиспользуемый буфер без ToList и не тасуем одиночный реагент
+        _reagentBuffer.Clear();
+        _reagentBuffer.AddRange(solution.Contents);
+
         // randomize the reagent list so we don't have any weird quirks
         // like alphabetical order or insertion order mattering for processing
         var rand = SharedRandomExtensions.PredictedRandom(_gameTiming, GetNetEntity(ent), GetNetEntity(solutionOwner));
-        rand.Shuffle(list);
+        if (_reagentBuffer.Count > 1)
+            rand.Shuffle(_reagentBuffer);
 
         var isDead = _mobStateSystem.IsDead(solutionOwner.Value);
 
         int reagents = 0;
-        foreach (var (reagent, quantity) in list)
+        var solutionChanged = false;
+        var transferChanged = false;
+        for (var i = 0; i < _reagentBuffer.Count; i++)
         {
+            var (reagent, quantity) = _reagentBuffer[i];
             if (!ProtoMan.TryIndex<ReagentPrototype>(reagent.Prototype, out var proto))
                 continue;
 
@@ -169,12 +180,22 @@ public sealed partial class MetabolizerSystem : EntitySystem
 
                 if (transferSolution is not null)
                 {
-                    solution.RemoveReagent(reagent, mostToTransfer);
-                    transferSolution.AddReagent(reagent, mostToTransfer * solutionData.TransferEfficacy);
+                    if (mostToTransfer > FixedPoint2.Zero)
+                    {
+                        solution.RemoveReagent(reagent, mostToTransfer);
+                        solutionChanged = true;
+                        var transferred = mostToTransfer * solutionData.TransferEfficacy;
+                        if (transferred > FixedPoint2.Zero)
+                        {
+                            transferSolution.AddReagent(reagent, transferred);
+                            transferChanged = true;
+                        }
+                    }
                 }
                 else
                 {
                     solution.RemoveReagent(reagent, FixedPoint2.New(1));
+                    solutionChanged = true;
                 }
 
                 continue;
@@ -239,6 +260,7 @@ public sealed partial class MetabolizerSystem : EntitySystem
             if (mostToRemove > FixedPoint2.Zero)
             {
                 solution.RemoveReagent(reagent, mostToRemove);
+                solutionChanged = true;
 
                 // We have processed a reagant, so count it towards the cap
                 reagents += 1;
@@ -247,17 +269,24 @@ public sealed partial class MetabolizerSystem : EntitySystem
                 {
                     foreach (var (metabolite, ratio) in entry.Metabolites)
                     {
-                        transferSolution.AddReagent(metabolite, mostToRemove * ratio);
+                        var added = mostToRemove * ratio;
+                        if (added > FixedPoint2.Zero)
+                        {
+                            transferSolution.AddReagent(metabolite, added);
+                            transferChanged = true;
+                        }
                     }
                 }
             }
         }
 
-        _solutionContainerSystem.UpdateChemicals(solutionEntity.Value);
-        if (transferSolutionEntity is not null)
+        if (solutionChanged)
+            _solutionContainerSystem.UpdateChemicals(solutionEntity.Value);
+        if (transferChanged && transferSolutionEntity is not null)
         {
             _solutionContainerSystem.UpdateChemicals(transferSolutionEntity.Value);
         }
+        // Sunrise edit end
     }
 
     private void TryMetabolize(Entity<MetabolizerComponent, OrganComponent?, SolutionManagerComponent?> ent)

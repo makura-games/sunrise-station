@@ -62,10 +62,12 @@ namespace Content.Server.Power.Pow3r
                 // suppliers + discharger) Then decide based on total layer size whether its worth parallelizing that
                 // layer?
                 _networkJob.Networks = group;
-                if (_disableParallel)
+                // Sunrise edit start - малые слои сетей считаем последовательно без накладных расходов пула
+                if (_disableParallel || group.Count <= _networkJob.BatchSize)
                     parallel.ProcessSerialNow(_networkJob, group.Count);
                 else
                     parallel.ProcessNow(_networkJob, group.Count);
+                // Sunrise edit end
             }
 
             ClearBatteries(state);
@@ -459,7 +461,7 @@ namespace Content.Server.Power.Pow3r
 
         public record struct UpdateNetworkJob : IParallelRobustJob
         {
-            public int BatchSize => 4;
+            public int BatchSize => 64; // Sunrise edit - укрупняем батч для снижения накладных расходов пула потоков
 
             public BatteryRampPegSolver Solver;
             public PowerState State;

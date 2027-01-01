@@ -290,6 +290,11 @@ namespace Content.Server.Atmos.EntitySystems
             var query = AllEntityQuery<GasTileOverlayComponent, GridAtmosphereComponent, MetaDataComponent>();
             while (query.MoveNext(out var uid, out var overlay, out var gam, out var meta))
             {
+                // Sunrise added start - пропускаем гриды без инвалидированных тайлов
+                if (overlay.InvalidTiles.Count == 0)
+                    continue;
+                // Sunrise added end
+
                 var changed = false;
                 foreach (var index in overlay.InvalidTiles)
                 {
@@ -301,7 +306,8 @@ namespace Content.Server.Atmos.EntitySystems
                     changed |= UpdateChunkTile(gam, chunk, index);
                 }
 
-                if (changed)
+                // Sunrise edit - при включённом PVS компонент нужен только при записи реплея (сессиям шлём GasOverlayUpdateEvent)
+                if (changed && (!PvsEnabled || _replay.IsRecording))
                     Dirty(uid, overlay, meta);
 
                 overlay.InvalidTiles.Clear();

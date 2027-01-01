@@ -17,11 +17,37 @@ public abstract class BasePowerNet<TNetType> : BaseNetConnectorNodeGroup<TNetTyp
     [ViewVariables]
     public PowerState.Network NetworkNode { get; } = new();
 
+    // Sunrise added start - кэш EntityQuery для прямого поиска коннекторов без аллокаций
+    private EntityQuery<PowerConsumerComponent> _consumerQuery;
+    private EntityQuery<PowerSupplierComponent> _supplierQuery;
+    // Sunrise added end
+
     public override void Initialize(Node sourceNode, IEntityManager entMan)
     {
         base.Initialize(sourceNode, entMan);
         PowerNetSystem = entMan.EntitySysManager.GetEntitySystem<PowerNetSystem>();
+        // Sunrise added start
+        _consumerQuery = entMan.GetEntityQuery<PowerConsumerComponent>();
+        _supplierQuery = entMan.GetEntityQuery<PowerSupplierComponent>();
+        // Sunrise added end
     }
+
+    // Sunrise added start - прямой поиск коннекторов PowerConsumer/PowerSupplier вместо GetComponents
+    protected override void LoadNodeConnectors(Node node)
+    {
+        if (_consumerQuery.TryGetComponent(node.Owner, out var consumer) &&
+            consumer is IBaseNetConnectorComponent<TNetType> consumerConnector)
+        {
+            TrySetNetConnector(node, consumerConnector);
+        }
+
+        if (_supplierQuery.TryGetComponent(node.Owner, out var supplier) &&
+            supplier is IBaseNetConnectorComponent<TNetType> supplierConnector)
+        {
+            TrySetNetConnector(node, supplierConnector);
+        }
+    }
+    // Sunrise added end
 
     public bool IsConnectedNetwork => NodeCount > 1;
 

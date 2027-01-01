@@ -126,10 +126,18 @@ public abstract partial class SharedConveyorController : VirtualController
 
         while (query.MoveNext(out var uid, out var comp, out var fixtures, out var physics, out var xform))
         {
-            _job.Conveyed.Add(((uid, comp, fixtures, physics, xform), Vector2.Zero, false));
+            _job.Conveyed.Add(((uid, comp, fixtures, physics, xform), Vector2.Zero, false, false)); // Sunrise edit - флаг активного конвейера из TryConvey
         }
 
-        _parallel.ProcessNow(_job, _job.Conveyed.Count);
+        // Sunrise edit start - не дёргаем пул потоков на пустых и малых списках
+        if (_job.Conveyed.Count == 0)
+            return;
+
+        if (_job.Conveyed.Count <= _job.BatchSize)
+            _parallel.ProcessSerialNow(_job, _job.Conveyed.Count);
+        else
+            _parallel.ProcessNow(_job, _job.Conveyed.Count);
+        // Sunrise edit end
 
         foreach (var ent in _job.Conveyed)
         {
@@ -141,8 +149,25 @@ public abstract partial class SharedConveyorController : VirtualController
             if (physics.BodyStatus != BodyStatus.OnGround)
             {
                 SetConveying(ent.Entity.Owner, ent.Entity.Comp1, false);
+                // Sunrise added start - снимаем ConveyedComponent, если сущность покинула конвейер в воздухе
+                if (!ent.StillConveyed)
+                    RemComp<ConveyedComponent>(ent.Entity.Owner);
+                // Sunrise added end
                 continue;
             }
+
+            // Sunrise added start - спящие тела без скорости не прогоняем через трение и SetVelocity
+            if (!physics.Awake && ent.Direction == Vector2.Zero)
+            {
+                if (ent.Entity.Comp1.Conveying)
+                    SetConveying(ent.Entity.Owner, ent.Entity.Comp1, false);
+
+                if (!ent.StillConveyed)
+                    RemComp<ConveyedComponent>(ent.Entity.Owner);
+
+                continue;
+            }
+            // Sunrise added end
 
             var velocity = physics.LinearVelocity;
             var angularVelocity = physics.AngularVelocity;
@@ -189,13 +214,18 @@ public abstract partial class SharedConveyorController : VirtualController
                 _mover.Friction(0f, frameTime: frameTime, friction: 40f, ref angularVelocity);
             }
 
-            PhysicsSystem.SetAngularVelocity(ent.Entity.Owner, angularVelocity);
-            PhysicsSystem.SetLinearVelocity(ent.Entity.Owner, velocity, wakeBody: false);
+            // Sunrise edit start - пропускаем вызовы Set*Velocity при неизменной скорости и повторный обход контактов IsConveyed
+            if (angularVelocity != physics.AngularVelocity)
+                PhysicsSystem.SetAngularVelocity(ent.Entity.Owner, angularVelocity, body: physics);
 
-            if (!IsConveyed((ent.Entity.Owner, ent.Entity.Comp2)))
+            if (velocity != physics.LinearVelocity)
+                PhysicsSystem.SetLinearVelocity(ent.Entity.Owner, velocity, wakeBody: false, body: physics);
+
+            if (!ent.StillConveyed)
             {
                 RemComp<ConveyedComponent>(ent.Entity.Owner);
             }
+            // Sunrise edit end
         }
     }
 
@@ -214,26 +244,38 @@ public abstract partial class SharedConveyorController : VirtualController
     /// <returns>False if we should no longer be considered actively conveyed.</returns>
     private bool TryConvey(Entity<ConveyedComponent, FixturesComponent, PhysicsComponent, TransformComponent> entity,
         bool prediction,
-        out Vector2 direction)
+        out Vector2 direction,
+        out bool stillConveyed) // Sunrise edit - возвращаем stillConveyed за один обход контактов
     {
         direction = Vector2.Zero;
+        stillConveyed = false;
         var fixtures = entity.Comp2;
         var physics = entity.Comp3;
         var xform = entity.Comp4;
 
-        if (!physics.Awake)
-            return true;
-
         // Client moment
         if (!physics.Predict && prediction)
+        {
+            stillConveyed = true;
             return true;
+        }
+
+        if (!physics.Awake)
+        {
+            stillConveyed = IsConveyed((entity.Owner, fixtures));
+            return true;
+        }
 
         if (xform.GridUid == null)
+        {
+            stillConveyed = IsConveyed((entity.Owner, fixtures));
             return true;
+        }
 
         if (physics.BodyStatus == BodyStatus.InAir ||
             _gravity.IsWeightless(entity.Owner))
         {
+            stillConveyed = IsConveyed((entity.Owner, fixtures));
             return true;
         }
 
@@ -258,6 +300,10 @@ public abstract partial class SharedConveyorController : VirtualController
                 continue;
 
             anyConveyors = true;
+            var canRun = CanRun(conveyor);
+            if (canRun)
+                stillConveyed = true;
+
             var otherFixture = contact.OtherFixture(entity.Owner);
             var otherTransform = PhysicsSystem.GetPhysicsTransform(other);
 
@@ -265,7 +311,7 @@ public abstract partial class SharedConveyorController : VirtualController
             if (!_fixtures.TestPoint(otherFixture.Item2.Shape, otherTransform, transform.Position))
                 continue;
 
-            if (conveyor.Speed > bestSpeed && CanRun(conveyor))
+            if (conveyor.Speed > bestSpeed && canRun)
             {
                 bestSpeed = conveyor.Speed;
                 bestConveyor = (other, conveyor);
@@ -370,7 +416,7 @@ public abstract partial class SharedConveyorController : VirtualController
     {
         public int BatchSize => 16;
 
-        public List<(Entity<ConveyedComponent, FixturesComponent, PhysicsComponent, TransformComponent> Entity, Vector2 Direction, bool Result)> Conveyed = new();
+        public List<(Entity<ConveyedComponent, FixturesComponent, PhysicsComponent, TransformComponent> Entity, Vector2 Direction, bool Result, bool StillConveyed)> Conveyed = new();
 
         public SharedConveyorController System;
 
@@ -387,9 +433,9 @@ public abstract partial class SharedConveyorController : VirtualController
 
             var result = System.TryConvey(
                 (convey.Entity.Owner, convey.Entity.Comp1, convey.Entity.Comp2, convey.Entity.Comp3, convey.Entity.Comp4),
-                Prediction, out var direction);
+                Prediction, out var direction, out var stillConveyed);
 
-            Conveyed[index] = (convey.Entity, direction, result);
+            Conveyed[index] = (convey.Entity, direction, result, stillConveyed);
         }
     }
 

@@ -68,6 +68,7 @@ namespace Content.Server.Power.EntitySystems
             SubscribeLocalEvent<PowerSupplierComponent, EntityUnpausedEvent>(PowerSupplierUnpaused);
 
             Subs.CVar(_cfg, CCVars.DebugPow3rDisableParallel, DebugPow3rDisableParallelChanged);
+            InitializeSunrise(); // Sunrise added - кэшируем карты с AlwaysPoweredMapComponent
         }
 
         private void DebugPow3rDisableParallelChanged(bool val)
@@ -347,10 +348,9 @@ namespace Content.Server.Power.EntitySystems
             while (enumerator.MoveNext(out var uid, out _, out var apcReceiver))
             // Sunrise edit end
             {
-                var mapId = Transform(uid).MapUid;
-                var isAlwaysPowered = HasComp<AlwaysPoweredMapComponent>(mapId);
-
-                var powered = isAlwaysPowered || IsPoweredCalculate(apcReceiver);
+                // Sunrise edit start - проверяем IsPoweredCalculate до обращения к Transform/AlwaysPoweredMap
+                var powered = IsPoweredCalculate(apcReceiver) || IsOnAlwaysPoweredMap(uid);
+                // Sunrise edit end
 
                 MetaDataComponent? metadata = null;
 

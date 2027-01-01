@@ -169,10 +169,15 @@ public abstract partial class SharedBatterySystem
             newState = BatteryState.Empty;
 
         if (oldState == newState)
+        {
+            UpdateActiveBattery((ent.Owner, ent.Comp)); // Sunrise added - синхронизация активного маркера
             return;
+        }
 
         ent.Comp.State = newState;
         Dirty(ent);
+
+        UpdateActiveBattery((ent.Owner, ent.Comp)); // Sunrise added - синхронизация активного маркера
 
         var changedEv = new BatteryStateChangedEvent(oldState, newState);
         RaiseLocalEvent(ent, ref changedEv);
@@ -277,6 +282,7 @@ public abstract partial class SharedBatterySystem
         var changedEv = new ChargeChangedEvent(ent.Comp.LastCharge, 0f, ent.Comp.ChargeRate, ent.Comp.MaxCharge);
         RaiseLocalEvent(ent, ref changedEv);
 
+        UpdateActiveBattery((ent.Owner, ent.Comp)); // Sunrise added - синхронизация активного маркера при смене скорости заряда
         return refreshEv.NewChargeRate;
     }
 

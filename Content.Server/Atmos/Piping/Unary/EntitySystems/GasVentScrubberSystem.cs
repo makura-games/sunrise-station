@@ -65,9 +65,12 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
                 return;
 
             var position = _transformSystem.GetGridTilePositionOrDefault(uid);
-            var environment = _atmosphereSystem.GetTileMixture(grid, args.Map, position, true);
+            // Sunrise edit start - не будим тайл, пока скруббер реально не откачал газ
+            var environment = _atmosphereSystem.GetTileMixture(grid, args.Map, position, false);
 
-            Scrub(timeDelta, scrubber, environment, outlet);
+            if (Scrub(timeDelta, scrubber, environment, outlet))
+                _atmosphereSystem.GetTileMixture(grid, args.Map, position, true);
+            // Sunrise edit end
 
             if (!scrubber.WideNet)
                 return;
@@ -86,9 +89,9 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
         private void OnVentScrubberEnterAtmosphere(EntityUid uid, GasVentScrubberComponent component,
             AtmosDeviceEnabledEvent args) => UpdateState(uid, component);
 
-        private void Scrub(float timeDelta, GasVentScrubberComponent scrubber, GasMixture? tile, PipeNode outlet)
+        private bool Scrub(float timeDelta, GasVentScrubberComponent scrubber, GasMixture? tile, PipeNode outlet)
         {
-            Scrub(timeDelta, scrubber.TransferRate*_atmosphereSystem.PumpSpeedup(), scrubber.PumpDirection, scrubber.FilterGases, tile, outlet.Air);
+            return Scrub(timeDelta, scrubber.TransferRate*_atmosphereSystem.PumpSpeedup(), scrubber.PumpDirection, scrubber.FilterGases, tile, outlet.Air);
         }
 
         /// <summary>
@@ -102,6 +105,24 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
             {
                 return false;
             }
+
+            // Sunrise added start - пропускаем аллокацию RemoveRatio и ScrubInto, если фильтруемых газов на тайле нет
+            if (mode == ScrubberPumpDirection.Scrubbing)
+            {
+                var hasFilterGas = false;
+                foreach (var gas in filterGases)
+                {
+                    if (tile.GetMoles(gas) > 0f)
+                    {
+                        hasFilterGas = true;
+                        break;
+                    }
+                }
+
+                if (!hasFilterGas)
+                    return false;
+            }
+            // Sunrise added end
 
             // Take a gas sample.
             var ratio = MathF.Min(1f, timeDelta * transferRate / tile.Volume);

@@ -216,6 +216,11 @@ public sealed partial class PathfindingSystem
             }
 
             comp.DirtyChunks.Clear();
+
+            // Sunrise added start - ограничиваем время пересборки навмеша по гридам за тик
+            if (_stopwatch.Elapsed > PathTime)
+                break;
+            // Sunrise added end
         }
     }
 
@@ -238,6 +243,11 @@ public sealed partial class PathfindingSystem
 
     private void OnCollisionChange(ref CollisionChangeEvent ev)
     {
+        // Sunrise added start - не перестраиваем навмеш для нерелевантных тел
+        if (!_fixturesQuery.TryGetComponent(ev.BodyUid, out var fixtures) || !IsBodyRelevant(fixtures))
+            return;
+        // Sunrise added end
+
         var xform = Transform(ev.BodyUid);
 
         if (xform.GridUid == null)
@@ -250,6 +260,24 @@ public sealed partial class PathfindingSystem
 
     private void OnCollisionLayerChange(ref CollisionLayerChangeEvent ev)
     {
+        // Sunrise added start - пропускаем тела без твёрдых фикстур (мягкие триггеры не влияют на навмеш)
+        if (!_fixturesQuery.TryGetComponent(ev.Body, out var fixtures))
+            return;
+
+        var hasHard = false;
+        foreach (var fixture in fixtures.Fixtures.Values)
+        {
+            if (fixture.Hard)
+            {
+                hasHard = true;
+                break;
+            }
+        }
+
+        if (!hasHard)
+            return;
+        // Sunrise added end
+
         var xform = Transform(ev.Body);
 
         if (xform.GridUid == null)
@@ -261,6 +289,11 @@ public sealed partial class PathfindingSystem
 
     private void OnBodyTypeChange(ref PhysicsBodyTypeChangedEvent ev)
     {
+        // Sunrise added start - не перестраиваем навмеш для нерелевантных тел
+        if (!_fixturesQuery.TryGetComponent(ev.Entity, out var fixtures) || !IsBodyRelevant(fixtures))
+            return;
+        // Sunrise added end
+
         if (TryComp(ev.Entity, out TransformComponent? xform) &&
             xform.GridUid != null)
         {
@@ -348,16 +381,22 @@ public sealed partial class PathfindingSystem
         var chunks = comp.DirtyChunks;
 
         // This assumes you never have bounds equal to or larger than 2 * ChunkSize.
-        var corners = new Vector2[] { aabb.BottomLeft, aabb.TopRight, aabb.BottomRight, aabb.TopLeft };
-        foreach (var corner in corners)
-        {
-            var sampledPoint = new Vector2i(
-                (int) Math.Floor((corner.X) / ChunkSize),
-                (int) Math.Floor((corner.Y) / ChunkSize));
-
-            chunks.Add(sampledPoint);
-        }
+        // Sunrise edit start - без аллокации массива Vector2[4]
+        AddChunkForPoint(chunks, aabb.BottomLeft);
+        AddChunkForPoint(chunks, aabb.TopRight);
+        AddChunkForPoint(chunks, aabb.BottomRight);
+        AddChunkForPoint(chunks, aabb.TopLeft);
+        // Sunrise edit end
     }
+
+    // Sunrise added start
+    private static void AddChunkForPoint(HashSet<Vector2i> chunks, Vector2 corner)
+    {
+        chunks.Add(new Vector2i(
+            (int) Math.Floor(corner.X / ChunkSize),
+            (int) Math.Floor(corner.Y / ChunkSize)));
+    }
+    // Sunrise added end
 
     private GridPathfindingChunk GetChunk(Vector2i origin, EntityUid uid, GridPathfindingComponent? component = null)
     {

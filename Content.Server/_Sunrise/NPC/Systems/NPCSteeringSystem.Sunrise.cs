@@ -2,6 +2,8 @@ using System.Numerics;
 using Content.Server.Gravity;
 using Content.Server.NPC.Components;
 using Content.Shared.Movement.Components;
+using Content.Shared.NPC.Components;
+using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 
 // ReSharper disable once CheckNamespace
@@ -10,6 +12,100 @@ namespace Content.Server.NPC.Systems;
 public sealed partial class NPCSteeringSystem
 {
     [Dependency] private GravitySystem _gravity = default!;
+
+    private readonly List<(EntityUid Uid, NPCSteeringComponent Steering, InputMoverComponent Mover, TransformComponent Xform)> _steeringBuffer = new();
+
+    /// <summary>
+    /// Объединяет уклонение от статических препятствий и разделение дружественных NPC в один пространственный запрос.
+    /// </summary>
+    private void AvoidObstaclesAndSeparate(
+        EntityUid uid,
+        Angle offsetRot,
+        Vector2 worldPos,
+        float agentRadius,
+        int layer,
+        int mask,
+        PhysicsComponent body,
+        TransformComponent xform,
+        Span<float> danger)
+    {
+        const float objectRadius = 0.25f;
+        var detectionRadius = MathF.Max(0.35f, agentRadius + objectRadius);
+        var ourVelocity = body.LinearVelocity;
+        var canSeparate = ourVelocity != Vector2.Zero;
+        NpcFactionMemberComponent? ourFaction = null;
+        if (canSeparate)
+            _factionQuery.TryGetComponent(uid, out ourFaction);
+
+        var ents = _entSetPool.Get();
+        _lookup.GetEntitiesInRange(uid, detectionRadius, ents, LookupFlags.Dynamic | LookupFlags.Static | LookupFlags.Approximate);
+
+        foreach (var ent in ents)
+        {
+            if (!_physicsQuery.TryGetComponent(ent, out var otherBody) ||
+                !otherBody.Hard ||
+                !otherBody.CanCollide ||
+                (mask & otherBody.CollisionLayer) == 0x0 &&
+                (layer & otherBody.CollisionMask) == 0x0)
+            {
+                continue;
+            }
+
+            var doStaticAvoid = otherBody.BodyType != BodyType.KinematicController;
+            var doSeparation = canSeparate &&
+                               otherBody.BodyType != BodyType.Static &&
+                               _factionQuery.TryGetComponent(ent, out var otherFaction) &&
+                               _npcFaction.IsEntityFriendly((uid, ourFaction), (ent, otherFaction)) &&
+                               Vector2.Dot(otherBody.LinearVelocity, ourVelocity) > 0f;
+
+            if (!doStaticAvoid && !doSeparation)
+                continue;
+
+            var xformB = _xformQuery.GetComponent(ent);
+            if (!_physics.TryGetNearest(uid, ent, out var pointA, out var pointB, out var distance, xform, xformB))
+                continue;
+
+            if (distance > detectionRadius)
+                continue;
+
+            var baseDir = distance == 0f
+                ? _transform.GetWorldPosition(xformB) - worldPos
+                : pointB - pointA;
+
+            if (doStaticAvoid && baseDir != Vector2.Zero)
+            {
+                var weight = distance == 0f ? 1f : (detectionRadius - distance) / detectionRadius;
+                var norm = offsetRot.RotateVec(baseDir).Normalized();
+
+                for (var i = 0; i < InterestDirections; i++)
+                {
+                    var dot = Vector2.Dot(norm, Directions[i]);
+                    danger[i] = MathF.Max(dot * weight, danger[i]);
+                }
+            }
+
+            if (doSeparation)
+            {
+                var sepDir = baseDir;
+                if (distance == 0f && sepDir == Vector2.Zero)
+                    sepDir = _random.NextAngle().ToVec();
+
+                if (sepDir != Vector2.Zero)
+                {
+                    var weight = (distance == 0f ? 1f : distance / detectionRadius) * 0.25f;
+                    var norm = offsetRot.RotateVec(sepDir).Normalized();
+
+                    for (var i = 0; i < InterestDirections; i++)
+                    {
+                        var dot = Vector2.Dot(norm, Directions[i]);
+                        danger[i] = MathF.Max(dot * weight, danger[i]);
+                    }
+                }
+            }
+        }
+
+        _entSetPool.Return(ents);
+    }
 
     private float GetAcceleration(Entity<MovementSpeedModifierComponent?> ent, bool weightless)
     {
