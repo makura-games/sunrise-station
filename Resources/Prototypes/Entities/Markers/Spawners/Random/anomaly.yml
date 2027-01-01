@@ -16,6 +16,7 @@
     - AnomalyElectricity
     - RandomFleshAnomalySpawner # Sunrise edit
     - AnomalyBluespace
+    - SunriseAnomalyTemporal # Sunrise edit - временная аномалия в общем списке генерации
     - AnomalyIce
     - RandomRockAnomalySpawner
     - AnomalyLiquid
