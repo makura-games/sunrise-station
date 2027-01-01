@@ -38,7 +38,8 @@ public sealed class PhotoSnapshot(
     bool lightingEnabled,
     Color ambientLight,
     string? parallax,
-    Vector2 viewerOffset)
+    Vector2 viewerOffset,
+    Vector2i[]? aiTiles = null)
 {
     public const int Side = 3;
     public const float HalfSide = Side / 2f;
@@ -52,5 +53,6 @@ public sealed class PhotoSnapshot(
     public readonly bool LightingEnabled = lightingEnabled;
     public readonly Color AmbientLight = ambientLight;
     public readonly string? Parallax = parallax;
+    public readonly Vector2i[]? AiTiles = aiTiles;
     public readonly Vector2 ViewerOffset = viewerOffset;
 }

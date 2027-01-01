@@ -1,0 +1,11 @@
+ent-SunriseActionSiliconGallery = AI camera
+    .desc = Take photos at the center of your view and browse the shared album.
+station-ai-photo-failed = Could not take a photo.
+ent-SunriseActionBorgSnapshot = Camera
+    .desc = Open the camera and gallery. Photos are shared with your AI.
+station-ai-gallery = Photo gallery
+station-ai-gallery-hint = Take your first photo in the Camera tab.
+station-ai-gallery-empty = The shared album is empty.
+station-ai-camera-unavailable = Camera unavailable. Check power, camera and available gallery space.
+station-ai-photo-no-signal = No camera coverage at the center of the frame.
+station-ai-camera-received = { $name } uploaded photos to the AI gallery.

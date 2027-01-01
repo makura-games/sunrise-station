@@ -64,13 +64,26 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
         return TryGetBuckleHost(uid, transform, out var host) && host == target;
     }
 
+    private sealed record AiView(EntityUid Eye, EntityUid Grid, HashSet<Vector2i> Tiles, Vector2 FlashPosition);
+
+    internal bool TryBuildAi(EntityUid eye, EntityUid grid, EntityUid source, HashSet<Vector2i> tiles, Angle angle,
+        bool flash, [NotNullWhen(true)] out PhotoSnapshot? result)
+    {
+        var view = new AiView(eye, grid, tiles, _transform.GetWorldPosition(source));
+        return TryBuildFrame(eye, _transform.GetWorldPosition(eye), angle, out result, flash, view);
+    }
+
     public bool TryBuild(EntityUid viewer, Vector2 center, Angle angle,
-        [NotNullWhen(true)] out PhotoSnapshot? result, bool flash = false)
+        [NotNullWhen(true)] out PhotoSnapshot? result, bool flash = false) =>
+        TryBuildFrame(viewer, center, angle, out result, flash, null);
+
+    private bool TryBuildFrame(EntityUid viewer, Vector2 center, Angle angle,
+        [NotNullWhen(true)] out PhotoSnapshot? result, bool flash, AiView? ai)
     {
         result = null;
         var viewerTransform = Transform(viewer);
         if (viewerTransform.MapUid is not { } map ||
-            !CanFrame(viewer))
+            ai == null && !CanFrame(viewer))
             return false;
 
         var lighting = Comp<MapComponent>(map).LightingEnabled;
@@ -80,15 +93,15 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
 
         var origin = _transform.GetMapCoordinates(viewer);
         if (!flash || !lighting)
-            return TryBuildScene(map, origin, center, angle, out result);
+            return TryBuildScene(map, origin, center, angle, ai, out result);
 
         // Источник без спрайта участвует и в отборе видимых объектов, и в сохранении света.
         // Удаляем его в том же тике, в том числе при отказе по лимитам кадра.
-        var source = Spawn(null, new MapCoordinates(center, origin.MapId));
+        var source = Spawn(null, new MapCoordinates(ai?.FlashPosition ?? center, origin.MapId));
         try
         {
-            _lighting.EnableFlash(source);
-            return TryBuildScene(map, origin, center, angle, out result);
+            _lighting.EnableFlash(source, ai != null);
+            return TryBuildScene(map, origin, center, angle, ai, out result);
         }
         finally
         {
@@ -97,16 +110,17 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
         }
     }
 
-    private bool TryBuildScene(EntityUid map, MapCoordinates origin, Vector2 center, Angle angle,
+    private bool TryBuildScene(EntityUid map, MapCoordinates origin, Vector2 center, Angle angle, AiView? ai,
         [NotNullWhen(true)] out PhotoSnapshot? result)
     {
         result = null;
         var maxCandidates = _cfg.GetCVar(SunriseCCVars.PhotoCandidates);
         var maxLayers = Math.Min(PhotoSnapshot.MaxLayers, _cfg.GetCVar(SunriseCCVars.PhotoLayers));
-        var scene = new SceneContext(map, origin, new PhotoCamera(center, angle), maxLayers);
+        var scene = new SceneContext(map, origin, new PhotoCamera(center, angle), maxLayers) { Ai = ai };
         var candidates = _lookup.GetEntitiesIntersecting(origin.MapId, scene.Bounds, LookupFlags.Uncontained);
         if (candidates.Count > maxCandidates ||
             !TryCollectTiles(scene, maxCandidates) ||
+            ai != null && !scene.Spaces.ContainsKey(ai.Grid) ||
             !TryCollectEntities(scene, candidates) ||
             !TryCollectDecals(scene))
             return false;
@@ -123,6 +137,7 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
 
     private sealed class SceneContext(EntityUid map, MapCoordinates origin, PhotoCamera camera, int maxLayers)
     {
+        public AiView? Ai { get; init; }
         public readonly EntityUid Map = map;
         public readonly MapCoordinates Origin = origin;
         public readonly PhotoCamera Camera = camera;
@@ -153,7 +168,24 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
         }
 
         return new PhotoSnapshot(scene.Tiles.ToArray(), entities, scene.Decals.ToArray(), scene.Grids.ToArray(), lighting, ambient,
-            CompOrNull<ParallaxComponent>(scene.Map)?.Parallax, scene.Camera.Local(scene.Origin.Position));
+            CompOrNull<ParallaxComponent>(scene.Map)?.Parallax, scene.Camera.Local(scene.Origin.Position),
+            scene.Ai is { } ai ? CaptureMask(ai, scene.Spaces[ai.Grid].Start) : null);
+    }
+
+    private static Vector2i[] CaptureMask(AiView ai, Vector2i start)
+    {
+        // Камеры могут видеть далеко за пределами кадра. Передаём только его окрестность с запасом на поворот.
+        var mask = new List<Vector2i>();
+        const int radius = PhotoSnapshot.Side;
+        for (var y = -radius; y < PhotoSnapshot.Side + radius; y++)
+        for (var x = -radius; x < PhotoSnapshot.Side + radius; x++)
+        {
+            var cell = new Vector2i(x, y);
+            if (ai.Tiles.Contains(start + cell))
+                mask.Add(cell);
+        }
+
+        return mask.ToArray();
     }
 
     private bool TryCollectEntities(SceneContext scene, IEnumerable<EntityUid> candidates)
@@ -193,7 +225,13 @@ public sealed partial class PhotoSceneBuilder : EntitySystem
                 : transform.LocalPosition;
             var cell = new Vector2i((int) MathF.Floor(gridLocal.X), (int) MathF.Floor(gridLocal.Y));
             var mount = false;
-            if (surface && onGrid)
+            if (scene.Ai is { } ai)
+            {
+                if (uid == ai.Eye || !onGrid || !ai.Tiles.Contains(cell) ||
+                    !structure && !_visibility.IsLit(point))
+                    continue;
+            }
+            else if (surface && onGrid)
             {
                 var gridRotation = _transform.GetWorldRotation(parent);
                 if (!_visibility.GeometryVisible(scene.Origin, point, gridRotation, scene.CaptureRange, uid, out var lit))

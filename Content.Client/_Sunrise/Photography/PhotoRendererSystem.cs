@@ -34,6 +34,9 @@ public sealed partial class PhotoRendererSystem : EntitySystem
         {
             using var stream = new MemoryStream(data, writable: false);
             var scene = _serializer.Deserialize<PhotoSnapshot>(stream);
+            if (scene.AiTiles != null && scene.Grids.Length != 1)
+                return true;
+
             map = _replay.Restore(scene, out var mapId);
             if (map == null)
                 return true;
@@ -57,6 +60,11 @@ public sealed partial class PhotoRendererSystem : EntitySystem
                 screen.DrawTextureRectRegion(viewport.RenderTarget.Texture,
                     UIBox2.FromDimensions(Vector2.Zero, new Vector2(FrameSize)),
                     UIBox2.FromDimensions((Vector2) padding, new Vector2(FrameSize)));
+                if (BuildBlindSpots(scene) is { } spans)
+                {
+                    foreach (var span in spans)
+                        screen.DrawRect(span, Color.Black);
+                }
             }, Color.Black);
         }
         catch (Exception e)
@@ -74,6 +82,42 @@ public sealed partial class PhotoRendererSystem : EntitySystem
         return true;
     }
 
+    // Маска остаётся привязана к гриду в момент съёмки. Растеризуем один раз,
+    // чтобы при произвольном повороте и смещении глаза не проступали края спрайтов.
+    private static List<UIBox2>? BuildBlindSpots(PhotoSnapshot snapshot)
+    {
+        if (snapshot.AiTiles == null)
+            return null;
+
+        var cells = new HashSet<Vector2i>(snapshot.AiTiles);
+        var grid = snapshot.Grids[0];
+        var rotation = new Angle(-grid.Rotation);
+        var spans = new List<UIBox2>();
+        for (var y = 0; y < FrameSize; y++)
+        {
+            var start = -1;
+            for (var x = 0; x <= FrameSize; x++)
+            {
+                var point = new Vector2(x + 0.5f, FrameSize - y - 0.5f) / EyeManager.PixelsPerMeter;
+                var local = rotation.RotateVec(point - grid.Origin);
+                if (x < FrameSize && !cells.Contains(new Vector2i((int) MathF.Floor(local.X), (int) MathF.Floor(local.Y))))
+                {
+                    if (start < 0)
+                        start = x;
+                    continue;
+                }
+
+                if (start < 0)
+                    continue;
+
+                spans.Add(new UIBox2(start, y, x, y + 1));
+                start = -1;
+            }
+        }
+
+        return spans;
+    }
+
     private const int FrameSize = PhotoSnapshot.Side * EyeManager.PixelsPerMeter;
 
     private static Robust.Shared.Graphics.Eye CreateEye(PhotoSnapshot snapshot, MapId mapId)
@@ -83,7 +127,7 @@ public sealed partial class PhotoRendererSystem : EntitySystem
             Position = new MapCoordinates(new Vector2(PhotoSnapshot.HalfSide) + snapshot.ViewerOffset, mapId),
             Offset = -snapshot.ViewerOffset,
             Zoom = Vector2.One,
-            DrawFov = true,
+            DrawFov = snapshot.AiTiles == null,
             DrawLight = true,
         };
     }

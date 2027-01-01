@@ -42,7 +42,9 @@ public sealed partial class PhotoCaptureOverlay : Overlay
 
         var distance = _entityManager.System<PhotoOverlaySystem>().Distance;
         var framing = _entityManager.System<PhotoFraming>();
-        var target = framing.GetCameraPosition(player, distance);
+        var target = framing.TryGetAiEye(player, out var eye, out _)
+            ? _entityManager.System<SharedTransformSystem>().GetWorldPosition(eye)
+            : framing.GetCameraPosition(player, distance);
         var center = _eyeManager.WorldToScreen(target);
         var scale = Vector2.Distance(center, _eyeManager.WorldToScreen(target + Vector2.UnitX));
         if (scale < 1)

@@ -119,7 +119,7 @@ public sealed partial class StationAiBorgParentSystem
         RemComp<BorgLockdownComponent>(borg);
 
         if (TryComp<BorgAiParentComponent>(borg, out var link))
-            link.WasConnected = false;
+            Disconnect(borg, link);
 
         var parent = ResolveParent(borg, out _);
         if (hasProvider && (wasEmagged || wasSubverted))

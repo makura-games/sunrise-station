@@ -61,7 +61,7 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
     private void OnBorgMind(Entity<BorgTransponderComponent> ent, ref MindAddedMessage args)
     {
         if (TryComp<BorgAiParentComponent>(ent, out var link))
-            link.WasConnected = false;
+            Disconnect(ent.Owner, link);
         _refresh = true;
     }
 
@@ -75,6 +75,9 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
     {
         if (TerminatingOrDeleted(ent))
             return;
+
+        if (TryComp<BorgAiParentComponent>(ent, out var link))
+            Disconnect(ent.Owner, link);
 
         RemCompDeferred<BorgAiParentComponent>(ent);
         RemCompDeferred<BorgLockdownComponent>(ent);
@@ -108,8 +111,10 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
             if (parent == null)
             {
                 if (link.WasConnected)
+                {
                     Notify(uid, "station-ai-link-lost", uid);
-                link.WasConnected = false;
+                    Disconnect(uid, link);
+                }
                 continue;
             }
 
@@ -188,6 +193,11 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
         return closest;
     }
 
+    public EntityUid? ConnectedParent(EntityUid borg) =>
+        TryComp<BorgAiParentComponent>(borg, out var link) && link.WasConnected && IsLinked(borg, link.Parent)
+            ? link.Parent
+            : null;
+
     public bool IsLinked(EntityUid borg, EntityUid brain) =>
         _faction.IsMember(borg, Crew) &&
         HasComp<BorgTransponderComponent>(borg) && TryComp<BorgAiParentComponent>(borg, out var link) &&
@@ -204,6 +214,16 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
 
         RemComp<BorgLockdownComponent>(borg);
         Notify(borg, "station-ai-link-unlock", borg);
+    }
+
+    private void Disconnect(EntityUid borg, BorgAiParentComponent link)
+    {
+        if (!link.WasConnected)
+            return;
+
+        link.WasConnected = false;
+        var ev = new BorgAiLinkChangedEvent(null);
+        RaiseLocalEvent(borg, ref ev);
     }
 
     private void Bind(EntityUid borg, EntityUid parent)
@@ -223,6 +243,9 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
         {
             Notify(brain, "station-ai-link-new", borg);
             Notify(borg, "station-ai-link-master", brain);
+            link.WasConnected = true;
+            var ev = new BorgAiLinkChangedEvent(brain);
+            RaiseLocalEvent(borg, ref ev);
         }
         else
         {
@@ -232,7 +255,6 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
                 Notify(brain, "station-ai-link-module", borg, module is { } id && Exists(id) ? Name(id) : model);
         }
 
-        link.WasConnected = true;
         link.LastName = Name(borg);
         link.LastModel = model;
         link.LastModule = module;
@@ -322,3 +344,6 @@ public sealed partial class StationAiBorgParentSystem : EntitySystem
         return (brain == receiver || IsLinked(receiver, brain)) && (brain == sender || IsLinked(sender, brain));
     }
 }
+
+[ByRefEvent]
+public readonly record struct BorgAiLinkChangedEvent(EntityUid? Parent);

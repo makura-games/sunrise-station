@@ -29,6 +29,7 @@ public sealed partial class CopyMachineSystem : EntitySystem
 {
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedSolutionContainerSystem _solutionContainer = default!;
+    [Dependency] private Content.Server._Sunrise.Silicons.SiliconGallerySystem _silicons = default!;
     [Dependency] private PhotoGallerySystem _gallery = default!;
     [Dependency] private PhotoStoreSystem _photos = default!;
     [Dependency] private PaperSystem _paper = default!;
@@ -258,8 +259,11 @@ public sealed partial class CopyMachineSystem : EntitySystem
     private void OnRequestPhotos(Entity<CopyMachineComponent> ent, ref CopyMachineRequestPhotosMessage args)
     {
         if (_userInterface.IsUiOpen(ent.Owner, CopyMachineUiKey.Key, args.Actor))
-            _userInterface.ServerSendUiMessage(ent.Owner, CopyMachineUiKey.Key,
-                new CopyMachinePhotosMessage(_gallery.PrinterGallery(args.Actor)), args.Actor);
+        {
+            var photos = _gallery.PrinterGallery(args.Actor);
+            _silicons.AddPrintEntries(args.Actor, photos);
+            _userInterface.ServerSendUiMessage(ent.Owner, CopyMachineUiKey.Key, new CopyMachinePhotosMessage(photos), args.Actor);
+        }
     }
 
     private void OnPrintPhoto(Entity<CopyMachineComponent> ent, ref CopyMachinePrintPhotoMessage args) =>
@@ -267,7 +271,7 @@ public sealed partial class CopyMachineSystem : EntitySystem
 
     public bool CanQueuePhoto(Entity<CopyMachineComponent> ent, EntityUid user, PhotoLink photo) =>
         _userInterface.IsUiOpen(ent.Owner, CopyMachineUiKey.Key, user) &&
-        ent.Comp.JobQueue.Count < ent.Comp.MaxQueueSize && _gallery.CanPrint(user, photo);
+        ent.Comp.JobQueue.Count < ent.Comp.MaxQueueSize && (_gallery.CanPrint(user, photo) || _silicons.CanPrint(user, photo));
 
     public bool TryQueuePhoto(Entity<CopyMachineComponent> ent, EntityUid user, PhotoLink photo)
     {

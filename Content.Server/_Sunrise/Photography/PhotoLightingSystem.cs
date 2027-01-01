@@ -24,11 +24,11 @@ public sealed partial class PhotoLightingSystem : EntitySystem
         return true;
     }
 
-    internal void EnableFlash(EntityUid source)
+    internal void EnableFlash(EntityUid source, bool stationCamera)
     {
         var light = _pointLights.EnsureLight(source);
-        _pointLights.SetRadius(source, 4f, light);
-        _pointLights.SetEnergy(source, 2f, light);
+        _pointLights.SetRadius(source, stationCamera ? 10f : 4f, light);
+        _pointLights.SetEnergy(source, stationCamera ? 5f : 2f, light);
         _pointLights.SetCastShadows(source, true, light);
         _pointLights.SetEnabled(source, true, light);
         _lights.UpdateTreePositions();

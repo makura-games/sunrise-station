@@ -1,0 +1,11 @@
+ent-SunriseActionSiliconGallery = Камера ИИ
+    .desc = Снимать в центре обзора ИИ и просматривать общий альбом.
+station-ai-photo-failed = Не удалось сделать снимок.
+ent-SunriseActionBorgSnapshot = Камера
+    .desc = Открыть камеру и галерею. Снимки передаются вашему ИИ.
+station-ai-gallery = Галерея снимков
+station-ai-gallery-hint = Сделайте первый снимок во вкладке «Камера».
+station-ai-gallery-empty = В общем альбоме пока нет снимков.
+station-ai-camera-unavailable = Съёмка недоступна. Проверьте питание, состояние камеры и место в галерее.
+station-ai-photo-no-signal = В центре кадра нет сигнала с камер.
+station-ai-camera-received = Борг { $name } передал снимки в галерею ИИ.

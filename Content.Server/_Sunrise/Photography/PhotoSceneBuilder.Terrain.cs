@@ -23,13 +23,13 @@ public sealed partial class PhotoSceneBuilder
         for (var x = -PhotoSnapshot.Side / 2; x <= PhotoSnapshot.Side / 2; x++)
         {
             var point = scene.Camera.World(new Vector2(x, y));
-            if (_visibility.Visible(scene.Origin, new MapCoordinates(point, scene.Origin.MapId), range: scene.FrameRange))
+            if (scene.Ai != null || _visibility.Visible(scene.Origin, new MapCoordinates(point, scene.Origin.MapId), range: scene.FrameRange))
                 scene.HasLight = true;
         }
 
         foreach (var grid in intersecting)
         {
-            if (grid.Comp.TileSize != 1 || grid.Owner == scene.Map)
+            if (grid.Comp.TileSize != 1 || grid.Owner == scene.Map || scene.Ai != null && grid.Owner != scene.Ai.Grid)
                 continue;
 
             var localCenter = Vector2.Transform(scene.Camera.Center, _transform.GetInvWorldMatrix(grid.Owner));
@@ -53,10 +53,14 @@ public sealed partial class PhotoSceneBuilder
                 var fromCenter = Vector2.Abs((Vector2) cell + new Vector2(0.5f) - localCenter);
                 var relative = Vector2.Abs(scene.Camera.Local(point.Position));
                 if (MathF.Max(relative.X, relative.Y) >= half + projected * 0.5f - 0.0001f ||
-                    MathF.Max(fromCenter.X, fromCenter.Y) >= half * projected + 0.5f - 0.0001f)
+                    MathF.Max(fromCenter.X, fromCenter.Y) >= half * projected + 0.5f - 0.0001f ||
+                    scene.Ai != null && !scene.Ai.Tiles.Contains(cell))
                     continue;
 
-                if (!_visibility.GeometryVisible(scene.Origin, point, gridRotation, scene.CaptureRange, null, out var lit))
+                bool lit;
+                if (scene.Ai != null)
+                    lit = _visibility.IsLit(point);
+                else if (!_visibility.GeometryVisible(scene.Origin, point, gridRotation, scene.CaptureRange, null, out lit))
                     continue;
 
                 scene.VisibleTiles.Add((grid.Owner, cell));

@@ -14,6 +14,7 @@ public enum PhotoSource : byte
     Gallery,
     Paper,
     PrintQueue,
+    Silicon,
     Message,
     Article,
     Debug,
