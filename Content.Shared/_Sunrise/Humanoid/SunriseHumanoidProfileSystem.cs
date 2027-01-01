@@ -79,11 +79,23 @@ public sealed partial class SunriseHumanoidProfileSystem : EntitySystem
         if (!Resolve(source, ref sourceProfile, false))
             return;
 
+        ApplyProfileData(target, sourceProfile.TtsVoice, sourceProfile.BodyType, sourceProfile.Width, sourceProfile.Height, targetProfile);
+    }
+
+    /// <summary>Применяет сохранённые параметры профиля Sunrise на восстановленное тело.</summary>
+    public void ApplyProfileData(
+        EntityUid target,
+        ProtoId<TTSVoicePrototype> ttsVoice,
+        ProtoId<BodyTypePrototype> bodyType,
+        float width,
+        float height,
+        SunriseHumanoidProfileComponent? targetProfile = null)
+    {
         var component = targetProfile ?? EnsureComp<SunriseHumanoidProfileComponent>(target);
-        component.TtsVoice = sourceProfile.TtsVoice;
-        component.BodyType = sourceProfile.BodyType;
-        component.Width = sourceProfile.Width;
-        component.Height = sourceProfile.Height;
+        component.TtsVoice = ttsVoice;
+        component.BodyType = bodyType;
+        component.Width = width;
+        component.Height = height;
         Dirty(target, component);
 
         RaiseProfileChanged(target, component);
