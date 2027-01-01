@@ -1,0 +1,20 @@
+# В SS13 сильное опьянение (от 80 с) вызывает редкие короткие приступы смятения, а не постоянную потерю управления.
+- type: !PartialOnly entity
+  id: StatusEffectDrunk
+  components:
+  - type: PeriodicConfusion
+    threshold: 80
+    interval: 2
+    probability: 0.0066
+    duration: 6
+    maxDuration: 60
+    additive: true
+
+# В SS13 кровопотеря вызывает редкие приступы головокружения/смятения (5% за тик), а не действует непрерывно.
+- type: !PartialOnly entity
+  id: StatusEffectBloodloss
+  components:
+  - type: PeriodicConfusion
+    interval: 2
+    probability: 0.05
+    duration: 8

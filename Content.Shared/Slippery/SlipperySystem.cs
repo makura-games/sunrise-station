@@ -173,7 +173,7 @@ public sealed partial class SlipperySystem : EntitySystem
             _stamina.TakeStaminaDamage(other, component.StaminaDamage); // Note that this can StamCrit
 
             // Sunrise-Start
-            var evSlipped = new SlippedEvent(other);
+            var evSlipped = new SlippedEvent(other, uid, component.SlipData.SuperSlippery);
             RaiseLocalEvent(other, ref evSlipped);
             RaiseLocalEvent(other, new MoodEffectEvent("MobSlipped"));
 
@@ -226,5 +226,5 @@ public readonly record struct SlipEvent(EntityUid Slipped);
 
 // Sunrise-Start
 [ByRefEvent]
-public readonly record struct SlippedEvent(EntityUid Target);
+public readonly record struct SlippedEvent(EntityUid Target, EntityUid Slipper = default, bool SuperSlippery = false);
 // Sunrise-End
