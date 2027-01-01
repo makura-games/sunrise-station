@@ -53,7 +53,6 @@ namespace Content.Client.Info
             // Sunrise added start - дорожная карта
             buttons.AddChild(new RoadmapButton(_cfg));
             // Sunrise added end
-
             buttons.AddChild(SurveysButton); // Sunrise added - опросы в общем ряду ссылок
 
             void AddInfoButton(string loc, CVarDef<string> cVar)

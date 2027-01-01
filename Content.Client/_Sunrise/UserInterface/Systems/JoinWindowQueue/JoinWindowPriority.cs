@@ -12,6 +12,11 @@ public static class JoinWindowPriority
     public const int Critical = 0;
 
     /// <summary>
+    /// Уведомление о сборе данных: показывается сразу после правил.
+    /// </summary>
+    public const int Privacy = 50;
+
+    /// <summary>
     /// Приглашение в обучение для новых игроков.
     /// </summary>
     public const int Tutorial = 100;
