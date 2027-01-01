@@ -37,11 +37,9 @@ ent-Magazine50mmRocket = 50mm rocket magazine
 ent-CartridgeRocketEMP = eMP rocket grenade
     .desc = A PG-7 EMP warhead for the RPG-7 launcher. On impact it delivers a focused electromagnetic pulse that disrupts electronics and power systems without structural damage.
 
-ent-GrenadeEMPTarnyx = eMP artillery grenade
-    .desc = A large EMP grenade cartridge for the SSG-TARNYX cannon. On impact it releases a powerful electromagnetic pulse over a wide area without structural damage.
 
-ent-BulletGrenadeEMPTarnyx = eMP artillery shell
-    .desc = { ent-GrenadeEMPTarnyx.desc }
+ent-BulletGrenadeEMPTarnyx = Tarnyx EMP shell
+    .desc = Creates an EMP pulse with a radius of 5 meters and a 75% interception chance for missiles or 5% for other point defense targets.
 ent-Rocket120mmMetla = 120mm rocket
     .desc = A heavy 120mm rocket for the RCT-120 "Metla" shuttle cannon.
 ent-Magazine60mmRocketLongFlight = 60mm rocket magazine

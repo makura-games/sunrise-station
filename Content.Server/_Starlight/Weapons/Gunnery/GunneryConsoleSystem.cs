@@ -3,6 +3,9 @@ using Content.Server.Shuttles.Components;
 using Content.Server.Shuttles.Systems;
 using Content.Server.UserInterface;
 using Content.Shared._Starlight.Weapons.Gunnery;
+using Content.Server._Sunrise.Weapons.Gunnery;
+using Content.Shared.Physics;
+using Content.Shared.Power.EntitySystems;
 using Content.Shared.Shuttles.BUIStates;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Weapons.Ranged;
@@ -12,6 +15,8 @@ using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Server.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
+using Robust.Shared.Physics;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Starlight.Weapons.Gunnery;
@@ -29,6 +34,11 @@ public sealed partial class GunneryConsoleSystem : EntitySystem
     [Dependency] private SharedGunSystem       _gun       = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private IGameTiming           _timing    = default!;
+    // Sunrise added start - сервер и проверка линии огня
+    [Dependency] private SharedPowerReceiverSystem _power = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    // Sunrise added end
 
     private const float UpdateInterval = 0.25f;
     private float _updateTimer;
@@ -51,7 +61,6 @@ public sealed partial class GunneryConsoleSystem : EntitySystem
         {
             subs.Event<BoundUIOpenedEvent>(OnUiOpened);
             subs.Event<GunneryConsoleFireStartMessage>(OnFireStartMessage);
-            subs.Event<GunneryConsoleFireStopMessage>(OnFireStopMessage);
             subs.Event<GunneryConsoleGuidanceMessage>(OnGuidanceMessage);
         });
     }
@@ -62,10 +71,7 @@ public sealed partial class GunneryConsoleSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        // Handle held-fire every frame so automatic weapons keep their native cadence.
-        var heldFireQuery = AllEntityQuery<GunneryConsoleComponent>();
-        while (heldFireQuery.MoveNext(out var consoleUid, out var consoleComp))
-            ProcessHeldFire(consoleUid, consoleComp);
+        UpdateSunriseBursts(); // Sunrise added - завершаем начатый залп после отпускания кнопки
 
         _updateTimer += frameTime;
         if (_updateTimer < UpdateInterval)
@@ -130,50 +136,8 @@ public sealed partial class GunneryConsoleSystem : EntitySystem
         if (!TryValidateFireRequest(uid, comp, cannon, targetCoords, out var gunComp))
             return;
 
-        comp.ReleaseRequested = false;
-        comp.HeldCannons[cannon] = targetCoords;
         TryFireCannon(uid, comp, cannon, gunComp, targetCoords);
-    }
-
-    private void OnFireStopMessage(EntityUid uid, GunneryConsoleComponent comp, GunneryConsoleFireStopMessage msg)
-    {
-        comp.ReleaseRequested = true;
-    }
-
-    private void ProcessHeldFire(EntityUid uid, GunneryConsoleComponent comp)
-    {
-        if (comp.HeldCannons.Count == 0)
-            return;
-
-        var invalid = new List<EntityUid>();
-        foreach (var (cannon, targetCoords) in comp.HeldCannons)
-        {
-            if (!TryValidateFireRequest(uid, comp, cannon, targetCoords, out var gunComp))
-            {
-                invalid.Add(cannon);
-                continue;
-            }
-
-            // On release: full-auto and semi stop immediately. Burst is allowed to finish.
-            if (comp.ReleaseRequested
-                && gunComp.SelectedMode != SelectiveFire.Burst
-                && !gunComp.BurstActivated)
-            {
-                invalid.Add(cannon);
-                continue;
-            }
-
-            TryFireCannon(uid, comp, cannon, gunComp, targetCoords);
-
-            if (comp.ReleaseRequested && !gunComp.BurstActivated)
-                invalid.Add(cannon);
-        }
-
-        foreach (var bad in invalid)
-            comp.HeldCannons.Remove(bad);
-
-        if (comp.ReleaseRequested && comp.HeldCannons.Count == 0)
-            comp.ReleaseRequested = false;
+        TrackSunriseBurst(uid, cannon, gunComp, targetCoords); // Sunrise added - завершаем начатый залп
     }
 
     private void TryFireCannon(EntityUid consoleUid, GunneryConsoleComponent comp, EntityUid cannon, GunComponent gunComp, EntityCoordinates targetCoords)
@@ -329,10 +293,10 @@ public sealed partial class GunneryConsoleSystem : EntitySystem
         var cannons = new List<CannonBlipData>();
         var gridId  = xform.GridUid;
 
-        if (gridId != null && HasComp<MapGridComponent>(gridId.Value))
+        if (gridId != null && HasComp<MapGridComponent>(gridId.Value) && HasGunneryServer(gridId.Value)) // Sunrise edit - требуем сервер управления огнём
         {
             var gunQuery = AllEntityQuery<GunneryTrackableComponent, GunComponent, TransformComponent>();
-            while (gunQuery.MoveNext(out var gunUid, out _, out var gunComp, out var gunXform))
+            while (gunQuery.MoveNext(out var gunUid, out var trackable, out var gunComp, out var gunXform)) // Sunrise edit - категории вооружения
             {
                 if (gunXform.GridUid != gridId)
                     continue;
@@ -349,7 +313,9 @@ public sealed partial class GunneryConsoleSystem : EntitySystem
                     GetNetCoordinates(gunXform.Coordinates),
                     GetNetEntity(gunUid),
                     MetaData(gunUid).EntityName,
-                    cooldown));
+                    cooldown,
+                    _gun.GetAmmoCount(gunUid) > 0,
+                    trackable.Category)); // Sunrise edit - данные вооружения
             }
         }
 
@@ -362,7 +328,8 @@ public sealed partial class GunneryConsoleSystem : EntitySystem
             : (NetEntity?) null;
 
         _ui.SetUiState(uid, GunneryConsoleUiKey.Key,
-            new GunneryConsoleBoundUserInterfaceState(navState, cannons, trackedNet));
+            new GunneryConsoleBoundUserInterfaceState(navState, cannons, trackedNet,
+                gridId != null && HasGunneryServer(gridId.Value))); // Sunrise edit - состояние сервера управления огнём
     }
 
     // ── Helpers ────────────────────────────────────────────────────────────
@@ -399,6 +366,11 @@ public sealed partial class GunneryConsoleSystem : EntitySystem
         if (!TryGetConsoleGrid(consoleUid, out var consoleGrid))
             return false;
 
+        // Sunrise added start - требуем сервер управления огнём
+        if (!HasGunneryServer(consoleGrid))
+            return false;
+        // Sunrise added end
+
         if (!TryComp(cannon, out TransformComponent? cannonXform) || cannonXform.GridUid != consoleGrid)
             return false;
 
@@ -420,8 +392,41 @@ public sealed partial class GunneryConsoleSystem : EntitySystem
         if ((targetMapCoords.Position - consoleMapCoords.Position).LengthSquared() > maxRangeSq)
             return false;
 
+        // Sunrise added start - не стреляем по собственному шаттлу или через его препятствия
+        if (_map.TryFindGridAt(targetMapCoords, out var targetGrid, out _) && targetGrid == consoleGrid)
+            return false;
+
+        var direction = targetMapCoords.Position - cannonMapCoords.Position;
+        var distance = direction.Length();
+        if (distance > 0)
+        {
+            var ray = new CollisionRay(cannonMapCoords.Position, direction / distance,
+                (int) (CollisionGroup.Opaque | CollisionGroup.Impassable));
+            bool IgnoreOtherGrids(EntityUid entity, EntityUid source)
+                => entity == source || Transform(entity).GridUid != consoleGrid;
+
+            foreach (var _ in _physics.IntersectRayWithPredicate(cannonMapCoords.MapId, ray, cannon,
+                         IgnoreOtherGrids, Math.Min(distance, consoleComp.MaxRange), returnOnFirstHit: true))
+                return false;
+        }
+        // Sunrise added end
+
         return true;
     }
+
+    // Sunrise added start - проверка питания сервера управления огнём
+    private bool HasGunneryServer(EntityUid grid)
+    {
+        var query = AllEntityQuery<SunriseGunneryServerComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out _, out var transform))
+        {
+            if (transform.GridUid == grid && _power.IsPowered(uid))
+                return true;
+        }
+
+        return false;
+    }
+    // Sunrise added end
 
     private bool TryGetConsoleGrid(EntityUid consoleUid, out EntityUid gridUid)
     {

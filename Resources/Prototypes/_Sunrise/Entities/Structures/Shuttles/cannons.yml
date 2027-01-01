@@ -96,7 +96,7 @@
         - LowImpassable
   - type: Gun
     projectileSpeed: 66
-    fireRate: 1.25
+    fireRate: 0.95
     maxAngle: 15
     minAngle: 1
     angleIncrease: 3
@@ -128,6 +128,7 @@
             pitch: 2
         ejectSound: /Audio/Weapons/Guns/MagOut/smg_magout.ogg
   - type: GunneryTrackable
+    category: Ballistic
   - type: AutoLoader
     container: gun_magazine
     whitelist:
@@ -186,6 +187,7 @@
     soundEmpty:
       path: /Audio/Weapons/Guns/Empty/empty.ogg
   - type: GunneryTrackable
+    category: Ballistic
   - type: Machine
     board: ShuttleGunLongbowCircuitboard
   - type: MagazineAmmoProvider
@@ -285,6 +287,7 @@
     soundEmpty:
       path: /Audio/Weapons/Guns/Empty/empty.ogg
   - type: GunneryTrackable
+    category: Ballistic
   - type: Machine
     board: ShuttleGunVympelCircuitboard
   - type: MagazineAmmoProvider
@@ -385,6 +388,7 @@
     soundEmpty:
       path: /Audio/Weapons/Guns/Empty/empty.ogg
   - type: GunneryTrackable
+    category: Ballistic
   - type: Machine
     board: ShuttleGunQuadlingCircuitboard
   - type: BallisticAmmoProvider
@@ -474,6 +478,7 @@
     soundEmpty:
       path: /Audio/Weapons/Guns/Empty/empty.ogg
   - type: GunneryTrackable
+    category: Ballistic
   - type: Machine
     board: ShuttleGunSquallCircuitboard
   - type: Fixtures
@@ -552,6 +557,7 @@
       params:
         variation: 0.05
   - type: GunneryTrackable
+    category: Energy
   - type: MagazineVisuals
     magState: mag
     steps: 10
@@ -627,6 +633,7 @@
       params:
         variation: 0.2
   - type: GunneryTrackable
+    category: Energy
   - type: MagazineVisuals
     magState: mag
     steps: 5
@@ -698,6 +705,7 @@
       params:
         variation: 0.2
   - type: GunneryTrackable
+    category: Energy
   - type: MagazineVisuals
     magState: mag
     steps: 5
@@ -883,7 +891,7 @@
   - type: Gun
     projectileSpeed: 80
     selectedMode: Burst
-    burstCooldown: 25
+    burstCooldown: 10
     shotsPerBurst: 1
     burstFireRate: 0.3
     angleDecay: 20
@@ -920,5 +928,6 @@
     shape: Circle
     requireInSpace: true
   - type: GunneryTrackable
+    category: Rocket
   - type: StaticPrice
     price: 9000

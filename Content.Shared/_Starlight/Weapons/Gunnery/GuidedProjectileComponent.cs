@@ -8,7 +8,10 @@ namespace Content.Shared._Starlight.Weapons.Gunnery;
 /// should appear as a cannon blip in the gunnery console radar.
 /// </summary>
 [RegisterComponent]
-public sealed partial class GunneryTrackableComponent : Component { }
+public sealed partial class GunneryTrackableComponent : Component
+{
+    [DataField] public GunneryCategory Category = GunneryCategory.Unknown; // Sunrise added - категории вооружения
+}
 
 /// <summary>
 /// Marks a projectile as remotely guidable via a <see cref="GunneryConsoleComponent"/>.

@@ -1,0 +1,81 @@
+- type: entity
+  id: SunriseShuttleGunTarnyx
+  parent: [BaseWeaponTurret, BaseMachineDestructible]
+  name: SSG-TARNYX 75mm EMP defense cannon
+  description: An automatic EMP variant of the Dravon cannon. Intercepts point defense targets with electromagnetic shells and slowly replenishes its internal ammunition reserve.
+  components:
+  - type: Sprite
+    sprite: _Starlight/Objects/Weapons/Guns/Shuttleguns/tarnyx.rsi
+    granularLayersRendering: true
+    layers:
+    - sprite: _Starlight/Objects/Weapons/Guns/Turrets/pointdefense.rsi
+      state: support
+      renderingStrategy: NoRotation
+    - state: space_artillery
+  - type: Physics
+    bodyType: Static
+  - type: Anchorable
+    delay: 90
+  - type: Pullable
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 600
+      behaviors:
+      - !type:ChangeConstructionNodeBehavior
+        node: machineFrame
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: Gun
+    projectileSpeed: 100
+    fireRate: 0.9
+    selectedMode: FullAuto
+    angleDecay: 30
+    minAngle: 0
+    maxAngle: 0
+    availableModes:
+    - FullAuto
+    soundGunshot:
+      path: /Audio/_Starlight/Weapons/Shuttleguns/120mm_mortar.ogg
+      params:
+        variation: 0.05
+        volume: 5
+  - type: BatteryAmmoProvider
+    proto: BulletGrenadeEMPTarnyx
+    fireCost: 10000
+  - type: Battery
+    maxCharge: 150000
+    startingCharge: 150000
+    netsync: false
+  - type: ApcPowerReceiverBattery
+    idleLoad: 100
+    batteryRechargeRate: 2000
+    batteryRechargeEfficiency: 1
+  - type: ApcPowerReceiver
+    powerLoad: 100
+  - type: ExtensionCableReceiver
+  - type: GunneryTrackable
+    category: Ballistic
+  - type: SunrisePointDefense
+    interceptOnShot: false
+  - type: SunrisePoweredTurret
+  - type: HTN
+    rootTask:
+      task: SunrisePDTurretCompound
+    blackboard:
+      RotateSpeed: !type:Single
+        5
+      RangedRange: !type:Single
+        80
+      VisionRadius: !type:Single
+        80
+      AggroVisionRadius: !type:Single
+        80
+  - type: RadarBlip
+    color: "#4488FF"
+    scale: 1
+    shape: Square
+    requireInSpace: true
+  - type: StaticPrice
+    price: 7500

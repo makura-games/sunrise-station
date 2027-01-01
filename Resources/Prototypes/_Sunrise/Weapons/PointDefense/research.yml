@@ -1,0 +1,25 @@
+- type: latheRecipe
+  parent: BaseSilverCircuitboardRecipe
+  id: SunriseWeaponTurretPointDefenseMachineCircuitboard
+  result: SunriseWeaponTurretPointDefenseMachineCircuitboard
+
+- type: latheRecipe
+  parent: BaseSilverCircuitboardRecipe
+  id: SunriseGunneryServerCircuitboard
+  result: SunriseGunneryServerCircuitboard
+
+- type: technology
+  id: SunrisePointDefenseWeaponry
+  name: research-technology-sunrise-point-defense
+  icon:
+    sprite: _Starlight/Objects/Weapons/Guns/Turrets/pointdefense.rsi
+    state: base
+  discipline: Industrial
+  tier: 2
+  cost: 10000
+  recipeUnlocks:
+  - SunriseWeaponTurretPointDefenseMachineCircuitboard
+  technologyPrerequisites:
+  - SpaceScanning
+  radioChannels:
+  - Engineering

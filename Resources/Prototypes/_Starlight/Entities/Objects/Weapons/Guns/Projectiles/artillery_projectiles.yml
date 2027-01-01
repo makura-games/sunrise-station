@@ -1,143 +1,3 @@
-# Dravon 75mm & AK570 90mm Projectiles
-
-# --- DRAVON 75mm HE ---
-- type: entity
-  id: BulletDravon75mmHE
-  name: DVN-75 75mm HE shell
-  parent: BaseBulletTrigger
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Sprite
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
-    layers:
-      - state: grenade
-    scale: 1.2, 1.2
-  - type: Projectile
-    damage:
-      types:
-        Piercing: 60
-        Structural: 80
-  - type: ExplodeOnTrigger
-  - type: Explosive
-    explosionType: Default
-    totalIntensity: 180      # medium-light blast, ~4 tile radius
-    intensitySlope: 6
-    maxIntensity: 20
-    canCreateVacuum: true
-  - type: SpawnOnDespawn
-    prototype: BulletDravon75mmHESelfExplode
-  - type: PointLight
-    enabled: true
-    radius: 2.5
-    energy: 1.5
-    color: "#ff6600"
-  - type: RadarBlip
-    color: "#FFB300"
-    scale: 0.75
-    shape: Square
-    requireInSpace: true
-  - type: TimedDespawn
-    lifetime: 15
-
-# --- AK570 90mm HE ---
-- type: entity
-  id: BulletAK57090mmHE
-  name: AK-90 90mm HE shell
-  parent: BaseBulletTrigger
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Sprite
-    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
-    layers:
-      - state: grenade
-    scale: 1.35, 1.35
-  - type: Projectile
-    damage:
-      types:
-        Piercing: 90
-        Structural: 120
-  - type: ExplodeOnTrigger
-  - type: Explosive
-    explosionType: Default
-    totalIntensity: 260      # medium blast, ~4-5 tile radius
-    intensitySlope: 7
-    maxIntensity: 24
-    canCreateVacuum: true
-  - type: SpawnOnDespawn
-    prototype: BulletAK57090mmHESelfExplode
-  - type: PointLight
-    enabled: true
-    radius: 3
-    energy: 2
-    color: "#ff8800"
-  - type: RadarBlip
-    color: "#FF9900"
-    scale: 0.85
-    shape: Square
-    requireInSpace: true
-  - type: TimedDespawn
-    lifetime: 15
-
-- type: entity
-  id: BulletDravon75mmHESelfExplode
-  name: DVN-75 75mm HE shell
-  suffix: self-explode, NOW
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: TriggerOnSpawn
-    keyOut: trigger
-  - type: ExplodeOnTrigger
-    keysIn:
-    - trigger
-  - type: Explosive
-    explosionType: Default
-    totalIntensity: 180
-    intensitySlope: 6
-    maxIntensity: 20
-    canCreateVacuum: true
-  - type: ContainerContainer
-    containers:
-      cluster-payload: !type:Container
-  - type: ProjectileGrenade
-    triggerKey: trigger
-    fillPrototype: BulletArtilleryShapnel
-    capacity: 8
-    randomAngle: true
-    minVelocity: 1
-    maxVelocity: 3
-  - type: TimedDespawn
-    lifetime: 0.25
-
-- type: entity
-  id: BulletAK57090mmHESelfExplode
-  name: AK-90 90mm HE shell
-  suffix: self-explode, NOW
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: TriggerOnSpawn
-    keyOut: trigger
-  - type: ExplodeOnTrigger
-    keysIn:
-    - trigger
-  - type: Explosive
-    explosionType: Default
-    totalIntensity: 260
-    intensitySlope: 7
-    maxIntensity: 24
-    canCreateVacuum: true
-  - type: ContainerContainer
-    containers:
-      cluster-payload: !type:Container
-  - type: ProjectileGrenade
-    triggerKey: trigger
-    fillPrototype: BulletArtilleryShapnel
-    capacity: 16
-    randomAngle: true
-    minVelocity: 1
-    maxVelocity: 3
-  - type: TimedDespawn
-    lifetime: 0.25
-
 # --- LEVIATHAN 240mm HE (single-shot, devastating) ---
 - type: entity
   id: BulletLeviathan240mmHE
@@ -145,6 +5,7 @@
   parent: BaseBulletTrigger
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunrisePDTarget # Sunrise added - цель противометеоритной обороны
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi
     layers:
@@ -152,12 +13,16 @@
     scale: 1.2, 1.2
   - type: Projectile
     angle: 180
+    damage:
+      types:
+        Blunt: 400
+        Structural: 1000
   - type: ExplodeOnTrigger
   - type: Explosive
     explosionType: Default
-    totalIntensity: 900      # massive blast, ~8-9 tile radius
-    intensitySlope: 5
-    maxIntensity: 50
+    totalIntensity: 1600
+    intensitySlope: 3
+    maxIntensity: 75
     canCreateVacuum: true
   - type: PointLight
     enabled: true
@@ -181,6 +46,7 @@
   parent: BaseBulletTrigger
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunrisePDTarget # Sunrise added - ядерный снаряд можно перехватить
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi
     layers:
@@ -206,8 +72,8 @@
     fillPrototype: PelletClusterSubnuclearShrapnel
     capacity: 90
     randomAngle: true
-    minVelocity: 1
-    maxVelocity: 3
+    minVelocity: 8 # Sunrise edit - ускоряем разлёт осколков
+    maxVelocity: 12
   - type: PointLight
     enabled: true
     radius: 8
@@ -247,8 +113,8 @@
     fillPrototype: BulletSyndyClusterGrenade
     capacity: 12
     randomAngle: true
-    minVelocity: 1
-    maxVelocity: 2
+    minVelocity: 15 # Sunrise edit - ускоряем разлёт осколков
+    maxVelocity: 20
   - type: PointLight
     enabled: true
     radius: 6
@@ -289,8 +155,8 @@
     fillPrototype: PelletClusterSubnuclearShrapnel
     capacity: 90
     randomAngle: true
-    minVelocity: 1
-    maxVelocity: 3
+    minVelocity: 8 # Sunrise edit - ускоряем разлёт осколков
+    maxVelocity: 12
   - type: TimedDespawn
     lifetime: 0.25
 
@@ -314,8 +180,8 @@
     fillPrototype: BulletSyndyClusterGrenade
     capacity: 12
     randomAngle: true
-    minVelocity: 1
-    maxVelocity: 2
+    minVelocity: 15 # Sunrise edit - ускоряем разлёт осколков
+    maxVelocity: 20
   - type: TimedDespawn
     lifetime: 0.25
 
@@ -339,9 +205,9 @@
     - timer
   - type: Explosive
     explosionType: Default
-    totalIntensity: 225
-    intensitySlope: 5
-    maxIntensity: 12
+    totalIntensity: 400
+    intensitySlope: 3
+    maxIntensity: 18.75
     canCreateVacuum: true
   - type: PointLight
     enabled: true
@@ -389,8 +255,8 @@
     fillPrototype: PelletClusterSubnuclearShrapnel
     capacity: 130
     randomAngle: true
-    minVelocity: 1
-    maxVelocity: 3
+    minVelocity: 8 # Sunrise edit - ускоряем разлёт осколков
+    maxVelocity: 12
   - type: PointLight
     enabled: true
     radius: 6
@@ -423,8 +289,8 @@
     fillPrototype: BulletSyndyClusterGrenade
     capacity: 12
     randomAngle: true
-    minVelocity: 1
-    maxVelocity: 3
+    minVelocity: 15 # Sunrise edit - ускоряем разлёт осколков
+    maxVelocity: 20
   - type: PointLight
     enabled: true
     radius: 4
@@ -486,8 +352,8 @@
     fillPrototype: BulletSyndieMiniBomb
     capacity: 3
     randomAngle: true
-    minVelocity: 1
-    maxVelocity: 3
+    minVelocity: 15 # Sunrise edit - ускоряем разлёт осколков
+    maxVelocity: 20
   - type: PointLight
     enabled: true
     radius: 3
@@ -532,8 +398,8 @@
     fillPrototype: BulletSyndieMiniBomb
     capacity: 3
     randomAngle: true
-    minVelocity: 1
-    maxVelocity: 3
+    minVelocity: 15 # Sunrise edit - ускоряем разлёт осколков
+    maxVelocity: 20
   - type: TimedDespawn
     lifetime: 0.2
 
@@ -545,6 +411,12 @@
   parent: BaseBulletTrigger
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunriseProximityIntercept # Sunrise added - бесконтактный подрыв у целей ПВО
+    radius: 2
+    centerChance: 1
+    edgeChance: 0.1
+    detonateOnProximity: true
+  - type: SunrisePDTarget # Sunrise added - цель противометеоритной обороны
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
     layers:
@@ -567,8 +439,8 @@
     fillPrototype: BulletArtilleryShapnelShort
     capacity: 28
     randomAngle: true
-    minVelocity: 1
-    maxVelocity: 3
+    minVelocity: 8 # Sunrise edit - ускоряем разлёт осколков
+    maxVelocity: 12
   - type: PointLight
     enabled: true
     radius: 3
@@ -585,7 +457,7 @@
 - type: entity
   id: BulletRocket120mmMetla
   name: 120mm rocket
-  parent: BulletAK57090mmHE
+  parent: SunriseBulletMetlaBase
   categories: [ HideSpawnMenu ]
   components:
   - type: Fixtures
@@ -666,8 +538,8 @@
     fillPrototype: BulletArtilleryShapnelShort
     capacity: 30
     randomAngle: true
-    minVelocity: 1
-    maxVelocity: 3
+    minVelocity: 8 # Sunrise edit - ускоряем разлёт осколков
+    maxVelocity: 12
   - type: TimedDespawn
     lifetime: 0.25
 
@@ -699,8 +571,8 @@
     fillPrototype: BulletArtilleryShapnelShort
     capacity: 30
     randomAngle: true
-    minVelocity: 1
-    maxVelocity: 3
+    minVelocity: 8 # Sunrise edit - ускоряем разлёт осколков
+    maxVelocity: 12
   - type: PointLight
     enabled: true
     radius: 2.5
@@ -752,9 +624,9 @@
     - Blunt
     damage:
       types:
-        Piercing: 500
-        Blunt: 150
-        Structural: 600
+        Piercing: 1100
+        Blunt: 350
+        Structural: 1500
   - type: ExplodeOnTrigger
     keysIn:
     - timer
@@ -767,9 +639,9 @@
     examinable: false
   - type: Explosive
     explosionType: Default
-    totalIntensity: 350
-    intensitySlope: 10
-    maxIntensity: 28
+    totalIntensity: 120
+    intensitySlope: 35
+    maxIntensity: 10
     canCreateVacuum: true
   - type: PointLight
     enabled: true
@@ -792,158 +664,20 @@
     angle: -90
     damage:
       types:
-        Piercing: 375
-        Blunt: 110
-        Structural: 450
+        Piercing: 825
+        Blunt: 262.5
+        Structural: 1125
   - type: Explosive
     explosionType: Default
-    totalIntensity: 263
-    intensitySlope: 10
-    maxIntensity: 21
+    totalIntensity: 90
+    intensitySlope: 35
+    maxIntensity: 7.5
     canCreateVacuum: true
   - type: PointLight
     enabled: true
     radius: 4
     energy: 3
     color: "#ff6600"
-
-# M381 CHARYBDIS 280mm 40kg Subnuclear Slug
-- type: entity
-  id: BulletCharon280mmSubnuclear
-  name: M381 CHARYBDIS 280mm subnuclear slug
-  parent: BaseBulletTrigger
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Sprite
-    sprite: _Starlight/Objects/Weapons/Guns/ArtilleryAmmo/charon_ammo.rsi
-    layers:
-      - state: subnuclear
-    scale:  1.3, 1.3
-  - type: Projectile
-    angle: -90
-    damage:
-      types:
-        Piercing: 600
-        Blunt: 200
-        Structural: 800
-        Radiation: 100
-  - type: ExplodeOnTrigger
-  - type: Explosive
-    explosionType: Default
-    totalIntensity: 800
-    intensitySlope: 6
-    maxIntensity: 60
-    canCreateVacuum: true
-  - type: ContainerContainer
-    containers:
-      cluster-payload: !type:Container
-  - type: ProjectileGrenade
-    triggerKey: trigger
-    fillPrototype: PelletClusterSubnuclearShrapnel
-    capacity: 30
-    randomAngle: true
-    minVelocity: 1
-    maxVelocity: 3
-  - type: PointLight
-    enabled: true
-    radius: 8
-    energy: 6
-    color: "#88ff00"
-  - type: RadarBlip
-    color: "#88FF00"
-    scale: 2.0
-    shape: Triangle
-    requireInSpace: true
-
-- type: entity
-  id: BulletCharon280mmSubnuclearDamaged75
-  name: M381 CHARYBDIS 280mm subnuclear slug
-  parent: BulletCharon280mmSubnuclear
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Projectile
-    angle: -90
-    damage:
-      types:
-        Piercing: 450
-        Blunt: 150
-        Structural: 600
-        Radiation: 75
-  - type: Explosive
-    explosionType: Default
-    totalIntensity: 600
-    intensitySlope: 6
-    maxIntensity: 45
-    canCreateVacuum: true
-  - type: PointLight
-    enabled: true
-    radius: 6
-    energy: 4.5
-    color: "#88ff00"
-
-- type: entity
-  id: BulletCharon280mmSubnuclearDamaged50
-  name: M381 CHARYBDIS 280mm subnuclear slug
-  parent: BulletCharon280mmSubnuclear
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Projectile
-    angle: -90
-    damage:
-      types:
-        Piercing: 300
-        Blunt: 100
-        Structural: 400
-        Radiation: 50
-  - type: Explosive
-    explosionType: Default
-    totalIntensity: 400
-    intensitySlope: 6
-    maxIntensity: 30
-    canCreateVacuum: true
-  - type: PointLight
-    enabled: true
-    radius: 5
-    energy: 3.5
-    color: "#88ff00"
-
-- type: entity
-  id: CharonSubnuclearRupture25
-  name: damaged subnuclear shell rupture
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Transform
-    anchored: false
-  - type: TriggerOnSpawn
-  - type: TimerTrigger
-    delay: 0
-    keyOut: timer
-  - type: ExplodeOnTrigger
-    keysIn:
-    - timer
-  - type: Explosive
-    explosionType: Default
-    totalIntensity: 200
-    intensitySlope: 6
-    maxIntensity: 15
-    canCreateVacuum: true
-  - type: ContainerContainer
-    containers:
-      cluster-payload: !type:Container
-  - type: ProjectileGrenade
-    triggerKey: timer
-    fillPrototype: PelletClusterSubnuclearShrapnel
-    capacity: 30
-    randomAngle: true
-    minVelocity: 1
-    maxVelocity: 3
-  - type: PointLight
-    enabled: true
-    radius: 4
-    energy: 3
-    color: "#66ff66"
-  - type: TimedDespawn
-    lifetime: 2
 
 - type: entity
   id: PelletClusterSubnuclearShrapnel

@@ -390,6 +390,10 @@ public sealed partial class NPCUtilitySystem : EntitySystem
 
                     return temperature.Temperature <= con.MinTemp ? 1f : 0f;
                 }
+            // Sunrise added start - распознавание своих снарядов для противометеоритной обороны
+            case Content.Server._Sunrise.Weapons.PointDefense.SunrisePDTargetIFFCon:
+                return GetPointDefenseTargetScore(owner, targetUid);
+            // Sunrise added end
             default:
                 throw new NotImplementedException();
         }

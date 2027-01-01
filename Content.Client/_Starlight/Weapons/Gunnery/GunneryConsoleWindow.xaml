@@ -31,6 +31,11 @@
                 FontColorOverride="#FFA040"
                 Margin="0,4,0,2" />
 
+            <CheckBox Name="FilterEnergy" Text="{Loc 'gunnery-filter-energy'}" Pressed="True" />
+            <CheckBox Name="FilterRocket" Text="{Loc 'gunnery-filter-rocket'}" Pressed="True" />
+            <CheckBox Name="FilterBallistic" Text="{Loc 'gunnery-filter-ballistic'}" Pressed="True" />
+            <CheckBox Name="FilterUnknown" Text="{Loc 'gunnery-filter-unknown'}" Pressed="True" />
+
             <PanelContainer VerticalExpand="True">
                 <ScrollContainer VerticalExpand="True">
                     <ItemList

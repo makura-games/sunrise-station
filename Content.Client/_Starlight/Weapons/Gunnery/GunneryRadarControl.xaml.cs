@@ -16,6 +16,7 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Utility;
+using Robust.Shared.Timing;
 namespace Content.Client._Starlight.Weapons.Gunnery;
 
 /// <summary>
@@ -58,11 +59,10 @@ public sealed partial class GunneryRadarControl : BaseShuttleControl
     public HashSet<NetEntity> SelectedCannons = new();
 
     private Vector2? _cursorRelativePos;  // control-local pixel position
-    private Vector2? _lockedFireCursorRelativePos; // Frozen while automatic fire is active.
-    private bool     _rmbHeld;
-    private bool     _fireHeld;
-    private bool     _lmbConsumedBySelection;
-    private bool     _pendingPrimaryRelease;
+    private bool _lmbHeld;
+    private bool _firingLmb;
+    private float _fireThrottle;
+    private const float FireThrottleInterval = 0.05f;
 
     private List<Entity<MapGridComponent>> _grids = new();
 
@@ -73,9 +73,6 @@ public sealed partial class GunneryRadarControl : BaseShuttleControl
 
     /// <summary>Invoked when the player starts firing a cannon. Args: (cannon NetEntity, target EntityCoordinates).</summary>
     public Action<NetEntity, EntityCoordinates>? OnFireStarted;
-
-    /// <summary>Invoked when the player stops continuous fire.</summary>
-    public Action? OnFireStopped;
 
     /// <summary>Invoked continuously while RMB is held with an active guided projectile.</summary>
     public Action<EntityCoordinates>? OnGuidanceUpdate;
@@ -135,110 +132,70 @@ public sealed partial class GunneryRadarControl : BaseShuttleControl
     {
         base.KeyBindDown(args);
 
-        // Sunrise-Start
-        if (args.Function == EngineKeyFunctions.UIClick)
-        {
-            // Ignore synthetic/secondary click events while RMB input is active.
-            if (_rmbHeld)
-                return;
-
-            _pendingPrimaryRelease = true;
-            _cursorRelativePos = args.RelativePixelPosition;
-            _lmbConsumedBySelection = false;
-
-            if (_coordinates == null || _rotation == null)
-                return;
-
-            // LMB on cannon blip changes selection.
-            _lmbConsumedBySelection = TrySelectCannonAt(args.RelativePixelPosition);
-            return;
-        }
-
-        if (args.Function != EngineKeyFunctions.UIRightClick)
+        if (args.Function != EngineKeyFunctions.UIClick)
             return;
 
-        PruneSelectionToAvailableCannons();
+        _lmbHeld = true;
 
-        _rmbHeld = true;
-        _cursorRelativePos = args.RelativePixelPosition;
-
-        if (_coordinates == null || _rotation == null)
+        // If clicking on a cannon blip, select/deselect it immediately.
+        if (TrySelectCannonAt(args.RelativePixelPosition))
             return;
 
-        // RMB is used for guided-projectile steering when available.
+        // While a guided projectile is active, LMB steers rather than fires.
         if (_trackedGuidedProjectile != null)
             return;
 
-        if (SelectedCannons.Count == 0)
+        // Clicking empty space with a cannon selected → start firing.
+        if (_coordinates == null || _rotation == null || SelectedCannons.Count == 0)
             return;
 
+        _firingLmb = true;
         var worldPos = ScreenToWorld(args.RelativePixelPosition);
         foreach (var selected in SelectedCannons)
             OnFireStarted?.Invoke(selected, worldPos);
-
-        _lockedFireCursorRelativePos = args.RelativePixelPosition;
-        _fireHeld = true;
-        // Sunrise-End
     }
 
     protected override void KeyBindUp(GUIBoundKeyEventArgs args)
     {
         base.KeyBindUp(args);
 
-        // Sunrise-Start
-        if (args.Function == EngineKeyFunctions.UIClick)
+        if (args.Function != EngineKeyFunctions.UIClick)
+            return;
+
+        _lmbHeld = false;
+        _firingLmb = false;
+    }
+
+    protected override void FrameUpdate(FrameEventArgs args)
+    {
+        base.FrameUpdate(args);
+
+        // Keep sending fire requests while LMB is held (full-auto / burst auto-repeat).
+        // Throttled to 20 Hz so we don't spam a raycast/CannonBlocked check every rendered frame.
+        if (!_firingLmb || SelectedCannons.Count == 0 || _cursorRelativePos == null)
         {
-            if (!_pendingPrimaryRelease)
-                return;
-
-            _pendingPrimaryRelease = false;
-
-            if (_coordinates == null || _rotation == null)
-                return;
-
-            PruneSelectionToAvailableCannons();
-
-            // Click was used to toggle cannon selection, don't interpret as fire.
-            if (_lmbConsumedBySelection)
-                return;
-
-            // While guidance is active, LMB is reserved for steering only.
-            if (_trackedGuidedProjectile != null || SelectedCannons.Count == 0)
-                return;
-
-            var worldPos = ScreenToWorld(args.RelativePixelPosition);
-            foreach (var selected in SelectedCannons)
-                OnFireStarted?.Invoke(selected, worldPos);
-            OnFireStopped?.Invoke();
+            _fireThrottle = FireThrottleInterval; // ready to fire the instant the next press lands
             return;
         }
 
-        if (args.Function != EngineKeyFunctions.UIRightClick)
+        _fireThrottle += args.DeltaSeconds;
+        if (_fireThrottle < FireThrottleInterval)
             return;
+        _fireThrottle -= FireThrottleInterval;
 
-        _rmbHeld = false;
-        _lockedFireCursorRelativePos = null;
-        _pendingPrimaryRelease = false;
-
-        if (!_fireHeld)
-            return;
-
-        _fireHeld = false;
-        OnFireStopped?.Invoke();
-        // Sunrise-End
+        var worldPos = ScreenToWorld(_cursorRelativePos.Value);
+        foreach (var selected in SelectedCannons)
+            OnFireStarted?.Invoke(selected, worldPos);
     }
 
     protected override void MouseMove(GUIMouseMoveEventArgs args)
     {
         base.MouseMove(args);
 
-        if (_fireHeld && _trackedGuidedProjectile == null && _lockedFireCursorRelativePos != null)
-            _cursorRelativePos = _lockedFireCursorRelativePos;
-        else
-            _cursorRelativePos = args.RelativePixelPosition;
+        _cursorRelativePos = args.RelativePixelPosition;
 
-        // While RMB is held and a guided projectile is active, send guidance.
-        if (_rmbHeld && _trackedGuidedProjectile != null && _coordinates != null && _rotation != null)
+        // While LMB is held and a guided projectile is active, send guidance.
+        if (_lmbHeld && _trackedGuidedProjectile != null && _coordinates != null && _rotation != null)
         {
             var worldPos = ScreenToWorld(args.RelativePixelPosition);
             OnGuidanceUpdate?.Invoke(worldPos);

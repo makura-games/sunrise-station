@@ -30,11 +30,6 @@ public sealed class GunneryConsoleBoundUserInterface : BoundUserInterface
             });
         };
 
-        _window.OnFireStopped = () =>
-        {
-            SendPredictedMessage(new GunneryConsoleFireStopMessage());
-        };
-
         _window.OnGuidanceUpdate = target =>
         {
             // Guidance messages are not predicted — they steer a physics body server-side.

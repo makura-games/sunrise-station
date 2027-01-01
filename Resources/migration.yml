@@ -1085,7 +1085,7 @@ ComfyBrownChair: ComfyChairBrown
 CartridgeRifle: CartridgeRifleSP
 MagazinePistolHighCapacity: MagazinePistolHighCapacitySP
 StorageCanisterBase: StorageCanister
-BulletAK570_90mmHE: BulletAK57090mmHE
+BulletAK570_90mmHE: SunriseBulletArtilleryFrag # Sunrise edit - актуальный снаряд вместо удалённого прототипа
 WeaponTurretVespera50mm: ShuttleGunVespera50mm
 #2026-04-06
 AirlockExternalGlassShuttleArrivalsLocked: AirlockExternalGlassShuttleArrivalsLockedCentComm
@@ -1354,6 +1354,19 @@ SyndieBreachingHammer: null
 SecBreachingHammer: null
 WeaponEnergyShotgun: SpawnPointWardenWeapon
 CargoTelepad: SunriseCargoTelepadInactive # TODO: Убрать 18.05.2027
+MagazineGrenadeEmptyExtended: MagazineGrenadeEmpty
+MagazineGrenadeFragExtended: MagazineGrenadeFrag
+MagazineGrenadeEMPExtended: MagazineGrenadeEMP
+MagazineGrenadeFlashExtended: MagazineGrenadeFlash
+MagazineGrenadeBlastExtended: MagazineGrenadeBlast
+MagazineGrenadeBatonExtended: MagazineGrenadeBaton
+MagazineAK570_90mmHE: SunriseMagazineAK570
+MagazineDravon75mmHE: MagazineGrenadeFrag
+CartridgeDravon75mmHE: ShellFragArtillery
+Cartridge90mmAutoHE: ShellFragArtillery
+SunriseCratePirateDravon75mmAmmo: null
+GrenadeEMPTarnyx: GrenadeEMP
+
 # region Sunrise-End
 
 # 2026-07-16

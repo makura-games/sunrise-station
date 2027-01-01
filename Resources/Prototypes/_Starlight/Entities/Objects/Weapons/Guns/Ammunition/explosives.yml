@@ -173,6 +173,9 @@
   id: Bullet60mmRocketStarlight
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunrisePDTarget # Sunrise added - цель противометеоритной обороны
+  - type: Explosive
+    maxTileBreak: 1
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Explosives/explosives.rsi
     state: rocket60mm
@@ -197,8 +200,8 @@
     fillPrototype: BulletArtilleryShapnelShort
     capacity: 6
     randomAngle: true
-    minVelocity: 1
-    maxVelocity: 2
+    minVelocity: 8 # Sunrise edit - ускоряем разлёт осколков
+    maxVelocity: 12
   - type: RadarBlip
     color: "#44FFAA"
     scale: 1
@@ -245,8 +248,8 @@
     fillPrototype: BulletArtilleryShapnelShort
     capacity: 6
     randomAngle: true
-    minVelocity: 1
-    maxVelocity: 2
+    minVelocity: 8 # Sunrise edit - ускоряем разлёт осколков
+    maxVelocity: 12
   - type: TimedDespawn
     lifetime: 0.25
 
@@ -359,8 +362,12 @@
   id: Bullet50mmRocketStarlight
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunrisePDTarget # Sunrise added - цель противометеоритной обороны
+  - type: Tag
+    tags:
+    - SunriseMissile
   - type: Explosive
-    maxTileBreak: 0
+    maxTileBreak: 1
   - type: Damageable
   - type: Injurable
     damageContainer: Inorganic
@@ -387,8 +394,8 @@
     fillPrototype: BulletArtilleryShapnelShort
     capacity: 10
     randomAngle: true
-    minVelocity: 1
-    maxVelocity: 3
+    minVelocity: 8 # Sunrise edit - ускоряем разлёт осколков
+    maxVelocity: 12
   - type: RadarBlip
     color: "#44FFAA"
     scale: 1
@@ -413,7 +420,7 @@
     maxIntensity: 2
     intensitySlope: 1
     totalIntensity: 4
-    maxTileBreak: 0
+    maxTileBreak: 1
   - type: ContainerContainer
     containers:
       cluster-payload: !type:Container
@@ -422,8 +429,8 @@
     fillPrototype: BulletArtilleryShapnelShort
     capacity: 4
     randomAngle: true
-    minVelocity: 1
-    maxVelocity: 2
+    minVelocity: 8 # Sunrise edit - ускоряем разлёт осколков
+    maxVelocity: 12
   - type: TimedDespawn
     lifetime: 0.25
 
@@ -515,6 +522,10 @@
   name: EMP rocket
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunrisePDTarget # Sunrise added - цель противометеоритной обороны
+  - type: Tag
+    tags:
+    - SunriseMissile
   - type: Sprite
     sprite: _Starlight/Objects/Weapons/Guns/Projectiles/emp_rocket_projectile.rsi
     layers:
@@ -579,41 +590,33 @@
   - type: StaticPrice
     price: 30
 
-# EMP Grenade Round - fits the SSG-TARNYX and any grenade-tag launcher
-- type: entity
-  parent: [BaseItem, BaseMajorContraband]
-  id: GrenadeEMPTarnyx
-  name: EMP artillery grenade
-  description: A large EMP grenade cartridge designed for the SSG-TARNYX cannon. Releases a powerful electromagnetic pulse on impact, disrupting ship electronics across a wide area. Does not cause structural damage.
-  components:
-  - type: Tag
-    tags:
-      - Grenade
-  - type: Item
-    size: Normal
-  - type: CartridgeAmmo
-    proto: BulletGrenadeEMPTarnyx
-    deleteOnSpawn: true
-  - type: Sprite
-    sprite: _Starlight/Objects/Weapons/Guns/Projectiles/emp_rocket_projectile.rsi
-    layers:
-    - state: frag-emp
-      map: ["enum.AmmoVisualLayers.Base"]
-  - type: Appearance
-  - type: StaticPrice
-    price: 50
-
-# Projectile for GrenadeEMPTarnyx - has a blue radar blip
+# ЭМИ-снаряд автоматической противоракетной пушки Tarnyx.
 - type: entity
   parent: BaseBulletTrigger
   id: BulletGrenadeEMPTarnyx
-  name: EMP artillery shell
+  name: Tarnyx EMP shell
+  description: Creates an EMP pulse with a radius of 5 meters and a 75% interception chance for missiles or 5% for other point defense targets.
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
     sprite: _Starlight/Objects/Weapons/Guns/Projectiles/emp_rocket_projectile.rsi
     layers:
       - state: frag-emp
+  - type: Projectile
+    angle: 90
+    damage:
+      types:
+        Blunt: 0
+  - type: SunriseProximityIntercept
+    radius: 5
+    centerChance: 0.05
+    edgeChance: 0.05
+    detonateOnProximity: true
+    priorityTargets:
+      tags:
+      - SunriseMissile
+    priorityChance: 0.75
+    interceptArea: true
   - type: EmpOnTrigger
     range: 5.0
     energyConsumption: 25000
