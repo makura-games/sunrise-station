@@ -34,12 +34,12 @@ public sealed partial class ChatSystem
         // Sunrise edit end
 
         // Sunrise edit start - воспроизведение объявлений через сеть динамиков
-        if (playTts && (playDefault || announcementSound != null))
-        {
-            if (playDefault && announcementSound == null)
-                announcementSound = new SoundPathSpecifier(DefaultSunriseAnnouncementSound);
+        if (playDefault && announcementSound == null)
+            announcementSound = new SoundPathSpecifier(DefaultSunriseAnnouncementSound);
 
-            _announcementSpeaker.DispatchAnnouncementToAllStations(message, announcementSound, announceVoice?.Id);
+        if (playTts || announcementSound != null)
+        {
+            _announcementSpeaker.DispatchAnnouncementToAllStations(message, announcementSound, announceVoice?.Id, playTts);
         }
         // Sunrise edit end
 
@@ -69,15 +69,15 @@ public sealed partial class ChatSystem
         // Sunrise edit end
 
         // Sunrise edit start - воспроизведение объявлений через сеть динамиков
-        if (playTts && (playDefault || announcementSound != null))
-        {
-            if (playDefault && announcementSound == null)
-                announcementSound = new SoundPathSpecifier(DefaultSunriseAnnouncementSound);
+        if (playDefault && announcementSound == null)
+            announcementSound = new SoundPathSpecifier(DefaultSunriseAnnouncementSound);
 
+        if (playTts || announcementSound != null)
+        {
             if (source != null && _stationSystem.GetOwningStation(source.Value) is { } station)
-                _announcementSpeaker.DispatchAnnouncementToSpeakers(station, message, announcementSound, announceVoice?.Id);
+                _announcementSpeaker.DispatchAnnouncementToSpeakers(station, message, announcementSound, announceVoice?.Id, playTts, filter);
             else
-                _announcementSpeaker.DispatchAnnouncementToAllStations(message, announcementSound, announceVoice?.Id);
+                _announcementSpeaker.DispatchAnnouncementToAllStations(message, announcementSound, announceVoice?.Id, playTts, filter);
         }
         // Sunrise edit end
 
@@ -118,12 +118,12 @@ public sealed partial class ChatSystem
         // Sunrise edit end
 
         // Sunrise edit start - воспроизведение объявлений через сеть динамиков
-        if (playTts)
-        {
-            if (playDefault && announcementSound == null)
-                announcementSound = new SoundPathSpecifier(DefaultSunriseAnnouncementSound);
+        if (playDefault && playDefaultSound && announcementSound == null)
+            announcementSound = new SoundPathSpecifier(DefaultSunriseAnnouncementSound);
 
-            _announcementSpeaker.DispatchAnnouncementToSpeakers(station.Value, message, announcementSound, announceVoice?.Id);
+        if (playTts || announcementSound != null)
+        {
+            _announcementSpeaker.DispatchAnnouncementToSpeakers(station.Value, message, announcementSound, announceVoice?.Id, playTts);
         }
         // Sunrise edit end
 

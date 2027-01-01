@@ -23,7 +23,7 @@
     tags:
     - Structure
   - type: AnnouncementSpeaker
-    range: 20
+    range: 25
     enabled: true
     requiresPower: true
   - type: ApcPowerReceiver
