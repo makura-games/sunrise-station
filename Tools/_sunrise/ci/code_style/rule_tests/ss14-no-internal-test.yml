@@ -1,0 +1,22 @@
+id: ss14-no-internal
+valid:
+  - |
+    public sealed class A
+    {
+        // internal gun entity
+        private int _value;
+        public void F() { var internalName = 1; }
+    }
+invalid:
+  - |
+    internal static class A { }
+  - |
+    public sealed class A
+    {
+        internal bool TryEnter() => true;
+    }
+  - |
+    public sealed class A
+    {
+        public bool IsStopped { get; internal set; }
+    }

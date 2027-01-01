@@ -1,7 +1,7 @@
 id: ss14-hotpath-new-collection-in-update
 language: CSharp
 severity: warning
-message: "Avoid per-tick `new List<>` / `new HashSet<>` allocation inside `Update()`."
+message: "Не создавайте `new List<>` и `new HashSet<>` в `Update()` каждый тик, заведите для них поле."
 note: "Per `ss14-standard-optimizations`, reuse buffers or persistent collections when code runs every tick."
 files:
   - "Content.*/**/*System*.cs"

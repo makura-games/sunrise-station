@@ -64,6 +64,14 @@
   minOreYield: 1
   maxOreYield: 2
 
+# Sunrise-Start Add
+- type: ore
+  id: OreBluecrystal
+  oreEntity: BluecrystalOre1
+  minOreYield: 1
+  maxOreYield: 1
+# Sunrise-End Add
+
 - type: ore
   id: OreQuartzCrab
   oreEntity: MobSpawnCrabQuartz
@@ -119,6 +127,11 @@
     OreSilver: 1
     OreUranium: 1
     OreArtifactFragment: 0.5
+    # Sunrise-start
+    OreBananium: 0.5
+    OreDiamond: 0.5
+    OreBluecrystal: 0.5
+    # Sunrise-end
 
 - type: weightedRandomOre
   id: OreCrab

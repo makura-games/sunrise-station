@@ -5680,3 +5680,110 @@
     description: image
   - url: https://github.com/user-attachments/assets/330141ee-5073-40c8-89bf-3c4d3d237707
     description: image
+- author: privett
+  time: '2027-01-01T02:33:37.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлены станции Спектрум и Снежный шар для игры.
+  - type: Add
+    message: Станция Оазис теперь в ротации.
+  - type: Fix
+    message: Все игровые карты были адаптированы в соответствии с учетом ошибок.
+  - type: Remove
+    message: Удалены неиспользуемые карты.
+  - type: Remove
+    message: Удален портал дорматориев со станции Бокс.
+  id: 2108
+  url: https://github.com/makura-games/sunrise-station/pull/5139
+- author: Hexe2014
+  time: '2027-01-01T05:22:03.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлены скороходы синдиката в аплинк.
+  - type: Tweak
+    message: Бафф скороходов.
+  id: 2109
+  url: https://github.com/makura-games/sunrise-station/pull/5135
+  media:
+  - url: https://github.com/user-attachments/assets/1fabdf22-153b-4bdd-b690-c229ac4dc188
+    description: image
+- author: KaiserMaus
+  time: '2027-01-01T06:17:20.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлены патроны 13 мм и магазины для них.
+  - type: Tweak
+    message: АШ-12(13) , винтовка Тип 88, Корд а так же револьвер Матеба переведены на патроны 13 мм.
+  - type: Tweak
+    message: Корд стал дороже в аплинке 12>15, в наборе больше не идут ленты так как корд вновь стал батарейным.
+  - type: Tweak
+    message: Автопушка Л85 использует свои 20мм боеприпасы.
+  - type: Remove
+    message: Диверсионному отряду убран Бауер-127. Тип 88 в целом убран из аплинка.
+  - type: Fix
+    message: Исправлено отображение патронов у Бауер-127.
+  id: 2110
+  url: https://github.com/makura-games/sunrise-station/pull/4962
+- author: KaiserMaus
+  time: '2027-01-01T06:33:27.0000000+00:00'
+  changes:
+  - type: Add
+    message: 'Добавлены новые модули киборгов Синдиката: химический, спасательный, инструментальный, маскировочный и бюрократический.'
+  - type: Add
+    message: После EMAG экзокостюмный фабрикатор и фабрикатор СБ получают новые рецепты модулей.
+  - type: Remove
+    message: Старые боевой, гипоспрейный и проникающий модули убраны из EMAG-печати.
+  - type: Remove
+    message: Медицинские борги больше не получают самовосполняющийся ноктюриновый гипоспрей через EMAG.
+  - type: Tweak
+    message: Маскировка и инженерное оснащение разделены на самостоятельные модули.
+  - type: Tweak
+    message: Модуль C-20r теперь совместим со всеми подходящими киборгами.
+  - type: Tweak
+    message: EMAG-модули убраны из автолата и протолата.
+  - type: Tweak
+    message: Уменьшен урон лазерного оружия борга 17>14.
+  - type: Tweak
+    message: Изменен продвинутый модуль борга СБ, теперь он не имеет лазерного оружия но ему выдан направленный проектор щита.
+  - type: Fix
+    message: Исправлено отсутствие гильз у пистолета борга Эфа, теперь он оставляет гильзы при выстрелах.
+  - type: Fix
+    message: Исправлена активация BR-40c "Черепаха" теперь его можно включить руками.
+  id: 2111
+  url: https://github.com/makura-games/sunrise-station/pull/4804
+- author: KaiserMaus
+  time: '2027-01-01T06:49:21.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлена редкая блюспейс-руда с добычей через магнит-обломков, экспедиции и метеориты.
+  - type: Add
+    message: Добавлены натуральный блюспейс-кристалл и искусственный блюспейс-кристаллит.
+  - type: Add
+    message: Кристаллы используются как валюта аплинков ОБР, материал для создания блюспейс-вещей и средство телепортации при использовании в руке.
+  - type: Add
+    message: Добавлена Эксперементальная Т3-технология РнД "Производства искусственного кристалла".
+  - type: Tweak
+    message: Блюспейс вещи теперь требуют Блюспейс кристаллов при крафте на Протолатах.
+  - type: Tweak
+    message: Изменена вместимость золотой мензурки 120>180, бс-мензурки 960>480, бс-кувшина 1000>960 и бс-пробирки 120>240.
+  - type: Tweak
+    message: Уменьшен шанс спавна солых крабов с 5 > 3, добавлены алмазный и бананиумный краб в пул камней.
+  - type: Tweak
+    message: Обновлены спрайты остальных камней руды под новый стиль 2.5D.
+  - type: Tweak
+    message: Андезитовая и базальтовая порода заменена обычной.
+  - type: Fix
+    message: Исправлен лодауты О.Б.Р. медиков.
+  - type: Remove
+    message: м90Gl.
+  id: 2112
+  url: https://github.com/makura-games/sunrise-station/pull/4848
+  media:
+  - url: https://github.com/user-attachments/assets/14f9ee78-b447-494b-a8de-104fb651c515
+    description: dotnet_Ixse7tmIcZ
+  - url: https://github.com/user-attachments/assets/4a6c1db5-d592-4a7a-b5bd-7e9db32388ff
+    description: dotnet_x9gGBOvNtJ
+  - url: https://github.com/user-attachments/assets/cc57fcca-3c8b-4788-ae5c-369d3b3e3683
+    description: image
+  - url: https://github.com/user-attachments/assets/ab1030e5-1bdd-46ce-99d4-32bb9585bda3
+    description: image
