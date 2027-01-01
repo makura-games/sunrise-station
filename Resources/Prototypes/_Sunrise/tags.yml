@@ -179,6 +179,9 @@
   id: AnomalyCore
 
 - type: Tag
+  id: AnomalyCoreBluespace
+
+- type: Tag
   id: PlutoniumCore
 
 - type: Tag
@@ -402,13 +405,31 @@
   id: HardsuitMining
 
 - type: Tag
-  id: ModsuitCore
-
-- type: Tag
   id: NightVisionDevice
 
 - type: Tag
   id: NVDHandcrafted
+
+- type: Tag
+  id: SunriseModsuitDnaLock
+
+- type: Tag
+  id: SunriseModsuitEmpShield
+
+- type: Tag
+  id: SunriseModsuitFlashlight
+
+- type: Tag
+  id: SunriseModsuitJetpack
+
+- type: Tag
+  id: SunriseModsuitStealth
+
+- type: Tag
+  id: SunriseModsuitStorage
+
+- type: Tag
+  id: SunriseModsuitVisor
 
 - type: Tag
   id: Vest

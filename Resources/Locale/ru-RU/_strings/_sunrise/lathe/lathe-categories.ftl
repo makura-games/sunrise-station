@@ -11,3 +11,5 @@ lathe-category-orders = Заказы
 lathe-category-evidence = Свидетельства
 lathe-category-conclusions-and-decisions = Заключения и решения
 lathe-category-error = Ошибка
+lathe-category-modsuits = МОДы
+lathe-category-modsuit-modules = МОД-модули

@@ -1,0 +1,10 @@
+# Модули, которые нельзя напечатать: их находят в технических тоннелях.
+- type: entityTable
+  id: SunriseMaintModsuitModulesTable
+  table: !type:GroupSelector
+    children:
+    - id: SunriseModsuitModuleBalloonBlower
+    - id: SunriseModsuitModulePaperDispenser
+    - id: SunriseModsuitModuleStamper
+    - id: SunriseModsuitModuleVisorRave
+    - id: SunriseModsuitModuleSpringlock

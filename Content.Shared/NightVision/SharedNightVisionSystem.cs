@@ -36,10 +36,14 @@ public abstract partial class SharedNightVisionSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnRemove(Entity<NightVisionComponent> ent, ref ComponentShutdown args)
     {
+        // Sunrise edit start - источник зрения могли убрать прямо с надетой вещи, владелец должен перестать через него видеть
+        ent.Comp.Enabled = false;
+        RefreshOverlay(ent);
+
         if (ent.Comp.RelayOverlay)
             return;
 
-        RefreshOverlay(ent);
+        // Sunrise edit end
         _actions.RemoveAction(ent.Owner, ent.Comp.ActionEntity);
     }
 

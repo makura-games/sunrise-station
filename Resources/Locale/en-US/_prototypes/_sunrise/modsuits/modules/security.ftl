@@ -1,0 +1,14 @@
+ent-SunriseModsuitModuleMagneticHarness = magnetic harness module
+    .desc = Yanks a dropped gun back onto the chest of the suit before anyone else gets a hand on it.
+ent-SunriseModsuitModulePepperShoulders = pepper shoulders module
+    .desc = Vents tear gas from the shoulders when someone lands a blow on the wearer, or when the wearer asks nicely.
+ent-SunriseModsuitModuleHolster = holster module
+    .desc = A hidden compartment for a sidearm. The gun jumps into the hand faster than you can say freeze.
+ent-SunriseModsuitModuleMegaphone = megaphone module
+    .desc = Loudspeakers for a helmet. When reason and arguments run out, volume remains.
+ent-SunriseModsuitModuleProjectileDampener = projectile dampener module
+    .desc = Surrounds the wearer with a field in which bullets grow slow and lazy. It treats your own bullets the same way.
+ent-SunriseModsuitModuleActiveSonar = active sonar module
+    .desc = Sends out a pulse and marks every living thing nearby, walls or no walls. They will hear it too.
+ent-SunriseModsuitModuleBulwark = bulwark module
+    .desc = Stiffens the plating and roots the wearer in place. Shoving them is about as useful as shoving a wall.

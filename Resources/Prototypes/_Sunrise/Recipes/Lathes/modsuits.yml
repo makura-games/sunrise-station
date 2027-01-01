@@ -1,0 +1,518 @@
+- type: latheRecipe
+  id: ModsuitCore
+  result: SunriseModsuitCoreEmpty
+  categories:
+  - SunriseModsuits
+  completetime: 5
+  materials:
+    Steel: 2000
+    Plasma: 1500
+
+- type: latheRecipe
+  id: SunriseModsuitCorePlasma
+  result: SunriseModsuitCorePlasma
+  categories:
+  - SunriseModsuits
+  completetime: 5
+  materials:
+    Steel: 2000
+    Plasma: 3000
+    Gold: 300
+
+# region Костюмы
+- type: latheRecipe
+  abstract: true
+  id: SunriseBaseModsuitRecipe
+  categories:
+  - SunriseModsuits
+  completetime: 15
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitRecipe
+  id: SunriseModsuitStandard
+  result: SunriseModsuitStandard
+  materials:
+    Steel: 2500
+    Glass: 500
+    Plastic: 1000
+    Plasma: 500
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitRecipe
+  id: SunriseModsuitCivilian
+  result: SunriseModsuitCivilian
+  materials:
+    Steel: 2000
+    Glass: 500
+    Plastic: 1000
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitRecipe
+  id: SunriseModsuitEngineering
+  result: SunriseModsuitEngineering
+  materials:
+    Steel: 3000
+    Glass: 500
+    Plastic: 1000
+    Gold: 300
+    Uranium: 300
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitRecipe
+  id: SunriseModsuitAtmospheric
+  result: SunriseModsuitAtmospheric
+  materials:
+    Steel: 3000
+    Glass: 500
+    Plastic: 1000
+    Plasma: 1000
+    Gold: 300
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitRecipe
+  id: SunriseModsuitMining
+  result: SunriseModsuitMining
+  materials:
+    Steel: 4000
+    Glass: 500
+    Plastic: 500
+    Plasma: 500
+    Silver: 300
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitRecipe
+  id: SunriseModsuitMedical
+  result: SunriseModsuitMedical
+  materials:
+    Steel: 2000
+    Glass: 500
+    Plastic: 1500
+    Silver: 300
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitRecipe
+  id: SunriseModsuitResearch
+  result: SunriseModsuitResearch
+  materials:
+    Steel: 4000
+    Glass: 500
+    Plastic: 1000
+    Uranium: 300
+    Plasma: 1000
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitRecipe
+  id: SunriseModsuitSecurity
+  result: SunriseModsuitSecurity
+  materials:
+    Steel: 3500
+    Glass: 500
+    Plastic: 1000
+    Plasma: 500
+    Gold: 300
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitRecipe
+  id: SunriseModsuitCosmohonk
+  result: SunriseModsuitCosmohonk
+  materials:
+    Steel: 2000
+    Glass: 500
+    Plastic: 1000
+    Bananium: 300
+# endregion
+
+- type: latheRecipe
+  abstract: true
+  id: SunriseBaseModsuitModuleRecipe
+  categories:
+  - SunriseModsuitModules
+  completetime: 3
+  materials:
+    Steel: 250
+    Glass: 250
+    Plastic: 250
+
+# region Общие
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleStorageCompact
+  result: SunriseModsuitModuleStorageCompact
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleStorageLarge
+  result: SunriseModsuitModuleStorageLarge
+  materials:
+    Steel: 500
+    Glass: 250
+    Plastic: 500
+    Silver: 100
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleStorageHolding
+  result: SunriseModsuitModuleStorageHolding
+  materials:
+    Steel: 500
+    Glass: 250
+    Plastic: 250
+    Silver: 750
+    Plasma: 1500
+    Uranium: 150
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleJetpack
+  result: SunriseModsuitModuleJetpack
+  materials:
+    Steel: 500
+    Glass: 250
+    Plastic: 250
+    Plasma: 250
+    Gold: 100
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleEmpShield
+  result: SunriseModsuitModuleEmpShield
+  materials:
+    Steel: 250
+    Glass: 250
+    Plastic: 250
+    Plasma: 100
+    Silver: 100
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleShockAbsorber
+  result: SunriseModsuitModuleShockAbsorber
+  materials:
+    Steel: 500
+    Glass: 250
+    Plastic: 250
+    Silver: 100
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleDnaLock
+  result: SunriseModsuitModuleDnaLock
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleJointTorsion
+  result: SunriseModsuitModuleJointTorsion
+  materials:
+    Steel: 500
+    Glass: 250
+    Plastic: 250
+    Gold: 100
+    Silver: 100
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleThermalRegulator
+  result: SunriseModsuitModuleThermalRegulator
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleFlashlight
+  result: SunriseModsuitModuleFlashlight
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleStatusReadout
+  result: SunriseModsuitModuleStatusReadout
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleEatingApparatus
+  result: SunriseModsuitModuleEatingApparatus
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleBurgerDispenser
+  result: SunriseModsuitModuleBurgerDispenser
+  materials:
+    Steel: 500
+    Glass: 250
+    Plastic: 500
+# endregion
+
+# region Медицина
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleHealthAnalyzer
+  result: SunriseModsuitModuleHealthAnalyzer
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleQuickCarry
+  result: SunriseModsuitModuleQuickCarry
+  materials:
+    Steel: 500
+    Glass: 250
+    Plastic: 250
+    Silver: 100
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleInjector
+  result: SunriseModsuitModuleInjector
+  materials:
+    Steel: 250
+    Glass: 250
+    Plastic: 250
+    Silver: 100
+    Diamond: 50
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleDefibrillator
+  result: SunriseModsuitModuleDefibrillator
+  materials:
+    Steel: 500
+    Glass: 250
+    Plastic: 250
+    Gold: 100
+    Silver: 200
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleSurgicalProcessor
+  result: SunriseModsuitModuleSurgicalProcessor
+  materials:
+    Steel: 500
+    Glass: 250
+    Plastic: 250
+    Silver: 200
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleVisorMedical
+  result: SunriseModsuitModuleVisorMedical
+# endregion
+
+# region Инженерия
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleWelding
+  result: SunriseModsuitModuleWelding
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleTrayScanner
+  result: SunriseModsuitModuleTrayScanner
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleMagboots
+  result: SunriseModsuitModuleMagboots
+  materials:
+    Steel: 500
+    Glass: 250
+    Plastic: 250
+    Gold: 100
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleTether
+  result: SunriseModsuitModuleTether
+  materials:
+    Steel: 250
+    Glass: 250
+    Plastic: 250
+    Silver: 100
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleRadiationProtection
+  result: SunriseModsuitModuleRadiationProtection
+  materials:
+    Steel: 250
+    Glass: 250
+    Plastic: 250
+    Uranium: 200
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleWaterMister
+  result: SunriseModsuitModuleWaterMister
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleVisorDiagnostic
+  result: SunriseModsuitModuleVisorDiagnostic
+# endregion
+
+# region Наука
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleReagentScanner
+  result: SunriseModsuitModuleReagentScanner
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleAntigravity
+  result: SunriseModsuitModuleAntigravity
+  materials:
+    Steel: 500
+    Glass: 250
+    Plastic: 250
+    Uranium: 200
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleTeleporter
+  result: SunriseModsuitModuleTeleporter
+  materials:
+    Steel: 500
+    Glass: 250
+    Plastic: 250
+    Plasma: 1000
+    Uranium: 150
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleKinesis
+  result: SunriseModsuitModuleKinesis
+  materials:
+    Steel: 500
+    Glass: 250
+    Plastic: 250
+    Uranium: 100
+    Plasma: 500
+# endregion
+
+# region Охрана
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleMagneticHarness
+  result: SunriseModsuitModuleMagneticHarness
+  materials:
+    Steel: 500
+    Glass: 250
+    Plastic: 250
+    Silver: 100
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModulePepperShoulders
+  result: SunriseModsuitModulePepperShoulders
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleHolster
+  result: SunriseModsuitModuleHolster
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleMegaphone
+  result: SunriseModsuitModuleMegaphone
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleProjectileDampener
+  result: SunriseModsuitModuleProjectileDampener
+  materials:
+    Steel: 500
+    Glass: 250
+    Plastic: 250
+    Gold: 200
+    Diamond: 50
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleActiveSonar
+  result: SunriseModsuitModuleActiveSonar
+  materials:
+    Steel: 250
+    Glass: 250
+    Plastic: 250
+    Silver: 100
+    Gold: 100
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleBulwark
+  result: SunriseModsuitModuleBulwark
+  materials:
+    Steel: 1000
+    Glass: 250
+    Plastic: 250
+    Plasma: 500
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleVisorSecurity
+  result: SunriseModsuitModuleVisorSecurity
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleVisorNight
+  result: SunriseModsuitModuleVisorNight
+  materials:
+    Steel: 250
+    Glass: 250
+    Plastic: 250
+    Silver: 100
+    Gold: 100
+# endregion
+
+# region Сервис
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleBikeHorn
+  result: SunriseModsuitModuleBikeHorn
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleSqueakyBoots
+  result: SunriseModsuitModuleSqueakyBoots
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleJanitorialMister
+  result: SunriseModsuitModuleJanitorialMister
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleSelfCleaner
+  result: SunriseModsuitModuleSelfCleaner
+# endregion
+
+# region Снабжение
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleGps
+  result: SunriseModsuitModuleGps
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleHydraulicClamp
+  result: SunriseModsuitModuleHydraulicClamp
+  materials:
+    Steel: 1000
+    Glass: 250
+    Plastic: 250
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleDrill
+  result: SunriseModsuitModuleDrill
+  materials:
+    Steel: 500
+    Glass: 250
+    Plastic: 250
+    Silver: 100
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleOreBag
+  result: SunriseModsuitModuleOreBag
+
+- type: latheRecipe
+  parent: SunriseBaseModsuitModuleRecipe
+  id: SunriseModsuitModuleVisorMeson
+  result: SunriseModsuitModuleVisorMeson
+# endregion

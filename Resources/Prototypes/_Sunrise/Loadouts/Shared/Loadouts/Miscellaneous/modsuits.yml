@@ -1,0 +1,34 @@
+- type: loadout
+  id: BlueShieldModsuit
+  sponsorOnly: true
+  equipment:
+    back: ClothingBlueShieldModsuit
+
+- type: loadoutEffectGroup
+  id: NTModsuit
+  effects:
+  - !type:JobRequirementLoadoutEffect
+    requirement:
+      !type:RoleTimeRequirement
+      role: JobNanoTrasenRepresentative
+      time: 100h
+
+- type: loadout
+  id: NanoTrasenRepresentativeModsuit
+  equipment:
+    back: ClothingModsuitNanoTrasenRepresentative
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: NTModsuit
+
+- type: loadout
+  id: ComMaidModsuit
+  sponsorOnly: true
+  equipment:
+    back: ClothingModsuitComMaid
+
+- type: loadout
+  id: CommonModsuit
+  sponsorOnly: true
+  equipment:
+    back: ClothingCommonModsuit

@@ -9,11 +9,11 @@
     containers:
       entity_storage: !type:AllSelector
         children:
-        - id: ClothingOuterHardsuitSalvage
+        - id: SunriseModsuitSalvage # Sunrise-Edit
         - id: ClothingMaskBreath
         - id: OxygenTankFilled
         - id: FireExtinguisher
-        - id: ClothingShoesBootsMag
+        #- id: ClothingShoesBootsMag # Sunrise-Edit
         - id: HandHeldMassScanner
         - id: Pickaxe
         - id: Welder

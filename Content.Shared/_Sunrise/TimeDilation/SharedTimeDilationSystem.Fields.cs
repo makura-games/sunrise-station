@@ -95,6 +95,10 @@ public sealed partial class SharedTimeDilationSystem
             var center = _fieldTransform.GetMapCoordinates(uid, transform);
             var targets = field.CurrentTargets;
             targets.Clear();
+            var movement = field.ProjectilesAndThrownOnly
+                ? TimeDilationModifiers.Normal
+                : new TimeDilationModifiers(field.MovementSpeedMultiplier, field.AttackRateMultiplier, 1f);
+
             if (refresh)
                 field.NextUpdate = now + field.UpdateInterval;
             else
@@ -177,14 +181,14 @@ public sealed partial class SharedTimeDilationSystem
                 !IsFieldImmune(target, field.Comp.MovementImmunity))
                 contribution = movement;
 
-            if (refresh && process != TimeDilationModifiers.Normal && CanDilateProcess(target, field.Comp.MovementImmunity))
+            if (refresh && !field.Comp.ProjectilesAndThrownOnly && process != TimeDilationModifiers.Normal && CanDilateProcess(target, field.Comp.MovementImmunity))
             {
                 contribution = contribution.Min(process);
             }
 
             if (projectile != TimeDilationModifiers.Normal)
             {
-                var hasTimer = refresh && (_activeTimerQuery.HasComp(target) ||
+                var hasTimer = refresh && !field.Comp.ProjectilesAndThrownOnly && (_activeTimerQuery.HasComp(target) ||
                     _despawnQuery.HasComp(target) && !_fieldQuery.HasComp(target) && !_audioQuery.HasComp(target));
 
                 if ((isProjectile || hasTimer) &&

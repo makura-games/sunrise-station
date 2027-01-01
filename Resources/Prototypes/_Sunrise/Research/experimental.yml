@@ -3,6 +3,20 @@
 
 # Tier 3
 - type: technology
+  id: ArtificialBluecrystal
+  name: research-technology-artificial-bluecrystal
+  icon:
+    sprite: _Sunrise/Objects/Specific/bluecrystal.rsi
+    state: bluecrystal
+  discipline: Experimental
+  tier: 3 # not enought t3 for beint t4, just not shown in the tech tree
+  cost: 20000
+  recipeUnlocks:
+  - ArtificialBluecrystal
+  technologyPrerequisites:
+  - BluespaceTimeManipulation
+
+- type: technology
   id: IndustrialRobotic
   name: research-technology-industrial-robotics
   icon:
@@ -17,7 +31,6 @@
   - BasicRobotics
   - IndustrialEngineering
   - Durand
-
 # - type: technology
 #   id: Phazon
 #   name: research-technology-phazon
@@ -41,3 +54,36 @@
 #   - PhazonTargetingElectronics
 #   technologyPrerequisites:
 #   - Durand
+
+- type: technology
+  id: SunriseModsuitsScience
+  name: research-technology-modsuits-science
+  icon:
+    sprite: _Sunrise/Modsuits/Suits/research.rsi
+    state: icon
+  discipline: Experimental
+  tier: 2
+  cost: 5000
+  recipeUnlocks:
+  - SunriseModsuitResearch
+  - SunriseModsuitModuleReagentScanner
+  technologyPrerequisites:
+  - Modsuits
+
+- type: technology
+  id: SunriseModsuitsAnomalous
+  name: research-technology-modsuits-anomalous
+  icon:
+    sprite: _Sunrise/Modsuits/Suits/research.rsi
+    state: icon
+  discipline: Experimental
+  tier: 3
+  cost: 12500
+  recipeUnlocks:
+  - SunriseModsuitModuleStorageHolding
+  - SunriseModsuitModuleAntigravity
+  - SunriseModsuitModuleTeleporter
+  - SunriseModsuitModuleKinesis
+  technologyPrerequisites:
+  - SunriseModsuitsScience
+  - AnomalyCoreHarnessing

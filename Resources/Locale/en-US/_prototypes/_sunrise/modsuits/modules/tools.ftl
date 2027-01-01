@@ -1,0 +1,14 @@
+ent-SunriseModsuitToolInjector = gauntlet injector
+    .desc = A syringe that slides out of the gauntlet of a modsuit. It holds twice as much as a regular one.
+ent-SunriseModsuitToolSurgery = surgical processor
+    .desc = A manipulator with a scalpel, clamps, a saw, a drill and a tube of bone gel. The patient only has to lie still.
+ent-SunriseModsuitToolWaterMister = water mister
+    .desc = The nozzle of a fire hose fed from the back of a modsuit. The water comes back by itself.
+ent-SunriseModsuitToolCleanerMister = janitorial mister
+    .desc = A wide sprayer fed from the back of a modsuit. The space cleaner comes back by itself.
+ent-SunriseModsuitToolKinesis = kinesis gauntlet
+    .desc = Grabs distant objects with a gravity beam. Point at the target and lead it wherever you need.
+ent-SunriseModsuitToolDrill = gauntlet drill
+    .desc = A mining drill that folds out of the gauntlet of a modsuit.
+ent-SunriseModsuitToolClamp = hydraulic clamp
+    .desc = Picks up a crate and holds it on the back of the suit. Use it on a crate to take it, and on the floor to put it down.

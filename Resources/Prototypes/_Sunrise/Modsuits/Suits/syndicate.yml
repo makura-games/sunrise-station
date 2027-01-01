@@ -1,0 +1,620 @@
+# region Syndicate
+- type: entity
+  abstract: true
+  parent: SunriseBaseFullModsuit
+  id: SunriseBaseSyndicateModsuit
+  components:
+  - type: Modsuit
+    activateSound:
+      path: /Audio/_Sunrise/Mechs/mech_hello_eng.ogg
+      params:
+        pitch: 0.6
+        volume: -7
+
+- type: entity
+  parent: [ SunriseModsuitCoreSlotHigh, SunriseBaseSyndicateModsuit, BaseSyndicateContraband ]
+  id: SunriseModsuitSyndicate
+  name: syndicate modsuit
+  description: A blood-red combat modsuit. People tend to stop asking questions once the visor comes down.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+  - type: Modsuit
+    maxComplexity: 20
+    parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsSyndicate
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsSyndicate
+    - slot: outerClothing
+      prototype: SunriseModsuitChestplateSyndicate
+    - slot: head
+      prototype: SunriseModsuitHelmetSyndicate
+    startingModules:
+    - SunriseModsuitModuleStorageSyndicate
+    - SunriseModsuitModuleJetpack
+    - SunriseModsuitModuleJumpJet
+    - SunriseModsuitModuleShockAbsorber
+    - SunriseModsuitModuleEmpShield
+    - SunriseModsuitModuleMagneticHarness
+    - SunriseModsuitModuleHolster
+    - SunriseModsuitModuleVisorNight
+    - SunriseModsuitModuleDnaLock
+    - SunriseModsuitModulePinpointer
+
+- type: entity
+  parent: SunriseModsuitSyndicate
+  id: SunriseModsuitSyndicateCommander
+  suffix: Commander
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+  - type: Modsuit
+    maxComplexity: 20
+    parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsSyndicate
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsSyndicate
+    - slot: outerClothing
+      prototype: SunriseModsuitChestplateSyndicate
+    - slot: head
+      prototype: SunriseModsuitHelmetSyndicateCommander
+
+- type: entity
+  parent: SunriseModsuitSyndicate
+  id: SunriseModsuitSyndicateMedic
+  suffix: Medic
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+  - type: Modsuit
+    maxComplexity: 20
+    parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsSyndicate
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsSyndicate
+    - slot: outerClothing
+      prototype: SunriseModsuitChestplateSyndicate
+    - slot: head
+      prototype: SunriseModsuitHelmetSyndicateMedic
+
+- type: entity
+  parent: SunriseBaseFullModsuitHelmet
+  id: SunriseModsuitHelmetSyndicateCommander
+  name: syndicate modsuit helmet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+  - type: ModsuitPart
+    sealedLayers:
+    - state: visor-equipped-HELMET
+      shader: unshaded
+      color: "#80ff80"
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.3
+      lowPressureMultiplier: 1000
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
+        Heat: 0.9
+
+- type: entity
+  parent: SunriseModsuitHelmetSyndicateCommander
+  id: SunriseModsuitHelmetSyndicate
+  name: syndicate modsuit helmet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+    layers:
+    - state: helmet
+      map: [ "enum.ModsuitVisualLayers.Base" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ModsuitVisuals.Sealed:
+        enum.ModsuitVisualLayers.Base:
+          True: { state: base-helmet-sealed }
+          False: { state: helmet }
+  - type: ModsuitPart
+    sealedPrefix: sealed
+    sealedLayers:
+    - state: base-visor-equipped-HELMET
+      shader: unshaded
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+
+- type: entity
+  parent: SunriseModsuitHelmetSyndicateCommander
+  id: SunriseModsuitHelmetSyndicateMedic
+  name: syndicate modsuit helmet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+    layers:
+    - state: helmet
+      map: [ "enum.ModsuitVisualLayers.Base" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ModsuitVisuals.Sealed:
+        enum.ModsuitVisualLayers.Base:
+          True: { state: med-helmet-sealed }
+          False: { state: helmet }
+  - type: ModsuitPart
+    sealedPrefix: sealed
+    sealedLayers:
+    - state: med-visor-equipped-HELMET
+      shader: unshaded
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+
+- type: entity
+  parent: SunriseBaseFullModsuitChestplate
+  id: SunriseModsuitChestplateSyndicate
+  name: syndicate modsuit chestplate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.05
+      lowPressureMultiplier: 1000
+    - type: TemperatureProtection
+      coefficient: 0.01
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.5
+        Heat: 0.5
+        Radiation: 0.5
+        Caustic: 0.5
+  - type: ExplosionResistance
+    damageCoefficient: 0.5
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+  - type: StaminaResistance
+    damageCoefficient: 0.4
+  - type: Pierceable
+    level: Rock
+
+- type: entity
+  parent: SunriseBaseFullModsuitGauntlets
+  id: SunriseModsuitGauntletsSyndicate
+  name: syndicate modsuit gauntlets
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+  - type: Insulated
+    coefficient: 0
+  - type: MeleeWeapon
+    autoAttack: true
+    attackRate: 2
+    damage:
+      types:
+        Blunt: 5
+    bluntStaminaDamageFactor: 4
+    soundHit:
+      collection: Punch
+    animation: WeaponArcFist
+    mustBeEquippedToUse: true
+
+- type: entity
+  parent: SunriseBaseFullModsuitBoots
+  id: SunriseModsuitBootsSyndicate
+  name: syndicate modsuit boots
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/syndicate.rsi
+# endregion
+
+# region Elite
+- type: entity
+  parent: [ SunriseModsuitCoreSlotHigh, SunriseBaseSyndicateModsuit, BaseSyndicateContraband ]
+  id: SunriseModsuitElite
+  name: elite syndicate modsuit
+  description: A black modsuit for those who come to finish the job. Fire, explosions and good manners cannot touch it.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/elite.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/elite.rsi
+  - type: Modsuit
+    maxComplexity: 20
+    parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsElite
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsElite
+    - slot: outerClothing
+      prototype: SunriseModsuitChestplateElite
+    - slot: head
+      prototype: SunriseModsuitHelmetElite
+    startingModules:
+    - SunriseModsuitModuleStorageSyndicate
+    - SunriseModsuitModuleJetpackAdvanced
+    - SunriseModsuitModuleJumpJetAdvanced
+    - SunriseModsuitModuleShockAbsorber
+    - SunriseModsuitModuleEmpShieldAdvanced
+    - SunriseModsuitModuleMagneticHarness
+    - SunriseModsuitModuleHolster
+    - SunriseModsuitModuleVisorNightRed
+    - SunriseModsuitModuleDnaLock
+    - SunriseModsuitModulePinpointer
+
+- type: entity
+  parent: SunriseBaseFullModsuitHelmet
+  id: SunriseModsuitHelmetElite
+  name: elite syndicate modsuit helmet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/elite.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/elite.rsi
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.08
+      lowPressureMultiplier: 1000
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
+        Heat: 0.9
+  - type: FireProtection
+    reduction: 0.2
+
+- type: entity
+  parent: SunriseBaseFullModsuitChestplate
+  id: SunriseModsuitChestplateElite
+  name: elite syndicate modsuit chestplate
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/elite.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/elite.rsi
+  - type: ModsuitPart
+    sealedComponents:
+    - type: PressureProtection
+      highPressureMultiplier: 0.02
+      lowPressureMultiplier: 1000
+    - type: TemperatureProtection
+      coefficient: 0.01
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.5
+        Slash: 0.5
+        Piercing: 0.5
+        Heat: 0.3
+        Radiation: 0.1
+        Caustic: 0.4
+  - type: ExplosionResistance
+    damageCoefficient: 0.35
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+  - type: StaminaResistance
+    damageCoefficient: 0.3
+  - type: FireProtection
+    reduction: 0.8
+  - type: Pierceable
+    level: Rock
+
+- type: entity
+  parent: SunriseBaseFullModsuitGauntlets
+  id: SunriseModsuitGauntletsElite
+  name: elite syndicate modsuit gauntlets
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/elite.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/elite.rsi
+  - type: Insulated
+    coefficient: 0
+  - type: MeleeWeapon
+    autoAttack: true
+    attackRate: 2
+    damage:
+      types:
+        Blunt: 5
+    bluntStaminaDamageFactor: 4
+    soundHit:
+      collection: Punch
+    animation: WeaponArcFist
+    mustBeEquippedToUse: true
+
+- type: entity
+  parent: SunriseBaseFullModsuitBoots
+  id: SunriseModsuitBootsElite
+  name: elite syndicate modsuit boots
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/elite.rsi
+  - type: Clothing
+    sprite: _Sunrise/Modsuits/Suits/elite.rsi
+# endregion
+
+# region Raid
+- type: entity
+  abstract: true
+  id: SunriseModsuitControlNoStorage
+  components:
+  - type: Item
+    size: Colossal
+  - type: Clothing
+    quickEquip: false
+    stripDelay: 10
+  - type: ContainerContainer
+    containers:
+      modsuit_core: !type:ContainerSlot
+      modsuit_parts: !type:Container
+      modsuit_modules: !type:Container
+  - type: ItemSlots
+    slots:
+      modsuit_core:
+        name: modsuit-slot-core
+        startingItem: SunriseModsuitCoreHigh
+        disableEject: true
+        swap: false
+        whitelist:
+          components:
+          - ModsuitCore
+  - type: UserInterface
+    interfaces:
+      enum.ModsuitUiKey.Panel:
+        type: ModsuitBoundUserInterface
+      enum.ModsuitUiKey.QuickMenu:
+        type: ModsuitQuickMenuBoundUserInterface
+  - type: ActivatableUI
+    key: enum.ModsuitUiKey.Panel
+    verbOnly: true
+    verbText: modsuit-verb-open-panel
+  - type: Tag
+    tags:
+    - WhitelistChameleon
+    - Backpack
+    - NoPaint
+
+- type: entity
+  parent: [ SunriseModsuitControlNoStorage, BackpackSounds, Clothing, ContentsExplosionResistanceBase, BaseSyndicateContraband ]
+  id: SunriseModsuitRaider
+  components:
+  - type: ContainerInteractionAnimationVisuals
+  - type: ContainerContainer
+    containers:
+      modsuit_core: !type:ContainerSlot
+      modsuit_parts: !type:Container
+      modsuit_modules: !type:Container
+  - type: UserInterface
+    interfaces:
+      enum.ModsuitUiKey.Panel:
+        type: ModsuitBoundUserInterface
+      enum.ModsuitUiKey.QuickMenu:
+        type: ModsuitQuickMenuBoundUserInterface
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/raider.rsi
+    layers:
+    - state: icon
+      map: [ "enum.ModsuitVisualLayers.Base" ]
+  - type: Item
+    sprite: _Sunrise/Modsuits/Suits/raider.rsi
+  - type: Clothing
+    slots: [ BELT ]
+    sprite: _Sunrise/Modsuits/Suits/raider.rsi
+  - type: UseDelay
+    delay: 0.5
+  - type: ExplosionResistance
+    damageCoefficient: 0.9
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ModsuitVisuals.Sealed:
+        enum.ModsuitVisualLayers.Base:
+          True: { state: icon }
+          False: { state: icon }
+  - type: Modsuit
+    sealedPrefix: sealed
+    activateSound:
+      path: /Audio/_Sunrise/Mechs/mech_hello_eng.ogg
+      params:
+        pitch: 0.6
+        volume: -7
+    wornSlots: BELT
+    maxComplexity: 18
+    parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsSyndicate
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsSyndicate
+    - slot: outerClothing
+      prototype: SunriseModsuitChestplateRaider
+    - slot: head
+      prototype: SunriseModsuitHelmetRaider
+    startingModules:
+    - SunriseModsuitModulePlateCompression
+    - SunriseModsuitModuleSpringlock
+    - SunriseModsuitModuleShockAbsorber
+    - SunriseModsuitModuleEmpShield
+    - SunriseModsuitModuleMagneticHarness
+    - SunriseModsuitModuleHolster
+    - SunriseModsuitModuleAntiSlip
+    - SunriseModsuitModuleStatusReadout
+    - SunriseModsuitModuleDnaLockReinforced
+    - SunriseModsuitModuleJumpJet
+    - SunriseModsuitModulePinpointer
+
+- type: entity
+  parent: [ SunriseBaseModsuitPart, AllowSuitStorageClothing ]
+  id: SunriseModsuitChestplateRaider
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Clothing
+    slots: [ outerClothing ]
+    sprite: _Sunrise/Modsuits/Suits/raider.rsi
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/raider.rsi
+    layers:
+    - state: chestplate
+      map: [ "enum.ModsuitVisualLayers.Base" ]
+    - state: light-overlay
+      visible: false
+      shader: unshaded
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ModsuitVisuals.Sealed:
+        enum.ModsuitVisualLayers.Base:
+          True: { state: chestplate-sealed }
+          False: { state: chestplate }
+  - type: Pierceable
+    level: Rock
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.35
+        Slash: 0.35
+        Piercing: 0.35
+        Heat: 0.35
+        Caustic: 0.5
+  - type: StaminaResistance
+    damageCoefficient: 0.45
+  - type: ClothingSpeedModifier
+    walkModifier: 0.9
+    sprintModifier: 0.9
+  - type: ToggleableVisuals
+    spriteLayer: light
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-OUTERCLOTHING-light
+        shader: unshaded
+  - type: ItemTogglePointLight
+  - type: HandheldLight
+    addPrefix: false
+    blinkingBehaviourId: blinking
+    radiatingBehaviourId: radiating
+  - type: PointLight
+    enabled: false
+    color: "#80ff80"
+    radius: 5
+    energy: 2
+    lightMask: ConeSingle
+    autoRot: true
+    netsync: false
+  - type: LightBehaviour
+    behaviours:
+    - !type:FadeBehaviour
+      id: radiating
+      interpolate: Linear
+      maxDuration: 2.0
+      startValue: 3.0
+      endValue: 2.0
+      isLooped: true
+      reverseWhenFinished: true
+    - !type:PulseBehaviour
+      id: blinking
+      interpolate: Nearest
+      maxDuration: 1.0
+      startValue: 0.1
+      endValue: 2.0
+      isLooped: true
+  - type: Battery
+    maxCharge: 600
+    startingCharge: 600
+  - type: BatterySelfRecharger
+    autoRechargeRate: 2
+  - type: Item
+    size: Normal
+  - type: FireProtection
+    reduction: 0.65
+  - type: ProtectedFromStepTriggers
+    slots: WITHOUT_POCKET
+  - type: DamageOnInteractProtection
+    damageProtection:
+      flatReductions:
+        Heat: 10
+    slots: OUTERCLOTHING
+  - type: Tag
+    tags:
+    - NoPaint
+    - FullBodyOuter
+    - WhitelistChameleon
+    - WingToggleAllowed
+  - type: ModsuitPart
+    sealedPrefix: sealed
+    sealedLayers: []
+    sealedHiddenLayers: [ Tail, TailOverlay, Back, Overlay ]
+    sealedComponents: []
+
+- type: entity
+  parent: SunriseBaseModsuitPart
+  id: SunriseModsuitHelmetRaider
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Clothing
+    slots: [ HEAD ]
+    sprite: _Sunrise/Modsuits/Suits/raider.rsi
+  - type: Sprite
+    sprite: _Sunrise/Modsuits/Suits/raider.rsi
+    layers:
+    - state: helmet
+      map: [ "enum.ModsuitVisualLayers.Base" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.ModsuitVisuals.Sealed:
+        enum.ModsuitVisualLayers.Base:
+          True: { state: helmet-sealed }
+          False: { state: helmet }
+  - type: Pierceable
+    level: Metal
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.85
+        Slash: 0.85
+        Piercing: 0.85
+        Heat: 0.85
+  - type: ModsuitPart
+    canOverslot: true
+    sealedPrefix: sealed
+    sealedLayers: []
+    sealedHiddenLayers: [ Hair, FacialHair, Snout, HeadTop, HeadSide ]
+    sealedComponents:
+    - type: IdentityBlocker
+# endregion

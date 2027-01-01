@@ -23,7 +23,7 @@ public sealed partial class SharedTimeDilationSystem
         var fields = EntityQueryEnumerator<TimeDilationFieldComponent, TransformComponent>();
         while (fields.MoveNext(out var uid, out var field, out var transform))
         {
-            if (field.AudioSpeedMultiplier is not (>= 0f and < 1f))
+            if (field.ProjectilesAndThrownOnly || field.AudioSpeedMultiplier is not (>= 0f and < 1f))
                 continue;
 
             var radius = GetFieldRadius((uid, field), now);

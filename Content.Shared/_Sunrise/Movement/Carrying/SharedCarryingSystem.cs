@@ -356,6 +356,9 @@ public abstract partial class SharedCarryingSystem : EntitySystem
         if (TryComp<MobStateComponent>(carried, out var mobState) && mobState.CurrentState != MobState.Alive)
             length *= carried.Comp.IncapacitatedPickupTimeMultiplier;
 
+        if (TryComp<CarryModifierComponent>(carrier, out var modifier))
+            length *= modifier.PickupTimeModifier;
+
         if (length >= carrier.Comp.MaxPickupTime)
         {
             _popup.PopupEntity(Loc.GetString("carry-too-heavy"), carried, PopupType.SmallCaution);

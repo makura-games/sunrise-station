@@ -44,3 +44,25 @@
   - ResearchAndDevelopmentServerMachineCircuitboard
   technologyPrerequisites:
   - AudioVisualCommunicationT2
+
+- type: technology
+  id: SunriseModsuitsService
+  name: research-technology-modsuits-service
+  icon:
+    sprite: _Sunrise/Modsuits/Suits/cosmohonk.rsi
+    state: icon
+  discipline: CivilianServices
+  tier: 2
+  cost: 5000
+  recipeUnlocks:
+  - SunriseModsuitCosmohonk
+  - SunriseModsuitModuleBikeHorn
+  - SunriseModsuitModuleSqueakyBoots
+  - SunriseModsuitModuleJanitorialMister
+  - SunriseModsuitModuleSelfCleaner
+  - SunriseModsuitModuleEatingApparatus
+  - SunriseModsuitModuleBurgerDispenser
+  technologyPrerequisites:
+  - Modsuits
+  radioChannels:
+  - Service

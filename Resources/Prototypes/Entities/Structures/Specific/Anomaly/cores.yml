@@ -129,6 +129,11 @@
     energy: 3.5
     color: "#00ccff"
     castShadows: false
+  - type: Tag
+    tags:
+    - ForceableFollow
+    - AnomalyCore #Sunrise-edit
+    - AnomalyCoreBluespace # Sunrise edit - метка для гнезда блюспейс-хранилища
 
 - type: entity
   parent: BaseAnomalyCore

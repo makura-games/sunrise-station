@@ -1,0 +1,10 @@
+ent-SunriseModsuitModuleSpringlock = springlock module
+    .desc = Old spring clasps snap the suit shut twice as fast. The label begs you to keep them dry, and the label knows what it is talking about.
+ent-SunriseModsuitModuleVisorRave = rave visor module
+    .desc = Replaces the visor with a disco ball and plays along. Everyone around is now at the party.
+ent-SunriseModsuitModuleBalloonBlower = balloon blower module
+    .desc = A strange little pump by the mouthpiece. It makes balloons out of the air you were going to breathe.
+ent-SunriseModsuitModulePaperDispenser = paper dispenser module
+    .desc = Feeds a fresh sheet of paper out of the sleeve. A bureaucrat's second best friend, right after the stamp.
+ent-SunriseModsuitModuleStamper = stamper module
+    .desc = A pair of rubber stamps in the gauntlets. One says yes, the other says no, and you do not have to say anything.

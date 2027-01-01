@@ -1,0 +1,12 @@
+ent-SunriseModsuitModuleWelding = welding protection module
+    .desc = Darkens the visor of a modsuit before the arc or the flash can reach your eyes.
+ent-SunriseModsuitModuleTrayScanner = t-ray scanner module
+    .desc = Shows wires and pipes under the floor right on the visor, and leaves your hands free for the crowbar.
+ent-SunriseModsuitModuleMagboots = magnetic stability module
+    .desc = Electromagnets in the soles hold you on the deck while the air, the furniture and your colleagues fly past.
+ent-SunriseModsuitModuleTether = emergency tether module
+    .desc = Fires a grappling hook out of the gauntlet. The last argument between you and open space.
+ent-SunriseModsuitModuleRadiationProtection = radiation protection module
+    .desc = Extra lead and a powered dampening field over the whole suit. Closes the gap between warm and glowing.
+ent-SunriseModsuitModuleWaterMister = water mister module
+    .desc = A fire hose that condenses its own water. Slowly, but it never has to be refilled.

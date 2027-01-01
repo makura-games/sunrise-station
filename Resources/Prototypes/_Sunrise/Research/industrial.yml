@@ -52,13 +52,71 @@
   id: Modsuits
   name: research-technology-modsuits
   icon:
-    sprite: _Sunrise/Modsuits/Backpack/Qillu/blueshield.rsi
+    sprite: _Sunrise/Modsuits/Suits/standard.rsi
     state: icon
   discipline: Industrial
-  tier: 3
+  tier: 2
   cost: 15000
   recipeUnlocks:
   - ModsuitCore
+  - SunriseModsuitStandard
+  - SunriseModsuitCivilian
+  - SunriseModsuitModuleStorageCompact
+  - SunriseModsuitModuleStorageLarge
+  - SunriseModsuitModuleDnaLock
+  - SunriseModsuitModuleJointTorsion
+  - SunriseModsuitModuleThermalRegulator
+  - SunriseModsuitModuleFlashlight
+  - SunriseModsuitModuleStatusReadout
+
+- type: technology
+  id: SunriseModsuitsEngineering
+  name: research-technology-modsuits-engineering
+  icon:
+    sprite: _Sunrise/Modsuits/Suits/engineering.rsi
+    state: icon
+  discipline: Industrial
+  tier: 2
+  cost: 7500
+  recipeUnlocks:
+  - SunriseModsuitEngineering
+  - SunriseModsuitAtmospheric
+  - SunriseModsuitModuleJetpack
+  - SunriseModsuitModuleEmpShield
+  - SunriseModsuitModuleShockAbsorber
+  - SunriseModsuitModuleWelding
+  - SunriseModsuitModuleTrayScanner
+  - SunriseModsuitModuleMagboots
+  - SunriseModsuitModuleTether
+  - SunriseModsuitModuleRadiationProtection
+  - SunriseModsuitModuleWaterMister
+  - SunriseModsuitModuleVisorDiagnostic
+  technologyPrerequisites:
+  - Modsuits
+  radioChannels:
+  - Engineering
+
+- type: technology
+  id: SunriseModsuitsMining
+  name: research-technology-modsuits-mining
+  icon:
+    sprite: _Sunrise/Modsuits/Suits/mining.rsi
+    state: icon
+  discipline: Industrial
+  tier: 2
+  cost: 5000
+  recipeUnlocks:
+  - SunriseModsuitMining
+  - SunriseModsuitCorePlasma
+  - SunriseModsuitModuleGps
+  - SunriseModsuitModuleHydraulicClamp
+  - SunriseModsuitModuleDrill
+  - SunriseModsuitModuleOreBag
+  - SunriseModsuitModuleVisorMeson
+  technologyPrerequisites:
+  - Modsuits
+  radioChannels:
+  - Supply
 
 - type: technology
   id: BluespaceGasTanks

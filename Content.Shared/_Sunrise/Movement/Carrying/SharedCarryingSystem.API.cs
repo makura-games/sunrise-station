@@ -240,6 +240,10 @@ public abstract partial class SharedCarryingSystem
             : MobState.Invalid;
 
         var modifier = CalculateSpeedModifier(mobState, massRatio, carrier.Comp, carried.Comp);
+
+        if (TryComp<CarryModifierComponent>(carrier, out var carryModifier))
+            modifier = MathHelper.Lerp(modifier, 1f, carryModifier.SlowdownReduction);
+
         _slowdown.SetModifier(carrier.Owner, modifier, modifier);
     }
 
