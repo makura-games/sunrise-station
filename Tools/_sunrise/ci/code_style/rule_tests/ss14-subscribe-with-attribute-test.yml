@@ -25,6 +25,24 @@ valid:
             SubscribeLocalEvent<T, EffectEvent<TEffect>>(OnEffect);
         }
     }
+  - |
+    public sealed class AUIController : UIController
+    {
+        public override void Initialize()
+        {
+            SubscribeNetworkEvent<AEvent>(OnA);
+        }
+    }
+  - |
+    public sealed partial class ASystem
+    {
+        private void InitializeRelay()
+        {
+            SubscribeLocalEvent<AComponent, AEvent>(RelayEvent);
+        }
+
+        private void RelayEvent<T>(Entity<AComponent> ent, ref T args) where T : notnull { }
+    }
 invalid:
   - |
     public sealed class ASystem : EntitySystem

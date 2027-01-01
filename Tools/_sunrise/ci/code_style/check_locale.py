@@ -15,7 +15,7 @@ LOCALE = "Resources/Locale/"
 PROTOTYPES = "Resources/Prototypes/"
 LOCALE_PATHSPEC = f":(glob){LOCALE}**/*.ftl"
 FORK_PROTOTYPES = [f":(glob){PROTOTYPES}**/{fork}/**/*.yml" for fork in FORK_DIRS]
-ENGINE_LOCALE = REPO_ROOT / "RobustToolbox" / LOCALE
+ENGINE_LOCALE = f"RobustToolbox/{LOCALE}"
 # Игра идёт на русском, английский запасной.
 CULTURES = {"ru-RU": "en-US", "en-US": "ru-RU"}
 CONTAINERS = ("_prototypes", "_strings")
@@ -36,6 +36,11 @@ ENGINE_KEY = re.compile(r"(?:cmd|command)-")
 USAGE = {
     ".cs": re.compile(r'(?<![\w.])(?:Loc|_loc\w*)\.GetString\(\s*"([\w-]+)"\s*[,)]'),
     ".xaml": re.compile(r"\{Loc\s+'?([\w-]+)'?\s*\}"),
+}
+# Строки ищем вместе с комментариями: `//` внутри строки, например в ссылке, комментарием не является.
+COMMENT = {
+    ".cs": re.compile(r"""//.*|/\*[\s\S]*?\*/|@"(?:[^"]|"")*"|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])+'"""),
+    ".xaml": re.compile(r"<!--[\s\S]*?-->"),
 }
 SHOWN_KEYS = 3
 MESSAGES = {
@@ -101,8 +106,12 @@ def grep(pattern: str, *pathspecs: str, only_matching: bool = False) -> list[str
 
 
 def get_engine_keys() -> set[str]:
-    files = ENGINE_LOCALE.rglob("*.ftl")
-    return {match[1] for file in files for line in read_lines(file) if (match := KEY.match(line))}
+    # В дополнительной рабочей копии подмодуль пуст, тогда берём движок из основной.
+    main_copy = Path(run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"]).strip()).parent
+    for root in (REPO_ROOT, main_copy):
+        if files := list((root / ENGINE_LOCALE).rglob("*.ftl")):
+            return {match[1] for file in files for line in read_lines(file) if (match := KEY.match(line))}
+    raise RuntimeError("Нет переводов движка. Загрузите его: git submodule update --init RobustToolbox")
 
 
 def get_locale_keys() -> dict[str, set[str]]:
@@ -249,22 +258,27 @@ def check_markers(base: str) -> set[Finding]:
             continue
         content = read_lines(REPO_ROOT / path)
         if marked := [line for line in sorted(lines) if MARKER.match(content[line - 1])]:
-            message = "Маркеры Sunrise здесь не нужны, удалите их. Свои строки кладите в `_strings/_sunrise`."
+            message = "Маркеры Sunrise здесь не нужны, удалите их. Свои строки, кроме `ent-…`, кладите в `_strings/_sunrise`."
             findings.add(Finding(path, marked[0], "locale-fork-marker", message, False))
     return findings
+
+
+def remove_comments(text: str, suffix: str) -> str:
+    """Убирает комментарии, сохраняя номера строк."""
+    return COMMENT[suffix].sub(lambda match: "\n" * match[0].count("\n") if match[0].startswith(("/", "<")) else match[0], text)
 
 
 def check_usages(base: str, keys: dict[str, set[str]], engine: set[str]) -> set[Finding]:
     known = engine.union(*keys.values())
     findings = set()
     for path, lines in get_changed_lines(base, FORK_PATHSPECS).items():
-        if not (pattern := USAGE.get(Path(path).suffix)):
+        suffix = Path(path).suffix
+        if not (pattern := USAGE.get(suffix)):
             continue
-        content = read_lines(REPO_ROOT / path)
-        text = "\n".join(content)
+        text = remove_comments("\n".join(read_lines(REPO_ROOT / path)), suffix)
         for match in pattern.finditer(text):
             line = text.count("\n", 0, match.start(1)) + 1
-            if line in lines and match[1] not in known and not content[line - 1].lstrip().startswith("//"):
+            if line in lines and match[1] not in known:
                 message = f"Ключа `{match[1]}` нет ни в одном языке, игрок увидит сам ключ."
                 findings.add(Finding(path, line, "missing-locale-key", message, True))
     return findings

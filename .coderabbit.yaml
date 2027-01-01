@@ -106,7 +106,7 @@ reviews:
         Use `## Group Name` headers sparingly and only as real FTL comment headers that improve grouping; do not ask for decorative or excessive headers.
         Flag duplicate keys in touched locale files because Fluent override order is easy to miss in review.
         Keep comments in the locale of the file when practical, and do not complain about a leading UTF-8 BOM by itself.
-        Never ask for fork edit markers in `ru-RU` files. New fork strings belong in `_strings/_sunrise`, and a vanilla translation is corrected in place without a marker.
+        Never ask for fork edit markers in `ru-RU` files. New fork strings belong in `_strings/_sunrise`, `ent-*` keys in `_prototypes` under the path of the prototype, and a vanilla translation is corrected in place without a marker.
     - path: "Content.IntegrationTests/**"
       instructions: |
         Apply `ss14-tests-authoring` as mandatory review context for integration tests.

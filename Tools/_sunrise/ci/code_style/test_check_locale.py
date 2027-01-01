@@ -36,6 +36,11 @@ class CheckLocaleTest(unittest.TestCase):
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(SCRIPT_DIR / name, target)
         cls.commit(BASE)
+        # Движок это подмодуль, в коммиты он не попадает.
+        engine = cls.repo / "RobustToolbox" / EN / "engine.ftl"
+        engine.parent.mkdir(parents=True)
+        engine.write_text("engine-key = Engine\n", encoding="utf-8")
+        (cls.repo / ".git/info/exclude").write_text("RobustToolbox\n", encoding="utf-8")
 
     @classmethod
     def tearDownClass(cls) -> None:
@@ -62,10 +67,13 @@ class CheckLocaleTest(unittest.TestCase):
         """Создаёт PR и возвращает сработавшие правила и пути, которые они советуют."""
         self.git("checkout", "-q", "-B", "pr", "master")
         self.commit(files)
+        return self.run_script(self.repo)
+
+    def run_script(self, repo: Path) -> list[tuple[str, str]]:
         env = {key: value for key, value in os.environ.items() if not key.startswith("GITHUB_")}
         result = subprocess.run(
             [sys.executable, "Tools/_sunrise/ci/code_style/check_locale.py", "--base", "master", "--wizden", "wizden"],
-            cwd=self.repo, capture_output=True, text=True, encoding="utf-8", env=env,
+            cwd=repo, capture_output=True, text=True, encoding="utf-8", env=env,
         )
         self.assertEqual("", result.stderr)
         findings = re.findall(r"^\S+:\d+: ([\w-]+): (.*)$", result.stdout, re.MULTILINE)
@@ -150,6 +158,22 @@ class CheckLocaleTest(unittest.TestCase):
     def test_reports_missing_key(self) -> None:
         code = 'Loc.GetString("foo-verb"); Loc.GetString("foo-typo");\n'
         self.assertEqual([("missing-locale-key", "")], self.check({"Content.Shared/_Sunrise/Bar.cs": code}))
+
+    def test_ignores_keys_in_comments(self) -> None:
+        self.assertEqual([], self.check({
+            "Content.Shared/_Sunrise/Bar.cs": 'Foo(); // Loc.GetString("foo-typo")\n/*\nLoc.GetString("foo-typo");\n*/\n',
+            "Content.Client/_Sunrise/Bar.xaml": "<Control>\n<!--\n<Label Text=\"{Loc 'foo-typo'}\" />\n-->\n</Control>\n",
+        }))
+
+    def test_reads_code_after_url(self) -> None:
+        code = 'Open("https://example.com"); Loc.GetString("foo-typo");\n'
+        self.assertEqual([("missing-locale-key", "")], self.check({"Content.Shared/_Sunrise/Bar.cs": code}))
+
+    def test_reads_engine_keys_from_main_copy(self) -> None:
+        self.assertEqual([], self.check({"Content.Shared/_Sunrise/Bar.cs": 'Loc.GetString("engine-key");\n'}))
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp_dir:
+            self.git("worktree", "add", "-q", "--detach", temp_dir, "pr")
+            self.assertEqual([], self.run_script(Path(temp_dir)))
 
 
 if __name__ == "__main__":

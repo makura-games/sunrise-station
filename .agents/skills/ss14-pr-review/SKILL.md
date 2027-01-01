@@ -39,11 +39,11 @@ python Tools/_sunrise/ci/code_style/check_pr.py --base upstream/master --head re
 | `ss14-popup-text-must-be-localized` | Русский текст в вызове попапа | Проси вынести в FTL |
 | `ss14-popup-obsolete-prediction-api` | `PopupPredicted*`, `PopupClient` | Проси заменить на `PopupEntity` с учётом получателя |
 | `ss14-fork-marker-only-in-vanilla` | Маркер внутри `_Sunrise` | Проси убрать |
-| `ss14-subscribe-with-attribute` | Новая система подписывается вызовом в `Initialize()` | Проси `[SubscribeLocalEvent]`, одним замечанием на PR |
+| `ss14-subscribe-with-attribute` | Новая подписка вызовом в `Initialize()` | Проси атрибут, одним замечанием на PR. Старые подписки в том же файле переписывать не проси |
 | `ss14-timer-spawn` | Отложенное действие через `Timer.Spawn` | Проси время в компоненте и проверку в `Update()` |
 | `ss14-try-finally-needs-reason` | `finally` не освобождает ресурс | Спроси, что бросает исключение. Флаг или откат: проси убрать |
 | `ss14-bui-state-needs-reason` | Новый `BoundUserInterfaceState` | Данные есть в компоненте: проси читать их оттуда. Только для открывшего: достаточно `// BUI state: причина` |
-| `ss14-ui-dispose` | Очистка интерфейса в `Dispose` | Элемент: проси `ExitedTree()` и проверь, что отписки перенесены, а не потеряны. BUI: проси убрать, если там только закрытие окна |
+| `ss14-ui-dispose` | Очистка интерфейса в `Dispose` | Элемент: проси `ExitedTree()` и проверь, что отписки перенесены, а не потеряны. BUI: если там только закрытие окна, проси создать его через `CreateWindow<T>()` и убрать `Dispose`. Окно, созданное через `new`, само не закроется |
 | `ss14-ui-inline-style` | `StyleBox` с цветом в коде окна | Проси sheetlet и класс в `SunriseStyleClass` |
 | `large-ui-class` | PR расширил `xaml.cs` больше 400 строк | Назови контролы, которые можно вынести |
 | `locale-path-mismatch` | Перевод сущности лежит не по пути её прототипа | Проси перенести: скрипт автоперевода всё равно вернёт его на место |
@@ -53,7 +53,7 @@ python Tools/_sunrise/ci/code_style/check_pr.py --base upstream/master --head re
 | `locale-one-language` | Новая строка есть только в `ru-RU` или только в `en-US` | Нет русской: игрок увидит английский текст, это обязательно. Нет английской: проси добавить |
 | `locale-untranslated-entity` | У новой сущности форка нет русского имени | Проси перевод, если игрок видит это имя |
 | `locale-unused-key` | Ключа нет ни в коде, ни в прототипах | Спроси, где он нужен. Код может собирать ключ на ходу |
-| `locale-fork-marker` | Маркер Sunrise в русском FTL | Проси удалить маркер, а строку форка перенести в `_strings/_sunrise` |
+| `locale-fork-marker` | Маркер Sunrise в русском FTL | Проси удалить маркер. Обычную строку форка ещё и перенести в `_strings/_sunrise`, ключ `ent-…` остаётся на месте |
 
 Правила с `ss14-` и `large-ui-class` проверяет `check_code_style.py` вместе с форматированием, правила с `locale-` проверяет `check_locale.py`. Им нужны файлы PR на диске, поэтому смотри результат в CI или запусти по [инструкции](../../../Tools/_sunrise/ci/README.md).
 

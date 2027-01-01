@@ -194,7 +194,7 @@ def check_markers(pr: PullRequest, changes: dict[str, list[Change]]) -> set[Find
         unmarked = [
             change.line for change in file_changes
             # Строки, которые есть в Wizden, перенесены из апстрима и маркера не требуют, а удалить их без маркера нельзя.
-            if (change.added - ported or not change.added and change.removed & deleted)
+            if (change.added - ported or change.removed & deleted)
             # Маркер может стоять и на соседней строке.
             and not marked.intersection(range(change.line - 1, change.line + change.added_lines + 1))
         ]

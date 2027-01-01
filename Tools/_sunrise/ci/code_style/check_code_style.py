@@ -33,6 +33,10 @@ UI_CLASS_LINES = 400
 UI_CHANGED_LINES = 50
 # Ограничение длины командной строки в Windows.
 FILES_PER_RUN = 200
+# Нарушение здесь само тело метода.
+BODY_RULES = {"ss14-ui-dispose"}
+# Подписок в одном Initialize бывает десяток, хватит одного замечания.
+ONCE_PER_FILE_RULES = {"ss14-subscribe-with-attribute"}
 SUMMARY_LIMIT = 200
 HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
@@ -82,15 +86,15 @@ def get_changed_lines(base: str, pathspecs: list[str]) -> dict[str, set[int]]:
     ]))
 
 
-def count_checked_lines(code: str) -> int:
+def count_checked_lines(rule: str, code: str) -> int:
     # У класса или метода смотрим только заголовок, иначе правка в теле поднимет старое замечание.
     # Скобки после `new` это инициализатор, он относится к замечанию целиком.
-    checked = code if code.startswith("new ") else code.split("{", 1)[0].rstrip()
-    return checked.count("\n") + 1
+    is_whole = rule in BODY_RULES or code.startswith("new ")
+    return (code if is_whole else code.split("{", 1)[0].rstrip()).count("\n") + 1
 
 
 def check_ast_grep(changed: dict[str, set[int]]) -> set[Finding]:
-    findings = set()
+    findings, reported = set(), set()
     paths = sorted(path for path in changed if path.endswith((".cs", ".yml")))
     for i in range(0, len(paths), FILES_PER_RUN):
         # Код 1 означает, что найдены нарушения уровня error.
@@ -98,12 +102,12 @@ def check_ast_grep(changed: dict[str, set[int]]) -> set[Finding]:
             "ast-grep", "scan", "--config", str(AST_GREP_CONFIG), "--json=stream", *paths[i:i + FILES_PER_RUN],
         ], (0, 1))
         for match in map(json.loads, filter(None, output.split("\n"))):
-            path = match["file"].replace("\\", "/")
+            path, rule = match["file"].replace("\\", "/"), match["ruleId"]
             start = match["range"]["start"]["line"] + 1
-            touched = changed[path].intersection(range(start, start + count_checked_lines(match["text"])))
-            if touched:
-                blocking = match["severity"] == "error"
-                findings.add(Finding(path, min(touched), match["ruleId"], match["message"], blocking))
+            touched = changed[path].intersection(range(start, start + count_checked_lines(rule, match["text"])))
+            if touched and not (rule in ONCE_PER_FILE_RULES and (path, rule) in reported):
+                reported.add((path, rule))
+                findings.add(Finding(path, min(touched), rule, match["message"], match["severity"] == "error"))
     return findings
 
 

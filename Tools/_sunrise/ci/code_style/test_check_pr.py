@@ -118,7 +118,9 @@ class CheckPrTest(unittest.TestCase):
         self.assertEqual(([], 0), self.check({REMOVED: replace(LINES, 10, "    var value10 = ComputeFork(10);")}))
 
     def test_reports_vanilla_edit_without_marker(self) -> None:
-        for name, lines in {"замена": ["    var value25 = ComputeFork(25);"], "удаление": []}.items():
+        for name, lines in {
+            "замена": ["    var value25 = ComputeFork(25);"], "удаление": [], "замена на другую строку Wizden": [LINES[5]],
+        }.items():
             with self.subTest(name):
                 self.assertEqual((["vanilla-edit-without-marker"], 0), self.check({SYSTEM: replace(LINES, 25, *lines)}))
 

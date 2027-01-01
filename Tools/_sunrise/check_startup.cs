@@ -29,9 +29,15 @@ static IEnumerable<string> EnumerateSources(string root, string project, string 
 
     // Проект подключает приватные исходники и убирает файлы, которые они заменяют.
     var replaced = Patterns.CompileRemove().Matches(File.ReadAllText(Path.Combine(folder, $"{project}.csproj")))
-        .Select(match => Path.Combine(folder, match.Groups["path"].Value.Replace('\\', Path.DirectorySeparatorChar)))
+        .Where(match => !match.Groups["required"].Success || File.Exists(GetProjectPath(folder, match, "required")))
+        .Select(match => GetProjectPath(folder, match, "path"))
         .ToHashSet();
     return files.Where(file => !replaced.Contains(file)).Concat(EnumerateFolder(privateFolder, pattern));
+}
+
+static string GetProjectPath(string folder, Match match, string group)
+{
+    return Path.Combine(folder, match.Groups[group].Value.Replace('\\', Path.DirectorySeparatorChar));
 }
 
 static IEnumerable<string> EnumerateFolder(string folder, string pattern)
@@ -53,12 +59,9 @@ static bool HasDuplicateSubscriptions(string root)
             if (!text.Contains("SubscribeLocalEvent"))
                 return;
 
+            text = RemoveComments(text);
             foreach (var match in Patterns.Call().Matches(text).Concat(Patterns.Attribute().Matches(text)))
             {
-                var lineStart = text.LastIndexOf('\n', match.Index) + 1;
-                if (text.AsSpan(lineStart, match.Index - lineStart).TrimStart().StartsWith("//"))
-                    continue;
-
                 var line = text.AsSpan(0, match.Index).Count('\n') + 1;
                 var place = $"{Path.GetRelativePath(root, file).Replace('\\', '/')}:{line}";
                 subscriptions.Add(new Subscription(ShortName(match, "comp"), ShortName(match, "event"), side, place));
@@ -80,6 +83,14 @@ static bool HasDuplicateSubscriptions(string root)
 
     Console.WriteLine($"Подписок: {subscriptions.Count}, дублей: {duplicates.Count}");
     return duplicates.Count > 0;
+}
+
+// Переводы строк остаются, чтобы не сбить номера.
+static string RemoveComments(string code)
+{
+    return Patterns.CommentOrString().Replace(code, match => match.Value.StartsWith('/')
+        ? " " + new string('\n', match.Value.AsSpan().Count('\n'))
+        : match.Value);
 }
 
 // Один и тот же тип в разных файлах пишут с пространством имён и без него, в том числе внутри <>.
@@ -143,21 +154,24 @@ internal sealed record Subscription(string Component, string Event, string Side,
 
 internal static partial class Patterns
 {
-    // Пробелы и комментарии между атрибутами и методом.
-    private const string Gap = @"(?:\s|//[^\n]*\n|/\*[\s\S]*?\*/)*";
     // Внутри атрибута бывают скобки: [SubscribeLocalEvent(before: [typeof(FooSystem)])].
     private const string AttributeEnd = @"\b(?:[^\[\]]|\[[^\[\]]*\])*\]";
-    private const string EventType = @"(?<event>[\w.]+(?:<[^<>]*>)?)";
+    // Обобщённые события бывают вложенными: InventoryRelayedEvent<GetVerbsEvent<Verb>>.
+    private const string EventType = @"(?<event>[\w.]+(?:<(?>[^<>;]+|(?<open><)|(?<-open>>))*(?(open)(?!))>)?)";
 
     [GeneratedRegex(@"(?<![\w.])(?:this\.|base\.)?SubscribeLocalEvent\s*<\s*(?<comp>[\w.]+)\s*,\s*" + EventType + @"\s*>\s*\(")]
     public static partial Regex Call();
 
-    [GeneratedRegex(@"\[SubscribeLocalEvent" + AttributeEnd + Gap + @"(?:\[\w+" + AttributeEnd + Gap + @")*(?:\w+\s+)*void\s+\w+\s*\(\s*(?:Entity<\s*(?<comp>[\w.]+)\s*>\s*\w+|EntityUid\s+\w+\s*,\s*(?<comp>[\w.]+)\s+\w+)\s*,\s*(?:ref\s+|in\s+)?" + EventType + @"\s+\w+")]
+    [GeneratedRegex(@"\[SubscribeLocalEvent" + AttributeEnd + @"\s*(?:\[\w+" + AttributeEnd + @"\s*)*(?:\w+\s+)*void\s+\w+\s*\(\s*(?:Entity<\s*(?<comp>[\w.]+)\s*>\s*\w+|EntityUid\s+\w+\s*,\s*(?<comp>[\w.]+)\s+\w+)\s*,\s*(?:ref\s+|in\s+)?" + EventType + @"\s+\w+")]
     public static partial Regex Attribute();
 
     [GeneratedRegex(@"(?:\w+\.)+|\s+")]
     public static partial Regex Qualifier();
 
-    [GeneratedRegex("<Compile Remove=\"(?<path>[^\"]+)\"")]
+    // Строки ищем вместе с комментариями: // внутри строки комментарием не является.
+    [GeneratedRegex(@"//[^\n]*|/\*[\s\S]*?\*/|@""(?:[^""]|"""")*""|""(?:\\.|[^""\\\n])*""|'(?:\\.|[^'\\\n])+'")]
+    public static partial Regex CommentOrString();
+
+    [GeneratedRegex("<Compile Remove=\"(?<path>[^\"]+)\"(?: Condition=\"Exists\\('(?<required>[^']+)'\\)\")?")]
     public static partial Regex CompileRemove();
 }

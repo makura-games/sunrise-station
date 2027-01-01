@@ -34,7 +34,7 @@ The `.ftl` files are located in `Resources/Locale/{CultureCode}/...`. For Russia
 
 ### Fork strings
 
-* Never append a fork string to a vanilla FTL file, create or extend a file in `_strings/_sunrise`.
+* Never append a fork string to a vanilla FTL file, create or extend a file in `_strings/_sunrise`. `ent-*` keys are not such strings: they always follow the prototype path.
 * No `Sunrise edit` / `Sunrise added` markers in `ru-RU` files. A wrong vanilla translation is corrected in place, without a marker.
 * Add every string to both `ru-RU` and `en-US`, with the same key and the same path.
 * A new fork entity with a `name` needs `ent-<Id>` in `ru-RU`, otherwise players see the English name.
