@@ -1,0 +1,19 @@
+id: ss14-double-deletion-check
+language: CSharp
+severity: warning
+message: "`TerminatingOrDeleted` is enough here. `IsQueuedForDeletion` matters only if the entity could be passed to `QueueDel` earlier in the same tick."
+files:
+  - "Content.*/**/_Sunrise/**/*.cs"
+rule:
+  any:
+    - pattern: IsQueuedForDeletion($ENTITY)
+    - pattern: EntityManager.IsQueuedForDeletion($ENTITY)
+    - pattern: $MANAGER.IsQueuedForDeletion($ENTITY)
+  inside:
+    kind: binary_expression
+    stopBy: end
+    has:
+      any:
+        - pattern: TerminatingOrDeleted($ENTITY)
+        - pattern: $OTHER.TerminatingOrDeleted($ENTITY)
+      stopBy: end

@@ -27,7 +27,7 @@ Goal: leave only useful documentation that speeds up reviews and reduces the ris
 ### C# and SWSL
 
 1. Use `/// <summary>` as the main documentation format in your code.
-2. Document public methods, public API points and DataField contracts via `summary`.
+2. Document public methods, public API points and DataField contracts via `summary`. A private method gets one only when it is large or its name does not explain a non-obvious rule. Never retell the name: `Opens the UI` above `OpenUi` is noise.
 3. For partial classes, add a short description of the role of the specific part immediately below the class declaration and before the dependency block.
 4. For complex mathematics, non-standard state transitions, prediction nuances and workaround logic, add a short comment above the logic block, even if the method already has `summary`.
 5. Don't comment out every line and every obvious `if` "for the sake of commenting."
@@ -118,9 +118,6 @@ Comment: `summary` holds the API contract, and inline comments remain only for n
 ### Example 2: short comments only on really important checks
 
 ```csharp
-/// <summary>
-/// Creates an invisible wall in a free space after some checks.
-/// </summary>
 private void OnInvisibleWall(Entity<MimePowersComponent> ent, ref InvisibleWallActionEvent args)
 {
     // Get the tile in front of the mime
@@ -132,7 +129,7 @@ private void OnInvisibleWall(Entity<MimePowersComponent> ent, ref InvisibleWallA
 }
 ```
 
-Comment: Comments do not clutter the method, but only clarify the checks and consequences.
+Comment: Comments do not clutter the method, but only clarify the checks and consequences. The handler is private and its name is clear, so it has no `summary`.
 
 ### Example 3: `summary` + `remarks` for invariants
 

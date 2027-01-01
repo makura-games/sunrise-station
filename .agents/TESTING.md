@@ -76,6 +76,7 @@ Run the scripts that CI uses. They print only findings in changed lines:
 
 ```bash
 python Tools/_sunrise/ci/code_style/check_code_style.py --base upstream/master
+python Tools/_sunrise/ci/code_style/check_unused.py --base upstream/master
 python Tools/_sunrise/ci/code_style/check_locale.py --base upstream/master --wizden wizden/master
 python Tools/_sunrise/ci/code_style/check_pr.py --base upstream/master --wizden wizden/master
 ```

@@ -22,7 +22,7 @@ from check_code_style import FORMAT_RULE, REPO_ROOT, Finding, run
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-CHECKS = {"check_pr.py": True, "check_code_style.py": False, "check_locale.py": True}
+CHECKS = {"check_pr.py": True, "check_code_style.py": False, "check_unused.py": False, "check_locale.py": True}
 CHECKED_FILES = ("/.editorconfig", "/Content.*/", "/Resources/Prototypes/", "/Resources/Locale/")
 GIT_CONFIG = {
     # Хук post-checkout из BuildChecker запустил бы скрипт из чужого PR.

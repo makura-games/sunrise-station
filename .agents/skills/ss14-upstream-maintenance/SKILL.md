@@ -102,7 +102,7 @@ Instead, create a `partial` class in your project folder (`_Scp`, `_Sunrise`, `_
    - `<UpstreamFile>.cs` → `<UpstreamFile>.<Fork>.cs`;
    - `<UpstreamFile>.<Section>.cs` → `<UpstreamFile>.<Section>.<Fork>.cs`.
 3. Declare the class as `partial` with the same namespace.
-4. **Important:** Suppress the namespace mismatch warning if necessary.
+4. Do not suppress the namespace mismatch warning: `.editorconfig` already turns it off for `_Sunrise`, so neither `#pragma warning disable IDE0130` nor `ReSharper disable CheckNamespace` is needed.
 
 **Example:**
 *Vanilla file (`Content.Shared/Scp106/Systems/SharedScp106System.cs`):*
@@ -117,10 +117,7 @@ public abstract partial class SharedScp106System : EntitySystem
 
 *Your file (`Content.Shared/_Scp/Scp106/Systems/SharedScp106System.Fire.cs`):*
 ```csharp
-using Content.Shared.Scp106.Systems; // Используем ванильное пространство имён
-
-// Подавляем предупреждение, так как файл физически находится в другой папке
-// ReSharper disable once CheckNamespace
+// Используем ванильное пространство имён
 namespace Content.Shared.Scp106.Systems;
 
 public abstract partial class SharedScp106System

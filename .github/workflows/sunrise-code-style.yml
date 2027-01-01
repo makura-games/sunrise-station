@@ -73,6 +73,12 @@ jobs:
           --base HEAD^1
           ${{ vars.CODE_STYLE_STRICT == 'true' && '--strict' || '' }}
 
+      - name: Check unused code
+        if: ${{ !cancelled() }}
+        run: >-
+          python Tools/_sunrise/ci/code_style/check_unused.py
+          --base HEAD^1
+
       - name: Check localization
         if: ${{ !cancelled() }}
         run: >-

@@ -11,9 +11,10 @@
 | Скрипт | Что смотрит |
 | --- | --- |
 | `check_code_style.py` | Изменённые строки в папках форка: форматирование C# по `.editorconfig`, правила из `.coderabbit/ast-grep/rules`, размер классов `xaml.cs` |
+| `check_unused.py` | Новый код форка, которым никто не пользуется: события без подписчиков, `DataField`, которые код не читает, методы без вызовов |
 | `check_locale.py` | Локализация: ключи из кода существуют, новые строки лежат в своей папке, есть на обоих языках и где-то используются, у новых предметов форка есть русское имя, в русских FTL нет маркеров |
 | `check_pr.py` | PR целиком: версия движка, маркеры правок в ванильных файлах, строки, которые Wizden уже изменил |
-| `check_open_prs.py` | Запускает `check_pr.py`, `check_code_style.py` и `check_locale.py` по всем открытым PR и собирает одну таблицу |
+| `check_open_prs.py` | Запускает `check_pr.py`, `check_code_style.py`, `check_unused.py` и `check_locale.py` по всем открытым PR и собирает одну таблицу |
 | `check_build_warnings.py` | Предупреждения компилятора и анализаторов движка, неиспользуемые `using` в изменённых строках. Запускается в Build & Test Debug после сборки |
 
 ### Запуск на своей машине
@@ -37,6 +38,7 @@ python Tools/_sunrise/ci/code_style/check_build_warnings.py --log build.log --ba
 ```bash
 pip install ast-grep-cli==0.51.4
 python Tools/_sunrise/ci/code_style/check_code_style.py --base upstream/master
+python Tools/_sunrise/ci/code_style/check_unused.py --base upstream/master
 python Tools/_sunrise/ci/code_style/check_locale.py --base upstream/master --wizden wizden/master
 python Tools/_sunrise/ci/code_style/check_pr.py --base upstream/master --wizden wizden/master
 ```

@@ -6,6 +6,7 @@ Always-on rules for `sunrise-station`. Subsystem skills live in `.agents/skills/
 
 - **Progressive Disclosure**: Load only skills from `.agents/skills` whose `description` matches the touched subsystem or task. Include needed skills in plans.
 - For large research or multi-step edits, keep a temporary notes file and delete it before finishing.
+- If a task needs more than about 2000 changed lines, propose how to split it into several PRs before starting.
 
 ## Sunrise Fork & Upstream Markers
 
@@ -22,11 +23,13 @@ Always-on rules for `sunrise-station`. Subsystem skills live in `.agents/skills/
 - Subscribe with `[SubscribeLocalEvent]` or `[SubscribeNetworkEvent]` on the handler. A call in `Initialize()` is only for what attributes do not support: generics, lambdas, a base event type, `Subs.*`. Only one subscription per component and event may exist on each side: search the repository for the pair first. Read `ss14-events` before adding one.
 - A class with `[Dependency]` fields must be `partial`, and the fields must not be `readonly`.
 - At most six conditions in one `if`: split a longer one into early returns grouped by meaning or into a named method. Omit braces of a loop only when its body is a single line.
+- No `internal` in `_Sunrise`: use `private` or `public`.
+- Add nothing for the future: a new event needs a subscriber, a `DataField` needs code that reads it, a method needs a caller. Do not check for what cannot happen, such as `float.IsFinite` on prototype values or `IsQueuedForDeletion` next to `TerminatingOrDeleted`; validate data that comes from the client.
 - Do not use `Timer.Spawn`: store the time and check it in `Update()`. Use `try/finally` only to release a resource or with a `// Try-finally: ...` comment.
 - UI: styles live in `_Sunrise/Sheetlets` and `SunriseStyleClass`, controls clean up in `ExitedTree()` and never in `Dispose()`, BUI data comes from component state. Read `ss14-ui-xaml` and `ss14-ui-bui` before writing UI.
 - Read `ss14-ecs-systems` when writing or modifying C# systems or components.
 - Write comments, XML docs, and marker reason phrases in `_Sunrise` and `Sunrise edit`/`added` blocks in Russian; keep upstream comments, logs, identifiers, APIs, loc-keys, and canonical markers in English; use `"спонсор"` (not `donor`/`donator`) for `Sponsor*`.
-- Read `ss14-documentation-writing` when documenting C#, SWSL, YAML, or FTL.
+- Write `<summary>` for a private method only when its name does not explain it. Read `ss14-documentation-writing` when documenting C#, SWSL, YAML, or FTL.
 
 ## Verification
 

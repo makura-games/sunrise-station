@@ -37,7 +37,9 @@ FILES_PER_RUN = 200
 # Нарушение здесь весь найденный код, а не только строки до первой скобки.
 BODY_RULES = {"ss14-ui-dispose", "ss14-if-too-many-conditions", "ss14-loop-multiline-needs-braces"}
 # Такие строки идут пачкой, хватит одного замечания на файл.
-ONCE_PER_FILE_RULES = {"ss14-subscribe-with-attribute", "ss14-server-verb-needs-reason", "ss14-test-checks-data"}
+ONCE_PER_FILE_RULES = {
+    "ss14-subscribe-with-attribute", "ss14-server-verb-needs-reason", "ss14-test-checks-data", "ss14-no-internal",
+}
 SUMMARY_LIMIT = 200
 HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
