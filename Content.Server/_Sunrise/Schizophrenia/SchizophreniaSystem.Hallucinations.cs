@@ -1036,7 +1036,7 @@ public sealed partial class SchizophreniaSystem
         var query = EntityQueryEnumerator<HallucinationEntityComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
-            if (uid == deletingUid || TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))
+            if (uid == deletingUid || TerminatingOrDeleted(uid))
                 continue;
 
             if (comp.Viewer == viewer)
