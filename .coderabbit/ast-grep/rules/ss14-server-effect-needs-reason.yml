@@ -1,7 +1,7 @@
 id: ss14-server-effect-needs-reason
 language: CSharp
 severity: warning
-message: "Popup or sound in `Content.Server` is not predicted. Move the reaction to `Content.Shared` or explain it with `// Server-only: ...`."
+message: "У попапа и звука в `Content.Server` нет предикта. Перенесите реакцию в `Content.Shared` или объясните: `// Server-only: причина`."
 note: "Per `ss14-prediction`, feedback to a player action belongs in `Content.Shared`. The comment may stand before the call, anywhere in the method, or before the class. `Update*` methods are skipped: timers fire without player input."
 files:
   - "Content.Server/**/*.cs"

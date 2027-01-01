@@ -1,7 +1,7 @@
 id: ss14-try-finally-needs-reason
 language: CSharp
 severity: warning
-message: "Remove `try/finally`, or explain above `try` with `// Try-finally: ...` why it is needed."
+message: "Уберите `try/finally` или объясните над `try`, зачем он нужен: `// Try-finally: причина`."
 note: "The engine already catches exceptions of system updates. A flag restored in `finally` usually means the state should be passed as an argument. Releasing resources and `async` methods are skipped."
 files:
   - "Content.Client/**/*.cs"

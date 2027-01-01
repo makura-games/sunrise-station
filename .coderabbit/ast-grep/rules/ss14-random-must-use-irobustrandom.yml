@@ -1,7 +1,7 @@
 id: ss14-random-must-use-irobustrandom
 language: CSharp
 severity: error
-message: "Use `IRobustRandom` from `[Dependency]` instead of `new Random()`."
+message: "Используйте `IRobustRandom` из `[Dependency]` вместо `new Random()`."
 note: "`new Random(seed)` is allowed: predicted code needs an explicit seed to stay in sync between client and server."
 files:
   - "Content.Client/**/*.cs"

@@ -1,7 +1,7 @@
 id: ss14-loop-multiline-needs-braces
 language: CSharp
 severity: warning
-message: "A loop without braces may contain only one line. Add braces."
+message: "Без скобок в цикле может быть только одна строка. Добавьте скобки."
 note: "The same applies when the header of the loop takes several lines. A nested loop or `if` with its own line counts as a second line."
 files:
   - "Content.*/**/_Sunrise/**/*.cs"

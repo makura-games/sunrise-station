@@ -17,6 +17,8 @@ jobs:
     name: Code Style
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      FINDINGS_DIR: /tmp/pr-findings
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -86,3 +88,14 @@ jobs:
           --base HEAD^1
           --wizden wizden/master
           ${{ vars.CODE_STYLE_STRICT == 'true' && '--strict' || '' }}
+
+      # Комментарий в PR публикует sunrise-pr-comment.yml: у запуска из форка нет прав на запись.
+      - name: Upload findings
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: pr-findings
+          path: /tmp/pr-findings
+          if-no-files-found: ignore
+          retention-days: 7
+          overwrite: true

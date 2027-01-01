@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from difflib import SequenceMatcher
 from pathlib import Path
 
@@ -185,6 +185,12 @@ def report(title: str, findings: list[Finding], files: int, strict: bool) -> Non
 
     total = f"Проверено файлов: {files}, замечаний в изменённых строках: {len(findings)}"
     print(total)
+
+    # Отсюда замечания берёт comment_findings.py.
+    if folder := os.environ.get("FINDINGS_DIR"):
+        os.makedirs(folder, exist_ok=True)
+        data = {"commit": os.environ.get("GITHUB_SHA"), "findings": [asdict(item) for item in findings]}
+        Path(folder, f"{Path(sys.argv[0]).stem}.json").write_text(json.dumps(data), encoding="utf-8")
 
     # GitHub показывает только первые аннотации шага, поэтому полный список кладём в сводку.
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
