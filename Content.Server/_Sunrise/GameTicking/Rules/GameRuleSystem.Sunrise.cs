@@ -29,6 +29,10 @@ public abstract partial class GameRuleSystem<T> where T : IComponent
         var query = QueryAllRules();
         while (query.MoveNext(out var uid, out _, out var gameRule))
         {
+            // Завершённые правила сорвавшегося режима не должны отменять запуск запасного.
+            if (HasComp<EndedGameRuleComponent>(uid))
+                continue;
+
             if (gameRule.CancelPresetOnTooFewPlayers &&
                 gameRule.MinCommandStaff > 0 &&
                 !HasEnoughCommandCandidates(args, gameRule.MinCommandStaff))

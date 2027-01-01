@@ -71,8 +71,83 @@ roadmap-goal-ingame-tutorial-desc = Обучающий режим для нов�
 roadmap-goal-vampires-name = Вампиры
 roadmap-goal-vampires-desc = Антагонист, питающийся кровью экипажа.
 
-roadmap-goal-pirates-name = Пираты
-roadmap-goal-pirates-desc = Отряд космических пиратов, нападающих на станцию ради добычи.
+roadmap-goal-pirates-name = Пираты (реворк)
+roadmap-goal-pirates-desc = Переработанный пиратский режим: бухта, контракты, дублоны, ранги, чёрный рынок и пиратская верфь на 9 шаттлов.
+
+roadmap-goal-clockwork-cult-name = Культ Ратвара
+roadmap-goal-clockwork-cult-desc = Новый командный антагонист со скрытой базой, экономикой энергии, призывом Заводного Юстициара.
+
+roadmap-goal-storyteller-rework-name = Доработка Рассказчика
+roadmap-goal-storyteller-rework-desc = Три самодостаточных режима (Спокойный, Классический со стартовым «Секретом», Безумный) и переработка оценки стресса и силы станции.
+
+roadmap-goal-abductors-rework-name = Реворк абдукторов
+roadmap-goal-abductors-rework-desc = Обновлённые гизмо, маскировка, коммуникатор жертв, проекторы, арсенал, шаттл и ролевые цели похитителей.
+
+roadmap-goal-second-hand-traitor-name = Б/у снаряжение предателя
+roadmap-goal-second-hand-traitor-desc = Отдельный раздел аплинка с дешёвыми поношенными стволами, взрывчаткой и гаджетами с возможными дефектами.
+
+roadmap-goal-research-theft-name = Кража технологий и расширение РНД
+roadmap-goal-research-theft-desc = Сифон данных для похищения технологий, самодельный сервер РНД, восстановление исследований и новые технологии 3-го уровня.
+
+roadmap-goal-clown-antag-name = Клоун-антагонист без неуклюжести
+roadmap-goal-clown-antag-desc = Врождённая неуклюжесть клоуна отключается, пока персонаж является любым антагонистом.
+
+roadmap-goal-firing-pins-name = Ударники и лазерные кристаллы
+roadmap-goal-firing-pins-desc = Оружие требует подходящий ударник или лазерный кристалл с фракционными и зональными ограничениями.
+
+roadmap-goal-gun-mechanics-name = Новые механики оружия и модификации СБ
+roadmap-goal-gun-mechanics-desc = Ленточное питание и затвор, многоразовые комплекты улучшений оружия и брони СБ, спидлоадеры, АШ-13 и ребаланс тайзеров.
+
+roadmap-goal-barricades-name = Укрытия и баррикады
+roadmap-goal-barricades-desc = Опрокидывание столов и автоматов, перехват пуль и лучей невысокими укрытиями, перелезание и разрушаемость.
+
+roadmap-goal-mech-reactors-name = Реакторы мехов
+roadmap-goal-mech-reactors-desc = Сменные реакторы для постоянного питания мехов, прямое питание энергетического оружия и механика перегрева.
+
+roadmap-goal-confusion-name = Механика смятения
+roadmap-goal-confusion-desc = Статус-эффект дезориентации шагов от шокеров, вспышек, поскальзывания, газов и передозировок.
+
+roadmap-goal-shuttle-purchase-name = Верфи и тикеты утилизаторов
+roadmap-goal-shuttle-purchase-desc = Контракты с тикетами и рангами утилизаторов, покупка и продажа шаттлов для утилизаторов, СБ и пиратов.
+
+roadmap-goal-ats-return-name = Возвращение АТС
+roadmap-goal-ats-return-desc = Возврат Автоматической Торговой Станции в экономику смены с изолированными счетами и комиссией 25%.
+
+roadmap-goal-temporal-anomaly-name = Временная аномалия
+roadmap-goal-temporal-anomaly-desc = Новая аномалия с полем замедления времени, откатом состояния объектов и коллапсом при сверхкритике.
+
+roadmap-goal-camera-rework-name = Возвращение фотографии и полароид
+roadmap-goal-camera-rework-desc = Безопасная серверная съёмка, полароид со сменными кассетами, камера-вспышка, отправка в КПК и печать на ксероксе.
+
+roadmap-goal-silicon-ai-borgs-name = ИИ и привязка боргов
+roadmap-goal-silicon-ai-borgs-desc = Привязка боргов к конкретному ИИ, синхронизация законов, панель управления и общий фотоальбом.
+
+roadmap-goal-lighting-rework-name = Освещение и пост-эффекты
+roadmap-goal-lighting-rework-desc = Глобальное освещение, тонмаппинг, блум, отражения на мокрых полах, марево и пресеты графики.
+
+roadmap-goal-particles-name = Система частиц
+roadmap-goal-particles-desc = Единая система визуальных частиц для искр, брызг, огня, аномалий и растворов с настройкой качества.
+
+roadmap-goal-parallax-rework-name = Космос и небесные явления
+roadmap-goal-parallax-rework-desc = Процедурные звёздные поля, туманности, галактики, чёрные дыры и динамические небесные события.
+
+roadmap-goal-popups-rework-name = Попапы, эмоции и урон
+roadmap-goal-popups-rework-desc = Обновлённые плашки попапов, эмоции над головой, разбивка урона по типам с иконками и гибкая настройка.
+
+roadmap-goal-announcements-tts-name = Станционные динамики и TTS
+roadmap-goal-announcements-tts-desc = Выбор ближайшего динамика без эха, очередь сирен и речи, голос кода «Эпсилон», громкость оповещений и фиксы TTS.
+
+roadmap-goal-options-menu-name = Меню настроек Sunrise
+roadmap-goal-options-menu-desc = Отдельное окно настроек форка с 7 разделами, вынесенными биндами и зависимостями опций.
+
+roadmap-goal-lobby-rework-name = Обновление лобби и эмодзи
+roadmap-goal-lobby-rework-desc = Виджет топа игроков по времени, обновлённая компоновка лобби и улучшенное окно эмодзи в чатах.
+
+roadmap-goal-sponsor-personalization-name = Персонализация спонсоров и TTS в лобби
+roadmap-goal-sponsor-personalization-desc = Окно настроек спонсора с титулами, цветами, градиентами ника, эмодзи и озвучкой сообщений в лобби.
+
+roadmap-goal-surveys-name = Внутриигровые опросы и петиции
+roadmap-goal-surveys-desc = Система анкет по плейтестам, быстрых голосований и петиций игроков прямо в лобби.
 
 roadmap-goal-alt-jobs-name = Альтернативные должности
 roadmap-goal-alt-jobs-desc = Новые альтернативные должности ролей для разнообразия игрового процесса.

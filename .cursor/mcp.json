@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "ss14-sunrise": {
+      "command": "uv",
+      "args": [
+        "--directory",
+        "Tools/_sunrise/ss14-mcp",
+        "run",
+        "python",
+        "-m",
+        "ss14_mcp.server"
+      ]
+    }
+  }
+}

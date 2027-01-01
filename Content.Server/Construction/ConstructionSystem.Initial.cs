@@ -461,6 +461,12 @@ namespace Content.Server.Construction
 
             var location = GetCoordinates(ev.Location);
 
+            if (!location.IsValid(EntityManager) || !double.IsFinite(ev.Angle.Theta))
+            {
+                Cleanup();
+                return;
+            }
+
             // Sunrise-start
             if (HasComp<UnbuildableGridComponent>(location.EntityId))
             {
@@ -544,7 +550,7 @@ namespace Content.Server.Construction
                     constructionGraph,
                     edge,
                     targetNode,
-                    GetCoordinates(ev.Location),
+                    location,
                     constructionPrototype.CanRotate ? ev.Angle : Angle.Zero) is not {Valid: true} structure)
             {
                 Cleanup();
