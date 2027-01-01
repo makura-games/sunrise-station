@@ -14,7 +14,7 @@
     amount: 6
     whitelist:
       tags:
-      - SovietDamagedIDCardExped
+      - SunriseSovietDamagedIDCardExped
 
 - type: cargoBounty
   id: SunriseBountySalvageSovietDamagedOfficerIDCardsCollector
@@ -32,7 +32,7 @@
     amount: 3
     whitelist:
       tags:
-      - SovietDamagedIDCardsOfficerExped
+      - SunriseSovietDamagedIDCardsOfficerExped
 
 # Отключено до появления реакторов мехов в экспедициях.
 # - type: cargoBounty
@@ -57,7 +57,7 @@
 # Tier 1
 
 - type: cargoBounty
-  id: BountySalvageRawXenoMeat
+  id: SunriseBountySalvageRawXenoMeat
   reward: 7500
   itemRewards:
   - stack: SalvageTicket
@@ -72,14 +72,14 @@
       amount: 10
       whitelist:
         tags:
-          - RawXenoMeat
+          - SunriseRawXenoMeat
 
 - type: cargoBounty
-  id: BountyProtolatheMachineBoard
-  reward: 7500
+  id: SunriseBountyProtolatheMachineBoard
+  reward: 2500
   itemRewards:
   - stack: SalvageTicket
-    amount: 1000
+    amount: 100
   description: bounty-description-salvage-protolathe
   group: SalvageJobTier1
   sprite:
@@ -90,10 +90,10 @@
       amount: 1
       whitelist:
         tags:
-          - Protolathe
+          - SunriseProtolathe
 
 - type: cargoBounty
-  id: BountySalvageSpaceBearHide
+  id: SunriseBountySalvageSpaceBearHide
   reward: 7500
   itemRewards:
   - stack: SalvageTicket
@@ -108,10 +108,10 @@
       amount: 1
       whitelist:
         tags:
-          - SpaceBearHide
+          - SunriseSpaceBearHide
 
 - type: cargoBounty
-  id: BountySalvageCubanCarp
+  id: SunriseBountySalvageCubanCarp
   reward: 7500
   itemRewards:
   - stack: SalvageTicket
@@ -131,7 +131,7 @@
 # Tier 2
 
 - type: cargoBounty
-  id: BountySalvageBandolier
+  id: SunriseBountySalvageBandolier
   reward: 12500
   itemRewards:
   - stack: SalvageTicket
@@ -146,10 +146,10 @@
       amount: 3
       whitelist:
         tags:
-          - Bandolier
+          - SunriseBandolier
 
 - type: cargoBounty
-  id: BountySalvageCommieDT
+  id: SunriseBountySalvageCommieDT
   reward: 12500
   itemRewards:
   - stack: SalvageTicket
@@ -164,10 +164,10 @@
       amount: 12
       whitelist:
         tags:
-          - CommieDT
+          - SunriseCommieDT
 
 - type: cargoBounty
-  id: BountySalvageVodkizine
+  id: SunriseBountySalvageVodkizine
   reward: 12500
   itemRewards:
   - stack: SalvageTicket
@@ -182,10 +182,10 @@
       amount: 3
       whitelist:
         tags:
-          - Vodkizine
+          - SunriseVodkizine
 
 - type: cargoBounty
-  id: BountySalvageMop
+  id: SunriseBountySalvageMop
   reward: 12500
   itemRewards:
   - stack: SalvageTicket
@@ -203,7 +203,7 @@
           - MopAdv
 
 - type: cargoBounty
-  id: BountySalvageCommieWeapons
+  id: SunriseBountySalvageCommieWeapons
   reward: 12500
   itemRewards:
   - stack: SalvageTicket
@@ -218,10 +218,10 @@
       amount: 5
       whitelist:
         tags:
-          - CommieBasicWeapon
+          - SunriseCommieBasicWeapon
 
 - type: cargoBounty
-  id: BountySalvageKeg
+  id: SunriseBountySalvageKeg
   reward: 12500
   itemRewards:
   - stack: SalvageTicket
@@ -236,7 +236,7 @@
       amount: 1
       whitelist:
         tags:
-          - Keg
+          - SunriseKeg
 
 - type: cargoBounty
   id: SunriseBountySalvageSKM
@@ -256,11 +256,10 @@
       tags:
       - SunriseSalvageSKM
 
-
 # Tier 3
 
 - type: cargoBounty
-  id: BountySalvageCloning
+  id: SunriseBountySalvageCloning
   reward: 20000
   itemRewards:
   - stack: SalvageTicket
@@ -275,10 +274,10 @@
       amount: 2
       whitelist:
         tags:
-          - Cloning
+          - SunriseCloning
 
 - type: cargoBounty
-  id: BountySalvageDragon
+  id: SunriseBountySalvageDragon
   reward: 20000
   itemRewards:
   - stack: SalvageTicket
@@ -293,10 +292,10 @@
       amount: 2
       whitelist:
         tags:
-          - DragonMeat
+          - SunriseDragonMeat
 
 - type: cargoBounty
-  id: BountySalvageAKMS
+  id: SunriseBountySalvageAKMS
   reward: 20000
   itemRewards:
   - stack: SalvageTicket
@@ -311,7 +310,7 @@
       amount: 5
       whitelist:
         tags:
-          - CommieAdvancedWeapon
+          - SunriseCommieAdvancedWeapon
 
 - type: cargoBounty
   id: SunriseBountySalvageUSSPModernWeapon

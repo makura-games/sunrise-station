@@ -1,35 +1,35 @@
 - type: Tag
-  id: RawXenoMeat
+  id: SunriseRawXenoMeat
 
 - type: Tag
-  id: DragonMeat
+  id: SunriseDragonMeat
 
 - type: Tag
-  id: SpaceBearHide
+  id: SunriseSpaceBearHide
 
 - type: Tag
-  id: Bandolier
+  id: SunriseBandolier
 
 - type: Tag
-  id: CommieDT
+  id: SunriseCommieDT
 
 - type: Tag
-  id: Vodkizine
+  id: SunriseVodkizine
 
 - type: Tag
-  id: Protolathe
+  id: SunriseProtolathe
 
 - type: Tag
-  id: Cloning
+  id: SunriseCloning
 
 - type: Tag
-  id: CommieBasicWeapon
+  id: SunriseCommieBasicWeapon
 
 - type: Tag
-  id: CommieAdvancedWeapon
+  id: SunriseCommieAdvancedWeapon
 
 - type: Tag
-  id: Keg
+  id: SunriseKeg
 
 - type: Tag
   id: SunriseSalvageSKM

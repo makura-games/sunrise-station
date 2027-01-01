@@ -674,16 +674,16 @@
   id: SovietPinsExped
 
 - type: Tag
-  id: SovietDamagedIDCardExped
+  id: SunriseSovietDamagedIDCardExped
 
 - type: Tag
-  id: SovietDamagedIDCardsSoldierExped
+  id: SunriseSovietDamagedIDCardsSoldierExped
 
 - type: Tag
-  id: SovietDamagedIDCardsOfficerExped
+  id: SunriseSovietDamagedIDCardsOfficerExped
 
 - type: Tag
-  id: SovietDamagedIDCardsCaptainExped
+  id: SunriseSovietDamagedIDCardsCaptainExped
 
 - type: Tag
   id: SovietWarehouse

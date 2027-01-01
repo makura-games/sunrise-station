@@ -2,6 +2,7 @@ using Content.Shared.Stacks;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
+// ReSharper disable once CheckNamespace
 namespace Content.Shared.Cargo.Prototypes;
 
 /// <summary>

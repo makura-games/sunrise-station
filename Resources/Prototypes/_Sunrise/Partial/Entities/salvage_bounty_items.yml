@@ -5,7 +5,7 @@
     tags:
     - Raw
     - Meat
-    - RawXenoMeat
+    - SunriseRawXenoMeat
 
 - type: !PartialOnly entity
   id: FoodMeatDragon
@@ -14,14 +14,15 @@
     tags:
     - Raw
     - Meat
-    - DragonMeat
+    - SunriseDragonMeat
 
 - type: !PartialOnly entity
   id: MaterialHideBear
   components:
   - type: Tag
     tags:
-    - SpaceBearHide
+    - RawMaterial
+    - SunriseSpaceBearHide
 
 - type: !PartialOnly entity
   id: ProtolatheMachineCircuitboard
@@ -29,7 +30,7 @@
   - type: Tag
     tags:
     - Board
-    - Protolathe
+    - SunriseProtolathe
 
 - type: !PartialOnly entity
   id: ProtolatheHyperConvectionMachineCircuitboard
@@ -37,7 +38,7 @@
   - type: Tag
     tags:
     - Board
-    - Protolathe
+    - SunriseProtolathe
 
 - type: !PartialOnly entity
   id: CloningPodMachineCircuitboard
@@ -45,7 +46,7 @@
   - type: Tag
     tags:
     - Board
-    - Cloning
+    - SunriseCloning
 
 - type: !PartialOnly entity
   id: CloningConsoleComputerCircuitboard
@@ -53,21 +54,21 @@
   - type: Tag
     tags:
     - Board
-    - Cloning
+    - SunriseCloning
 
 - type: !PartialOnly entity
   id: WeaponSniperMosin
   components:
   - type: Tag
     tags:
-    - CommieBasicWeapon
+    - SunriseCommieBasicWeapon
 
 - type: !PartialOnly entity
   id: WeaponRifleAk
   components:
   - type: Tag
     tags:
-    - CommieAdvancedWeapon
+    - SunriseCommieAdvancedWeapon
 
 - type: !PartialOnly entity
   id: NuclearBombKeg
@@ -106,13 +107,8 @@
         - Book
   - type: Tag
     tags:
-    - Keg
-
-
-
-
-
-
+    - Structure
+    - SunriseKeg
 
 - type: !PartialOnly entity
   id: WeaponLightMachineGunDP28

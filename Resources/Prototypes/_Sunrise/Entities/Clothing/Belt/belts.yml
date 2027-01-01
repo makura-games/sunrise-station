@@ -470,7 +470,7 @@
   description: Smells of oil, sweat, and questionable decisions.
   components:
   - type: Tag
-    tags: [ Bandolier ]
+    tags: [ WhitelistChameleon, SunriseBandolier ]
   - type: Sprite
     sprite: _Sunrise/Clothing/Belt/soviet_bandolier.rsi
   - type: Clothing
