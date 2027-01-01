@@ -1,0 +1,21 @@
+<!--
+  Включает в сборке предупреждения о неиспользуемых using (IDE0005). Подключается только для проверки PR:
+  dotnet build "-p:CustomAfterMicrosoftCommonTargets=<полный путь к этому файлу>"
+-->
+<Project>
+  <Target Name="ReportUnusedUsings" BeforeTargets="CoreCompile" Condition="$(MSBuildProjectName.StartsWith('Content.'))">
+    <PropertyGroup>
+      <!-- Соседние using анализатор объединяет в одно сообщение, без конца диапазона видна только первая строка. -->
+      <ErrorEndLocation>true</ErrorEndLocation>
+      <!-- Вместе с IDE0005 приходят форматирование, имена и проверка XML-документации, здесь они не нужны. -->
+      <NoWarn>$(NoWarn);IDE0055;IDE1006;CS0419;CS1570;CS1571;CS1572;CS1573;CS1574;CS1580;CS1581;CS1584;CS1587;CS1589;CS1590;CS1591;CS1592;CS1658;CS1710;CS1711;CS1712;CS1723;CS1734</NoWarn>
+    </PropertyGroup>
+    <ItemGroup>
+      <Analyzer Include="$(MSBuildSDKsPath)/Microsoft.NET.Sdk/codestyle/cs/Microsoft.CodeAnalysis.CodeStyle.dll" />
+      <Analyzer Include="$(MSBuildSDKsPath)/Microsoft.NET.Sdk/codestyle/cs/Microsoft.CodeAnalysis.CSharp.CodeStyle.dll" />
+      <EditorConfigFiles Include="$(MSBuildThisFileDirectory)build_warnings.globalconfig" />
+      <!-- Без разбора документации компилятор не видит using, который нужен только в cref. -->
+      <DocFileItem Include="$(IntermediateOutputPath)$(AssemblyName).xml" />
+    </ItemGroup>
+  </Target>
+</Project>

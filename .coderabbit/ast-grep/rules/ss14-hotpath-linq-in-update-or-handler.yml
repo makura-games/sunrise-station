@@ -1,7 +1,7 @@
 id: ss14-hotpath-linq-in-update-or-handler
 language: CSharp
 severity: warning
-message: "Avoid LINQ-style chains in `Update()` and frequently raised handlers on hot paths."
+message: "Не используйте LINQ в `Update()` и обработчиках, которые вызываются часто."
 note: "Per `ss14-standard-optimizations`, prefer explicit loops, early exits, and cache-friendly code in hot ECS paths."
 files:
   - "Content.*/**/*System*.cs"

@@ -1,7 +1,7 @@
 id: ss14-yaml-description-fallback-must-not-contain-cyrillic
 language: Yaml
 severity: error
-message: "YAML prototype fallback `description` must stay in English per `ss14-naming-conventions`."
+message: "Запасной `description` в прототипе пишется на английском, русский текст лежит в FTL."
 note: "Use English fallback text in YAML and move non-English player-facing text to FTL localization."
 files:
   - "Resources/Prototypes/**/*.yml"
