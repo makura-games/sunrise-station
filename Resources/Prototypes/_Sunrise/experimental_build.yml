@@ -1,0 +1,10 @@
+# Окно уведомления об экспериментальном билде (единое, не привязано к конкретному серверу).
+# Активация на сервере: experimental_build.notice_id = "SunriseExperimentalBuild".
+# Карточки нововведений (type: experimentalBuildFeature) собираются автоматически по полю notice.
+
+- type: experimentalBuildNotice
+  id: SunriseExperimentalBuild
+  windowTitle: sunrise-experimental-build-window-title
+  title: sunrise-experimental-build-title
+  description: sunrise-experimental-build-desc
+  closeDelay: 5
