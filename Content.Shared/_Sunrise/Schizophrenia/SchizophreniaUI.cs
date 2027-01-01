@@ -20,21 +20,3 @@ public sealed class SchizophreniaOpenAdminUiEvent : EntityEventArgs
         Target = target;
     }
 }
-
-/// <summary>
-/// Сетевое событие от клиента админа на сервер для запуска галлюцинации у выбранной цели.
-/// </summary>
-[Serializable, NetSerializable]
-public sealed class SchizophreniaAdminTriggerEvent : EntityEventArgs
-{
-    public NetEntity Target;
-    public HallucinationType Type;
-    public string? CustomText;
-
-    public SchizophreniaAdminTriggerEvent(NetEntity target, HallucinationType type, string? customText = null)
-    {
-        Target = target;
-        Type = type;
-        CustomText = customText;
-    }
-}
