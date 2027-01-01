@@ -13,11 +13,6 @@ public sealed partial class ChameleonClothingSystem
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private HolidaySystem _holiday = default!;
 
-    private void InitializeSunriseHoliday()
-    {
-        SubscribeLocalEvent<ChameleonClothingComponent, AppearanceChangeEvent>(OnHolidayAppearanceChange);
-    }
-
     private void OnHolidayAppearanceChange(Entity<ChameleonClothingComponent> ent, ref AppearanceChangeEvent args)
     {
         ApplyHolidayVisuals(ent.Owner, ent.Comp, args.Component);

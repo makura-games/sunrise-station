@@ -13,7 +13,7 @@ public sealed partial class ChameleonClothingSystem : SharedChameleonClothingSys
     {
         base.Initialize();
         SubscribeLocalEvent<ChameleonClothingComponent, AfterAutoHandleStateEvent>(HandleState);
-        InitializeSunriseHoliday(); // Sunrise added - применяем праздничные спрайты к хамелеону
+        SubscribeLocalEvent<ChameleonClothingComponent, AppearanceChangeEvent>(OnHolidayAppearanceChange); // Sunrise added - применяем праздничные спрайты к хамелеону
 
         PrepareAllVariants();
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnProtoReloaded);
