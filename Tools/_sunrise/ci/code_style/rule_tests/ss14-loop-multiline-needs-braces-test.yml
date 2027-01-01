@@ -1,0 +1,73 @@
+id: ss14-loop-multiline-needs-braces
+valid:
+  - |
+    class A
+    {
+        void F()
+        {
+            foreach (var item in items)
+                Delete(item);
+        }
+    }
+  - |
+    class A
+    {
+        void F()
+        {
+            foreach (var item in items)
+            {
+                if (Exists(item))
+                    Delete(item);
+            }
+        }
+    }
+  - |
+    class A
+    {
+        void F()
+        {
+            while (query.MoveNext(out var uid, out _))
+                count++;
+        }
+    }
+invalid:
+  - |
+    class A
+    {
+        void F()
+        {
+            foreach (var item in items)
+                if (Exists(item))
+                    Delete(item);
+        }
+    }
+  - |
+    class A
+    {
+        void F()
+        {
+            for (var i = 0; i < count; i++)
+                Check(items[i],
+                    "unknown");
+        }
+    }
+  - |
+    class A
+    {
+        void F()
+        {
+            foreach (var course in courses
+                         .Where(course => course.Restricted))
+                Remove(course);
+        }
+    }
+  - |
+    class A
+    {
+        void F()
+        {
+            while (queue.TryDequeue(out var item))
+                // Предмет мог быть удалён раньше.
+                TryDelete(item);
+        }
+    }

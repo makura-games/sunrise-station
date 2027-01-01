@@ -1,0 +1,23 @@
+id: ss14-timer-spawn
+valid:
+  - |
+    public sealed partial class ASystem : EntitySystem
+    {
+        private void F() { _timer.Start(); Spawn(proto, coords); }
+    }
+invalid:
+  - |
+    public sealed partial class ASystem : EntitySystem
+    {
+        private void F() { Timer.Spawn(TimeSpan.FromSeconds(1), () => Del(uid)); }
+    }
+  - |
+    public sealed partial class ASystem : EntitySystem
+    {
+        private void F() { Robust.Shared.Timing.Timer.Spawn(0, Die); }
+    }
+  - |
+    public sealed partial class ASystem : EntitySystem
+    {
+        private void F(EntityUid uid) { uid.SpawnTimer(100, () => Del(uid)); }
+    }
