@@ -1,7 +1,6 @@
 using Content.Shared._Sunrise.Construction;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Popups;
-using Robust.Shared.Localization;
 
 namespace Content.Server._Sunrise.Construction;
 
@@ -13,16 +12,7 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
 
-    /// <summary>
-    /// Инициализирует сетевые подписки системы чертежа.
-    /// </summary>
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeNetworkEvent<SaveBlueprintGhostsEvent>(OnSaveBlueprintGhosts);
-    }
-
+    [SubscribeNetworkEvent]
     private void OnSaveBlueprintGhosts(SaveBlueprintGhostsEvent msg, EntitySessionEventArgs args)
     {
         if (args.SenderSession.AttachedEntity is not { } user)
@@ -80,6 +70,7 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
         ent.Comp.Entries = validEntries;
         Dirty(ent);
 
+        // Server-only: уведомление игрока после серверной валидации и сохранения записей чертежа
         _popup.PopupEntity(
             Loc.GetString("construction-blueprint-saved", ("count", ent.Comp.Entries.Count)),
             user,

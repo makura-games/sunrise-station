@@ -40,6 +40,7 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SpriteSystem _sprite = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
+    [Dependency] private EntityQuery<SpriteComponent> _spriteQuery = default!;
 
     private EntityUid? _activeBlueprint;
     private readonly List<ActiveBlueprintGhost> _activeGhosts = new();
@@ -131,7 +132,7 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
 
             var canBuild = hasGrid && CanPlaceGhost(bpComp, item.Prototype, targetCoords, targetDir, user, gridUid, grid!);
 
-            if (TryComp<SpriteComponent>(item.GhostUid, out var sprite))
+            if (_spriteQuery.TryComp(item.GhostUid, out var sprite))
                 _sprite.SetColor((item.GhostUid, sprite), canBuild ? bpComp.ValidGhostColor : bpComp.InvalidGhostColor);
         }
     }
@@ -340,7 +341,7 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
             _transform.SetCoordinates(item.GhostUid, item.OriginalCoords);
             _transform.SetLocalRotation(item.GhostUid, item.OriginalDir.ToAngle());
 
-            if (TryComp<SpriteComponent>(item.GhostUid, out var sprite))
+            if (_spriteQuery.TryComp(item.GhostUid, out var sprite))
                 _sprite.SetColor((item.GhostUid, sprite), bpComp.ValidGhostColor);
 
             remaining.Add(item);
@@ -425,7 +426,7 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
     /// Проецирует призраки строительства из чертежа на сетку станции или запускает режим их переноса под курсором.
     /// </summary>
     /// <returns>Возвращает true, если проекция или режим переноса успешно запущены.</returns>
-    public bool TryDeploy(Entity<ConstructionBlueprintComponent> ent, EntityUid user)
+        public bool TryDeploy(Entity<ConstructionBlueprintComponent> ent, EntityUid user)
     {
         if (!CanUseBlueprint(user, out var gridUid) || !TryComp<MapGridComponent>(gridUid, out var grid))
             return false;
@@ -531,7 +532,7 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
 
             if (_construction.TryGetRecipePrototype(proto.ID, out var targetProtoId) &&
                 _proto.TryIndex<EntityPrototype>(targetProtoId, out var targetProto) &&
-                TryComp<SpriteComponent>(previewUid, out var sprite))
+                _spriteQuery.TryComp(previewUid, out var sprite))
             {
                 if (targetProto.TryComp(out IconComponent? icon, EntityManager.ComponentFactory))
                 {
@@ -566,6 +567,7 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString("construction-blueprint-moving"), user, user);
         return true;
     }
+
     private bool OnRotateClockwise(in PointerInputCmdHandler.PointerInputCmdArgs args)
     {
         if (!_isMoving)
