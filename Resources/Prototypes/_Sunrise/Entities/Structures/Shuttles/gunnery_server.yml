@@ -1,0 +1,64 @@
+- type: entity
+  id: SunriseGunneryServer
+  parent: [ BaseMachinePowered, ConstructibleMachine ]
+  name: fire assist mainframe
+  description: A specialized computer designed to synchronize a variety of weapon systems and a vessel's astronav data.
+  components:
+    - type: SunriseGunneryServer
+    - type: Machine
+      board: SunriseGunneryServerCircuitboard
+    - type: Sprite
+      sprite: _Starlight/Structures/Machines/gunneryserver.rsi
+      snapCardinals: true
+      layers:
+        - state: off
+        - state: on
+          visible: false
+          map: ["enum.PowerDeviceVisualLayers.Powered"]
+        - state: lights
+          shader: unshaded
+          visible: false
+          map: ["lights"]
+    - type: ApcPowerReceiver
+      powerLoad: 200
+    - type: ExtensionCableReceiver
+    - type: Appearance
+    - type: GenericVisualizer
+      visuals:
+        enum.PowerDeviceVisuals.Powered:
+          enum.PowerDeviceVisualLayers.Powered:
+            True: { visible: true }
+            False: { visible: false }
+          lights:
+            True: { visible: true }
+            False: { visible: false }
+    - type: Destructible
+      thresholds:
+        - trigger: !type:DamageTrigger
+            damage: 600
+          behaviors:
+            - !type:DoActsBehavior
+              acts: ["Destruction"]
+        - trigger: !type:DamageTrigger
+            damage: 300
+          behaviors:
+            - !type:DoActsBehavior
+              acts: ["Destruction"]
+            - !type:PlaySoundBehavior
+              sound:
+                collection: MetalGlassBreak
+            - !type:SpawnEntitiesBehavior
+              spawn:
+                SheetSteel1:
+                  min: 1
+                  max: 2
+    - type: AmbientOnPowered
+    - type: AmbientSound
+      volume: -9
+      range: 5
+      enabled: false
+      sound:
+        path: /Audio/Ambience/Objects/server_fans.ogg
+    - type: Anchorable
+      flags:
+      - Anchorable

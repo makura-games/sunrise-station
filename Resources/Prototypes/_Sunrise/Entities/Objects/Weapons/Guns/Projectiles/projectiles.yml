@@ -1058,6 +1058,11 @@
   parent: BaseBulletTrigger
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunriseProximityIntercept
+    radius: 0.6
+    centerChance: 1
+    edgeChance: 0.1
+    detonateOnProximity: true
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
     scale: 0.5, 0.5
@@ -1089,6 +1094,9 @@
   parent: BaseBulletTrigger
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunriseProximityIntercept
+    radius: 0.25
+    centerChance: 0.25
   - type: Sprite
     sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
     scale: 0.5, 0.5
@@ -1120,6 +1128,9 @@
   parent: BulletAntiMateriel
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunriseProximityIntercept
+    radius: 0.25
+    centerChance: 0.25
   - type: RadarBlip
     color: "#FF6A6A"
     scale: 0.3
@@ -1132,6 +1143,9 @@
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunriseProximityIntercept
+    radius: 0.25
+    centerChance: 0.25
   - type: Projectile
     damage:
       types:
@@ -1140,19 +1154,6 @@
         Slash: 10
   - type: StaminaDamageOnCollide
     damage: 40
-
-- type: entity
-  id: BulletGrenadeFragArtillery
-  parent: BulletGrenadeFrag
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: SpawnOnDespawn
-    prototype: BulletGrenadeFragArtillerySelfExplode
-  - type: RadarBlip
-    color: "#9ACD32"
-    scale: 0.6
-    shape: Square
-    requireInSpace: true
 
 - type: entity
   id: BulletGrenadeBatonArtillery
@@ -1177,33 +1178,6 @@
     scale: 0.6
     shape: Square
     requireInSpace: true
-
-- type: entity
-  id: BulletGrenadeFragArtillerySelfExplode
-  name: frag grenade
-  suffix: self-explode, NOW
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: TriggerOnSpawn
-    keyOut: trigger
-  - type: ExplodeOnTrigger
-    keysIn:
-    - trigger
-  - type: Explosive
-    explosionType: Default
-    totalIntensity: 50
-    intensitySlope: 1
-    maxIntensity: 5
-    canCreateVacuum: false
-  - type: ContainerContainer
-    containers:
-      cluster-payload: !type:Container
-  - type: ProjectileGrenade
-    triggerKey: trigger
-    fillPrototype: BulletArtilleryShapnelShort
-    capacity: 30
-  - type: TimedDespawn
-    lifetime: 0.25
 
 - type: entity
   id: BulletGrenadeBlastArtillerySelfExplode
@@ -1494,8 +1468,6 @@
       types:
         Blunt: 5
         Structural: 5
-  - type: TimedDespawn
-    lifetime: 0.22 # roughly 5.5 tiles
   - type: GatheringProjectile
     chance: 0.5
   - type: StaminaDamageOnCollide
@@ -1509,23 +1481,42 @@
   - type: Projectile
     damage:
       types:
-        Blunt: 10
-        Structural: 10
+        Blunt: 4
+        Structural: 4
   - type: GatheringProjectile
     chance: 0.2
-  - type: StaminaDamageOnCollide
-    damage: 3
+  - type: TimedDespawn
+    lifetime: 0.2 # roughly 5.5 tiles
 
 - type: entity
   id: BulletKineticWeakSpread
   categories: [ HideSpawnMenu ]
   parent: PelletKineticWeak
   components:
+  - type: Sprite
+    scale: 0.85,0.85
   - type: ProjectileSpread
     proto: PelletKineticWeak
-    count: 6
+    count: 5
     spread: 20
+
+- type: entity
+  id: SunriseBulletKineticChain
+  parent: BulletKineticWeak
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    scale: 0.9,0.9
+  - type: Projectile
+    damage:
+      types:
+        Blunt: 9
+        Structural: 9
+  - type: TimedDespawn
+    lifetime: 0.5
+
 # end region PKA
+
 # Тяжёлый лазерный снаряд Sunrise, ранее находившийся в vanilla projectiles.yml.
 - type: entity
   id: BulletLaserDestroy

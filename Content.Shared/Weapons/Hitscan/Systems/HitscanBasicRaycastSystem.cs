@@ -64,11 +64,15 @@ public sealed partial class HitscanBasicRaycastSystem : EntitySystem
             : rayCastResults.FirstOrNull(hit => hit.HitEntity == target
                                                 || CompOrNull<RequireProjectileTargetComponent>(hit.HitEntity)?.Active != true);
 
-        // Sunrise edit start - проверяем отрезок импульса и перехватываем луч в полях замедления
+        // Sunrise added start - учитываем укрытия перед ограничением hitscan
+        var ignored = vehicle ?? shooter;
+        if (!_container.IsEntityOrParentInContainer(shooter))
+            result = FindCoverHit(ent.Owner, shooter, ignored, target, mapCords, args.ShotDirection, result, maxDistance);
+        // Sunrise added end
+
         var distanceTried = result?.Distance ?? maxDistance;
         if (StopHitscanForTimeDilation(ent.Owner, ref args, maxDistance, distanceTried, result.HasValue))
             return;
-        // Sunrise edit end
 
         // Do visuals without an event. They should always happen and putting it on the attempt event is weird!
         // If more stuff gets added here, it should probably be turned into an event.

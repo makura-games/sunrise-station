@@ -80,9 +80,9 @@
   productEntity: C4
   discountCategory: veryRareDiscounts
   discountDownTo:
-    Telecrystal: 1
+    Telecrystal: 0 # Sunrise edit - редкая бесплатная С-4
   cost:
-    Telecrystal: 2
+    Telecrystal: 1 # Sunrise edit - снижаем стоимость С-4
   categories:
   - UplinkExplosives
 
@@ -103,7 +103,7 @@
     whitelist:
       tags:
       - NukeOpsUplink
-      - LoneOpsUplink #Sunrise added
+      - LoneOpsUplink # Sunrise added - доступно одинокому оперативнику
 
 - type: listing
   id: UplinkC4Bundle
@@ -112,9 +112,9 @@
   productEntity: ClothingBackpackDuffelSyndicateC4tBundle
   discountCategory: veryRareDiscounts
   discountDownTo:
-    Telecrystal: 8
+    Telecrystal: 4 # Sunrise edit - снижаем минимальную стоимость набора С-4
   cost:
-    Telecrystal: 12 #you're buying bulk so its a 25% discount, so no additional random discount over it
+    Telecrystal: 6 # Sunrise edit - набор С-4 дешевле отдельных зарядов
   categories:
   - UplinkExplosives
 
@@ -135,7 +135,7 @@
   id: UplinkExplodingPen
   name: uplink-exploding-pen-name
   description: uplink-exploding-pen-desc
-  icon: { sprite: /Textures/_Sunrise/Objects/Misc/pens.rsi, state: pen } # Sunrise-Edit
+  icon: { sprite: /Textures/_Sunrise/Objects/Misc/pens.rsi, state: pen } # Sunrise edit - используем спрайт ручки форка
   productEntity: PenExplodingBox
   discountCategory: usualDiscounts
   discountDownTo:
@@ -149,7 +149,7 @@
   id: UplinkSyndicateBomb
   name: uplink-exploding-syndicate-bomb-name
   description: uplink-exploding-syndicate-bomb-desc
-  productEntity: BoxSyndicateBomb # Sunrise-Edit
+  productEntity: BoxSyndicateBomb # Sunrise edit - выдаём бомбу в коробке
   cost:
     Telecrystal: 11
   categories:
@@ -167,7 +167,7 @@
   id: UplinkSyndicateBombNukie
   name: uplink-exploding-syndicate-bomb-name
   description: uplink-exploding-syndicate-bomb-desc
-  productEntity: BoxSyndicateBomb # Sunrise-Edit
+  productEntity: BoxSyndicateBomb # Sunrise edit - выдаём бомбу в коробке
   cost:
     Telecrystal: 11
   categories:

@@ -48,3 +48,5 @@ pirate-bounty-item-gold = золотой слиток
 pirate-bounty-item-plasma-canister = баллон с плазмой
 pirate-bounty-item-hydro-tray = гидропонный лоток
 pirate-bounty-item-enforcer = дробовик Энфорсер
+
+pirate-power-sink-description = { ent-PiratePowerSink.desc }

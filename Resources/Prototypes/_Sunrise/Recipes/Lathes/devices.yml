@@ -55,14 +55,3 @@
     Steel: 1250
     Glass: 500
     Silver: 250
-
-- type: latheRecipe
-  id: WeaponProtoKineticShotgun
-  result: WeaponProtoKineticShotgun
-  categories:
-  - Weapons
-  completetime: 8
-  materials:
-    Steel: 1250
-    Glass: 500
-    Silver: 250

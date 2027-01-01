@@ -854,3 +854,15 @@
 
 - type: Tag
   id: SunriseDiseaseSerum # Используется в заданиях карго на сыворотку
+
+# Исключает нижнее бельё из слотов для хранения в брюках.
+- type: Tag
+  id: Underwear
+- type: Tag
+  id: SunriseGunUpgradeDamageExp
+
+- type: Tag
+  id: SunriseGunUpgradeRangeExp
+
+- type: Tag
+  id: SunriseGunUpgradeReloadSpeedExp

@@ -59,6 +59,10 @@
   name: omega power cage
   description: A high-tier power cage for heavy systems. Designed for extreme output and sustained draw.
   components:
+  - type: Tag
+    tags:
+    - PowerCage
+    - SunrisePowerCageOmega
   - type: Sprite
     sprite: Objects/Power/power_cages.rsi
     layers:

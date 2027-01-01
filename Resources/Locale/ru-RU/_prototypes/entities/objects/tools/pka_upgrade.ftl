@@ -1,4 +1,4 @@
-ent-BasePKAUpgrade = модифицированый комплект ПКУ
+ent-BasePKAUpgrade = модкит ПКУ
     .desc = Модифицированный комплект для протокинетического ускорителя.
 ent-PKAUpgradeDamage = { ent-BasePKAUpgrade } (урон)
     .desc = { ent-BasePKAUpgrade.desc }

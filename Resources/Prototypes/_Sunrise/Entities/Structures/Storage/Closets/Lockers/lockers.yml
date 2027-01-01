@@ -173,10 +173,35 @@
     access: [["SyndicateAgent"]]
 
 - type: entity
-  id: GunSafeSuperweapon
-  parent: GunSafeSunrise
+  id: BaseGunSafeSuperweapon
+  abstract: true
+  parent: ClosetBase
   name: superweapon gun safe
   components:
+  - type: AccessReader
+  - type: Lock
+  - type: LockVisuals
+  - type: Paintable
+    group: Locker
+  - type: Damageable
+    damageModifierSet: PlasteelMod
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Construction
+    graph: GunSafe
+    node: done
+    containers:
+    - entity_storage
+  - type: StaticPrice
+    price: 660
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: EntityStorageVisuals
+    stateBaseClosed: base
+    stateDoorOpen: open
+    stateDoorClosed: door
   - type: Appearance
   - type: Sprite
     sprite: _Sunrise/Structures/Storage/Gunsafes/super.rsi
@@ -205,6 +230,28 @@
         - MachineLayer
 
 - type: entity
+  id: GunSafeSuperweapon
+  parent: BaseGunSafeSuperweapon
+  components:
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 60
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+          params:
+            volume: -6
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 1
+            max: 2
+
+- type: entity
   id: GunSafeSuperweaponBaseSecure
   parent: GunSafeSuperweapon
   suffix: Armory, Locked
@@ -215,7 +262,7 @@
 - type: entity
   id: GunSafeSuperweaponSecureGamma
   description: Heavy reinforced safe delivered from NanoTrasen Smart Arms Division for field testing. Autounlocked at Gamma code.
-  parent: GunSafeSuperweapon
+  parent: BaseGunSafeSuperweapon
   suffix: Gamma, Locked
   components:
   - type: AccessReader

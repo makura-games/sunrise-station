@@ -1,0 +1,567 @@
+- type: entity
+  id: BaseTableFlipped
+  abstract: true
+  components:
+  - type: ProjectileCover
+    blockChance: 0.45
+    pointBlankRange: 1.5
+  - type: Sprite
+    noRot: false
+    layers:
+    - state: flipped_0
+  - type: Icon
+    state: flipped_0
+  - type: IconSmooth
+    mode: Linear
+    base: flipped_
+  - type: PlaceableSurface
+    isPlaceable: false
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        density: 55
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+        - BulletImpassable
+  - type: Tag
+    tags:
+    - ForceNoFixRotations
+
+- type: entity
+  id: TableFlipped
+  parent: [BaseTableFlipped, Table]
+  suffix: Flipped
+  components:
+  - type: FlippedStructure
+    uprightPrototype: Table
+  - type: IconSmooth
+    key: TableFlipped
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Tables/generic.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Tables/generic.rsi
+
+- type: entity
+  id: TableReinforcedFlipped
+  parent: [BaseTableFlipped, TableReinforced]
+  suffix: Flipped
+  components:
+  - type: FlippedStructure
+    uprightPrototype: TableReinforced
+  - type: IconSmooth
+    key: TableReinforcedFlipped
+  - type: ProjectileCover
+    blockChance: 0.6
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Tables/reinforced.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Tables/reinforced.rsi
+
+- type: entity
+  id: TableGlassFlipped
+  parent: [BaseTableFlipped, TableGlass]
+  suffix: Flipped
+  components:
+  - type: FlippedStructure
+    uprightPrototype: TableGlass
+  - type: IconSmooth
+    key: TableGlassFlipped
+  - type: ProjectileCover
+    blockChance: 0.3
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Tables/glass.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Tables/glass.rsi
+
+- type: entity
+  id: TableCardFlipped
+  parent: [BaseTableFlipped, TableCard]
+  suffix: Flipped
+  components:
+  - type: FlippedStructure
+    uprightPrototype: TableCard
+  - type: IconSmooth
+    key: TableCardFlipped
+  - type: ProjectileCover
+    blockChance: 0.15
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Tables/card.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Tables/card.rsi
+
+- type: entity
+  id: TableReinforcedGlassFlipped
+  parent: [BaseTableFlipped, TableReinforcedGlass]
+  suffix: Flipped
+  components:
+  - type: FlippedStructure
+    uprightPrototype: TableReinforcedGlass
+  - type: IconSmooth
+    key: TableReinforcedGlassFlipped
+  - type: ProjectileCover
+    blockChance: 0.5
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Tables/r_glass.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Tables/r_glass.rsi
+
+- type: entity
+  id: TablePlasmaGlassFlipped
+  parent: [BaseTableFlipped, TablePlasmaGlass]
+  suffix: Flipped
+  components:
+  - type: FlippedStructure
+    uprightPrototype: TablePlasmaGlass
+  - type: IconSmooth
+    key: TablePlasmaGlassFlipped
+  - type: ProjectileCover
+    blockChance: 0.5
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Tables/plasma.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Tables/plasma.rsi
+
+- type: entity
+  id: TableBrassFlipped
+  parent: [BaseTableFlipped, TableBrass]
+  suffix: Flipped
+  components:
+  - type: FlippedStructure
+    uprightPrototype: TableBrass
+  - type: IconSmooth
+    key: TableBrassFlipped
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Tables/brass.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Tables/brass.rsi
+
+- type: entity
+  id: TableWoodFlipped
+  parent: [BaseTableFlipped, TableWood]
+  suffix: Flipped
+  components:
+  - type: FlippedStructure
+    uprightPrototype: TableWood
+  - type: IconSmooth
+    key: TableWoodFlipped
+  - type: ProjectileCover
+    blockChance: 0.4
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Tables/wood.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Tables/wood.rsi
+
+- type: entity
+  id: TableCarpetFlipped
+  parent: [BaseTableFlipped, TableCarpet]
+  suffix: Flipped
+  components:
+  - type: Construction
+    graph: FlippedCoveredTable
+    node: covered
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 0.01
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/poster_broken.ogg
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialCloth1:
+            min: 0
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: wood
+  - type: FlippedStructure
+    uprightPrototype: TableCarpet
+  - type: IconSmooth
+    key: TableCarpetFlipped
+  - type: ProjectileCover
+    blockChance: 0.4
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Tables/carpet.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Tables/carpet.rsi
+
+- type: entity
+  id: TableStoneFlipped
+  parent: [BaseTableFlipped, TableStone]
+  suffix: Flipped
+  components:
+  - type: FlippedStructure
+    uprightPrototype: TableStone
+  - type: IconSmooth
+    key: TableStoneFlipped
+  - type: ProjectileCover
+    blockChance: 0.55
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Tables/stone.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Tables/stone.rsi
+
+- type: entity
+  id: TableWebFlipped
+  parent: [BaseTableFlipped, TableWeb]
+  suffix: Flipped
+  components:
+  - type: FlippedStructure
+    uprightPrototype: TableWeb
+  - type: IconSmooth
+    key: TableWebFlipped
+  - type: ProjectileCover
+    blockChance: 0.2
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Tables/web.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Tables/web.rsi
+
+- type: entity
+  id: TableXenoFlipped
+  parent: [BaseTableFlipped, TableXeno]
+  suffix: Flipped
+  components:
+  - type: FlippedStructure
+    uprightPrototype: TableXeno
+  - type: IconSmooth
+    key: TableXenoFlipped
+  - type: ProjectileCover
+    blockChance: 0.5
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Tables/xeno.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Tables/xeno.rsi
+
+- type: entity
+  id: TableFancyBlueFlipped
+  parent: [BaseTableFlipped, TableFancyBlue]
+  suffix: Flipped
+  components:
+  - type: Construction
+    graph: FlippedCoveredTable
+    node: covered
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 0.01
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          FloorCarpetItemBlue:
+            min: 0
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: wood
+  - type: FlippedStructure
+    uprightPrototype: TableFancyBlue
+  - type: IconSmooth
+    key: TableFancyBlueFlipped
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Tables/Fancy/blue.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Tables/Fancy/blue.rsi
+
+- type: entity
+  id: TableFancySkyBlueFlipped
+  parent: [BaseTableFlipped, TableFancySkyBlue]
+  suffix: Flipped
+  components:
+  - type: Construction
+    graph: FlippedCoveredTable
+    node: covered
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 0.01
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          FloorCarpetItemSkyBlue:
+            min: 0
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: wood
+  - type: FlippedStructure
+    uprightPrototype: TableFancySkyBlue
+  - type: IconSmooth
+    key: TableFancySkyBlueFlipped
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Tables/Fancy/skyblue.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Tables/Fancy/skyblue.rsi
+
+- type: entity
+  id: TableFancyCyanFlipped
+  parent: [BaseTableFlipped, TableFancyCyan]
+  suffix: Flipped
+  components:
+  - type: Construction
+    graph: FlippedCoveredTable
+    node: covered
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 0.01
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          FloorCarpetItemCyan:
+            min: 0
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: wood
+  - type: FlippedStructure
+    uprightPrototype: TableFancyCyan
+  - type: IconSmooth
+    key: TableFancyCyanFlipped
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Tables/Fancy/cyan.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Tables/Fancy/cyan.rsi
+
+- type: entity
+  id: TableFancyBlackFlipped
+  parent: [BaseTableFlipped, TableFancyBlack]
+  suffix: Flipped
+  components:
+  - type: Construction
+    graph: FlippedCoveredTable
+    node: covered
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 0.01
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          FloorCarpetItemBlack:
+            min: 0
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: wood
+  - type: FlippedStructure
+    uprightPrototype: TableFancyBlack
+  - type: IconSmooth
+    key: TableFancyBlackFlipped
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Tables/Fancy/black.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Tables/Fancy/black.rsi
+
+- type: entity
+  id: TableFancyRedFlipped
+  parent: [BaseTableFlipped, TableFancyRed]
+  suffix: Flipped
+  components:
+  - type: Construction
+    graph: FlippedCoveredTable
+    node: covered
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 0.01
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          FloorCarpetItemRed:
+            min: 0
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: wood
+  - type: FlippedStructure
+    uprightPrototype: TableFancyRed
+  - type: IconSmooth
+    key: TableFancyRedFlipped
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Tables/Fancy/red.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Tables/Fancy/red.rsi
+
+- type: entity
+  id: TableFancyPurpleFlipped
+  parent: [BaseTableFlipped, TableFancyPurple]
+  suffix: Flipped
+  components:
+  - type: Construction
+    graph: FlippedCoveredTable
+    node: covered
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 0.01
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          FloorCarpetItemPurple:
+            min: 0
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: wood
+  - type: FlippedStructure
+    uprightPrototype: TableFancyPurple
+  - type: IconSmooth
+    key: TableFancyPurpleFlipped
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Tables/Fancy/purple.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Tables/Fancy/purple.rsi
+
+- type: entity
+  id: TableFancyPinkFlipped
+  parent: [BaseTableFlipped, TableFancyPink]
+  suffix: Flipped
+  components:
+  - type: Construction
+    graph: FlippedCoveredTable
+    node: covered
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 0.01
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          FloorCarpetItemPink:
+            min: 0
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: wood
+  - type: FlippedStructure
+    uprightPrototype: TableFancyPink
+  - type: IconSmooth
+    key: TableFancyPinkFlipped
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Tables/Fancy/pink.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Tables/Fancy/pink.rsi
+
+- type: entity
+  id: TableFancyGreenFlipped
+  parent: [BaseTableFlipped, TableFancyGreen]
+  suffix: Flipped
+  components:
+  - type: Construction
+    graph: FlippedCoveredTable
+    node: covered
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 0.01
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          FloorCarpetItemGreen:
+            min: 0
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: wood
+  - type: FlippedStructure
+    uprightPrototype: TableFancyGreen
+  - type: IconSmooth
+    key: TableFancyGreenFlipped
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Tables/Fancy/green.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Tables/Fancy/green.rsi
+
+- type: entity
+  id: TableFancyOrangeFlipped
+  parent: [BaseTableFlipped, TableFancyOrange]
+  suffix: Flipped
+  components:
+  - type: Construction
+    graph: FlippedCoveredTable
+    node: covered
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 0.01
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          FloorCarpetItemOrange:
+            min: 0
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: wood
+  - type: FlippedStructure
+    uprightPrototype: TableFancyOrange
+  - type: IconSmooth
+    key: TableFancyOrangeFlipped
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Tables/Fancy/orange.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Tables/Fancy/orange.rsi
+
+- type: entity
+  id: TableFancyWhiteFlipped
+  parent: [BaseTableFlipped, TableFancyWhite]
+  suffix: Flipped
+  components:
+  - type: Construction
+    graph: FlippedCoveredTable
+    node: covered
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 0.01
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          FloorCarpetItemWhite:
+            min: 0
+            max: 1
+      - !type:ChangeConstructionNodeBehavior
+        node: wood
+  - type: FlippedStructure
+    uprightPrototype: TableFancyWhite
+  - type: IconSmooth
+    key: TableFancyWhiteFlipped
+  - type: Sprite
+    sprite: _Starlight/Structures/Furniture/Tables/Fancy/white.rsi
+  - type: Icon
+    sprite: _Starlight/Structures/Furniture/Tables/Fancy/white.rsi
+
+- type: constructionGraph
+  id: FlippedCoveredTable
+  start: covered
+  graph:
+  - node: covered
+  - node: wood
+    entity: TableWoodFlipped

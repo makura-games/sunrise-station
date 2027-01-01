@@ -265,6 +265,7 @@
     startingCharge: 720
   - type: BatterySelfRecharger
     autoRechargeRate: 12 # takes 1 minute to charge itself back to full
+    autoRechargePauseTime: 12 # Sunrise added - пауза самозарядки после использования
   - type: Extractable
     juiceSolution:
       reagents:

@@ -241,10 +241,6 @@
     fiberMaterial: fibers-leather
     fiberColor: fibers-black
   - type: FingerprintMask
-  # Sunrise-start
-  - type: Insulated
-    preventOpperatinGuns: true # Sunrise-Edit
-  # Sunrise-end
 
 - type: entity
   parent: [ClothingHandsSmooth, BaseToggleClothing, BaseHighlyIllegalContraband] # SUNRISE EDIT

@@ -173,14 +173,14 @@
       shader: unshaded
   - type: BatteryAmmoProvider
     proto: BulletDisabler
-    fireCost: 100
+    fireCost: 33
   - type: BatteryWeaponFireModes
     fireModes:
     - proto: BulletDisabler
-      fireCost: 100
+      fireCost: 33
       pacifismAllowedMode: true
     - proto: BulletLaserWindowPiercingMagnum
-      fireCost: 175
+      fireCost: 111 # 9 shots
       conditions:
       - !type:AlertLevelCondition
         alertLevels:
@@ -249,11 +249,11 @@
       path: /Audio/Weapons/Guns/Empty/empty.ogg
   - type: BatteryAmmoProvider
     proto: BulletDisabler
-    fireCost: 75
+    fireCost: 25
   - type: BatteryWeaponFireModes
     fireModes:
     - proto: BulletDisabler
-      fireCost: 75
+      fireCost: 25
       name: energy-gun-disable
       visualState: disable
       heldPrefix: disabler
@@ -724,11 +724,11 @@
     - 0, 0, 1, 1
   - type: BatteryAmmoProvider
     proto: BulletDisabler
-    fireCost: 50
+    fireCost: 25
   - type: BatteryWeaponFireModes
     fireModes:
     - proto: BulletDisabler
-      fireCost: 50
+      fireCost: 25
       name: energy-gun-disable
       #state: base
     - proto: BulletLaserWindowPiercingMagnum

@@ -1,0 +1,5 @@
+- type: !PartialOnly entity
+  id: ClothingHandsGlovesRobohands
+  components:
+  - type: Insulated
+    coefficient: 0.25

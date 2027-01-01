@@ -138,8 +138,6 @@
       - !type:AdjustReagent
         reagent: Ethanol
         amount: 0.2
-    Bloodstream:
-      effects:
       - !type:HealthChange
         damage:
           types:
@@ -164,6 +162,9 @@
     state: icon_empty
   metabolisms:
     Digestion:
+      metabolites:
+        Ethanol: 0.12
+        RedRumMetabolite: 1
       effects:
       - !type:Satiate
         satiationType: Thirst
@@ -171,8 +172,6 @@
       - !type:AdjustReagent
         reagent: Ethanol
         amount: 0.2
-    Bloodstream:
-      effects:
       - !type:EvenHealthChange
         damage:
           Burn: -6
@@ -187,27 +186,6 @@
             Asphyxiation: -1
       - !type:ModifyBleed
         amount: -2
-      - !type:AdjustReagent
-        conditions:
-        - !type:ReagentCondition
-          reagent: Haloperidol
-          min: 1
-        reagent: Haloperidol
-        amount: -10
-      - !type:AdjustReagent
-        conditions:
-        - !type:ReagentCondition
-          reagent: Nocturine
-          min: 1
-        reagent: Nocturine
-        amount: -10
-      - !type:AdjustReagent
-        conditions:
-        - !type:ReagentCondition
-          reagent: ChloralHydrate
-          min: 1
-        reagent: ChloralHydrate
-        amount: -10
       - !type:Emote
         emote: Laugh
         showInChat: true
@@ -234,3 +212,34 @@
         showInChat: true
         force: true
         probability: 0.025
+
+- type: reagent
+  id: RedRumMetabolite
+  name: reagent-name-redrum-metabolite
+  desc: reagent-desc-redrum-metabolite
+  physicalDesc: reagent-physical-desc-strong-smelling
+  color: "#f07c42"
+  metabolisms:
+    Bloodstream:
+      effects:
+      - !type:AdjustReagent
+        conditions:
+        - !type:ReagentCondition
+          reagent: Haloperidol
+          min: 1
+        reagent: Haloperidol
+        amount: -10
+      - !type:AdjustReagent
+        conditions:
+        - !type:ReagentCondition
+          reagent: Nocturine
+          min: 1
+        reagent: Nocturine
+        amount: -10
+      - !type:AdjustReagent
+        conditions:
+        - !type:ReagentCondition
+          reagent: ChloralHydrate
+          min: 1
+        reagent: ChloralHydrate
+        amount: -10

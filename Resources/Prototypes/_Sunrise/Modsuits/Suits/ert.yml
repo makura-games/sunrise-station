@@ -64,9 +64,12 @@
     sprite: _Sunrise/Clothing/Back/Backpacks/ERT/ertleader.rsi
   - type: Modsuit
     parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsMedical
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsMedical
     - slot: outerClothing
       prototype: SunriseModsuitChestplateERTLeader
-      covers: [ gloves, shoes ]
     - slot: head
       prototype: SunriseModsuitHelmetERTLeader
     startingModules:
@@ -118,9 +121,12 @@
     sprite: _Sunrise/Clothing/Back/Backpacks/ERT/ertsec.rsi
   - type: Modsuit
     parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsSecurity
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsSecurity
     - slot: outerClothing
       prototype: SunriseModsuitChestplateERTSecurity
-      covers: [ gloves, shoes ]
     - slot: head
       prototype: SunriseModsuitHelmetERTSecurity
     startingModules:
@@ -168,9 +174,12 @@
     sprite: _Sunrise/Clothing/Back/Backpacks/ERT/ertmed.rsi
   - type: Modsuit
     parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsMedical
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsMedical
     - slot: outerClothing
       prototype: SunriseModsuitChestplateERTMedical
-      covers: [ gloves, shoes ]
     - slot: head
       prototype: SunriseModsuitHelmetERTMedical
     startingModules:
@@ -226,9 +235,12 @@
     sprite: _Sunrise/Clothing/Back/Backpacks/ERT/erteng.rsi
   - type: Modsuit
     parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsEngineering
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsEngineering
     - slot: outerClothing
       prototype: SunriseModsuitChestplateERTEngineer
-      covers: [ gloves, shoes ]
     - slot: head
       prototype: SunriseModsuitHelmetERTEngineer
     startingModules:
@@ -292,9 +304,12 @@
     sprite: _Sunrise/Clothing/Back/Backpacks/ERT/ertchaplain.rsi
   - type: Modsuit
     parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsEngineering
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsEngineering
     - slot: outerClothing
       prototype: SunriseModsuitChestplateERTChaplain
-      covers: [ gloves, shoes ]
     - slot: head
       prototype: SunriseModsuitHelmetERTChaplain
     startingModules:

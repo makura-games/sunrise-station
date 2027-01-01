@@ -18,11 +18,11 @@
     impactEffect: BulletImpactEffectKinetic
     damage:
       types:
-        Blunt: 25 # Sunrise-Edit
-        Structural: 20 # Sunrise-Edit
+        Blunt: 15
+        Structural: 9
   # Short lifespan
   - type: TimedDespawn
-    lifetime: 0.275 # Sunrise-Edit - дальность около 6.5 тайлов
+    lifetime: 0.22
   - type: GatheringProjectile
   # Sunrise added start - дополнительное оглушение кинетическим импульсом
   - type: StaminaDamageOnCollide
@@ -91,8 +91,8 @@
       - MobState
     damage:
       types:
-        Blunt: 20 # Sunrise-Edit
-        Slash: 5 # Sunrise-Edit
+        Blunt: 18
+        Slash: 4
   - type: Projectile
     impactEffect: BulletImpactEffectKinetic
     damage:

@@ -3,20 +3,22 @@
   parent: BaseBullet
   categories: [ HideSpawnMenu ]
   components:
+  - type: SunriseProximityIntercept
+    radius: 0.3
+    centerChance: 0.3
+    edgeChance: 0.05
   - type: Projectile
     damage:
       types:
-        Structural: 10
-        Blunt: 25
-        Piercing: 75
-  - type: TimedDespawn #
-    lifetime: 3
+        Piercing: 25
+  - type: TimedDespawn
+    lifetime: 2
   - type: PointLight
     radius: 3.5
     energy: 0.5
     color: orange
   - type: RadarBlip
-    color: "#FF6A6A"
-    scale: 0.5
-    shape: Triangle
+    scale: 0.15
+    shape: Square
+    color: "#FFDD00"
     requireInSpace: true

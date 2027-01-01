@@ -1,6 +1,30 @@
 - type: vendingMachineInventory
   id: LiberationInventory
   startingInventory:
+    # region pka start
+    WeaponProtoKineticAccelerator: 3
+    SunriseWeaponProtoKineticAcceleratorExperimental: 3
+    WeaponProtoKineticHeavy: 3
+    WeaponProtoKineticRepeater: 3
+    WeaponProtoKineticShotgun: 3
+    SunriseWeaponProtoKineticBlaster: 3
+    SunriseWeaponProtoKineticCarbine: 3
+    SunriseWeaponProtoKineticChainAccelerator: 3
+    SunriseWeaponProtoKineticDisassembler: 3
+    SunriseWeaponProtoKineticRailgun: 3
+    # region pka-modkit
+    PKAUpgradeDamage: 3
+    PKAUpgradeRange: 3
+    PKAUpgradeFireRate: 3
+    SunrisePKAUpgradeDamageExp: 3
+    SunrisePKAUpgradeDamageStruct: 3
+    SunrisePKAUpgradeDamageAcid: 3
+    SunrisePKAUpgradeDamageAdv: 3
+    SunrisePKAUpgradeRangeExp: 3
+    SunrisePKAUpgradeRangeAdv: 3
+    SunrisePKAUpgradeFireRateExp: 3
+    SunrisePKAUpgradeFireRateAdv: 3
+    # region pka end
     WeaponPistolViper: 3
     WeaponPistolCobra: 3
     WeaponPistolMk58: 3
@@ -193,10 +217,6 @@
     WeaponPistolGoldenMk58: 3
     WeaponPistolM1911: 3
     SunriseWeaponPistolAPS: 3
-    WeaponProjectileMoltenAmputator: 3
-    WeaponProtoKineticHeavy: 3
-    WeaponProtoKineticRepeater: 3
-    WeaponProtoKineticShotgun: 3
     WeaponRifleLarker: 3
     WeaponRifleSKM24Green: 3
     WeaponRifleSKM24Nano: 3

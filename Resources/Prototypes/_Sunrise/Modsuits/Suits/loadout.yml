@@ -50,9 +50,12 @@
     sprite: _Sunrise/Modsuits/Backpack/Qillu/blueshield.rsi
   - type: Modsuit
     parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsMedical
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsMedical
     - slot: outerClothing
       prototype: ClothingModsuitBlueshield
-      covers: [ gloves, shoes ]
     - slot: head
       prototype: ClothingHeadHelmetBlueshieldModsuit
     startingModules:
@@ -128,9 +131,12 @@
     sprite: _Sunrise/Modsuits/Backpack/Qillu/representative.rsi
   - type: Modsuit
     parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsEngineering
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsEngineering
     - slot: outerClothing
       prototype: ClothingModsuitRepresentative
-      covers: [ gloves, shoes ]
     - slot: head
       prototype: ClothingHeadHelmetRepresentativeModsuit
     startingModules:
@@ -192,9 +198,12 @@
     sprite: _Sunrise/Modsuits/Backpack/Qillu/commaid.rsi
   - type: Modsuit
     parts:
+    - slot: shoes
+      prototype: SunriseModsuitBootsCosmohonk
+    - slot: gloves
+      prototype: SunriseModsuitGauntletsCosmohonk
     - slot: outerClothing
       prototype: ClothingModsuitCommaid
-      covers: [ gloves, shoes ]
     - slot: head
       prototype: ClothingHeadHelmetModsuitCommaid
     startingModules:
@@ -225,53 +234,4 @@
     sprite: _Sunrise/Modsuits/Clothing/Head/Qillu/commaid.rsi
   - type: Clothing
     sprite: _Sunrise/Modsuits/Clothing/Head/Qillu/commaid.rsi
-# endregion
-
-# region Пассажир
-- type: entity
-  parent: SunriseBaseModsuit
-  id: ClothingCommonModsuit
-  name: passenger modsuit
-  description: A basic spacesuit reborn as a modsuit.
-  suffix: No Core
-  components:
-  - type: Sprite
-    sprite: _Sunrise/Modsuits/Backpack/passenger.rsi
-  - type: Clothing
-    sprite: _Sunrise/Modsuits/Backpack/passenger.rsi
-  - type: Modsuit
-    parts:
-    - slot: outerClothing
-      prototype: ClothingModsuitCommon
-      covers: [ gloves, shoes ]
-    - slot: head
-      prototype: ClothingHeadHelmetCommonModsuit
-    startingModules:
-    - SunriseModsuitModuleStorageLarge
-    - SunriseModsuitModuleDnaLockPersonal
-    - SunriseModsuitModuleFlashlight
-
-- type: entity
-  parent: SunriseBaseLoadoutModsuitChestplate
-  id: ClothingModsuitCommon
-  name: passenger modsuit chestplate
-  description: The plates of a basic spacesuit reborn as a modsuit.
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Sprite
-    sprite: _Sunrise/Modsuits/Clothing/Hardsuits/passenger.rsi
-  - type: Clothing
-    sprite: _Sunrise/Modsuits/Clothing/Hardsuits/passenger.rsi
-
-- type: entity
-  parent: SunriseBaseLoadoutModsuitHelmet
-  id: ClothingHeadHelmetCommonModsuit
-  name: passenger modsuit helmet
-  description: The helmet of a basic spacesuit reborn as a modsuit.
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Sprite
-    sprite: _Sunrise/Modsuits/Clothing/Head/passenger.rsi
-  - type: Clothing
-    sprite: _Sunrise/Modsuits/Clothing/Head/passenger.rsi
 # endregion

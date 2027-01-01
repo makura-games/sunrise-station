@@ -49,3 +49,5 @@ pirate-bounty-item-gold = gold ingot
 pirate-bounty-item-plasma-canister = plasma canister
 pirate-bounty-item-hydro-tray = hydroponics tray
 pirate-bounty-item-enforcer = Enforcer shotgun
+
+pirate-power-sink-description = { ent-PiratePowerSink.desc }
