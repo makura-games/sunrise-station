@@ -1,0 +1,6 @@
+# Совместимость исходных прототипов Waypointer с локальным типом Spawn до обновления DragonRift.
+- type: !PartialOnly waypointer
+  id: DragonRiftWaypointer
+  trackedComponents: !Clear
+  - type: DragonRift
+    spawn: MobCarpDragon
