@@ -36,8 +36,8 @@ UI_CHANGED_LINES = 50
 FILES_PER_RUN = 200
 # Нарушение здесь само тело метода.
 BODY_RULES = {"ss14-ui-dispose"}
-# Подписок в одном Initialize бывает десяток, хватит одного замечания.
-ONCE_PER_FILE_RULES = {"ss14-subscribe-with-attribute"}
+# Такие строки идут пачкой, хватит одного замечания на файл.
+ONCE_PER_FILE_RULES = {"ss14-subscribe-with-attribute", "ss14-server-verb-needs-reason", "ss14-test-checks-data"}
 SUMMARY_LIMIT = 200
 HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 

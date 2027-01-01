@@ -17,7 +17,7 @@ Always-on rules for `sunrise-station`. Subsystem skills live in `.agents/skills/
 ## C# Invariants & Documentation
 
 - Interactions must follow `OnEvent -> TryDo -> CanDo -> Do` (`CanDo` must not mutate component state).
-- Feedback to a player action (popup, sound, `DoAfter`, `CanDo` checks) belongs in `Content.Shared`, otherwise it is not predicted. A popup or sound in `Content.Server` is allowed only when the client cannot predict the event: state why in a `// Server-only: ...` comment. Read `ss14-prediction` before adding one.
+- Feedback to a player action (popup, sound, verb, `DoAfter`, `CanDo` checks) belongs in `Content.Shared`, otherwise it is not predicted. A popup, sound, or `GetVerbsEvent` handler in `Content.Server` is allowed only when the client cannot predict it: state why in a `// Server-only: ...` comment. Read `ss14-prediction` before adding one.
 - Declare `EntityQuery<T>` via `[Dependency]` only in `EntitySystem` / `GameRuleSystem` (never in commands, HTN operators, UI, overlays, or helpers), and do not mix it with `EntityQueryEnumerator`.
 - Subscribe with `[SubscribeLocalEvent]` or `[SubscribeNetworkEvent]` on the handler. A call in `Initialize()` is only for what attributes do not support: generics, lambdas, a base event type, `Subs.*`. Only one subscription per component and event may exist on each side: search the repository for the pair first. Read `ss14-events` before adding one.
 - A class with `[Dependency]` fields must be `partial`, and the fields must not be `readonly`.
@@ -33,5 +33,6 @@ Always-on rules for `sunrise-station`. Subsystem skills live in `.agents/skills/
 - After changing C#, build the client and run `dotnet run Tools/_sunrise/check_startup.cs`. It finds duplicate subscriptions and code forbidden by the client sandbox: both compile, but crash the game at startup.
 - Build with `-clp:ErrorsOnly`: a full build prints about a thousand old warnings.
 - Fix compiler warnings in the lines you changed and remove `using` directives that became unused. `check_build_warnings.py` lists only those.
+- Do not add tests by default. Add one only if the user asks, if a fixed bug would come back unnoticed, or if the rule is expensive to check by hand. Never test copied numbers, the existence of prototypes, or engine behavior. Read `ss14-tests-authoring` before adding one.
 - Before opening a PR, follow `Before a PR` in `.agents/TESTING.md`. Read `ss14-pr-review` only to review a PR or a diff.
 - Read `.agents/TESTING.md` before running build, lint, client, test, or publish commands.
