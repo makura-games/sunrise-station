@@ -1,0 +1,20 @@
+- type: latheRecipe
+  id: SunriseInstantCamera
+  result: SunriseInstantCamera
+  categories:
+  - Service
+  completetime: 4
+  materials:
+    Steel: 400
+    Plastic: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: SunriseCameraFilm
+  result: SunriseCameraFilm
+  categories:
+  - Service
+  completetime: 2
+  materials:
+    Plastic: 200
+    Glass: 50

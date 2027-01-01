@@ -12,6 +12,7 @@ namespace Content.Server._Sunrise.Photography;
 public enum PhotoSource : byte
 {
     Gallery,
+    Paper,
     Message,
     Article,
     Debug,

@@ -98,3 +98,31 @@
   storage:
     back:
     - SunriseBoxSurvivalSyndicateNitrogen
+
+# Magistrat
+- type: loadout
+  id: SunriseEmergencyOxygenMagistrat
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: OxygenBreather
+  storage:
+    back:
+    - SunriseBoxSurvivalMagistrat
+
+- type: loadout
+  id: SunriseEmergencyNitrogenMagistrat
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: NitrogenBreather
+  storage:
+    back:
+    - SunriseBoxSurvivalMagistratNitrogen
+
+- type: loadout
+  id: SunriseEmergencyWithoutGasMagistrat
+  effects:
+  - !type:GroupLoadoutEffect
+    proto: NoBreather
+  storage:
+    back:
+    - SunriseBoxSurvivalMagistratWithoutGas

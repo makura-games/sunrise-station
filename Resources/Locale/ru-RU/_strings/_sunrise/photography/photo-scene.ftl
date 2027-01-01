@@ -4,3 +4,4 @@ photo-scene-capture-failed = Снять кадр не удалось. Прове
 photo-snapshot-preview-title = Снимок
 photo-snapshot-loading = Загрузка…
 photo-snapshot-unavailable = Снимок недоступен
+photo-snapshot-view = Рассмотреть снимок

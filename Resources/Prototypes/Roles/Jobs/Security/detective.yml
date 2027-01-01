@@ -45,6 +45,11 @@
     - Flash
     - ForensicPad
     - ForensicScanner
+    # Sunrise added start - фотоаппарат и две запасные кассеты
+    - SunriseInstantCamera
+    - SunriseCameraFilm
+    - SunriseCameraFilm
+    # Sunrise added end
 
 - type: chameleonOutfit
   id: DetectiveChameleonOutfit
