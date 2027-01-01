@@ -307,6 +307,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         EndCultistAbduction(ent.Owner, ent.Comp, screamOnWake: false);
         CleanupAllHallucinationsForViewer(ent.Owner);
         ClearSameFaceOverride(ent.Owner);
+        _activeBrainTickle4.Remove(ent);
 
         _pendingShadowStalkers.Remove(ent.Owner);
         _pendingShadowStalkerDowns.Remove(ent.Owner);
@@ -503,6 +504,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         _pendingShadowStalkerDowns.Remove(args.Entity);
         _activeMuteHumans.Remove(args.Entity);
         ClearSameFaceOverride(args.Entity);
+        _activeBrainTickle4.Remove(args.Entity);
 
         CleanupAllHallucinationsForViewer(args.Entity);
         RaiseNetworkEvent(new SchizophreniaClearEffectsEvent(), args.Player);
