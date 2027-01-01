@@ -60,6 +60,9 @@ public sealed class SiliconLawBuiState : BoundUserInterfaceState
     public List<SiliconLaw> Laws;
     public HashSet<ProtoId<RadioChannelPrototype>>? RadioChannels;
     public int Version;
+    // Sunrise added start - связь с ИИ в окне законов
+    public string? ParentAi;
+    // Sunrise added end
 
     public SiliconLawBuiState(List<SiliconLaw> laws, HashSet<ProtoId<RadioChannelPrototype>>? radioChannels, int version)
     {

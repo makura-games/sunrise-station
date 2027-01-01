@@ -116,6 +116,11 @@ public partial record struct CyborgControlData
     [DataField]
     public bool CanDisable;
 
+    // Sunrise added start - владелец адреса и состояние блокировки шасси
+    [DataField] public NetEntity Chassis;
+    [DataField] public bool LockedDown;
+    // Sunrise added end
+
     /// <summary>
     /// When this cyborg's data will be deleted.
     /// Set by the console when receiving the packet.

@@ -34,7 +34,7 @@ public sealed partial class BorgSystem
             var hpPercent = CalcHP(uid);
 
             // checks if it has a brain and if the brain is not a empty MMI (gives false anyway if the fake disable is true)
-            var hasBrain = CheckBrain(chassis.BrainEntity) && !comp.FakeDisabled;
+            var hasBrain = HasReportedBrain(chassis, comp); // Sunrise edit - единая проверка для консоли и ИИ
             var canDisable = comp.NextDisable == null && !comp.FakeDisabling;
             var data = new CyborgControlData(
                 comp.Sprite,
@@ -91,9 +91,10 @@ public sealed partial class BorgSystem
         Destroy(ent.AsNullable());
     }
 
-    private void Disable(Entity<BorgTransponderComponent, BorgChassisComponent?> ent)
+    internal void Disable(Entity<BorgTransponderComponent, BorgChassisComponent?> ent) // Sunrise edit - общая команда для ИИ и консоли
     {
-        if (!Resolve(ent, ref ent.Comp2) || ent.Comp2.BrainEntity == null || ent.Comp1.NextDisable != null)
+        // Sunrise edit - пустой ММИ и фиктивно отключённый борг не принимают команду отключения
+        if (!Resolve(ent, ref ent.Comp2) || !CanDisableBorg(ent.Comp2, ent.Comp1))
             return;
 
         // update ui immediately
@@ -168,7 +169,7 @@ public sealed partial class BorgSystem
     /// <summary>
     /// Returns a ratio between 0 and 1, 1 when they have no damage and 0 whenever they are crit (or more damaged)
     /// </summary>
-    private float CalcHP(EntityUid uid)
+    public float CalcHP(EntityUid uid) // Sunrise edit - единый расчёт состояния для ИИ и консоли
     {
         if (!TryComp<DamageableComponent>(uid, out var damageable))
             return 1;

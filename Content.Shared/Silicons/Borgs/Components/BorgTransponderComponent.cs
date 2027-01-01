@@ -81,5 +81,11 @@ public sealed partial class BorgTransponderComponent : Component
     // Sunrise-start
     [DataField("disableProof")]
     public bool DisableProof;
+
+    /// <summary>
+    /// Показывать блокировку шасси в интерфейсах без реального обездвиживания (для взломанного борга).
+    /// </summary>
+    [DataField]
+    public bool FakeLocked;
     // Sunrise-end
 }
