@@ -1,0 +1,41 @@
+# Заготовки универсальных входных уведомлений (набор в команду) для серверов.
+# Активация на сервере: join_notices.ids = "<ID>" (можно несколько через запятую).
+
+- type: joinNotice
+  id: SunriseJoinNoticeTeamLustStation
+  title: sunrise-join-notice-team-lust-title
+  subtitle: sunrise-join-notice-team-subtitle
+  message: sunrise-join-notice-team-message
+  actionText: sunrise-join-notice-team-action
+  actionUrl: https://discord.com/channels/1499823476360613898/1499907093447315546
+  closeDelay: 5
+  priority: 500
+  scope: Lobby
+  frequency: UntilDismissed
+  showDontShowAgain: true
+
+- type: joinNotice
+  id: SunriseJoinNoticeTeamFishStation
+  title: sunrise-join-notice-team-fish-title
+  subtitle: sunrise-join-notice-team-subtitle
+  message: sunrise-join-notice-team-message
+  actionText: sunrise-join-notice-team-action
+  actionUrl: https://discord.com/channels/837289702369263676/1496182871562387667
+  closeDelay: 5
+  priority: 500
+  scope: Lobby
+  frequency: UntilDismissed
+  showDontShowAgain: true
+
+- type: joinNotice
+  id: SunriseJoinNoticeTeamScpProjectFire
+  title: sunrise-join-notice-team-fire-title
+  subtitle: sunrise-join-notice-team-subtitle
+  message: sunrise-join-notice-team-message
+  actionText: sunrise-join-notice-team-action
+  actionUrl: https://discord.com/channels/1051873590301184031/1491513823113379840
+  closeDelay: 5
+  priority: 500
+  scope: Lobby
+  frequency: UntilDismissed
+  showDontShowAgain: true
