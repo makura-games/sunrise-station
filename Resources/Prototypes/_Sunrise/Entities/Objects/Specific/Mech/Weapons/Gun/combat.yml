@@ -218,7 +218,7 @@
         volume: 15
         pitch: 1.9
   - type: BatteryAmmoProvider
-    proto: SunriseCartridgeRifleHeavy13mm
+    proto: CartridgeRifleHeavy13mm
     fireCost: 25
   - type: Appearance
   - type: AmmoCounter

@@ -33,11 +33,11 @@ ent-SpeedLoaderHeavyRifleRAP = speed loader (7.62mmR AP)
 ent-SpeedLoaderHeavyRifleRIncendiary = speed loader (7.62mmR incendiary)
     .desc = { ent-BaseItem.desc }
 
-ent-SunriseCartridgeRifleHeavy13mm = cartridge (13 mm)
+ent-CartridgeRifleHeavy13mm = cartridge (13mm)
     .desc = { ent-BaseItem.desc }
 
-ent-SunriseCartridgeRifleHeavy13mmHP = cartridge (13 mm HP)
+ent-CartridgeRifleHeavy13mmHP = cartridge (13mm HP)
     .desc = { ent-BaseItem.desc }
 
-ent-SunriseCartridgeRifleHeavy13mmAP = cartridge (13 mm AP)
+ent-CartridgeRifleHeavy13mmAP = cartridge (13mm AP)
     .desc = { ent-BaseItem.desc }

@@ -32,11 +32,11 @@ ent-SpeedLoaderHeavyRifleRAP = клипса (7,62к ББ)
     .desc = { ent-BaseItem.desc }
 ent-SpeedLoaderHeavyRifleRIncendiary = клипса (7,62к зажигательный)
     .desc = { ent-BaseItem.desc }
-ent-SunriseCartridgeRifleHeavy13mm = патрон (13 мм)
+ent-CartridgeRifleHeavy13mm = патрон (13мм)
     .desc = { ent-BaseItem.desc }
 
-ent-SunriseCartridgeRifleHeavy13mmHP = патрон (13 мм эксп)
+ent-CartridgeRifleHeavy13mmHP = патрон (13мм эксп)
     .desc = { ent-BaseItem.desc }
 
-ent-SunriseCartridgeRifleHeavy13mmAP = патрон (13 мм ББ)
+ent-CartridgeRifleHeavy13mmAP = патрон (13мм ББ)
     .desc = { ent-BaseItem.desc }

@@ -982,8 +982,8 @@
         state: practice
 
 - type: entity
-  id: SunriseBulletRifleHeavy13mm
-  parent: [ SunriseBulletStoppingPowerMedium, BulletTrace ]
+  id: BulletRifleHeavy13mm
+  parent: BulletRifleTraceHeavyPractice
   categories: [ HideSpawnMenu ]
   components:
   - type: RadarBlip
@@ -1004,8 +1004,8 @@
     chance: 0.5
 
 - type: entity
-  id: SunriseBulletRifleHeavy13mmHP
-  parent: SunriseBulletRifleHeavy13mm
+  id: BulletRifleHeavy13mmHP
+  parent: BulletRifleHeavy13mm
   categories: [ HideSpawnMenu ]
   components:
   - type: Projectile
@@ -1023,7 +1023,7 @@
     chance: 0.05
 
 - type: entity
-  id: SunriseBulletRifleHeavy13mmAP
+  id: BulletRifleHeavy13mmAP
   parent: [ SunriseBulletStoppingPowerWeak, BulletRifleTraceHeavyFMJ ]
   categories: [ HideSpawnMenu ]
   components:

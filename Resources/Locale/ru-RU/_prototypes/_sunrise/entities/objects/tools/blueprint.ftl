@@ -6,5 +6,5 @@ ent-BlueprintImplanterExtractor = { ent-TechnologyDiskBlueprint }
     .desc = Чертёж со схемой экстрактора.
 ent-BlueprintProtoAdrenalImplant = чертёж протоадреналинового импланта
     .desc = Чертёж со схемой протоадреналинового импланта. Его можно вставить в автолат.
-ent-SunriseBlueprintAmmo13mm = чертёж боеприпасов 13 мм
+ent-SunriseBlueprintAmmo13mm = чертёж боеприпасов 13мм
     .desc = Чертёж магазина АШ-13 и трёх видов пачек патронов 13×55 мм. Его можно вставить в автолат и охранный ТехФаб.

@@ -219,7 +219,7 @@
 - type: entity
   name: ASH-13
   parent: [GunLight, BaseWeaponRifle]
-  id: SunriseWeaponRifleAsh13
+  id: WeaponRifleAsh13
   components:
   - type: Sprite
     scale: 0.8,0.8
@@ -256,20 +256,20 @@
     slots:
       gun_magazine:
         name: Magazine
-        startingItem: SunriseMagazineAsh13
+        startingItem: MagazineAsh13
         insertSound: /Audio/_Sunrise/Weapons/Guns/Rifles/ash12/ash12_mag_in.ogg
         ejectSound: /Audio/_Sunrise/Weapons/Guns/Rifles/ash12/ash12_mag_out.ogg
         priority: 3
         whitelist:
           tags:
-            - SunriseMagazineAsh13Rifle
+            - MagazineAsh13Rifle
       gun_chamber:
         name: Chamber
-        startingItem: SunriseCartridgeRifleHeavy13mm
+        startingItem: CartridgeRifleHeavy13mm
         priority: 1
         whitelist:
           tags:
-            - SunriseCartridgeRifleHeavy13mm
+            - CartridgeRifleHeavy13mm
   - type: ContainerContainer
     containers:
       gun_magazine: !type:ContainerSlot

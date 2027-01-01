@@ -47,13 +47,13 @@
   - type: Appearance
 
 - type: entity
-  id: SunriseBaseMagazineAsh13Rifle
+  id: BaseMagazineAsh13Rifle
   parent: [ BaseItem, BaseSecurityContraband ]
   abstract: true
   components:
   - type: Tag
     tags:
-    - SunriseMagazineAsh13Rifle
+    - MagazineAsh13Rifle
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Ammunition/Magazines/ash13.rsi
     layers:
@@ -67,9 +67,9 @@
     mayTransfer: true
     whitelist:
       tags:
-      - SunriseCartridgeRifleHeavy13mm
+      - CartridgeRifleHeavy13mm
     capacity: 10
-    proto: SunriseCartridgeRifleHeavy13mm
+    proto: CartridgeRifleHeavy13mm
   - type: ContainerContainer
     containers:
       ballistic-ammo: !type:Container
@@ -80,9 +80,9 @@
   - type: Appearance
 
 - type: entity
-  id: SunriseMagazineAsh13
-  parent: SunriseBaseMagazineAsh13Rifle
-  name: ash-13 magazine (13 mm)
+  id: MagazineAsh13
+  parent: BaseMagazineAsh13Rifle
+  name: ash-13 magazine (13mm)
   components:
   - type: Sprite
     layers:
@@ -94,12 +94,12 @@
       color: "#977917"
 
 - type: entity
-  id: SunriseMagazineAsh13HP
-  parent: SunriseMagazineAsh13
-  name: ash-13 magazine (13 mm HP)
+  id: MagazineAsh13HP
+  parent: MagazineAsh13
+  name: ash-13 magazine (13mm HP)
   components:
   - type: BallisticAmmoProvider
-    proto: SunriseCartridgeRifleHeavy13mmHP
+    proto: CartridgeRifleHeavy13mmHP
   - type: Sprite
     layers:
     - state: base
@@ -110,12 +110,12 @@
       color: "#b33220"
 
 - type: entity
-  id: SunriseMagazineAsh13AP
-  parent: SunriseMagazineAsh13
-  name: ash-13 magazine (13 mm AP)
+  id: MagazineAsh13AP
+  parent: MagazineAsh13
+  name: ash-13 magazine (13mm AP)
   components:
   - type: BallisticAmmoProvider
-    proto: SunriseCartridgeRifleHeavy13mmAP
+    proto: CartridgeRifleHeavy13mmAP
   - type: Sprite
     layers:
     - state: base

@@ -6,5 +6,5 @@ ent-BlueprintImplanterExtractor = { ent-TechnologyDiskBlueprint }
     .desc = { ent-TechnologyDiskBlueprint.desc }
 ent-BlueprintProtoAdrenalImplant = proto-adrenal implant blueprint
     .desc = A blueprint with a schematic of a proto-adrenal implant. It can be inserted into a medical techfab.
-ent-SunriseBlueprintAmmo13mm = 13 mm ammunition blueprint
-    .desc = A blueprint for an ash-13 magazine and three types of 13×55 mm ammunition boxes. It can be inserted into an autolathe and security fabricator.
+ent-SunriseBlueprintAmmo13mm = 13mm ammunition blueprint
+    .desc = A blueprint for an ash-13 magazine and three types of 13x55 mm ammunition boxes. It can be inserted into an autolathe and security fabricator.

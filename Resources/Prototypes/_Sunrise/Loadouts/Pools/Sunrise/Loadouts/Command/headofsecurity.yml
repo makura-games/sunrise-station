@@ -28,8 +28,8 @@
 
 - type: loadout
   id: HeadofSecurityWeapon50h
-  inhand:
-  - SunriseMatebaNewBox
+  equipment:
+    pocket1: MatebaNewBox
   effects:
   - !type:GroupLoadoutEffect
     proto: MasterHoS50h
