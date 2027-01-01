@@ -97,6 +97,106 @@
       name: roadmap-goal-pirates-name
       desc: roadmap-goal-pirates-desc
       state: InProgress
+    - id: clockwork-cult-name
+      name: roadmap-goal-clockwork-cult-name
+      desc: roadmap-goal-clockwork-cult-desc
+      state: InProgress
+    - id: storyteller-rework-name
+      name: roadmap-goal-storyteller-rework-name
+      desc: roadmap-goal-storyteller-rework-desc
+      state: InProgress
+    - id: abductors-rework-name
+      name: roadmap-goal-abductors-rework-name
+      desc: roadmap-goal-abductors-rework-desc
+      state: InProgress
+    - id: second-hand-traitor-name
+      name: roadmap-goal-second-hand-traitor-name
+      desc: roadmap-goal-second-hand-traitor-desc
+      state: InProgress
+    - id: research-theft-name
+      name: roadmap-goal-research-theft-name
+      desc: roadmap-goal-research-theft-desc
+      state: InProgress
+    - id: clown-antag-name
+      name: roadmap-goal-clown-antag-name
+      desc: roadmap-goal-clown-antag-desc
+      state: InProgress
+    - id: firing-pins-name
+      name: roadmap-goal-firing-pins-name
+      desc: roadmap-goal-firing-pins-desc
+      state: InProgress
+    - id: gun-mechanics-name
+      name: roadmap-goal-gun-mechanics-name
+      desc: roadmap-goal-gun-mechanics-desc
+      state: InProgress
+    - id: barricades-name
+      name: roadmap-goal-barricades-name
+      desc: roadmap-goal-barricades-desc
+      state: InProgress
+    - id: mech-reactors-name
+      name: roadmap-goal-mech-reactors-name
+      desc: roadmap-goal-mech-reactors-desc
+      state: InProgress
+    - id: confusion-name
+      name: roadmap-goal-confusion-name
+      desc: roadmap-goal-confusion-desc
+      state: InProgress
+    - id: shuttle-purchase-name
+      name: roadmap-goal-shuttle-purchase-name
+      desc: roadmap-goal-shuttle-purchase-desc
+      state: InProgress
+    - id: ats-return-name
+      name: roadmap-goal-ats-return-name
+      desc: roadmap-goal-ats-return-desc
+      state: InProgress
+    - id: temporal-anomaly-name
+      name: roadmap-goal-temporal-anomaly-name
+      desc: roadmap-goal-temporal-anomaly-desc
+      state: InProgress
+    - id: camera-rework-name
+      name: roadmap-goal-camera-rework-name
+      desc: roadmap-goal-camera-rework-desc
+      state: InProgress
+    - id: silicon-ai-borgs-name
+      name: roadmap-goal-silicon-ai-borgs-name
+      desc: roadmap-goal-silicon-ai-borgs-desc
+      state: InProgress
+    - id: lighting-rework-name
+      name: roadmap-goal-lighting-rework-name
+      desc: roadmap-goal-lighting-rework-desc
+      state: InProgress
+    - id: particles-name
+      name: roadmap-goal-particles-name
+      desc: roadmap-goal-particles-desc
+      state: InProgress
+    - id: parallax-rework-name
+      name: roadmap-goal-parallax-rework-name
+      desc: roadmap-goal-parallax-rework-desc
+      state: InProgress
+    - id: popups-rework-name
+      name: roadmap-goal-popups-rework-name
+      desc: roadmap-goal-popups-rework-desc
+      state: InProgress
+    - id: announcements-tts-name
+      name: roadmap-goal-announcements-tts-name
+      desc: roadmap-goal-announcements-tts-desc
+      state: InProgress
+    - id: options-menu-name
+      name: roadmap-goal-options-menu-name
+      desc: roadmap-goal-options-menu-desc
+      state: InProgress
+    - id: lobby-rework-name
+      name: roadmap-goal-lobby-rework-name
+      desc: roadmap-goal-lobby-rework-desc
+      state: InProgress
+    - id: sponsor-personalization-name
+      name: roadmap-goal-sponsor-personalization-name
+      desc: roadmap-goal-sponsor-personalization-desc
+      state: InProgress
+    - id: surveys-name
+      name: roadmap-goal-surveys-name
+      desc: roadmap-goal-surveys-desc
+      state: InProgress
   - name: roadmap-planned
     goals:
     - id: economy-name

@@ -127,10 +127,9 @@ public sealed partial class NetTexturesManager
                 return cached.IsComplete;
         }
 
-        var uploadedPath = (new ResPath(UploadedPrefix) / relativePath).ToRootedPath();
-        var metaPath = (uploadedPath / "meta.json").ToRootedPath();
+        var metaPath = relativePath / "meta.json";
 
-        if (!_resourceManager.TryContentFileRead(metaPath, out var metaStream))
+        if (!TryOpenUploadedFile(metaPath, out var metaStream))
             return false;
 
         using (metaStream)
@@ -161,8 +160,8 @@ public sealed partial class NetTexturesManager
                 if (string.IsNullOrWhiteSpace(state.Name))
                     return false;
 
-                var pngPath = (uploadedPath / $"{state.Name}.png").ToRootedPath();
-                if (!_resourceManager.ContentFileExists(pngPath))
+                var pngPath = relativePath / $"{state.Name}.png";
+                if (!UploadedFileExists(pngPath))
                     return false;
 
                 completeness.MarkPresent($"{state.Name}.png");
@@ -184,8 +183,7 @@ public sealed partial class NetTexturesManager
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var uploadedPath = GetUploadedPath(resourcePath.ToString());
-        using var stream = _resourceManager.ContentFileRead(uploadedPath);
+        using var stream = OpenUploadedFile(resourcePath.ToRelativePath());
         var image = Image.Load<Rgba32>(stream);
         return new PreparedTexture(image);
     }
@@ -204,10 +202,10 @@ public sealed partial class NetTexturesManager
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var uploadedPath = GetUploadedPath(resourcePath.ToString());
-        var metaPath = (uploadedPath / "meta.json").ToRootedPath();
+        var relativePath = resourcePath.ToRelativePath();
+        var metaPath = relativePath / "meta.json";
 
-        using var metaStream = _resourceManager.ContentFileRead(metaPath);
+        using var metaStream = OpenUploadedFile(metaPath);
         var metadata = LoadRsiMetadata(metaStream);
 
         if (metadata.States.Length == 0)
@@ -232,8 +230,8 @@ public sealed partial class NetTexturesManager
             var delays = NormalizeDelays(state.Delays, dirCount);
             var (foldedDelays, foldedIndices) = FoldDelays(delays);
 
-            var pngPath = (uploadedPath / $"{state.Name}.png").ToRootedPath();
-            using var stateStream = _resourceManager.ContentFileRead(pngPath);
+            var pngPath = relativePath / $"{state.Name}.png";
+            using var stateStream = OpenUploadedFile(pngPath);
             using var image = Image.Load<Rgba32>(stateStream);
 
             if (image.Width % frameSize.X != 0 || image.Height % frameSize.Y != 0)

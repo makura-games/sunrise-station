@@ -1,0 +1,10 @@
+id: ss14-fork-marker-only-in-vanilla
+language: CSharp
+severity: warning
+message: "Fork edit markers are only for vanilla files. Remove the marker inside `_Sunrise`."
+note: "The folder already says that the code belongs to the fork, see `ss14-upstream-maintenance`."
+files:
+  - "Content.*/**/_Sunrise/**/*.cs"
+rule:
+  kind: comment
+  regex: '(?i)^//\s*Sunrise[ -](?:edit|added)\b'

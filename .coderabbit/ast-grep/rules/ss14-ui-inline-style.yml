@@ -1,0 +1,17 @@
+id: ss14-ui-inline-style
+language: CSharp
+severity: warning
+message: "Move this style to a sheetlet in `_Sunrise/Sheetlets` and add its class to `SunriseStyleClass`."
+note: "Per `ss14-ui-styles-palettes-sheetlets`, colors come from the palette. A `StyleBox` in code fits only colors known at runtime."
+files:
+  - "Content.Client/**/*.cs"
+ignores:
+  - "**/Sheetlets/**"
+  - "**/Stylesheets/**"
+rule:
+  all:
+    - kind: object_creation_expression
+    - has:
+        field: type
+        regex: '^StyleBox(?:Flat|Texture)$'
+    - regex: 'Color\.FromHex\(\s*"'

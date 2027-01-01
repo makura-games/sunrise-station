@@ -1,0 +1,52 @@
+id: ss14-ui-dispose
+valid:
+  - |
+    public sealed partial class AWindow : FancyWindow
+    {
+        protected override void ExitedTree()
+        {
+            base.ExitedTree();
+            List.RemoveAllChildren();
+            _stream.Dispose();
+        }
+    }
+  - |
+    public sealed class ACache : IDisposable
+    {
+        public void Dispose() { _texture.Dispose(); }
+    }
+  - |
+    public sealed class AUploadJob : UploadJob
+    {
+        public override void Dispose() { _texture.Dispose(); }
+    }
+  - |
+    public sealed class ABoundUserInterface : BoundUserInterface
+    {
+        protected override void Dispose(bool disposing)
+        {
+            base.Dispose(disposing);
+            EntMan.DeleteEntity(_preview);
+        }
+    }
+invalid:
+  - |
+    public sealed class ABoundUserInterface : BoundUserInterface
+    {
+        protected override void Dispose(bool disposing)
+        {
+            base.Dispose(disposing);
+            if (disposing)
+                _window?.Dispose();
+        }
+    }
+  - |
+    public sealed partial class AWindow : FancyWindow
+    {
+        protected override void Dispose(bool disposing) { base.Dispose(disposing); }
+    }
+  - |
+    public sealed partial class AWindow : FancyWindow
+    {
+        private void F() { List.DisposeAllChildren(); }
+    }
