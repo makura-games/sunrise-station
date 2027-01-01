@@ -393,13 +393,13 @@ public sealed partial class SunriseCCVars : CVars
      */
 
     public static readonly CVarDef<bool> DamageOverlayEnable =
-        CVarDef.Create("damage_overlay.enable", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+        CVarDef.Create("damage_overlay.enable", true, CVar.CLIENT | CVar.REPLICATED | CVar.ARCHIVE);
 
     public static readonly CVarDef<bool> DamageOverlaySelf =
-        CVarDef.Create("damage_overlay.self", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+        CVarDef.Create("damage_overlay.self", true, CVar.CLIENT | CVar.REPLICATED | CVar.ARCHIVE);
 
     public static readonly CVarDef<bool> DamageOverlayStructures =
-        CVarDef.Create("damage_overlay.structures", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+        CVarDef.Create("damage_overlay.structures", true, CVar.CLIENT | CVar.REPLICATED | CVar.ARCHIVE);
 
     /*
      * Отключение звука новой ghost role
