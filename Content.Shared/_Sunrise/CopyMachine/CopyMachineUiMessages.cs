@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.Photography;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._Sunrise.CopyMachine;
@@ -17,4 +18,19 @@ public sealed class CopyMachineCopyMessage() : BoundUserInterfaceMessage
 public sealed class CopyMachineCancelJobMessage(int index) : BoundUserInterfaceMessage
 {
     public int Index { get; } = index;
+}
+
+[Serializable, NetSerializable]
+public sealed class CopyMachineRequestPhotosMessage : BoundUserInterfaceMessage;
+
+[Serializable, NetSerializable]
+public sealed class CopyMachinePhotosMessage(List<PhotoEntry> photos) : BoundUserInterfaceMessage
+{
+    public readonly List<PhotoEntry> Photos = photos;
+}
+
+[Serializable, NetSerializable]
+public sealed class CopyMachinePrintPhotoMessage(PhotoLink photo) : BoundUserInterfaceMessage
+{
+    public readonly PhotoLink Photo = photo;
 }
