@@ -24,13 +24,10 @@ public sealed partial class FlammableSystem
 
         if (IsFlammableActive(flammable))
         {
-            if (HasComp<ActiveFlammableComponent>(uid))
-                return;
-
             if (flammable.NextUpdate < _timing.CurTime)
                 flammable.NextUpdate = _timing.CurTime;
 
-            AddComp<ActiveFlammableComponent>(uid);
+            EnsureComp<ActiveFlammableComponent>(uid);
         }
         else
         {

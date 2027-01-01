@@ -172,11 +172,13 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
                     transferMoles = MathF.Min(transferMoles, maxTransfer);
                 }
 
+                // Sunrise edit start - будим тайл только при реальном переносе газа
                 if (transferMoles > 0f)
                 {
                     _atmosphereSystem.Merge(environment, pipe.Air.Remove(transferMoles));
-                    _atmosphereSystem.GetContainingMixture(uid, args.Grid, args.Map, true, true); // Sunrise added - будим тайл только при реальном переносе
+                    _atmosphereSystem.GetContainingMixture(uid, args.Grid, args.Map, true, true);
                 }
+                // Sunrise edit end
             }
             else if (vent.PumpDirection == VentPumpDirection.Siphoning && environment.Pressure > 0)
             {
@@ -206,11 +208,13 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
                     transferMoles = MathF.Min(transferMoles, maxTransfer);
                 }
 
+                // Sunrise edit start - будим тайл только при реальном переносе газа
                 if (transferMoles > 0f)
                 {
                     _atmosphereSystem.Merge(pipe.Air, environment.Remove(transferMoles));
-                    _atmosphereSystem.GetContainingMixture(uid, args.Grid, args.Map, true, true); // Sunrise added - будим тайл только при реальном переносе
+                    _atmosphereSystem.GetContainingMixture(uid, args.Grid, args.Map, true, true);
                 }
+                // Sunrise edit end
             }
         }
 

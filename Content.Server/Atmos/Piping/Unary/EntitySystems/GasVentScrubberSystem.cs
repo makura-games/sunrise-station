@@ -89,10 +89,12 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
         private void OnVentScrubberEnterAtmosphere(EntityUid uid, GasVentScrubberComponent component,
             AtmosDeviceEnabledEvent args) => UpdateState(uid, component);
 
+        // Sunrise edit start - возвращаем результат Scrub, чтобы будить тайл только при переносе газа
         private bool Scrub(float timeDelta, GasVentScrubberComponent scrubber, GasMixture? tile, PipeNode outlet)
         {
             return Scrub(timeDelta, scrubber.TransferRate*_atmosphereSystem.PumpSpeedup(), scrubber.PumpDirection, scrubber.FilterGases, tile, outlet.Air);
         }
+        // Sunrise edit end
 
         /// <summary>
         /// True if we were able to scrub, false if we were not.
@@ -107,21 +109,8 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
             }
 
             // Sunrise added start - пропускаем аллокацию RemoveRatio и ScrubInto, если фильтруемых газов на тайле нет
-            if (mode == ScrubberPumpDirection.Scrubbing)
-            {
-                var hasFilterGas = false;
-                foreach (var gas in filterGases)
-                {
-                    if (tile.GetMoles(gas) > 0f)
-                    {
-                        hasFilterGas = true;
-                        break;
-                    }
-                }
-
-                if (!hasFilterGas)
-                    return false;
-            }
+            if (mode == ScrubberPumpDirection.Scrubbing && !HasFilteredGas(tile, filterGases))
+                return false;
             // Sunrise added end
 
             // Take a gas sample.

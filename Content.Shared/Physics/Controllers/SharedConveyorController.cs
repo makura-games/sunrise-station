@@ -160,7 +160,11 @@ public abstract partial class SharedConveyorController : VirtualController
             if (!physics.Awake && ent.Direction == Vector2.Zero)
             {
                 if (ent.Entity.Comp1.Conveying)
+                {
                     SetConveying(ent.Entity.Owner, ent.Entity.Comp1, false);
+                    if (ent.Result)
+                        _stack.TryMergeToContacts(ent.Entity.Owner);
+                }
 
                 if (!ent.StillConveyed)
                     RemComp<ConveyedComponent>(ent.Entity.Owner);
@@ -247,6 +251,7 @@ public abstract partial class SharedConveyorController : VirtualController
         out Vector2 direction,
         out bool stillConveyed) // Sunrise edit - возвращаем stillConveyed за один обход контактов
     {
+        // Sunrise edit start - возвращаем stillConveyed за один обход контактов
         direction = Vector2.Zero;
         stillConveyed = false;
         var fixtures = entity.Comp2;
@@ -278,6 +283,7 @@ public abstract partial class SharedConveyorController : VirtualController
             stillConveyed = IsConveyed((entity.Owner, fixtures));
             return true;
         }
+        // Sunrise edit end
 
         Entity<ConveyorComponent> bestConveyor = default;
         var bestSpeed = 0f;
@@ -300,9 +306,11 @@ public abstract partial class SharedConveyorController : VirtualController
                 continue;
 
             anyConveyors = true;
+            // Sunrise added start - запоминаем наличие активного конвейера за тот же обход контактов
             var canRun = CanRun(conveyor);
             if (canRun)
                 stillConveyed = true;
+            // Sunrise added end
 
             var otherFixture = contact.OtherFixture(entity.Owner);
             var otherTransform = PhysicsSystem.GetPhysicsTransform(other);
@@ -311,7 +319,7 @@ public abstract partial class SharedConveyorController : VirtualController
             if (!_fixtures.TestPoint(otherFixture.Item2.Shape, otherTransform, transform.Position))
                 continue;
 
-            if (conveyor.Speed > bestSpeed && canRun)
+            if (conveyor.Speed > bestSpeed && canRun) // Sunrise edit - переиспользуем canRun
             {
                 bestSpeed = conveyor.Speed;
                 bestConveyor = (other, conveyor);
@@ -416,7 +424,7 @@ public abstract partial class SharedConveyorController : VirtualController
     {
         public int BatchSize => 16;
 
-        public List<(Entity<ConveyedComponent, FixturesComponent, PhysicsComponent, TransformComponent> Entity, Vector2 Direction, bool Result, bool StillConveyed)> Conveyed = new();
+        public List<(Entity<ConveyedComponent, FixturesComponent, PhysicsComponent, TransformComponent> Entity, Vector2 Direction, bool Result, bool StillConveyed)> Conveyed = new(); // Sunrise edit - добавлен флаг StillConveyed
 
         public SharedConveyorController System;
 
@@ -431,11 +439,13 @@ public abstract partial class SharedConveyorController : VirtualController
         {
             var convey = Conveyed[index];
 
+            // Sunrise edit start - сохраняем stillConveyed из TryConvey
             var result = System.TryConvey(
                 (convey.Entity.Owner, convey.Entity.Comp1, convey.Entity.Comp2, convey.Entity.Comp3, convey.Entity.Comp4),
                 Prediction, out var direction, out var stillConveyed);
 
             Conveyed[index] = (convey.Entity, direction, result, stillConveyed);
+            // Sunrise edit end
         }
     }
 

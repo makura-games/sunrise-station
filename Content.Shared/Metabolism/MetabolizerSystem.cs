@@ -208,7 +208,7 @@ public sealed partial class MetabolizerSystem : EntitySystem
 
             // we're done here entirely if this is true
             if (reagents >= ent.Comp1.MaxReagentsProcessable)
-                return;
+                break; // Sunrise edit - сохраняем вызов UpdateChemicals для уже изменённых растворов
 
             var scale = (float) mostToRemove;
             if (!solutionData.MetabolizeAll)

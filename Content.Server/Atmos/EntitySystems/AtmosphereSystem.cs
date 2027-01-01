@@ -109,7 +109,8 @@ public sealed partial class AtmosphereSystem : SharedAtmosphereSystem
         UpdateHighPressure(frameTime);
 
         var delay = TimeSpan.FromSeconds(ExposedUpdateDelay);
-        var curTime = _gameTiming.CurTime; // Sunrise edit - кэшируем текущее время и обновляем LastExposure до проверки air == null
+        // Sunrise edit start - кэшируем текущее время и обновляем LastExposure до проверки air == null
+        var curTime = _gameTiming.CurTime;
 
         var query = EntityQueryEnumerator<AtmosExposedComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var exposed, out var transform))
@@ -126,6 +127,7 @@ public sealed partial class AtmosphereSystem : SharedAtmosphereSystem
             var updateEvent = new AtmosExposedUpdateEvent(transform.Coordinates, air, transform, ExposedUpdateDelay, exposed.ExposedArea);
             RaiseLocalEvent(uid, ref updateEvent);
         }
+        // Sunrise edit end
     }
 
     private void CacheDecals()

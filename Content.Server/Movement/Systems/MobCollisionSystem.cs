@@ -11,8 +11,6 @@ public sealed partial class MobCollisionSystem : SharedMobCollisionSystem
 {
     [Dependency] private EntityQuery<ActorComponent> _actorQuery = default!;
 
-    private bool _mobPushing; // Sunrise added - кэшируем CVar
-
     public override void Initialize()
     {
         base.Initialize();

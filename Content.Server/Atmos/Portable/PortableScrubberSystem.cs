@@ -75,17 +75,16 @@ namespace Content.Server.Atmos.Portable
 
             var running = Scrub(timeDelta, component, environment);
 
-            UpdateAppearance(uid, false, running);
-            // We scrub once to see if we can and set the animation
-            if (!running)
-                return;
-
+            // Sunrise edit start - проверяем соседние тайлы независимо от результата центрального тайла
             // widenet
             var enumerator = _atmosphereSystem.GetAdjacentTileMixtures(grid, position, false, true);
             while (enumerator.MoveNext(out var adjacent))
             {
-                Scrub(timeDelta, component, adjacent);
+                running |= Scrub(timeDelta, component, adjacent);
             }
+
+            UpdateAppearance(uid, false, running);
+            // Sunrise edit end
         }
 
         /// <summary>

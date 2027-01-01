@@ -29,11 +29,6 @@ namespace Content.Server.Power.NodeGroups
         [ViewVariables] public readonly List<ApcComponent> Apcs = new();
         [ViewVariables] public readonly List<ApcPowerProviderComponent> Providers = new();
 
-        // Sunrise added start - кэш EntityQuery для прямого поиска коннекторов ApcNet
-        private EntityQuery<ApcComponent> _apcQuery;
-        private EntityQuery<ApcPowerProviderComponent> _providerQuery;
-        // Sunrise added end
-
         //Debug property
         [ViewVariables] private int TotalReceivers => Providers.Sum(provider => provider.LinkedReceivers.Count);
 
@@ -45,24 +40,8 @@ namespace Content.Server.Power.NodeGroups
         {
             base.Initialize(sourceNode, entMan);
             PowerNetSystem.InitApcNet(this);
-            // Sunrise added start
-            _apcQuery = entMan.GetEntityQuery<ApcComponent>();
-            _providerQuery = entMan.GetEntityQuery<ApcPowerProviderComponent>();
-            // Sunrise added end
+            InitApcConnectorQueriesSunrise(entMan); // Sunrise added - кэш EntityQuery для коннекторов ApcNet
         }
-
-        // Sunrise added start - прямой поиск коннекторов ApcNet вместо GetComponents
-        protected override void LoadNodeConnectors(Node node)
-        {
-            base.LoadNodeConnectors(node);
-
-            if (_apcQuery.TryGetComponent(node.Owner, out var apc))
-                TrySetNetConnector(node, apc);
-
-            if (_providerQuery.TryGetComponent(node.Owner, out var provider))
-                TrySetNetConnector(node, provider);
-        }
-        // Sunrise added end
 
         public override void AfterRemake(IEnumerable<IGrouping<INodeGroup?, Node>> newGroups)
         {

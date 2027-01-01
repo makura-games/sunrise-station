@@ -6,7 +6,7 @@ using Content.Shared.NodeContainer.NodeGroups;
 
 namespace Content.Server.Power.NodeGroups
 {
-    public abstract class BaseNetConnectorNodeGroup<TNetType> : BaseNodeGroup
+    public abstract partial class BaseNetConnectorNodeGroup<TNetType> : BaseNodeGroup
     {
         protected IEntityManager EntMan = default!;
 
@@ -27,26 +27,6 @@ namespace Content.Server.Power.NodeGroups
                 // Sunrise edit end
             }
         }
-
-        // Sunrise added start - прямая загрузка коннекторов без аллокаций GetComponents
-        protected virtual void LoadNodeConnectors(Node node)
-        {
-            foreach (var comp in EntMan.GetComponents<IBaseNetConnectorComponent<TNetType>>(node.Owner))
-            {
-                TrySetNetConnector(node, comp);
-            }
-        }
-
-        protected void TrySetNetConnector(Node node, IBaseNetConnectorComponent<TNetType> comp)
-        {
-            if ((comp.NodeId == null ||
-                 comp.NodeId == node.Name) &&
-                (NodeGroupID) comp.Voltage == node.NodeGroupID)
-            {
-                SetNetConnectorNet(comp);
-            }
-        }
-        // Sunrise added end
 
         protected abstract void SetNetConnectorNet(IBaseNetConnectorComponent<TNetType> netConnectorComponent);
     }

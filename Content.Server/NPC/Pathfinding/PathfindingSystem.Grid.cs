@@ -389,15 +389,6 @@ public sealed partial class PathfindingSystem
         // Sunrise edit end
     }
 
-    // Sunrise added start
-    private static void AddChunkForPoint(HashSet<Vector2i> chunks, Vector2 corner)
-    {
-        chunks.Add(new Vector2i(
-            (int) Math.Floor(corner.X / ChunkSize),
-            (int) Math.Floor(corner.Y / ChunkSize)));
-    }
-    // Sunrise added end
-
     private GridPathfindingChunk GetChunk(Vector2i origin, EntityUid uid, GridPathfindingComponent? component = null)
     {
         if (!Resolve(uid, ref component))

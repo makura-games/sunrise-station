@@ -28,33 +28,12 @@ namespace Content.Server.Power.NodeGroups
         [ViewVariables] public readonly List<BatteryChargerComponent> Chargers = new();
         [ViewVariables] public readonly List<BatteryDischargerComponent> Dischargers = new();
 
-        // Sunrise added start - кэш EntityQuery для прямого поиска коннекторов PowerNet
-        private EntityQuery<BatteryChargerComponent> _chargerQuery;
-        private EntityQuery<BatteryDischargerComponent> _dischargerQuery;
-        // Sunrise added end
-
         public override void Initialize(Node sourceNode, IEntityManager entMan)
         {
             base.Initialize(sourceNode, entMan);
             PowerNetSystem.InitPowerNet(this);
-            // Sunrise added start
-            _chargerQuery = entMan.GetEntityQuery<BatteryChargerComponent>();
-            _dischargerQuery = entMan.GetEntityQuery<BatteryDischargerComponent>();
-            // Sunrise added end
+            InitPowerNetConnectorQueriesSunrise(entMan); // Sunrise added - кэш EntityQuery для коннекторов PowerNet
         }
-
-        // Sunrise added start - прямой поиск коннекторов PowerNet вместо GetComponents
-        protected override void LoadNodeConnectors(Node node)
-        {
-            base.LoadNodeConnectors(node);
-
-            if (_chargerQuery.TryGetComponent(node.Owner, out var charger))
-                TrySetNetConnector(node, charger);
-
-            if (_dischargerQuery.TryGetComponent(node.Owner, out var discharger))
-                TrySetNetConnector(node, discharger);
-        }
-        // Sunrise added end
 
         public override void AfterRemake(IEnumerable<IGrouping<INodeGroup?, Node>> newGroups)
         {
