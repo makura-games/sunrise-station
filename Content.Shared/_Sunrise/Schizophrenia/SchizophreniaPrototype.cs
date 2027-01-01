@@ -74,7 +74,7 @@ public sealed partial class SchizophreniaPrototype : IPrototype
     [DataField] public SoundSpecifier BrainTickle1Sound = new SoundPathSpecifier("/Audio/_Sunrise/Effects/Schizophrenia/braintickle1.ogg");
     [DataField] public float BrainTickle1Duration = 8f;
     [DataField] public float BrainTickle4EmoteInterval = 2f;
-    [DataField] public List<ProtoId<EmotePrototype>> BrainTickle4Emotes = new() { "Scream", "verbs-dataset-124" };
+    [DataField] public List<ProtoId<EmotePrototype>> BrainTickle4Emotes = new() { "Scream", "Crying" };
     [DataField] public SoundSpecifier BrainTickle2Sound = new SoundPathSpecifier("/Audio/_Sunrise/Effects/Schizophrenia/braintickle2.ogg");
     [DataField] public float BrainTickle2Duration = 8f;
     [DataField] public SoundSpecifier BrainTickle3Sound = new SoundPathSpecifier("/Audio/_Sunrise/Effects/Schizophrenia/braintickle3.ogg");

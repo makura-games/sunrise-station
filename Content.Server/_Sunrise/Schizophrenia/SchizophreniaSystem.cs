@@ -822,16 +822,11 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             if (now < state.NextEmoteTime)
                 continue;
 
-            var schizoComp = TryComp<SchizophreniaComponent>(uid, out var comp);
-            if (!schizoComp)
-            {
-                _activeBrainTickle4.Remove(uid);
-                continue;
-            }
+            var configId = TryComp<SchizophreniaComponent>(uid, out var comp)
+                ? comp.Config
+                : new SchizophreniaComponent().Config;
 
-            if (comp == null) return; // 确保 comp 不为 null
-
-            var cfg = _proto.Index(comp.Config);
+            var cfg = _proto.Index(configId);
 
             if (_status.HasStatusEffect(uid, cfg.SuppressionStatusEffect))
             {
@@ -848,6 +843,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             _activeBrainTickle4[uid] = (state.EndTime, now + TimeSpan.FromSeconds(interval));
         }
     }
+
     /// <summary>
     /// Проверяет, может ли персонаж в текущем состоянии получить эпизод галлюцинации.
     /// </summary>
@@ -882,7 +878,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             effectData.EndEffectTime != null)
         {
             var endTime = effectData.EndEffectTime.Value;
-            var prevEnd = comp.LastSuppressionEndTime != TimeSpan.Zero ? comp.LastSuppressionEndTime : now;
+            var prevEnd = comp.LastSuppressionEndTime > now ? comp.LastSuppressionEndTime : now;
 
             // Если метаболизм добавил время защиты на 4-й стадии — урезаем даже первый прирост (например, 60с -> 10с)
             if (comp.SeverityStage >= cfg.MaxSeverityStage && endTime > prevEnd)

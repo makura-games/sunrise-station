@@ -73,8 +73,9 @@ public sealed partial class SpaceHallucinationOverlay : Overlay
                 var home = layer.Config.WorldHomePosition + _parallax.ParallaxAnchor;
                 var scrolled = layer.Config.Scrolling * realTime;
 
-                var origin = ((position - home) * layer.Config.Slowness + scrolled) * EyeManager.PixelsPerMeter;
-                var topLeft = (ourSize - texSize) / 2f - origin + screenBounds.TopLeft;
+                var worldOffset = scrolled - (position - home) * (1f - layer.Config.Slowness);
+                var screenOffset = new Vector2(worldOffset.X, -worldOffset.Y) * EyeManager.PixelsPerMeter;
+                var topLeft = screenBounds.TopLeft + (ourSize - texSize) / 2f + screenOffset;
 
                 if (layer.Config.Tiled)
                 {
