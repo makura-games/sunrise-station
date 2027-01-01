@@ -145,6 +145,9 @@ public abstract partial class SharedExecutionSystem : EntitySystem
         };
 
         RaiseLocalEvent(weapon, ref shotAttempted);
+        if (!shotAttempted.Cancelled)
+            RaiseLocalEvent(attacker, ref shotAttempted);
+
         if (shotAttempted.Cancelled)
         {
             if (shotAttempted.Message != null)
