@@ -202,10 +202,19 @@ public sealed class ExplosionGridTileFlood : ExplosionTileFlood
             if (required > _maxIntensity)
                 return; // blocker is never destroyed.
 
-            // Sunrise edit start - не допускаем clearIteration < iteration (при отрицательном пороге/шаге), чтобы не мутировать итерируемый HashSet
-            var clearIteration = _intensityStepSize > 0f
-                ? Math.Max(iteration, iteration + (int) MathF.Ceiling((float)required / _intensityStepSize))
-                : iteration;
+            // Sunrise edit start - считаем clearIteration в double, чтобы избежать переполнения int и мутации итерируемого HashSet
+            var clearIteration = iteration;
+            if (required > 0f)
+            {
+                if (_intensityStepSize <= 0f)
+                    return;
+
+                var targetIteration = iteration + Math.Ceiling((double) (float) required / _intensityStepSize);
+                if (targetIteration > int.MaxValue)
+                    return;
+
+                clearIteration = (int) Math.Max(iteration, targetIteration);
+            }
             // Sunrise edit end
             if (FreedTileLists.TryGetValue(clearIteration, out var list))
                 list.Add(tile);

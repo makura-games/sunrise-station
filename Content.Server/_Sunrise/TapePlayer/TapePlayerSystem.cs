@@ -123,47 +123,62 @@ public sealed partial class TapePlayerSystem : SharedTapePlayerSystem
 
     private void OnTapePlayerPause(Entity<TapePlayerComponent> ent, ref TapePlayerPauseMessage args)
     {
+        TryPauseTapePlayer(ent);
+    }
+
+    private void TryPauseTapePlayer(Entity<TapePlayerComponent> ent)
+    {
         _audioSystem.PlayPvs(ent.Comp.ButtonSound, ent.Owner);
-        if (ent.Comp.AudioStream != null && !Exists(ent.Comp.AudioStream))
-        {
-            ent.Comp.AudioStream = null;
-            Dirty(ent);
+        if (TryClearStaleAudioStream(ent))
             return;
-        }
 
         Audio.SetState(ent.Comp.AudioStream, AudioState.Paused);
     }
 
     private void OnTapePlayerSetTime(EntityUid uid, TapePlayerComponent component, TapePlayerSetTimeMessage args)
     {
-        if (component.AudioStream != null && !Exists(component.AudioStream))
-        {
-            component.AudioStream = null;
-            Dirty(uid, component);
-            return;
-        }
+        TrySetTapePlayerTime((uid, component), args.Actor, args.SongTime);
+    }
 
-        if (TryComp(args.Actor, out ActorComponent? actorComp))
-        {
-            var offset = actorComp.PlayerSession.Channel.Ping * 1.5f / 1000f;
-            Audio.SetPlaybackPosition(component.AudioStream, args.SongTime + offset);
-        }
+    private void TrySetTapePlayerTime(Entity<TapePlayerComponent> ent, EntityUid actor, float songTime)
+    {
+        if (TryClearStaleAudioStream(ent))
+            return;
+
+        if (!TryComp(actor, out ActorComponent? actorComp))
+            return;
+
+        var offset = actorComp.PlayerSession.Channel.Ping * 1.5f / 1000f;
+        Audio.SetPlaybackPosition(ent.Comp.AudioStream, songTime + offset);
     }
 
     private void OnTapePlayerSetVolume(EntityUid uid, TapePlayerComponent component, TapePlayerSetVolumeMessage args)
     {
-        component.Volume = args.Volume;
-        if (component.AudioStream != null && !Exists(component.AudioStream))
+        TrySetTapePlayerVolume((uid, component), args.Volume);
+    }
+
+    private void TrySetTapePlayerVolume(Entity<TapePlayerComponent> ent, float volumeGain)
+    {
+        ent.Comp.Volume = volumeGain;
+        if (!TryClearStaleAudioStream(ent, dirty: false))
         {
-            component.AudioStream = null;
-        }
-        else
-        {
-            var volume = SharedAudioSystem.GainToVolume(component.Volume) + component.IncreaceVolume;
-            Audio.SetVolume(component.AudioStream, volume);
+            var volume = SharedAudioSystem.GainToVolume(ent.Comp.Volume) + ent.Comp.IncreaceVolume;
+            Audio.SetVolume(ent.Comp.AudioStream, volume);
         }
 
-        Dirty(uid, component);
+        Dirty(ent);
+    }
+
+    private bool TryClearStaleAudioStream(Entity<TapePlayerComponent> ent, bool dirty = true)
+    {
+        if (ent.Comp.AudioStream == null || Exists(ent.Comp.AudioStream))
+            return false;
+
+        ent.Comp.AudioStream = null;
+        if (dirty)
+            Dirty(ent);
+
+        return true;
     }
 
     private void OnPowerChanged(Entity<TapePlayerComponent> entity, ref PowerChangedEvent args)

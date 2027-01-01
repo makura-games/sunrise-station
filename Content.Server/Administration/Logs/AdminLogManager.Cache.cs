@@ -15,7 +15,6 @@ public sealed partial class AdminLogManager
     private readonly int _logTypes = Enum.GetValues<LogType>().Length;
 
     // TODO ADMIN LOGS make this thread safe or remove thread safety from the main partial class
-    private readonly object _cacheLock = new(); // Sunrise added - синхронизация доступа к _roundsLogCache между записью и поиском
     private readonly Dictionary<int, List<SharedAdminLog>> _roundsLogCache = new(MaxRoundsCached);
     private readonly Queue<int> _roundsLogCacheQueue = new();
 
