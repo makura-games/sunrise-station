@@ -13,6 +13,11 @@
   copyright: "Created by rahulsawla_ and mcjake123 (https://freesound.org/people/mcjake123/sounds/570651/)"
   source: "https://freesound.org/people/rahulsawla_/sounds/748869/"
 
+- files: ["caught.ogg"]
+  license: "CC0-1.0"
+  copyright: "Created by mcjake123"
+  source: "https://freesound.org/people/mcjake123/sounds/570651/"
+
 - files: ["initial.ogg"]
   license: "CC0-1.0"
   copyright: "Created by Skylar1146 and DontCallMeTwinky (https://freesound.org/people/DontCallMeTwinky/sounds/881221/)"
@@ -23,7 +28,7 @@
   copyright: "Created by morganpurkis"
   source: "https://freesound.org/people/morganpurkis/"
 
-- files: ["shock.ogg"]
+- files: ["shocked.ogg"]
   license: "CC0-1.0"
   copyright: "Created by adr1911 and loudernoises (https://freesound.org/people/adr1911/sounds/542583/)"
   source: "https://freesound.org/people/loudernoises/sounds/332821/"
