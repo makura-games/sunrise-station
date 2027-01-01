@@ -47,12 +47,6 @@ public sealed partial class SunriseCCVars
         CVarDef.Create("lobby.parallax", "Random", CVar.CLIENTONLY | CVar.ARCHIVE);
 
     /// <summary>
-    /// Выгружать ли ресурсы лобби из видеопамяти при смене фона или входе в раунд.
-    /// </summary>
-    public static readonly CVarDef<bool> LobbyUnloadResources =
-        CVarDef.Create("lobby.unload_resources", true, CVar.CLIENTONLY | CVar.ARCHIVE);
-
-    /// <summary>
     /// Прозрачность интерфейса лобби (0.0-1.0)
     /// </summary>
     public static readonly CVarDef<float> LobbyOpacity =
