@@ -21,7 +21,7 @@ description: Review of sunrise-station pull requests — choosing PRs from the q
 
 ## Автоматические проверки
 
-Запуск из корня репозитория, рабочая копия не меняется. Нужен ast-grep: `pip install ast-grep-cli==0.51.4`.
+Запуск из корня репозитория, рабочая копия не меняется. Нужны ast-grep (`pip install ast-grep-cli==0.51.4`) и подмодуль движка (`git submodule update --init RobustToolbox`), из него берутся ключи локализации.
 
 ```bash
 git fetch upstream master refs/pull/<номер>/head:refs/review/<номер>
@@ -40,7 +40,7 @@ python Tools/_sunrise/ci/code_style/check_open_prs.py --pr <номер>
 | `ss14-popup-text-must-be-localized` | Русский текст в вызове попапа | Проси вынести в FTL |
 | `ss14-popup-obsolete-prediction-api` | `PopupPredicted*`, `PopupClient` | Проси заменить на `PopupEntity` с учётом получателя |
 | `ss14-fork-marker-only-in-vanilla` | Маркер внутри `_Sunrise` | Проси убрать |
-| `ss14-subscribe-with-attribute` | Новая подписка вызовом в `Initialize()` | Проси атрибут, одним замечанием на PR. Старые подписки в том же файле переписывать не проси |
+| `ss14-subscribe-with-attribute` | Новая подписка вызовом в `Initialize()` | Проси атрибут, одним замечанием на PR. Исключение: обработчик принимает базовый тип события, атрибут его не поддерживает. Старые подписки в том же файле переписывать не проси |
 | `ss14-timer-spawn` | Отложенное действие через `Timer.Spawn` | Проси время в компоненте и проверку в `Update()` |
 | `ss14-if-too-many-conditions` | Больше шести условий в одном `if` | Предложи, как разбить: несколько `if` с ранним выходом по смыслу или метод с понятным именем. Проверь порядок `&&` и `\|\|`, в таких цепочках часто прячется ошибка |
 | `ss14-loop-multiline-needs-braces` | Цикл без скобок, а внутри больше одной строки | Проси скобки, одним замечанием на PR |

@@ -169,6 +169,10 @@ class CheckLocaleTest(unittest.TestCase):
         code = 'Open("https://example.com"); Loc.GetString("foo-typo");\n'
         self.assertEqual([("missing-locale-key", "")], self.check({"Content.Shared/_Sunrise/Bar.cs": code}))
 
+    def test_reads_code_after_raw_string(self) -> None:
+        code = 'Foo("""\n" /* текст\n""");\nLoc.GetString("foo-typo");\n/* комментарий */\n'
+        self.assertEqual([("missing-locale-key", "")], self.check({"Content.Shared/_Sunrise/Bar.cs": code}))
+
     def test_reads_engine_keys_from_main_copy(self) -> None:
         self.assertEqual([], self.check({"Content.Shared/_Sunrise/Bar.cs": 'Loc.GetString("engine-key");\n'}))
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp_dir:

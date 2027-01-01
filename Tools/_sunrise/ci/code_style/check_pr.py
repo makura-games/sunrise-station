@@ -22,6 +22,7 @@ VANILLA_PATHSPECS = (
 )
 # Обычный PR меняет десятки ванильных файлов, апстрим тысячи. Сравнивать апстрим с Wizden незачем.
 UPSTREAM_FILES = 300
+UPSTREAM_NOTE = "похоже на апстрим, маркеры и правки Wizden не проверены"
 SHOWN_COMMITS = 3
 MARKER = re.compile(r"(?://|#).*\bSunrise\b", re.IGNORECASE)
 MARKER_START = re.compile(r"\bSunrise\b.*\bstart\b", re.IGNORECASE)
@@ -254,7 +255,7 @@ def check_vanilla(pr: PullRequest) -> set[Finding]:
     if not changes:
         return set()
     if len(changes) > UPSTREAM_FILES:
-        print(f"PR меняет ванильных файлов: {len(changes)}. Похоже на апстрим, маркеры и правки Wizden не проверены.")
+        print(f"PR меняет ванильных файлов: {len(changes)}, {UPSTREAM_NOTE}.")
         return set()
     return check_markers(pr, changes) | check_wizden(pr, changes)
 

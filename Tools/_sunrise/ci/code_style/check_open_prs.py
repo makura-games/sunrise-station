@@ -19,6 +19,7 @@ from urllib.parse import unquote
 from urllib.request import Request, urlopen
 
 from check_code_style import FORMAT_RULE, REPO_ROOT, Finding, run
+from check_pr import UPSTREAM_NOTE
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -55,6 +56,7 @@ class PullRequest:
     head: str
     draft: bool
     conflict: bool = False
+    upstream: bool = False
     findings: list[Finding] = field(default_factory=list)
     failures: list[str] = field(default_factory=list)
 
@@ -124,7 +126,8 @@ def has_conflict(base: str, head: str) -> bool:
     return result.returncode == 1
 
 
-def run_check(script: str, arguments: list[str], worktree: Path) -> list[Finding]:
+def run_check(script: str, arguments: list[str], worktree: Path) -> tuple[list[Finding], bool]:
+    """Возвращает замечания и признак того, что ванильные файлы пропущены как апстрим."""
     result = subprocess.run(
         [sys.executable, str(SCRIPT_DIR / script), *arguments, "--strict"], cwd=REPO_ROOT, capture_output=True, text=True,
         # С GITHUB_ACTIONS скрипт отмечает, какие замечания блокирующие.
@@ -136,7 +139,7 @@ def run_check(script: str, arguments: list[str], worktree: Path) -> list[Finding
     ]
     if result.returncode != int(any(item.blocking for item in findings)):
         raise RuntimeError(result.stderr)
-    return findings
+    return findings, UPSTREAM_NOTE in result.stdout
 
 
 def check(pr: PullRequest, base: str, wizden: str, worktrees: SimpleQueue) -> None:
@@ -147,7 +150,9 @@ def check(pr: PullRequest, base: str, wizden: str, worktrees: SimpleQueue) -> No
         for script, needs_wizden in CHECKS.items():
             arguments = ["--base", base, *(["--wizden", wizden] if needs_wizden else [])]
             try:
-                pr.findings += run_check(script, arguments, worktree)
+                findings, upstream = run_check(script, arguments, worktree)
+                pr.findings += findings
+                pr.upstream |= upstream
             except RuntimeError as error:
                 pr.failures.append(f"`{script}` не выполнена: {get_last_line(error)}")
     except RuntimeError as error:
@@ -166,13 +171,15 @@ def escape_markdown(text: str) -> str:
 
 def describe(pr: PullRequest) -> str:
     rules = Counter(item.rule for item in sorted(pr.findings, key=get_kind) if item.rule != FORMAT_RULE)
-    return ", ".join([*pr.failures, *(f"`{rule}`" + (f" ×{amount}" if amount > 1 else "") for rule, amount in rules.items())])
+    notes = [*pr.failures, UPSTREAM_NOTE] if pr.upstream else pr.failures
+    return ", ".join([*notes, *(f"`{rule}`" + (f" ×{amount}" if amount > 1 else "") for rule, amount in rules.items())])
 
 
 def render(pulls: list[PullRequest], limit: int | None) -> str:
     # Сверху то, что можно смотреть сейчас. Среди таких PR раньше идут те, которые пора вернуть автору.
     pulls = sorted(pulls, key=lambda pr: (pr.draft, pr.conflict, *(-amount for amount in pr.amounts), pr.number))
-    with_errors, clean = sum(pr.amounts[0] > 0 for pr in pulls), sum(not pr.findings and not pr.failures for pr in pulls)
+    with_errors = sum(pr.amounts[0] > 0 for pr in pulls)
+    clean = sum(not (pr.findings or pr.failures or pr.upstream) for pr in pulls)
     lines = [
         "## Открытые PR", "", f"Проверено PR: {len(pulls)}, с ошибками: {with_errors}, без замечаний: {clean}.", "",
         "| PR | Автор | Состояние | Ошибки | Предупреждения | Отступы | Правила |", "| --- | --- | --- | --- | --- | --- | --- |",

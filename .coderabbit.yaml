@@ -71,7 +71,7 @@ reviews:
     - path: "Content.*/**/*System*.cs"
       instructions: |
         For `*System*.cs`, apply `ss14-ecs-systems`, `ss14-events`, `ss14-prediction`, `ss14-standard-optimizations`, and `ss14-upstream-maintenance` as mandatory review context.
-        Keep the stable system member order from `ss14-ecs-systems`: constants/static readonly, dependencies, buffers/caches, `Initialize()` / `Shutdown()`, event handlers, main API, overrides, helpers, private nested types.
+        Keep the stable system member order from `ss14-ecs-systems`: dependencies, constants/static readonly, buffers/caches, `Initialize()` / `Shutdown()`, event handlers, main API, overrides, helpers, private nested types.
         New systems subscribe with `[SubscribeLocalEvent]` / `[SubscribeNetworkEvent]` on the handler. Where the attribute cannot work (generic handlers, lambdas, base event types, `Subs.BuiEvents`, `Subs.CVar`), subscriptions belong in `Initialize()` or in `Initialize*` helpers called from it, not in runtime handlers or component lifecycle callbacks. Do not ask to convert existing systems.
         A class with `[Dependency]` fields must be `partial`, and these fields must not be `readonly`.
         `try/finally` that restores a flag or rolls back changes needs a `// Try-finally: ...` reason. Prefer passing the state as an argument and checking everything before changing it.
@@ -106,7 +106,7 @@ reviews:
         Use `## Group Name` headers sparingly and only as real FTL comment headers that improve grouping; do not ask for decorative or excessive headers.
         Flag duplicate keys in touched locale files because Fluent override order is easy to miss in review.
         Keep comments in the locale of the file when practical, and do not complain about a leading UTF-8 BOM by itself.
-        Never ask for fork edit markers in `ru-RU` files. New fork strings belong in `_strings/_sunrise`, `ent-*` keys in `_prototypes` under the path of the prototype, and a vanilla translation is corrected in place without a marker.
+        Never ask for fork edit markers in `ru-RU` files. New fork strings belong in `_strings/_sunrise`, `ent-*` keys in `_prototypes` under the path of the prototype (entities of other forks such as `_Starlight` may also stay in `_prototypes/_sunrise`), and a vanilla translation is corrected in place without a marker.
     - path: "{Content.Tests,Content.IntegrationTests}/**"
       instructions: |
         Apply `ss14-tests-authoring` as mandatory review context for tests.

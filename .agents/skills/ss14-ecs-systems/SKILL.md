@@ -67,8 +67,8 @@ Any class with `[Dependency]` fields must be `partial`, including commands, UI c
 
 Keep a stable order of blocks in each `*System` so that the code is read quickly and equally in all subsystems :)
 
-1. Constants + `static readonly` fields.
-2. Dependencies (`[Dependency]` fields).
+1. Dependencies (`[Dependency]` fields).
+2. Constants + `static readonly` fields.
 3. Reusable buffers and caches. State of an entity does not go here, see "Where state lives".
 4. `Initialize()`, `Shutdown()`.
 5. Event handlers (`On...`, `Handle...`, network and component events).
@@ -84,14 +84,14 @@ Example:
 ```csharp
 public sealed partial class ExampleSystem : EntitySystem
 {
-    // 1) Constants + static readonly
-    private const float TimeoutSeconds = 1.0f;
-    private static readonly ProtoId<TagPrototype> SpecialTag = "Special";
-
-    // 2) Dependencies
+    // 1) Dependencies
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
+
+    // 2) Constants + static readonly
+    private const float TimeoutSeconds = 1.0f;
+    private static readonly ProtoId<TagPrototype> SpecialTag = "Special";
 
     // 3) Reusable buffers and caches
     private readonly HashSet<EntityUid> _nearbyBuffer = new();

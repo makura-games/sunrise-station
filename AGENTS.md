@@ -12,7 +12,7 @@ Always-on rules for `sunrise-station`. Subsystem skills live in `.agents/skills/
 
 - Active fork prefix: `Sunrise`, fork folder: `_Sunrise`, new fork prototype ID prefix: `Sunrise*`.
 - Keep only minimal hooks with `Sunrise edit` / `Sunrise added` markers in vanilla files; place new features in `_Sunrise` (preserve local structure in `_Starlight`, `_RMC14`, `_Fish`, `_Afterlight`, `_FarHorizons`).
-- No markers in `ru-RU` FTL: new fork strings go to `_strings/_sunrise`, `ent-*` keys to `_prototypes` by the prototype path, a vanilla translation is corrected in place.
+- No markers in `ru-RU` FTL: new fork strings go to `_strings/_sunrise`, `ent-*` keys to `_prototypes` by the prototype path (entities of other forks may stay in `_prototypes/_sunrise`), a vanilla translation is corrected in place.
 - Read `ss14-upstream-maintenance` before editing vanilla/inherited files or adding fork content.
 
 ## C# Invariants & Documentation

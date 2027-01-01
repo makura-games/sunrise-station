@@ -23,7 +23,7 @@
   Дополняет: `ss14-naming-conventions`.
   Основание: Wizden 7 PR / 2 рев.; Sunrise 9 PR / 1 рев.
 
-- **NR05.** Называть обработчики событий On + имя события (OnPullStarted, OnMindRemoved, OnStartup для ComponentStartup, OnInit для MapInitEvent) и не использовать префикс On для методов, не являющихся обработчиками.
+- **NR05.** Называть обработчики событий On + имя события (OnPullStarted, OnMindRemoved, OnStartup для ComponentStartup, OnMapInit для MapInitEvent) и не использовать префикс On для методов, не являющихся обработчиками.
   Когда: Для подписок на события.
   Дополняет: `ss14-ecs-systems`.
   Основание: Wizden 7 PR / 4 рев.
