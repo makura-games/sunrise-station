@@ -1,0 +1,14 @@
+id: ss14-timer-spawn
+language: CSharp
+severity: warning
+message: "`Timer.Spawn` outlives the entity, ignores pause and is lost on save. Store the time in a component and check it in `Update()`."
+note: "Per `ss14-ecs-systems`: `[AutoPausedField] TimeSpan`, compared with `_timing.CurTime`. In a UI control use `FrameUpdate()`."
+files:
+  - "Content.Client/**/*.cs"
+  - "Content.Server/**/*.cs"
+  - "Content.Shared/**/*.cs"
+rule:
+  kind: invocation_expression
+  has:
+    field: function
+    regex: '(?:Timer\.(?:Spawn|SpawnRepeating|Delay)|\.(?:SpawnTimer|SpawnRepeatingTimer))$'

@@ -18,6 +18,10 @@ jobs:
     steps:
     - name: Checkout Master
       uses: actions/checkout@v7
+      # Sunrise added start - первый родитель merge-коммита нужен, чтобы найти строки, изменённые в PR
+      with:
+        fetch-depth: 2
+      # Sunrise added end
 
     # Sunrise edit start - команды CI хранятся в скриптах форка
     - name: Setup Submodule
@@ -41,6 +45,11 @@ jobs:
 
     - name: Build Project
       run: bash Tools/_sunrise/ci/test_workflow.sh build-integration
+
+    - name: Show warnings of the pull request
+      if: github.event_name == 'pull_request'
+      continue-on-error: true
+      run: bash Tools/_sunrise/ci/test_workflow.sh check-warnings
 
     - name: Discover Integration Tests
       run: bash Tools/_sunrise/ci/test_workflow.sh discover-shards 8
