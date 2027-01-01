@@ -264,6 +264,12 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
         var localAnchor = SnapToTileGrid(_transform.ToCoordinates(gridUid, mapCoords).Position, grid);
         var rotAngle = Angle.FromDegrees(90 * _rotationSteps);
 
+        _activeGhostUids.Clear();
+        foreach (var active in _activeGhosts)
+        {
+            _activeGhostUids.Add(active.GhostUid);
+        }
+
         foreach (var item in _activeGhosts)
         {
             var rotatedOffset = rotAngle.RotateVec(item.AnchorOffset);
