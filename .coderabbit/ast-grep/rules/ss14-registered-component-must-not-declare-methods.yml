@@ -1,7 +1,7 @@
 id: ss14-registered-component-must-not-declare-methods
 language: CSharp
 severity: error
-message: "Registered components must stay as data containers. Move logic methods out of `[RegisterComponent]` classes into a system."
+message: "Компонент только хранит данные. Перенесите методы в систему."
 note: "Per `ss14-ecs-components`, behavior should live in systems. Override-based engine hooks and explicit serialization hooks inside a component should stay exceptional and narrowly scoped."
 files:
   - "Content.*/**/*.cs"
