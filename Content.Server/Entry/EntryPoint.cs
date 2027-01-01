@@ -253,7 +253,7 @@ namespace Content.Server.Entry
         protected override void Dispose(bool disposing)
         {
             var dest = _cfg.GetCVar(CCVars.DestinationFile);
-            if (!string.IsNullOrEmpty(dest))
+            if (disposing && string.IsNullOrEmpty(dest)) // Sunrise edit - при автогенерации игровых данных инициализация БД пропускается
             {
                 _playTimeTracking.Shutdown();
                 _dbManager.Shutdown();
