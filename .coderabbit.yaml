@@ -110,7 +110,7 @@ reviews:
     - path: "{Content.Tests,Content.IntegrationTests}/**"
       instructions: |
         Apply `ss14-tests-authoring` as mandatory review context for tests.
-        First decide whether each new test is worth keeping. Ask to remove tests that compare constants, counts, or prototype contents with the same values, check that a prototype, string, or spawned entity exists, repeat the formula of the method, set the state that they assert, or reach private members through reflection. Put all useless tests of a PR into one comment.
+        First decide whether each new test is worth keeping. Ask to remove tests that compare constants, counts, or prototype contents with the same values, check that a prototype from YAML, a string, or a spawned entity exists, repeat the formula of the method, set the state that they assert, or reach private members through reflection. Put all useless tests of a PR into one comment.
         Do not ask for a new test for every change or bug fix. Suggest one only for a bug that would come back unnoticed or for a rule that is expensive to check by hand, and name the mistake it would catch.
         Mutations should normally live in `WaitPost(...)` and assertions in `WaitAssertion(...)`.
         Pooled server/client pairs should explicitly return through `CleanReturnAsync()`.
@@ -211,7 +211,7 @@ reviews:
           Deterministic failing examples include:
           - using `IRobustRandom` / `_random.Next...` in shared predicted logic instead of a deterministic predicted random source or an explicit deterministic seed
           - adding a popup or sound that answers a player action in `Content.Server/**` without a `// Server-only: ...` comment that explains why the client cannot predict it
-          - adding a `GetVerbsEvent` handler in `Content.Server/**` without a `// Server-only: ...` comment; the verb and its checks belong in `Content.Shared`, and a server-only result is called from `Act` through a `protected virtual` method
+          - adding a `GetVerbsEvent` handler in `Content.Server/**` without a `// Server-only: ...` comment, unless the handler itself checks admin rights; the verb and its checks belong in `Content.Shared`, and a server-only result is called from `Act` through a `protected virtual` method
           - adding one-shot side effects such as `PlayPvs` to shared predicted code without `IsFirstTimePredicted`, `ApplyingState`, or a predicted helper such as `PlayPredicted`
           - deleting or queue-deleting a networked server entity from predicted client/shared code instead of using predicted spawn patterns or state-as-component transitions
           - moving predicted gameplay logic out of `Content.Shared` into a server-only path while the client still needs to simulate it

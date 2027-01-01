@@ -96,6 +96,7 @@ class CheckUnusedTest(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual([("unused-data-field", ["Delay"])], self.check(field))
                 self.assertEqual([], self.check(field, vanilla="var delay = comp.Delay;\n"))
+                self.assertEqual([("unused-data-field", ["Delay"])], self.check(field, vanilla="/*\nvar delay = comp.Delay;\n*/\n"))
 
     def test_checks_methods(self) -> None:
         method = "    public bool TryFoo(Entity<FooComponent?> ent)\n    {\n        return true;\n    }\n"
@@ -106,6 +107,8 @@ class CheckUnusedTest(unittest.TestCase):
     def test_ignores_methods_called_by_engine(self) -> None:
         for name, body in {
             "атрибут": "    [Test]\n    public void Foo()\n    {\n    }\n",
+            "атрибут с комментарием": "    [Test] // Проверка.\n    // Ещё одна.\n    public void Foo()\n    {\n    }\n",
+            "закомментирован": "    /*\n    public void Foo()\n    {\n    }\n    */\n",
             "override": "    public override void Foo()\n    {\n    }\n",
             "интерфейс": "    public void OnStateEntered()\n    {\n    }\n",
             "конструктор": "    public FooSystem(int value)\n    {\n    }\n",

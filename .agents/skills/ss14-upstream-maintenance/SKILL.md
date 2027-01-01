@@ -102,25 +102,25 @@ Instead, create a `partial` class in your project folder (`_Scp`, `_Sunrise`, `_
    - `<UpstreamFile>.cs` → `<UpstreamFile>.<Fork>.cs`;
    - `<UpstreamFile>.<Section>.cs` → `<UpstreamFile>.<Section>.<Fork>.cs`.
 3. Declare the class as `partial` with the same namespace.
-4. Do not suppress the namespace mismatch warning: `.editorconfig` already turns it off for `_Sunrise`, so neither `#pragma warning disable IDE0130` nor `ReSharper disable CheckNamespace` is needed.
+4. In `_Sunrise` do not suppress the namespace mismatch warning: `.editorconfig` already turns it off there, so neither `#pragma warning disable IDE0130` nor `ReSharper disable CheckNamespace` is needed. Other project folders are not covered, keep the suppression in them.
 
 **Example:**
-*Vanilla file (`Content.Shared/Scp106/Systems/SharedScp106System.cs`):*
+*Vanilla file (`Content.Shared/Bed/BedSystem.cs`):*
 ```csharp
-namespace Content.Shared.Scp106.Systems;
+namespace Content.Shared.Bed;
 
-public abstract partial class SharedScp106System : EntitySystem
+public sealed partial class BedSystem : EntitySystem
 {
     // Ванильный код...
 }
 ```
 
-*Your file (`Content.Shared/_Scp/Scp106/Systems/SharedScp106System.Fire.cs`):*
+*Your file (`Content.Shared/_Sunrise/Bed/BedSystem.Sunrise.cs`):*
 ```csharp
 // Используем ванильное пространство имён
-namespace Content.Shared.Scp106.Systems;
+namespace Content.Shared.Bed;
 
-public abstract partial class SharedScp106System
+public sealed partial class BedSystem
 {
     // Ваша новая логика, доступная «как будто» внутри оригинального класса
     public void MyNewMethod() { ... }

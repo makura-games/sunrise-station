@@ -9,6 +9,7 @@ rule:
   any:
     - kind: binary_expression
     - kind: prefix_unary_expression
+    - kind: parenthesized_expression
   inside:
     kind: if_statement
     field: condition

@@ -55,6 +55,15 @@ invalid:
     {
         void F()
         {
+            if ((a && b && c && d && e && f && g))
+                return;
+        }
+    }
+  - |
+    class A
+    {
+        void F()
+        {
             if (a)
                 return;
             else if (a || b || c || d || e || f || g)
