@@ -19,6 +19,9 @@ public sealed partial class FlammableSystem
 
     private void UpdateActiveFlammable(EntityUid uid, FlammableComponent flammable)
     {
+        if (TerminatingOrDeleted(uid))
+            return;
+
         if (IsFlammableActive(flammable))
         {
             if (HasComp<ActiveFlammableComponent>(uid))

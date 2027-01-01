@@ -21,6 +21,9 @@ public abstract partial class SharedMobCollisionSystem
 
     private void UpdateActiveMobCollision(EntityUid uid, bool active)
     {
+        if (TerminatingOrDeleted(uid))
+            return;
+
         if (active)
             EnsureComp<ActiveMobCollisionComponent>(uid);
         else

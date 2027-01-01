@@ -1,4 +1,3 @@
-using Content.Shared._Sunrise.Power.Components;
 using Content.Shared.Cargo;
 using Content.Shared.Emp;
 using Content.Shared.Examine;
@@ -21,7 +20,7 @@ public abstract partial class SharedBatterySystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<BatteryComponent, ComponentStartup>(OnStartup);
-        SubscribeLocalEvent<BatteryComponent, AfterAutoHandleStateEvent>(OnBatteryAfterAutoHandleState); // Sunrise added - синхронизация активного маркера при реконсиляции
+        SubscribeLocalEvent<BatteryComponent, AfterAutoHandleStateEvent>(OnBatteryAfterAutoHandleState); // Sunrise added - синхронизация активных батарей при реконсиляции
         SubscribeLocalEvent<BatteryComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<BatteryComponent, EmpPulseEvent>(OnEmpPulse);
         SubscribeLocalEvent<BatteryComponent, RejuvenateEvent>(OnRejuvenate);
@@ -136,17 +135,7 @@ public abstract partial class SharedBatterySystem : EntitySystem
         // This is not doing that many calculations, it only has to get the current charge and only raises events if something did change.
         // If this turns out to be too expensive and shows up on grafana consider updating it less often.
         // Sunrise edit start - обходим только активно заряжающиеся/разряжающиеся батареи
-        var batteryQuery = EntityQueryEnumerator<ActiveBatteryComponent, BatteryComponent>();
-        while (batteryQuery.MoveNext(out var uid, out _, out var battery))
-        {
-            if (!NeedsActiveBatteryUpdate(battery))
-            {
-                RemCompDeferred<ActiveBatteryComponent>(uid);
-                continue;
-            }
-
-            UpdateState((uid, battery));
-        }
+        UpdateActiveBatteries();
         // Sunrise edit end
     }
 

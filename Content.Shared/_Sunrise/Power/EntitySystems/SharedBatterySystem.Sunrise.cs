@@ -1,4 +1,3 @@
-using Content.Shared._Sunrise.Power.Components;
 using Content.Shared.Power.Components;
 
 // ReSharper disable once CheckNamespace
@@ -6,6 +5,11 @@ namespace Content.Shared.Power.EntitySystems;
 
 public abstract partial class SharedBatterySystem
 {
+    [Dependency] private EntityQuery<BatteryComponent> _batteryQuery = default!;
+
+    private readonly HashSet<EntityUid> _activeBatteries = new();
+    private readonly List<EntityUid> _activeBatteriesBuffer = new();
+
     private void OnBatteryAfterAutoHandleState(Entity<BatteryComponent> ent, ref AfterAutoHandleStateEvent args)
     {
         UpdateActiveBattery(ent);
@@ -24,9 +28,35 @@ public abstract partial class SharedBatterySystem
 
     protected void UpdateActiveBattery(Entity<BatteryComponent> ent)
     {
-        if (NeedsActiveBatteryUpdate(ent.Comp))
-            EnsureComp<ActiveBatteryComponent>(ent);
+        if (!TerminatingOrDeleted(ent.Owner) && NeedsActiveBatteryUpdate(ent.Comp))
+            _activeBatteries.Add(ent.Owner);
         else
-            RemCompDeferred<ActiveBatteryComponent>(ent);
+            _activeBatteries.Remove(ent.Owner);
+    }
+
+    private void UpdateActiveBatteries()
+    {
+        if (_activeBatteries.Count == 0)
+            return;
+
+        _activeBatteriesBuffer.Clear();
+        _activeBatteriesBuffer.AddRange(_activeBatteries);
+
+        for (var i = 0; i < _activeBatteriesBuffer.Count; i++)
+        {
+            var uid = _activeBatteriesBuffer[i];
+            if (!_batteryQuery.TryComp(uid, out var battery) || !NeedsActiveBatteryUpdate(battery))
+            {
+                _activeBatteries.Remove(uid);
+                continue;
+            }
+
+            if (Paused(uid))
+                continue;
+
+            UpdateState((uid, battery));
+        }
+
+        _activeBatteriesBuffer.Clear();
     }
 }
