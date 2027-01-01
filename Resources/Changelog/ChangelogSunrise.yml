@@ -5707,3 +5707,20 @@
   media:
   - url: https://github.com/user-attachments/assets/1fabdf22-153b-4bdd-b690-c229ac4dc188
     description: image
+- author: KaiserMaus
+  time: '2027-01-01T06:17:20.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлены патроны 13 мм и магазины для них.
+  - type: Tweak
+    message: АШ-12(13) , винтовка Тип 88, Корд а так же револьвер Матеба переведены на патроны 13 мм.
+  - type: Tweak
+    message: Корд стал дороже в аплинке 12>15, в наборе больше не идут ленты так как корд вновь стал батарейным.
+  - type: Tweak
+    message: Автопушка Л85 использует свои 20мм боеприпасы.
+  - type: Remove
+    message: Диверсионному отряду убран Бауер-127. Тип 88 в целом убран из аплинка.
+  - type: Fix
+    message: Исправлено отображение патронов у Бауер-127.
+  id: 2110
+  url: https://github.com/makura-games/sunrise-station/pull/4962

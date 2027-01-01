@@ -198,7 +198,7 @@
   id: CartridgeHeavyRifleR
 
 - type: Tag
-  id: CartridgeRifleHeavy13mm
+  id: SunriseCartridgeRifleHeavy13mm
 
 - type: Tag
   id: FireBomb
@@ -253,7 +253,7 @@
   id: MagazineAR18
 
 - type: Tag
-  id: MagazineAsh13Rifle
+  id: SunriseMagazineAsh13Rifle
 
 - type: Tag
   id: MagazineBauer127

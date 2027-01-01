@@ -127,15 +127,15 @@
 - type: entity
   parent: BaseBlueprintSecurity
   id: SunriseBlueprintAmmo13mm
-  name: 13mm ammunition blueprint
-  description: A blueprint for an ASH-13 magazine and three types of 13x55 mm ammunition boxes. It can be inserted into an autolathe and security fabricator.
+  name: 13 mm ammunition blueprint
+  description: A blueprint for an ASH-13 magazine and three types of 13×55 mm ammunition boxes. It can be inserted into an autolathe and security fabricator.
   components:
   - type: Blueprint
     providedRecipes:
-    - MagazineAsh13
-    - MagazineBoxHeavyRifle13mm
-    - MagazineBoxHeavyRifle13mmHP
-    - MagazineBoxHeavyRifle13mmAP
+    - SunriseMagazineAsh13
+    - SunriseMagazineBoxHeavyRifle13mm
+    - SunriseMagazineBoxHeavyRifle13mmHP
+    - SunriseMagazineBoxHeavyRifle13mmAP
 
 - type: entity
   parent: BaseBlueprintSecurity

@@ -15,11 +15,11 @@ ent-MagazineShotgunXL = xL ammo drum (.50 pellet)
 ent-MagazineShotgunSlugXL = xL ammo drum (.50 slug)
     .desc = An extra-large drum magazine used by some military-grade automatic shotguns. Intended to hold long-ranged slug ammunition.
 
-ent-MagazineAsh13 = ash-13 magazine (13mm)
-    .desc = A 10-round magazine for 13x55 mm cartridges.
+ent-SunriseMagazineAsh13 = ash-13 magazine (13 mm)
+    .desc = A 10-round magazine for 13×55 mm cartridges.
 
-ent-MagazineAsh13HP = ash-13 magazine (13mm HP)
-    .desc = { ent-MagazineAsh13.desc }
+ent-SunriseMagazineAsh13HP = ash-13 magazine (13 mm HP)
+    .desc = { ent-SunriseMagazineAsh13.desc }
 
-ent-MagazineAsh13AP = ash-13 magazine (13mm AP)
-    .desc = { ent-MagazineAsh13.desc }
+ent-SunriseMagazineAsh13AP = ash-13 magazine (13 mm AP)
+    .desc = { ent-SunriseMagazineAsh13.desc }

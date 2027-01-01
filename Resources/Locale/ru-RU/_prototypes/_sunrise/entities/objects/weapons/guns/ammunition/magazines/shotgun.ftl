@@ -15,11 +15,11 @@ ent-MagazineShotgunXL = XL барабан дроби 12 калибра
 ent-MagazineShotgunSlugXL = XL барабан пуль 12 калибра
     .desc = { ent-BaseMagazineShotgunXL.desc }
 
-ent-MagazineAsh13 = магазин АШ-13 (13мм)
+ent-SunriseMagazineAsh13 = магазин АШ-13 (13 мм)
     .desc = Магазин на 10 патронов калибра 13×55 мм.
 
-ent-MagazineAsh13HP = магазин АШ-13 (13мм эксп)
-    .desc = { ent-MagazineAsh13.desc }
+ent-SunriseMagazineAsh13HP = магазин АШ-13 (13 мм эксп)
+    .desc = { ent-SunriseMagazineAsh13.desc }
 
-ent-MagazineAsh13AP = магазин АШ-13 (13мм ББ)
-    .desc = { ent-MagazineAsh13.desc }
+ent-SunriseMagazineAsh13AP = магазин АШ-13 (13 мм ББ)
+    .desc = { ent-SunriseMagazineAsh13.desc }
