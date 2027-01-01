@@ -1,4 +1,4 @@
-﻿uplink-core-extraction-toolbox-name = Core Extraction Toolbox
+uplink-core-extraction-toolbox-name = Core Extraction Toolbox
 uplink-core-extraction-toolbox-desc = A toolbox containing everything you need to remove a nuclear bomb's plutonium core. Instructions not included.
 uplink-exploding-syndicate-empbomb-desc = A big, anchored EMP bomb that cripples electronics if not defused in time. Adjustable timer with a minimum setting of 180 seconds; perfect for knocking out infrastructure.
 
@@ -238,7 +238,7 @@ uplink-mech-equipment-ion-desc = Mounted ion cannon with a high energy cost. Ext
 uplink-mech-equipment-chain-sword-name = exosuit chainsword
 uplink-mech-equipment-chain-sword-desc = A brutal melee attachment for cutting through targets that get too close to the mech.
 uplink-mech-equipment-kord-name = "Kord" machine gun
-uplink-mech-equipment-kord-desc = A heavy machine gun chambered for the 13mm cartridge, featuring high recoil and a dense, sustained rate of fire.
+uplink-mech-equipment-kord-desc = A heavy machine gun chambered for the 13 mm cartridge, featuring high recoil and a dense, sustained rate of fire.
 uplink-mech-equipment-amlg90-name = AMLG90
 uplink-mech-equipment-amlg90-desc = Burst-fire laser machine gun for combat mechs.
 uplink-mech-equipment-vindictor-name = mounted MG-100 Vindicator minigun

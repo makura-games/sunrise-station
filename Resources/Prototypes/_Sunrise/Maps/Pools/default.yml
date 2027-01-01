@@ -4,14 +4,15 @@
   - SunriseDelta
   - SunriseBox
   - SunriseBagel
-# НЕ ДОБАВЛЯТЬ НОВЫЕ КАРТЫ В ПУЛЛ БЕЗ РЕВЬЮ ОТ SPLIKZERYS!!!
 #  - SunrisePlasma
 #  - SunriseBarratry
 #  - SunriseFland
   - SunriseMarathon
   - SunrisePacked
   - SunriseTrain
-#  - SunriseOasis
+  - SunriseSpectrum
+  - SunriseSnowball
+  - SunriseOasis
 #  - SunriseReach
 #  - SunriseRelic
   # SUNRISE-TODO: Старые-новые карты

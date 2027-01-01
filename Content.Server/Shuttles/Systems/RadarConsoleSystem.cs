@@ -42,7 +42,7 @@ public sealed partial class RadarConsoleSystem : SharedRadarConsoleSystem
         if (_uiSystem.HasUi(uid, RadarConsoleUiKey.Key))
         {
             NavInterfaceState state;
-            var docks = _console.GetAllDocks();
+            var docks = _sharedDocks ?? _console.GetAllDocks(); // Sunrise edit - стыковки собираем один раз на все радары
 
             if (coordinates != null && angle != null)
             {

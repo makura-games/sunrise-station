@@ -1111,6 +1111,31 @@ namespace Content.Server.Database.Migrations.Sqlite
                     b.ToTable("mentor_help_tickets", (string)null);
                 });
 
+            modelBuilder.Entity("Content.Server.Database.NewPlayerOnboardingStep", b =>
+                {
+                    b.Property<Guid>("PlayerUserId")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("player_user_id");
+
+                    b.Property<int>("ServerId")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("server_id");
+
+                    b.Property<string>("Step")
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT")
+                        .HasColumnName("step");
+
+                    b.Property<DateTime>("ReachedAt")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("reached_at");
+
+                    b.HasKey("PlayerUserId", "ServerId", "Step")
+                        .HasName("PK_new_player_onboarding_step");
+
+                    b.ToTable("new_player_onboarding_step", (string)null);
+                });
+
             modelBuilder.Entity("Content.Server.Database.PlayTime", b =>
                 {
                     b.Property<int>("Id")

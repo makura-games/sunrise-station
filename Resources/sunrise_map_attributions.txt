@@ -2,37 +2,25 @@
   editors: Gpxgji, SliZen, George69, Kendrick, ReWAFFlution
 
 - files: ["bagel.yml"]
-  editors: Gpxgji, SliZen, Stirka
+  editors: Gpxgji, SliZen, Stirka, privett
 
 - files: ["box.yml"]
-  editors: Gpxgji, SliZen, George69
-
-- files: ["barratry.yml"]
-  editors: Focstor, Furo, non_stop_smetana
-
-- files: ["plasma.yml"]
-  editors: KaiserMaus, Hatiko, CallMeOwO, ktenanta, Odleer
+  editors: Gpxgji, SliZen, George69, Fungiviv
 
 - files: ["planet_prison.yml"]
   editors: KAVALDi
 
-- files: ["cluster.yml"]
-  editors: Odleer
-
-- files: ["fland.yml"]
-  editors: Odleer
-
 - files: ["marathon.yml"]
-  editors: SliZen, kerrfuss
-
-- files: ["cluster.yml"]
-  editors: Odleer
-
-- files: ["meta.yml"]
-  editors: J C Denton, freychik
-
+  editors: SliZen, kerrfuss, privett
+  
 - files: ["packed.yml"]
   editors: SliZen, privett
 
 - files: ["train.yml"]
   editors: kerrfuss, SliZen
+  
+- files: ["spectrum.yml"]
+  editors: privett
+
+- files: ["snowball.yml"]
+  editors: privett, Drozd

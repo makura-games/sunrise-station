@@ -1,3 +1,4 @@
+# region Wearables
 - type: listing
   id: UplinkSyndieNVD
   name: uplink-syndie-nvd-name
@@ -19,6 +20,14 @@
     Telecrystal: 3
   cost:
     Telecrystal: 4
+  categories:
+  - UplinkWearables
+
+- type: listing
+  id: UplinkClothingShoesBootsSpeedSyndicate
+  productEntity: ClothingShoesBootsSpeedSyndicate
+  cost:
+    Telecrystal: 5
   categories:
   - UplinkWearables
 

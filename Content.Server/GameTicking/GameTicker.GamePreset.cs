@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading.Tasks;
+using Content.Server._Sunrise.GameTicking.Rules; // Sunrise added
 using Content.Server.GameTicking.Presets;
 using Content.Server.Maps;
 using Content.Shared.CCVar;
@@ -37,6 +38,8 @@ public sealed partial class GameTicker
     public int? ResetCountdown;
 
     // Sunrise-Start
+    [Dependency] private FailedPresetCleanupSystem _failedPresetCleanup = default!;
+
     private readonly HashSet<string> _excludedPresets = new();
     public IEnumerable<string> ExcludedPresets => _excludedPresets;
     public void AddExcludedPreset(string presetId) => _excludedPresets.Add(presetId);
@@ -72,6 +75,7 @@ public sealed partial class GameTicker
             {
                 _sawmill.Info($"Fallback - Clearing up gamerules");
                 ClearGameRules();
+                _failedPresetCleanup.DeleteEndedRules(); // Sunrise added - иначе от сорванного режима остаются карта и строки в итогах раунда
                 _sawmill.Info($"Fallback - Attempting to start '{preset}'");
                 SetGamePreset(preset, resetDelay: 1);
                 AddGamePresetRules();
