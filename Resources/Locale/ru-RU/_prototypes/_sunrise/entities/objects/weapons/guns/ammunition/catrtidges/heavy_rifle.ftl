@@ -40,12 +40,3 @@ ent-SunriseCartridgeRifleHeavy13mmHP = патрон (13 мм эксп)
 
 ent-SunriseCartridgeRifleHeavy13mmAP = патрон (13 мм ББ)
     .desc = { ent-BaseItem.desc }
-
-ent-CartridgeRifleHeavy13mm = патрон (13мм)
-    .desc = { ent-BaseItem.desc }
-
-ent-CartridgeRifleHeavy13mmHP = патрон (13мм эксп)
-    .desc = { ent-BaseItem.desc }
-
-ent-CartridgeRifleHeavy13mmAP = патрон (13мм ББ)
-    .desc = { ent-BaseItem.desc }

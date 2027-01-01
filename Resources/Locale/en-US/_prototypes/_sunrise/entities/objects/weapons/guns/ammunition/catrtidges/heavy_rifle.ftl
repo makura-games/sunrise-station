@@ -41,12 +41,3 @@ ent-SunriseCartridgeRifleHeavy13mmHP = cartridge (13 mm HP)
 
 ent-SunriseCartridgeRifleHeavy13mmAP = cartridge (13 mm AP)
     .desc = { ent-BaseItem.desc }
-
-ent-CartridgeRifleHeavy13mm = cartridge (13mm)
-    .desc = { ent-BaseItem.desc }
-
-ent-CartridgeRifleHeavy13mmHP = cartridge (13mm HP)
-    .desc = { ent-BaseItem.desc }
-
-ent-CartridgeRifleHeavy13mmAP = cartridge (13mm AP)
-    .desc = { ent-BaseItem.desc }
