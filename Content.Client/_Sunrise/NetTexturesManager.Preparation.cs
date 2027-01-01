@@ -117,8 +117,7 @@ public sealed partial class NetTexturesManager
         if (IsRsiPath(resourcePath))
             return CheckRsiFilesComplete(relativePath);
 
-        var uploadedPath = (new ResPath(UploadedPrefix) / relativePath).ToRootedPath();
-        return _resourceManager.ContentFileExists(uploadedPath);
+        return UploadedFileExists(relativePath);
     }
 
     /// <summary>

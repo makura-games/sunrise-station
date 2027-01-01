@@ -5664,3 +5664,46 @@
     description: Screenshot 2026-12-20 175054
   - url: https://github.com/user-attachments/assets/380e722a-b5dc-4eb2-9a96-03e4c913f027
     description: Screenshot 2026-12-20 181012
+- author: Hexe2014
+  time: '2026-12-31T14:56:43.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Хотфикс СВТ.
+  id: 2107
+  url: https://github.com/makura-games/sunrise-station/pull/5133
+  media:
+  - url: https://github.com/user-attachments/assets/99f0b362-52be-48c7-88d8-2252b5a5ffad
+    description: image
+  - url: https://github.com/user-attachments/assets/9663348c-1db8-4f63-9322-ee580fb0a852
+    description: image
+  - url: https://github.com/user-attachments/assets/2849024d-8b9a-424c-a498-605079119318
+    description: image
+  - url: https://github.com/user-attachments/assets/330141ee-5073-40c8-89bf-3c4d3d237707
+    description: image
+- author: privett
+  time: '2027-01-01T02:33:37.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлены станции Спектрум и Снежный шар для игры.
+  - type: Add
+    message: Станция Оазис теперь в ротации.
+  - type: Fix
+    message: Все игровые карты были адаптированы в соответствии с учетом ошибок.
+  - type: Remove
+    message: Удалены неиспользуемые карты.
+  - type: Remove
+    message: Удален портал дорматориев со станции Бокс.
+  id: 2108
+  url: https://github.com/makura-games/sunrise-station/pull/5139
+- author: Hexe2014
+  time: '2027-01-01T05:22:03.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлены скороходы синдиката в аплинк.
+  - type: Tweak
+    message: Бафф скороходов.
+  id: 2109
+  url: https://github.com/makura-games/sunrise-station/pull/5135
+  media:
+  - url: https://github.com/user-attachments/assets/1fabdf22-153b-4bdd-b690-c229ac4dc188
+    description: image
