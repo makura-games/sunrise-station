@@ -20,13 +20,11 @@ public sealed partial class SchizophreniaPrototype : IPrototype
     [DataField] public ProtoId<AlertPrototype> SeverityAlert = "SchizophreniaSeverity";
     [DataField] public short MaxSeverityStage = 4;
     [DataField] public List<float> StageProgressionIntervals = new() { 480f, 900f, 1500f, 2100f };
-    [DataField] public float LateStageProgressionDelay = 1200f;
     [DataField] public float Stage4IntervalMultiplier = 0.65f;
     [DataField] public int EctShocksRequired = 3;
     [DataField] public float MinSocialSymptomInterval = 180f;
     [DataField] public float MaxSocialSymptomInterval = 300f;
     [DataField] public int SocialSymptomPhraseCount = 6;
-    [DataField] public float TreatmentStepInterval = 5f;
     #endregion
 
     #region Таймеры и шансы эпизодов
@@ -146,7 +144,6 @@ public sealed partial class SchizophreniaPrototype : IPrototype
     [DataField] public int FakeSuicidePhraseCount = 5;
 
     [DataField] public float CultistAbductionCooldown = 300f;
-    [DataField] public short CultistAbductionMinStage = 3;
     [DataField] public float CultistAbductionChance = 0.2f;
     [DataField] public float CultistAbductionDuration = 7f;
     [DataField] public int CultistCount = 4;

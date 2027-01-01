@@ -1,6 +1,5 @@
 using Content.Server.Chat.Managers;
 using Content.Server.Chemistry.Components;
-using Content.Server.Damage.Systems;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.NPC.Components;
 using Content.Server.NPC.HTN;
@@ -24,7 +23,6 @@ using Content.Shared.Inventory;
 using Content.Shared.Medical.SuitSensors;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Components;
-using Content.Shared.Movement.Systems;
 using Content.Shared.NPC;
 using Content.Shared.NPC.Components;
 using Content.Shared.NPC.Prototypes;
@@ -793,7 +791,7 @@ public sealed partial class SchizophreniaSystem
         RemComp<ActiveNPCComponent>(uid);
     }
 
-        private void UpdateSuicideClone(EntityUid uid, HallucinationEntityComponent comp)
+    private void UpdateSuicideClone(EntityUid uid, HallucinationEntityComponent comp)
     {
         var schizo = TryComp<SchizophreniaComponent>(comp.Viewer, out var viewerComp)
             ? viewerComp

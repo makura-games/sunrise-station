@@ -58,6 +58,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     [Dependency] private MovementSpeedModifierSystem _moveSpeed = default!;
     [Dependency] private StorageSystem _storage = default!;
 
+    // System state: временное хранение состояния похищения для целей без SchizophreniaComponent
     private readonly Dictionary<EntityUid, SchizophreniaComponent> _tempAbductions = new();
     private readonly Dictionary<EntityUid, (TimeSpan EndTime, ProtoId<TTSVoicePrototype>? VoiceId, EntityUid? Template, ICommonSession Session)> _activeSameFace = new();
     private readonly Dictionary<EntityUid, (TimeSpan SpawnTime, float ChaseDuration)> _pendingShadowStalkers = new();

@@ -1,0 +1,1 @@
+ent-SunriseStatusEffectSchizophreniaSuppression = подавление галлюцинаций

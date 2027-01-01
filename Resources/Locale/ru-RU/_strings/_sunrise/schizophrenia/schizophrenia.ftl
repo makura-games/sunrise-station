@@ -1,5 +1,3 @@
-ent-SunriseStatusEffectSchizophreniaSuppression = подавление галлюцинаций
-
 alerts-schizophrenia-name = Ясность рассудка
 alerts-schizophrenia-desc = Показывает тяжесть ваших галлюцинаций.
 

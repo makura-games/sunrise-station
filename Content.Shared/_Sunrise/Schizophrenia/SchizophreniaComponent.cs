@@ -31,8 +31,6 @@ public sealed partial class SchizophreniaComponent : Component
     [DataField, AutoPausedField]
     public TimeSpan NextSocialSymptomTime;
 
-    [DataField]
-    public TimeSpan NextTreatmentTickTime;
     #endregion
 
     #region Таймеры и прогресс эпизодов
@@ -59,11 +57,6 @@ public sealed partial class SchizophreniaComponent : Component
     #endregion
 
     #region Активные состояния отдельных ивентов
-    [DataField, AutoPausedField]
-    public TimeSpan SameFaceEndTime;
-
-    [DataField]
-    public ProtoId<TTSVoicePrototype>? SameFaceVoiceId;
 
     public bool IsSpawningCultistAbduction;
     public FixedPoint2? SavedWakeThreshold;

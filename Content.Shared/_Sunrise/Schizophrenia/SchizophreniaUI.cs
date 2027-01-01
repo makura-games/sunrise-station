@@ -3,19 +3,6 @@ using Robust.Shared.Serialization;
 namespace Content.Shared._Sunrise.Schizophrenia;
 
 /// <summary>
-/// Сетевое событие от клиента админа для назначения или снятия шизофрении у цели.
-/// </summary>
-[Serializable, NetSerializable]
-public sealed class SchizophreniaAdminToggleEvent : EntityEventArgs
-{
-    public NetEntity Target;
-
-    public SchizophreniaAdminToggleEvent(NetEntity target)
-    {
-        Target = target;
-    }
-}
-/// <summary>
 /// Сетевое событие с сервера для немедленного отключения всех клиентских эффектов шизофрении (при смерти или выходе в призрака).
 /// </summary>
 [Serializable, NetSerializable]

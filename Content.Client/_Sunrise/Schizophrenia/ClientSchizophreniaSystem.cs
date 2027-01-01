@@ -152,16 +152,6 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     /// </summary>
     public string? ActiveEyeCustomText => IsEyeUiActive ? _activeEyeCustomText : null;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-
-        SubscribeLocalEvent<SunriseChatModifyEvent>(OnChatModify);
-        SubscribeNetworkEvent<SchizophreniaHallucinationEvent>(OnHallucination);
-        SubscribeNetworkEvent<SchizophreniaOpenAdminUiEvent>(OnOpenAdminUi);
-        SubscribeNetworkEvent<SchizophreniaClearEffectsEvent>(_ => ClearAllClientEffects());
-    }
-
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -260,6 +250,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
     }
     #region Обработчики событий
 
+    [SubscribeNetworkEvent]
     private void OnHallucination(SchizophreniaHallucinationEvent ev)
     {
         var player = GetEntity(ev.Target);
@@ -345,6 +336,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         }
     }
 
+    [SubscribeNetworkEvent]
     private void OnOpenAdminUi(SchizophreniaOpenAdminUiEvent ev)
     {
         _adminWindow?.Close();
@@ -417,6 +409,7 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
         return false;
     }
+    [SubscribeLocalEvent]
     private void OnChatModify(SunriseChatModifyEvent ev)
     {
         if (_isProcessingHallucinationChat)
@@ -489,6 +482,12 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
             replacedText,
             isWhisper ? "chat-speech-verb-whisper" : "chat-speech-verb-default",
             isWhisper ? 10 : 12);
+    }
+
+    [SubscribeNetworkEvent]
+    private void OnClearEffects(SchizophreniaClearEffectsEvent ev)
+    {
+        ClearAllClientEffects();
     }
 
     private void ClearAllClientEffects()
@@ -585,6 +584,8 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         var wrapped = FormatWrappedChat(MetaData(speaker).EntityName, fakeSpeech);
         var chatController = _uiManager.GetUIController<ChatUIController>();
         _isProcessingHallucinationChat = true;
+
+        // Try-finally: гарантированный сброс флага защиты от рекурсии при обработке сообщения чата
         try
         {
             chatController.ProcessChatMessage(new ChatMessage(ChatChannel.Local, fakeSpeech, wrapped, GetNetEntity(speaker), null));
@@ -619,6 +620,8 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
 
         var chatController = _uiManager.GetUIController<ChatUIController>();
         _isProcessingHallucinationChat = true;
+
+        // Try-finally: гарантированный сброс флага защиты от рекурсии при отправке галлюцинаторного эмоута
         try
         {
             chatController.ProcessChatMessage(new ChatMessage(ChatChannel.Emotes, text, text, NetEntity.Invalid, null));

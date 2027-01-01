@@ -84,6 +84,7 @@ public sealed partial class SchizophreniaSystem
                 if (!TryComp<SchizophreniaComponent>(target, out var comp))
                 {
                     if (args.SenderSession.AttachedEntity is { } adminEnt)
+                        // Server-only: уведомление администратора при обработке серверного админ-события
                         _popup.PopupEntity(Loc.GetString("schizophrenia-admin-no-comp"), adminEnt, adminEnt, PopupType.MediumCaution);
                     return;
                 }

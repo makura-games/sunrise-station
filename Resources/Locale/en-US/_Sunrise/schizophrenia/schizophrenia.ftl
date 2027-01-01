@@ -1,3 +1,6 @@
+alerts-schizophrenia-name = Mind Clarity
+alerts-schizophrenia-desc = Shows your mind state.
+
 alerts-schizophrenia-name-0 = Clear Mind!
 alerts-schizophrenia-desc-0 = Everything is calm. You are in full control of your thoughts.
 
@@ -148,5 +151,3 @@ schizophrenia-suicide-2 = You could have stopped this, {$name}, you just watched
 schizophrenia-suicide-3 = I can't take the whispering anymore, goodbye, {$name}.
 schizophrenia-suicide-4 = You drove me to this, {$name}!
 schizophrenia-suicide-5 = You'll be joining me soon, {$name}...
-
-schizophrenia-fake-gun-bang = BANG!
