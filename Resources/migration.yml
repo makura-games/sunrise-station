@@ -1698,10 +1698,3 @@ DrinkWaterJug: JugWater
 
 #2026-09-05
 AsimovCircuitBoard: CrewsimovCircuitBoard
-WeaponRifleAsh12: WeaponRifleAsh13
-CartridgeRifleHeavy127mm: CartridgeRifleHeavy13mm
-BlueprintMagAsh12Basic: BlueprintAmmo13mm
-MagazineAsh12Slug: null
-MagazineAsh12Beanbag: null
-MagazineAsh12Flare: null
-Ash12Box: Ash13Box
