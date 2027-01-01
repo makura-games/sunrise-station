@@ -192,6 +192,11 @@
   - type: Clothing
     slots: [ outerClothing ]
   - type: ModsuitPart
+    sealedHiddenLayers:
+    - Tail
+    - TailOverlay
+    - Back
+    - Overlay
     sealedComponents:
     - type: PressureProtection
       highPressureMultiplier: 0.5
@@ -216,9 +221,6 @@
   - type: BedHealModifierClothing
     multiplier: 0.25
   - type: ArmorSparkEffect
-  - type: HideLayerClothing
-    slots:
-    - Tail
   - type: ProtectedFromStepTriggers
     slots: WITHOUT_POCKET
   - type: DamageOnInteractProtection

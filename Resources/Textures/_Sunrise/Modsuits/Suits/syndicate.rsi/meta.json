@@ -36,6 +36,12 @@
       "name": "helmet-sealed"
     },
     {
+      "name": "base-helmet-sealed"
+    },
+    {
+      "name": "med-helmet-sealed"
+    },
+    {
       "name": "equipped-HELMET",
       "directions": 4
     },
@@ -87,6 +93,14 @@
     },
     {
       "name": "visor-equipped-HELMET",
+      "directions": 4
+    },
+    {
+      "name": "base-visor-equipped-HELMET",
+      "directions": 4
+    },
+    {
+      "name": "med-visor-equipped-HELMET",
       "directions": 4
     }
   ]

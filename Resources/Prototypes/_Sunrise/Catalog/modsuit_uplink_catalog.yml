@@ -1,6 +1,7 @@
 # Имя, описание и иконку предложения берут из самого товара.
 - type: listing
   id: SunriseUplinkModsuit
+  description: uplink-modsuit-syndicate-desc
   productEntity: SunriseModsuitSyndicate
   cost:
     Telecrystal: 8
@@ -15,6 +16,7 @@
 
 - type: listing
   id: SunriseUplinkModsuitElite
+  description: uplink-modsuit-elite-desc
   productEntity: SunriseModsuitElite
   cost:
     Telecrystal: 12
@@ -26,6 +28,16 @@
       tags:
       - NukeOpsUplink
       - LoneOpsUplink
+
+- type: listing
+  id: SunriseUplinkModsuitRaid
+  description: uplink-modsuit-raider-desc
+  icon: { sprite: _Sunrise/Modsuits/Suits/raider.rsi, state: helmet-sealed }
+  productEntity: SunriseModsuitRaider
+  cost:
+    Telecrystal: 8
+  categories:
+  - UplinkMechs
 
 - type: listing
   id: SunriseUplinkModsuitModuleAntiSlip
@@ -95,6 +107,14 @@
   id: SunriseUplinkModsuitModuleJumpJet
   productEntity: SunriseModsuitModuleJumpJet
   cost:
+    Telecrystal: 2
+  categories:
+  - UplinkMechs
+
+- type: listing
+  id: SunriseUplinkModsuitModuleJumpJetAdvanced
+  productEntity: SunriseModsuitModuleJumpJetAdvanced
+  cost:
     Telecrystal: 3
   categories:
   - UplinkMechs
@@ -109,7 +129,7 @@
   id: SunriseUplinkModsuitModuleEnergyShield
   productEntity: SunriseModsuitModuleEnergyShield
   cost:
-    Telecrystal: 8
+    Telecrystal: 6
   categories:
   - UplinkMechs
   conditions:

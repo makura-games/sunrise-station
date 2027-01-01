@@ -1,0 +1,3 @@
+uplink-modsuit-syndicate-desc = Fully sealed combat modsuit. Built-in modules: Syndicate storage, ion jetpack, jump jet, shock absorbers, EMP shield, magnetic harness, holster, night visor, and DNA lock.
+uplink-modsuit-elite-desc = Advanced combat modsuit with upgraded mobility and EMP protection. Built-in modules: Syndicate storage, advanced jetpack, advanced jump jet, shock absorbers, advanced EMP shield, magnetic harness, holster, red night visor, and DNA lock.
+uplink-modsuit-raider-desc = Compact belt-carried raider modsuit with no space protection. Built-in modules: plate compression, springlock, shock absorbers, EMP shield, magnetic harness, holster, anti-slip, status readout, reinforced DNA lock, and jump jet.

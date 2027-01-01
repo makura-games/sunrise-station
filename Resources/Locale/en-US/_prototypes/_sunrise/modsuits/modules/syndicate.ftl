@@ -16,3 +16,5 @@ ent-SunriseModsuitModuleAdrenaline = adrenaline boost module
     .desc = One jab puts the wearer back on their feet, whatever knocked them down. Works even when they cannot move a finger.
 ent-SunriseModsuitModuleDnaLockReinforced = reinforced DNA lock module
     .desc = A DNA lock with a very good memory. It shrugs off pulses and cards alike.
+ent-SunriseModsuitModulePinpointer = nuclear pinpointer module
+    .desc = Keeps a nuclear operative pinpointer ready for deployment.

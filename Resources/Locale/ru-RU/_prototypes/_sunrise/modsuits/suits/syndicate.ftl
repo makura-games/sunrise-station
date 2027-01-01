@@ -1,5 +1,9 @@
 ent-SunriseModsuitSyndicate = МОД Синдиката
     .desc = Кроваво-красный боевой МОД Когда опускается визор, вопросы обычно заканчиваются.
+ent-SunriseModsuitSyndicateCommander = { ent-SunriseModsuitSyndicate }
+    .desc = { ent-SunriseModsuitSyndicate.desc }
+ent-SunriseModsuitSyndicateMedic = { ent-SunriseModsuitSyndicate }
+    .desc = { ent-SunriseModsuitSyndicate.desc }
 ent-SunriseModsuitHelmetSyndicate = шлем МОДа Синдиката
     .desc = { ent-SunriseBaseModsuitHelmet.desc }
 ent-SunriseModsuitChestplateSyndicate = нагрудник МОДа Синдиката

@@ -97,7 +97,7 @@
   - Nukeops
   - NukeopsMedic
   spawnerPrototype: SpawnPointNukeopsCommander
-  startingGear: SyndicateCommanderGearFull
+  startingGear: SunriseNukeopsCommanderGearFull # Sunrise edit - выдаём командирский МОД
   components:
   - type: RandomMetadata
     nameSegments:
@@ -115,7 +115,7 @@
   - Nukeops
   - NukeopsCommander
   spawnerPrototype: SpawnPointNukeopsMedic
-  startingGear: SyndicateOperativeMedicFull
+  startingGear: SunriseNukeopsMedicGearFull # Sunrise edit - выдаём медицинский МОД
   components:
   - type: RandomMetadata
     nameSegments:
@@ -133,7 +133,7 @@
   - NukeopsCommander
   - NukeopsMedic
   spawnerPrototype: SpawnPointNukeopsOperative
-  startingGear: SyndicateOperativeGearFull
+  startingGear: SunriseNukeopsOperativeGearFull # Sunrise edit - выдаём обычный МОД Синдиката
   components:
   - type: RandomMetadata
     nameSegments:
@@ -147,7 +147,7 @@
   id: LoneOp
   spawnerPrototype: SpawnPointLoneNukeOperative
   pickPlayer: false
-  startingGear: SyndicateLoneOperativeGearFull
+  startingGear: SunriseLoneOpGearFull # Sunrise edit - выдаём элитный МОД
   components:
   # Sunrise edit start - маркер одиночного оперативника для панели призраков
   - type: GhostPanelAntagonistMarker
@@ -167,12 +167,12 @@
   id: SyndicateOperativeGearFullNoUplink
   equipment:
     jumpsuit: ClothingUniformJumpsuitOperative
-    back: ClothingBackpackDuffelSyndicate
+    back: SunriseModsuitSyndicate
     mask: ClothingMaskGasSyndicate
     eyes: ClothingEyesHudSyndicate
     ears: ClothingHeadsetAltSyndicate
     gloves: ClothingHandsGlovesCombatCQC # Sunrise-Edit
-    outerClothing: ClothingOuterHardsuitSyndieBiocode # Sunrise-Edit
+    #outerClothing: ClothingOuterHardsuitSyndieBiocode # Sunrise-Edit
     shoes: ClothingShoesBootsMagSyndie
     id: SyndiOperativePDA
     pocket2: PlushieCarp

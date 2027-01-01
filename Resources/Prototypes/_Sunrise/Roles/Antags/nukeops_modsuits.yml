@@ -1,0 +1,24 @@
+# Комплекты МОДов для ядерных оперативников.
+- type: startingGear
+  id: SunriseNukeopsOperativeGearFull
+  parent: SyndicateOperativeGearFull
+  equipment:
+    back: SunriseModsuitSyndicate
+
+- type: startingGear
+  id: SunriseNukeopsCommanderGearFull
+  parent: SyndicateCommanderGearFull
+  equipment:
+    back: SunriseModsuitSyndicateCommander
+
+- type: startingGear
+  id: SunriseNukeopsMedicGearFull
+  parent: SyndicateOperativeMedicFull
+  equipment:
+    back: SunriseModsuitSyndicateMedic
+
+- type: startingGear
+  id: SunriseLoneOpGearFull
+  parent: SyndicateLoneOperativeGearFull
+  equipment:
+    back: SunriseModsuitElite

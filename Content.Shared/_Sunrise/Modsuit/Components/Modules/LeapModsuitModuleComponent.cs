@@ -27,5 +27,5 @@ public sealed partial class LeapModsuitModuleComponent : Component
     /// Звук прыжка.
     /// </summary>
     [DataField]
-    public SoundSpecifier? Sound = new SoundPathSpecifier("/Audio/Effects/stealthoff.ogg", AudioParams.Default.WithVolume(-3f));
+    public SoundSpecifier? Sound = new SoundPathSpecifier("/Audio/Magic/fireball.ogg", AudioParams.Default.WithVolume(-3f));
 }

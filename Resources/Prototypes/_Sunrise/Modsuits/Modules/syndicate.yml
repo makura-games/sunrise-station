@@ -175,3 +175,15 @@
     conflicts: [ SunriseModsuitDnaLock ]
   - type: DnaLockModsuitModule
     reinforced: true
+
+- type: entity
+  parent: [ SunriseBaseModsuitModuleTool, BaseSyndicateContraband ]
+  id: SunriseModsuitModulePinpointer
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Devices/pinpointer.rsi
+    state: pinpointer-syndicate
+  - type: ModsuitModule
+    complexity: 0
+  - type: ItemModsuitModule
+    items: [ PinpointerSyndicateNuclear ]

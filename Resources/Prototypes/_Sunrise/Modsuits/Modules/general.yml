@@ -34,7 +34,7 @@
   - type: ModsuitModule
     complexity: 3
   - type: StorageModsuitModule
-    rows: 4
+    rows: 5
 
 - type: entity
   parent: SunriseBaseModsuitModuleStorage
@@ -48,8 +48,8 @@
   - type: ModsuitModule
     complexity: 4
   - type: StorageModsuitModule
-    rows: 4
-    rowsWithCore: 8
+    rows: 5
+    rowsWithCore: 10
   - type: SocketModsuitModule
     noCoreInsert: true
   - type: ItemMapper
@@ -132,6 +132,21 @@
     complexity: 3
     useCost: 18
     cooldown: 30
+  - type: LeapModsuitModule
+
+- type: entity
+  parent: [ SunriseBaseModsuitModule, BaseSyndicateContraband ]
+  id: SunriseModsuitModuleJumpJetAdvanced
+  name: advanced jump jet module
+  description: Dumps all of its charge into one kick that throws the wearer forward. Landing is up to you. Additional headsink gain faster cooldown.
+  components:
+  - type: Sprite
+    state: jump_jet
+  - type: ModsuitModule
+    moduleType: Usable
+    complexity: 3
+    useCost: 18
+    cooldown: 12
   - type: LeapModsuitModule
 # endregion
 

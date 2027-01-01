@@ -85,3 +85,17 @@
     - type: NightVision
       relayOverlay: true
       lightingColor: "#12AC2726"
+
+- type: entity
+  parent: SunriseBaseModsuitModuleVisor
+  id: SunriseModsuitModuleVisorNightRed
+  name: night visor module
+  description: Amplifies whatever light is left. The dark is still there, it just stops being a problem.
+  components:
+  - type: Sprite
+    state: night_visor_red
+  - type: ComponentModsuitModule
+    partComponents:
+    - type: NightVision
+      relayOverlay: true
+      lightingColor: "#D61B1B26"
