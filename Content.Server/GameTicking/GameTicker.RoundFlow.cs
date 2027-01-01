@@ -161,7 +161,26 @@ namespace Content.Server.GameTicking
 
             for (var i = 0; i < maps.Count; i++)
             {
-                LoadGameMap(maps[i], out var mapId);
+                // Sunrise edit start - при ошибке предзагрузки карты чистим созданную карту и перезапускаем раунд, чтобы не уходить в бесконечный цикл утечки памяти
+                var mapId = MapId.Nullspace;
+                try
+                {
+                    LoadGameMap(maps[i], out mapId);
+                }
+                catch (Exception e)
+                {
+                    if (mapId != MapId.Nullspace && _map.MapExists(mapId))
+                        _map.DeleteMap(mapId);
+
+                    if (!_startingRound)
+                    {
+                        _sawmill.Error($"Exception caught while preloading maps! Restarting round...\n{e}");
+                        RestartRound();
+                        return;
+                    }
+                    throw;
+                }
+                // Sunrise edit end
                 DebugTools.Assert(!_map.IsInitialized(mapId));
 
                 if (i == 0)
