@@ -5680,3 +5680,18 @@
     description: image
   - url: https://github.com/user-attachments/assets/330141ee-5073-40c8-89bf-3c4d3d237707
     description: image
+- author: privett
+  time: '2027-01-01T02:33:37.0000000+00:00'
+  changes:
+  - type: Add
+    message: Добавлены станции Спектрум и Снежный шар для игры.
+  - type: Add
+    message: Станция Оазис теперь в ротации.
+  - type: Fix
+    message: Все игровые карты были адаптированы в соответствии с учетом ошибок.
+  - type: Remove
+    message: Удалены неиспользуемые карты.
+  - type: Remove
+    message: Удален портал дорматориев со станции Бокс.
+  id: 2108
+  url: https://github.com/makura-games/sunrise-station/pull/5139
