@@ -5,10 +5,13 @@ using Content.Shared._Sunrise.CartridgeLoader.Cartridges;
 using Content.Shared._Sunrise.NetTextures;
 using Robust.Client;
 using Robust.Client.Graphics;
+using Robust.Client.State;
 using Robust.Shared.Asynchronous;
 using Robust.Shared.ContentPack;
 using Robust.Shared.Network;
 using Robust.Shared.Network.Transfer;
+using Robust.Shared.Random;
+using Robust.Shared.Timing;
 using Robust.Shared.Upload;
 using Robust.Shared.Utility;
 
@@ -36,6 +39,9 @@ public sealed partial class NetTexturesManager
     [Dependency] private ITransferManager _transferManager = default!;
     [Dependency] private ITaskManager _taskManager = default!;
     [Dependency] private IClyde _clyde = default!;
+    [Dependency] private IStateManager _stateManager = default!;
+    [Dependency] private IGameTiming _gameTiming = default!;
+    [Dependency] private IRobustRandom _random = default!;
     #endregion
 
     #region State
@@ -125,7 +131,10 @@ public sealed partial class NetTexturesManager
             return true;
 
         var uploadedPath = (new ResPath(UploadedPrefix) / normalized).ToRootedPath();
-        return _resourceManager.TryContentFileRead(uploadedPath, out stream);
+        if (_resourceManager.TryContentFileRead(uploadedPath, out stream))
+            return true;
+
+        return TryOpenDiskCachedFile(normalized, out stream);
     }
 
     /// <summary>
@@ -160,12 +169,14 @@ public sealed partial class NetTexturesManager
         _sawmill = _logManager.GetSawmill("network.textures");
 
         _transferManager.RegisterTransferMessage(TransferKeyNetTextures, ReceiveNetTexturesTransfer);
+        _netManager.RegisterNetMessage<RequestNetworkResourceMessage>();
         _netManager.RegisterNetMessage<PdaPhotoCaptureMessage>(accept: NetMessageAccept.Server);
-        _netManager.RegisterNetMessage<NetTextureResourceChunkMessage>(ReceiveFallbackChunk, accept: NetMessageAccept.Server);
+        _netManager.RegisterNetMessage<NetTextureResourceChunkMessage>(ReceiveFallbackChunk, accept: NetMessageAccept.Client);
 #pragma warning disable CS0618
-        _netManager.RegisterNetMessage<NetworkResourceUploadMessage>(ReceiveFallbackUpload, accept: NetMessageAccept.Server);
+        _netManager.RegisterNetMessage<NetworkResourceUploadMessage>(ReceiveFallbackUpload, accept: NetMessageAccept.Client);
 #pragma warning restore CS0618
         _baseClient.RunLevelChanged += OnRunLevelChanged;
+        InitializeDiskCacheAndLifecycle();
     }
 
     /// <summary>

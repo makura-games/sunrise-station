@@ -11,6 +11,8 @@ namespace Content.Client._Sunrise;
 public sealed partial class NetTexturesManager
 {
     #region Resource Tracking
+    internal int NetworkRequestsSent { get; private set; }
+
     /// <summary>
     /// Повторно проверяет все ожидающие ресурсы и продвигает элементы, ставшие полными с прошлого обновления.
     /// </summary>
@@ -35,7 +37,7 @@ public sealed partial class NetTexturesManager
                 continue;
             }
 
-            if (!_requestedResources.Contains(resourceKey))
+            if (!_requestedResources.Contains(resourceKey) && !ShouldDeferNetworkRequest(resourceKey))
                 RequestResource(resourceKey);
         }
 
@@ -83,6 +85,7 @@ public sealed partial class NetTexturesManager
         }
 
         _requestedResources.Add(resourceKey);
+        NetworkRequestsSent++;
 
         var msg = new RequestNetworkResourceMessage
         {
@@ -112,6 +115,9 @@ public sealed partial class NetTexturesManager
     /// <returns><see langword="true"/>, если сырой загруженный ресурс достаточно полон для подготовки.</returns>
     private bool IsResourceComplete(ResPath resourcePath)
     {
+        if (IsResourceCompleteInDiskCache(resourcePath))
+            return true;
+
         var relativePath = resourcePath.ToRelativePath();
 
         if (IsRsiPath(resourcePath))
@@ -154,10 +160,16 @@ public sealed partial class NetTexturesManager
     /// <param name="e">Переход run level.</param>
     private void OnRunLevelChanged(object? sender, RunLevelChangedEventArgs e)
     {
-        if (e.OldLevel is not (ClientRunLevel.Connected or ClientRunLevel.InGame))
-            return;
+        var wasConnected = e.OldLevel is ClientRunLevel.Connected or ClientRunLevel.InGame;
+        var isConnected = e.NewLevel is ClientRunLevel.Connected or ClientRunLevel.InGame;
 
-        if (e.NewLevel is ClientRunLevel.Connected or ClientRunLevel.InGame)
+        if (!wasConnected && isConnected)
+        {
+            _connectedSinceRealTime = _gameTiming.RealTime;
+            return;
+        }
+
+        if (!wasConnected || isConnected)
             return;
 
         _sawmill.Debug("Clearing NetTextures state on disconnect");
@@ -180,6 +192,7 @@ public sealed partial class NetTexturesManager
         _sessionCts = new CancellationTokenSource();
 
         _requestedResources.Clear();
+        NetworkRequestsSent = 0;
         _pendingResources.Clear();
         _preparingResources.Clear();
         _failedResources.Clear();
@@ -212,6 +225,7 @@ public sealed partial class NetTexturesManager
         // Их освободит финализатор после исчезновения последней внешней ссылки.
         _loadedTextures.Clear();
         _loadedRsis.Clear();
+        ResetManifestAndSchedulesOnDisconnect();
     }
     #endregion
 
@@ -304,10 +318,26 @@ public sealed partial class NetTexturesManager
 
         if (upload != null)
         {
-            if (request.Generation == currentGeneration)
+            if (request.Generation == currentGeneration &&
+                !(_isInGameplayRound && IsLobbyResourceKey(request.ResourceKey)))
+            {
                 _preparedUploads.Enqueue(upload);
+            }
             else
+            {
                 upload.EnqueueDisposals(_deferredDisposals);
+                _preparingResources.Remove(request.ResourceKey);
+            }
+        }
+        else if (_isInGameplayRound && IsLobbyResourceKey(request.ResourceKey))
+        {
+            _preparingResources.Remove(request.ResourceKey);
+        }
+        else if (error is DiskCacheCorruptedException && request.Generation == currentGeneration)
+        {
+            _preparingResources.Remove(request.ResourceKey);
+            _requestedResources.Remove(request.ResourceKey);
+            _pendingResources[request.ResourceKey] = request.ResPath;
         }
         else if (error != null && request.Generation == currentGeneration)
         {

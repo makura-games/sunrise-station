@@ -203,6 +203,7 @@ namespace Content.Client.Lobby
             Lobby!.ReadyButton.OnToggled -= OnReadyToggled;
 
             ClearLobbyAnimationState();
+            Lobby!.LobbyArt.Texture = null; // Sunrise added - сбрасываем ссылку на текстуру лобби перед отложенной выгрузкой
             ClearTransientLobbySelections();
             _combinedLobbyChangelog = null;
             _lobbyChangelogLoaded = false;
@@ -1111,6 +1112,10 @@ namespace Content.Client.Lobby
 
         private void ClearLobbyAnimationState()
         {
+            // Sunrise added start - сбрасываем ссылку UI на кадр анимации перед отложенной выгрузкой
+            if (Lobby != null)
+                Lobby.LobbyAnimation.DisplayRect.Texture = null;
+            // Sunrise added end
             _currentAnimationState = null;
             _currentLocalAnimationState = null;
             _currentAnimationFrame = 0;

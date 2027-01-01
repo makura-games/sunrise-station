@@ -44,7 +44,7 @@ public sealed partial class NetTexturesManager
 
         _pendingResources[resourceKey] = resPath;
 
-        if (!_requestedResources.Contains(resourceKey))
+        if (!_requestedResources.Contains(resourceKey) && !ShouldDeferNetworkRequest(resourceKey))
             RequestResource(resourceKey);
 
         return false;

@@ -5,8 +5,7 @@ using Robust.Shared.IoC;
 namespace Content.Server._Sunrise;
 
 /// <summary>
-/// A small system that handles event-based cleanup for the NetTexturesManager.
-/// Since NetTexturesManager is a standalone manager, it cannot safely subscribe to broadcast events.
+/// Очищает привязанные к раунду динамические ресурсы NetTexturesManager при рестарте раунда.
 /// </summary>
 public sealed partial class NetTexturesCleanupSystem : EntitySystem
 {
