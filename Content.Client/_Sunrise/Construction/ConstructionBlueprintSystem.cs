@@ -101,6 +101,12 @@ public sealed partial class ConstructionBlueprintSystem : EntitySystem
             return;
         }
 
+        _activeGhostUids.Clear();
+        foreach (var active in _activeGhosts)
+        {
+            _activeGhostUids.Add(active.GhostUid);
+        }
+
         var screenPos = _input.MouseScreenPosition;
         if (!screenPos.IsValid)
             return;
