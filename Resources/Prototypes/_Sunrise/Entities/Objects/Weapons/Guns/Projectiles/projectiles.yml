@@ -155,7 +155,7 @@
 
 - type: entity
   parent: BaseBulletTrigger
-  id: PelletEMP
+  id: SunrisePelletEmp
   categories: [ HideSpawnMenu ]
   components:
   - type: Sprite
