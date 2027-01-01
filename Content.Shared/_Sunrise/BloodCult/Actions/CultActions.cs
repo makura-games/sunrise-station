@@ -40,10 +40,6 @@ public sealed partial class CultConcealPresenceWorldActionEvent : WorldTargetAct
 {
 }
 
-public sealed partial class CultBloodRitualInstantActionEvent : InstantActionEvent
-{
-}
-
 [Serializable, NetSerializable]
 public sealed partial class ShadowShacklesDoAfterEvent : SimpleDoAfterEvent
 {

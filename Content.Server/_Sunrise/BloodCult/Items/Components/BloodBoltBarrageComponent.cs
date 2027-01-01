@@ -1,12 +1,11 @@
-﻿using Content.Shared.Chemistry.Reagent;
-using Content.Shared.Damage;
 using Content.Shared.FixedPoint;
-using Robust.Shared.Prototypes;
 
 namespace Content.Server._Sunrise.BloodCult.Items.Components;
 
 [RegisterComponent]
 public sealed partial class BloodBoltBarrageComponent : Component
 {
-    public FixedPoint2 ShotCost = 12;
+    /// <summary>Фактическая стоимость призыва и число снарядов на момент оплаты.</summary>
+    public FixedPoint2 PaidCost;
+    public int InitialCount;
 }
