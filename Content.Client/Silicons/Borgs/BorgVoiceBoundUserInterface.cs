@@ -40,7 +40,8 @@ public sealed class BorgVoiceBoundUserInterface : BoundUserInterface
 
     private void OnVoicePreview(string voiceId)
     {
-        EntMan.System<TTSSystem>().RequestPreviewTts(voiceId);
+        if (EntMan.System<TTSSystem>().TryBeginPreview(out var id))
+            SendMessage(new BorgVoicePreviewMessage(id, voiceId));
     }
 
     protected override void Dispose(bool disposing)

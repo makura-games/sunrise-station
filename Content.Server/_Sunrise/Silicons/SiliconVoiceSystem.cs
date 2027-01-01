@@ -5,6 +5,7 @@ using Content.Shared.Popups;
 using Content.Sunrise.Interfaces.Shared;
 using Robust.Server.GameObjects;
 using Robust.Server.Player;
+using Robust.Shared.Enums;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 
@@ -18,6 +19,8 @@ public sealed partial class SiliconVoiceSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private UserInterfaceSystem _uiSystem = default!;
     [Dependency] private IPlayerManager _playerManager = default!;
+
+    [Dependency] private TTSSystem _tts = default!;
 
     private ISharedSponsorsManager? _sponsorsManager;
 
@@ -37,6 +40,7 @@ public sealed partial class SiliconVoiceSystem : EntitySystem
         // Subscribe to UI events
         Subs.BuiEvents<BorgVoiceComponent>(BorgVoiceUiKey.Key, subs =>
         {
+            subs.Event<BorgVoicePreviewMessage>(OnPreview);
             subs.Event<BorgVoiceChangeMessage>(OnBorgVoiceChangeMessage);
         });
     }
@@ -51,36 +55,46 @@ public sealed partial class SiliconVoiceSystem : EntitySystem
         if (!_playerManager.TryGetSessionByEntity(args.Performer, out var session))
             return;
 
-        var state = CreateVoiceChangeState(uid, component, session);
+        var state = CreateVoiceChangeState(component, session);
         _uiSystem.SetUiState(uid, BorgVoiceUiKey.Key, state);
         _uiSystem.OpenUi(uid, BorgVoiceUiKey.Key, session);
     }
 
-    private void OnBorgVoiceChangeMessage(EntityUid uid, BorgVoiceComponent component, BorgVoiceChangeMessage args)
+    private async void OnPreview(EntityUid uid, BorgVoiceComponent component, BorgVoicePreviewMessage args)
     {
-        // Get the player session for the actor
-        if (!_playerManager.TryGetSessionByEntity(args.Actor, out var session))
+        if (args.Actor != uid || !_playerManager.TryGetSessionByEntity(args.Actor, out var session))
             return;
 
-        // Validate the voice prototype exists and player can use it
-        if (!CanUseVoice(uid, component, args.VoiceId, session))
+        byte[]? data = null;
+        if (ProtoMan.TryIndex<TTSVoicePrototype>(args.VoiceId, out var voice) &&
+            CanUseVoice(component, voice, session) &&
+            _tts.TryStartSampleCooldown(session))
         {
-            if (!ProtoMan.TryIndex<TTSVoicePrototype>(args.VoiceId, out var voicePrototype))
-            {
-                _popup.PopupEntity(Loc.GetString("borg-voice-popup-invalid"), uid, args.Actor, PopupType.MediumCaution);
-                return;
-            }
-
-            if (voicePrototype.SponsorOnly)
-            {
-                _popup.PopupEntity(Loc.GetString("borg-voice-popup-sponsor-only"), uid, args.Actor, PopupType.MediumCaution);
-                return;
-            }
+            data = await _tts.GenerateVoicePreview(voice, CompOrNull<TTSComponent>(uid)?.Effect);
         }
 
-        // Get the voice prototype for the success message
-        if (!ProtoMan.TryIndex<TTSVoicePrototype>(args.VoiceId, out var voice))
+        if (session.Status == SessionStatus.Disconnected)
             return;
+
+        // Пустой ответ завершает ожидание на клиенте.
+        if (session.AttachedEntity != uid || TerminatingOrDeleted(uid) || !_uiSystem.IsUiOpen(uid, BorgVoiceUiKey.Key))
+            data = null;
+
+        RaiseNetworkEvent(new TtsSampleEvent(args.Id, data ?? []), session);
+    }
+
+    private void OnBorgVoiceChangeMessage(EntityUid uid, BorgVoiceComponent component, BorgVoiceChangeMessage args)
+    {
+        if (args.Actor != uid || !_playerManager.TryGetSessionByEntity(args.Actor, out var session))
+            return;
+
+        if (!ProtoMan.TryIndex<TTSVoicePrototype>(args.VoiceId, out var voice) ||
+            !CanUseVoice(component, voice, session))
+        {
+            var key = voice?.SponsorOnly == true ? "borg-voice-popup-sponsor-only" : "borg-voice-popup-invalid";
+            _popup.PopupEntity(Loc.GetString(key), uid, args.Actor, PopupType.MediumCaution);
+            return;
+        }
 
         // Set the new voice
         component.SelectedVoiceId = args.VoiceId;
@@ -89,7 +103,7 @@ public sealed partial class SiliconVoiceSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString("borg-voice-popup-changed", ("voice", Loc.GetString(voice.Name))), uid, args.Actor, PopupType.Medium);
 
         // Update UI
-        var state = CreateVoiceChangeState(uid, component, session);
+        var state = CreateVoiceChangeState(component, session);
         _uiSystem.SetUiState(uid, BorgVoiceUiKey.Key, state);
     }
 
@@ -98,14 +112,13 @@ public sealed partial class SiliconVoiceSystem : EntitySystem
         if (component.SelectedVoiceId != null)
             return;
 
-        var availableVoices = ProtoMan
-            .EnumeratePrototypes<TTSVoicePrototype>().Where(v => v.RoundStart && !v.SponsorOnly && CanUseVoice(uid, component, v.ID, null!)).ToList();
+        var voice = ProtoMan.EnumeratePrototypes<TTSVoicePrototype>()
+            .FirstOrDefault(v => CanUseVoice(component, v, null));
+        if (voice == null)
+            return;
 
-        if (availableVoices.Any())
-        {
-            component.SelectedVoiceId = availableVoices.First().ID;
-            Dirty(uid, component);
-        }
+        component.SelectedVoiceId = voice.ID;
+        Dirty(uid, component);
     }
 
     private void OnTransformSpeakerVoice(EntityUid uid, BorgVoiceComponent component, TransformSpeakerVoiceEvent args)
@@ -115,39 +128,27 @@ public sealed partial class SiliconVoiceSystem : EntitySystem
         {
             args.VoiceId = component.SelectedVoiceId.Value;
         }
-        args.Effect = component.VoiceEffect;
     }
 
-    private BorgVoiceChangeState CreateVoiceChangeState(EntityUid uid, BorgVoiceComponent component, ICommonSession player)
+    private BorgVoiceChangeState CreateVoiceChangeState(BorgVoiceComponent component, ICommonSession player)
     {
         var availableVoices = ProtoMan
             .EnumeratePrototypes<TTSVoicePrototype>()
-            .Where(v => v.RoundStart && CanUseVoice(uid, component, v.ID, player))
+            .Where(v => CanUseVoice(component, v, player))
             .Select(v => v.ID)
             .ToList();
 
         return new BorgVoiceChangeState(component.SelectedVoiceId, availableVoices);
     }
 
-    private bool CanUseVoice(EntityUid uid, BorgVoiceComponent component, string voiceId, ICommonSession player)
+    private bool CanUseVoice(BorgVoiceComponent component, TTSVoicePrototype voice, ICommonSession? player)
     {
-        if (!ProtoMan.TryIndex<TTSVoicePrototype>(voiceId, out var voice))
+        if (!voice.RoundStart || component.VoiceBlacklist?.Contains(voice.ID) == true ||
+            component.VoiceWhitelist is { Count: > 0 } whitelist && !whitelist.Contains(voice.ID))
             return false;
 
-        if (voice.SponsorOnly)
-        {
-            if (_sponsorsManager == null)
-                return false;
-            if (!_sponsorsManager.TryGetPrototypes(player.UserId, out var allowed) || !allowed.Contains(voiceId))
-                return false;
-        }
-
-        if (component.VoiceWhitelist != null && component.VoiceWhitelist.Any())
-            return component.VoiceWhitelist.Contains(voiceId);
-
-        if (component.VoiceBlacklist != null && component.VoiceBlacklist.Any())
-            return !component.VoiceBlacklist.Contains(voiceId);
-
-        return true;
+        return !voice.SponsorOnly ||
+               player != null && _sponsorsManager != null &&
+               _sponsorsManager.TryGetPrototypes(player.UserId, out var allowed) && allowed.Contains(voice.ID);
     }
 }
