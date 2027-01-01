@@ -19,12 +19,28 @@ The `.ftl` files are located in `Resources/Locale/{CultureCode}/...`. For Russia
 
 ### File types
 
-* **Entity Prototypes:**
-    * They are located in folders corresponding to the prototype structure, often with the prefix `_prototypes`.
-    * Example: `Resources/Locale/ru-RU/_prototypes/entities/objects/weapons/guns.ftl`
-* **Interface and messages:**
-    * They are located in thematic folders (for example, `interaction`, `ui`, `chat`).
-    * Example: `Resources/Locale/ru-RU/ui/main-menu.ftl`
+* **Entity prototypes** (`ent-*` keys) go to `_prototypes`. The path repeats the path of the prototype file in lowercase:
+
+    | Prototype in `Resources/Prototypes` | Translation in `Resources/Locale/<culture>` |
+    | --- | --- |
+    | `Entities/Objects/Tools/crowbars.yml` | `_prototypes/entities/objects/tools/crowbars.ftl` |
+    | `_Sunrise/Actions/implants.yml` | `_prototypes/_sunrise/actions/implants.ftl` |
+
+    * The folder depends on where the prototype is, not on who translates it. A vanilla entity translated by the fork stays in the vanilla folder: `_sunrise` is only for prototypes from `_Sunrise`.
+    * Translations for other forks (`_Starlight` and similar) may stay in `_prototypes/_sunrise`.
+    * Do not group translations of several prototype files into one: the auto-translation script moves them back.
+* **Everything else** (popups, interface, reagents, recipes, tags) goes to `_strings`, for new fork strings to `_strings/_sunrise/<topic>`. Such keys must not appear in `_prototypes`.
+    * Example: `Resources/Locale/ru-RU/_strings/_sunrise/medical/surgery.ftl`
+
+### Fork strings
+
+* Never append a fork string to a vanilla FTL file, create or extend a file in `_strings/_sunrise`. `ent-*` keys are not such strings: they follow the prototype path, see the table and the exception for other forks above.
+* No `Sunrise edit` / `Sunrise added` markers in `ru-RU` files. A wrong vanilla translation is corrected in place, without a marker.
+* Add every string to both `ru-RU` and `en-US`, with the same key and the same path.
+* A new fork entity with a `name` needs `ent-<Id>` in `ru-RU`, otherwise players see the English name.
+* Remove keys that nothing uses.
+
+`check_locale.py` reports violations in the lines you changed, see `Before a PR` in `.agents/TESTING.md`.
 
 ## 2. String format and FTL syntax
 

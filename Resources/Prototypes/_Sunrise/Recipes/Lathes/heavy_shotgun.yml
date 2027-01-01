@@ -1,5 +1,13 @@
 - type: latheRecipe
   parent: BaseAmmoBoxRecipe
+  id: BoxShotgunHeavyPractice
+  result: BoxShotgunHeavyPractice
+  materials:
+    Steel: 225
+    Plastic: 50
+
+- type: latheRecipe
+  parent: BaseAmmoBoxRecipe
   id: BoxShotgunHeavy
   result: BoxShotgunHeavy
   materials:

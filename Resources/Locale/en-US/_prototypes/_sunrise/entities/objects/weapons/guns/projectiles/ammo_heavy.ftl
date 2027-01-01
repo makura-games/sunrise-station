@@ -1,0 +1,1 @@
+ent-SunriseBulletEMPShotgunSpread = ion barrage
