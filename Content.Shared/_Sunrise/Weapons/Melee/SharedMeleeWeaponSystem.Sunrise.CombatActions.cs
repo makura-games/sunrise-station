@@ -88,7 +88,8 @@ public abstract partial class SharedMeleeWeaponSystem
         attack.TargetsChecked = true;
     }
 
-    private bool HasActiveStyle(EntityUid uid)
+    /// <summary>Проверяет, есть ли у персонажа активный стиль боя.</summary>
+    protected bool HasActiveStyle(EntityUid uid)
         => TryComp<MartialKnowledgeComponent>(uid, out var knowledge) && knowledge.Active != null;
 
     private bool IsCombatTarget(MeleeHitEvent hit, EntityUid target)

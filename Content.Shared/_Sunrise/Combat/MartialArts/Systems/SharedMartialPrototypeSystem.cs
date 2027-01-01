@@ -2,7 +2,6 @@ using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Shared._Sunrise.Combat.MartialArts.Components;
-using Content.Shared._Sunrise.Combat.MartialArts.Conditions;
 using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
 using Robust.Shared.Prototypes;
 
@@ -10,7 +9,6 @@ namespace Content.Shared._Sunrise.Combat.MartialArts.Systems;
 
 public sealed partial class SharedMartialPrototypeSystem : EntitySystem
 {
-    [Dependency] private IComponentFactory _componentFactory = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
 
     /// <summary>Последняя целиком проверенная версия прототипов. При ошибке перезагрузки остаётся прежней.</summary>
@@ -30,10 +28,6 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
 
         if (martialPrototypesModified)
             ReloadCatalog();
-        else if (args.TryGetModified<EntityPrototype>(out var modifiedEntities))
-            ValidateEntities(modifiedEntities
-                .Select(id => _prototypes.TryIndex<EntityPrototype>(id, out var prototype) ? prototype : null)
-                .OfType<EntityPrototype>());
     }
 
     /// <summary>Возвращает настройки школы, предпочитая явно заданные значения школы значениям из Rules.</summary>
@@ -81,7 +75,6 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
             _prototypes.GetInstances<MartialRulesPrototype>(), _prototypes.GetInstances<MartialMovePrototype>(),
             _prototypes.GetInstances<MartialPassivePrototype>());
         ValidateCatalog(candidate);
-        ValidateEntities(_prototypes.EnumeratePrototypes<EntityPrototype>());
         Catalog = candidate;
     }
 
@@ -149,41 +142,6 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
         }
     }
 
-    private void ValidateEntities(IEnumerable<EntityPrototype> entityPrototypes)
-    {
-        foreach (var proto in entityPrototypes)
-        {
-            if (proto.TryComp<SunriseTeachMartialArtComponent>(out var book, _componentFactory))
-            {
-                _prototypes.Index(book.Style);
-                Check(ValidDuration(book.DoAfter), proto.ID, $"DoAfter = {book.DoAfter}");
-                Check(book.Uses > 0, proto.ID, $"Uses = {book.Uses}");
-                Check(book.LearningSteps > 0, proto.ID, $"LearningSteps = {book.LearningSteps}");
-                Check(book.StepDelayMin >= 0, proto.ID, $"StepDelayMin = {book.StepDelayMin}");
-                Check(book.StepDelayMax >= book.StepDelayMin, proto.ID, $"StepDelayMax = {book.StepDelayMax} below {book.StepDelayMin}");
-                Check(book.StepDelayMax < int.MaxValue, proto.ID, $"StepDelayMax = {book.StepDelayMax}");
-                Check(Enum.IsDefined(book.ProgressScope), proto.ID, $"ProgressScope = {book.ProgressScope}");
-                if (book.ProgressGroup != null)
-                {
-                    Check(!string.IsNullOrWhiteSpace(book.ProgressGroup), proto.ID, $"ProgressGroup = '{book.ProgressGroup}'");
-                    Check(book.ProgressScope == MartialProgressScope.Reader, proto.ID, $"ProgressScope = {book.ProgressScope} with ProgressGroup");
-                }
-                Check(!proto.Components.ContainsKey("SpawnItemsOnUse"), proto.ID, "SpawnItemsOnUse conflicts with teaching");
-                if (book.Remains is { } remains)
-                    _prototypes.Index(remains);
-            }
-
-            if (proto.TryComp<SunriseGrantMartialArtComponent>(out var source, _componentFactory))
-            {
-                _prototypes.Index(source.Style);
-                Check(source.GrantMode == MartialGrantMode.Equipped || source.Slots.Count == 0,
-                    proto.ID, "slots require equipped source");
-                Check(source.GrantMode != MartialGrantMode.Equipped || source.RemoveOnUnequip,
-                    proto.ID, "equipped grants must be temporary");
-            }
-        }
-    }
-
     private static bool SameSequence(MartialStep[] left, MartialStep[] right)
     {
         if (left.Length != right.Length)
@@ -206,10 +164,10 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
     private void WarnUnreachablePrefix(MartialArtPrototype art, MartialMovePrototype shorter,
         MartialMovePrototype longer, MartialSettings settings)
     {
-        if (shorter.Sequence.Length >= longer.Sequence.Length || shorter.MatchMode != MartialMatchMode.Immediate
+        if (shorter.Sequence.Length >= longer.Sequence.Length
             || shorter.FullOnly || longer.FullOnly || shorter.Conditions.Length != 0 || longer.Conditions.Length != 0
             || shorter.UserConditions.Length != 0 || longer.UserConditions.Length != 0
-            || shorter.TargetPolicy != longer.TargetPolicy || shorter.Cooldown > 0 || shorter.CooldownGroup != null
+            || shorter.TargetPolicy != longer.TargetPolicy || shorter.Cooldown > 0
             || (shorter.Consume ?? settings.Consume) == MartialConsume.None
             || !ShorterCoversLongerTiming(shorter, longer, settings.ComboWindow))
             return;

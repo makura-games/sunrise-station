@@ -1,4 +1,3 @@
-using Content.Shared._Sunrise.Combat.MartialArts.Conditions;
 using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
 
 namespace Content.Shared._Sunrise.Combat.MartialArts.Events;

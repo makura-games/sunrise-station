@@ -33,8 +33,9 @@ public abstract partial class SharedMeleeWeaponSystem
             && TryComp(user, out weapon);
     }
 
+    /// <summary>Проверяет доступность сброса предмета из активной руки.</summary>
     protected bool CanSelfDisarm(EntityUid user)
-        => _hands.GetActiveItem(user) is { } held && !HasComp<VirtualItemComponent>(held)
+        => HasActiveStyle(user) && _hands.GetActiveItem(user) is { } held && !HasComp<VirtualItemComponent>(held)
             && (!TryComp<GunComponent>(held, out var gun) || gun.UseKey);
 
     private bool DoSelfDisarm(EntityUid user, EntityUid source, EntityUid? held)

@@ -1,6 +1,4 @@
-using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
-
-namespace Content.Shared._Sunrise.Combat.MartialArts.Conditions;
+namespace Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
 
 public enum MartialInput : byte { Harm, Disarm, Grab, GrabRepeat, Hug, SelfDisarm, WeaponHit, Miss }
 

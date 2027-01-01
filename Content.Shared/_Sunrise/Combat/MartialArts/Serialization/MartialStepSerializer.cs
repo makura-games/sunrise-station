@@ -1,4 +1,4 @@
-using Content.Shared._Sunrise.Combat.MartialArts.Conditions;
+using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
 using Robust.Shared.Serialization;
 using Robust.Shared.Serialization.Manager;
 using Robust.Shared.Serialization.Markdown.Validation;

@@ -182,6 +182,7 @@ public sealed class MartialKnowledgeTest : InteractionTest
             SEntMan.GetComponent<MartialKnowledgeComponent>(body).Active?.Id, Is.EqualTo("SunriseTestSecondArt")));
     }
 
+    [TestCase("SunriseJudoManual", "SunriseCorporateJudo")]
     [TestCase("SunriseTestFirstManual", "SunriseTestFirstArt")]
     [TestCase("SunriseTestSecondManual", "SunriseTestSecondArt")]
     public async Task ManualGrantsPermanentStyle(string manual, string style)

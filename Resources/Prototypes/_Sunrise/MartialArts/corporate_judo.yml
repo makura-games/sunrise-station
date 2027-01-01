@@ -1,0 +1,38 @@
+- type: sunriseMartialArt
+  id: SunriseCorporateJudo
+  rules: SunriseBaseRules
+  name: sunrise-martial-corporate-judo
+  moves: [SunriseJudoLock, SunriseJudoThrow]
+
+- type: sunriseMartialMove
+  id: SunriseJudoLock
+  sequence: [{ kind: Harm, requireDamage: true }, { kind: Grab, maxStage: Soft }]
+  cooldown: 6
+  effects:
+  - !type:MartialSetGrabStage
+    stage: Hard
+
+- type: sunriseMartialMove
+  id: SunriseJudoThrow
+  sequence: [Harm, Harm]
+  targetPolicy: Held
+  cooldown: 8
+  effects:
+  - !type:MartialThrow
+    distance: 2
+    speed: 7
+    scaleByMass: true
+
+- type: entity
+  parent: BaseItem
+  id: SunriseJudoManual
+  name: corporate judo manual
+  description: "An illustrated handbook. Strike an opponent unarmed and grab them to secure a hard hold. Land two unarmed hits while holding them firmly to throw them."
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Books/martial_arts_books.rsi
+    state: judo
+  - type: Tag
+    tags: [Book]
+  - type: SunriseTeachMartialArt
+    style: SunriseCorporateJudo

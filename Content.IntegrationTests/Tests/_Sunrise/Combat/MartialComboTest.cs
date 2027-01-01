@@ -7,7 +7,6 @@ using Content.Server._Sunrise.Combat.MartialArts.Systems;
 using Content.Shared._Sunrise.Combat;
 using Content.Shared._Sunrise.Combat.MartialArts.Components;
 using Content.Shared.CombatMode;
-using Content.Shared._Sunrise.Combat.MartialArts.Conditions;
 using Content.Shared._Sunrise.Combat.MartialArts.Events;
 using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
 using Content.Shared._Sunrise.Combat.MartialArts.Systems;
@@ -20,11 +19,9 @@ namespace Content.IntegrationTests.Tests._Sunrise.Combat;
 
 public sealed class MartialComboTest : InteractionTest
 {
-    private const string WaitPairMove = "SunriseReviewWaitPair";
     private const string LongMove = "SunriseReviewLong";
     private const string OverlapMove = "SunriseReviewOverlap";
     private const string DoubleDisarmMove = "SunriseReviewDoubleDisarm";
-    private const string TargetChangeArt = "SunriseReviewTargetChangeArt";
     private const string AnyImmediateArt = "SunriseReviewAnyImmediateArt";
 
     private sealed class MartialMoveListenerSystem : TestListenerSystem<MartialMoveMatchedEvent>
@@ -47,14 +44,6 @@ public sealed class MartialComboTest : InteractionTest
     [TestPrototypes]
     private const string MartialComboPrototypes = """
         - type: sunriseMartialMove
-          id: SunriseReviewWaitPair
-          sequence: [Disarm, Harm]
-          matchMode: WaitForLonger
-          waitTime: 1
-          priority: 10
-          effects: [!type:StaminaDamage { damage: 0 }]
-
-        - type: sunriseMartialMove
           id: SunriseReviewLong
           sequence: [Disarm, Harm, Hug]
           priority: 20
@@ -64,17 +53,6 @@ public sealed class MartialComboTest : InteractionTest
           id: SunriseReviewOverlap
           sequence: [Harm, Hug]
           priority: 100
-          effects: [!type:StaminaDamage { damage: 0 }]
-
-        - type: sunriseMartialMove
-          id: SunriseReviewImpossibleLong
-          sequence: [Disarm, Harm, { kind: Hug, minGap: 2 }]
-          effects: [!type:StaminaDamage { damage: 0 }]
-
-        - type: sunriseMartialMove
-          id: SunriseReviewImpossibleDurationLong
-          sequence: [Disarm, Harm, { kind: Harm, minGap: 0.6 }, { kind: Harm, minGap: 0.6 }]
-          maxDuration: 1
           effects: [!type:StaminaDamage { damage: 0 }]
 
         - type: sunriseMartialMove
@@ -94,56 +72,16 @@ public sealed class MartialComboTest : InteractionTest
           effects: [!type:StaminaDamage { damage: 0 }]
 
         - type: sunriseMartialArt
-          id: SunriseReviewWaitArt
+          id: SunriseReviewOverlapArt
           rules: SunriseBaseRules
           name: sunrise-martial-test-style
-          moves: [SunriseReviewWaitPair, SunriseReviewLong, SunriseReviewOverlap, SunriseReviewDeadTarget]
-
-        - type: sunriseMartialArt
-          id: SunriseReviewImpossibleArt
-          rules: SunriseBaseRules
-          name: sunrise-martial-test-style
-          moves: [SunriseReviewWaitPair, SunriseReviewImpossibleLong]
-
-        - type: sunriseMartialArt
-          id: SunriseReviewImpossibleDurationArt
-          rules: SunriseBaseRules
-          name: sunrise-martial-test-style
-          moves: [SunriseReviewWaitPair, SunriseReviewImpossibleDurationLong]
+          moves: [SunriseReviewLong, SunriseReviewOverlap, SunriseReviewDeadTarget]
 
         - type: sunriseMartialArt
           id: SunriseReviewHistoryArt
           rules: SunriseBaseRules
           name: sunrise-martial-test-style
           moves: [SunriseReviewImmediate]
-
-        - type: sunriseMartialMove
-          id: SunriseReviewTargetChangePair
-          sequence: [Disarm, Harm]
-          targetPolicy: Any
-          matchMode: WaitForLonger
-          waitTime: 5
-          priority: 10
-          effects: [!type:StaminaDamage { damage: 0 }]
-
-        - type: sunriseMartialMove
-          id: SunriseReviewTargetChangeLong
-          sequence: [Disarm, Harm, Harm]
-          targetPolicy: Any
-          priority: 20
-          effects: [!type:StaminaDamage { damage: 0 }]
-
-        - type: sunriseMartialArt
-          id: SunriseReviewTargetChangeArt
-          rules: SunriseBaseRules
-          name: sunrise-martial-test-style
-          moves: [SunriseReviewTargetChangePair, SunriseReviewTargetChangeLong, SunriseReviewAnySuffix]
-
-        - type: sunriseMartialMove
-          id: SunriseReviewAnySuffix
-          sequence: [Harm, Hug]
-          targetPolicy: Any
-          effects: [!type:StaminaDamage { damage: 0 }]
 
         - type: sunriseMartialMove
           id: SunriseReviewAnyImmediate
@@ -161,16 +99,13 @@ public sealed class MartialComboTest : InteractionTest
           id: SunriseReviewFirst
           sequence: [Harm]
           cooldown: 10
-          cooldownGroup: TestPair
-          groupCooldown: 2
           consume: Matched
           effects: [!type:StaminaDamage { damage: 0 }]
 
         - type: sunriseMartialMove
           id: SunriseReviewSecond
           sequence: [Hug]
-          cooldownGroup: TestPair
-          consume: Keep
+          consume: None
           effects: [!type:StaminaDamage { damage: 0 }]
 
         - type: sunriseMartialMove
@@ -187,17 +122,6 @@ public sealed class MartialComboTest : InteractionTest
           moves: [SunriseReviewFirst, SunriseReviewSecond, SunriseReviewHeld, SunriseReviewImmediate]
 
         - type: sunriseMartialMove
-          id: SunriseReviewFourthGap
-          sequence: [Disarm, Harm, { kind: Hug, minGap: 0.2 }, { kind: Harm, minGap: 1 }]
-          effects: [!type:StaminaDamage { damage: 0 }]
-
-        - type: sunriseMartialArt
-          id: SunriseReviewFourthGapArt
-          rules: SunriseBaseRules
-          name: sunrise-martial-test-style
-          moves: [SunriseReviewWaitPair, SunriseReviewFourthGap]
-
-        - type: sunriseMartialMove
           id: SunriseReviewOnlyDead
           sequence: [Hug]
           allowDead: true
@@ -209,14 +133,7 @@ public sealed class MartialComboTest : InteractionTest
           rules: SunriseBaseRules
           resetOn: []
           name: sunrise-martial-test-style
-          moves: [SunriseReviewGroupedDead]
-
-        - type: sunriseMartialMove
-          id: SunriseReviewGroupedDead
-          sequence: [Hug]
-          allowDead: true
-          conditions: [!type:MobStateCondition { mobstate: Dead }]
-          effects: [!type:StaminaDamage { damage: 0 }]
+          moves: [SunriseReviewOnlyDead]
 
         - type: sunriseMartialArt
           id: SunriseReviewDeadArt
@@ -238,6 +155,35 @@ public sealed class MartialComboTest : InteractionTest
                     Assert.Fail(error);
             }
 
+            foreach (var proto in SProtoMan.EnumeratePrototypes<EntityPrototype>())
+            {
+                if (proto.TryComp<SunriseTeachMartialArtComponent>(out var book, SEntMan.ComponentFactory))
+                {
+                    Assert.That(SProtoMan.HasIndex(book.Style), Is.True, proto.ID);
+                    Assert.That(book.DoAfter, Is.InRange(float.Epsilon, (float) (TimeSpan.MaxValue.TotalSeconds / 2)), proto.ID);
+                    Assert.That(book.Uses, Is.Positive, proto.ID);
+                    Assert.That(book.LearningSteps, Is.Positive, proto.ID);
+                    Assert.That(book.StepDelayMin, Is.Not.Negative, proto.ID);
+                    Assert.That(book.StepDelayMax, Is.InRange(book.StepDelayMin, int.MaxValue - 1), proto.ID);
+                    Assert.That(Enum.IsDefined(book.ProgressScope), Is.True, proto.ID);
+                    if (book.ProgressGroup != null)
+                    {
+                        Assert.That(string.IsNullOrWhiteSpace(book.ProgressGroup), Is.False, proto.ID);
+                        Assert.That(book.ProgressScope, Is.EqualTo(MartialProgressScope.Reader), proto.ID);
+                    }
+                    Assert.That(proto.Components.ContainsKey("SpawnItemsOnUse"), Is.False, proto.ID);
+                    if (book.Remains is { } remains)
+                        Assert.That(SProtoMan.HasIndex(remains), Is.True, proto.ID);
+                }
+
+                if (proto.TryComp<SunriseGrantMartialArtComponent>(out var source, SEntMan.ComponentFactory))
+                {
+                    Assert.That(SProtoMan.HasIndex(source.Style), Is.True, proto.ID);
+                    if (source.GrantMode != MartialGrantMode.Equipped)
+                        Assert.That(source.Slots, Is.Empty, proto.ID);
+                }
+            }
+
             var step = new MartialStep { Kind = MartialInput.Hug, MaxGap = float.MaxValue, RequireDamage = true };
             var errors = step.Validate("SunriseInvalid", 2).ToArray();
             Assert.That(errors, Has.Some.Contains("SunriseInvalid.Step[2].MaxGap"));
@@ -254,7 +200,6 @@ public sealed class MartialComboTest : InteractionTest
         bool atWindowMatched = false;
         await Server.WaitPost(() =>
         {
-            var pair = SProtoMan.Index<MartialMovePrototype>(WaitPairMove);
             var longMove = SProtoMan.Index<MartialMovePrototype>(LongMove);
             var overlap = SProtoMan.Index<MartialMovePrototype>(OverlapMove);
             var history = new[]
@@ -263,7 +208,7 @@ public sealed class MartialComboTest : InteractionTest
                 Input(2, default, null, MartialInput.Harm, TimeSpan.FromSeconds(0.1)),
                 Input(3, default, null, MartialInput.Hug, TimeSpan.FromSeconds(0.2)),
             };
-            bestMove = MartialMatcher.Best(MartialMatcher.FindCandidates([pair, longMove, overlap], history,
+            bestMove = MartialMatcher.Best(MartialMatcher.FindCandidates([longMove, overlap], history,
                 TimeSpan.FromSeconds(5)))?.Move.ID;
 
             var doubleDisarm = SProtoMan.Index<MartialMovePrototype>(DoubleDisarmMove);
@@ -290,56 +235,13 @@ public sealed class MartialComboTest : InteractionTest
         });
     }
 
-    [TestCase("SunriseReviewImpossibleArt")]
-    [TestCase("SunriseReviewFourthGapArt")]
-    public async Task ImpossibleContinuationDoesNotDelayShortMove(string style)
-    {
-        var target = ToServer(await SpawnTarget("MobHuman"));
-        await Server.WaitPost(() =>
-        {
-            SEntMan.System<MartialGrantSystem>().GrantPermanent(SPlayer, style, false);
-            SEntMan.EnsureComponent<TestListenerComponent>(SPlayer);
-            var time = SGameTiming.CurTime;
-            RaiseInput(1, target, MartialInput.Disarm, time);
-            RaiseInput(2, target, MartialInput.Harm, time + TimeSpan.FromMilliseconds(100));
-        });
-
-        await Server.WaitAssertion(() =>
-        {
-            Assert.That(SEntMan.HasComponent<MartialPendingComponent>(SPlayer), Is.False);
-            Assert.That(GetEvents<MartialMoveMatchedEvent>(SPlayer).Select(ev => ev.Move.ID),
-                Is.EqualTo(new[] { "SunriseReviewWaitPair" }));
-        });
-    }
-
     [Test]
-    public async Task ImpossibleRemainingDurationDoesNotDelayShortMove()
+    public async Task ChoosesHigherPriorityOverlappingSuffix()
     {
         var target = ToServer(await SpawnTarget("MobHuman"));
         await Server.WaitPost(() =>
         {
-            SEntMan.System<MartialGrantSystem>().GrantPermanent(SPlayer, "SunriseReviewImpossibleDurationArt", false);
-            SEntMan.EnsureComponent<TestListenerComponent>(SPlayer);
-            var time = SGameTiming.CurTime;
-            RaiseInput(1, target, MartialInput.Disarm, time);
-            RaiseInput(2, target, MartialInput.Harm, time + TimeSpan.FromMilliseconds(100));
-        });
-
-        await Server.WaitAssertion(() =>
-        {
-            Assert.That(SEntMan.HasComponent<MartialPendingComponent>(SPlayer), Is.False);
-            Assert.That(GetEvents<MartialMoveMatchedEvent>(SPlayer).Select(ev => ev.Move.ID),
-                Is.EqualTo(new[] { "SunriseReviewWaitPair" }));
-        });
-    }
-
-    [Test]
-    public async Task WaitForLongerChoosesHigherPriorityOverlappingSuffix()
-    {
-        var target = ToServer(await SpawnTarget("MobHuman"));
-        await Server.WaitPost(() =>
-        {
-            SEntMan.System<MartialGrantSystem>().GrantPermanent(SPlayer, "SunriseReviewWaitArt", false);
+            SEntMan.System<MartialGrantSystem>().GrantPermanent(SPlayer, "SunriseReviewOverlapArt", false);
             SEntMan.EnsureComponent<TestListenerComponent>(SPlayer);
             var time = SGameTiming.CurTime;
             RaiseInput(1, target, MartialInput.Disarm, time);
@@ -351,41 +253,11 @@ public sealed class MartialComboTest : InteractionTest
         {
             Assert.That(GetEvents<MartialMoveMatchedEvent>(SPlayer).Select(ev => ev.Move.ID),
                 Is.EqualTo(new[] { "SunriseReviewOverlap" }));
-            Assert.That(SEntMan.HasComponent<MartialPendingComponent>(SPlayer), Is.False);
-        });
-    }
-
-    [TestCase(MartialInput.Harm, "SunriseReviewTargetChangeLong")]
-    [TestCase(MartialInput.Hug, "SunriseReviewAnySuffix")]
-    public async Task WaitForLongerAnyContinuationAllowsTargetChange(MartialInput action, string expected)
-    {
-        var firstTarget = ToServer(await SpawnTarget("MobHuman"));
-        var secondTargetCoords = SEntMan.GetNetCoordinates(Transform.WithEntityId(
-            MapData.GridCoords.Offset(new System.Numerics.Vector2(0.5f, 1.5f)), MapData.MapUid));
-        var secondTarget = ToServer(await SpawnTarget("MobHuman", secondTargetCoords));
-        var startTime = TimeSpan.Zero;
-        await Server.WaitPost(() =>
-        {
-            SEntMan.System<MartialGrantSystem>().GrantPermanent(SPlayer, TargetChangeArt, false);
-            SEntMan.EnsureComponent<TestListenerComponent>(SPlayer);
-            startTime = SGameTiming.CurTime;
-            RaiseInput(1, firstTarget, MartialInput.Disarm, startTime);
-            RaiseInput(2, firstTarget, MartialInput.Harm, startTime + TimeSpan.FromMilliseconds(100));
-        });
-        await Server.WaitAssertion(() => Assert.That(SEntMan.HasComponent<MartialPendingComponent>(SPlayer), Is.True));
-
-        await Server.WaitPost(() => RaiseInput(3, secondTarget, action,
-            startTime + TimeSpan.FromMilliseconds(200)));
-        await Server.WaitAssertion(() =>
-        {
-            Assert.That(GetEvents<MartialMoveMatchedEvent>(SPlayer).Select(ev => ev.Move.ID),
-                Is.EqualTo(new[] { expected }));
-            Assert.That(SEntMan.HasComponent<MartialPendingComponent>(SPlayer), Is.False);
         });
     }
 
     [Test]
-    public async Task AnyMoveCanContinueAfterTargetChangeWithoutPendingMove()
+    public async Task AnyMoveCanContinueAfterTargetChange()
     {
         var firstTarget = ToServer(await SpawnTarget("MobHuman"));
         var secondTarget = ToServer(await SpawnTarget("MobHuman",
@@ -406,49 +278,19 @@ public sealed class MartialComboTest : InteractionTest
     }
 
     [Test]
-    public async Task PendingMoveExpiresAndCommits()
+    public async Task DeadTargetRejectsMove()
     {
         var target = ToServer(await SpawnTarget("MobHuman"));
         await Server.WaitPost(() =>
         {
-            SEntMan.System<MartialGrantSystem>().GrantPermanent(SPlayer, "SunriseReviewWaitArt", false);
+            SEntMan.System<MartialGrantSystem>().GrantPermanent(SPlayer, "SunriseReviewOverlapArt", false);
             SEntMan.EnsureComponent<TestListenerComponent>(SPlayer);
-            var time = SGameTiming.CurTime;
-            RaiseInput(1, target, MartialInput.Disarm, time);
-            RaiseInput(2, target, MartialInput.Harm, time + TimeSpan.FromMilliseconds(100));
-        });
-        await Server.WaitAssertion(() => Assert.That(SEntMan.HasComponent<MartialPendingComponent>(SPlayer), Is.True));
-
-        await RunTicks(100);
-        await Server.WaitAssertion(() =>
-        {
-            Assert.That(GetEvents<MartialMoveMatchedEvent>(SPlayer).Select(ev => ev.Move.ID),
-                Is.EqualTo(new[] { "SunriseReviewWaitPair" }));
-            Assert.That(SEntMan.HasComponent<MartialPendingComponent>(SPlayer), Is.False);
-        });
-    }
-
-    [Test]
-    public async Task DeadTargetCancelsPendingAndRejectsImmediateMove()
-    {
-        var target = ToServer(await SpawnTarget("MobHuman"));
-        await Server.WaitPost(() =>
-        {
-            SEntMan.System<MartialGrantSystem>().GrantPermanent(SPlayer, "SunriseReviewWaitArt", false);
-            SEntMan.EnsureComponent<TestListenerComponent>(SPlayer);
-            var time = SGameTiming.CurTime;
-            RaiseInput(1, target, MartialInput.Disarm, time);
-            RaiseInput(2, target, MartialInput.Harm, time + TimeSpan.FromMilliseconds(100));
             SEntMan.System<MobStateSystem>().ChangeMobState(target, MobState.Dead);
         });
 
         await RunTicks(1);
-        await Server.WaitPost(() => RaiseInput(3, target, MartialInput.Hug, SGameTiming.CurTime));
-        await Server.WaitAssertion(() =>
-        {
-            Assert.That(GetEvents<MartialMoveMatchedEvent>(SPlayer), Is.Empty);
-            Assert.That(SEntMan.HasComponent<MartialPendingComponent>(SPlayer), Is.False);
-        });
+        await Server.WaitPost(() => RaiseInput(1, target, MartialInput.Hug, SGameTiming.CurTime));
+        await Server.WaitAssertion(() => Assert.That(GetEvents<MartialMoveMatchedEvent>(SPlayer), Is.Empty));
     }
 
     [Test]
@@ -468,7 +310,6 @@ public sealed class MartialComboTest : InteractionTest
             Assert.That(GetEvents<MartialMoveMatchedEvent>(SPlayer).Single().Succeeded, Is.False);
             Assert.That(runtime.History, Has.Count.EqualTo(1));
             Assert.That(runtime.Cooldowns, Is.Empty);
-            Assert.That(SEntMan.HasComponent<MartialPendingComponent>(SPlayer), Is.False);
         });
     }
 
@@ -491,7 +332,7 @@ public sealed class MartialComboTest : InteractionTest
     }
 
     [Test]
-    public async Task IndividualCooldownOutlastsGroupCooldown()
+    public async Task CooldownOnlyBlocksTheSameMove()
     {
         await Server.WaitPost(() =>
         {
@@ -505,7 +346,7 @@ public sealed class MartialComboTest : InteractionTest
             RaiseInput(5, SPlayer, MartialInput.Harm, start + TimeSpan.FromSeconds(10));
         });
         await Server.WaitAssertion(() => Assert.That(GetEvents<MartialMoveMatchedEvent>(SPlayer)
-            .Select(ev => ev.Context.ActionId), Is.EqualTo(new long[] { 1, 3, 5 })));
+            .Select(ev => ev.Context.ActionId), Is.EqualTo(new long[] { 1, 2, 3, 5 })));
     }
 
     [TestCase(MartialInput.Harm, 1)]
@@ -529,22 +370,21 @@ public sealed class MartialComboTest : InteractionTest
     }
 
     [Test]
-    public async Task ChangingStyleClearsPendingAndHistory()
+    public async Task ChangingStyleClearsHistory()
     {
         await Server.WaitPost(() =>
         {
             var grants = SEntMan.System<MartialGrantSystem>();
-            grants.GrantPermanent(SPlayer, "SunriseReviewWaitArt", false);
+            grants.GrantPermanent(SPlayer, "SunriseReviewOverlapArt", false);
             RaiseInput(1, SPlayer, MartialInput.Disarm, SGameTiming.CurTime);
             RaiseInput(2, SPlayer, MartialInput.Harm, SGameTiming.CurTime);
         });
-        await Server.WaitAssertion(() => Assert.That(SEntMan.HasComponent<MartialPendingComponent>(SPlayer), Is.True));
+        await Server.WaitAssertion(() => Assert.That(SEntMan.GetComponent<MartialRuntimeComponent>(SPlayer).History, Has.Count.EqualTo(2)));
         await Server.WaitPost(() =>
             SEntMan.System<MartialGrantSystem>().GrantPermanent(SPlayer, "SunriseReviewPolicies", false));
         await Server.WaitAssertion(() =>
         {
             Assert.That(SEntMan.GetComponent<MartialKnowledgeComponent>(SPlayer).Active?.Id, Is.EqualTo("SunriseReviewPolicies"));
-            Assert.That(SEntMan.HasComponent<MartialPendingComponent>(SPlayer), Is.False);
             Assert.That(SEntMan.GetComponent<MartialRuntimeComponent>(SPlayer).History, Is.Empty);
         });
     }
@@ -647,36 +487,26 @@ public sealed class MartialComboTest : InteractionTest
     }
 
     [Test]
-    public async Task PausePreservesDeadlineAndHistory()
+    public async Task PausePreservesCooldownAndHistory()
     {
-        var target = ToServer(await SpawnTarget("MobHuman"));
         var metadata = SEntMan.System<MetaDataSystem>();
-        PendingMartialMove before = default;
         TimeSpan start = default;
         await Server.WaitPost(() =>
         {
-            SEntMan.System<MartialGrantSystem>().GrantPermanent(SPlayer, "SunriseReviewWaitArt", false);
-            SEntMan.EnsureComponent<TestListenerComponent>(SPlayer);
+            SEntMan.System<MartialGrantSystem>().GrantPermanent(SPlayer, "SunriseReviewPolicies", false);
             start = SGameTiming.CurTime;
-            RaiseInput(1, target, MartialInput.Disarm, start);
-            RaiseInput(2, target, MartialInput.Harm, start);
-            before = SEntMan.GetComponent<MartialPendingComponent>(SPlayer).Pending;
+            RaiseInput(1, SPlayer, MartialInput.Harm, start);
+            RaiseInput(2, SPlayer, MartialInput.Disarm, start);
             metadata.SetEntityPaused(SPlayer, true);
         });
-        await RunTicks(100);
+        await RunTicks(10);
         await Server.WaitPost(() => metadata.SetEntityPaused(SPlayer, false));
         await Server.WaitAssertion(() =>
         {
-            var pending = SEntMan.GetComponent<MartialPendingComponent>(SPlayer).Pending;
-            var history = SEntMan.GetComponent<MartialRuntimeComponent>(SPlayer).History;
-            Assert.That(pending.Deadline, Is.GreaterThan(before.Deadline));
-            Assert.That(history[0].Time - start, Is.EqualTo(pending.Deadline - before.Deadline));
-            Assert.That(GetEvents<MartialMoveMatchedEvent>(SPlayer), Is.Empty);
-        });
-        await RunTicks(100);
-        await Server.WaitAssertion(() =>
-        {
-            Assert.That(GetEvents<MartialMoveMatchedEvent>(SPlayer).Single().Move.ID, Is.EqualTo(WaitPairMove));
+            var runtime = SEntMan.GetComponent<MartialRuntimeComponent>(SPlayer);
+            var stepTime = runtime.History.Single().Time;
+            Assert.That(stepTime, Is.GreaterThan(start));
+            Assert.That(runtime.Cooldowns["SunriseReviewFirst"] - stepTime, Is.EqualTo(TimeSpan.FromSeconds(10)));
         });
     }
 

@@ -5,8 +5,9 @@ using Content.Client.Weapons.Melee;
 using Content.IntegrationTests.Tests.Helpers;
 using Content.IntegrationTests.Tests.Interaction;
 using Content.Server._Sunrise.Combat.MartialArts.Components;
+using Content.Server._Sunrise.Combat.MartialArts.Systems;
 using Content.Shared._Sunrise.Combat;
-using Content.Shared._Sunrise.Combat.MartialArts.Conditions;
+using Content.Shared._Sunrise.Combat.MartialArts.Components;
 using Content.Shared._Sunrise.Combat.MartialArts.Events;
 using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
 using Content.Shared.CombatMode;
@@ -108,21 +109,31 @@ public sealed class CombatActionTest : InteractionTest
         });
     }
 
-    [TestCase("Paper", true)]
-    [TestCase("WeaponCrusher", false)]
-    public async Task SelfDisarmRespectsSecondaryFire(string item, bool shouldDrop)
+    [TestCase("Crowbar", false, false)]
+    [TestCase("Crowbar", true, true)]
+    [TestCase("Paper", true, true)]
+    [TestCase("WeaponCrusher", true, false)]
+    public async Task SelfDisarmRequiresActiveStyleAndRespectsSecondaryFire(string item, bool active, bool shouldDrop)
     {
         var held = await SpawnEntity(item, ToServer(TargetCoords));
         await Server.WaitPost(() =>
         {
             SEntMan.EnsureComponent<TestListenerComponent>(SPlayer);
+            if (active)
+                SEntMan.System<MartialGrantSystem>().GrantPermanent(SPlayer, "SunriseCorporateJudo", false);
             HandSys.TryPickupAnyHand(SPlayer, held);
         });
         await Server.WaitAssertion(() => Assert.That(HandSys.GetActiveItem(SPlayer), Is.EqualTo(held)));
         await SetCombatMode(true);
         await RunTicks(5);
-        await Client.WaitAssertion(() => Assert.That(
-            CEntMan.System<SharedHandsSystem>().GetActiveItem(CEntMan.GetEntity(Player)), Is.Not.Null));
+        await Client.WaitAssertion(() =>
+        {
+            var player = CEntMan.GetEntity(Player);
+            Assert.That(CEntMan.System<SharedHandsSystem>().GetActiveItem(player), Is.Not.Null);
+            var hasStyle = CEntMan.TryGetComponent<MartialKnowledgeComponent>(player, out var knowledge)
+                && knowledge.Active != null;
+            Assert.That(hasStyle, Is.EqualTo(active));
+        });
         await Client.WaitPost(() =>
         {
             var clientHeld = CEntMan.System<SharedHandsSystem>().GetActiveItem(CEntMan.GetEntity(Player));
@@ -146,6 +157,7 @@ public sealed class CombatActionTest : InteractionTest
         await Server.WaitPost(() =>
         {
             SEntMan.EnsureComponent<TestListenerComponent>(SPlayer);
+            SEntMan.System<MartialGrantSystem>().GrantPermanent(SPlayer, "SunriseCorporateJudo", false);
             HandSys.TryPickupAnyHand(SPlayer, held);
             SEntMan.EventBus.RaiseLocalEvent(target, new InteractHandEvent(SPlayer, target));
             SEntMan.EventBus.RaiseLocalEvent(target, new InteractHandEvent(SPlayer, target));
@@ -183,7 +195,8 @@ public sealed class CombatActionTest : InteractionTest
             Assert.That(inputs[1].Target, Is.EqualTo(SPlayer));
             Assert.That(inputs[1].TargetState, Is.EqualTo(inputs[1].UserState));
             Assert.That(HandSys.IsHolding(SPlayer, held), Is.False);
-            Assert.That(SEntMan.HasComponent<MartialRuntimeComponent>(SPlayer), Is.False);
+            var history = SEntMan.GetComponent<MartialRuntimeComponent>(SPlayer).History;
+            Assert.That(history.Single().ActionId, Is.EqualTo(inputs[1].ActionId));
         });
     }
 

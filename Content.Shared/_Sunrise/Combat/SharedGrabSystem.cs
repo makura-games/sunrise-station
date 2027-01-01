@@ -278,12 +278,6 @@ public sealed partial class SharedGrabSystem : EntitySystem
         var length = MathF.Min(direction.Length(), settings.MaxDistance);
         if (settings.ScaleByMass)
             length *= _contest.ThrowRangeFactor(user, target);
-        length = MathF.Min(length, settings.MaxDistance);
-
-        // Проверяем заранее то, что может отказать до создания ThrownItemComponent.
-        if (!TryComp<Robust.Shared.Physics.Components.PhysicsComponent>(target, out var physics)
-            || (physics.BodyType & (Robust.Shared.Physics.BodyType.Dynamic | Robust.Shared.Physics.BodyType.KinematicController)) == 0)
-            return false;
 
         if (!DoCombatThrow(user, target, direction.Normalized() * length, settings.Speed))
             return false;
@@ -306,6 +300,11 @@ public sealed partial class SharedGrabSystem : EntitySystem
             || !HasComp<MobStateComponent>(target) || HasComp<ThrownItemComponent>(target)
             || Transform(target).Anchored || TryComp<BuckleComponent>(target, out var buckle) && buckle.Buckled
             || !_blocker.CanAttack(user, target) || settings.CheckGrabProtection && HasGrabProtection(target))
+            return false;
+
+        // Проверяем заранее то, что может отказать до создания ThrownItemComponent.
+        if (!TryComp<Robust.Shared.Physics.Components.PhysicsComponent>(target, out var physics)
+            || (physics.BodyType & (Robust.Shared.Physics.BodyType.Dynamic | Robust.Shared.Physics.BodyType.KinematicController)) == 0)
             return false;
 
         pulled = pullable;

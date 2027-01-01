@@ -5,7 +5,6 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.Combat.MartialArts.Components;
 
-public enum MartialUpgradePolicy : byte { Reject, UpgradeRestricted }
 public enum MartialProgressScope : byte { ReaderAndBook, Book, Reader }
 
 [RegisterComponent]
@@ -43,8 +42,6 @@ public sealed partial class SunriseTeachMartialArtComponent : Component
     [DataField] public EntityCondition[] Conditions = [];
     /// <summary>Даёт читателю только ограниченное знание школы.</summary>
     [DataField] public bool Restricted;
-    /// <summary>Разрешает ли учебник дополнить ограниченное знание до полного.</summary>
-    [DataField] public MartialUpgradePolicy UpgradePolicy = MartialUpgradePolicy.UpgradeRestricted;
 
     /// <summary>Общий прогресс книги для всех читателей.</summary>
     public MartialProgress SharedProgress;

@@ -103,7 +103,7 @@ public sealed partial class MartialTeachingSystem : EntitySystem
         if (!_styles.TryGetArt(book.Comp.Style, out var style))
             return false;
 
-        if (!_grant.CanGrant(user, book.Comp.Style, book.Comp.Restricted, book.Comp.UpgradePolicy))
+        if (!_grant.CanGrant(user, book.Comp.Style, book.Comp.Restricted))
         {
             reason = "sunrise-martial-conflict";
             return false;

@@ -1,4 +1,3 @@
-using Content.Shared._Sunrise.Combat.MartialArts.Conditions;
 using Content.Shared.EntityConditions;
 using Content.Shared.EntityEffects;
 using Robust.Shared.Prototypes;
@@ -25,12 +24,6 @@ public sealed partial class MartialMovePrototype : IPrototype, IInheritingProtot
     /// <summary>Приоритет выбора при совпадении последовательностей.</summary>
     [DataField]
     public int Priority;
-    /// <summary>Сразу выбрать приём или дать время на продолжение серии.</summary>
-    [DataField]
-    public MartialMatchMode MatchMode;
-    /// <summary>Время ожидания следующего шага в секундах для WaitForLonger.</summary>
-    [DataField]
-    public float WaitTime;
     /// <summary>Запрещает выполнение приёма при ограниченном знании боевого искусства.</summary>
     [DataField]
     public bool FullOnly;
@@ -43,12 +36,6 @@ public sealed partial class MartialMovePrototype : IPrototype, IInheritingProtot
     /// <summary>Время до повторного выполнения приёма, в секундах.</summary>
     [DataField]
     public float Cooldown;
-    /// <summary>Общий ключ отката для нескольких приёмов одного персонажа.</summary>
-    [DataField]
-    public string? CooldownGroup;
-    /// <summary>Длительность общего отката в секундах. По умолчанию совпадает с личным откатом.</summary>
-    [DataField]
-    public float? GroupCooldown;
     /// <summary>Правило расходования действий для этого приёма, если оно задано.</summary>
     [DataField]
     public MartialConsume? Consume;
@@ -84,23 +71,12 @@ public sealed partial class MartialMovePrototype : IPrototype, IInheritingProtot
             yield return $"{ID}.TargetPolicy = {TargetPolicy}";
         if (Consume is { } consume && !Enum.IsDefined(consume))
             yield return $"{ID}.Consume = {consume}";
-        if (!Enum.IsDefined(MatchMode))
-            yield return $"{ID}.MatchMode = {MatchMode}";
-        if (!ValidTime(WaitTime) || MatchMode == MartialMatchMode.WaitForLonger && WaitTime == 0)
-            yield return $"{ID}.WaitTime = {WaitTime} for {MatchMode}";
         if (!ValidTime(Cooldown))
             yield return $"{ID}.Cooldown = {Cooldown}";
         if (MaxGap is { } maxGap && !ValidTime(maxGap))
             yield return $"{ID}.MaxGap = {MaxGap}";
         if (MaxDuration is { } maxDuration && !ValidTime(maxDuration))
             yield return $"{ID}.MaxDuration = {MaxDuration}";
-        if (GroupCooldown is { } groupCooldown && !ValidTime(groupCooldown))
-            yield return $"{ID}.GroupCooldown = {GroupCooldown}";
-        if (CooldownGroup != null && string.IsNullOrWhiteSpace(CooldownGroup))
-            yield return $"{ID}.CooldownGroup = '{CooldownGroup}', expected a group name";
-        if (GroupCooldown != null && CooldownGroup == null)
-            yield return $"{ID}.CooldownGroup = null for GroupCooldown = {GroupCooldown}";
-
         for (var i = 0; i < Sequence.Length; i++)
         {
             foreach (var error in Sequence[i].Validate(ID, i))

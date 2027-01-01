@@ -40,7 +40,7 @@ public sealed partial class MeleeWeaponSystem
     // ПКМ по себе поглощаем и при удержании, чтобы не начать широкий удар после сброса.
     private bool TrySelfDisarm(EntityUid user, MapCoordinates mouse, bool pressed)
     {
-        if (mouse.MapId == MapId.Nullspace || _stateManager.CurrentState is not GameplayStateBase screen
+        if (!HasActiveStyle(user) || mouse.MapId == MapId.Nullspace || _stateManager.CurrentState is not GameplayStateBase screen
             || screen.GetClickedEntity(mouse) != user)
             return false;
 

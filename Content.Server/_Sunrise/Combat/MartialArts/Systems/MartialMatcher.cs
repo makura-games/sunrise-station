@@ -1,5 +1,4 @@
 using Content.Shared._Sunrise.Combat.MartialArts.Events;
-using Content.Shared._Sunrise.Combat.MartialArts.Conditions;
 using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
 
 namespace Content.Server._Sunrise.Combat.MartialArts.Systems;
@@ -44,38 +43,6 @@ internal static class MartialMatcher
         }
 
         return best;
-    }
-
-    internal static bool CanContinue(MartialMatchCandidate candidate, IReadOnlyList<MartialActionContext> history,
-        TimeSpan comboWindow, float waitTime)
-    {
-        var matched = candidate.End - candidate.Start;
-        if (candidate.Complete || matched <= 0 || matched >= candidate.Move.Sequence.Length || waitTime <= 0)
-            return false;
-
-        var window = WaitWindow(comboWindow, waitTime);
-        var remaining = candidate.Move.MaxDuration is { } duration
-            ? TimeSpan.FromSeconds(duration) - (history[candidate.End - 1].Time - history[candidate.Start].Time)
-            : TimeSpan.MaxValue;
-        for (var i = matched; i < candidate.Move.Sequence.Length; i++)
-        {
-            var step = candidate.Move.Sequence[i];
-            var gap = TimeSpan.FromSeconds(step.MinGap ?? 0);
-            if (gap >= window || gap > remaining
-                || step.MaxGap is { } max && gap > TimeSpan.FromSeconds(max)
-                || candidate.Move.MaxGap is { } limit && gap > TimeSpan.FromSeconds(limit))
-                return false;
-
-            remaining -= gap;
-        }
-
-        return true;
-    }
-
-    internal static TimeSpan WaitWindow(TimeSpan comboWindow, float waitTime)
-    {
-        var wait = TimeSpan.FromSeconds(waitTime);
-        return wait < comboWindow ? wait : comboWindow;
     }
 
     internal static bool Preferred(MartialMovePrototype move, MartialMovePrototype? best)

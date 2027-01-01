@@ -4,7 +4,6 @@ using Robust.Shared.Prototypes;
 namespace Content.Shared._Sunrise.Combat.MartialArts.Components;
 
 public enum MartialGrantMode : byte { Body, Equipped, Implant, Role }
-public enum MartialReplacePolicy : byte { Reject, Override }
 
 [RegisterComponent]
 public sealed partial class SunriseGrantMartialArtComponent : Component
@@ -19,10 +18,6 @@ public sealed partial class SunriseGrantMartialArtComponent : Component
     [DataField] public bool Restricted;
     /// <summary>Приоритет источника при выборе активной школы.</summary>
     [DataField] public int Priority;
-    /// <summary>Отзывает выданное знание при снятии предмета.</summary>
-    [DataField] public bool RemoveOnUnequip = true;
-    /// <summary>Правило замены другого стиля из той же группы.</summary>
-    [DataField] public MartialReplacePolicy ReplacePolicy;
 
     /// <summary>Текущий получатель временного знания.</summary>
     public EntityUid? Recipient;

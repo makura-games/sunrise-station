@@ -1,6 +1,8 @@
 using System.Numerics;
 using Content.Shared._Sunrise.Combat;
 using Content.Shared._Sunrise.Combat.MartialArts.Effects;
+using Content.Shared._Sunrise.Combat.MartialArts.Components;
+using Content.Shared._Sunrise.Combat.MartialArts.Events;
 using Content.Shared.EntityEffects;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
@@ -34,17 +36,56 @@ public sealed partial class MartialThrowSystem : EntityEffectSystem<PullableComp
     [Dependency] private SharedGrabSystem _grab = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<MartialKnowledgeComponent, MartialMoveMatchedEvent>(OnMoveMatched);
+    }
+
+    // EntityEffects проверяет условия эффекта, но не сообщает об отказе системы захватов.
+    private void OnMoveMatched(Entity<MartialKnowledgeComponent> ent, ref MartialMoveMatchedEvent args)
+    {
+        if (!args.Succeeded)
+            return;
+
+        var target = args.Context.Target ?? ent.Owner;
+        foreach (var effect in args.Move.Effects)
+        {
+            var allowed = effect switch
+            {
+                MartialThrow toss => _grab.CanCombatThrow(ent.Owner, target, Direction(ent.Owner, target, toss),
+                    Settings(toss), out _),
+                MartialSetGrabStage tighten => _grab.CanTightenGrab(ent.Owner, target, tighten.Stage),
+                MartialReleaseGrab => TryComp<SunriseGrabbedComponent>(target, out _)
+                    && TryComp<PullableComponent>(target, out var pulled) && pulled.Puller == ent.Owner,
+                _ => true,
+            };
+
+            if (!allowed)
+            {
+                args.Succeeded = false;
+                return;
+            }
+        }
+    }
+
     protected override void Effect(Entity<PullableComponent> target, ref EntityEffectEvent<MartialThrow> args)
     {
         if (args.User is not { } user || TerminatingOrDeleted(user))
             return;
 
-        var effect = args.Effect;
-        var direction = _transform.GetWorldPosition(target.Owner) - _transform.GetWorldPosition(user);
+        _grab.TryCombatThrow(user, target.Owner, Direction(user, target.Owner, args.Effect), Settings(args.Effect));
+    }
+
+    private Vector2 Direction(EntityUid user, EntityUid target, MartialThrow effect)
+    {
+        var direction = _transform.GetWorldPosition(target) - _transform.GetWorldPosition(user);
         if (effect.AlongFacing || direction.LengthSquared() < 0.0001f)
             direction = _transform.GetWorldRotation(user).ToWorldVec();
 
-        _grab.TryCombatThrow(user, target.Owner, direction.Normalized() * effect.Distance,
-            new(effect.Distance, effect.Speed, effect.RequireGrab, effect.ScaleByMass));
+        return direction.Normalized() * effect.Distance;
     }
+
+    private static SunriseCombatThrowSettings Settings(MartialThrow effect)
+        => new(effect.Distance, effect.Speed, effect.RequireGrab, effect.ScaleByMass);
 }

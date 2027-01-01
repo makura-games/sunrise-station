@@ -18,5 +18,4 @@ public sealed partial class MartialKnowledgeComponent : Component
 }
 
 public readonly record struct MartialGrant(long Id, ProtoId<MartialArtPrototype> Style,
-    EntityUid? Source, string? Slot, bool Restricted, int Priority,
-    MartialReplacePolicy ReplacePolicy = MartialReplacePolicy.Reject);
+    EntityUid? Source, string? Slot, bool Restricted, int Priority);

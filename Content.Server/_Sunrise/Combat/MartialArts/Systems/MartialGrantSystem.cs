@@ -76,7 +76,7 @@ public sealed partial class MartialGrantSystem : EntitySystem
         source.Comp.Recipient = user;
         // Запоминаем временный источник и при конфликте, чтобы он активировался после снятия конкурирующего.
         DoGrant(user, source.Comp.Style, source.Owner, slot, source.Comp.Restricted,
-            source.Comp.Priority, source.Comp.ReplacePolicy);
+            source.Comp.Priority);
         return true;
     }
 
@@ -93,8 +93,7 @@ public sealed partial class MartialGrantSystem : EntitySystem
         RecomputeActive((user, knowledge), !_mobs.IsAlive(user));
     }
 
-    internal bool CanGrant(EntityUid user, ProtoId<MartialArtPrototype> style, bool restricted,
-        MartialUpgradePolicy upgradePolicy = MartialUpgradePolicy.UpgradeRestricted)
+    internal bool CanGrant(EntityUid user, ProtoId<MartialArtPrototype> style, bool restricted)
     {
         if (!TryComp<MartialKnowledgeComponent>(user, out var knowledge))
             return true;
@@ -106,8 +105,7 @@ public sealed partial class MartialGrantSystem : EntitySystem
                 continue;
             if (grant.Style == style)
             {
-                if (grant.Source == null && (restricted || !grant.Restricted
-                    || upgradePolicy == MartialUpgradePolicy.Reject))
+                if (grant.Source == null && (restricted || !grant.Restricted))
                     return false;
             }
             else if (_styles.ResolveSettings(grant.Style).Group == group)
@@ -120,13 +118,13 @@ public sealed partial class MartialGrantSystem : EntitySystem
         => DoGrant(user, style, null, null, restricted, 0);
 
     private void DoGrant(EntityUid user, ProtoId<MartialArtPrototype> style, EntityUid? source,
-        string? slot, bool restricted, int priority, MartialReplacePolicy replacePolicy = MartialReplacePolicy.Reject)
+        string? slot, bool restricted, int priority)
     {
         var knowledge = EnsureComp<MartialKnowledgeComponent>(user);
         if (source == null)
             knowledge.Grants.RemoveAll(grant => grant.Source == null && grant.Style == style);
 
-        knowledge.Grants.Add(new(++_nextGrant, style, source, slot, restricted, priority, replacePolicy));
+        knowledge.Grants.Add(new(++_nextGrant, style, source, slot, restricted, priority));
         RecomputeActive((user, knowledge), !_mobs.IsAlive(user));
     }
 
@@ -135,14 +133,13 @@ public sealed partial class MartialGrantSystem : EntitySystem
         var groups = new Dictionary<string, MartialGrant>();
         if (!unavailable && !ent.Comp.MindDetached)
         {
-            foreach (var grant in ent.Comp.Grants.OrderBy(grant => grant.Id))
+            foreach (var grant in ent.Comp.Grants)
             {
                 if (!_styles.TryGetArt(grant.Style, out _))
                     continue;
 
                 var group = _styles.ResolveSettings(grant.Style).Group;
-                if (!groups.TryGetValue(group, out _) || grant.ReplacePolicy == MartialReplacePolicy.Override)
-                    groups[group] = grant;
+                groups.TryAdd(group, grant);
             }
         }
 
