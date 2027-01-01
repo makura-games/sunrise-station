@@ -212,7 +212,7 @@ public sealed partial class SharedSchizophreniaSystem
 
         if (TryComp<ThrownItemComponent>(other, out var thrown) && thrown.Thrower == ent.Comp.Viewer)
             return;
-
+        args.OtherFixture.CollisionLayer
         args.Cancelled = true;
     }
 

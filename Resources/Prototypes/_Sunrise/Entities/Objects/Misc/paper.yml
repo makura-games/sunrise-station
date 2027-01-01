@@ -60,5 +60,6 @@
   components:
   - type: Tag
     tags:
+    - Paper
     - Document
     - SchizophreniaPrescription

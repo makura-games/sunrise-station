@@ -398,6 +398,8 @@ public sealed partial class ClientSchizophreniaSystem : EntitySystem
         var localPlayer = _playerManager.LocalEntity;
         if (localPlayer == null || !Exists(localPlayer.Value))
             return false;
+        if (TryComp<SchizophreniaComponent>(localPlayer.Value, out var comp)
+        && _status.HasStatusEffect(localPlayer.Value, comp.SuppressionStatusEffect)) return false;
 
         if (!Exists(source.Value) || source.Value == localPlayer.Value || !HasComp<MobStateComponent>(source.Value))
             return false;

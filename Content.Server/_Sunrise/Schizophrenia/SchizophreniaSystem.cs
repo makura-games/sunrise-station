@@ -306,6 +306,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         _alerts.ClearAlert(ent.Owner, ent.Comp.SeverityAlert);
         EndCultistAbduction(ent.Owner, ent.Comp, screamOnWake: false);
         CleanupAllHallucinationsForViewer(ent.Owner);
+        ClearSameFaceOverride(ent.Owner);
 
         _pendingShadowStalkers.Remove(ent.Owner);
         _pendingShadowStalkerDowns.Remove(ent.Owner);

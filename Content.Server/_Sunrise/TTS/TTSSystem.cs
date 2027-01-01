@@ -160,7 +160,7 @@ public sealed partial class TTSSystem : EntitySystem
 
         var recipients = Filter.Entities(args.Receivers.ToArray())
             .RemovePlayers(_ignoredRecipients)
-            .RemoveWhereAttachedEntity(ent => _schizophrenia.IsHumansMutedForListener(ent));
+            .RemoveWhereAttachedEntity(ent => _schizophrenia.IsHumansMutedForListener(ent, args.Source));
         RaiseNetworkEvent(new PlayTTSEvent(soundData, null, false), recipients);
     }
 
