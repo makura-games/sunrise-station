@@ -30,7 +30,7 @@ public sealed partial class OptionsUIController : UIController
             return;
         }
 
-        _optionsWindow.Tabs.CurrentTab = tab;
+        _optionsWindow.SelectCommandTab(tab); // Sunrise edit - сохраняем номера разделов команды options
     }
 
     private OptionsMenu _optionsWindow = default!;
