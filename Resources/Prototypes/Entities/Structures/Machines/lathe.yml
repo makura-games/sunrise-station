@@ -150,7 +150,6 @@
     emagStaticPacks:
     - SecurityStaticSunrise # Sunrise-Add
     - SyndicateAmmoStatic
-    - SyndicateBorgModulesEmagSunrise # Sunrise-Add
   - type: BlueprintReceiver
     whitelist:
       tags:
@@ -229,8 +228,6 @@
     - NightVisionDevice
     # Sunrise-End
   - type: EmagLatheRecipes
-    emagStaticPacks:
-    - SyndicateBorgModulesEmagSunrise # Sunrise-Add
     emagDynamicPacks:
     # - SecurityAmmo # Sunrise-edit
     - SecurityExplosives
@@ -350,6 +347,11 @@
     - MedicalCyberlimbDynamic
     - MedicalCyberOrgansDynamic
     # Sunrise-end
+  # Sunrise-Start - добавляем выпуск синдикатных модулей боргов через emag.
+  - type: EmagLatheRecipes
+    emagStaticPacks:
+    - SunriseSyndicateBorgModulesEmag
+  # Sunrise-End
   - type: MaterialStorage
     whitelist: *StandardMaterialWhitelist
   - type: OreSiloClient
@@ -443,7 +445,7 @@
   - type: EmagLatheRecipes
     emagStaticPacks:
     - SyndicateAmmoStatic
-    - SyndicateBorgModulesEmagSunrise # Sunrise-Add
+    - SunriseSyndicateBorgModulesEmag # Sunrise-Edit - добавляет синдикатный набор модулей боргов.
   - type: MaterialStorage
     whitelist: *StandardMaterialWhitelist
   - type: OreSiloClient
