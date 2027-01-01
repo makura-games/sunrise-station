@@ -1,18 +1,18 @@
 using Content.Shared.DoAfter;
-using Robust.Shared.GameStates;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._Sunrise.VentCraw;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
+[RegisterComponent]
 public sealed partial class VentCrawlerComponent : Component
 {
-    [ViewVariables, AutoNetworkedField]
-    public bool InTube = false;
-
+    /// <summary>Длительность входа в вентиляцию в секундах.</summary>
+    [DataField]
     public float EnterDelay = 2.5f;
-}
 
+    /// <summary>Одежда, выдавшая способность. Врождённая способность при снятии одежды сохраняется.</summary>
+    public EntityUid? Clothing;
+}
 
 [Serializable, NetSerializable]
 public sealed partial class EnterVentDoAfterEvent : SimpleDoAfterEvent

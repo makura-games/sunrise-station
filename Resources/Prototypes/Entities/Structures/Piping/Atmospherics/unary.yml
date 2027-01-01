@@ -87,14 +87,10 @@
       guides:
       - AirVent
       - DeviceMonitoringAndControl
-      # Sunrise-start
+    # Sunrise added start - вход в вентиляцию
     - type: VentCrawTube
-      containerId: VentCrawTube
     - type: VentCrawEntry
-    - type: ContainerContainer
-      containers:
-        VentCrawTube: !type:Container
-      # Sunrise-end
+    # Sunrise added end
 
 - type: entity
   parent: GasUnaryBase
@@ -135,14 +131,10 @@
     - type: GuideHelp
       guides:
       - PassiveVent
-      # Sunrise-start
+    # Sunrise added start - вход в вентиляцию
     - type: VentCrawTube
-      containerId: VentCrawTube
     - type: VentCrawEntry
-    - type: ContainerContainer
-      containers:
-        VentCrawTube: !type:Container
-          # Sunrise-end
+    # Sunrise added end
 
 - type: entity
   parent: [GasUnaryBase, AirSensorBase]
@@ -210,14 +202,10 @@
       guides:
       - AirScrubber
       - DeviceMonitoringAndControl
-      # Sunrise-start
+    # Sunrise added start - вход в вентиляцию
     - type: VentCrawTube
-      containerId: VentCrawTube
     - type: VentCrawEntry
-    - type: ContainerContainer
-      containers:
-        VentCrawTube: !type:Container
-      # Sunrise-end
+    # Sunrise added end
 
 - type: entity
   parent: GasUnaryBase
@@ -270,16 +258,7 @@
     - type: GuideHelp
       guides:
       - AirInjector
-      # Sunrise-start
-    - type: VentCrawTube
-      containerId: VentCrawTube
-    - type: VentCrawJunction
-      degrees:
-        - 0
-    - type: ContainerContainer
-      containers:
-        VentCrawTube: !type:Container
-      # Sunrise-end
+    - type: VentCrawTube # Sunrise added - разрешаем ползание по портам устройства
 
 - type: entity
   parent: [ BaseMachinePowered, ConstructibleMachine, BaseConstructibleMachineDestructible ]

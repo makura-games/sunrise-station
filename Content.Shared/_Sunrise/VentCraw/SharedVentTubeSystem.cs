@@ -1,50 +1,113 @@
-using System.Linq;
+using System.Numerics;
 using Content.Shared._Sunrise.VentCraw.Components;
+using Content.Shared.Atmos;
+using Content.Shared.Atmos.Components;
 using Robust.Shared.Map.Components;
 
 namespace Content.Shared._Sunrise.VentCraw;
 
-public sealed partial class SharedVentTubeSystem : EntitySystem
+/// <summary>Труба и входной порт, от которых зависит выбор следующего сегмента.</summary>
+public readonly record struct VentCrawPort(Entity<VentCrawTubeComponent> Tube, AtmosPipeLayer Layer, PipeDirection Inlet);
+
+/// <summary>Выбор соседней трубы по доступным в пределах видимости портам.</summary>
+public abstract partial class SharedVentTubeSystem : EntitySystem
 {
-    [Dependency] private SharedMapSystem _mapSystem = default!;
+    [Dependency] private SharedMapSystem _map = default!;
+    [Dependency] private EntityQuery<VentCrawTubeComponent> _tubes = default!;
 
-    public EntityUid? NextTubeFor(EntityUid target, Direction nextDirection, VentCrawTubeComponent? targetTube = null)
+    /// <summary>Извлекает четыре направления одного слоя из общей маски.</summary>
+    public static PipeDirection Directions(ushort mask, AtmosPipeLayer layer)
     {
-        if (!Resolve(target, ref targetTube))
-            return null;
-        var oppositeDirection = nextDirection.GetOpposite();
+        return (PipeDirection) (mask >> ((int) layer * PipeDirectionHelpers.PipeDirections)) & PipeDirection.Fourway;
+    }
 
-        var xform = Transform(target);
-        if (!TryComp<MapGridComponent>(xform.GridUid, out var grid))
-            return null;
+    /// <summary>После запроса поворота приоритет имеет зажатое поперечное направление.</summary>
+    public static PipeDirection SelectDirection(PipeDirection links, PipeDirection forward, PipeDirection held, PipeDirection turn)
+    {
+        if (BitOperations.IsPow2((uint) turn) && (links & turn) != 0)
+            return turn;
 
-        if (xform.GridUid == null)
-            return null;
-
-        var position = xform.Coordinates;
-        foreach (EntityUid entity in _mapSystem.GetInDir(xform.GridUid.Value, grid ,position, nextDirection))
+        var available = links & held;
+        if (forward != PipeDirection.None)
         {
+            var side = available & ~(forward | forward.GetOpposite());
+            if (side != PipeDirection.None)
+                available = side;
+            else if ((available & forward) != 0)
+                return forward;
+        }
 
-            if (!TryComp(entity, out VentCrawTubeComponent? tube)
-                || !CanConnect(target, targetTube, nextDirection)
-                || !CanConnect(entity, tube, oppositeDirection))
+        // При неоднозначном вводе ждём явного выбора, не ищем диагональную трубу.
+        return BitOperations.IsPow2((uint) available) ? available : PipeDirection.None;
+    }
+
+    /// <summary>Проверяет существование входного порта в последней достигнутой трубе.</summary>
+    public bool TryGetCurrent(VentCrawHolderComponent holder, out VentCrawPort current)
+    {
+        var uid = holder.CurrentTube;
+        current = default;
+        if (!_tubes.TryComp(uid, out var tube) || !Transform(uid).Anchored ||
+            (Directions(tube.Ports, holder.Layer) & holder.Inlet) == 0)
+            return false;
+
+        current = new VentCrawPort((uid, tube), holder.Layer, holder.Inlet);
+        return true;
+    }
+
+    /// <summary>Определяет направление по известным соединениям до поиска сущности в PVS.</summary>
+    public static PipeDirection GetLinks(VentCrawPort current)
+    {
+        var links = Directions(current.Tube.Comp.Links, current.Layer);
+        if (current.Tube.Comp.Manifold)
+        {
+            // Обратно можно идти только через исходный порт.
+            var opposite = current.Inlet.GetOpposite();
+            for (var layer = AtmosPipeLayer.Primary; layer <= AtmosPipeLayer.Tertiary; layer++)
+                links |= Directions(current.Tube.Comp.Links, layer) & opposite;
+        }
+
+        return links;
+    }
+
+    /// <summary>Предпочитает текущий слой. Если нужного соседа нет в PVS, ждёт его появления.</summary>
+    public bool TryGetNext(VentCrawPort current, PipeDirection direction, out VentCrawPort next)
+    {
+        next = default;
+        var layer = current.Layer;
+        if ((Directions(current.Tube.Comp.Links, layer) & direction) == 0)
+        {
+            if (!current.Tube.Comp.Manifold || direction != current.Inlet.GetOpposite())
+                return false;
+
+            for (layer = AtmosPipeLayer.Primary; layer <= AtmosPipeLayer.Tertiary; layer++)
+            {
+                if ((Directions(current.Tube.Comp.Links, layer) & direction) != 0)
+                    break;
+            }
+
+            if (layer > AtmosPipeLayer.Tertiary)
+                return false;
+        }
+
+        var xform = Transform(current.Tube);
+        if (xform.GridUid is not { } grid || !TryComp<MapGridComponent>(grid, out var mapGrid))
+            return false;
+
+        var opposite = direction.GetOpposite();
+        foreach (var uid in _map.GetInDir(grid, mapGrid, xform.Coordinates, direction.ToDirection()))
+        {
+            if (!_tubes.TryComp(uid, out var tube) || (Directions(tube.Links, layer) & opposite) == 0 ||
+                !CanTraverse(current, uid, layer, direction))
                 continue;
 
-            return entity;
+            next = new VentCrawPort((uid, tube), layer, opposite);
+            return true;
         }
 
-        return null;
+        return false;
     }
 
-    private bool CanConnect(EntityUid tubeId, VentCrawTubeComponent tube, Direction direction)
-    {
-        if (!tube.Connected)
-        {
-            return false;
-        }
-
-        var ev = new GetVentCrawsConnectableDirectionsEvent();
-        RaiseLocalEvent(tubeId, ref ev);
-        return ev.Connectable.Contains(direction);
-    }
+    /// <summary>Сервер дополнительно сверяет переход с актуальными узлами атмоса.</summary>
+    protected virtual bool CanTraverse(VentCrawPort current, EntityUid target, AtmosPipeLayer layer,
+        PipeDirection direction) => true;
 }

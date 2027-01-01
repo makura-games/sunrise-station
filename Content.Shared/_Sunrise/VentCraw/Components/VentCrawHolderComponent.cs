@@ -1,60 +1,69 @@
+using Content.Shared.Atmos;
+using Content.Shared.Atmos.Components;
 using Robust.Shared.Audio;
 using Robust.Shared.Containers;
+using Robust.Shared.GameStates;
 
 namespace Content.Shared._Sunrise.VentCraw.Components;
 
-[RegisterComponent]
+/// <summary>Движется относительно грида, сохраняя пассажира в одном контейнере на всём пути.</summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class VentCrawHolderComponent : Component
 {
-    private Container? _container;
-    public Container Container
-    {
-        get => _container ?? throw new InvalidOperationException("Container not initialized");
-        set => _container = value;
-    }
+    /// <summary>Контейнер пассажира на сервере.</summary>
+    public Container Container = default!;
 
-    [ViewVariables]
-    public float StartingTime { get; set; }
+    /// <summary>Последняя достигнутая труба.</summary>
+    [AutoNetworkedField]
+    public EntityUid CurrentTube;
 
-    [ViewVariables]
-    public float TimeLeft { get; set; }
+    /// <summary>Порт, через который пассажир попал в текущую трубу.</summary>
+    [AutoNetworkedField]
+    public PipeDirection Inlet;
 
-    public bool IsMoving = false;
+    /// <summary>Слой входного порта, в том числе для дыхания.</summary>
+    [AutoNetworkedField]
+    public AtmosPipeLayer Layer;
 
-    [ViewVariables]
-    public EntityUid? PreviousTube { get; set; }
+    /// <summary>Цель незавершённого перехода.</summary>
+    [AutoNetworkedField]
+    public EntityUid? NextTube;
 
-    [ViewVariables]
-    public EntityUid? NextTube { get; set; }
+    /// <summary>Слой перехода. В коллекторе может отличаться от входного.</summary>
+    [AutoNetworkedField]
+    public AtmosPipeLayer NextLayer;
 
-    [ViewVariables]
-    public Direction PreviousDirection { get; set; } = Direction.Invalid;
+    /// <summary>Направление незавершённого перехода в координатах грида.</summary>
+    [AutoNetworkedField]
+    public PipeDirection Direction;
 
-    [ViewVariables]
-    public EntityUid? CurrentTube { get; set; }
+    /// <summary>Время начала перехода с учётом остатка предыдущего тика.</summary>
+    [AutoNetworkedField, AutoPausedField]
+    public TimeSpan Started;
 
-    [ViewVariables]
-    public bool FirstEntry { get; set; }
+    /// <summary>Длительность перехода на один тайл в секундах.</summary>
+    [DataField, AutoNetworkedField]
+    public float Speed = 0.15f;
 
-    [ViewVariables]
-    public Direction CurrentDirection { get; set; } = Direction.Invalid;
+    /// <summary>Последнее нажатие, ещё не использованное на развилке.</summary>
+    [AutoNetworkedField]
+    public PipeDirection Turn;
 
-    [ViewVariables]
-    public bool IsExitingVentCraws { get; set; }
+    /// <summary>До какого момента сохраняется краткое нажатие.</summary>
+    [AutoNetworkedField, AutoPausedField]
+    public TimeSpan TurnUntil;
 
-    public static readonly TimeSpan CrawlDelay = TimeSpan.FromSeconds(0.5);
+    /// <summary>Остановка после потери цели до следующего нажатия.</summary>
+    [AutoNetworkedField]
+    public bool Stopped;
 
+    /// <summary>Защита от повторного выхода при удалении контейнера.</summary>
+    public bool Exiting;
+
+    /// <summary>Момент последнего звука движения на сервере.</summary>
     public TimeSpan LastCrawl;
 
-    [DataField("crawlSound")]
-    public SoundCollectionSpecifier CrawlSound { get; set; } = new ("VentClaw", AudioParams.Default.WithVolume(5f));
-
-    [DataField("speed")]
-    public float Speed = 0.15f;
-}
-
-[ByRefEvent]
-public record struct VentCrawExitEvent
-{
-    public TransformComponent? holderTransform;
+    /// <summary>Звук при переходе между трубами.</summary>
+    [DataField]
+    public SoundCollectionSpecifier CrawlSound = new("VentClaw", AudioParams.Default.WithVolume(5f));
 }
