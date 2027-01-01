@@ -1,10 +1,11 @@
 #nullable enable
-using System;
 using System.Linq;
 using Content.Client.Actions;
 using Content.IntegrationTests.Fixtures;
 using Content.Server.Administration.Managers;
 using Content.Server.Administration.Systems;
+using Content.Server.Power.Components;
+using Content.Server.Power.EntitySystems;
 using Content.Shared._Sunrise.Ghost;
 using Content.Shared.Access.Systems;
 using Content.Shared.Actions;
@@ -116,6 +117,9 @@ public sealed class AdminGhostTests : GameTest
             item = entMan.SpawnEntity("ClothingBackpack", testMap.GridCoords);
             uniform = entMan.SpawnEntity("ClothingUniformJumpsuitColorGrey", testMap.GridCoords);
             singleUserUi = entMan.SpawnEntity("ComputerAlert", testMap.GridCoords);
+            // Без питания сервер запрещает прямое открытие интерфейса консоли.
+            entMan.System<PowerReceiverSystem>().SetNeedsPower(singleUserUi, false);
+            entMan.GetComponent<ApcPowerReceiverComponent>(singleUserUi).Powered = true;
         });
 
         await server.WaitAssertion(() =>
