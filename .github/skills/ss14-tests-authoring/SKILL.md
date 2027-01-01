@@ -1,6 +1,6 @@
 ---
 name: ss14-tests-authoring
-description: Practical workflow for writing your own unit/integration tests in the Space Station 14 architecture: from choosing a strategy to stable assertions and test maintenance.
+description: Deciding whether a test is worth adding in Space Station 14 and writing it — which tests are useless, GameTest and InteractionTest samples, choice of environment, tick synchronization, stable assertions. Use before adding, changing, or reviewing any unit or integration test.
 metadata:
   source_skill: "../../../.agents/skills/ss14-tests-authoring/SKILL.md"
 ---

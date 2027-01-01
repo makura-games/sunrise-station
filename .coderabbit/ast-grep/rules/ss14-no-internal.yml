@@ -1,0 +1,10 @@
+id: ss14-no-internal
+language: CSharp
+severity: warning
+message: "Fork code does not use `internal`. Make the member `private`, or `public` if another class needs it. In a part of a vanilla `internal` class omit the modifier."
+note: "`internal` is usually added only to reach a member from a test. Test the behavior through the public API instead."
+files:
+  - "Content.*/**/_Sunrise/**/*.cs"
+rule:
+  kind: modifier
+  regex: '^internal$'
