@@ -15,4 +15,10 @@ public sealed partial class GamePresetPoolPrototype : IPrototype
     /// </summary>
     [DataField(required: true)]
     public Dictionary<string, MinMax> Presets { get; private set; } = new();
+
+    /// <summary>
+    /// Группы взаимоисключающих пресетов, которые нельзя запускать подряд друг за другом.
+    /// </summary>
+    [DataField]
+    public List<HashSet<string>> ExclusionGroups { get; private set; } = new();
 }

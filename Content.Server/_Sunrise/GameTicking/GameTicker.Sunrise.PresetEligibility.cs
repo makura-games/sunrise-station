@@ -1,3 +1,5 @@
+using System.Linq;
+using Content.Server._Sunrise.Presets;
 using Content.Server.GameTicking.Presets;
 using Content.Shared.Destructible.Thresholds;
 using Content.Shared._Sunrise.SunriseCCVars;
@@ -11,6 +13,46 @@ namespace Content.Server.GameTicking;
 /// </summary>
 public sealed partial class GameTicker
 {
+    internal string? LastPresetId { get; private set; }
+
+    internal Dictionary<string, string> GetPresetVoteOptions(int playerCount, string? lastPresetId, bool clearExcludedIfEmpty)
+    {
+        var excluded = ExcludedPresets.ToHashSet();
+        var groupExcluded = new HashSet<string>();
+        var presetPoolId = _cfg.GetCVar(SunriseCCVars.GamePresetPool);
+
+        if (!ProtoMan.TryIndex<GamePresetPoolPrototype>(presetPoolId, out var presetPoolProto))
+            return new Dictionary<string, string>();
+
+        if (lastPresetId != null)
+        {
+            foreach (var group in presetPoolProto.ExclusionGroups)
+            {
+                if (group.Contains(lastPresetId))
+                    groupExcluded.UnionWith(group);
+            }
+        }
+
+        excluded.UnionWith(groupExcluded);
+        var presets = GetEligibleVotePresets(presetPoolProto.Presets, playerCount, excluded);
+
+        if (presets.Count == 0 && excluded.Count > 0)
+        {
+            if (clearExcludedIfEmpty)
+                ClearExcludedPresets();
+
+            presets = GetEligibleVotePresets(presetPoolProto.Presets, playerCount, groupExcluded);
+
+            if (presets.Count == 0 && groupExcluded.Count > 0)
+                presets = GetEligibleVotePresets(presetPoolProto.Presets, playerCount);
+        }
+
+        if (presets.Count == 0 && clearExcludedIfEmpty)
+            _sawmill.Warning("No suitable game modes for the current player count.");
+
+        return presets;
+    }
+
     /// <summary>
     /// Determines whether a game preset can be selected for the specified player count.
     /// </summary>

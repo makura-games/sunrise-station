@@ -1,3 +1,9 @@
-ui-vote-storyteller-entry = Storyteller
-ui-vote-storyteller-title = Select Storyteller type
-ui-vote-storyteller-auto-set = Only one Storyteller type is available: { $type }. The vote was skipped.
+storyteller-preset-title = Storyteller: Classic
+storyteller-preset-description = An unseen director responds to the crew’s actions and shapes the station’s story as the shift unfolds.
+storyteller-preset-calm-title = Storyteller: Calm
+storyteller-preset-calm-description = The Storyteller gives the crew more time to recover between events and keeps chaos to a minimum.
+storyteller-preset-insane-title = Storyteller: Insane
+storyteller-preset-insane-description = The Storyteller unleashes one disaster after another, choosing the most devious and destructive events.
+ui-vote-storyteller-type-calm-name = Calm
+ui-vote-storyteller-type-classic-name = Classic
+ui-vote-storyteller-type-insane-name = Insane
