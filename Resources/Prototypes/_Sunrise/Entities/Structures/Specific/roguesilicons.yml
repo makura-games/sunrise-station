@@ -39,21 +39,31 @@
     range: 5
     sound:
       path: /Audio/Ambience/Objects/hdd_buzz.ogg
-  - type: AoEHeal
-    range: 60
-    threshold: 0.9
-    damage:
-      types:
-        Blunt: -1.67
-        Slash: -1.67
-        Piercing: -1.66
-        Heat: -0.75
-        Shock: -0.75
-        Cold: -0.75
-        Caustic: -0.75
+  - type: AreaEffect
+    interval: 2
+    initialDelay: 2
+    radius: 60
+    includeSource: true
     whitelist:
       tags:
       - RogueSiliconHealTarget
+    conditions:
+    - !type:MobStateCondition
+      mobstate: Alive
+    - !type:SunriseDamageCondition
+      minimumDeadFraction: 0.1
+    effects:
+    - !type:HealthChange
+      ignoreResistances: false
+      damage:
+        types:
+          Blunt: -1.67
+          Slash: -1.67
+          Piercing: -1.66
+          Heat: -0.75
+          Shock: -0.75
+          Cold: -0.75
+          Caustic: -0.75
   - type: PowerConsumer
     showInMonitor: false
   - type: Electrified
