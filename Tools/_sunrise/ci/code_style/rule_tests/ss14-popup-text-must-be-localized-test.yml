@@ -1,0 +1,7 @@
+id: ss14-popup-text-must-be-localized
+valid:
+  - class A { void F() { _popup.PopupEntity(Loc.GetString("hand-busy"), uid); } }
+  - class A { void F() { Log.Error("Рука занята"); } }
+invalid:
+  - class A { void F() { _popup.PopupEntity("Рука занята", uid); } }
+  - class A { void F() { _popup.PopupCursor($"Осталось {count} штук", uid); } }
