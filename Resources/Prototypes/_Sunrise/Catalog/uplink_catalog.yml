@@ -1,3 +1,4 @@
+# region Wearables
 - type: listing
   id: UplinkSyndieNVD
   name: uplink-syndie-nvd-name
@@ -19,6 +20,14 @@
     Telecrystal: 3
   cost:
     Telecrystal: 4
+  categories:
+  - UplinkWearables
+
+- type: listing
+  id: UplinkClothingShoesBootsSpeedSyndicate
+  productEntity: ClothingShoesBootsSpeedSyndicate
+  cost:
+    Telecrystal: 5
   categories:
   - UplinkWearables
 
@@ -542,7 +551,6 @@
       tags:
       - NukeOpsUplink
       - LoneOpsUplink
-      - AssaultOpsUplink
 
 - type: listing
   id: UplinkMagazineBauer127Penetrator
@@ -562,7 +570,6 @@
       tags:
       - NukeOpsUplink
       - LoneOpsUplink
-      - AssaultOpsUplink
 
 - type: listing
   id: UplinkMagazineBauer127Frag
@@ -598,7 +605,6 @@
       tags:
       - NukeOpsUplink
       - LoneOpsUplink
-      - AssaultOpsUplink
 
 - type: listing
   id: UplinkMagazineBauer127HP
@@ -1257,27 +1263,6 @@
       - AssaultOpsUplink
 
 - type: listing
-  id: UplinkWeaponType88AMRAssaultOps
-  name: uplink-type88-amr-name
-  description: uplink-type88-amr-desc
-  productEntity: BriefcaseWeaponType88AMRFilled
-  icon: { sprite: _Sunrise/Objects/Weapons/Guns/Snipers/type88/big.rsi, state: base }
-  discountCategory: veryRareDiscounts
-  discountDownTo:
-    Telecrystal: 14
-  cost:
-    Telecrystal: 18
-  categories:
-  - UplinkWeaponry
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
-      - LoneOpsUplink
-      - AssaultOpsUplink
-
-- type: listing
   id: UplinkAJ100
   name: uplink-aj100-name
   productEntity: BriefcaseWeaponAJ100Filled
@@ -1890,7 +1875,7 @@
 - type: listing
   id: UplinkSyndicateBombEMP
   description: uplink-exploding-syndicate-empbomb-desc
-  productEntity: SyndicateBombEMP
+  productEntity: BoxSyndicateBombEMP
   cost:
     Telecrystal: 7
   categories:
@@ -1907,7 +1892,7 @@
 - type: listing
   id: UplinkSyndicateBombNukieEMP
   description: uplink-exploding-syndicate-empbomb-desc
-  productEntity: SyndicateBombEMP
+  productEntity: BoxSyndicateBombEMP
   cost:
     Telecrystal: 9
   categories:
@@ -2196,27 +2181,11 @@
   id: UplinkWeaponMechCombatKord
   name: uplink-mech-equipment-kord-name
   description: uplink-mech-equipment-kord-desc
-  productEntity: SunriseCrateSyndicateKordBundle
+  productEntity: WeaponMechCombatKord
   cost:
-    Telecrystal: 12
+    Telecrystal: 15
   categories:
   - UplinkMechs
-  conditions:
-  - !type:StoreWhitelistCondition
-    whitelist:
-      tags:
-      - NukeOpsUplink
-    blacklist:
-      components:
-      - SurplusBundle
-
-- type: listing
-  id: UplinkMechKordAmmo
-  productEntity: MagazineBoxBeltLight127
-  cost:
-    Telecrystal: 2
-  categories:
-  - UplinkAmmo
   conditions:
   - !type:StoreWhitelistCondition
     whitelist:
