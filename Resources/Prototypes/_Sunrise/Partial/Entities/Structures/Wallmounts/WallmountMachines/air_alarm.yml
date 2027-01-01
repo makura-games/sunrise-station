@@ -9,7 +9,7 @@
       airAlarmState: alarmp
   - type: Sprite
     sprite: _Sunrise/Structures/Wallmounts/air_monitors.rsi
-    offset: 0, -0.25
+    offset: 0, 0
     layers: !Clear
     - !Index:0
       state: alarm0
