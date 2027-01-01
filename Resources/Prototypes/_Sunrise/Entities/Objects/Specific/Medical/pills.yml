@@ -4,13 +4,11 @@
   name: mannitol pill (10u)
   description: A pill containing 10 units of mannitol.
   components:
-  - type: SolutionContainerManager
-    solutions:
-      food:
-        maxVol: 20
-        reagents:
-        - ReagentId: Mannitol
-          Quantity: 10
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Mannitol
+        Quantity: 10
 
 - type: entity
   parent: PillCanister
