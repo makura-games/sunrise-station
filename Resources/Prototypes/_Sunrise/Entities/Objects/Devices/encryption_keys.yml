@@ -20,6 +20,7 @@
   parent: EncryptionKey
   id: EncryptionKeyBlueShield
   name: blue shield encryption key
+  categories: [ HideSpawnMenu ] # Cause we dont have Ensign on station.
   description:
   components:
   - type: EncryptionKey

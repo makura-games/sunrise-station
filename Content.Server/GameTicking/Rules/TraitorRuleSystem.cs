@@ -61,6 +61,8 @@ public sealed partial class TraitorRuleSystem : GameRuleSystem<TraitorRuleCompon
             return false;
         }
 
+        ReplaceCommandMindShield(traitor); // Sunrise added - подменяем защиту разума главы-предателя
+
         var briefing = "";
 
         if (component.GiveCodewords)

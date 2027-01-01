@@ -33,7 +33,7 @@
   - ResearchConsoleAccess # Sunrise-Edit
   special:
   - !type:AddImplantSpecial
-    implants: [ DeathRattleImplantBlueShield ] # Sunrise-Edit
+    implants: [ MindShieldImplant ]
   - !type:AddComponentSpecial
     components:
       - type: CommandStaff
@@ -53,7 +53,7 @@
 - type: chameleonOutfit
   id: ResearchDirectorChameleonOutfit
   job: ResearchDirector
-  hasMindShield: false #Sunrise-Edit
+  hasMindShield: true
   equipment:
     head: ClothingHeadHatBeretRND
     eyes: ClothingEyesGlasses

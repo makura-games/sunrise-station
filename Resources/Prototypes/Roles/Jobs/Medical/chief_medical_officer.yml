@@ -38,7 +38,7 @@
   - Cryogenics
   special:
   - !type:AddImplantSpecial
-    implants: [ DeathRattleImplantBlueShield ] # Sunrise-Edit
+    implants: [ MindShieldImplant ]
   - !type:AddComponentSpecial
     components:
       - type: CommandStaff
@@ -56,7 +56,7 @@
 - type: chameleonOutfit
   id: ChiefMedicalOfficerChameleonOutfit
   job: ChiefMedicalOfficer
-  hasMindShield: false #Sunrise-Edit
+  hasMindShield: true
   equipment:
     head: ClothingHeadHatBeretCmo
     eyes: ClothingEyesHudMedical

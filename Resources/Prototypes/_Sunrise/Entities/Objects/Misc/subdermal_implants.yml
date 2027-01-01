@@ -43,6 +43,18 @@
     - Freelance
 
 - type: entity
+  parent: BaseSubdermalImplant
+  id: RadioImplantBlueshield
+  name: radio implant
+  description: This implant grants access to the Blue Shield channel without a headset.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: SubdermalImplant
+  - type: RadioImplant
+    radioChannels:
+    - BlueShield
+
+- type: entity
   parent: DeathRattleImplant
   id: DeathRattleImplantFreelance
   name: freelance death rattle implant
@@ -278,3 +290,20 @@
   components:
   - type: RattleOnTrigger
     radioChannel: BlueShield
+
+- type: entity
+  id: SunriseFakeMindShieldImplantCommand
+  parent: FakeMindShieldImplant
+  components:
+  - type: SubdermalImplant
+    implantAction: SunriseFakeMindShieldToggleActionCommand
+    drawableProtoIdOverride: FakeMindShieldImplant
+  - type: FakeMindShield
+    isEnabled: true
+
+- type: entity
+  id: SunriseFakeMindShieldToggleActionCommand
+  parent: FakeMindShieldToggleAction
+  components:
+  - type: Action
+    toggled: true

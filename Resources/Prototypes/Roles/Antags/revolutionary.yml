@@ -22,6 +22,11 @@
   abstract: true
   parent: RestrictedAntag
   id: BaseRev
+  # Sunrise added start - персонажи со статусом МЩ не могут быть выбраны революционерами
+  blacklist:
+    components:
+    - MindShieldStatus
+  # Sunrise added end
   name: revolutionary
   prefRoles:
   - GenericTeamAntagonist # For antag ban purposes
@@ -56,10 +61,6 @@
   - Rev
   fallbackRoles: # Sunrise-Edit
   - HeadRev
-  blacklist:
-    components:
-    - CommandStaff
-    - MindShield
   briefing:
     text: rev-role-greeting
     color: CornflowerBlue

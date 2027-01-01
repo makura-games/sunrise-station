@@ -124,7 +124,7 @@
   - type: ContainerFill
     containers:
       key_slots:
-      - EncryptionKeyBlueShield
+      #- EncryptionKeyBlueShield # Cause we dont have Ensign on station.
       - EncryptionKeyCommon
       - EncryptionKeyCommand
   - type: Sprite
@@ -141,7 +141,7 @@
   - type: ContainerFill
     containers:
       key_slots:
-      - EncryptionKeyBlueShield
+      #- EncryptionKeyBlueShield # Cause we dont have Ensign on station.
       - EncryptionKeyCommon
       - EncryptionKeyCommand # Cause we dont have Ensign on station.
   - type: Sprite
@@ -310,7 +310,6 @@
       key_slots:
       - EncryptionKeyERT
       - EncryptionKeyStationMaster
-      - EncryptionKeyBlueShield
   - type: Sprite
     sprite: _Sunrise/Clothing/Ears/Headsets/ert.rsi
   - type: Clothing
@@ -329,7 +328,6 @@
       - EncryptionKeyDeathSquad
       - EncryptionKeyERT
       - EncryptionKeyStationMaster
-      - EncryptionKeyBlueShield
   - type: Sprite
     sprite: _Sunrise/Clothing/Ears/Headsets/deathsquad.rsi
   - type: Clothing
@@ -368,7 +366,6 @@
     containers:
       key_slots:
       - EncryptionKeyStationMaster
-      - EncryptionKeyBlueShield
   - type: Sprite
     sprite: _Sunrise/Clothing/Ears/Headsets/representative.rsi
   - type: Clothing
