@@ -1,7 +1,7 @@
 id: ss14-subscribe-with-attribute
 language: CSharp
 severity: warning
-message: "Subscribe with an attribute on the handler instead of a call in `Initialize()`: `[SubscribeLocalEvent]`, `[SubscribeNetworkEvent]`, or `[EventSubscription]` for `SubscribeAllEvent`. The class must be `partial`."
+message: "Подпишитесь атрибутом над обработчиком, а не вызовом в `Initialize()`: `[SubscribeLocalEvent]`, `[SubscribeNetworkEvent]` или `[EventSubscription]` вместо `SubscribeAllEvent`. Класс должен быть `partial`."
 note: "Per `ss14-events`. Calls stay for generic handlers and components, lambdas, handlers of a base event type, `Subs.BuiEvents`, `Subs.CVar` and classes other than `EntitySystem`."
 files:
   - "Content.*/**/*.cs"

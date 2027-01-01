@@ -1,7 +1,7 @@
 id: ss14-ui-inline-style
 language: CSharp
 severity: warning
-message: "Move this style to a sheetlet in `_Sunrise/Sheetlets` and add its class to `SunriseStyleClass`."
+message: "Перенесите стиль в sheetlet из `_Sunrise/Sheetlets`, а имя класса добавьте в `SunriseStyleClass`."
 note: "Per `ss14-ui-styles-palettes-sheetlets`, colors come from the palette. A `StyleBox` in code fits only colors known at runtime."
 files:
   - "Content.Client/**/*.cs"

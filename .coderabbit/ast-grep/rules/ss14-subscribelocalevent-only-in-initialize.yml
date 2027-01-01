@@ -1,7 +1,7 @@
 id: ss14-subscribelocalevent-only-in-initialize
 language: CSharp
 severity: error
-message: "`SubscribeLocalEvent` belongs in `Initialize()` or its partial `InitializeXxx()` helpers only."
+message: "`SubscribeLocalEvent` можно вызывать только в `Initialize()` или в методах `InitializeXxx()`, которые вызываются из него."
 note: "Per `ss14-events` and `ss14-ecs-systems`, subscriptions outside `Initialize()` risk duplicate subscriptions and lifecycle bugs."
 files:
   - "Content.*/**/*System*.cs"
