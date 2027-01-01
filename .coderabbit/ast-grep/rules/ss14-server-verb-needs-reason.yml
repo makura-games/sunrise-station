@@ -1,7 +1,7 @@
 id: ss14-server-verb-needs-reason
 language: CSharp
 severity: warning
-message: "Verb in `Content.Server` is not predicted: the menu item and the result of Alt-click wait for the server. Move the handler to `Content.Shared` or explain it with `// Server-only: ...`."
+message: "У verb в `Content.Server` нет предикта: пункт меню и Alt-клик ждут ответа сервера. Перенесите обработчик в `Content.Shared` или объясните: `// Server-only: причина`."
 note: "Per `ss14-prediction`, keep the verb and its checks in `Content.Shared`. If only the result needs the server, call a `protected virtual` method from `Act` and override it in `Content.Server`."
 files:
   - "Content.Server/**/*.cs"
