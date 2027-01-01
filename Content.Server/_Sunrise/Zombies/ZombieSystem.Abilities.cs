@@ -94,6 +94,6 @@ public sealed partial class ZombieSystem
 
         args.Handled = true;
         _throwing.TryThrow(ent, direction, 7f, ent, 10f);
-        _chat.TryEmoteWithChat(ent, "ZombieGroan");
+        _chat.TryEmoteWithChat(ent, "Scream"); // ZombieGroan - это автоэмоция, она сама вызывает Scream
     }
 }
