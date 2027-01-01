@@ -21,18 +21,21 @@ Read-only Python MCP-сервер для чтения кодовой базы Sp
 
 ## Установка
 
+> **Почему `python -m`, а не `ss13-dm-mcp`:** при установке создаётся маленький неподписанный `ss13-dm-mcp.exe`, который антивирусы (например, Bitdefender) могут ошибочно отправить в карантин. Запуск модуля через `python -m` от этого файла не зависит.
+
 ### Вариант 1: через `uv` (рекомендуется, ничего устанавливать вручную не нужно)
 
-При запуске `uv --directory Tools/_sunrise/ss13-dm-mcp run ss13-dm-mcp` окружение `.venv` создаётся автоматически.
+При запуске `uv --directory Tools/_sunrise/ss13-dm-mcp run python -m ss13_dm_mcp.server` окружение `.venv` создаётся автоматически.
 
-### Вариант 2: глобальная editable-установка в `PATH` (без абсолютного пути к серверу)
+### Вариант 2: глобальная editable-установка в системный Python (без абсолютного пути к серверу)
 
 ```bash
-uv tool install -e Tools/_sunrise/ss13-dm-mcp
+uv pip install --system -e Tools/_sunrise/ss13-dm-mcp
 ```
-*(Либо `uv pip install --system -e Tools/_sunrise/ss13-dm-mcp`, если системный Python не помечен как `EXTERNALLY-MANAGED`.)*
 
-После этого команда `ss13-dm-mcp` доступна глобально из любого каталога. Если каталог исполняемых файлов `uv tool` отсутствует в `PATH`, выполните `uv tool update-shell` и перезапустите агента, чтобы он унаследовал обновлённый `PATH`; если агент не наследует `PATH` оболочки, укажите в конфигурации абсолютный путь к исполняемому файлу из каталога, который возвращает `uv tool dir --bin`.
+После этого сервер запускается из любого каталога командой `python -m ss13_dm_mcp.server`. В `PATH` агента должен быть тот же Python, в который установлен пакет; иначе укажите в `command` абсолютный путь к нему.
+
+Если системный Python помечен как `EXTERNALLY-MANAGED`, используйте `uv tool install -e Tools/_sunrise/ss13-dm-mcp`. Пакет попадёт в изолированное окружение, поэтому в конфигурации указывайте команду `ss13-dm-mcp` без `args`. Если каталог исполняемых файлов `uv tool` отсутствует в `PATH`, выполните `uv tool update-shell` и перезапустите агента, чтобы он унаследовал обновлённый `PATH`; если агент не наследует `PATH` оболочки, укажите в конфигурации абсолютный путь к исполняемому файлу из каталога, который возвращает `uv tool dir --bin`.
 
 ### Вариант 3: стандартный `python -m venv` (если `uv` не установлен)
 
@@ -64,7 +67,9 @@ python3 -m venv .venv
         "--directory",
         "<REPO_ROOT>/Tools/_sunrise/ss13-dm-mcp",
         "run",
-        "ss13-dm-mcp"
+        "python",
+        "-m",
+        "ss13_dm_mcp.server"
       ],
       "env": {
         "SS13_REPO_PATH": "<PATH_TO_SS13_REPO>"
@@ -74,12 +79,13 @@ python3 -m venv .venv
 }
 ```
 
-**Если установлен глобально в `PATH` (Вариант 2):**
+**Если установлен глобально (Вариант 2):**
 ```json
 {
   "mcpServers": {
     "ss13-dm": {
-      "command": "ss13-dm-mcp",
+      "command": "python",
+      "args": ["-m", "ss13_dm_mcp.server"],
       "env": {
         "SS13_REPO_PATH": "<PATH_TO_SS13_REPO>"
       }
@@ -110,14 +116,15 @@ python3 -m venv .venv
 ```toml
 [mcp_servers.ss13-dm]
 command = "uv"
-args = ["--directory", "<REPO_ROOT>/Tools/_sunrise/ss13-dm-mcp", "run", "ss13-dm-mcp"]
+args = ["--directory", "<REPO_ROOT>/Tools/_sunrise/ss13-dm-mcp", "run", "python", "-m", "ss13_dm_mcp.server"]
 env = { SS13_REPO_PATH = "<PATH_TO_SS13_REPO>" }
 ```
 
-**Если установлен глобально в `PATH` (Вариант 2):**
+**Если установлен глобально (Вариант 2):**
 ```toml
 [mcp_servers.ss13-dm]
-command = "ss13-dm-mcp"
+command = "python"
+args = ["-m", "ss13_dm_mcp.server"]
 env = { SS13_REPO_PATH = "<PATH_TO_SS13_REPO>" }
 ```
 

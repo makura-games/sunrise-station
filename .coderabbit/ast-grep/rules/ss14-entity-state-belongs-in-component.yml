@@ -1,0 +1,35 @@
+id: ss14-entity-state-belongs-in-component
+language: CSharp
+severity: warning
+message: "State of an entity is stored in the system. Move it to a component, or explain the field with `// System state: ...`."
+note: "Per `ss14-ecs-systems`, a component is removed with its entity, saved with the map, paused, and networked; a dictionary needs manual cleanup for all of that. Fields named `*Buffer*` or `*Cache*` are skipped."
+files:
+  - "Content.Server/**/*.cs"
+  - "Content.Shared/**/*.cs"
+rule:
+  all:
+    - kind: field_declaration
+    - inside:
+        kind: declaration_list
+        inside:
+          kind: class_declaration
+          has:
+            field: name
+            regex: 'System$'
+    - has:
+        kind: variable_declaration
+        all:
+          - has:
+              field: type
+              regex: '^(?:[\w.]+\.)?(?:Concurrent|Sorted)?Dictionary<\s*(?:EntityUid|Entity<)'
+          - not:
+              has:
+                kind: variable_declarator
+                regex: '(?i)^\w*(?:buffer|cache)'
+    - not:
+        follows:
+          kind: comment
+          regex: 'System state:'
+          stopBy:
+            not:
+              kind: comment
