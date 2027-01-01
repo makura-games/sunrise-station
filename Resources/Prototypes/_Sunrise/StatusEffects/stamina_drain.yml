@@ -1,0 +1,14 @@
+- type: entity
+  parent: MobStatusEffectDebuff
+  id: SunriseStatusEffectStaminaDrain
+  name: stamina drain
+  components:
+  - type: StatusEffect
+    whitelist:
+      components:
+      - MobState
+      - Stamina
+      requireAll: true
+  - type: StaminaDrainStatusEffect
+    damage: 10
+    interval: 1
