@@ -87,6 +87,11 @@ public sealed class PopupOverlay : Overlay
 
         foreach (var popup in _popup.WorldLabels)
         {
+            // Sunrise added start - пропускаем сообщения, переданные новому слою
+            if (_popup.Presenter != null && !popup.UseDefaultStyle)
+                continue;
+            // Sunrise added end
+
             var mapPos = _transform.ToMapCoordinates(popup.InitialPos);
 
             if (mapPos.MapId != args.MapId)

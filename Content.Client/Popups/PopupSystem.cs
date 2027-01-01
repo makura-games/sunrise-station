@@ -30,6 +30,10 @@ public sealed partial class PopupSystem : SharedPopupSystem
     public IReadOnlyCollection<WorldPopupLabel> WorldLabels => _aliveWorldLabels.Values;
     public IReadOnlyCollection<CursorPopupLabel> CursorLabels => _aliveCursorLabels.Values;
 
+    // Sunrise added start - оформление уведомлений
+    internal _Sunrise.Popups.SunrisePopupPresenter? Presenter { get; set; }
+    // Sunrise added end
+
     private readonly Dictionary<WorldPopupData, WorldPopupLabel> _aliveWorldLabels = new();
     private readonly Dictionary<CursorPopupData, CursorPopupLabel> _aliveCursorLabels = new();
 
@@ -325,12 +329,18 @@ public sealed partial class PopupSystem : SharedPopupSystem
         if (_aliveWorldLabels.Count == 0 && _aliveCursorLabels.Count == 0)
             return;
 
+        var originalFrameTime = frameTime; // Sunrise added - исходная длительность сообщений
+        frameTime /= Presenter?.Duration ?? 1f; // Sunrise added - длительность мировых и курсорных сообщений
+
         if (_aliveWorldLabels.Count > 0)
         {
             var aliveWorldToRemove = new ValueList<WorldPopupData>();
             foreach (var (data, label) in _aliveWorldLabels)
             {
-                label.TotalTime += frameTime;
+                // Sunrise edit start - учитываем выбранный стиль
+                label.TotalTime += label.UseDefaultStyle
+                    ? originalFrameTime : frameTime;
+                // Sunrise edit end
                 if (label.TotalTime > GetPopupLifetime(label) || Deleted(label.InitialPos.EntityId))
                 {
                     aliveWorldToRemove.Add(data);
@@ -362,6 +372,8 @@ public sealed partial class PopupSystem : SharedPopupSystem
 
     public abstract class PopupLabel
     {
+        internal _Sunrise.Popups.SunriseTextLayout? TextLayout; // Sunrise added - переносы до изменения текста или масштаба
+
         public PopupType Type = PopupType.Small;
         public string Text { get; set; } = string.Empty;
         public float TotalTime { get; set; }
