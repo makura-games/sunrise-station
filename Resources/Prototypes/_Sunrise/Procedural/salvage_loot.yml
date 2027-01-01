@@ -72,3 +72,17 @@
   loots:
     - !type:BiomeMarkerLoot
       proto: OreDiamondCrab
+
+- type: salvageLoot
+  id: OreBluecrystal
+  guaranteed: true
+  loots:
+    - !type:BiomeMarkerLoot
+      proto: OreBluecrystal
+
+- type: salvageLoot
+  id: OreBananium
+  guaranteed: true
+  loots:
+    - !type:BiomeMarkerLoot
+      proto: OreBananium

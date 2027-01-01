@@ -107,3 +107,32 @@
     sprite: _Sunrise/Clothing/Shoes/Boots/redmist_shoes.rsi
   - type: Clothing
     sprite: _Sunrise/Clothing/Shoes/Boots/redmist_shoes.rsi
+
+- type: entity
+  parent: ClothingShoesBootsSpeed
+  id: ClothingShoesBootsSpeedSyndicate
+  name: blood-red speed boots
+  description: A pair of boots for when you gotta go fast. Powered by a built-in low-power nuclear battery, though they offer no protection from slipping.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Shoes/Boots/speedboots_syndicate.rsi
+    layers:
+    - state: icon
+      map: [ "enum.ToggleableVisuals.Layer" ]
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Shoes/Boots/speedboots_syndicate.rsi
+    equippedState: equipped-FEET
+  - type: ClothingSpeedModifier
+    walkModifier: 1.5
+    sprintModifier: 1.5
+    standing: true
+  - type: ItemSlots
+    slots:
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        startingItem: PowerCellSmallNuclear
+        disableEject: true
+        swap: false
+        whitelist:
+          tags:
+          - PowerCell
