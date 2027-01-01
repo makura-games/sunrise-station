@@ -52,6 +52,11 @@ public sealed partial class StationAiOverlay : Overlay
 
     protected override void Draw(in OverlayDrawArgs args)
     {
+        // Sunrise added start - маска сети камер ИИ действует только на игровых картах
+        if (args.MapId.IsClientSide)
+            return;
+        // Sunrise added end
+
         var res = _resources.GetForViewport(args.Viewport, static _ => new CachedResources());
 
         if (res.StencilTexture?.Texture.Size != args.Viewport.Size)

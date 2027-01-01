@@ -8,7 +8,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Client.Weapons.Ranged;
 
-public sealed class GunSpreadOverlay : Overlay
+public sealed class GunSpreadOverlay : _Sunrise.Overlays.PlayerViewOverlay // Sunrise edit - только для камеры игрока
 {
     public override OverlaySpace Space => OverlaySpace.WorldSpace;
 

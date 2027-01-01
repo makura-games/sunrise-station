@@ -9,7 +9,7 @@ using static Content.Client.Mapping.MappingState;
 
 namespace Content.Client.Mapping;
 
-public sealed partial class MappingOverlay : Overlay
+public sealed partial class MappingOverlay : _Sunrise.Overlays.PlayerViewOverlay // Sunrise edit - только для камеры игрока
 {
     private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
 

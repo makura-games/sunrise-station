@@ -12,7 +12,7 @@ using Robust.Shared.Containers;
 
 namespace Content.Client.DoAfter;
 
-public sealed partial class DoAfterOverlay : Overlay // Sunrise edit - позиции всплывающих сообщений
+public sealed partial class DoAfterOverlay : _Sunrise.Overlays.PlayerViewOverlay // Sunrise edit - позиции всплывающих сообщений и только для камеры игрока
 {
     private static readonly ProtoId<ShaderPrototype> UnshadedShader = "unshaded";
 

@@ -4,7 +4,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client.Overlays;
 
-public sealed partial class BlackAndWhiteOverlay : Overlay
+public sealed partial class BlackAndWhiteOverlay : _Sunrise.Overlays.PlayerViewOverlay // Sunrise edit - только для камеры игрока
 {
     private static readonly ProtoId<ShaderPrototype> Shader = "GreyscaleFullscreen";
 

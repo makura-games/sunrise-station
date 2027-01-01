@@ -6,7 +6,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client.CombatMode
 {
-    public sealed partial class ColoredScreenBorderOverlay : Overlay
+    public sealed partial class ColoredScreenBorderOverlay : _Sunrise.Overlays.PlayerViewOverlay // Sunrise edit - только для камеры игрока
     {
         private static readonly ProtoId<ShaderPrototype> Shader = "ColoredScreenBorder";
 
