@@ -285,7 +285,10 @@ public sealed partial class RevenantSystem
                 continue;
 
             //randomly opens some lockers and such.
-            _entityStorage.TryOpenStorage(args.Performer, ent, requireHandsOverride: true);
+            // Sunrise edit start - в радиус попадают стены и окна, без проверки TryOpenStorage пишет ошибку в лог
+            if (HasComp<EntityStorageComponent>(ent))
+                _entityStorage.TryOpenStorage(args.Performer, ent, requireHandsOverride: true);
+            // Sunrise edit end
 
             //chucks shit
             if (_itemQuery.HasComp(ent) &&
