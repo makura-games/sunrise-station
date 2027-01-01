@@ -6,6 +6,7 @@
   setPreference: false
   playTimeTracker: AntagParadoxClone # Sunrise-Edit
   storytellerStress: 0.5 # Sunrise-Edit
+  storytellerPresence: Silent # Sunrise-Edit
   tags:
   - OffStation
   - Midround

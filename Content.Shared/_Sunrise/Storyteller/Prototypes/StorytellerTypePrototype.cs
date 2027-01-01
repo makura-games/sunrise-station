@@ -18,6 +18,24 @@ public sealed partial class StorytellerTypePrototype : IPrototype
     [DataField]
     public float MaxBudgetModifier = 1f;
 
+    /// <summary>
+    /// Типы угроз, запрещённые для данного типа Рассказчика.
+    /// </summary>
+    [DataField]
+    public HashSet<StorytellerThreatType> BlockedThreatTypes = new();
+
+    /// <summary>
+    /// Конкретные ID событий, разрешённые для данного типа Рассказчика даже при блокировке их <see cref="StorytellerThreatType"/>.
+    /// </summary>
+    [DataField]
+    public HashSet<string> AllowedEvents = new();
+
+    /// <summary>
+    /// Конкретные ID событий, запрещённые для данного типа Рассказчика. Приоритетнее <see cref="AllowedEvents"/>.
+    /// </summary>
+    [DataField]
+    public HashSet<string> BlockedEvents = new();
+
     [DataField]
     public float DurationMultiplier = 1f;
 
@@ -55,7 +73,19 @@ public sealed partial class StorytellerTypePrototype : IPrototype
     [DataField]
     public float MajorEventCooldownMinutes = 3f;
 
-    // Station strength normalization: value at which a component reaches its cap (see StorytellerSystem).
+    /// <summary>
+    /// Шанс запуска крупного события в каждом тике фазы Peak.
+    /// </summary>
+    [DataField]
+    public float MajorEventPeakChance = 0.33f;
+
+    /// <summary>
+    /// Максимальный остаток MajorThreatBudget после запуска MajorAntag-события.
+    /// </summary>
+    [DataField]
+    public float? MaxMajorBudgetCarryover;
+
+    // Station strength normalization: value at which a component reaches its cap (see StationMetricsFormulas).
     [DataField]
     public float StrengthArmedCrewCoefficient = 10f;
     [DataField]

@@ -17,6 +17,7 @@
     sprite: /Textures/_Sunrise/Interface/Misc/antag_preview.rsi
     state: head_rev
   storytellerStress: 2
+  storytellerPresence: Dynamic # Sunrise-Edit
 
 - type: antagSpecifier
   abstract: true
@@ -77,6 +78,7 @@
   objective: roles-antag-rev-objective
   guides: [ Revolutionaries ]
   storytellerStress: 0.2 # Sunrise-Edit
+  storytellerPresence: Dynamic # Sunrise-Edit
   tags:
   - OnStation
   - Converted

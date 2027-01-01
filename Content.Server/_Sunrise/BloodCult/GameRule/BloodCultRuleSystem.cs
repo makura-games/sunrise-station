@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Server._Sunrise.BloodCult.Objectives.Components;
 using Content.Server._Sunrise.BloodCult.Objectives.Systems;
 using Content.Server._Sunrise.BloodCult.Runes.Systems;
+using Content.Server._Sunrise.StationMetrics;
 using Content.Server._Sunrise.TraitorTarget;
 using Content.Server.Antag;
 using Content.Server.Bed.Cryostorage;
@@ -89,6 +90,29 @@ public sealed partial class BloodCultRuleSystem : GameRuleSystem<BloodCultRuleCo
 
         SubscribeLocalEvent<BloodCultRuleComponent, AfterAntagEntitySelectedEvent>(AfterEntitySelected);
         SubscribeLocalEvent<BloodCultRuleComponent, AntagSelectionCompleteEvent>(OnAfterAntagSelectionComplete);
+        SubscribeLocalEvent<CheckAntagLoudEvent>(OnCheckAntagLoud);
+    }
+
+    private void OnCheckAntagLoud(ref CheckAntagLoudEvent args)
+    {
+        if (args.IsLoud || !HasComp<BloodCultistComponent>(args.Entity))
+            return;
+
+        if (HasComp<PentagramComponent>(args.Entity))
+        {
+            args.IsLoud = true;
+            return;
+        }
+
+        var ruleQuery = QueryActiveRules();
+        while (ruleQuery.MoveNext(out _, out var rule, out _))
+        {
+            if (rule.WinCondition == CultWinCondition.CultWin)
+            {
+                args.IsLoud = true;
+                return;
+            }
+        }
     }
 
     private void OnCultTargetEnterCryo(EntityUid uid, BloodCultTargetComponent component, CryostorageEnteredEvent args)

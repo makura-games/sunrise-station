@@ -2,11 +2,12 @@ using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Content.Server._Sunrise.StationMetrics;
 using Content.Server._Sunrise.Storyteller.Components;
 using Content.Shared._Sunrise.Storyteller.Prototypes;
 using Content.Shared._Sunrise.SunriseCCVars;
+using Content.Shared.CCVar;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Utility;
 using System.Linq;
 
 namespace Content.Server._Sunrise.Storyteller.Systems;
@@ -43,7 +44,7 @@ public sealed partial class StorytellerSystem
         }
     }
 
-    private void RequestAiEventRecommendation(Entity<StorytellerRuleComponent> entity, StationMetrics metrics)
+    private void RequestAiEventRecommendation(Entity<StorytellerRuleComponent> entity, StationMetricsSnapshot metrics)
     {
         var url = _cfg.GetCVar(SunriseCCVars.StorytellerAiUrl);
         if (string.IsNullOrWhiteSpace(url))
@@ -106,60 +107,75 @@ public sealed partial class StorytellerSystem
 
                     if (decision != null)
                     {
-                        _pendingMainThreadActions.Enqueue(() => ApplyAiDecision(entity, decision, metrics));
+                        _pendingMainThreadActions.Enqueue(() => ApplyAiDecision(entity, decision));
                         return;
                     }
                 }
 
                 // If API returned a non-success status, fallback to heuristic
                 Log.Warning($"Storyteller AI API returned non-success code: {response.StatusCode}. Falling back to heuristic.");
-                _pendingMainThreadActions.Enqueue(() => ExecuteHeuristicStoryteller(entity, metrics));
+                _pendingMainThreadActions.Enqueue(() => ApplyAiDecision(entity, null));
             }
             catch (Exception ex)
             {
                 Log.Warning($"Storyteller AI API call failed: {ex.Message}. Falling back to heuristic.");
-                _pendingMainThreadActions.Enqueue(() => ExecuteHeuristicStoryteller(entity, metrics));
+                _pendingMainThreadActions.Enqueue(() => ApplyAiDecision(entity, null));
             }
         });
     }
 
-    private void ApplyAiDecision(Entity<StorytellerRuleComponent> entity, AiDecision decision, StationMetrics metrics)
+    private void ApplyAiDecision(Entity<StorytellerRuleComponent> entity, AiDecision? decision)
     {
-        if (TerminatingOrDeleted(entity.Owner) || !Exists(entity.Owner))
+        if (TerminatingOrDeleted(entity.Owner) || !GameTicker.IsGameRuleActive(entity.Owner) ||
+            _roundEnd.IsRoundEndRequested() || !_cfg.GetCVar(CCVars.EventsEnabled))
             return;
 
-        // Apply stress adjustments if specified by AI
-        if (decision.AdjustStress.HasValue)
-        {
-            entity.Comp.CrewStress = Math.Clamp(entity.Comp.CrewStress + decision.AdjustStress.Value, 0f, 100f);
-        }
+        var comp = entity.Comp;
+        var metrics = RefreshCrewStress(comp);
 
-        if (decision.AdjustBudget.HasValue)
+        if (decision == null || !_cfg.GetCVar(SunriseCCVars.StorytellerAiEnabled))
         {
-            entity.Comp.ThreatBudget = Math.Clamp(entity.Comp.ThreatBudget + decision.AdjustBudget.Value, 0f, entity.Comp.MaxThreatBudget);
-            entity.Comp.MajorThreatBudget = Math.Clamp(entity.Comp.MajorThreatBudget + decision.AdjustBudget.Value, 0f, entity.Comp.MaxThreatBudget);
+            ExecuteHeuristicStoryteller(entity, metrics);
+            return;
         }
 
         if (!string.IsNullOrEmpty(decision.Message))
-        {
             Log.Info($"AI Storyteller Message: {decision.Message}");
-        }
 
-        // Spawn recommended event if specified
+        // Проверяем рекомендацию до поправок ИИ, чтобы ими нельзя было оплатить недоступное событие.
         if (!string.IsNullOrWhiteSpace(decision.SpawnEvent))
         {
-            if (ProtoMan.TryIndex<EntityPrototype>(decision.SpawnEvent, out var proto))
-            {
-                if (ProtoMan.TryIndex<StorytellerMetadataPrototype>(proto.ID, out var metadata))
-                {
-                    TriggerEvent(entity, proto, metadata);
-                    return;
-                }
-            }
-            Log.Warning($"AI Storyteller recommended event '{decision.SpawnEvent}' which is not a valid game rule with storyteller metadata.");
+            if (!ProtoMan.TryIndex<StorytellerMetadataPrototype>(decision.SpawnEvent, out var metadata) ||
+                !TryGetEventPrototype(metadata, out var proto) ||
+                !CanRecommendEvent(comp, metrics, proto, metadata))
+                return;
+
+            TriggerEvent(entity, proto, metadata);
         }
 
-        // If AI chose not to spawn an event, we still ran successfully
+        if (decision.AdjustStress is { } stress)
+            comp.CrewStress = Math.Clamp(comp.CrewStress + stress, 0f, 100f);
+
+        if (decision.AdjustBudget is { } budget)
+        {
+            ProtoMan.TryIndex<StorytellerTypePrototype>(comp.StorytellerType.ToString(), out var type);
+            var max = comp.MaxThreatBudget * (type?.MaxBudgetModifier ?? 1f);
+            comp.ThreatBudget = Math.Clamp(comp.ThreatBudget + budget, 0f, max);
+            // Нулевая поправка не должна списывать долг за стартовый Secret.
+            comp.MajorThreatBudget = Math.Clamp(comp.MajorThreatBudget + budget, MathF.Min(0f, comp.MajorThreatBudget), max);
+        }
+    }
+
+    internal bool CanRecommendEvent(StorytellerRuleComponent comp, in StationMetricsSnapshot metrics,
+        EntityPrototype proto, StorytellerMetadataPrototype metadata)
+    {
+        if (!IsGlobalCooldownReady(comp) ||
+            metadata.ThreatType == StorytellerThreatType.MajorAntag && !IsMajorCooldownReady(comp) ||
+            metadata.ThreatType == StorytellerThreatType.MajorCalm && !IsMajorCalmReady(comp))
+            return false;
+
+        ProtoMan.TryIndex<StorytellerTypePrototype>(comp.StorytellerType.ToString(), out var type);
+        return GetRejection(comp, metrics, type, proto, metadata) == StorytellerEventRejection.None;
     }
 
     private sealed class AiRequestPayload
@@ -194,7 +210,7 @@ public sealed partial class StorytellerSystem
         public float StationStrength { get; set; }
         public int CrewRosterCount { get; set; }
         public float MaterialStrengthScore { get; set; }
-        public Dictionary<string, int> CrewDistribution { get; set; } = new();
+        public IReadOnlyDictionary<string, int> CrewDistribution { get; set; } = new Dictionary<string, int>();
         public float PlayerJoinRate { get; set; }
         public float PlayerLeaveRate { get; set; }
         public int AvailableGhostRoles { get; set; }

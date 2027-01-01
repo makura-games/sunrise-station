@@ -2,39 +2,55 @@
 
 - type: storytellerType
   id: Calm
-  budgetModifier: 0.5
+  budgetModifier: 0.35
   maxBudgetModifier: 0.5
+  blockedThreatTypes:
+  - MajorAntag
+  - MinorAntag
+  - MajorCalm
+  allowedEvents:
+  - Fugitive
+  - SiliconLiberation
+  - Thief
+  - AbductorsSpawn
+  blockedEvents:
+  - SlimesSpawnHorde
+  - SnakeSpawnHorde
+  - SpiderSpawnHorde
   durationMultiplier: 1
   relaxationMinMinutes: 20
   relaxationMaxMinutes: 40
   buildUpMinMinutes: 5
   buildUpMaxMinutes: 10
-  peakMinMinutes: 10
-  peakMaxMinutes: 20
+  peakMinMinutes: 5
+  peakMaxMinutes: 10
   recoveryMinMinutes: 15
   recoveryMaxMinutes: 30
   strengthArmedCrewCoefficient: 8
   strengthSecurityCoefficient: 12
-  globalEventCooldownMinutes: 3
-  majorEventCooldownMinutes: 5
+  globalEventCooldownMinutes: 6
+  majorEventCooldownMinutes: 45
+  majorEventPeakChance: 0.08
+  maxMajorBudgetCarryover: 0
 
 - type: storytellerType
   id: Classic
-  budgetModifier: 1.0
+  budgetModifier: 1.25
   maxBudgetModifier: 1.0
   durationMultiplier: 1.0
-  relaxationMinMinutes: 10
-  relaxationMaxMinutes: 20
-  buildUpMinMinutes: 15
-  buildUpMaxMinutes: 30
+  relaxationMinMinutes: 8
+  relaxationMaxMinutes: 15
+  buildUpMinMinutes: 10
+  buildUpMaxMinutes: 20
   peakMinMinutes: 10
   peakMaxMinutes: 20
   recoveryMinMinutes: 10
   recoveryMaxMinutes: 20
   strengthArmedCrewCoefficient: 10
   strengthSecurityCoefficient: 15
-  globalEventCooldownMinutes: 1
-  majorEventCooldownMinutes: 3
+  globalEventCooldownMinutes: 2
+  majorEventCooldownMinutes: 10
+  maxMajorBudgetCarryover: 80
 
 - type: storytellerType
   id: Insane
@@ -52,4 +68,5 @@
   strengthArmedCrewCoefficient: 12
   strengthSecurityCoefficient: 18
   globalEventCooldownMinutes: 1
-  majorEventCooldownMinutes: 1
+  majorEventCooldownMinutes: 7
+  maxMajorBudgetCarryover: 100

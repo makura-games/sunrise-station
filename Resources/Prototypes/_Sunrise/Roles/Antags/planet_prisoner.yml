@@ -6,6 +6,7 @@
   playTimeTracker: AntagPlanetPrisoner
   objective: roles-antag-planet-prisoner-objective
   storytellerStress: 0
+  storytellerPresence: Silent
   requirements:
     - !type:OverallPlaytimeRequirement
       time: 7200 # 2h
