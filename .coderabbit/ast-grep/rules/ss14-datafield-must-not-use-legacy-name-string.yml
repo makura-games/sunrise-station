@@ -1,7 +1,7 @@
 id: ss14-datafield-must-not-use-legacy-name-string
 language: CSharp
 severity: error
-message: "Avoid legacy `[DataField(\"name\")]` usage. Let the YAML field name be derived automatically from the C# member name."
+message: "Не пишите имя поля в `[DataField(\"name\")]`, движок сам возьмёт его из имени в C#."
 note: "Per `ss14-ecs-components`, positional string names in `DataField` are a legacy pattern and should not be introduced in new or changed code without a compatibility reason."
 files:
   - "Content.*/**/*.cs"
