@@ -1,0 +1,31 @@
+id: ss14-bui-state-needs-reason
+valid:
+  - |
+    [Serializable, NetSerializable]
+    public sealed class AMessage(bool on) : BoundUserInterfaceMessage
+    {
+        public readonly bool On = on;
+    }
+  - |
+    // BUI state: список записей видит только открывший консоль.
+    [Serializable, NetSerializable]
+    public sealed class AState : BoundUserInterfaceState
+    {
+        public List<string> Records = new();
+    }
+invalid:
+  - |
+    [Serializable, NetSerializable]
+    public sealed class AState : BoundUserInterfaceState
+    {
+        public float Charge;
+    }
+  - |
+    /// <summary>
+    /// Состояние окна.
+    /// </summary>
+    [Serializable, NetSerializable]
+    public sealed class AState(float charge) : BoundUserInterfaceState
+    {
+        public readonly float Charge = charge;
+    }

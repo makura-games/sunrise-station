@@ -1,0 +1,60 @@
+id: ss14-server-verb-needs-reason
+valid:
+  - |
+    class A
+    {
+        // Server-only: список собирается из базы данных.
+        [SubscribeLocalEvent]
+        private void OnGetVerbs(Entity<FooComponent> ent, ref GetVerbsEvent<Verb> args) { args.Verbs.Add(verb); }
+    }
+  - |
+    class A
+    {
+        private void OnGetVerbs(EntityUid uid, FooComponent comp, GetVerbsEvent<AlternativeVerb> args)
+        {
+            // Server-only: verb виден только администраторам.
+            args.Verbs.Add(verb);
+        }
+    }
+  - |
+    // Server-only: вся система работает для администраторов.
+    public sealed class A : EntitySystem
+    {
+        private void OnGetVerbs(GetVerbsEvent<Verb> args) { args.Verbs.Add(verb); }
+    }
+  - |
+    class A
+    {
+        private void OnUse(Entity<FooComponent> ent, ref UseInHandEvent args) { var ev = new GetVerbsEvent<Verb>(); }
+    }
+  - |
+    class A
+    {
+        private void OnGetVerbs(Entity<FooComponent> ent, ref GetVerbsEvent<Verb> args)
+        {
+            if (!_admin.HasAdminFlag(session, AdminFlags.Fun))
+                return;
+
+            args.Verbs.Add(verb);
+        }
+    }
+invalid:
+  - |
+    class A
+    {
+        [SubscribeLocalEvent]
+        private void OnGetVerbs(Entity<FooComponent> ent, ref GetVerbsEvent<AlternativeVerb> args) { args.Verbs.Add(verb); }
+    }
+  - |
+    class A
+    {
+        private void OnGetVerbs(EntityUid uid, FooComponent comp, GetVerbsEvent<Verb> args) { args.Verbs.Add(verb); }
+    }
+  - |
+    class A
+    {
+        // Server-only: относится только к этому методу.
+        private void OnTimer() { }
+
+        private void OnGetVerbs(GetVerbsEvent<Verb> args) { args.Verbs.Add(verb); }
+    }

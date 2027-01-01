@@ -1,0 +1,63 @@
+id: ss14-try-finally-needs-reason
+valid:
+  - |
+    public sealed partial class ASystem : EntitySystem
+    {
+        private void F()
+        {
+            var buffer = ArrayPool<int>.Shared.Rent(10);
+            try { G(buffer); }
+            finally { ArrayPool<int>.Shared.Return(buffer); }
+        }
+    }
+  - |
+    public sealed partial class ASystem : EntitySystem
+    {
+        private async Task F()
+        {
+            try { await G(); }
+            finally { _loading = false; }
+        }
+    }
+  - |
+    public sealed partial class ASystem : EntitySystem
+    {
+        private void F()
+        {
+            _applying = true;
+            // Try-finally: обработчики CVar бросают исключения,
+            // а флаг блокирует всё окно настроек.
+            try { G(); }
+            finally { _applying = false; }
+        }
+    }
+  - |
+    public sealed partial class ASystem : EntitySystem
+    {
+        private void F()
+        {
+            try { G(); }
+            catch (Exception e) { Log.Error(e.ToString()); }
+        }
+    }
+invalid:
+  - |
+    public sealed partial class ASystem : EntitySystem
+    {
+        private void F(Entity<FooComponent> ent)
+        {
+            ent.Comp.Reequipping = true;
+            try { G(); }
+            finally { ent.Comp.Reequipping = false; }
+        }
+    }
+  - |
+    public sealed partial class ASystem : EntitySystem
+    {
+        private void F()
+        {
+            // Пробуем купить.
+            try { G(); }
+            finally { if (!_bought) Refund(); }
+        }
+    }
