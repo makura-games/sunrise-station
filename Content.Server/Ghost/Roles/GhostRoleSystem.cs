@@ -604,7 +604,6 @@ public sealed partial class GhostRoleSystem : EntitySystem
         return !ev.Cancelled;
     }
 
-
     /// <summary>
     /// Attempts having the player take over the ghost role with the corresponding ID. Does not start a raffle.
     /// </summary>

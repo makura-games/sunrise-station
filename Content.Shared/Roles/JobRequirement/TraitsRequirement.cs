@@ -53,7 +53,8 @@ public sealed partial class TraitsRequirement : JobRequirement
             }
             return false;
         }
-        /* // Sunrise edit start
+        // Sunrise edit start
+        /*
         else
         {
             reason = FormattedMessage.FromMarkupPermissive($"{Loc.GetString("role-timer-blacklisted-traits")}\n{sb}");
@@ -66,7 +67,7 @@ public sealed partial class TraitsRequirement : JobRequirement
         }
 
         return true; */
+        // Sunrise edit end - вывод в тултипе только запрещённых черт персонажа
         return CheckBlacklistedTraits(protoManager, profile, out reason);
-        // Sunrise edit - вывод в тултипе только запрещённых черт персонажа
     }
 }
