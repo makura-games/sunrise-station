@@ -123,9 +123,9 @@
     WallRockChromite: WallRockChromiteBluecrystal
     WallRockSand: WallRockSandBluecrystal
     WallRockSnow: WallRockSnowBluecrystal
-  maxCount: 6
-  minGroupSize: 3
-  maxGroupSize: 6
+  maxCount: 3
+  minGroupSize: 1
+  maxGroupSize: 2
   radius: 4
 
 - type: biomeMarkerLayer

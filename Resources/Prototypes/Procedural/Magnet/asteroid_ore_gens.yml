@@ -13,7 +13,7 @@
     OreBananium: 0.10
     # Sunrise-start
     OreDiamond: 0.03
-    OreBluecrystal: 0.10
+    OreBluecrystal: 0.03
     # Sunrise-end
 
 - type: oreDunGen
@@ -100,9 +100,9 @@
   id: OreBluecrystal # Sunrise-Edit
   replacement: AsteroidRock
   entity: AsteroidRockBluecrystal
-  count: 6
-  minGroupSize: 3
-  maxGroupSize: 6
+  count: 2
+  minGroupSize: 1
+  maxGroupSize: 3
 
 - type: oreDunGen
   id: OreArtifactFragment

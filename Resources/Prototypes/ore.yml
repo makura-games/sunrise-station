@@ -128,9 +128,9 @@
     OreUranium: 1
     OreArtifactFragment: 0.5
     # Sunrise-start
-    OreBananium: 0.33
-    OreDiamond: 0.33
-    OreBluecrystal: 0.33
+    OreBananium: 0.5
+    OreDiamond: 0.5
+    OreBluecrystal: 0.5
     # Sunrise-end
 
 - type: weightedRandomOre
@@ -143,7 +143,7 @@
     OreCoalCrab: 5
     OreGoldCrab: 2
     #Sunrise-Start
-    OreSaltCrab: 3
+    OreSaltCrab: 5
     OrePlasmaCrab: 2
     OreDiamondCrab: 1
     #Sunrise-End
