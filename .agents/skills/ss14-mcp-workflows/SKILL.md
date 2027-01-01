@@ -1,9 +1,9 @@
 ---
 name: ss14-mcp-workflows
-description: "Practical guide to using Rider MCP, ss14-mcp, and ss13-dm-mcp together in sunrise-station: tool selection matrix, exact arguments, SS13-to-SS14 porting workflow, and pre-PR audit checklists."
+description: "Practical guide to using ss14-mcp and ss13-dm-mcp together in sunrise-station: tool selection matrix, exact arguments, SS13-to-SS14 porting workflow, and pre-PR audit checklists."
 ---
 
-# MCP-воркфлоу для `sunrise-station`: Rider MCP, `ss14-mcp`, `ss13-dm-mcp`
+# MCP-воркфлоу для `sunrise-station`: `ss14-mcp`, `ss13-dm-mcp`
 
 ## Правила доступности и fallback
 
@@ -15,8 +15,6 @@ description: "Practical guide to using Rider MCP, ss14-mcp, and ss13-dm-mcp toge
 
 | Задача | Предпочтительный MCP-инструмент |
 | :--- | :--- |
-| Поиск C#-символов, ссылок, файлов в решении | **Rider MCP**: `search_symbol`, `search_text`, `search_regex`, `search_file`, `list_directory_tree` |
-| Чтение/редактирование C#, инспекции и ошибки IDE | **Rider MCP**: `read_file`, `get_symbol_info`, `get_file_problems`, `replace_text_in_file`, `rename_refactoring`, `reformat_file` |
 | Итоговый YAML-прототип с `parent`, `_Sunrise/Partial` и затиранием списков | **`ss14-mcp`**: `ss14_resolve_prototype` |
 | Поиск прототипов по компоненту, `Tag`, родителю или префиксу пути | **`ss14-mcp`**: `ss14_query_prototypes` |
 | Дерево предков/потомков прототипа (что затронет правка) | **`ss14-mcp`**: `ss14_get_inheritance_tree` |
@@ -31,10 +29,6 @@ description: "Practical guide to using Rider MCP, ss14-mcp, and ss13-dm-mcp toge
 | Метаданные `.dmi` (`zTXt`) и SHA256-хеши стейтов/кадров | **`ss13-dm-mcp`**: `dmi_inspect` |
 
 ## Справочник сигнатур
-
-### Rider MCP
-- **Разрешено:** `search_symbol`, `search_text`, `search_regex`, `search_file`, `list_directory_tree`, `read_file`, `get_symbol_info`, `get_file_problems`, `replace_text_in_file`, `rename_refactoring`, `reformat_file`.
-- **Запрещено:** `execute_terminal_command`, `execute_run_configuration`, `get_run_configurations`, `get_project_modules`, `get_project_dependencies`.
 
 ### `ss14-mcp` (7 инструментов, `Tools/_sunrise/ss14-mcp`)
 - `ss14_resolve_prototype(proto_id, proto_type="entity", components=None)`
@@ -58,7 +52,7 @@ description: "Practical guide to using Rider MCP, ss14-mcp, and ss13-dm-mcp toge
 
 ### 1. Повседневная разработка и рефакторинг в `sunrise-station`
 1. **Изучение прототипов:** перед правкой базового прототипа вызови `ss14_resolve_prototype` и `ss14_get_inheritance_tree(direction="down")`, чтобы увидеть унаследованные компоненты и затронутые дочерние сущности. Обращай внимание на `warnings` о затирании списков родителя (`Tag.tags`, `Whitelist.tags`).
-2. **Работа с C#-компонентами:** используй `ss14_inspect_component`, чтобы быстро получить `[DataField]`, типы и дефолты без чтения всего файла; код редактируй через Rider MCP и проверяй через `get_file_problems`.
+2. **Работа с C#-компонентами:** используй `ss14_inspect_component`, чтобы быстро получить `[DataField]`, типы и дефолты без чтения всего файла.
 3. **Пред-PR чеклист:**
    - при добавлении/правке спрайтов и звуков — `ss14_audit_rsi(..., check_attributions=True)`;
    - при добавлении/правке локализации — `ss14_audit_ftl(path_prefix=...)`;
@@ -67,7 +61,7 @@ description: "Practical guide to using Rider MCP, ss14-mcp, and ss13-dm-mcp toge
 ### 2. Портирование фичи из SS13 в SS14 (`ss13-dm-mcp` + `ss14-mcp`)
 1. **Разбор логики SS13:** начни с `dm_get_type(typepath)` для обзора переменных и сигнатур, затем читай только нужные процедуры через `dm_get_proc(..., include_parents=True)` и константы через `dm_search_defines`.
 2. **Сверка графики `.dmi` ↔ `.rsi`:** вызови `dmi_inspect(dmi_path, state=..., include_frame_hashes=True)` в `ss13-dm-mcp` и `ss14_audit_rsi(rsi_path, verbose=True)` в `ss14-mcp`, чтобы получить все состояния и сравнить число кадров; задержки сверяй по `meta.json`, а для попиксельного сравнения кадров извлекай RGBA-кадры обоих форматов в едином представлении и вычисляй их хеши отдельно (не сравнивай SHA256 целого `.png` файла с хешем отдельного кадра `.dmi`).
-3. **Реализация и аудит в SS14:** реализуй фичу в `_Sunrise` с помощью Rider MCP и закрой задачу пред-PR проверками (`ss14_audit_rsi`, `ss14_audit_ftl`, `ss14_check_upstream_hygiene`).
+3. **Реализация и аудит в SS14:** реализуй фичу в `_Sunrise` и закрой задачу пред-PR проверками (`ss14_audit_rsi`, `ss14_audit_ftl`, `ss14_check_upstream_hygiene`).
 
 ## Паттерны и антипаттерны
 
@@ -82,8 +76,7 @@ description: "Practical guide to using Rider MCP, ss14-mcp, and ss13-dm-mcp toge
 1. **Установка MCP без запроса:** не пытайся устанавливать или настраивать отсутствующий MCP-сервер самостоятельно.
 2. **Сравнение несовместимых хешей:** не сравнивай SHA256 целого PNG-файла `.rsi` с покадровым SHA256 из `dmi_inspect`.
 3. **Слепая правка базовых прототипов:** не меняй абстрактный родитель без проверки `ss14_get_inheritance_tree(direction="down")`.
-4. **Запрещённые команды Rider MCP:** не вызывай `execute_terminal_command`, `execute_run_configuration`, `get_run_configurations`, `get_project_modules`, `get_project_dependencies`.
-5. **Хардкод локальных путей:** не добавляй пути к локальному клону `SS13_REPO_PATH` в код, тесты или документацию.
+4. **Хардкод локальных путей:** не добавляй пути к локальному клону `SS13_REPO_PATH` в код, тесты или документацию.
 
 ## Практические примеры
 

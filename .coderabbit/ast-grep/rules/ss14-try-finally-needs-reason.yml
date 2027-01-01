@@ -1,0 +1,34 @@
+id: ss14-try-finally-needs-reason
+language: CSharp
+severity: warning
+message: "Уберите `try/finally` или объясните над `try`, зачем он нужен: `// Try-finally: причина`."
+note: "The engine already catches exceptions of system updates. A flag restored in `finally` usually means the state should be passed as an argument. Releasing resources and `async` methods are skipped."
+files:
+  - "Content.Client/**/*.cs"
+  - "Content.Server/**/*.cs"
+  - "Content.Shared/**/*.cs"
+rule:
+  all:
+    - kind: finally_clause
+    - not:
+        regex: '\.(?:Dispose|DisposeAsync|Return|Release|Complete|TrySetResult|SetTransform|Exit\w*Lock)\s*\(|-='
+    - not:
+        inside:
+          kind: method_declaration
+          has:
+            kind: modifier
+            regex: '^async$'
+          stopBy:
+            any:
+              - kind: method_declaration
+              - kind: local_function_statement
+              - kind: lambda_expression
+    - not:
+        inside:
+          kind: try_statement
+          follows:
+            kind: comment
+            regex: 'Try-finally:'
+            stopBy:
+              not:
+                kind: comment
