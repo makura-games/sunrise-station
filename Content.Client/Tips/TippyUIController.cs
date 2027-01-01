@@ -57,6 +57,7 @@ public sealed partial class TippyUIController : UIController
         }
 
         var tippy = screen.GetOrAddWidget<TippyUI>();
+        UpdateSurveyReminder(tippy); // Sunrise added - напоминание призраку
         _secondsUntilNextState -= args.DeltaSeconds;
 
         if (_secondsUntilNextState <= 0)
@@ -160,6 +161,7 @@ public sealed partial class TippyUIController : UIController
                 tippy.Entity.Scale = scale;
 
                 _currentMessage = next;
+                SetSurveyClick(tippy, next); // Sunrise added - клик только по приглашению в опросы
                 _secondsUntilNextState = next.SlideTime;
                 tippy.State = TippyState.Revealing;
                 _previousStep = 0;
@@ -220,6 +222,7 @@ public sealed partial class TippyUIController : UIController
 
                 EntityManager.DeleteEntity(_entity);
                 _entity = default;
+                SetSurveyClick(tippy, null); // Sunrise added - отключаем клик
                 tippy.Visible = false;
                 _currentMessage = null;
                 _secondsUntilNextState = 0;
@@ -230,6 +233,7 @@ public sealed partial class TippyUIController : UIController
 
     private void OnScreenChanged((UIScreen? Old, UIScreen? New) ev)
     {
+        _surveyReminder = null; // Sunrise added - сброс приглашения при смене экрана
         ev.Old?.RemoveWidget<TippyUI>();
         _currentMessage = null;
         EntityManager.DeleteEntity(_entity);

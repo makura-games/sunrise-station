@@ -1,3 +1,4 @@
+using Content.Server._Sunrise.GameTicking.Events;
 using Content.Server._Sunrise.Storyteller.Components;
 using Content.Server.GameTicking.Presets;
 using Content.Server.GameTicking.Rules.Components;
@@ -22,6 +23,8 @@ public sealed partial class SecretRuleSystem
     private void TrackSunriseSecretPreset(GamePresetPrototype preset)
     {
         _sunriseSecretPresetSelectedCounter.WithLabels(preset.ID).Inc();
+        var selected = new SecretPresetSelectedEvent(preset.ID);
+        RaiseLocalEvent(ref selected);
     }
 
     /// <summary>

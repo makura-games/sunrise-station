@@ -32,6 +32,8 @@ public sealed partial class SunriseLobbyGui : UIScreen
     [Dependency] private IUriOpener _uri = default!;
     [Dependency] private ILocalizationManager _loc = default!;
 
+    internal Button SurveysButton => LinkBanner.SurveysButton;
+
     public string LobbyParallax = "FastSpace";
     public bool ShowParallax;
 
