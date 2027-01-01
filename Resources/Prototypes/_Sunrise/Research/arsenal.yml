@@ -64,6 +64,7 @@
   - MagazineBoxRifleFMJ
   - MagazineBoxHeavyRifleFMJ
   - BoxShotgunFlechette
+  - BoxShotgunFlechetteHeavy
   - MagazineLightRifleBeltBoxFMJ
   - MagazineLightRifleFMJ
   - SpeedLoaderMagnumFMJ
@@ -89,6 +90,8 @@
   tier: 2
   cost: 7500
   recipeUnlocks:
+  - BoxShotgunDisablerHeavy
+  - BoxShotgunLaserHeavy
   - WeaponLaserSvalinn
   - SunriseWeaponLaserCarbineBattery
   - MagazineBatteryLr30
@@ -229,6 +232,7 @@
   tier: 2
   cost: 10000
   recipeUnlocks:
+  - BoxShotgunIonHeavy
   - WeaponIonCarbine
   - WeaponMechCombatIon
   technologyPrerequisites:

@@ -151,7 +151,7 @@
     proto: MisterBlueShit
 
 - type: loadout
-  id: BlueshieldAsh12
+  id: BlueshieldAsh13
   inhand:
   - SunriseAsh13Box
   effects:

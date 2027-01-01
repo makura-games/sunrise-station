@@ -133,6 +133,8 @@
   - HoloprojectorSecurity
   - WeaponDisablerSMG
   - FlareGunSecurityUpgrade # Sunrise-Add
+  - BoxShotgunHeavy # Sunrise-Add
+  - BoxShotgunBirdshotHeavy # Sunrise-Add
   - VestSecUpgradePlate # Sunrise-Add
   - VestSecUpgradeStab # Sunrise-Add
   - VestSecUpgradeHeat # Sunrise-Add
