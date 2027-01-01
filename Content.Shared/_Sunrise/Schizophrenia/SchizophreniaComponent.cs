@@ -1,10 +1,10 @@
-using Content.Shared._Sunrise.Schizophrenia;
-using Content.Shared._Sunrise.TTS;
 using Content.Shared.FixedPoint;
 using Content.Shared.Nutrition;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
+
+namespace Content.Shared._Sunrise.Schizophrenia;
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class SchizophreniaComponent : Component

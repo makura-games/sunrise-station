@@ -61,10 +61,6 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     // System state: временное хранение состояния похищения для целей без SchizophreniaComponent
     private readonly Dictionary<EntityUid, SchizophreniaComponent> _tempAbductions = new();
     private readonly Dictionary<EntityUid, (TimeSpan EndTime, ProtoId<TTSVoicePrototype>? VoiceId, EntityUid? Template, ICommonSession Session)> _activeSameFace = new();
-    private readonly Dictionary<EntityUid, (TimeSpan SpawnTime, float ChaseDuration)> _pendingShadowStalkers = new();
-    private readonly Dictionary<EntityUid, TimeSpan> _pendingShadowStalkerDowns = new();
-    private readonly Dictionary<EntityUid, TimeSpan> _activeMuteHumans = new();
-    private readonly Dictionary<EntityUid, (TimeSpan EndTime, TimeSpan NextEmoteTime)> _activeBrainTickle4 = new();
     private static readonly ProtoId<EmotePrototype>[] DefaultBrainTickle4Emotes = ["Scream", "Crying"];
     private static readonly ProtoId<TagPrototype> PrescriptionTag = "SchizophreniaPrescription";
     private enum HallucinationTier : byte
@@ -222,76 +218,39 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                     ClearSameFaceOverride(uid);
             }
         }
-        if (_activeMuteHumans.Count > 0)
+        var muteHumansQuery = EntityQueryEnumerator<MuteHumansComponent>();
+        while (muteHumansQuery.MoveNext(out var muteUid, out var muteHumans))
         {
-            List<EntityUid>? expiredMute = null;
-            foreach (var (uid, endTime) in _activeMuteHumans)
-            {
-                if (!Exists(uid) || now >= endTime)
-                {
-                    expiredMute ??= new List<EntityUid>();
-                    expiredMute.Add(uid);
-                }
-            }
-
-            if (expiredMute != null)
-            {
-                foreach (var uid in expiredMute)
-                    _activeMuteHumans.Remove(uid);
-            }
+            if (now >= muteHumans.EndTime)
+                RemComp<MuteHumansComponent>(muteUid);
         }
-        if (_pendingShadowStalkers.Count > 0)
-        {
-            List<EntityUid>? readyStalkers = null;
-            foreach (var (uid, data) in _pendingShadowStalkers)
-            {
-                if (!Exists(uid) || now >= data.SpawnTime)
-                {
-                    readyStalkers ??= new List<EntityUid>();
-                    readyStalkers.Add(uid);
-                }
-            }
 
-            if (readyStalkers != null)
-            {
-                foreach (var uid in readyStalkers)
-                {
-                    if (_pendingShadowStalkers.Remove(uid, out var data) && Exists(uid))
-                    {
-                        var stalkerComp = CompOrNull<SchizophreniaComponent>(uid) ?? new SchizophreniaComponent();
-                        var stalkerCfg = _proto.Index(stalkerComp.Config);
-                        if (!_status.HasStatusEffect(uid, stalkerCfg.SuppressionStatusEffect))
-                            SpawnShadowStalker(uid, stalkerComp, data.ChaseDuration);
-                    }
-                }
-            }
+        var pendingStalkerQuery = EntityQueryEnumerator<PendingShadowStalkerComponent>();
+        while (pendingStalkerQuery.MoveNext(out var stalkerTargetUid, out var pendingStalker))
+        {
+            if (now < pendingStalker.SpawnTime)
+                continue;
+
+            var stalkerComp = new SchizophreniaComponent { Config = pendingStalker.Config };
+            var chaseDuration = pendingStalker.ChaseDuration;
+            RemComp<PendingShadowStalkerComponent>(stalkerTargetUid);
+
+            var stalkerCfg = _proto.Index(stalkerComp.Config);
+            if (!_status.HasStatusEffect(stalkerTargetUid, stalkerCfg.SuppressionStatusEffect))
+                SpawnShadowStalker(stalkerTargetUid, stalkerComp, chaseDuration);
         }
-        if (_pendingShadowStalkerDowns.Count > 0)
+
+        var pendingDownQuery = EntityQueryEnumerator<PendingShadowStalkerDownComponent>();
+        while (pendingDownQuery.MoveNext(out var downTargetUid, out var pendingDown))
         {
-            List<EntityUid>? readyDowns = null;
-            foreach (var (uid, downTime) in _pendingShadowStalkerDowns)
-            {
-                if (!Exists(uid) || now >= downTime)
-                {
-                    readyDowns ??= new List<EntityUid>();
-                    readyDowns.Add(uid);
-                }
-            }
+            if (now < pendingDown.DownTime)
+                continue;
 
-            if (readyDowns != null)
-            {
-                foreach (var uid in readyDowns)
-                {
-                    _pendingShadowStalkerDowns.Remove(uid);
-                    if (!Exists(uid))
-                        continue;
+            var downCfg = _proto.Index(pendingDown.Config);
+            RemComp<PendingShadowStalkerDownComponent>(downTargetUid);
 
-                    var downComp = CompOrNull<SchizophreniaComponent>(uid) ?? new SchizophreniaComponent();
-                    var downCfg = _proto.Index(downComp.Config);
-                    _stamina.TakeStaminaDamage(uid, downCfg.ShadowStalkerStaminaDamage, visual: false);
-                    _chat.TryEmoteWithChat(uid, downCfg.ShadowStalkerScreamEmote, ignoreActionBlocker: true);
-                }
-            }
+            _stamina.TakeStaminaDamage(downTargetUid, downCfg.ShadowStalkerStaminaDamage, visual: false);
+            _chat.TryEmoteWithChat(downTargetUid, downCfg.ShadowStalkerScreamEmote, ignoreActionBlocker: true);
         }
     }
 
@@ -319,11 +278,6 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         EndCultistAbduction(ent.Owner, ent.Comp, screamOnWake: false);
         CleanupAllHallucinationsForViewer(ent.Owner);
         ClearSameFaceOverride(ent.Owner);
-        _activeBrainTickle4.Remove(ent);
-
-        _pendingShadowStalkers.Remove(ent.Owner);
-        _pendingShadowStalkerDowns.Remove(ent.Owner);
-        _activeMuteHumans.Remove(ent.Owner);
 
         if (TryComp<ActorComponent>(ent.Owner, out var actor))
             RaiseNetworkEvent(new SchizophreniaClearEffectsEvent(), actor.PlayerSession);
@@ -520,11 +474,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         if (TryComp<SchizophreniaComponent>(args.Entity, out var comp))
             EndCultistAbduction(args.Entity, comp, screamOnWake: false);
 
-        _pendingShadowStalkers.Remove(args.Entity);
-        _pendingShadowStalkerDowns.Remove(args.Entity);
-        _activeMuteHumans.Remove(args.Entity);
         ClearSameFaceOverride(args.Entity);
-        _activeBrainTickle4.Remove(args.Entity);
 
         CleanupAllHallucinationsForViewer(args.Entity);
         RaiseNetworkEvent(new SchizophreniaClearEffectsEvent(), args.Player);
@@ -605,9 +555,10 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                     duration = Math.Max(duration, cfg.BrainTickle4StunDuration);
 
                     var now = _timing.CurTime;
-                    _activeBrainTickle4[target] = (
-                        now + TimeSpan.FromSeconds(duration),
-                        now + TimeSpan.FromSeconds(cfg.BrainTickle4EmoteInterval));
+                    var brainTickle = EnsureComp<BrainTickle4Component>(target);
+                    brainTickle.Config = comp.Config;
+                    brainTickle.EndTime = now + TimeSpan.FromSeconds(duration);
+                    brainTickle.NextEmoteTime = now + TimeSpan.FromSeconds(cfg.BrainTickle4EmoteInterval);
                 }
                 break;
 
@@ -616,7 +567,8 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                 if (!SpawnBloodyCorpses(target, comp, corpsesDuration))
                     return false;
                 RaiseNetworkEvent(new SchizophreniaHallucinationEvent(type, GetNetEntity(target), corpsesDuration), session);
-                _activeMuteHumans[target] = _timing.CurTime + TimeSpan.FromSeconds(corpsesDuration);
+                var corpseMute = EnsureComp<MuteHumansComponent>(target);
+                corpseMute.EndTime = _timing.CurTime + TimeSpan.FromSeconds(corpsesDuration);
                 duration = corpsesDuration + cfg.CorpsesFadeOutDuration;
                 break;
 
@@ -702,8 +654,13 @@ public sealed partial class SchizophreniaSystem : EntitySystem
 
                 var introTotal = cfg.ShadowStalkerInitialDuration + cfg.ShadowStalkerSilenceDelay;
                 var chaseDur = cfg.ShadowStalkerChaseDuration;
-                _pendingShadowStalkers[target] = (_timing.CurTime + TimeSpan.FromSeconds(introTotal), chaseDur);
-                _activeMuteHumans[target] = _timing.CurTime + TimeSpan.FromSeconds(introTotal + chaseDur);
+                var spawnNow = _timing.CurTime;
+                var pendingStalker = EnsureComp<PendingShadowStalkerComponent>(target);
+                pendingStalker.Config = comp.Config;
+                pendingStalker.SpawnTime = spawnNow + TimeSpan.FromSeconds(introTotal);
+                pendingStalker.ChaseDuration = chaseDur;
+                var stalkerMute = EnsureComp<MuteHumansComponent>(target);
+                stalkerMute.EndTime = spawnNow + TimeSpan.FromSeconds(introTotal + chaseDur);
 
                 RaiseNetworkEvent(
                     new SchizophreniaHallucinationEvent(type, GetNetEntity(target), introTotal + chaseDur),
@@ -805,42 +762,29 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     }
     private void UpdateBrainTickle4Emotes(TimeSpan now)
     {
-        if (_activeBrainTickle4.Count == 0)
-            return;
-
-        foreach (var uid in new List<EntityUid>(_activeBrainTickle4.Keys))
+        var query = EntityQueryEnumerator<BrainTickle4Component>();
+        while (query.MoveNext(out var uid, out var brainTickle))
         {
-            if (!_activeBrainTickle4.TryGetValue(uid, out var state))
-                continue;
-
-            if (!Exists(uid) || now >= state.EndTime)
+            if (now >= brainTickle.EndTime)
             {
-                _activeBrainTickle4.Remove(uid);
+                RemComp<BrainTickle4Component>(uid);
                 continue;
             }
 
-            if (now < state.NextEmoteTime)
+            if (now < brainTickle.NextEmoteTime)
                 continue;
 
-            var configId = TryComp<SchizophreniaComponent>(uid, out var comp)
-                ? comp.Config
-                : new SchizophreniaComponent().Config;
-
-            var cfg = _proto.Index(configId);
-
+            var cfg = _proto.Index(brainTickle.Config);
             if (_status.HasStatusEffect(uid, cfg.SuppressionStatusEffect))
             {
-                _activeBrainTickle4.Remove(uid);
+                RemComp<BrainTickle4Component>(uid);
                 continue;
             }
 
-            var emotes = cfg.BrainTickle4Emotes;
-            var interval = cfg.BrainTickle4EmoteInterval;
-
-            var emote = _random.Pick(emotes);
+            var emote = _random.Pick(cfg.BrainTickle4Emotes);
             _chat.TryEmoteWithChat(uid, emote, ignoreActionBlocker: true);
 
-            _activeBrainTickle4[uid] = (state.EndTime, now + TimeSpan.FromSeconds(interval));
+            brainTickle.NextEmoteTime = now + TimeSpan.FromSeconds(cfg.BrainTickle4EmoteInterval);
         }
     }
 

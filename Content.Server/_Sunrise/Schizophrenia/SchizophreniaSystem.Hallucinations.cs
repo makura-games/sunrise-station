@@ -344,8 +344,11 @@ public sealed partial class SchizophreniaSystem
         if (speaker != null && listener == speaker.Value)
             return false;
 
-        if (!_activeMuteHumans.TryGetValue(listener, out var endTime) || _timing.CurTime >= endTime)
+        if (!TryComp<MuteHumansComponent>(listener, out var muteHumans) ||
+            _timing.CurTime >= muteHumans.EndTime)
+        {
             return false;
+        }
 
         if (TryComp<SchizophreniaComponent>(listener, out var comp) &&
             _status.HasStatusEffect(listener, _proto.Index(comp.Config).SuppressionStatusEffect))
@@ -360,9 +363,11 @@ public sealed partial class SchizophreniaSystem
     {
         var cfg = _proto.Index(comp.Config);
         CleanupHallucination(stalkerUid);
-        _activeMuteHumans.Remove(viewer);
+        RemComp<MuteHumansComponent>(viewer);
 
-        _pendingShadowStalkerDowns[viewer] = _timing.CurTime + TimeSpan.FromSeconds(cfg.ShadowStalkerCrashDuration);
+        var pendingDown = EnsureComp<PendingShadowStalkerDownComponent>(viewer);
+        pendingDown.Config = comp.Config;
+        pendingDown.DownTime = _timing.CurTime + TimeSpan.FromSeconds(cfg.ShadowStalkerCrashDuration);
 
         if (TryComp<SchizophreniaComponent>(viewer, out var ownedComp))
         {
