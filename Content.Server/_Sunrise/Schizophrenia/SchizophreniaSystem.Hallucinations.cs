@@ -530,6 +530,7 @@ public sealed partial class SchizophreniaSystem
 
         var duration = cfg.CultistAbductionDuration;
         comp.IsSpawningCultistAbduction = true;
+        // Try-finally: гарантированный сброс флага защиты при добавлении статуса сна
         try
         {
             _status.TryAddStatusEffectDuration(target, SleepingSystem.StatusEffectForcedSleeping, TimeSpan.FromSeconds(duration));
@@ -1063,19 +1064,36 @@ public sealed partial class SchizophreniaSystem
         if (!TryGetOrAssignPersonalLayer(viewer, out var layer))
             return;
 
-        var comp = EnsureComp<HallucinationEntityComponent>(phantom);
+        SetupPhantomVisibilityRecursive(phantom, viewer, layer, duration, despawnOnHit, despawnOnInteract);
+        _eye.RefreshVisibilityMask(viewer);
+    }
+
+    private void SetupPhantomVisibilityRecursive(
+        EntityUid entity,
+        EntityUid viewer,
+        ushort layer,
+        float duration,
+        bool despawnOnHit,
+        bool despawnOnInteract)
+    {
+        var comp = EnsureComp<HallucinationEntityComponent>(entity);
         comp.Viewer = viewer;
         comp.DespawnTime = _timing.CurTime + TimeSpan.FromSeconds(duration);
         comp.DespawnOnHit = despawnOnHit;
         comp.DespawnOnInteract = despawnOnInteract;
 
-        Dirty(phantom, comp);
+        Dirty(entity, comp);
 
-        var vis = EnsureComp<VisibilityComponent>(phantom);
-        _visibility.SetLayer((phantom, vis), layer);
+        var vis = EnsureComp<VisibilityComponent>(entity);
+        _visibility.SetLayer((entity, vis), layer);
 
-        _eye.RefreshVisibilityMask(viewer);
+        var children = Transform(entity).ChildEnumerator;
+        while (children.MoveNext(out var child))
+        {
+            SetupPhantomVisibilityRecursive(child, viewer, layer, duration, despawnOnHit, despawnOnInteract);
+        }
     }
+
 
     private void MarkStartingGearAsPhantom(EntityUid mob, EntityUid viewer, float duration)
     {

@@ -115,7 +115,6 @@ public sealed partial class SchizophreniaSystem : EntitySystem
 
         SubscribeLocalEvent<PlayerAttachedEvent>(OnPlayerAttached);
         SubscribeLocalEvent<PlayerDetachedEvent>(OnPlayerDetached);
-        SubscribeNetworkEvent<SchizophreniaAdminActionEvent>(OnAdminActionEvent);
         SubscribeLocalEvent<EyeComponent, GetVisMaskEvent>(OnGetVisMask);
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawnComplete, after: [typeof(TraitSystem)]);
     }

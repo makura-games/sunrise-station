@@ -45,7 +45,7 @@ public sealed partial class SchizophreniaSystem
             Act = () => RaiseNetworkEvent(new SchizophreniaOpenAdminUiEvent(GetNetEntity(target)), adminSession)
         });
     }
-
+    [SubscribeNetworkEvent]
     private void OnAdminActionEvent(SchizophreniaAdminActionEvent ev, EntitySessionEventArgs args)
     {
         if (!_adminManager.HasAdminFlag(args.SenderSession, AdminFlags.Fun))
