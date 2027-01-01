@@ -57,10 +57,15 @@ public sealed partial class SchizophreniaSystem : EntitySystem
     [Dependency] private NamingSystem _naming = default!;
     [Dependency] private MovementSpeedModifierSystem _moveSpeed = default!;
     [Dependency] private StorageSystem _storage = default!;
+    [Dependency] private EntityQuery<NPCSteeringComponent> _steeringQuery = default!;
+    [Dependency] private EntityQuery<MovementSpeedModifierComponent> _moveSpeedQuery = default!;
 
     // System state: временное хранение состояния похищения для целей без SchizophreniaComponent
     private readonly Dictionary<EntityUid, SchizophreniaComponent> _tempAbductions = new();
+    // System state: активные серверные PVS-оверрайды и подмены голоса для галлюцинации SameFace
     private readonly Dictionary<EntityUid, (TimeSpan EndTime, ProtoId<TTSVoicePrototype>? VoiceId, EntityUid? Template, ICommonSession Session)> _activeSameFace = new();
+    private readonly List<EntityUid> _finishedAbductions = new();
+    private readonly List<EntityUid> _expiredSameFace = new();
     private static readonly ProtoId<EmotePrototype>[] DefaultBrainTickle4Emotes = ["Scream", "Crying"];
     private static readonly ProtoId<TagPrototype> PrescriptionTag = "SchizophreniaPrescription";
     private enum HallucinationTier : byte
@@ -122,7 +127,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
         var stalkerQuery = EntityQueryEnumerator<HallucinationEntityComponent>();
         while (stalkerQuery.MoveNext(out var stalkerUid, out var hallu))
         {
-            if (!hallu.IsShadowStalker || TerminatingOrDeleted(stalkerUid) || EntityManager.IsQueuedForDeletion(stalkerUid))
+            if (!hallu.IsShadowStalker || TerminatingOrDeleted(stalkerUid))
                 continue;
 
             if (!Exists(hallu.Viewer))
@@ -132,7 +137,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
             }
 
             // Обновляем цель навигации только при смещении игрока > 0.8 тайла, чтобы не сбрасывать маршрут каждый тик
-            if (TryComp<NPCSteeringComponent>(stalkerUid, out var steering))
+            if (_steeringQuery.TryComp(stalkerUid, out var steering))
             {
                 var newCoords = Transform(hallu.Viewer).Coordinates;
                 if (!steering.Coordinates.IsValid(EntityManager) ||
@@ -145,7 +150,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
                 // Если патфайндинг упёрся в мебель/шлюз и встал (NoPath) — двигаем силуэт напрямую к игроку
                 if (steering.Status == SteeringStatus.NoPath)
                 {
-                    var stalkerSpeed = TryComp<MovementSpeedModifierComponent>(stalkerUid, out var stalkerMove)
+                    var stalkerSpeed = _moveSpeedQuery.TryComp(stalkerUid, out var stalkerMove)
                         ? stalkerMove.CurrentSprintSpeed
                         : 4.0f;
                     _sharedSchizo.TryMovePhantomToViewer(stalkerUid, hallu, stalkerSpeed, 0.3f, frameTime);
@@ -181,40 +186,37 @@ public sealed partial class SchizophreniaSystem : EntitySystem
 
         if (_tempAbductions.Count > 0)
         {
-            var finished = new List<EntityUid>();
+            _finishedAbductions.Clear();
             foreach (var (targetUid, tempComp) in _tempAbductions)
             {
                 if (!Exists(targetUid))
                 {
-                    finished.Add(targetUid);
+                    _finishedAbductions.Add(targetUid);
                     continue;
                 }
 
                 if (tempComp.CultistAbductionEndTime != TimeSpan.Zero && now >= tempComp.CultistAbductionEndTime)
                 {
                     EndCultistAbduction(targetUid, tempComp, screamOnWake: true);
-                    finished.Add(targetUid);
+                    _finishedAbductions.Add(targetUid);
                 }
             }
 
-            foreach (var uid in finished)
+            foreach (var uid in _finishedAbductions)
                 _tempAbductions.Remove(uid);
         }
         if (_activeSameFace.Count > 0)
         {
-            List<EntityUid>? expiredSameFace = null;
+            _expiredSameFace.Clear();
             foreach (var (uid, state) in _activeSameFace)
             {
                 if (!Exists(uid) || now >= state.EndTime || state.Session.Status == SessionStatus.Disconnected)
-                {
-                    expiredSameFace ??= new List<EntityUid>();
-                    expiredSameFace.Add(uid);
-                }
+                    _expiredSameFace.Add(uid);
             }
 
-            if (expiredSameFace != null)
+            if (_expiredSameFace.Count > 0)
             {
-                foreach (var uid in expiredSameFace)
+                foreach (var uid in _expiredSameFace)
                     ClearSameFaceOverride(uid);
             }
         }
@@ -412,6 +414,7 @@ public sealed partial class SchizophreniaSystem : EntitySystem
 
         if (comp.EctShocksApplied < cfg.EctShocksRequired)
         {
+            // Server-only: серверное уведомление о прогрессе электросудорожной терапии
             _popup.PopupEntity(
                 Loc.GetString("schizophrenia-ect-progress",
                     ("target", Identity.Entity(ent.Owner, EntityManager)),

@@ -87,6 +87,7 @@ public sealed partial class SchizophreniaSystem
         1 << 15
     ];
 
+    // System state: пул занятых персональных слоёв видимости PVS для игроков
     private readonly Dictionary<EntityUid, ushort> _activeViewerLayers = new();
 
     private static readonly ProtoId<HTNCompoundPrototype> HostileCritterTask = "SimpleHostileCompound";
@@ -605,6 +606,7 @@ public sealed partial class SchizophreniaSystem
         if (cfg.CultistPopupPhraseCount > 0)
         {
             var phraseId = _random.Next(1, cfg.CultistPopupPhraseCount + 1);
+            // Server-only: серверное уведомление игрока при спавне похищающих культистов
             _popup.PopupEntity(Loc.GetString($"schizophrenia-cultist-popup-{phraseId}"), target, target, PopupType.LargeCaution);
         }
 
