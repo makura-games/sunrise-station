@@ -11,6 +11,10 @@ public sealed partial class SharedCombatContestSystem : EntitySystem
 {
     [Dependency] private SharedStaminaSystem _stamina = default!;
 
+    /// <summary>
+    /// Возвращает коэффициент преимущества атакующего с учётом массы, роста и усталости обоих участников.
+    /// Чем он выше, тем сильнее толчок и тем сложнее цели вырваться из захвата.
+    /// </summary>
     public float Advantage(EntityUid attacker, EntityUid target)
     {
         var mass = 1f;
@@ -57,6 +61,10 @@ public sealed partial class SharedCombatContestSystem : EntitySystem
         };
     }
 
+    /// <summary>
+    /// Возвращает множитель дальности броска предметов от 0,85 до 1,15 в зависимости от веса
+    /// персонажа относительно нормы для его вида. Без данных профиля возвращает 1.
+    /// </summary>
     public float ThrowRangeFactor(EntityUid user)
     {
         if (!TryProfile(user, out var species, out var profile))

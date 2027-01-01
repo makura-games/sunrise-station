@@ -100,6 +100,9 @@ public sealed partial class SharedGrabSystem : EntitySystem
         base.Shutdown();
     }
 
+    /// <summary>
+    /// Снижает скорость ходьбы и бега того, кто удерживает цель в жёстком или удушающем захвате.
+    /// </summary>
     public static void ApplyGrabSpeed(SunriseGrabbedComponent grab, RefreshMovementSpeedModifiersEvent args)
     {
         var factor = grab.Stage switch
