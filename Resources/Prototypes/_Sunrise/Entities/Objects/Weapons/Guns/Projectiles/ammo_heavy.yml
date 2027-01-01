@@ -55,6 +55,6 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: ProjectileSpread
-    proto: BulletEMP
+    proto: PelletEMP
     count: 3
     spread: 15

@@ -154,6 +154,31 @@
       muzzleFlash: null
 
 - type: entity
+  parent: BaseBulletTrigger
+  id: PelletEMP
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    scale: 0.9,0.9
+    sprite: Effects/emp.rsi
+    layers:
+    - state: emp_pulse
+  - type: Projectile
+    damage:
+      types:
+        Shock: 1
+  - type: EmpOnTrigger
+    range: 1
+    energyConsumption: 500
+    disableDuration: 3
+  - type: Ammo
+    muzzleFlash: null
+  - type: PointLight
+    radius: 1.5
+    color: blue
+    energy: 0.33
+
+- type: entity
   name: EMP impulse
   parent: BaseBulletTrigger
   id: BulletEMP
