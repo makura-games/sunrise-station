@@ -1,0 +1,58 @@
+light_mode unshaded;
+
+uniform sampler2D SCREEN_TEXTURE;
+uniform highp vec2 worldAxisX;
+uniform highp vec2 worldAxisY;
+uniform lowp int waveCount;
+uniform highp vec2[10] waveCenters;
+uniform highp vec2[10] waveFronts;
+uniform highp float[10] waveStrengths;
+
+void fragment()
+{
+    highp vec2 uv = FRAGCOORD.xy * SCREEN_PIXEL_SIZE;
+    highp vec2 displacement = vec2(0.0);
+    highp float crest = 0.0;
+
+    for (int i = 0; i < 10; ++i)
+    {
+        if (i >= waveCount)
+            break;
+
+        highp vec2 delta = uv - waveCenters[i];
+        highp float distanceToCenter = length(delta.x * worldAxisX + delta.y * worldAxisY);
+        highp float frontOffset = (distanceToCenter - waveFronts[i].x) / waveFronts[i].y;
+        highp float edgeDistance = abs(frontOffset);
+        if (edgeDistance >= 1.0)
+            continue;
+
+        // Степенной профиль меняет направление преломления по обе стороны гребня.
+        highp float profile = 1.0 - pow(0.5 * edgeDistance, 0.8);
+        highp float feather = 1.0 - smoothstep(0.68, 1.0, edgeDistance);
+        highp float front = waveFronts[i].x;
+        highp float distanceFalloff = front / max(distanceToCenter, 0.65 * front);
+        highp float bend = 3.9 * frontOffset * profile * feather * distanceFalloff;
+        displacement += delta * (bend * waveStrengths[i] / max(distanceToCenter, 0.01));
+
+        highp float glint = 1.0 - smoothstep(0.025, 0.15, edgeDistance);
+        crest += glint * waveStrengths[i] * 0.24;
+    }
+
+    // Плавно ограничиваем суммарное смещение, сохраняя перегиб у гребня.
+    highp float pixels = length(displacement / SCREEN_PIXEL_SIZE);
+    if (pixels <= 0.001 && crest <= 0.001)
+        discard;
+
+    highp float limitRatio = pixels / 34.0;
+    displacement *= inversesqrt(1.0 + limitRatio * limitRatio);
+    highp vec2 halfPixel = 0.5 * SCREEN_PIXEL_SIZE;
+    highp vec4 source = texture(SCREEN_TEXTURE, uv);
+    highp float sceneLight = max(source.r, max(source.g, source.b));
+    highp float visibility = smoothstep(0.015, 0.11, sceneLight);
+    highp vec4 refracted = texture(SCREEN_TEXTURE, clamp(uv + displacement * visibility, halfPixel, vec2(1.0) - halfPixel));
+
+    // Блик окрашивает освещённый фон и не подсвечивает тёмные участки сам по себе.
+    highp float glintAlpha = min(0.22, crest) * visibility;
+    highp vec3 gold = min(1.0, 1.25 * sceneLight) * vec3(1.0, 0.67, 0.29);
+    COLOR = vec4(mix(refracted.rgb, gold, glintAlpha), refracted.a);
+}
