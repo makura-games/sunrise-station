@@ -16,6 +16,8 @@ namespace Content.Client.Info
 
         private ValueList<(CVarDef<string> cVar, Button button)> _infoLinks;
 
+        internal Button SurveysButton { get; } = new() { Visible = false }; // Sunrise added - опросы доступны только на настроенных серверах
+
         public LinkBanner()
         {
             var buttons = new BoxContainer
@@ -49,6 +51,8 @@ namespace Content.Client.Info
             // Sunrise added start - дорожная карта
             buttons.AddChild(new RoadmapButton(_cfg));
             // Sunrise added end
+
+            buttons.AddChild(SurveysButton); // Sunrise added - опросы в общем ряду ссылок
 
             void AddInfoButton(string loc, CVarDef<string> cVar)
             {
