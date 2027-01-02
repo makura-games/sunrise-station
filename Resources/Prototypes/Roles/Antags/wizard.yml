@@ -5,6 +5,7 @@
   objective: roles-antag-survivor-objective
   playTimeTracker: AntagSurvivor # Sunrise-Edit
   storytellerStress: 1.0 # Sunrise-Edit
+  storytellerPresence: Silent # Sunrise-Edit
   # guides: [  ]
 
 - type: antag
@@ -23,6 +24,7 @@
     time: 5h
   playTimeTracker: AntagWizard # Sunrise-Edit
   storytellerStress: 5.0 # Sunrise-Edit
+  storytellerPresence: Loud # Sunrise-Edit
 
 - type: antagSpecifier
   parent: RestrictedAntag

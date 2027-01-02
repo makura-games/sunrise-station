@@ -51,6 +51,7 @@
   description: storyteller-preset-description
   rules:
   - StorytellerClassicRule
+  - MeteorSwarmScheduler
   - BasicRoundstartVariation
   - SpaceTrafficControlEventScheduler
 
@@ -81,6 +82,7 @@
   description: storyteller-preset-insane-description
   rules:
   - StorytellerInsaneRule
+  - MeteorSwarmScheduler
   - BasicRoundstartVariation
   - SpaceTrafficControlEventScheduler
 
