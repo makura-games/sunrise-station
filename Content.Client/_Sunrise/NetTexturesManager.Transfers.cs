@@ -107,9 +107,13 @@ public sealed partial class NetTexturesManager
         _fallbackChunkAssemblies.Remove(relativePath);
         try
         {
+            var completedData = assembly.TakeCompletedData();
+            if (TryGetManifestEntry(relativePath, out _))
+                _ = Task.Run(() => TryCacheReceivedFileOnDisk(relativePath, completedData));
+
             var files = new List<(ResPath Relative, byte[] Data)>(1)
             {
-                (relativePath, assembly.TakeCompletedData())
+                (relativePath, completedData)
             };
 
             PublishFiles(files);
@@ -222,7 +226,10 @@ public sealed partial class NetTexturesManager
             var data = new byte[(int) dataLength];
             ReadExactly(stream, data);
 
-            files.Add((new ResPath(Encoding.UTF8.GetString(pathData)), data));
+            var relativePath = new ResPath(Encoding.UTF8.GetString(pathData));
+            TryCacheReceivedFileOnDisk(relativePath, data);
+
+            files.Add((relativePath, data));
             totalFiles++;
             totalSize += data.Length;
             batchBytes += data.Length;

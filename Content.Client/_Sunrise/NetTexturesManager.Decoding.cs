@@ -25,6 +25,12 @@ public sealed partial class NetTexturesManager
     {
         _preparingResources.Remove(resourceKey);
         _pendingResources.Remove(resourceKey);
+        _scheduledRequestTimes.Remove(resourceKey);
+        _transferRetryCounts.Remove(resourceKey);
+
+        var resPath = ToResPath(resourceKey);
+        if (IsResourceCompleteInDiskCache(resPath))
+            RemoveInMemoryResourceFiles(resPath);
 
         // Не освобождаем заменяемую запись явно: её Texture могла быть передана внешнему UI.
         _loadedTextures[resourceKey] = loadedTexture;
@@ -40,6 +46,12 @@ public sealed partial class NetTexturesManager
     {
         _preparingResources.Remove(resourceKey);
         _pendingResources.Remove(resourceKey);
+        _scheduledRequestTimes.Remove(resourceKey);
+        _transferRetryCounts.Remove(resourceKey);
+
+        var resPath = ToResPath(resourceKey);
+        if (IsResourceCompleteInDiskCache(resPath))
+            RemoveInMemoryResourceFiles(resPath);
 
         // Не освобождаем заменяемую запись явно: её состояния могли быть переданы внешнему UI.
         _loadedRsis[resourceKey] = loadedRsi;
@@ -64,9 +76,11 @@ public sealed partial class NetTexturesManager
         {
             var upload = _preparedUploads.Peek();
 
-            if (upload.Generation != ReadSessionGeneration())
+            if (upload.Generation != ReadSessionGeneration() ||
+                (_isInGameplayRound && IsLobbyResourceKey(upload.ResourceKey)))
             {
                 _preparedUploads.Dequeue().EnqueueDisposals(_deferredDisposals);
+                _preparingResources.Remove(upload.ResourceKey);
                 continue;
             }
 
