@@ -7,7 +7,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client._Sunrise.Overlays;
 
-public sealed partial class SaturationScaleOverlay : Overlay
+public sealed partial class SaturationScaleOverlay : PlayerViewOverlay
 {
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private IPlayerManager _playerManager = default!;
