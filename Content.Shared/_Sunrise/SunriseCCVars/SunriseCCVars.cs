@@ -319,7 +319,7 @@ public sealed partial class SunriseCCVars : CVars
      */
 
     public static readonly CVarDef<bool> MoodEnabled =
-        CVarDef.Create("mood.enabled", true, CVar.SERVER);
+        CVarDef.Create("mood.enabled", false, CVar.SERVER); // отключение , коммент до реворка системы настроения
 
     public static readonly CVarDef<bool> MoodIncreasesSpeed =
         CVarDef.Create("mood.increases_speed", true, CVar.SERVER);
@@ -522,9 +522,18 @@ public sealed partial class SunriseCCVars : CVars
     /// <summary>
     ///     Должен ли каждый поздний игрок прибывать на своем маленьком шаттле.
     ///     Это альтернатива большому rolling arrivals shuttle.
+    ///     Если отключено, следует также отключить <see cref="ArrivalsIgnoreSpawnPriority"/>.
     /// </summary>
     public static readonly CVarDef<bool> ArrivalsSingleShuttle =
         CVarDef.Create("shuttle.arrivals_single_shuttle", true, CVar.SERVERONLY);
+
+    /// <summary>
+    ///     Игнорировать выбор криосна в профиле при появлении в начале раунда и при позднем входе.
+    ///     Профессии со своей сущностью по-прежнему используют точки появления в контейнерах.
+    ///     Должно быть включено вместе с <see cref="ArrivalsSingleShuttle"/>.
+    /// </summary>
+    public static readonly CVarDef<bool> ArrivalsIgnoreSpawnPriority =
+        CVarDef.Create("shuttle.arrivals_ignore_spawn_priority", true, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
     ///     Карта для персонального arrivals shuttle.
