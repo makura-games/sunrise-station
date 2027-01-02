@@ -1,5 +1,6 @@
+using Content.Shared._Sunrise.Photography;
+using Content.Client._Sunrise.Photography;
 using Content.Client._Sunrise.Messenger;
-using Content.Client._Sunrise.UserInterface.CustomControls;
 using Content.Client.Resources;
 using Content.Client.Stylesheets;
 using Content.Shared._Sunrise.Messenger;
@@ -23,7 +24,6 @@ public sealed partial class MessagePanel : PanelContainer
     [Dependency] private IResourceCache _resourceCache = default!;
     [Dependency] private IEntitySystemManager _entitySystemManager = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
-    [Dependency] private NetTexturesManager _netTexturesManager = default!;
 
     private EmojiSystem? EmojiSystem => _entitySystemManager.GetEntitySystemOrNull<EmojiSystem>();
     private SpriteSystem GetSpriteSystem() => _entitySystemManager.GetEntitySystem<SpriteSystem>();
@@ -48,36 +48,11 @@ public sealed partial class MessagePanel : PanelContainer
     {
         IoCManager.InjectDependencies(this);
         RobustXamlLoader.Load(this);
-        _netTexturesManager.ResourceLoaded += OnResourceLoaded;
-        ImageButton.OnPressed += _ => ShowFullImage();
-
-        ImageBorder.PanelOverride = new StyleBoxFlat
-        {
-            BackgroundColor = Color.Transparent,
-            BorderColor = Color.Transparent,
-            BorderThickness = new Thickness(2)
-        };
-
-        ImageButton.OnMouseEntered += _ =>
-        {
-            if (ImageBorder.PanelOverride is StyleBoxFlat style)
-            {
-                style.BorderColor = Color.White.WithAlpha(0.6f);
-            }
-        };
-
-        ImageButton.OnMouseExited += _ =>
-        {
-            if (ImageBorder.PanelOverride is StyleBoxFlat style)
-            {
-                style.BorderColor = Color.Transparent;
-            }
-        };
     }
 
     public event Action<long>? OnDeleteMessage;
     private Button? _deleteButton;
-    private string? _currentImagePath;
+    private PhotoLink? _photo;
 
     public void UpdateMessage(MessengerMessage message, bool isOwnMessage, bool isPersonalChat, string? currentUserId)
     {
@@ -147,63 +122,14 @@ public sealed partial class MessagePanel : PanelContainer
             ReadStatusIcon.Visible = false;
         }
 
-        UpdateImagePreview(message.ImagePath);
-    }
-
-    private void UpdateImagePreview(string? imagePath)
-    {
-        if (string.IsNullOrWhiteSpace(imagePath))
-        {
-            ImageButton.Visible = false;
-            _currentImagePath = null;
+        if (_photo == message.Photo)
             return;
-        }
 
-        _currentImagePath = imagePath;
-
-        var isAvailable = _netTexturesManager.EnsureResource(imagePath);
-
-        if (isAvailable)
-        {
-            LoadImageTexture(imagePath);
-        }
-        else
-        {
-            ImageButton.Visible = false;
-        }
-    }
-
-    private void ShowFullImage()
-    {
-        PhotoPreviewWindow.Open(ImagePreview.Texture);
-    }
-
-    private void OnResourceLoaded(string resourcePath)
-    {
-        if (_currentImagePath == resourcePath)
-        {
-            LoadImageTexture(resourcePath);
-        }
-    }
-
-    private void LoadImageTexture(string imagePath)
-    {
-        try
-        {
-            if (_netTexturesManager.TryGetTexture(imagePath, out var texture))
-            {
-                ImagePreview.Texture = texture;
-                ImageButton.Visible = true;
-            }
-            else
-            {
-                ImageButton.Visible = false;
-            }
-        }
-        catch
-        {
-            ImageButton.Visible = false;
-        }
+        _photo = message.Photo;
+        ImageBorder.Visible = _photo != null;
+        ImageBorder.RemoveAllChildren();
+        if (_photo is { } link)
+            ImageBorder.AddChild(new PhotoThumbnail(link, 192));
     }
 
     /// <summary>
