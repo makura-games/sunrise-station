@@ -16,6 +16,60 @@ public sealed partial class SiliconLawSystem
     [Dependency] private ChatSystem _chatSystem = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
 
+    /// <summary>Борг получает собственную копию законов, включая адресата подчинения.</summary>
+    internal void AssignBorgLaws(Entity<SiliconLawProviderComponent> borg, SiliconLawset source)
+    {
+        borg.Comp.Lawset = source.Clone();
+        NotifyLawsChanged(borg);
+    }
+
+    /// <summary>
+    /// Возвращает законы борга к станционным (законы ИИ, если есть, иначе стандартный набор экипажа) и снимает статус сабверта.
+    /// </summary>
+    internal void ResetBorgLawsToCrew(Entity<SiliconLawProviderComponent> borg, SiliconLawset? aiLaws)
+    {
+        borg.Comp.Subverted = false;
+        if (_mind.TryGetMind(borg.Owner, out var mindId, out _))
+            RemoveSubvertedSiliconRole(mindId);
+
+        if (aiLaws != null)
+        {
+            borg.Comp.Lawset = aiLaws.Clone();
+        }
+        else
+        {
+            borg.Comp.Laws = DefaultCrewLawset;
+            borg.Comp.Lawset = GetLawset(DefaultCrewLawset);
+        }
+
+        NotifyLawsChanged(borg, borg.Comp.LawUploadSound);
+    }
+
+    private string? GetParentAiName(EntityUid uid)
+    {
+        if (!HasComp<Content.Shared.Silicons.Borgs.Components.BorgChassisComponent>(uid))
+            return null;
+
+        var parents = EntityManager.System<Content.Server._Sunrise.Silicons.StationAiBorgParentSystem>();
+        return TryComp<Content.Server._Sunrise.Silicons.BorgAiParentComponent>(uid, out var link) &&
+               parents.IsLinked(uid, link.Parent) ? Name(link.Parent) : string.Empty;
+    }
+
+    internal void RefreshBorgLaws(EntityUid borg)
+    {
+        if (!_userInterface.IsUiOpen(borg, SiliconLawsUiKey.Key) ||
+            !_userInterface.TryGetUiState<SiliconLawBuiState>(borg, SiliconLawsUiKey.Key, out var old) ||
+            !TryComp<SiliconLawBoundComponent>(borg, out var bound))
+            return;
+
+        var parent = GetParentAiName(borg);
+        if (parent == old.ParentAi && old.Version == bound.Version)
+            return;
+
+        _userInterface.SetUiState(borg, SiliconLawsUiKey.Key,
+            new SiliconLawBuiState(GetLaws(borg).Laws, old.RadioChannels, bound.Version) { ParentAi = parent });
+    }
+
     private void InitializeSunrise()
     {
         SubscribeLocalEvent<SiliconLawProviderComponent, GotEmaggedEvent>(OnLawboardGotEmagged);

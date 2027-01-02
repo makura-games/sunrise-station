@@ -1,0 +1,33 @@
+- type: entity
+  parent: BaseMentalAction
+  id: SunriseActionStationAiNavigation
+  name: Station navigation
+  description: Jump your eye to station beacons.
+  components:
+  - type: Action
+    priority: -8
+    itemIconStyle: BigAction
+  - type: Sprite
+    # TODO: Заменить временный спрайт маяка на отдельную иконку действия.
+    sprite: Objects/Devices/station_beacon.rsi
+    layers:
+    - state: icon
+  - type: InstantAction
+    event: !type:ToggleIntrinsicUIEvent { key: enum.StationAiNavigationKey.Key }
+
+- type: entity
+  parent: BaseMentalAction
+  id: SunriseActionStationAiBorgs
+  name: Linked cyborgs
+  description: Manage linked cyborgs, track them and jump to them.
+  components:
+  - type: Action
+    priority: -7
+    itemIconStyle: BigAction
+  - type: Sprite
+    # TODO: Заменить временный спрайт борга на отдельную иконку действия.
+    sprite: Mobs/Silicon/chassis.rsi
+    layers:
+    - state: robot
+  - type: InstantAction
+    event: !type:ToggleIntrinsicUIEvent { key: enum.StationAiBorgsKey.Key }

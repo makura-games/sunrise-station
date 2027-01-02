@@ -1,3 +1,4 @@
+using Content.Server._Sunrise.Silicons; // Sunrise added - связь ИИ с боргами
 using Content.Server.Administration.Logs;
 using Content.Server.Chat.Managers;
 using Content.Server.Chat.Systems;
@@ -22,6 +23,7 @@ namespace Content.Server.Radio.EntitySystems;
 /// <inheritdoc/>
 public sealed partial class RadioSystem : SharedRadioSystem
 {
+    [Dependency] private StationAiBorgParentSystem _borgParent = default!; // Sunrise added - выделение сообщений сети ИИ
     [Dependency] private INetManager _netMan = default!;
     [Dependency] private IReplayRecordingManager _replay = default!;
     [Dependency] private IAdminLogManager _adminLogger = default!;
@@ -70,6 +72,15 @@ public sealed partial class RadioSystem : SharedRadioSystem
             };
         }
 
+        // Sunrise added start - выделяем сообщения своего ИИ и его боргов только для получателя
+        if (_borgParent.ShouldHighlightMessage(args.Channel.ID, uid, args.MessageSource))
+        {
+            msg = new MsgChatMessage
+            {
+                Message = new ChatMessage(msg.Message) { WrappedMessage = $"[bold]{msg.Message.WrappedMessage}[/bold]" },
+            };
+        }
+        // Sunrise added end
         _netMan.ServerSendMessage(msg, actor.PlayerSession.Channel);
 
         // Sunrise added start - собираем получателей для TTS радиосообщения

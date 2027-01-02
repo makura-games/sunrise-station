@@ -8,6 +8,11 @@
         Orientation="Vertical"
         HorizontalExpand="True"
         VerticalExpand="True">
+        <!-- Sunrise added start - связь борга с ИИ видна при прокрутке законов -->
+        <PanelContainer Name="AiLinkPanel" Visible="False" StyleClasses="PanelDeep" Margin="10 10 10 0">
+            <Label Name="AiLinkLabel" Margin="12 8" ClipText="True" StyleClasses="LabelHeading" />
+        </PanelContainer>
+        <!-- Sunrise added end -->
         <BoxContainer
             Orientation="Horizontal"
             Align="Center"
