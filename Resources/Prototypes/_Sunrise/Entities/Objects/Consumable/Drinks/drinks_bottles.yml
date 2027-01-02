@@ -53,3 +53,20 @@
     localizedLabel: reagent-name-redrum
   - type: Sprite
     sprite: Objects/Consumable/Drinks/rumbottle.rsi
+
+- type: entity
+  parent: [DrinkVisualsAllFilled, DrinkBottleGlassBaseFull]
+  id: SunriseDrinkCherryBlazerBottleFull
+  name: cherry blazer bottle
+  description: A bottle of sweet cherry-flavored alcohol.
+  components:
+  - type: Solution
+    id: drink
+    solution:
+      reagents:
+      - ReagentId: SunriseCherryBlazer
+        Quantity: 100
+  - type: Label
+    localizedLabel: reagent-name-sunrise-cherry-blazer
+  - type: Sprite
+    sprite: _Sunrise/Objects/Consumable/Drinks/cherry_blazer.rsi
