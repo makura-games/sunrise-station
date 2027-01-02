@@ -1,5 +1,11 @@
 ent-KitchenReagentGrinder = измельчитель реагентов
-    .desc = От БлендерТех. Будет ли он работать? Давайте узнаем!
+    .desc = От БлендерТех. Измельчится ли это? Давайте выясним!
     .suffix = Измельчитель/соковыжималка
 ent-ReagentGrinderIndustrial = промышленный измельчитель реагентов
     .desc = Промышленный измельчитель реагентов.
+ent-KitchenReagentGrinderBeaker = { ent-KitchenReagentGrinder }
+    .desc = { ent-KitchenReagentGrinder.desc }
+    .suffix = Стакан
+ent-KitchenReagentGrinderBeakerLarge = { ent-KitchenReagentGrinder }
+    .desc = { ent-KitchenReagentGrinder.desc }
+    .suffix = Большой стакан

@@ -38,3 +38,6 @@ ent-BaseBarrelChemRadioactiveFilledRadium = { ent-BaseBarrelChemRadioactive }
 ent-BaseBarrelChemRadioactiveFilledUranium = { ent-BaseBarrelChemRadioactive }
     .suffix = Уран
     .desc = { ent-BaseBarrelChemRadioactive.desc }
+ent-BarrelFlaming = металлическая бочка
+    .desc = Для разогревания консервов зимой.
+    .suffix = горящая

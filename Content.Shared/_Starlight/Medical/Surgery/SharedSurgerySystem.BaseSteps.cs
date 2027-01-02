@@ -246,8 +246,8 @@ public abstract partial class SharedSurgerySystem
 
         if (_net.IsServer && TryComp(step, out MetaDataComponent? meta))
         {
-            var surgeonName = MetaData(user).EntityName;
-            _popup.PopupEntity($"{surgeonName.ToLower()} starts {meta.EntityName.ToLower()}", part, PopupType.LargeCaution);
+            var message = Loc.GetString("surgery-step-start", ("surgeon", user), ("step", meta.EntityName.ToLower()));
+            _popup.PopupEntity(message, part, PopupType.LargeCaution);
         }
 
         var duration = stepComp.Duration;

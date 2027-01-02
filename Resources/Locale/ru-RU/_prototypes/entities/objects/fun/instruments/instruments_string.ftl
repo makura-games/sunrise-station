@@ -1,5 +1,7 @@
 ent-BaseStringInstrument = { ent-BaseHandheldInstrument }
     .desc = { ent-BaseHandheldInstrument.desc }
+ent-FretlessBassGuitarInstrument = безладовая бас-гитара
+    .desc = С ней в руках вы чувствуете себя невероятно круто. Жаль, что так считают только басисты с обычными гитарами.
 ent-BaseStringInstrumentClothing = { ent-BaseStringInstrument }
     .desc = { ent-BaseStringInstrument.desc }
 ent-ElectricGuitarInstrument = электрогитара

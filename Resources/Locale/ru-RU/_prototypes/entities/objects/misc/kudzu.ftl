@@ -1,5 +1,6 @@
 ent-BaseKudzu = { "" }
     .desc = { "" }
+
 ent-Kudzu = кудзу
     .desc = Быстрорастущее, опасное растение. ЗАЧЕМ ВЫ ОСТАНОВИЛИСЬ ПОСМОТРЕТЬ НА НЕГО?!
 ent-WeakKudzu = { ent-Kudzu }
@@ -11,8 +12,10 @@ ent-KudzuFlowerFriendly = цветочный ковёр
 ent-KudzuFlowerAngry = { ent-KudzuFlowerFriendly }
     .suffix = Аномалия Флора, Злой
     .desc = { ent-KudzuFlowerFriendly.desc }
-ent-FleshKudzu = сухожилия
+ent-BaseFleshKudzu = сухожилия
     .desc = Быстрорастущее скопление мясистых сухожилий. ЗАЧЕМ ВЫ ОСТАНОВИЛИСЬ ПОСМОТРЕТЬ НА НИХ?!
+ent-FleshKudzu = { ent-BaseFleshKudzu }
+    .desc = { ent-BaseFleshKudzu.desc }
 ent-ShadowKudzu = тёмная дымка
     .desc = { ent-BaseKudzu.desc }
 ent-ShadowKudzuWeak = дымка

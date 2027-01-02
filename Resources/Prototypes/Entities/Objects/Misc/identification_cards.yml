@@ -743,7 +743,8 @@
       state: Bartender
   - type: PresetIdCard
     job: Bartender
-    name: Pun Pun
+    # Sunrise edit - первод
+    name: ghost-role-information-punpun-name
   - type: Tag #  Ignore Chameleon tags
     tags:
     - DoorBumpOpener

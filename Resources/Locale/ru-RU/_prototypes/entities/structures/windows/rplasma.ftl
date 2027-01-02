@@ -1,7 +1,10 @@
 ent-ReinforcedPlasmaWindow = плазменное бронеокно
     .desc = { ent-Window.desc }
 ent-PlasmaReinforcedWindowDirectional = направленное плазменное бронеокно
-    .desc = Смотри не заляпай.
+    .desc = { ent-BaseWindowStructureDirectional.desc }
 ent-ReinforcedPlasmaWindowDiagonal = { ent-ReinforcedPlasmaWindow }
     .suffix = Диагональ
     .desc = { ent-ReinforcedPlasmaWindow.desc }
+ent-PlasmaReinforcedWindowDirectionalCorner = { ent-PlasmaReinforcedWindowDirectional }
+    .suffix = Угол
+    .desc = { ent-PlasmaReinforcedWindowDirectional.desc }
