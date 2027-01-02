@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Numerics;
+using Content.Client._Sunrise.Audio; // Sunrise added - уведомления AHelp управляются отдельно
 using Content.Client._Sunrise.Lobby.UI;
 using Content.Client.Administration.Managers;
 using Content.Client.Administration.Systems;
@@ -41,6 +42,7 @@ public sealed partial class AHelpUIController: UIController, IOnSystemChanged<Bw
     [Dependency] private IUserInterfaceManager _uiManager = default!;
     [Dependency] private IInputManager _input = default!;
     [UISystemDependency] private readonly AudioSystem _audio = default!;
+    [UISystemDependency] private readonly SoundCategorySystem _soundCategory = default!; // Sunrise added - независимые уведомления AHelp
 
     private BwoinkSystem? _bwoinkSystem;
     private MenuButton? GameAHelpButton => UIManager.GetActiveUIWidgetOrNull<GameTopMenuBar>()?.AHelpButton;
@@ -147,7 +149,10 @@ public sealed partial class AHelpUIController: UIController, IOnSystemChanged<Bw
         if (message.PlaySound && localPlayer.UserId != message.TrueSender && !message.DbLoad) // Sunrise-Edit
         {
             if (_aHelpSound != null && (_bwoinkSoundEnabled || !_adminManager.IsActive()))
+            { // Sunrise edit start - сервер может выбрать для AHelp файл из любой категории
+                using var bypass = _soundCategory.Bypass();
                 _audio.PlayGlobal(_aHelpSound, Filter.Local(), false);
+            } // Sunrise edit end
             _clyde.RequestWindowAttention();
         }
 

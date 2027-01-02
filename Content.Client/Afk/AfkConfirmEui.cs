@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._Sunrise.Audio; // Sunrise added - отдельное уведомление о проверке активности
 using Content.Client.Eui;
 using Content.Shared.Afk;
 using Content.Shared.CCVar;
@@ -46,6 +47,7 @@ public sealed partial class AfkConfirmEui : BaseEui
     public override void Opened()
     {
         _clyde.RequestWindowAttention();
+        using var bypass = _entManager.System<SoundCategorySystem>().Bypass(); // Sunrise added - сервер выбирает звук проверки активности
         _confirmSoundStream = _audio.PlayGlobal(_confirmSound, Filter.Local(), false)?.Entity;
 
         var screenSize = _clyde.ScreenSize;
