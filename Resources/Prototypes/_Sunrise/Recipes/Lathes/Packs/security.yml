@@ -59,12 +59,6 @@
     # Rifle Heavy
     - MagazineRifleHeavySP
     - MagazineRifleHeavyEmpty
-    # Shotgun Speedloader
-    - SpeedLoaderShellShotgun
-    - SpeedLoaderShotgunBirdshot
-    - SpeedLoaderShotgunEmpty
-    - SpeedLoaderShotgunSlug
-    - SpeedLoaderShotgunBeanbag
 ####################################################
 
 - type: latheRecipePack
@@ -145,12 +139,9 @@
     - MagazineRifleHeavyFMJ
     - MagazineRifleHeavySP
     - MagazineRifleHeavyEmpty
-    # Shotgun Speedloader
-    - SpeedLoaderShellShotgun
-    - SpeedLoaderShotgunBirdshot
-    - SpeedLoaderShotgunEmpty
-    - SpeedLoaderShotgunSlug
-    - SpeedLoaderShotgunBeanbag
+    # Shotgun
+    - BoxShotgunHeavy
+    - BoxShotgunBirdshotHeavy
     # Pirate cannon
     - CannonBallMini
     - CannonBallGrapeshotMini
@@ -302,6 +293,10 @@
     - RifleHeavyMagazineIncendiary
     - RifleHeavyMagazineUranium
   # Shotgun
+    - SpeedLoaderShellShotgun
+    - SpeedLoaderShotgunBirdshot
+    - SpeedLoaderShotgunSlug
+    - SpeedLoaderShotgunBeanbag
     - SpeedLoaderShotgunIncendiary
     - SpeedLoaderShotgunUranium
     - SpeedLoaderShotgunFlechette
