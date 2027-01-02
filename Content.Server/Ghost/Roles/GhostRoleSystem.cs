@@ -598,7 +598,7 @@ public sealed partial class GhostRoleSystem : EntitySystem
         List<ProtoId<JobPrototype>>? jobIds,
         List<ProtoId<AntagPrototype>>? antagIds)
     {
-        var ev = new IsRoleAllowedEvent(player, jobIds, antagIds);
+        var ev = new IsRoleAllowedEvent(player, jobIds, antagIds, isGhostRole: true); // Sunrise edit - передача флага гост-роли
         RaiseLocalEvent(ref ev);
 
         return !ev.Cancelled;

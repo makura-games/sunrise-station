@@ -734,9 +734,9 @@ public abstract partial class SharedRoleSystem : EntitySystem
     public HashSet<JobRequirement>? GetRoleRequirements(JobPrototype job)
     {
         if (_requirementOverride != null && _requirementOverride.Jobs.TryGetValue(job.ID, out var req))
-            return req;
+            return AppendDepartmentRequirements(job, req); // Sunrise edit - учёт общих требований отделов
 
-        return job.Requirements;
+        return AppendDepartmentRequirements(job, job.Requirements); // Sunrise edit - учёт общих требований отделов
     }
 
     // TODO ROLES Change to readonly?

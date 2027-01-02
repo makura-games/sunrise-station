@@ -1,0 +1,37 @@
+#region Отделовые запреты
+- type: !PartialOnly department
+  id: Command
+  requirements:
+  - &restrictedDisabilities !type:TraitsRequirement
+    inverted: true
+    traits:
+    - Blindness
+    - Narcolepsy
+    - Muted
+    - ImpairedMobility
+
+- type: !PartialOnly department
+  id: Security
+  requirements:
+  - *restrictedDisabilities
+
+- type: !PartialOnly department
+  id: BlueShield
+  requirements:
+  - *restrictedDisabilities
+
+- type: !PartialOnly department
+  id: CentralCommand
+  requirements:
+  - *restrictedDisabilities
+
+- type: !PartialOnly department
+  id: Law
+  requirements:
+  - *restrictedDisabilities
+
+- type: !PartialOnly department
+  id: PlanetPrisonSecurity
+  requirements:
+  - *restrictedDisabilities
+#endregion
