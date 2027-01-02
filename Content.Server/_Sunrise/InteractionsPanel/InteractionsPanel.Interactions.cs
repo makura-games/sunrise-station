@@ -136,11 +136,24 @@ public partial class InteractionsPanel
             if (!observerComp.CurrentTarget.HasValue)
                 continue;
 
-            var needsUpdate = observerComp.CurrentTarget.Value == changedEntity || observerUid == changedEntity;
+            var target = observerComp.CurrentTarget.Value;
+
+            if (TerminatingOrDeleted(observerUid))
+                continue;
+
+            if (TerminatingOrDeleted(target))
+            {
+                observerComp.CurrentTarget = null;
+                Dirty(observerUid, observerComp);
+                _ui.CloseUi(observerUid, InteractionWindowUiKey.Key);
+                continue;
+            }
+
+            var needsUpdate = target == changedEntity || observerUid == changedEntity;
             if (!needsUpdate)
                 continue;
 
-            var state = PrepareUIState(observerUid, observerComp.CurrentTarget.Value);
+            var state = PrepareUIState(observerUid, target);
             _ui.SetUiState(observerUid, InteractionWindowUiKey.Key, state);
         }
     }

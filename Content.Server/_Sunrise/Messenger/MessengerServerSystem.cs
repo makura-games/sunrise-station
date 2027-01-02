@@ -117,7 +117,8 @@ public sealed partial class MessengerServerSystem : EntitySystem
 
     private void OnPacketReceived(EntityUid uid, MessengerServerComponent component, ref DeviceNetworkPacketEvent args)
     {
-        if (!_singletonServer.IsActiveServer(uid))
+        if (!TryComp<SingletonDeviceNetServerComponent>(uid, out var singleton) ||
+            !_singletonServer.IsActiveServer(uid, singleton))
         {
             return;
         }

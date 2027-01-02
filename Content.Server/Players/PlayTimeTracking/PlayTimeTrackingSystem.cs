@@ -113,7 +113,15 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
             if (string.IsNullOrWhiteSpace(role.PlayTimeTrackerId))
                 continue;
 
-            yield return ProtoMan.Index<PlayTimeTrackerPrototype>(role.PlayTimeTrackerId).ID;
+            // Sunrise edit start - неизвестный трекер не должен срывать учёт времени остальных ролей игрока
+            if (!ProtoMan.TryIndex<PlayTimeTrackerPrototype>(role.PlayTimeTrackerId, out var tracker))
+            {
+                Log.Error("Unknown PlayTimeTrackerPrototype {TrackerId} on mind {Mind}", role.PlayTimeTrackerId, ToPrettyString(mindId));
+                continue;
+            }
+
+            yield return tracker.ID;
+            // Sunrise edit end
         }
     }
 

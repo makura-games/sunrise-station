@@ -61,18 +61,33 @@ public sealed partial class MetabolizerSystem : EntitySystem
     {
         base.Update(frameTime);
 
+        // Sunrise edit start - собираем готовые к тику сущности в буфер, чтобы мутация хранилища компонентов в TryMetabolize не роняла перечислитель
+        _toUpdate.Clear();
+        var curTime = _gameTiming.CurTime;
         var query = EntityQueryEnumerator<MetabolizerComponent>();
 
         while (query.MoveNext(out var uid, out var comp))
         {
             // Only update as frequently as it should
-            if (_gameTiming.CurTime < comp.NextUpdate)
+            if (curTime < comp.NextUpdate)
+                continue;
+
+            _toUpdate.Add((uid, comp));
+        }
+
+        foreach (var (uid, comp) in _toUpdate)
+        {
+            if (TerminatingOrDeleted(uid) || comp.Deleted)
                 continue;
 
             comp.NextUpdate += comp.AdjustedUpdateInterval;
             TryMetabolize((uid, comp));
-            Dirty(uid, comp);
+            if (!TerminatingOrDeleted(uid) && !comp.Deleted)
+                Dirty(uid, comp);
         }
+
+        _toUpdate.Clear();
+        // Sunrise edit end
     }
 
     /// <summary>

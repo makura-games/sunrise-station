@@ -46,11 +46,21 @@ public sealed partial class BloodstreamSystem : EntitySystem
     {
         base.Update(frameTime);
 
+        // Sunrise edit start - собираем сущности к обновлению в буфер, чтобы спавн/удаление компонентов при уроне не роняло перечислитель
+        _toUpdate.Clear();
         var curTime = _timing.CurTime;
         var query = EntityQueryEnumerator<BloodstreamComponent>();
         while (query.MoveNext(out var uid, out var bloodstream))
         {
             if (curTime < bloodstream.NextUpdate)
+                continue;
+
+            _toUpdate.Add((uid, bloodstream));
+        }
+
+        foreach (var (uid, bloodstream) in _toUpdate)
+        {
+            if (TerminatingOrDeleted(uid) || bloodstream.Deleted)
                 continue;
 
             bloodstream.NextUpdate += bloodstream.AdjustedUpdateInterval;
@@ -93,6 +103,9 @@ public sealed partial class BloodstreamSystem : EntitySystem
                 TickBleed((uid, bloodstream));
             }
         }
+
+        _toUpdate.Clear();
+        // Sunrise edit end
     }
 
     [SubscribeLocalEvent]

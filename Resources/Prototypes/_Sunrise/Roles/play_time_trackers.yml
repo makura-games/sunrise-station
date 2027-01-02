@@ -231,3 +231,18 @@
 
 - type: playTimeTracker
   id: AntagZombie
+
+- type: playTimeTracker
+  id: AntagAssaultOperative
+
+- type: playTimeTracker
+  id: AntagAssaultCommander
+
+- type: playTimeTracker
+  id: AntagFleshCultist
+
+- type: playTimeTracker
+  id: AntagFleshCultistLeader
+
+- type: playTimeTracker
+  id: AntagFugitive

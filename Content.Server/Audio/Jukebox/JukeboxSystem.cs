@@ -82,6 +82,14 @@ public sealed partial class JukeboxSystem : SharedJukeboxSystem
         var query = EntityQueryEnumerator<JukeboxComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
+            // Sunrise added start - очищаем ссылку на завершившийся аудиопоток, чтобы PVS не вызывал GetNetEntity на удалённой сущности
+            if (comp.AudioStream != null && !Exists(comp.AudioStream))
+            {
+                comp.AudioStream = null;
+                Dirty(uid, comp);
+            }
+            // Sunrise added end
+
             if (comp.Selecting)
             {
                 comp.SelectAccumulator += frameTime;
