@@ -457,10 +457,11 @@
     Acidic:
       methods: [ Touch ]
       effects:
-      - !type:GenericStatusEffect
-        key: TemporaryBlindness
-        component: TemporaryBlindness
-        time: 5.0
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectBlindness
+        time: 0.1
+        probability: 0.2
+        scaling: true
       - !type:PopupMessage
         type: Local
         visualType: MediumCaution

@@ -1,0 +1,409 @@
+- type: !PartialOnly reagent
+  id: Cola
+  metabolisms:
+    Digestion:
+      effects: !Clear
+      - !type:Satiate
+        satiationType: Thirst
+        factor: 2
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectDrowsiness
+        time: 1
+        type: Remove
+      - !type:AdjustTemperature
+        amount: -2000
+      - !type:AdjustTemperature
+        conditions:
+        - !type:TemperatureCondition
+          min: 310
+        amount: -6000
+
+- type: !PartialOnly reagent
+  id: ChangelingSting
+  metabolisms:
+    Digestion:
+      effects:
+      - !type:NestedEffect
+        proto: SunriseChangelingStingScreech
+        probability: 0.015
+
+- type: !PartialOnly reagent
+  id: DrGibb
+  metabolisms:
+    Digestion:
+      metabolites:
+        DrGibb: 1
+    Bloodstream:
+      effects:
+      - !type:PopupMessage
+        conditions:
+        - !type:ReagentCondition
+          reagent: DrGibb
+          min: 2
+        type: Local
+        visualType: LargeCaution
+        messages: ["dr-gibbs-presence"]
+        probability: 0.2
+      - !type:HealthChange
+        conditions:
+        - !type:ReagentCondition
+          reagent: DrGibb
+          min: 2
+        probability: 0.0001
+        damage:
+          types:
+            Blunt: 2000
+      - !type:AdjustTemperature
+        amount: -1500
+      - !type:AdjustTemperature
+        conditions:
+        - !type:TemperatureCondition
+          min: 310
+        amount: -6000
+
+- type: !PartialOnly reagent
+  id: EnergyDrink
+  metabolisms:
+    Digestion:
+      effects: !Clear
+      - !type:Satiate
+        satiationType: Thirst
+        factor: 2
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectDrowsiness
+        time: 2
+        type: Remove
+      - !type:GenericStatusEffect
+        key: ShockProtection
+        component: Insulated
+        time: 1.25
+        type: Add
+        conditions:
+        - !type:ReagentCondition
+          reagent: EnergyDrink
+          min: 5
+      - !type:Jitter
+        conditions:
+        - !type:ReagentCondition
+          reagent: EnergyDrink
+          min: 10
+      - !type:AdjustTemperature
+        amount: -1500
+      - !type:AdjustTemperature
+        conditions:
+        - !type:TemperatureCondition
+          min: 310
+        amount: -6000
+
+- type: !PartialOnly reagent
+  id: PwrGame
+  metabolisms:
+    Digestion:
+      metabolites:
+        PwrGame: 1
+      effects:
+      - !type:Satiate
+        satiationType: Thirst
+        factor: 2
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectDrowsiness
+        time: 1
+        type: Remove
+      - !type:AdjustTemperature
+        amount: -2000
+      - !type:AdjustTemperature
+        conditions:
+        - !type:TemperatureCondition
+          min: 310
+        amount: -6000
+    Bloodstream:
+      effects:
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectStimulantsStamina
+        time: 2
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectStunned
+        time: 2
+        type: Remove
+      - !type:ModifyKnockdown
+        time: 2
+        type: Remove
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectForcedSleeping
+        time: 2
+        type: Remove
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectAdrenaline
+        time: 2
+
+- type: !PartialOnly reagent
+  id: RootBeer
+  metabolisms:
+    Digestion:
+      metabolites:
+        RootBeer: 1
+      effects:
+      - !type:Satiate
+        satiationType: Thirst
+        factor: 2
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectDrowsiness
+        time: 1
+        type: Remove
+      - !type:AdjustTemperature
+        amount: -2000
+      - !type:AdjustTemperature
+        conditions:
+        - !type:TemperatureCondition
+          min: 310
+        amount: -6000
+    Bloodstream:
+      effects:
+      - !type:HealthChange
+        damage:
+          types:
+            Poison: -1
+            Blunt: -2
+            Slash: -2
+            Piercing: -2
+            Bloodloss: -1
+        conditions:
+        - !type:MetabolizerTypeCondition
+          type: [Plant]
+      - !type:HealthChange
+        conditions:
+        - !type:MetabolizerTypeCondition
+          type: [Plant]
+        - !type:ReagentCondition
+          reagent: RootBeer
+          min: 50
+        damage:
+          types:
+            Asphyxiation: 1
+            Poison: 1
+  plantMetabolism:
+    - !type:PlantAdjustNutrition
+      amount: 0.05
+    - !type:PlantAdjustWeeds
+      probability: 0.025
+      amount: 1
+    - !type:PlantAdjustPests
+      probability: 0.025
+      amount: 1
+    - !type:RobustHarvest {}
+
+- type: !PartialOnly reagent
+  id: RootBeerFloat
+  metabolisms:
+    Digestion:
+      metabolites:
+        RootBeerFloat: 1
+      effects:
+      - !type:Satiate
+        satiationType: Thirst
+        factor: 2
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectDrowsiness
+        time: 1
+        type: Remove
+      - !type:AdjustTemperature
+        amount: -2000
+      - !type:AdjustTemperature
+        conditions:
+        - !type:TemperatureCondition
+          min: 310
+        amount: -6000
+    Bloodstream:
+      effects:
+      - !type:HealthChange
+        damage:
+          types:
+            Poison: -1
+            Blunt: -2
+            Slash: -2
+            Piercing: -2
+            Bloodloss: -1
+        conditions:
+        - !type:MetabolizerTypeCondition
+          type: [Plant]
+      - !type:HealthChange
+        conditions:
+        - !type:MetabolizerTypeCondition
+          type: [Plant]
+        - !type:ReagentCondition
+          reagent: RootBeerFloat
+          min: 50
+        damage:
+          types:
+            Asphyxiation: 1
+            Poison: 1
+  plantMetabolism:
+    - !type:PlantAdjustNutrition
+      amount: 0.05
+    - !type:PlantAdjustWeeds
+      probability: 0.025
+      amount: 1
+    - !type:PlantAdjustPests
+      probability: 0.025
+      amount: 1
+    - !type:RobustHarvest {}
+
+- type: !PartialOnly reagent
+  id: SolDry
+  metabolisms:
+    Digestion:
+      metabolites:
+        SolDry: 1
+      effects:
+      - !type:AdjustTemperature
+        amount: -2000
+      - !type:AdjustTemperature
+        conditions:
+        - !type:TemperatureCondition
+          min: 310
+        amount: -6000
+    Bloodstream:
+      effects:
+      - !type:HealthChange
+        damage:
+          types:
+            Poison: -1
+      - !type:CleanBloodstream
+        excluded: Charcoal
+        cleanseRate: 2
+
+- type: !PartialOnly reagent
+  id: SpaceMountainWind
+  metabolisms:
+    Digestion:
+      effects:
+      - !type:Satiate
+        satiationType: Thirst
+        factor: 2
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectDrowsiness
+        time: 1
+        type: Remove
+      - !type:AdjustTemperature
+        amount: -2000
+      - !type:AdjustTemperature
+        conditions:
+        - !type:TemperatureCondition
+          min: 310
+        amount: -6000
+      - !type:HealthChange
+        conditions:
+        - !type:MobStateCondition
+          mobstate: Critical
+        damage:
+          types:
+            Asphyxiation: -2
+
+- type: !PartialOnly reagent
+  id: SpaceUp
+  metabolisms:
+    Digestion:
+      effects:
+      - !type:Satiate
+        satiationType: Thirst
+        factor: 2
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectPressureImmunity
+        time: 1
+        type: Add
+        probability: 0.5
+        conditions:
+        - !type:ReagentCondition
+          reagent: SpaceUp
+          min: 10
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectStutter
+      - !type:Jitter
+      - !type:Emote
+        emote: Scream
+        probability: 0.05
+      - !type:PopupMessage
+        type: Local
+        visualType: Large
+        messages: [ "barozine-effect-muscle-contract" ]
+        probability: 0.1
+      - !type:HealthChange
+        damage:
+          types:
+            Blunt: -1
+
+- type: !PartialOnly reagent
+  id: Starkist
+  metabolisms:
+    Digestion:
+      effects:
+      - !type:Satiate
+        satiationType: Thirst
+        factor: 2
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectDrowsiness
+        time: 1
+        type: Remove
+      - !type:HealthChange
+        damage:
+          types:
+            Cold: -1
+      - !type:AdjustTemperature
+        amount: 2000
+      - !type:AdjustTemperature
+        conditions:
+        - !type:TemperatureCondition
+          max: 310
+        amount: 6000
+
+- type: !PartialOnly reagent
+  id: FourteenLoko
+  metabolisms:
+    Digestion:
+      metabolites:
+        FourteenLoko: 1
+      effects: !Clear
+      - !type:Satiate
+        satiationType: Thirst
+        factor: 2
+    Bloodstream:
+      effects:
+      - !type:HealthChange
+        conditions:
+        - !type:MetabolizerTypeCondition
+          type: [Slime]
+          inverted: true
+        damage:
+          types:
+            Poison: 1
+      - !type:MovementSpeedModifier
+        walkSpeedModifier: 1.16
+        sprintSpeedModifier: 1.16
+
+- type: !PartialOnly reagent
+  id: ShamblersJuice
+  metabolisms:
+    Digestion:
+      effects:
+      - !type:ModifyStatusEffect
+        effectProto: StatusEffectZombieAccent
+        time: 2
+        type: Add
+        conditions:
+        - !type:ReagentCondition
+          reagent: ShamblersJuice
+          min: 15
+      - !type:CureZombieInfection
+        probability: 0.35
+        conditions:
+        - !type:ReagentCondition
+          reagent: ShamblersJuice
+          min: 15
+      - !type:AdjustTemperature
+        amount: -2000
+      - !type:AdjustTemperature
+        conditions:
+        - !type:TemperatureCondition
+          min: 310
+        amount: -6000
+

@@ -483,15 +483,13 @@
   name: cyborg disabler machine gun
   parent: WeaponDisablerSMG
   id: WeaponDisablerSMGBorg
+  categories: [ HideSpawnMenu ]
   components:
   - type: BatterySelfRecharger
-    autoRechargeRate: 25
-  - type: Gun
-    selectedMode: FullAuto
-    fireRate: 3.5
+    autoRechargeRate: 20
   - type: BatteryAmmoProvider
     proto: BulletDisablerSmgSlowing
-    fireCost: 50
+    fireCost: 25
 
 - type: entity
   name: cyborg's pulse weapon
