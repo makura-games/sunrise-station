@@ -105,9 +105,16 @@ public sealed partial class TTSSystem : EntitySystem
 
     public void RequestSample(TtsSampleSource source, string voice, float gain, Action<bool> ready, Action? ended = null)
     {
+        if (TryBeginSample(gain, ready, ended, out var id))
+            RaiseNetworkEvent(new RequestTtsSampleEvent(id, source, voice));
+    }
+
+    private bool TryBeginSample(float gain, Action<bool> ready, Action? ended, out uint id)
+    {
+        id = 0;
         var now = _timing.RealTime;
         if (now < _nextSampleAt)
-            return;
+            return false;
 
         _nextSampleAt = now + TimeSpan.FromSeconds(RequestTtsSampleEvent.CooldownSeconds);
         StopSample();
@@ -115,7 +122,8 @@ public sealed partial class TTSSystem : EntitySystem
         _sampleEnded = ended;
         _sampleTimeoutAt = now + TimeSpan.FromSeconds(15);
         SetSampleGain(gain);
-        RaiseNetworkEvent(new RequestTtsSampleEvent(++_sampleId, source, voice));
+        id = ++_sampleId;
+        return true;
     }
 
     public void SetSampleGain(float gain)
@@ -158,10 +166,18 @@ public sealed partial class TTSSystem : EntitySystem
 
     public void RequestPreviewTts(string voiceId)
     {
-        if (!_ttsClientEnable || _volume <= 0f)
-            return;
+        if (TryBeginPreview(out var id))
+            RaiseNetworkEvent(new RequestTtsSampleEvent(id, TtsSampleSource.Character, voiceId));
+    }
 
-        RequestSample(TtsSampleSource.Character, voiceId, _volume, static _ => { });
+    /// <summary>
+    /// Начинает прослушивание, запрос на которое вызывающий код отправит сам, например через BUI.
+    /// Сервер должен ответить <see cref="TtsSampleEvent"/> с полученным номером.
+    /// </summary>
+    public bool TryBeginPreview(out uint id)
+    {
+        id = 0;
+        return _ttsClientEnable && _volume > 0f && TryBeginSample(_volume, static _ => { }, null, out id);
     }
 
     private void OnTtsVolumeChanged(float volume)

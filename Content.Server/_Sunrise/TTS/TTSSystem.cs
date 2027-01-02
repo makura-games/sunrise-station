@@ -110,15 +110,12 @@ public sealed partial class TTSSystem : EntitySystem
             return;
 
         var session = args.SenderSession;
-        var next = _sampleCooldowns.GetOrCreateValue(session);
-        var now = _timing.RealTime;
-        if (now < next.Value)
+        if (!TryStartSampleCooldown(session))
         {
             RaiseNetworkEvent(new TtsSampleEvent(ev.Id, []), session);
             return;
         }
 
-        next.Value = now + TimeSpan.FromSeconds(RequestTtsSampleEvent.CooldownSeconds);
         var voice = ev.Source == TtsSampleSource.Announcement ? _defaultAnnounceVoice : ev.VoiceId;
         byte[]? data = null;
         if (_isEnabled && GetVoicePrototype(voice, out var prototype))
@@ -136,6 +133,21 @@ public sealed partial class TTSSystem : EntitySystem
 
         if (session.Status != Robust.Shared.Enums.SessionStatus.Disconnected)
             RaiseNetworkEvent(new TtsSampleEvent(ev.Id, data ?? []), Filter.SinglePlayer(session));
+    }
+
+    /// <summary>
+    /// Запускает общий для всех видов прослушивания кулдаун игрока.
+    /// </summary>
+    /// <returns><see langword="false"/>, если прошлый кулдаун ещё не закончился.</returns>
+    public bool TryStartSampleCooldown(ICommonSession session)
+    {
+        var next = _sampleCooldowns.GetOrCreateValue(session);
+        var now = _timing.RealTime;
+        if (now < next.Value)
+            return false;
+
+        next.Value = now + TimeSpan.FromSeconds(RequestTtsSampleEvent.CooldownSeconds);
+        return true;
     }
 
     private void OnClientOptionTTS(ClientOptionTTSEvent ev, EntitySessionEventArgs args)
@@ -158,7 +170,7 @@ public sealed partial class TTSSystem : EntitySystem
         if (voiceId == null || string.IsNullOrWhiteSpace(voiceId.Value))
             return;
 
-        var voiceEv = new TransformSpeakerVoiceEvent(args.Source, voiceId.Value);
+        var voiceEv = new TransformSpeakerVoiceEvent(args.Source, voiceId.Value, senderComponent.Effect);
         RaiseLocalEvent(args.Source, voiceEv);
         voiceId = voiceEv.VoiceId;
 
@@ -318,7 +330,7 @@ public sealed partial class TTSSystem : EntitySystem
             voiceId == null || string.IsNullOrWhiteSpace(voiceId.Value))
             return;
 
-        var voiceEv = new TransformSpeakerVoiceEvent(uid, voiceId.Value);
+        var voiceEv = new TransformSpeakerVoiceEvent(uid, voiceId.Value, component.Effect);
         RaiseLocalEvent(uid, voiceEv);
         voiceId = voiceEv.VoiceId;
 
@@ -333,7 +345,7 @@ public sealed partial class TTSSystem : EntitySystem
 
         if (args.ObfuscatedMessage != null)
         {
-            HandleWhisper(uid, message, protoVoice);
+            HandleWhisper(uid, message, protoVoice, voiceEv.Effect);
             return;
         }
 
@@ -362,7 +374,7 @@ public sealed partial class TTSSystem : EntitySystem
         RaiseNetworkEvent(new PlayTTSEvent(soundData, netEntity), recipients);
     }
 
-    private async void HandleWhisper(EntityUid uid, string message, TTSVoicePrototype voicePrototype)
+    private async void HandleWhisper(EntityUid uid, string message, TTSVoicePrototype voicePrototype, string? effect)
     {
         // Шёпот слышен только вблизи, поэтому игроки дальше этого радиуса не повод запрашивать синтез.
         var listeners = Filter.Empty()
@@ -372,9 +384,8 @@ public sealed partial class TTSSystem : EntitySystem
         if (listeners.Count == 0)
             return;
 
-        // If it's a whisper into a radio, generate speech without whisper
-        // attributes to prevent an additional speech synthesis event
-        var soundData = await GenerateTTS(message, voicePrototype);
+        // Сохраняем эффект голоса, а затухание шёпота применяем отдельно при воспроизведении.
+        var soundData = await GenerateTTS(message, voicePrototype, effect);
 
         // За время синтеза говорящий мог быть удалён.
         if (soundData is null || TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid) ||
@@ -415,7 +426,7 @@ public sealed partial class TTSSystem : EntitySystem
         if (!HasRadioListener(uids, channelId))
             return;
 
-        var soundData = await GenerateTTS(message, voicePrototype, _radioEffect);
+        var soundData = await GenerateTTS(message, voicePrototype, GetRadioEffects(effect));
         if (soundData is null)
             return;
 
@@ -457,6 +468,24 @@ public sealed partial class TTSSystem : EntitySystem
 
         session = actor.PlayerSession;
         return volume > 0f;
+    }
+
+    public Task<byte[]?> GenerateVoicePreview(TTSVoicePrototype voice, string? effect)
+    {
+        return _isEnabled
+            ? GenerateTTS(_rng.Pick(_sampleText), voice, effect)
+            : Task.FromResult<byte[]?>(null);
+    }
+
+    private string? GetRadioEffects(string? effect)
+    {
+        if (string.IsNullOrWhiteSpace(effect))
+            return _radioEffect;
+
+        if (string.IsNullOrWhiteSpace(_radioEffect) || string.Equals(effect, _radioEffect, StringComparison.OrdinalIgnoreCase))
+            return effect;
+
+        return $"{effect},{_radioEffect}";
     }
 
     // ReSharper disable once InconsistentNaming
