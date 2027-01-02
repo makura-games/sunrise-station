@@ -104,7 +104,7 @@ public abstract partial class SharedChatSystem
         if (didEmote && emote.PopupMessages.Count != 0)
         {
             var action = Loc.GetString(_random.Pick(emote.PopupMessages), ("entity", source));
-            _popup.PopupEntity(action, source);
+            ShowEmotePopup(source, action);
         }
         // Sunrise-End
 
