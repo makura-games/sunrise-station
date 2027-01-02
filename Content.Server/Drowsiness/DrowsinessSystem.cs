@@ -33,26 +33,26 @@ public sealed partial class DrowsinessSystem : SharedDrowsinessSystem
         {
             if (_timing.CurTime < drowsiness.NextIncidentTime)
                 continue;
-    
+
             if (statusEffect.AppliedTo is null)
                 continue;
-    
+
             // Sunrise added start - пропускаем ещё не применённые, истёкшие и снимаемые эффекты сонливости
             if (!statusEffect.Applied ||
                 statusEffect.EndEffectTime <= _timing.CurTime ||
                 EntityManager.IsQueuedForDeletion(uid))
                 continue;
             // Sunrise added end
-    
+
             // Set the new time.
             drowsiness.NextIncidentTime = _timing.CurTime + TimeSpan.FromSeconds(_random.NextFloat(drowsiness.TimeBetweenIncidents.X, drowsiness.TimeBetweenIncidents.Y));
-    
+
             // sleep duration
             var duration = TimeSpan.FromSeconds(_random.NextFloat(drowsiness.DurationOfIncident.X, drowsiness.DurationOfIncident.Y));
-    
+
             // Make sure the sleep time doesn't cut into the time to next incident.
             drowsiness.NextIncidentTime += duration;
-    
+
             _statusEffects.TryAddStatusEffectDuration(statusEffect.AppliedTo.Value, SleepingSystem.StatusEffectForcedSleeping, duration);
         }
     }
