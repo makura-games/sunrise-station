@@ -448,10 +448,15 @@ namespace Content.Server.GameTicking
                 return;
             }
 
-            // Sunrise-Start
-            if (_cfg.GetCVar(SunriseCCVars.ExcludePresets) && CurrentPreset != null)
-                AddExcludedPreset(CurrentPreset.ID);
-            // Sunrise-End
+            // Sunrise edit start - запоминаем режим для групп исключений
+            if (CurrentPreset != null)
+            {
+                LastPresetId = CurrentPreset.ID;
+
+                if (_cfg.GetCVar(SunriseCCVars.ExcludePresets))
+                    AddExcludedPreset(CurrentPreset.ID);
+            }
+            // Sunrise edit end
 
             // MapInitialize *before* spawning players, our codebase is too shit to do it afterwards...
             _map.InitializeMap(DefaultMap);
