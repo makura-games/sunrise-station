@@ -1,2 +1,2 @@
-ent-X4 = composition X-4
-    .desc = Used to put even bigger holes in areas you really hate.
+ent-X4 = X-4 explosive
+    .desc = A directional explosive that creates a cross-shaped breach. Safe behind the charge.
