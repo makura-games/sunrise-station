@@ -12,6 +12,7 @@ using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
+using Robust.Shared.Timing;
 
 namespace Content.Client._Sunrise.TTS;
 
@@ -21,6 +22,7 @@ namespace Content.Client._Sunrise.TTS;
 // ReSharper disable once InconsistentNaming
 public sealed partial class TTSSystem : EntitySystem
 {
+    [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private IAudioManager _audioManager = default!;
@@ -64,6 +66,7 @@ public sealed partial class TTSSystem : EntitySystem
         _cfg.OnValueChanged(SunriseCCVars.TTSClientEnabled, OnTtsClientEnabledChanged, true);
         _cfg.OnValueChanged(SunriseCCVars.TTSClientQueueEnabled, OnTTSQueueOptionChanged, true);
         _cfg.OnValueChanged(SunriseCCVars.TTSRadioGhostEnabled, OnTtsRadioGhostChanged, true);
+        SubscribeNetworkEvent<TtsSampleEvent>(OnTtsSample);
         SubscribeNetworkEvent<PlayTTSEvent>(OnPlayTTS);
         SubscribeNetworkEvent<StopTTSEvent>(OnStopTTS);
         SubscribeNetworkEvent<PlayMultiSpeakerTTSEvent>(OnPlayMultiSpeakerTTS);
@@ -72,6 +75,7 @@ public sealed partial class TTSSystem : EntitySystem
 
     public override void Shutdown()
     {
+        StopSample();
         base.Shutdown();
         _cfg.UnsubValueChanged(SunriseCCVars.TTSVolume, OnTtsVolumeChanged);
         _cfg.UnsubValueChanged(SunriseCCVars.TTSRadioVolume, OnTtsRadioVolumeChanged);
@@ -87,9 +91,77 @@ public sealed partial class TTSSystem : EntitySystem
 
     }
 
+    // Повторная симуляция тиков не должна ускорять таймеры интерфейса.
+    private TimeSpan _nextSampleAt;
+    public int SampleCooldownSeconds =>
+        (int) Math.Ceiling(Math.Max(0, (_nextSampleAt - _timing.RealTime).TotalSeconds));
+
+    private uint _sampleId;
+    private Action<bool>? _sampleReady;
+    private Action? _sampleEnded;
+    private TimeSpan _sampleTimeoutAt;
+    private float _sampleVolume;
+    private EntityUid? _sampleEntity;
+
+    public void RequestSample(TtsSampleSource source, string voice, float gain, Action<bool> ready, Action? ended = null)
+    {
+        var now = _timing.RealTime;
+        if (now < _nextSampleAt)
+            return;
+
+        _nextSampleAt = now + TimeSpan.FromSeconds(RequestTtsSampleEvent.CooldownSeconds);
+        StopSample();
+        _sampleReady = ready;
+        _sampleEnded = ended;
+        _sampleTimeoutAt = now + TimeSpan.FromSeconds(15);
+        SetSampleGain(gain);
+        RaiseNetworkEvent(new RequestTtsSampleEvent(++_sampleId, source, voice));
+    }
+
+    public void SetSampleGain(float gain)
+    {
+        _sampleVolume = SharedAudioSystem.GainToVolume(gain);
+        if (_sampleEntity is { } uid && Exists(uid))
+            _audio.SetVolume(uid, _sampleVolume);
+    }
+
+    public void StopSample()
+    {
+        _sampleReady = null;
+        if (_sampleEntity is { } uid && Exists(uid))
+            _audio.Stop(uid);
+        _sampleEntity = null;
+        var ended = _sampleEnded;
+        _sampleEnded = null;
+        ended?.Invoke();
+    }
+
+    private void OnTtsSample(TtsSampleEvent ev)
+    {
+        if (_sampleReady == null || ev.Id != _sampleId)
+            return;
+
+        // Проверка использует громкость из окна и не занимает очередь сообщений гарнитуры.
+        var sound = PlayTTSBytes(ev.Data, audioParams: AudioParams.Default.WithVolume(_sampleVolume), globally: true);
+        _sampleEntity = sound?.Entity;
+        FinishSampleRequest(sound != null);
+    }
+
+    private void FinishSampleRequest(bool success)
+    {
+        var ready = _sampleReady;
+        _sampleReady = null;
+        if (!success)
+            StopSample();
+        ready?.Invoke(success);
+    }
+
     public void RequestPreviewTts(string voiceId)
     {
-        RaiseNetworkEvent(new RequestPreviewTTSEvent(voiceId));
+        if (!_ttsClientEnable || _volume <= 0f)
+            return;
+
+        RequestSample(TtsSampleSource.Character, voiceId, _volume, static _ => { });
     }
 
     private void OnTtsVolumeChanged(float volume)
@@ -389,6 +461,10 @@ public sealed partial class TTSSystem : EntitySystem
     {
         base.Update(frameTime);
         CleanupFinishedStreams();
+        if (_sampleReady != null && _timing.RealTime >= _sampleTimeoutAt)
+            FinishSampleRequest(false);
+        else if (_sampleEntity is { } sample && !Exists(sample))
+            StopSample();
 
         if (_currentPlaying.HasValue)
         {
