@@ -30,3 +30,12 @@ ent-MagazineBoxRifleMachineIncendiary = ammunition box (7.62mmR incendiary)
     .desc = A cardboard box of 7.62mmR rounds. Intended to hold self-igniting incendiary ammunition.
 ent-MagazineBoxRifleMachineUranium = ammunition box (7.62mmR uranium)
     .desc = A cardboard box of 7.62mmR rounds. Intended to hold exotic uranium-core ammunition.
+
+ent-SunriseMagazineBoxHeavyRifle13mm = ammunition box (13 mm)
+    .desc = { ent-BaseMagazineBoxHeavyRifle.desc }
+
+ent-SunriseMagazineBoxHeavyRifle13mmHP = ammunition box (13 mm HP)
+    .desc = { ent-BaseMagazineBoxHeavyRifle.desc }
+
+ent-SunriseMagazineBoxHeavyRifle13mmAP = ammunition box (13 mm AP)
+    .desc = { ent-BaseMagazineBoxHeavyRifle.desc }
