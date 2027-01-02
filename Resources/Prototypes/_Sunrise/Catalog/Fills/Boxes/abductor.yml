@@ -1,0 +1,17 @@
+- type: entity
+  parent: BoxCardboard
+  id: BoxAbductorHandcuffs
+  name: alien handcuff box
+  description: A box containing alien handcuffs.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase:
+        id: AbductorHandcuffs
+        amount: 4
+  - type: Sprite
+    layers:
+    - sprite: _Sunrise/Objects/Storage/boxes_sunrise.rsi
+      state: box_of_abduct
+    - sprite: Objects/Storage/boxes.rsi
+      state: handcuff

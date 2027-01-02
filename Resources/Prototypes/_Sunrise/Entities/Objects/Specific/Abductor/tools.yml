@@ -1,4 +1,31 @@
 - type: entity
+  id: AbductorMessageDevice
+  parent: BaseItem
+  name: abductor communicator
+  description: Sends hidden messages and commands subjects with implanted glands. Use in hand to switch modes.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Abductor/Objects/Misc/gizmo.rsi
+    layers:
+    - state: mind_device
+      map: [ "communicator" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.AbductorMessageDeviceVisuals.ControlMode:
+        communicator:
+          True: { state: mind_device_controlmode }
+          False: { state: mind_device }
+  - type: Item
+    sprite: _Sunrise/Abductor/Objects/Misc/gizmo.rsi
+  - type: RestrictByUserTag
+    contains:
+    - Abductor
+    messages:
+    - abductors-gizmo-restricted
+  - type: AbductorMessageDevice
+
+- type: entity
   id: AbductorGizmo
   parent: BaseItem
   name: gizmo
@@ -6,7 +33,16 @@
   components:
   - type: Sprite
     sprite: _Sunrise/Abductor/Objects/Misc/gizmo.rsi
-    state: icon
+    layers:
+    - state: icon
+      map: [ "gizmo" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.AbductorGizmoVisuals.ScanMode:
+        gizmo:
+          True: { state: scanmode }
+          False: { state: icon }
   - type: Item
     sprite: _Sunrise/Abductor/Objects/Misc/gizmo.rsi
   - type: RestrictByUserTag
@@ -23,6 +59,10 @@
     angle: 60
     animation: WeaponArcThrust
   - type: AbductorGizmo
+  - type: UserInterface
+    interfaces:
+      enum.AbductorGizmoUiKey.Disguises:
+        type: AbductorGizmoDisguiseBui
 
 - type: entity
   id: AbductorExtractor

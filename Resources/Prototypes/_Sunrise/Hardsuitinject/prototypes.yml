@@ -246,3 +246,174 @@
     - FitsHardsuit
     - FitsMurmilloHardsuit
 
+- type: entity
+  parent: Ampula
+  name: Abduampoule cryo-ampula
+  id: AmpulaAbductorCryo
+  suffix: Abductor, auto-recharge
+  components:
+  - type: Solution
+    id: beaker
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Cryoxadone
+        Quantity: 30
+  - type: SolutionRegeneration
+    generated:
+      reagents:
+      - ReagentId: Cryoxadone
+        Quantity: 30
+    duration: 30
+
+- type: entity
+  parent: Ampula
+  id: AmpulaAbductorCryoDoxarubixadone
+  name: Abduampoule doxarubixadone
+  suffix: Abductor, auto-recharge
+  components:
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Doxarubixadone
+        Quantity: 30
+  - type: SolutionRegeneration
+    generated:
+      reagents:
+      - ReagentId: Doxarubixadone
+        Quantity: 30
+    duration: 30
+
+- type: entity
+  parent: Ampula
+  id: AmpulaAbductorCryoArcryox
+  name: Abduampoule arcryox
+  suffix: Abductor, auto-recharge
+  components:
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Arcryox
+        Quantity: 30
+  - type: SolutionRegeneration
+    generated:
+      reagents:
+      - ReagentId: Arcryox
+        Quantity: 30
+    duration: 30
+
+- type: entity
+  parent: Ampula
+  id: AmpulaAbductorCryoAloxadone
+  name: Abduampoule aloxadone
+  suffix: Abductor, auto-recharge
+  components:
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Aloxadone
+        Quantity: 30
+  - type: SolutionRegeneration
+    generated:
+      reagents:
+      - ReagentId: Aloxadone
+        Quantity: 30
+    duration: 30
+
+- type: entity
+  parent: Ampula
+  id: AmpulaAbductorCryoH32
+  name: Abduampoule H-32
+  suffix: Abductor, auto-recharge
+  components:
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: H-32
+        Quantity: 30
+  - type: SolutionRegeneration
+    generated:
+      reagents:
+      - ReagentId: H-32
+        Quantity: 30
+    duration: 30
+
+- type: entity
+  parent: Ampula
+  id: AmpulaAbductorCryoAntidon
+  name: Abduampoule antidon
+  suffix: Abductor, auto-recharge
+  components:
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Antidon
+        Quantity: 30
+  - type: SolutionRegeneration
+    generated:
+      reagents:
+      - ReagentId: Antidon
+        Quantity: 30
+    duration: 30
+
+- type: entity
+  parent: Ampula
+  id: AmpulaAbductorCryoBrutedon
+  name: Abduampoule brutedon
+  suffix: Abductor, auto-recharge
+  components:
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Brutedon
+        Quantity: 30
+  - type: SolutionRegeneration
+    generated:
+      reagents:
+      - ReagentId: Brutedon
+        Quantity: 30
+    duration: 30
+
+- type: entity
+  parent: Ampula
+  id: AmpulaAbductorCryoCelliminol
+  name: Abduampoule celliminol
+  suffix: Abductor, auto-recharge
+  components:
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Celliminol
+        Quantity: 30
+  - type: SolutionRegeneration
+    generated:
+      reagents:
+      - ReagentId: Celliminol
+        Quantity: 30
+    duration: 30
+
+- type: entity
+  parent: Ampula
+  id: AmpulaAbductorCryoNutricryokomp
+  name: Abduampoule nutricryokomp
+  suffix: Abductor, auto-recharge
+  components:
+  - type: Solution
+    solution:
+      maxVol: 30
+      reagents:
+      - ReagentId: Nutricryokomp
+        Quantity: 30
+  - type: SolutionRegeneration
+    generated:
+      reagents:
+      - ReagentId: Nutricryokomp
+        Quantity: 30
+    duration: 30

@@ -49,6 +49,7 @@
   - type: FireVisuals
     alternateState: Standing
   - type: Damageable
+    damageModifierSet: Abductor
   - type: Injurable
     damageContainer: Biological
   - type: Tag

@@ -13,14 +13,21 @@ namespace Content.Shared._Sunrise.Antags.Abductor;
 public abstract partial class SharedAbductorSystem : EntitySystem
 {
     [Dependency] private EntityLookupSystem _entityLookup = default!;
-    [Dependency] private SharedAppearanceSystem _appearance = default!;
+    [Dependency] protected SharedAppearanceSystem Appearance = default!;
     [Dependency] protected IGameTiming Timing = default!;
 
     public override void Initialize()
     {
         SubscribeLocalEvent<AbductorExperimentatorComponent, EntInsertedIntoContainerMessage>(OnInsertedContainer);
         SubscribeLocalEvent<AbductorExperimentatorComponent, EntRemovedFromContainerMessage>(OnRemovedContainer);
+        SubscribeLocalEvent<AbductorProjectionComponent, AbductorMeleeTargetEvent>(OnProjectionMeleeTarget);
         base.Initialize();
+    }
+
+    private void OnProjectionMeleeTarget(Entity<AbductorProjectionComponent> ent, ref AbductorMeleeTargetEvent args)
+    {
+        if (Exists(ent.Comp.Wearer))
+            args.Target = ent.Comp.Wearer;
     }
 
     private void OnRemovedContainer(Entity<AbductorExperimentatorComponent> ent, ref EntRemovedFromContainerMessage args)
@@ -39,7 +46,7 @@ public abstract partial class SharedAbductorSystem : EntitySystem
         if (ent.Comp.Console != null && GetEntity(ent.Comp.Console.Value) is var consoleid && TryComp<AbductorConsoleComponent>(consoleid, out var consoleComp))
             UpdateGui(consoleComp.Target, (consoleid, consoleComp));
 
-        _appearance.SetData(ent, AbductorExperimentatorVisuals.Full, args.Container.ContainedEntities.Count > 0);
+        Appearance.SetData(ent, AbductorExperimentatorVisuals.Full, args.Container.ContainedEntities.Count > 0);
         Dirty(ent);
     }
 
@@ -60,7 +67,7 @@ public abstract partial class SharedAbductorSystem : EntitySystem
         if (ent.Comp.Console != null && GetEntity(ent.Comp.Console.Value) is var consoleid && TryComp<AbductorConsoleComponent>(consoleid, out var consoleComp))
             UpdateGui(consoleComp.Target, (consoleid, consoleComp));
 
-        _appearance.SetData(ent, AbductorExperimentatorVisuals.Full, args.Container.ContainedEntities.Count > 0);
+        Appearance.SetData(ent, AbductorExperimentatorVisuals.Full, args.Container.ContainedEntities.Count > 0);
         Dirty(ent);
     }
 

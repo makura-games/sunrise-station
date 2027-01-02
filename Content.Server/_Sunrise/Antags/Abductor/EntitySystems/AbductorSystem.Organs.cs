@@ -61,6 +61,9 @@ public sealed partial class AbductorSystem
 
         EnsureComp<AbductorVictimComponent>(args.Body, out var victim);
         victim.Organ = ent.Comp.Organ;
+        victim.WasImplanted = true;
+        EnsureComp<Content.Shared.StatusIcon.Components.StatusIconComponent>(args.Body);
+        Dirty(args.Body, victim);
 
         if (ent.Comp.Organ == AbductorOrganType.Vent)
             AddComp<VentCrawlerComponent>(args.Body);

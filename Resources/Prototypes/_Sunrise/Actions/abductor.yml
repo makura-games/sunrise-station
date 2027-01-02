@@ -75,11 +75,85 @@
     event: !type:SendAgentEvent
 
 - type: entity
-  id: AbductorVestToggleStealth
-  name: Toggle invisibility
-  description: toggles the invisibility of the suit. Don't forget to set stealth mode!
+  id: ActionAbductorSwitchAgentArmor
+  parent: BaseAction
+  name: switch agent armor mode
+  description: Remotely switch the agent's armor between combat and stealth modes.
   components:
   - type: Action
+    priority: -16
+    itemIconStyle: BigAction
+  - type: Sprite
+    sprite: _Sunrise/Abductor/Interface/Actions/actions_abductor.rsi
+    layers:
+    - state: stealth_mode
+      map: [ "enum.ActionVisuals.Icon" ]
+    - state: combat_mode
+      map: [ "enum.ActionVisuals.IconToggled" ]
+      visible: false
+  - type: InstantAction
+    event: !type:AbductorSwitchAgentArmorEvent
+
+- type: entity
+  id: ActionAbductorSendMessage
+  name: send a hidden message
+  description: Send a message to an operated subject using a communicator in your pocket.
+  components:
+  - type: Action
+    priority: -15
+    itemIconStyle: BigAction
+  - type: Sprite
+    sprite: _Sunrise/Abductor/Interface/Actions/actions_abductor.rsi
+    layers:
+    - state: sendmessage
+  - type: TargetAction
+    range: -1
+    checkCanAccess: false
+  - type: EntityTargetAction
+    event: !type:AbductorSendMessageActionEvent
+
+- type: entity
+  id: ActionAbductorScanAppearance
+  name: scan appearance
+  description: Scan a subject using a gizmo held or kept in a pocket.
+  components:
+  - type: Action
+    priority: -14
+    itemIconStyle: BigAction
+  - type: Sprite
+    sprite: _Sunrise/Abductor/Interface/Actions/actions_abductor.rsi
+    layers:
+    - state: scan
+  - type: TargetAction
+    range: -1
+    checkCanAccess: false
+    repeat: true
+  - type: EntityTargetAction
+    event: !type:AbductorGizmoScanActionEvent
+
+- type: entity
+  id: ActionAbductorSelectAppearance
+  name: select disguise
+  description: Select a stored appearance for the agent's vest.
+  components:
+  - type: Action
+    priority: -13
+    itemIconStyle: BigAction
+  - type: Sprite
+    sprite: _Sunrise/Abductor/Interface/Actions/actions_abductor.rsi
+    layers:
+    - state: abductchameleon
+  - type: InstantAction
+    event: !type:AbductorSelectAppearanceActionEvent
+
+- type: entity
+  id: AbductorVestToggleStealth
+  name: Activate vest
+  description: Uses the vest's current mode.
+  components:
+  - type: Action
+    checkCanInteract: false
+    checkConsciousness: false
     useDelay: 5
     priority: -18
     itemIconStyle: BigAction
@@ -88,7 +162,7 @@
     layers:
     - state: icon
   - type: InstantAction
-    event: !type:ToggleActionEvent
+    event: !type:AbductorVestActionEvent
 
 - type: entity
   id: ActionReturnToShip

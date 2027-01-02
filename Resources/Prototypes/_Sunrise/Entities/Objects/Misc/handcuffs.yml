@@ -4,6 +4,7 @@
   id: AbductorHandcuffs
   parent: Handcuffs
   components:
+  - type: AbductorHandcuffs
   - type: Handcuff
     cuffTime: 1.5
     uncuffTime: 4.5

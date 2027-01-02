@@ -1,4 +1,10 @@
 - type: damageModifierSet
+  id: Abductor
+  coefficients:
+    Cellular: 0
+    Radiation: 0
+
+- type: damageModifierSet
   id: Felinid
   coefficients:
     Blunt: 1.1
