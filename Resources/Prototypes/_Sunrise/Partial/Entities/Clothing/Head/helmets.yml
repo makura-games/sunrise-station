@@ -1,0 +1,23 @@
+- type: !PartialOnly entity
+  id: ClothingHeadHelmetBasic
+  components:
+  - type: HolidayVisuals
+    holidays:
+      festive:
+      - FestiveSeason
+  - type: HolidayRsiSwap
+    sprite:
+      festive: _Sunrise/Clothing/Head/Helmets/security_deer.rsi
+  - type: HolidayClothingSwap
+    sprite:
+      festive: _Sunrise/Clothing/Head/Helmets/security_deer.rsi
+
+- type: !PartialOnly entity
+  id: ClothingHeadHelmetJustice
+  components:
+  - type: HolidayRsiSwap
+    sprite:
+      festive: Clothing/Head/Helmets/justice.rsi
+  - type: HolidayClothingSwap
+    sprite:
+      festive: Clothing/Head/Helmets/justice.rsi

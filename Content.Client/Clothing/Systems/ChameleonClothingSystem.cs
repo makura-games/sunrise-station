@@ -13,6 +13,7 @@ public sealed partial class ChameleonClothingSystem : SharedChameleonClothingSys
     {
         base.Initialize();
         SubscribeLocalEvent<ChameleonClothingComponent, AfterAutoHandleStateEvent>(HandleState);
+        SubscribeLocalEvent<ChameleonClothingComponent, AppearanceChangeEvent>(OnHolidayAppearanceChange); // Sunrise added - применяем праздничные спрайты к хамелеону
 
         PrepareAllVariants();
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnProtoReloaded);
@@ -27,6 +28,7 @@ public sealed partial class ChameleonClothingSystem : SharedChameleonClothingSys
     private void HandleState(EntityUid uid, ChameleonClothingComponent component, ref AfterAutoHandleStateEvent args)
     {
         UpdateVisuals(uid, component);
+        ApplyHolidayVisuals(uid, component); // Sunrise added - применяем праздничный RSI поверх базового спрайта прототипа
     }
 
     protected override void UpdateSprite(EntityUid uid, EntityPrototype proto)
