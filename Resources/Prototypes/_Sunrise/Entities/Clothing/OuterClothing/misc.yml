@@ -37,3 +37,12 @@
     tags:
       - NudeFull  # INTERACTIONS
       - WhitelistChameleon
+
+- type: entity
+  parent: ClothingOuterBase
+  id: SunriseRags
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/OuterClothing/Misc/rags.rsi
+  - type: Clothing
+    sprite: _Sunrise/Clothing/OuterClothing/Misc/rags.rsi

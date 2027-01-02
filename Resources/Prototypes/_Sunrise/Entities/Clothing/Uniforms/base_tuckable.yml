@@ -1,0 +1,10 @@
+- type: entity
+  abstract: true
+  id: SunriseClothingTuckableBase
+  components:
+  - type: UniformOuterClothingVisuals
+    coverRules:
+    - slots: OUTERCLOTHING
+    - slots: NECK
+      requiredTag: CoversUniform
+    coveredState: tucked-equipped-INNERCLOTHING

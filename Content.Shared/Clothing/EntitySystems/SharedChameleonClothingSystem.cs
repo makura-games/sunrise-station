@@ -15,6 +15,7 @@ using Robust.Shared.Random;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 using Content.Shared._Sunrise.Biocode;
+using Content.Shared._Sunrise.Clothing.EntitySystems;
 
 namespace Content.Shared.Clothing.EntitySystems;
 
@@ -138,6 +139,7 @@ public abstract partial class SharedChameleonClothingSystem : EntitySystem
         }
 
         UpdateAttachedClothingVisuals(uid, proto); // Sunrise-Edit - обновляем встроенную одежду вместе с костюмом.
+        RaiseLocalEvent(uid, new SunriseChameleonVisualsChangedEvent()); // Sunrise edit - пересчитываем заправку одежды.
     }
 
     private void OnVerb(Entity<ChameleonClothingComponent> ent, ref GetVerbsEvent<InteractionVerb> args)
