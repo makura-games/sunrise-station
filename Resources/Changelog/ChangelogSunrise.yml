@@ -5794,3 +5794,10 @@
     message: Добавлены патроны 6-го калибра и новый двуствольный дробовик под них.
   id: 2113
   url: https://github.com/makura-games/sunrise-station/pull/4934
+- author: TiFeRi
+  time: '2027-01-02T08:02:44.0000000+00:00'
+  changes:
+  - type: Remove
+    message: Отключение настроения до реворка
+  id: 2114
+  url: https://github.com/makura-games/sunrise-station/pull/5149
