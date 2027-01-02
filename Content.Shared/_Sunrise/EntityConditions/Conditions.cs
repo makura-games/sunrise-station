@@ -18,8 +18,9 @@ public sealed partial class DamageGroupEntityConditionSystem : EntityConditionSy
 
     protected override void Condition(Entity<DamageableComponent> entity, ref EntityConditionEvent<DamageGroupCondition> args)
     {
-        // ReSharper disable once CSharpWarnings::CS0618 - пользуемся устаревшим методом за неимением альтернатив.
+#pragma warning disable CS0618 // Пользуемся устаревшим методом за неимением альтернатив.
         var value = _damageable.GetDamagePerGroup(entity.AsNullable()).GetValueOrDefault(args.Condition.DamageGroup);
+#pragma warning restore CS0618
         args.Result = value >= args.Condition.Min && value <= args.Condition.Max;
     }
 }
@@ -33,8 +34,9 @@ public sealed partial class DamageGroupCondition : EntityConditionBase<DamageGro
     public FixedPoint2 Max = FixedPoint2.MaxValue;
 
     [DataField(required: true)]
-    // ReSharper disable once CSharpWarnings::CS0618 - пользуемся устаревшим прототипом за неимением альтернатив.
+#pragma warning disable CS0618 // Пользуемся устаревшим прототипом за неимением альтернатив.
     public ProtoId<DamageGroupPrototype> DamageGroup;
+#pragma warning restore CS0618
 
     public override string EntityConditionGuidebookText(IPrototypeManager prototype) =>
         Loc.GetString("entity-condition-guidebook-group-damage",
@@ -52,8 +54,9 @@ public sealed partial class TotalDamageEntityConditionSystem : EntityConditionSy
 
     protected override void Condition(Entity<DamageableComponent> entity, ref EntityConditionEvent<TotalDamageCondition> args)
     {
-        // ReSharper disable once CSharpWarnings::CS0618 - пользуемся устаревшим методом за неимением альтернатив.
+#pragma warning disable CS0618 // Пользуемся устаревшим методом за неимением альтернатив.
         var value = _damageable.GetTotalDamage(entity.AsNullable());
+#pragma warning restore CS0618
         args.Result = value >= args.Condition.Min && value <= args.Condition.Max;
     }
 }
@@ -81,8 +84,9 @@ public sealed partial class DamageTypeEntityConditionSystem : EntityConditionSys
 
     protected override void Condition(Entity<DamageableComponent> entity, ref EntityConditionEvent<DamageTypeCondition> args)
     {
-        // ReSharper disable once CSharpWarnings::CS0618 - пользуемся устаревшим методом за неимением альтернатив.
+#pragma warning disable CS0618 // Пользуемся устаревшим методом за неимением альтернатив.
         var value = _damageable.GetAllDamage(entity.AsNullable()).DamageDict.GetValueOrDefault(args.Condition.DamageType);
+#pragma warning restore CS0618
         args.Result = value >= args.Condition.Min && value <= args.Condition.Max;
     }
 }
