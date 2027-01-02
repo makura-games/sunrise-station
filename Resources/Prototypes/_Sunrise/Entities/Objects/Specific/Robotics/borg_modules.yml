@@ -144,7 +144,7 @@
     - item: WeaponDisablerSMGBorg
 
 - type: entity
-  id: BorgModuleAdvancedCombat
+  id: BorgModuleCombatAdvanced
   parent: [ BaseBorgModuleSecurity, BaseProviderBorgModule ]
   name: combat cyborg module
   components:
@@ -157,8 +157,8 @@
     hands:
     - item: Truncheon
     - item: WeaponRifleLecterB
-    - item: WeaponHeavyLaserBorg
     - item: HoloprojectorSecurityBorg
+    - item: SunriseEnergyDomeDirectionalTurtleBorg
 
 - type: entity
   id: BorgModuleCombat
@@ -687,7 +687,7 @@
     - item: HypoBorgSaboteurSyndicate
     - item: CloakingDevice
     - item: RadioJammerSyndicateBorg
-    - item: ChameleonProjector
+    - item: ChameleonProjectorNoBattery
 
 - type: entity
   id: BorgModuleSyndicatePenetration
@@ -768,3 +768,160 @@
           - ChemDispensable
   - type: BorgModuleIcon
     icon: { sprite: Interface/Actions/actions_borg.rsi, state: adv-chem-module }
+
+# Syndi modules wich unloks with EMAG-iteration Lathe
+
+- type: entity
+  id: SunriseBorgModuleSyndicateAdvancedTool
+  parent: [ BaseBorgModuleEngineering, BaseProviderBorgModule, BaseSyndicateContraband ]
+  name: syndicate tool module
+  description: A Syndicate version of the advanced tools module containing disguised jaws of life.
+  components:
+  - type: Sprite
+    layers:
+    - state: syndicate
+    - state: icon-tools-adv
+  - type: ItemBorgModule
+    hands:
+    - item: SunriseSyndicateJawsOfLifeStealth
+    - item: PowerDrill
+    - item: WelderExperimental
+    - item: Multitool
+    - item: RemoteSignallerAdvanced
+    - item: SprayPainterBorg
+  - type: BorgModuleIcon
+    icon: { sprite: Interface/Actions/actions_borg.rsi, state: adv-tools-module }
+
+- type: entity
+  id: SunriseBorgModuleSyndicateAdvancedChemical
+  parent: [ BaseBorgModuleMedical, BaseProviderBorgModule, BaseSyndicateContraband ]
+  name: syndicate chemical module
+  description: A Syndicate chemical module containing a Gorlex hypospray and specialized automenders.
+  components:
+  - type: Sprite
+    layers:
+    - state: syndicate
+    - state: icon-chemist
+  - type: ItemBorgModule
+    hands:
+    - item: SunriseSyndiBorgHypo
+    - item: SunriseAutoMenderBruteSyndicateBorg
+    - item: SunriseAutoMenderBurnSyndicateBorg
+    - item: Syringe
+      hand:
+        emptyLabel: borg-slot-injector-dropper-empty
+        emptyRepresentative: Syringe
+        whitelist:
+          tags:
+          - Syringe
+    - item: BorgDropper
+    - item: Beaker
+      hand:
+        emptyLabel: borg-slot-chemical-containers-empty
+        emptyRepresentative: Beaker
+        whitelist:
+          components:
+          - FitsInDispenser
+          tags:
+          - ChemDispensable
+    - item: Beaker
+      hand:
+        emptyLabel: borg-slot-chemical-containers-empty
+        emptyRepresentative: Beaker
+        whitelist:
+          components:
+          - FitsInDispenser
+          tags:
+          - ChemDispensable
+    - item: Beaker
+      hand:
+        emptyLabel: borg-slot-chemical-containers-empty
+        emptyRepresentative: Beaker
+        whitelist:
+          components:
+          - FitsInDispenser
+          tags:
+          - ChemDispensable
+    - item: PinpointerSyndicateNuclear
+  - type: BorgModuleIcon
+    icon: { sprite: Interface/Actions/actions_borg.rsi, state: adv-chem-module }
+
+- type: entity
+  id: SunriseBorgModuleSyndicateRescue
+  parent: [ BaseBorgModuleMedical, BaseProviderBorgModule, BaseSyndicateContraband ]
+  name: syndicate rescue module
+  description: A Syndicate rescue module featuring a one-handed, always-powered defibrillator.
+  components:
+  - type: Sprite
+    layers:
+    - state: syndicate
+    - state: icon-defib
+  - type: ItemBorgModule
+    hands:
+    - item: SunriseDefibrillatorSyndicateOneHandedUnpowered
+    - item: BorgFireExtinguisher
+    - item: BorgHandheldGPSBasic
+    - item: HandLabeler
+    - item: PinpointerSyndicateNuclear
+  - type: BorgModuleIcon
+    icon: { sprite: Interface/Actions/actions_borg.rsi, state: defib-module }
+
+- type: entity
+  id: SunriseBorgModuleSyndicateChameleonProjector
+  parent: [ BaseBorgModule, BaseProviderBorgModule, BaseSyndicateContraband ]
+  name: syndicate projector module
+  description: Contains an adaptation of the chameleon projector for a Syndicate saboteur cyborg.
+  components:
+  - type: Sprite
+    layers:
+    - state: syndicate
+    - state: icon-syndicate
+  - type: ItemBorgModule
+    hands:
+    - item: ChameleonProjectorNoBattery
+    - item: PinpointerSyndicateNuclear
+  - type: BorgModuleIcon
+    icon: { sprite: Interface/Actions/actions_borg.rsi, state: xenoborg-projector-module }
+
+- type: entity
+  id: SunriseBorgModuleSyndicatePaperwork
+  parent: [ BaseBorgModule, BaseProviderBorgModule, BaseSyndicateContraband ]
+  name: syndicate paperwork module
+  description: Allows a cyborg to forge and organize documents.
+  components:
+  - type: Sprite
+    layers:
+    - state: syndicate
+    - state: icon-syndicate
+  - type: ItemBorgModule
+    hands:
+    - item: CyberPen
+    - item: SunriseBoxFolderCyborgClipboard
+    - item: RubberStampSyndicate
+    - item: HandLabeler
+    - hand:
+        emptyLabel: borg-slot-documents-empty
+        emptyRepresentative: Paper
+        whitelist:
+          tags:
+          - Document
+          components:
+          - Stamp
+    - hand:
+        emptyLabel: borg-slot-documents-empty
+        emptyRepresentative: Paper
+        whitelist:
+          tags:
+          - Document
+          components:
+          - Stamp
+    - hand:
+        emptyLabel: borg-slot-documents-empty
+        emptyRepresentative: Paper
+        whitelist:
+          tags:
+          - Document
+          components:
+          - Stamp
+  - type: BorgModuleIcon
+    icon: { sprite: Objects/Misc/pens.rsi, state: overpriced_pen }
