@@ -56,6 +56,7 @@ namespace Content.Client.Paper.UI
                 UpdateFillState();
             }
         }
+        // Sunrise edit
 
         public PaperWindow()
         {
@@ -248,18 +249,16 @@ namespace Content.Client.Paper.UI
         /// </summary>
         public void Populate(PaperComponent.PaperBoundUserInterfaceState state)
         {
+            OnPopulateState(state); // Sunrise edit - сохраняем стейт и сбрасываем флаг ожидания
             bool isEditing = state.Mode == PaperComponent.PaperAction.Write;
             bool wasEditing = InputContainer.Visible;
             InputContainer.Visible = isEditing;
             EditButtons.Visible = isEditing;
 
-            var msg = new FormattedMessage();
-            msg.AddMarkupPermissive(GetDisplayText(state, isEditing));
-
             // For premade documents, we want to be able to edit them rather than
             // replace them.
             var shouldCopyText = 0 == Input.TextLength && 0 != state.Text.Length;
-            if (!wasEditing || shouldCopyText)
+            if ((!wasEditing || shouldCopyText) && !HasUnsavedDraft()) // Sunrise edit - не перезаписываем локальный черновик
             {
                 // We can get repeated messages with state.Mode == Write if another
                 // player opens the UI for reading. In this case, don't update the
@@ -268,17 +267,13 @@ namespace Content.Client.Paper.UI
                 Input.TextRope = Rope.Leaf.Empty;
                 Input.CursorPosition = new TextEdit.CursorPos();
                 Input.InsertAtCursor(state.Text);
+                _lastServerText = state.Text; // Sunrise edit - фиксируем актуальный текст с сервера
             }
 
-            for (var i = 0; i <= state.StampedBy.Count * 3 + 1; i++)
-            {
-                msg.AddMarkupPermissive("\r\n");
-            }
-            WrittenTextLabel.SetMessage(msg, GetAllowedTags(), _writtenTextColor);
+            UpdateWrittenText(state); // Sunrise edit - расчёт текста и отступа под печати и подписи
 
             WrittenTextLabel.Visible = !isEditing && state.Text.Length > 0;
             BlankPaperIndicator.Visible = !isEditing && state.Text.Length == 0;
-
             UpdateImageContent(state);
 
             StampDisplay.RemoveAllChildren();
@@ -287,6 +282,9 @@ namespace Content.Client.Paper.UI
             {
                 StampDisplay.AddStamp(new StampWidget{ StampInfo = stamper });
             }
+
+            // Sunrise edit - рисуем UI-плашки подписей после очистки StampDisplay
+            PopulateSignatures(PaperEntity);
         }
 
         /// <summary>
@@ -328,6 +326,7 @@ namespace Content.Client.Paper.UI
         private void RunOnSaved()
         {
             // Prevent further saving while text processing still in
+            StartSavingState(); // Sunrise edit - фиксируем ожидание ответа сервера
             SaveButton.Disabled = true;
             OnSaved?.Invoke(Rope.Collapse(Input.TextRope));
         }
@@ -342,13 +341,13 @@ namespace Content.Client.Paper.UI
                     ("currentLength", inputLength),
                     ("maxLength", MaxInputLength));
 
-                // Disable the save button if we've gone over the limit
-                SaveButton.Disabled = inputLength > MaxInputLength;
+                // Disable the save button if we've gone over the limit or waiting for server
+                SaveButton.Disabled = _isSaving || inputLength > MaxInputLength; // Sunrise edit
             }
             else
             {
                 FillStatus.Text = "";
-                SaveButton.Disabled = false;
+                SaveButton.Disabled = _isSaving; // Sunrise edit
             }
         }
     }

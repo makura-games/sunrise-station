@@ -1,0 +1,17 @@
+- type: !PartialOnly entity
+  id: CyberPen
+  components:
+  - type: ForgedSignature
+  - type: UserInterface
+    interfaces:
+      enum.ForgedSignatureUiKey.Key:
+        type: ForgedSignatureBoundUserInterface
+
+- type: !PartialOnly entity
+  id: PenWiz
+  components:
+  - type: ForgedSignature
+  - type: UserInterface
+    interfaces:
+      enum.ForgedSignatureUiKey.Key:
+        type: ForgedSignatureBoundUserInterface

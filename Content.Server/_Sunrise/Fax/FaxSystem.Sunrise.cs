@@ -24,6 +24,24 @@ public sealed partial class FaxSystem
     [Dependency] private StorageSystem _storage = default!;
     [Dependency] private TransformSystem _transform = default!;
 
+    private List<string>? GetSunrisePaperSignatures(EntityUid paperEntity)
+    {
+        if (TryComp<Content.Shared._Sunrise.Paper.PaperSignComponent>(paperEntity, out var signComp) && signComp.SignedBy.Count > 0)
+            return new List<string>(signComp.SignedBy);
+
+        return null;
+    }
+
+    private void ApplySunriseFaxSignatures(EntityUid printed, FaxPrintout printout)
+    {
+        if (printout.SignedBy.Count == 0)
+            return;
+
+        var printedSignComp = EnsureComp<Content.Shared._Sunrise.Paper.PaperSignComponent>(printed);
+        printedSignComp.SignedBy = new HashSet<string>(printout.SignedBy);
+        Dirty(printed, printedSignComp);
+    }
+
     private static FaxPrintout CreateSunriseFilePrintout(
         FaxFileMessage message,
         string name,
@@ -38,7 +56,8 @@ public sealed partial class FaxSystem
             imageScale: message.ImageScale);
     }
 
-    private static FaxPrintout CreateSunriseCopyPrintout(
+    private FaxPrintout CreateSunriseCopyPrintout(
+        EntityUid sendEntity,
         PaperComponent paper,
         MetaDataComponent metadata,
         NameModifierComponent? nameModifier,
@@ -54,7 +73,8 @@ public sealed partial class FaxSystem
             paper.StampedBy,
             paper.EditingDisabled,
             imageContent: paper.ImageContent,
-            imageScale: paper.ImageScale);
+            imageScale: paper.ImageScale,
+            signedBy: GetSunrisePaperSignatures(sendEntity));
     }
 
     private void PlaceSunrisePortableFaxPrintout(EntityUid fax, EntityUid printout)
@@ -123,6 +143,8 @@ public sealed partial class FaxSystem
                     _paperSystem.TryStamp((printed, paper), stamp, printout.StampState);
                 }
             }
+
+            ApplySunriseFaxSignatures(printed, printout);
 
             paper.EditingDisabled = printout.Locked;
         }
