@@ -54,3 +54,4 @@ statsentry-total-absorbed-puddle = Игроками было убрано [color
 statsentry-player-with-most-puddle-absorb = Больше всего луж было убрано благодаря [color=white]{ $name }[/color]{ $username } - [color=white]{ $count }[/color].
 statsentry-total-captain-card-interacted = Карта капитана побывала у [color=white]{ $count }[/color] игроков.
 statsentry-total-electrocuted-count = Игроки были шокированы [color=white]{ $count }[/color] раз.
+statsentry-unknown-character = Unknown character
