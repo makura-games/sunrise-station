@@ -87,7 +87,8 @@ public sealed partial class PopupSystem : SharedPopupSystem
         EntityCoordinates coordinates,
         EntityUid? entity,
         bool recordReplay,
-        EntityUid? origin = null)
+        EntityUid? origin = null,
+        bool useDefaultStyle = false) // Sunrise added - принудительно использовать исходный стиль
     {
         if (message == null)
             return;
@@ -105,7 +106,7 @@ public sealed partial class PopupSystem : SharedPopupSystem
                 _replayRecording.RecordClientMessage(new PopupCoordinatesEvent(message, type, Timing.CurTick, GetNetCoordinates(coordinates), 0));
         }
 
-        var popupData = new WorldPopupData(message, type, coordinates, entity);
+        var popupData = new WorldPopupData(message, type, coordinates, entity, useDefaultStyle); // Sunrise edit - учитываем стиль при объединении
         if (_aliveWorldLabels.TryGetValue(popupData, out var existingLabel))
         {
             WrapAndRepeatPopup(existingLabel, popupData.Message);
@@ -114,6 +115,8 @@ public sealed partial class PopupSystem : SharedPopupSystem
 
         var label = new WorldPopupLabel(coordinates)
         {
+            UseDefaultStyle = useDefaultStyle, // Sunrise added - выбор стиля
+            Source = entity, // Sunrise added - сохраняем цель для размещения над спрайтом
             Text = message,
             Type = type,
         };
@@ -367,6 +370,9 @@ public sealed partial class PopupSystem : SharedPopupSystem
 
     public sealed class WorldPopupLabel(EntityCoordinates coordinates) : PopupLabel
     {
+        internal bool UseDefaultStyle { get; init; } // Sunrise added - исходное оформление
+        public EntityUid? Source { get; init; } // Sunrise added - у сообщений по координатам цель отсутствует
+
         /// <summary>
         /// The original EntityCoordinates of the label.
         /// </summary>
@@ -383,7 +389,8 @@ public sealed partial class PopupSystem : SharedPopupSystem
         string Message,
         PopupType Type,
         EntityCoordinates Coordinates,
-        EntityUid? Entity);
+        EntityUid? Entity,
+        bool UseDefaultStyle); // Sunrise added - разделяем стили
 
     [UsedImplicitly]
     private record struct CursorPopupData(
