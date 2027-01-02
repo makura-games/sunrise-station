@@ -3914,7 +3914,7 @@ entities:
       parent: 2
       rot: -1.5707963267948966 rad
       pos: -7.5,1.5
-- proto: RandomHumanoidSpawnerCBURNUnitEVA
+- proto: SpawnPointSunriseCBURN
   entities:
   - uid: 685
     components:
