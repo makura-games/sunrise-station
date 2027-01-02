@@ -1,6 +1,5 @@
 using Content.Shared.Clothing.Components;
 
-#pragma warning disable IDE0130
 namespace Content.Shared.Clothing.EntitySystems;
 
 /// <summary>

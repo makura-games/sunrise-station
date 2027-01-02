@@ -45,7 +45,7 @@ public sealed partial class UniformOuterClothingVisualsSystem : EntitySystem
 
     /// <summary>
     /// Пересчитывает state у всех надетых вещей с компонентом UniformOuterClothingVisualsComponent,
-    /// а также у хамелиона.
+    /// а также у хамелеона.
     /// </summary>
     private void RelayToClothing(EntityUid wearer)
     {
