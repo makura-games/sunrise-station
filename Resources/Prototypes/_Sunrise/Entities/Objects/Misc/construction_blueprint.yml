@@ -1,0 +1,31 @@
+- type: entity
+  parent: BaseItem
+  id: SunriseEngineeringConstructionBlueprint
+  name: engineering construction blueprint
+  description: A blueprint sheet used to record layouts of future structures and share them with other engineers.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Tools/blueprints.rsi
+    layers:
+    - state: icon-base
+      color: "#3b76c4"
+    - state: icon-text
+      color: "#d9ecff"
+  - type: Item
+    size: Small
+    sprite: _Sunrise/Objects/Tools/blueprints.rsi
+    inhandVisuals:
+      left:
+      - state: inhand-left-base
+        color: "#3b76c4"
+      - state: inhand-left-text
+        color: "#d9ecff"
+      right:
+      - state: inhand-right-base
+        color: "#3b76c4"
+      - state: inhand-right-text
+        color: "#d9ecff"
+  - type: ConstructionBlueprint
+  - type: Construction
+    graph: SunriseEngineeringConstructionBlueprintGraph
+    node: blueprint

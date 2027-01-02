@@ -1,0 +1,10 @@
+construction-blueprint-moving = ooc: Blueprint placement mode: LMB to place, RMB to cancel, Rotate to turn the layout.
+construction-blueprint-saved = Blueprint saved ({$count} structures)
+construction-blueprint-empty-scan = No construction ghosts nearby to record
+construction-blueprint-deployed = Projected ghosts: {$count}
+construction-blueprint-cleared = Blueprint cleared
+construction-blueprint-verb-clear = Clear blueprint
+construction-blueprint-step-paper = piece of paper
+recipe-SunriseEngineeringConstructionBlueprint-name = engineering construction blueprint
+recipe-SunriseEngineeringConstructionBlueprint-description = A blueprint sheet used to record layouts of future structures.
+construction-blueprint-moved = Blueprint placed at the new location.

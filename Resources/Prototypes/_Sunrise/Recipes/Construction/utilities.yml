@@ -1,0 +1,7 @@
+- type: construction
+  parent: BaseTool
+  id: SunriseEngineeringConstructionBlueprint
+  name: recipe-SunriseEngineeringConstructionBlueprint-name
+  description: recipe-SunriseEngineeringConstructionBlueprint-description
+  graph: SunriseEngineeringConstructionBlueprintGraph
+  targetNode: blueprint
