@@ -1,0 +1,27 @@
+- type: constructionGraph
+  id: SunriseHoverBedHolo
+  start: hoverbed
+  graph:
+  - node: hoverbed
+    entity: SunriseHoverBedHolo
+    edges:
+    - to: smart
+      steps:
+      - component: PAI
+        name: hoverbed-pai-slot
+        icon:
+          sprite: Objects/Fun/pai.rsi
+          state: pai-base
+        store: hoverbed-pai
+        doAfter: 1
+  - node: smart
+    entity: SunriseHoverBedHoloSmart
+    edges:
+    - to: hoverbed
+      steps:
+      - tool: Screwing
+        doAfter: 1
+        completed:
+        - !type:EmptyContainer
+          container: hoverbed-pai
+          pickup: true
