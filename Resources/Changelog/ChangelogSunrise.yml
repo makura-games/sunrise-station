@@ -5801,3 +5801,10 @@
     message: Отключение настроения до реворка
   id: 2114
   url: https://github.com/makura-games/sunrise-station/pull/5149
+- author: VigersRay
+  time: '2027-01-02T11:10:41.0000000+00:00'
+  changes:
+  - type: Fix
+    message: Исправлена редкая ошибка, из-за которой персонаж мог уснуть в момент окончания действия сонливости.
+  id: 2115
+  url: https://github.com/makura-games/sunrise-station/pull/5070
