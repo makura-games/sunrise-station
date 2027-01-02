@@ -452,7 +452,7 @@ public sealed partial class ExplosionSystem
                     continue;
 
                 // TODO EXPLOSIONS turn explosions into entities, and pass the the entity in as the damage origin.
-                _damageableSystem.ChangeDamage((entity, damageable), damage);
+                _damageableSystem.ChangeDamage((entity, damageable), new DamageSpecifier(damage), ignoreVariance: true); // Sunrise edit - отключение случайного разброса урона для взрывов
 
                 if (_actorQuery.HasComp(entity))
                 {
