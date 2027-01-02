@@ -1,0 +1,617 @@
+- type: startingGear
+  id: SunriseDmArenaBaseGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitTactical
+    outerClothing: ClothingOuterArmorBasic
+    head: ClothingHeadHelmetBasic
+    mask: ClothingMaskGasSecurity
+    eyes: ClothingEyesGlassesCheapSunglasses
+    gloves: ClothingHandsGlovesFingerless
+    shoes: ClothingShoesSwat
+    back: ClothingBackpack
+    pocket1: WeaponPistolM1984
+    pocket2: MagazinePistol40FMJ
+  storage:
+    back:
+    - Brutepack
+    - Ointment
+
+- type: startingGear
+  id: SunriseDmArenaSpear
+  inhand:
+  - SpearUranium
+
+- type: startingGear
+  id: SunriseDmArenaKnife
+  inhand:
+  - CombatKnife
+
+- type: startingGear
+  id: SunriseDmArenaCleaver
+  inhand:
+  - ButchCleaver
+
+- type: startingGear
+  id: SunriseDmArenaKatana
+  inhand:
+  - Katana
+
+- type: startingGear
+  id: SunriseDmArenaFireaxe
+  inhand:
+  - FireAxe
+
+- type: startingGear
+  id: SunriseDmArenaSledge
+  inhand:
+  - Sledgehammer
+
+- type: startingGear
+  id: SunriseDmArenaSabre
+  inhand:
+  - SunriseArenaCaptainSabre
+
+- type: startingGear
+  id: SunriseDmArenaEsword
+  equipment:
+    suitstorage: SunriseArenaEnergySword
+
+- type: startingGear
+  id: SunriseDmArenaInspector
+  equipment:
+    suitstorage: WeaponRevolverInspector
+  storage:
+    back:
+    - SpeedLoaderMagnumSP
+    - SpeedLoaderMagnumSP
+
+- type: startingGear
+  id: SunriseDmArenaCobra
+  equipment:
+    suitstorage: WeaponPistolCobra
+  storage:
+    back:
+    - MagazinePistolCaselessRifle
+    - MagazinePistolCaselessRifle
+
+- type: startingGear
+  id: SunriseDmArenaViper
+  equipment:
+    suitstorage: WeaponPistolViper
+  storage:
+    back:
+    - MagazinePistolHighCapacity
+    - MagazinePistolHighCapacity
+
+- type: startingGear
+  id: SunriseDmArenaPython
+  equipment:
+    suitstorage: WeaponRevolverPythonAP
+  storage:
+    back:
+    - SpeedLoaderMagnumAP
+
+- type: startingGear
+  id: SunriseDmArenaN1984
+  equipment:
+    suitstorage: SunriseArenaWeaponPistolN1984
+  storage:
+    back:
+    - MagazinePistol
+    - MagazinePistol
+
+- type: startingGear
+  id: SunriseDmArenaEnforcer
+  equipment:
+    suitstorage: WeaponShotgunEnforcer
+  storage:
+    back:
+    - BoxLethalshot
+    - BoxLethalshot
+
+- type: startingGear
+  id: SunriseDmArenaKammerer
+  equipment:
+    suitstorage: WeaponShotgunKammerer
+  storage:
+    back:
+    - BoxLethalshot
+    - BoxShotgunSlug
+
+- type: startingGear
+  id: SunriseDmArenaBulldog
+  equipment:
+    suitstorage: WeaponShotgunBulldog
+  storage:
+    back:
+    - MagazineShotgun
+    - MagazineShotgun
+
+- type: startingGear
+  id: SunriseDmArenaWt550
+  equipment:
+    suitstorage: WeaponSubMachineGunWt550
+  storage:
+    back:
+    - MagazinePistolSubMachineGunTopMountedSP
+    - MagazinePistolSubMachineGunTopMountedSP
+
+- type: startingGear
+  id: SunriseDmArenaDrozd
+  equipment:
+    suitstorage: WeaponSubMachineGunDrozd
+  storage:
+    back:
+    - MagazinePistolSubMachineGunSP
+    - MagazinePistolSubMachineGunSP
+
+- type: startingGear
+  id: SunriseDmArenaMosin
+  equipment:
+    suitstorage: WeaponSniperMosin
+  storage:
+    back:
+    - SpeedLoaderHeavyRifleRFMJ
+    - SpeedLoaderHeavyRifleRFMJ
+    - ClothingHeadHatUshanka
+    - DrinkVodkaBottleFull
+
+- type: startingGear
+  id: SunriseDmArenaLasercarbine
+  equipment:
+    suitstorage: WeaponLaserCarbine
+
+- type: startingGear
+  id: SunriseDmArenaAkms
+  equipment:
+    suitstorage: WeaponRifleAk
+  storage:
+    back:
+    - MagazineLightRifleSP
+    - MagazineLightRifleSP
+
+- type: startingGear
+  id: SunriseDmArenaEstoc
+  equipment:
+    suitstorage: WeaponRifleEstoc
+  storage:
+    back:
+    - MagazineRifleSP
+    - MagazineRifleSP
+
+- type: startingGear
+  id: SunriseDmArenaLecter
+  equipment:
+    suitstorage: WeaponRifleLecter
+  storage:
+    back:
+    - MagazineRifleSP
+    - MagazineRifleSP
+    - MagazineRifleIncendiary
+
+- type: startingGear
+  id: SunriseDmArenaVestBp
+  equipment:
+    outerClothing: ClothingOuterArmorBulletproof
+
+- type: startingGear
+  id: SunriseDmArenaVestRefl
+  equipment:
+    outerClothing: ClothingOuterArmorReflective
+
+- type: startingGear
+  id: SunriseDmArenaVestRiot
+  equipment:
+    outerClothing: ClothingOuterArmorRiot
+
+- type: startingGear
+  id: SunriseDmArenaVestCarapace
+  equipment:
+    outerClothing: ClothingOuterArmorCaptainCarapace
+
+- type: startingGear
+  id: SunriseDmArenaHelmRiot
+  equipment:
+    head: ClothingHeadHelmetRiot
+
+- type: startingGear
+  id: SunriseDmArenaHelmSwat
+  equipment:
+    head: ClothingHeadHelmetSwat
+
+- type: startingGear
+  id: SunriseDmArenaShield
+  inhand:
+  - SunriseArenaRiotShield
+
+- type: startingGear
+  id: SunriseDmArenaAmPistol
+  storage:
+    back:
+    - MagazinePistol40FMJ
+    - MagazinePistol40FMJ
+
+- type: startingGear
+  id: SunriseDmArenaAmBuckshot
+  storage:
+    back:
+    - BoxLethalshot
+
+- type: startingGear
+  id: SunriseDmArenaAmSlugs
+  storage:
+    back:
+    - BoxShotgunSlug
+
+- type: startingGear
+  id: SunriseDmArenaAmViper
+  storage:
+    back:
+    - MagazinePistolHighCapacity
+    - MagazinePistolHighCapacity
+
+- type: startingGear
+  id: SunriseDmArenaAmCobra
+  storage:
+    back:
+    - MagazinePistolCaselessRifle
+    - MagazinePistolCaselessRifle
+
+- type: startingGear
+  id: SunriseDmArenaAmN1984
+  storage:
+    back:
+    - MagazinePistol
+    - MagazinePistol
+
+- type: startingGear
+  id: SunriseDmArenaAmRevolver
+  storage:
+    back:
+    - SpeedLoaderMagnumSP
+    - SpeedLoaderMagnumSP
+
+- type: startingGear
+  id: SunriseDmArenaAmIncendiary
+  storage:
+    back:
+    - MagazineRifleIncendiary
+
+- type: startingGear
+  id: SunriseDmArenaAmBulldog
+  storage:
+    back:
+    - MagazineShotgun
+    - MagazineShotgun
+
+- type: startingGear
+  id: SunriseDmArenaAmDrozd
+  storage:
+    back:
+    - MagazinePistolSubMachineGunSP
+    - MagazinePistolSubMachineGunSP
+
+- type: startingGear
+  id: SunriseDmArenaAmWt550
+  storage:
+    back:
+    - MagazinePistolSubMachineGunTopMountedSP
+    - MagazinePistolSubMachineGunTopMountedSP
+
+- type: startingGear
+  id: SunriseDmArenaAmMosin
+  storage:
+    back:
+    - SpeedLoaderHeavyRifleRFMJ
+    - SpeedLoaderHeavyRifleRFMJ
+
+- type: startingGear
+  id: SunriseDmArenaAmAkms
+  storage:
+    back:
+    - MagazineLightRifleSP
+    - MagazineLightRifleSP
+
+- type: startingGear
+  id: SunriseDmArenaAmRifle
+  storage:
+    back:
+    - MagazineRifleSP
+    - MagazineRifleSP
+
+- type: startingGear
+  id: SunriseDmArenaSmoke
+  storage:
+    back:
+    - SmokeGrenade
+
+- type: startingGear
+  id: SunriseDmArenaGauze
+  storage:
+    back:
+    - Gauze
+
+- type: startingGear
+  id: SunriseDmArenaBrutepack
+  storage:
+    back:
+    - Brutepack
+
+- type: startingGear
+  id: SunriseDmArenaOintment
+  storage:
+    back:
+    - Ointment
+
+- type: startingGear
+  id: SunriseDmArenaBlood
+  storage:
+    back:
+    - Bloodpack
+
+- type: startingGear
+  id: SunriseDmArenaKitBasic
+  storage:
+    back:
+    - MedkitFilled
+
+- type: startingGear
+  id: SunriseDmArenaKitBrute
+  storage:
+    back:
+    - MedkitBruteFilled
+
+- type: startingGear
+  id: SunriseDmArenaKitBurn
+  storage:
+    back:
+    - MedkitBurnFilled
+
+- type: startingGear
+  id: SunriseDmArenaKitCombat
+  storage:
+    back:
+    - MedkitCombatFilled
+
+- type: startingGear
+  id: SunriseDmArenaKitUniversal
+  storage:
+    back:
+    - MedkitUniversalFilled
+
+- type: startingGear
+  id: SunriseDmArenaMinistim
+  storage:
+    back:
+    - StimpackMini
+
+- type: startingGear
+  id: SunriseDmArenaPenEmergency
+  storage:
+    back:
+    - EmergencyMedipen
+
+- type: startingGear
+  id: SunriseDmArenaPenCombat
+  storage:
+    back:
+    - CombatMedipen
+
+- type: startingGear
+  id: SunriseDmArenaGlow
+  storage:
+    back:
+    - GlowstickRed
+
+- type: startingGear
+  id: SunriseDmArenaCowboy
+  equipment:
+    head: ClothingHeadHatCowboyBrown
+
+- type: startingGear
+  id: SunriseDmArenaSombrero
+  equipment:
+    head: ClothingHeadHatSombrero
+
+- type: startingGear
+  id: SunriseDmArenaPirate
+  equipment:
+    head: ClothingHeadHatPirate
+
+- type: startingGear
+  id: SunriseDmArenaDuck
+  inhand:
+  - ToyRubberDuck
+
+- type: startingGear
+  id: SunriseDmArenaToysword
+  inhand:
+  - ToySword
+
+- type: startingGear
+  id: SunriseDmArenaBeer
+  storage:
+    back:
+    - DrinkBeerBottleFull
+
+- type: startingGear
+  id: SunriseDmArenaTophat
+  equipment:
+    head: ClothingHeadHatTophat
+
+- type: startingGear
+  id: SunriseDmArenaFez
+  equipment:
+    head: ClothingHeadHatFez
+
+- type: startingGear
+  id: SunriseDmArenaWitch
+  equipment:
+    head: ClothingHeadHatWitch
+
+- type: startingGear
+  id: SunriseDmArenaPumpkin
+  equipment:
+    head: ClothingHeadHatPumpkin
+
+- type: startingGear
+  id: SunriseDmArenaBunny
+  equipment:
+    head: ClothingHeadHatBunny
+
+- type: startingGear
+  id: SunriseDmArenaSanta
+  equipment:
+    head: ClothingHeadHatSantahat
+
+- type: startingGear
+  id: SunriseDmArenaLizard
+  inhand:
+  - PlushieLizard
+
+- type: startingGear
+  id: SunriseDmArenaHorn
+  inhand:
+  - BikeHorn
+
+- type: startingGear
+  id: SunriseDmArenaClown
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitClown
+    mask: ClothingMaskClown
+    shoes: ClothingShoesClownLarge
+  storage:
+    back:
+    - BikeHorn
+
+- type: startingGear
+  id: SunriseDmArenaDeagle
+  equipment:
+    suitstorage: WeaponPistolDeagle
+  storage:
+    back:
+    - MagazineMagnum
+    - MagazineMagnum
+
+- type: startingGear
+  id: SunriseDmArenaUzi
+  equipment:
+    suitstorage: SunriseWeaponSubMachineGunUzi
+  storage:
+    back:
+    - MagazinePistolSubMachineGun
+    - MagazinePistolSubMachineGun
+
+- type: startingGear
+  id: SunriseDmArenaSiar
+  equipment:
+    suitstorage: WeaponSIAR52
+  storage:
+    back:
+    - MagazinePistolSubMachineGunCaselessExtended
+    - MagazinePistolSubMachineGunCaselessExtended
+
+- type: startingGear
+  id: SunriseDmArenaM16
+  equipment:
+    suitstorage: WeaponRifleM16A4
+  storage:
+    back:
+    - MagazineRifleSP
+    - MagazineRifleSP
+
+- type: startingGear
+  id: SunriseDmArenaVestElite
+  equipment:
+    outerClothing: ClothingOuterVestWebElite
+
+- type: startingGear
+  id: SunriseDmArenaShieldBullet
+  inhand:
+  - SunriseArenaRiotBulletShield
+
+- type: startingGear
+  id: SunriseDmArenaShieldLaser
+  inhand:
+  - SunriseArenaRiotLaserShield
+
+- type: startingGear
+  id: SunriseDmArenaShieldEnergy
+  inhand:
+  - SunriseArenaEnergyShield
+
+- type: startingGear
+  id: SunriseDmArenaDomeBelt
+  equipment:
+    belt: SunriseArenaEnergyDomeGenerator
+
+- type: startingGear
+  id: SunriseDmArenaAmBulldogSlug
+  storage:
+    back:
+    - MagazineShotgunSlug
+    - MagazineShotgunSlug
+
+- type: startingGear
+  id: SunriseDmArenaAmUzi
+  storage:
+    back:
+    - MagazinePistolSubMachineGun
+    - MagazinePistolSubMachineGun
+
+- type: startingGear
+  id: SunriseDmArenaAmSiar
+  storage:
+    back:
+    - MagazinePistolSubMachineGunCaselessExtended
+    - MagazinePistolSubMachineGunCaselessExtended
+
+- type: startingGear
+  id: SunriseDmArenaAmDeagle
+  storage:
+    back:
+    - MagazineMagnum
+    - MagazineMagnum
+
+- type: startingGear
+  id: SunriseDmArenaPenPyra
+  storage:
+    back:
+    - PyraAutoInjector
+
+- type: startingGear
+  id: SunriseDmArenaPenPunct
+  storage:
+    back:
+    - PunctAutoInjector
+
+- type: startingGear
+  id: SunriseDmArenaVp78
+  equipment:
+    suitstorage: WeaponPistolVP78
+  storage:
+    back:
+    - MagazinePistol40FMJ
+
+- type: startingGear
+  id: SunriseDmArenaP90
+  equipment:
+    suitstorage: WeaponSubMachineGunP90
+  storage:
+    back:
+    - MagazineP90
+    - MagazineP90
+
+- type: startingGear
+  id: SunriseDmArenaAmVp78
+  storage:
+    back:
+    - MagazinePistol40FMJ
+    - MagazinePistol40FMJ
+
+- type: startingGear
+  id: SunriseDmArenaAmP90
+  storage:
+    back:
+    - MagazineP90
+    - MagazineP90

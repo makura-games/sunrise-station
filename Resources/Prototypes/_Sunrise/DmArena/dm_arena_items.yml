@@ -1,0 +1,73 @@
+- type: entity
+  id: SunriseArenaCaptainSabre
+  suffix: Sunrise
+  parent: CaptainSabre
+  components:
+  - type: Reflect
+    reflectProb: 0.2
+
+- type: entity
+  id: SunriseArenaEnergySword
+  suffix: Sunrise
+  parent: EnergySword
+  components:
+  - type: Reflect
+    reflectProb: 0.15
+
+- type: entity
+  id: SunriseArenaRiotShield
+  suffix: Sunrise
+  parent: RiotShield
+  components:
+  - type: Blocking
+    passiveBlockModifier:
+      flatReductions:
+        Blunt: 7
+        Slash: 6
+        Piercing: 3
+        Heat: 3
+
+- type: entity
+  id: SunriseArenaRiotLaserShield
+  suffix: Sunrise
+  parent: RiotLaserShield
+  components:
+  - type: Blocking
+    passiveBlockModifier:
+      flatReductions:
+        Blunt: 3
+        Slash: 4
+        Piercing: 3
+        Heat: 10
+  - type: Reflect
+    reflectProb: 0.1
+
+- type: entity
+  id: SunriseArenaEnergyShield
+  suffix: Sunrise
+  parent: EnergyShield
+  components:
+  - type: Blocking
+    passiveBlockModifier:
+      flatReductions:
+        Blunt: 2
+        Slash: 2
+        Piercing: 5
+        Heat: 12
+      coefficients:
+        Heat: 0.7
+  - type: Reflect
+    reflectProb: 0.65
+
+- type: entity
+  id: SunriseArenaRiotBulletShield
+  suffix: Sunrise
+  parent: RiotBulletShield
+  components:
+  - type: Blocking
+    passiveBlockModifier:
+      flatReductions:
+        Blunt: 4
+        Slash: 3
+        Piercing: 10
+        Heat: 3

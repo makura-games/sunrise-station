@@ -8,6 +8,7 @@ using Content.Shared.Database;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Humanoid;
 using Content.Shared.Players;
+using Content.Shared._Sunrise.DmArena; // Sunrise-Edit
 using JetBrains.Annotations;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -190,6 +191,11 @@ public sealed partial class AntagSelectionSystem
         // No ghosts!!!
         if (HasComp<GhostComponent>(uid))
             return false;
+
+        // Sunrise-Start
+        if (HasComp<DmArenaFighterComponent>(uid))
+            return false;
+        // Sunrise-End
 
         if (!def.AllowNonHumans && !HasComp<HumanoidProfileComponent>(uid))
             return false;
