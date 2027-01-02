@@ -57,6 +57,9 @@
   id: JugBluespace
   description: Uses bluespace technology to contain an impossible amount of liquid.
   components:
+    - type: Solution
+      solution:
+        maxVol: 3600
     - type: Sprite
       sprite: _Sunrise/Objects/Specific/Chemistry/jug_bluespace.rsi
       layers:
