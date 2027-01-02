@@ -20,6 +20,7 @@ public sealed partial class StationAiSystem : SharedStationAiSystem
         base.Initialize();
         InitializeAirlock();
         InitializePowerToggle();
+        InitializeWarp(); // Sunrise-add перейти к месту клика для ИИ
 
         SubscribeLocalEvent<StationAiOverlayComponent, LocalPlayerAttachedEvent>(OnAiAttached);
         SubscribeLocalEvent<StationAiOverlayComponent, LocalPlayerDetachedEvent>(OnAiDetached);
@@ -90,6 +91,7 @@ public sealed partial class StationAiSystem : SharedStationAiSystem
     public override void Shutdown()
     {
         base.Shutdown();
+        ShutdownWarp(); // Sunrise-add перейти к месту клика для ИИ
         _overlayMgr.RemoveOverlay<StationAiOverlay>();
     }
 }

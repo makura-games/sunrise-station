@@ -24,6 +24,7 @@ public sealed partial class PowerMonitoringWindow : FancyWindow
     private NetEntity? _focusEntity;
 
     public event Action<NetEntity?, PowerMonitoringConsoleGroup>? SendPowerMonitoringConsoleMessageAction;
+    public event Action<EntityCoordinates>? MapClicked; // Sunrise-add перейти к месту клика для ИИ
 
     private Dictionary<PowerMonitoringConsoleGroup, (SpriteSpecifier.Texture, Color)> _groupBlips = new()
     {
@@ -44,6 +45,7 @@ public sealed partial class PowerMonitoringWindow : FancyWindow
 
         // Set trackable entity selected action
         NavMap.TrackedEntitySelectedAction += SetTrackedEntityFromNavMap;
+        NavMap.MapClickedAction += OnNavMapClicked; // Sunrise-add перейти к месту клика для ИИ
 
         // Update nav map
         NavMap.ForceNavMapUpdate();
@@ -62,6 +64,13 @@ public sealed partial class PowerMonitoringWindow : FancyWindow
         ShowMVCable.OnToggled += _ => OnShowCableToggled(PowerMonitoringConsoleLineGroup.MediumVoltage);
         ShowLVCable.OnToggled += _ => OnShowCableToggled(PowerMonitoringConsoleLineGroup.Apc);
     }
+
+    // Sunrise-start перейти к месту клика для ИИ
+    private void OnNavMapClicked(EntityCoordinates coordinates)
+    {
+        MapClicked?.Invoke(coordinates);
+    }
+    // Sunrise-end
 
     public void SetEntity(EntityUid uid)
     {

@@ -2,6 +2,10 @@ using Content.Client.Pinpointer.UI;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Timing;
+// Sunrise-start перейти к месту клика для ИИ
+using Robust.Shared.Map;
+using Robust.Shared.Localization;
+// Sunrise-end
 
 namespace Content.Client.Medical.CrewMonitoring;
 
@@ -9,6 +13,7 @@ public sealed partial class CrewMonitoringNavMapControl : NavMapControl
 {
     public NetEntity? Focus;
     public Dictionary<NetEntity, string> LocalizedNames = new();
+    public event Action<EntityCoordinates>? MapClicked; // Sunrise-add перейти к месту клика для ИИ
 
     private Label _trackedEntityLabel;
     private PanelContainer _trackedEntityPanel;
@@ -42,6 +47,7 @@ public sealed partial class CrewMonitoringNavMapControl : NavMapControl
 
         _trackedEntityPanel.AddChild(_trackedEntityLabel);
         this.AddChild(_trackedEntityPanel);
+        MapClickedAction += coords => MapClicked?.Invoke(coords); // Sunrise-add перейти к месту клика для ИИ
     }
 
     protected override void FrameUpdate(FrameEventArgs args)

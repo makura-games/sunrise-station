@@ -29,6 +29,7 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
     private int? _focusNetId;
 
     private bool _autoScrollActive = false;
+    public event Action<EntityCoordinates>? MapClicked; // Sunrise-add перейти к месту клика для ИИ
 
     private readonly Color _unfocusedDeviceColor = Color.DimGray;
     private ProtoId<NavMapBlipPrototype> _navMapConsoleProtoId = "NavMapConsole";
@@ -74,6 +75,10 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
 
         // Set trackable entity selected action
         NavMap.TrackedEntitySelectedAction += SetTrackedEntityFromNavMap;
+        // Sunrise-start перейти к месту клика для ИИ
+        NavMap.MapClickedAction += OnNavMapClicked;
+        MapClicked += userInterface.SendMapClicked;
+        // Sunrise-end
 
         // Update nav map
         NavMap.ForceNavMapUpdate();
@@ -85,6 +90,7 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
         ShowPipeNetwork.OnToggled += _ => OnShowPipeNetworkToggled();
         ShowGasPipeSensors.OnToggled += _ => OnShowGasPipeSensors();
 
+
         // Set nav map colors
         if (!_entManager.TryGetComponent<AtmosMonitoringConsoleComponent>(_owner, out var console))
             return;
@@ -95,6 +101,13 @@ public sealed partial class AtmosMonitoringConsoleWindow : FancyWindow
         // Initalize
         UpdateUI(consoleCoords, Array.Empty<AtmosMonitoringConsoleEntry>());
     }
+
+    // Sunrise-start перейти к месту клика для ИИ
+    private void OnNavMapClicked(EntityCoordinates coordinates)
+    {
+        MapClicked?.Invoke(coordinates);
+    }
+    // Sunrise-end
 
     #region Toggle handling
 

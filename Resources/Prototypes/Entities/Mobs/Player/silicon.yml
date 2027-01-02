@@ -38,6 +38,7 @@
     actions:
     - ActionJumpToCore
     - ActionAIViewLaws
+    - ActionAIWarp # Sunrise-add  перейти к месту клика для ИИ
     # Sunrise-AIVoice-Edit-Start
     - ActionChangeBorgVoice
   - type: BorgVoice

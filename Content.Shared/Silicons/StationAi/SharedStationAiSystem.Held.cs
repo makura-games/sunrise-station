@@ -6,6 +6,7 @@ using Content.Shared.Verbs;
 using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
 using System.Diagnostics.CodeAnalysis;
+using Robust.Shared.Localization; // Sunrise-add перейти к месту клика для ИИ
 
 namespace Content.Shared.Silicons.StationAi;
 
@@ -25,6 +26,7 @@ public abstract partial class SharedStationAiSystem
         SubscribeLocalEvent<StationAiHeldComponent, InteractionAttemptEvent>(OnHeldInteraction);
         SubscribeLocalEvent<StationAiHeldComponent, AttemptRelayActionComponentChangeEvent>(OnHeldRelay);
         SubscribeLocalEvent<StationAiHeldComponent, JumpToCoreEvent>(OnCoreJump);
+        SubscribeLocalEvent<StationAiHeldComponent, StationAiOpenWarpActionEvent>(OnOpenWarpAction); // Sunrise-add перейти к месту клика для ИИ
 
         SubscribeLocalEvent<StationAiHeldComponent, TryGetIdentityShortInfoEvent>(OnTryGetIdentityShortInfo);
     }
@@ -109,6 +111,13 @@ public abstract partial class SharedStationAiSystem
 
         args.Target = core.Comp?.RemoteEntity;
     }
+
+    // Sunrise-start перейти к месту клика для ИИ
+    protected virtual void OnOpenWarpAction(Entity<StationAiHeldComponent> ent, ref StationAiOpenWarpActionEvent args)
+    {
+        args.Handled = true;
+    }
+    // Sunrise-end
 
     private void OnRadialMessage(StationAiRadialMessage ev)
     {
