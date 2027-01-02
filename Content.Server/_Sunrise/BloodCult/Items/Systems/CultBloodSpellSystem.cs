@@ -4,6 +4,7 @@ using Content.Server.Hands.Systems;
 using Content.Server.Popups;
 using Content.Shared._Sunrise.BloodCult.Components;
 using Content.Shared._Sunrise.BloodCult.Items;
+using Content.Shared._Sunrise.Hands;
 using Content.Shared.Body.Components;
 using Content.Shared.Body.Systems;
 using Content.Shared.Chemistry.Components;
@@ -16,7 +17,6 @@ using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
 using Content.Shared.Fluids.Components;
 using Content.Shared.Hands;
-using Content.Shared.Hands.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Popups;
@@ -38,6 +38,7 @@ public sealed partial class CultBloodSpellSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audioSystem = default!;
     [Dependency] private BloodstreamSystem _bloodstreamSystem = default!;
     [Dependency] private DamageableSystem _damageableSystem = default!;
+    [Dependency] private HandSpellSystem _spells = default!;
     [Dependency] private HandsSystem _handsSystem = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
     [Dependency] private PopupSystem _popupSystem = default!;
@@ -50,8 +51,7 @@ public sealed partial class CultBloodSpellSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<CultBloodSpellComponent, GotUnequippedHandEvent>(OnGotUnequippedHand);
-        SubscribeLocalEvent<BloodBoltBarrageComponent, GotUnequippedHandEvent>(OnGotUnequippedHand);
+        SubscribeLocalEvent<BloodBoltBarrageComponent, HandSpellDispelledEvent>(OnBarrageDispelled);
         SubscribeLocalEvent<BloodBoltBarrageComponent, ShotAttemptedEvent>(BarrageShotAttempt);
         SubscribeLocalEvent<BloodBoltBarrageComponent, GunShotEvent>(BarrageShot);
         SubscribeLocalEvent<CultBloodSpellComponent, AfterInteractEvent>(OnInteractEvent);
@@ -67,43 +67,25 @@ public sealed partial class CultBloodSpellSystem : EntitySystem
 
     private void BarrageShotAttempt(Entity<BloodBoltBarrageComponent> entity, ref ShotAttemptedEvent args)
     {
-        if (!TryComp<HandsComponent>(args.User, out var handsComponent))
-            return;
-
-        var currentHand = _handsSystem.GetActiveHand((args.User, handsComponent));
-
-        if (currentHand == null)
-            return;
-
-        var enumerateHands = _handsSystem.EnumerateHands((args.User, handsComponent));
-
-        var otherHand = enumerateHands.FirstOrDefault(hand => hand != currentHand);
-
-        if (otherHand == null || !_handsSystem.CanPickupToHand(args.User, entity.Owner, otherHand))
+        if (!_spells.IsActive(entity.Owner) || _handsSystem.GetActiveItem(args.User) != entity.Owner)
         {
-            _popupSystem.PopupEntity($"Рука занята",
-                args.User,
-                args.User,
-                PopupType.Large);
+            args.Cancel();
+            return;
+        }
+
+        if (!_handsSystem.TryGetEmptyHand(args.User, out var otherHand) ||
+            !_handsSystem.CanPickupToHand(args.User, entity.Owner, otherHand))
+        {
+            _popupSystem.PopupEntity("Рука занята", args.User, args.User, PopupType.Large);
             args.Cancel();
         }
     }
 
     private void BarrageShot(Entity<BloodBoltBarrageComponent> entity, ref GunShotEvent args)
     {
-        if (!TryComp<HandsComponent>(args.User, out var handsComponent))
-            return;
-
-        var currentHand = _handsSystem.GetActiveHand(args.User);
-
-        if (currentHand == null)
-            return;
-
-        var otherHand = handsComponent.Hands.FirstOrDefault(h => h.Key != currentHand);
-
-        _handsSystem.TryPickup(args.User, entity.Owner, otherHand.Key, checkActionBlocker: false);
-
-        _handsSystem.SetActiveHand(args.User, otherHand.Key);
+        if (_handsSystem.TryGetEmptyHand(args.User, out var otherHand) &&
+            _spells.TryReequip(entity.Owner, args.User, otherHand))
+            _handsSystem.SetActiveHand(args.User, otherHand);
     }
 
     private void OnExamine(EntityUid uid, CultBloodSpellComponent component, ExaminedEvent args)
@@ -116,7 +98,7 @@ public sealed partial class CultBloodSpellSystem : EntitySystem
 
     private void OnCreateOrb(EntityUid uid, CultBloodSpellComponent component, CountSelectorMessage args)
     {
-        if (!TryComp<BloodCultistComponent>(args.Actor, out var comp))
+        if (!_spells.IsActive(uid) || !TryComp<BloodCultistComponent>(args.Actor, out var comp))
             return;
 
         var count = Math.Max(component.BloodOrbMinCost, args.Count);
@@ -134,7 +116,7 @@ public sealed partial class CultBloodSpellSystem : EntitySystem
         CultBloodSpellComponent component,
         CultBloodSpellCreateOrbBuiMessage args)
     {
-        if (!TryComp<BloodCultistComponent>(args.Actor, out var comp))
+        if (!_spells.IsActive(uid) || !TryComp<BloodCultistComponent>(args.Actor, out var comp))
             return;
 
         _ui.OpenUi(uid, CountSelectorUIKey.Key, args.Actor);
@@ -144,7 +126,7 @@ public sealed partial class CultBloodSpellSystem : EntitySystem
         CultBloodSpellComponent component,
         CultBloodSpellCreateBloodSpearBuiMessage args)
     {
-        if (!TryComp<BloodCultistComponent>(args.Actor, out var comp))
+        if (!_spells.IsActive(uid) || !TryComp<BloodCultistComponent>(args.Actor, out var comp))
             return;
 
         if (comp.BloodCharges < component.BloodSpearCost)
@@ -164,21 +146,32 @@ public sealed partial class CultBloodSpellSystem : EntitySystem
         CultBloodSpellComponent component,
         CultBloodSpellCreateBloodBoltBarrageBuiMessage args)
     {
-        if (!TryComp<BloodCultistComponent>(args.Actor, out var comp))
+        if (!_spells.IsActive(uid) || !TryComp<BloodCultistComponent>(args.Actor, out var comp))
             return;
 
-        if (comp.BloodCharges < component.BloodBoltBarrageCost)
+        if (comp.BloodCharges < component.BloodBoltBarrageCost ||
+            !_handsSystem.IsHolding(args.Actor, uid, out var hand))
             return;
 
-        var bloodBoltBarrage = Spawn(component.BloodBoltBarrageSpawnId, _transformSystem.GetMapCoordinates(uid));
         _handsSystem.TryDrop(args.Actor, uid, checkActionBlocker: false);
-        _handsSystem.TryPickup(args.Actor, bloodBoltBarrage, checkActionBlocker: false);
-        comp.BloodCharges -= component.BloodBoltBarrageCost;
+        var barrage = Spawn(component.BloodBoltBarrageSpawnId, MapCoordinates.Nullspace);
+        if (!TryComp<BloodBoltBarrageComponent>(barrage, out var spell) ||
+            !TryComp<BasicEntityAmmoProviderComponent>(barrage, out var ammo) ||
+            ammo.Count is not > 0 ||
+            !_handsSystem.TryPickup(args.Actor, barrage, hand, checkActionBlocker: false, animate: false))
+        {
+            QueueDel(barrage);
+            return;
+        }
+
+        spell.InitialCount = ammo.Count.Value;
+        spell.PaidCost = component.BloodBoltBarrageCost;
+        comp.BloodCharges -= spell.PaidCost;
     }
 
     private void OnUseInHand(EntityUid uid, CultBloodSpellComponent component, UseInHandEvent args)
     {
-        if (!TryComp<BloodCultistComponent>(args.User, out _) || !TryComp<ActorComponent>(args.User, out var actor))
+        if (!_spells.IsActive(uid) || !TryComp<BloodCultistComponent>(args.User, out _) || !TryComp<ActorComponent>(args.User, out var actor))
             return;
 
         _ui.OpenUi(uid, CultBloodSpellUiKey.Key, actor.PlayerSession);
@@ -186,7 +179,7 @@ public sealed partial class CultBloodSpellSystem : EntitySystem
 
     private void OnInteractEvent(EntityUid uid, CultBloodSpellComponent component, AfterInteractEvent args)
     {
-        if (!args.CanReach || args.Handled)
+        if (!args.CanReach || args.Handled || !_spells.IsActive(uid))
             return;
 
         if (!TryComp(uid, out UseDelayComponent? useDelay) || _useDelay.IsDelayed((uid, useDelay)))
@@ -419,28 +412,15 @@ public sealed partial class CultBloodSpellSystem : EntitySystem
         return true;
     }
 
-    private void OnGotUnequippedHand(EntityUid uid, CultBloodSpellComponent component, GotUnequippedHandEvent args)
+    private void OnBarrageDispelled(Entity<BloodBoltBarrageComponent> ent, ref HandSpellDispelledEvent args)
     {
-        var xform = Transform(uid);
-        if (xform.ParentUid == args.User)
+        if (ent.Comp.InitialCount <= 0 ||
+            !TryComp<BloodCultistComponent>(args.Holder, out var cultist) ||
+            !TryComp<BasicEntityAmmoProviderComponent>(ent.Owner, out var ammo) ||
+            ammo.Count is not > 0)
             return;
 
-        QueueDel(uid);
-    }
-
-    private void OnGotUnequippedHand(EntityUid uid, BloodBoltBarrageComponent component, GotUnequippedHandEvent args)
-    {
-        var xform = Transform(uid);
-        if (xform.ParentUid == args.User)
-            return;
-
-        if (TryComp<BloodCultistComponent>(args.User, out var cultistComponent) &&
-            TryComp<BasicEntityAmmoProviderComponent>(uid, out var ammoProviderComponent) &&
-            ammoProviderComponent.Count != null)
-        {
-            cultistComponent.BloodCharges += (FixedPoint2) ammoProviderComponent.Count * component.ShotCost;
-        }
-
-        QueueDel(uid);
+        var remaining = Math.Min(ammo.Count.Value, ent.Comp.InitialCount);
+        cultist.BloodCharges += ent.Comp.PaidCost * remaining / (FixedPoint2) ent.Comp.InitialCount;
     }
 }

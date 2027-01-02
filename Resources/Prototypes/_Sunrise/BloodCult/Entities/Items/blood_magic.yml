@@ -7,10 +7,11 @@
     sprite: _Sunrise/BloodCult/Entities/blood_magic.rsi
     state: icon
   - type: CultBloodSpell
+  - type: HandSpell
   - type: UseDelay
     delay: 3
   - type: Item
-    size: Ginormous
+    size: Colossal
     inhandVisuals:
       left:
       - state: inhand-left
