@@ -4,9 +4,8 @@ namespace Content.Shared._Sunrise.TTS;
 
 [Serializable, NetSerializable]
 // ReSharper disable once InconsistentNaming
-public sealed class PlayTTSEvent : EntityEventArgs
+public sealed class PlayTTSEvent : TtsTransferEvent
 {
-    public byte[] Data { get; }
     public NetEntity? SourceUid { get; }
     public bool IsRadio { get; }
     public float VolumeModifier { get; set; }

@@ -1,3 +1,4 @@
+using Content.Shared._Sunrise.TTS;
 using Robust.Shared.Serialization;
 using Robust.Shared.Map;
 
@@ -12,18 +13,17 @@ public struct MultiSpeakerTtsSource(MapCoordinates coordinates, float volumeModi
 }
 
 [Serializable, NetSerializable]
-public sealed class PlayMultiSpeakerTTSEvent : EntityEventArgs
+public sealed class PlayMultiSpeakerTTSEvent : TtsTransferEvent
 {
     public List<MultiSpeakerTtsSource> Speakers { get; }
-    public byte[] SoundData { get; }
     public float? VolumeModifier { get; }
     public float? MaxDistance { get; }
     public bool IsRadio { get; }
 
-    public PlayMultiSpeakerTTSEvent(List<MultiSpeakerTtsSource> speakers, byte[] soundData, float? volumeModifier = null, float? maxDistance = null, bool isRadio = false)
+    public PlayMultiSpeakerTTSEvent(List<MultiSpeakerTtsSource> speakers, byte[] data, float? volumeModifier = null, float? maxDistance = null, bool isRadio = false)
     {
         Speakers = speakers;
-        SoundData = soundData;
+        Data = data;
         VolumeModifier = volumeModifier;
         MaxDistance = maxDistance;
         IsRadio = isRadio;

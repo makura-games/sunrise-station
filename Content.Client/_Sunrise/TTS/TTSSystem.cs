@@ -330,7 +330,7 @@ public sealed partial class TTSSystem : EntitySystem
         if (_volume == 0)
             return;
 
-        var stream = LoadTtsAudioStream(ev.SoundData);
+        var stream = LoadTtsAudioStream(ev.Data);
 
         if (stream == null)
             return;
