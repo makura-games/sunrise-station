@@ -3,7 +3,7 @@ using Content.Shared._Sunrise.InteractionsPanel.Data.Prototypes;
 
 namespace Content.Server._Sunrise.InteractionsPanel;
 
-public partial class InteractionsPanel
+public sealed partial class InteractionsPanelSystem
 {
     public bool CheckAllAppearConditions(InteractionPrototype interaction, EntityUid initiator, EntityUid target)
     {

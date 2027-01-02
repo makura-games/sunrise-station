@@ -3,7 +3,7 @@
                x:Class="Content.Client._Sunrise.InteractionsPanel.InteractionsUIWindow"
                xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
                xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
-               Title="Interactions Panel"
+               Title="{Loc 'interactions-panel-window-title'}"
                MinSize="475 600"
                SetSize="475 600">
 

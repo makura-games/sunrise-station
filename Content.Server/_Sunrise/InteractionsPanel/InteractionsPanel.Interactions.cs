@@ -20,7 +20,8 @@ using Content.Shared.IdentityManagement;
 
 namespace Content.Server._Sunrise.InteractionsPanel;
 
-public partial class InteractionsPanel
+public sealed partial class InteractionsPanelSystem
+
 {
     [Dependency] private PlayerCacheManager _playerCacheManager = default!;
 
@@ -32,7 +33,6 @@ public partial class InteractionsPanel
                 subs.Event<InteractionMessage>(OnInteractionMessageReceived);
             });
 
-        SubscribeLocalEvent<InteractionsComponent, GetVerbsEvent<AlternativeVerb>>(AddInteractionsVerb);
         SubscribeLocalEvent<InteractionsComponent, ComponentInit>(OnInteractionsComponentInit);
 
         SubscribeLocalEvent<InteractionsComponent, ClothingDidEquippedEvent>(ClothingDidEquipped);
@@ -43,7 +43,7 @@ public partial class InteractionsPanel
         CommandBinds.Builder
             .Bind(ContentKeyFunctions.Interact, new PointerInputCmdHandler(HandleInteract))
             .Bind(ContentKeyFunctions.Interact, InputCmdHandler.FromDelegate(enabled: TryAutoInteraction))
-            .Register<InteractionsPanel>();
+            .Register<InteractionsComponent>();
     }
 
     private void TryAutoInteraction(ICommonSession? session)
@@ -355,33 +355,6 @@ public partial class InteractionsPanel
         }
 
         Dirty(user, component);
-    }
-
-    private void AddInteractionsVerb(Entity<InteractionsComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
-    {
-        if (!TryComp<UserInterfaceComponent>(args.User, out var interfaceComponent))
-            return;
-
-        if (_mobState.IsIncapacitated(args.Target) || _mobState.IsIncapacitated(args.User))
-            return;
-
-        if (!args.CanAccess || !args.CanInteract || !args.CanComplexInteract)
-            return;
-
-        var user = args.User;
-        var target = args.Target;
-
-        AlternativeVerb verb = new()
-        {
-            Act = () =>
-            {
-                OpenUI((user, interfaceComponent), target);
-            },
-            Text = "Взаимодействовать [F]",
-            Priority = -1
-        };
-
-        args.Verbs.Add(verb);
     }
 
     private string FormatInteractionMessage(string template, EntityUid user, EntityUid target)
