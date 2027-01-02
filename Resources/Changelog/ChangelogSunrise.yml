@@ -5808,3 +5808,13 @@
     message: Исправлена редкая ошибка, из-за которой персонаж мог уснуть в момент окончания действия сонливости.
   id: 2115
   url: https://github.com/makura-games/sunrise-station/pull/5070
+- author: Hexe2014
+  time: '2027-01-02T11:52:04.0000000+00:00'
+  changes:
+  - type: Add
+    message: В ассортимент торгового автомата ШефВенд добавлены бутылка соевого соуса и солонка.
+  id: 2116
+  url: https://github.com/makura-games/sunrise-station/pull/5099
+  media:
+  - url: https://github.com/user-attachments/assets/886094c7-d35c-4f37-90ee-e63e9412c67a
+    description: image
