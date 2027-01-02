@@ -72,6 +72,7 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
 
         // Sunrise added start
         InitializeAbuse();
+        InitializeRateLimits();
         // Sunrise added end
 
         _conHost.RegisterCommand("addtoband", AddToBandCommand);
@@ -122,9 +123,18 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
 
     private void OnMidiStart(InstrumentStartMidiEvent msg, EntitySessionEventArgs args)
     {
-        // Sunrise edit start - валидируем использование инструмента на сервере
-        if (!TryValidateInstrumentRequest(msg.Uid, args, out var uid, out _, out var instrument, requireActiveInstrument: true))
+        // Sunrise edit start - ограничиваем частоту команд и валидируем использование инструмента на сервере
+        if (!TryAcceptInstrumentCommand(msg.Uid, args, out var uid, out _, out var instrument))
             return;
+
+        if (instrument.Playing)
+            return;
+
+        if (!TryCountPlaybackAction(args.SenderSession))
+        {
+            RejectPlayback(msg.Uid, args.SenderSession);
+            return;
+        }
         // Sunrise edit end
 
         instrument.Playing = true;
@@ -133,8 +143,12 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
 
     private void OnMidiStop(InstrumentStopMidiEvent msg, EntitySessionEventArgs args)
     {
-        // Sunrise edit start - валидируем использование инструмента на сервере
-        if (!TryValidateInstrumentRequest(msg.Uid, args, out var uid, out _, out var instrument, requireActiveInstrument: true))
+        // Sunrise edit start - ограничиваем частоту команд и валидируем использование инструмента на сервере
+        if (!TryAcceptInstrumentCommand(msg.Uid, args, out var uid, out _, out var instrument))
+            return;
+
+        // Повторная остановка не должна ничего рассылать.
+        if (!instrument.Playing && instrument.Master == null)
             return;
         // Sunrise edit end
 
@@ -143,10 +157,11 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
 
     private void OnMidiSetMinVolume(InstrumentSetMidiMinVolumeEvent msg, EntitySessionEventArgs args)
     {
-        var uid = GetEntity(msg.Uid);
-
-        if (!TryComp(uid, out InstrumentComponent? instrument))
+        // Sunrise edit start - ограничиваем частоту команд и валидируем использование инструмента на сервере
+        if (!TryAcceptInstrumentCommand(msg.Uid, args, out var uid, out _, out var instrument)
+            || instrument.MinVolume == msg.MinVolume)
             return;
+        // Sunrise edit end
 
         instrument.MinVolume = msg.MinVolume;
 
@@ -155,9 +170,10 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
 
     private void OnMidiSetChannels(InstrumentSetChannelsEvent msg, EntitySessionEventArgs args)
     {
-        // Sunrise edit start - валидируем использование инструмента на сервере
-        if (!TryValidateInstrumentRequest(msg.Uid, args, out var uid, out _, out _, requireActiveInstrument: true)
-            || !TryComp(uid, out ActiveInstrumentComponent? activeInstrument))
+        // Sunrise edit start - ограничиваем частоту команд и валидируем использование инструмента на сервере
+        if (!TryAcceptInstrumentCommand(msg.Uid, args, out var uid, out _, out _)
+            || !TryComp(uid, out ActiveInstrumentComponent? activeInstrument)
+            || !TryCountPlaybackAction(args.SenderSession))
             return;
         // Sunrise edit end
 
@@ -195,8 +211,8 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
     {
         var master = GetEntity(msg.Master);
 
-        // Sunrise edit start - валидируем использование инструмента на сервере
-        if (!TryValidateInstrumentRequest(msg.Uid, args, out var uid, out var user, out var instrument, requireActiveInstrument: true))
+        // Sunrise edit start - ограничиваем частоту команд и валидируем использование инструмента на сервере
+        if (!TryAcceptInstrumentCommand(msg.Uid, args, out var uid, out var user, out var instrument))
             return;
         // Sunrise edit end
 
@@ -204,7 +220,9 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
         {
             // Sunrise edit start
             if (!TryComp<InstrumentComponent>(master, out var masterInstrument)
-                || !CanJoinInstrumentBand(uid, user, master.Value, masterInstrument))
+                || instrument.Master == master
+                || !CanJoinInstrumentBand(uid, user, master.Value, masterInstrument)
+                || !TryCountPlaybackAction(args.SenderSession))
                 return;
             // Sunrise edit end
 
@@ -224,8 +242,8 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
 
     private void OnMidiSetFilteredChannel(InstrumentSetFilteredChannelEvent msg, EntitySessionEventArgs args)
     {
-        // Sunrise edit start - валидируем использование инструмента на сервере
-        if (!TryValidateInstrumentRequest(msg.Uid, args, out var uid, out var user, out var instrument, requireActiveInstrument: true))
+        // Sunrise edit start - ограничиваем частоту команд и валидируем использование инструмента на сервере
+        if (!TryAcceptInstrumentCommand(msg.Uid, args, out var uid, out var user, out var instrument))
             return;
 
         if (!InstrumentMidiValidation.IsValidChannel(msg.Channel))
@@ -235,9 +253,14 @@ public sealed partial class InstrumentSystem : SharedInstrumentSystem
         if (msg.Channel == RobustMidiEvent.PercussionChannel && !instrument.AllowPercussion)
             return;
 
+        // Sunrise added start - повторная установка того же значения не должна ничего рассылать
+        if (instrument.FilteredChannels[msg.Channel] == msg.Value)
+            return;
+        // Sunrise added end
+
         instrument.FilteredChannels[msg.Channel] = msg.Value;
 
-        if (msg.Value)
+        if (msg.Value && instrument.Playing) // Sunrise edit - у молчащего инструмента нечего глушить
         {
             // Prevent stuck notes when turning off a channel... Shrimple.
             // Sunrise edit start - ограничиваем all-notes-off ближайшими слушателями

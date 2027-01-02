@@ -136,8 +136,12 @@ namespace Content.Server.Power.EntitySystems
                 if (entity == owner)
                     continue;
 
-                if (EntityManager.IsQueuedForDeletion(entity) || MetaData(entity).EntityLifeStage > EntityLifeStage.MapInitialized)
+                // Sunrise edit start - на клетке может остаться уже удалённая сущность, MetaData() на ней бросает исключение
+                if (EntityManager.IsQueuedForDeletion(entity) ||
+                    !TryComp(entity, out MetaDataComponent? meta) ||
+                    meta.EntityLifeStage > EntityLifeStage.MapInitialized)
                     continue;
+                // Sunrise edit end
 
                 if (!TryComp(entity, out ExtensionCableReceiverComponent? receiver))
                     continue;

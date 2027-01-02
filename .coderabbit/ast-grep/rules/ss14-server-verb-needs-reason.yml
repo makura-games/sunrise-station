@@ -1,0 +1,49 @@
+id: ss14-server-verb-needs-reason
+language: CSharp
+severity: warning
+message: "У verb в `Content.Server` нет предикта: пункт меню и Alt-клик ждут ответа сервера. Перенесите обработчик в `Content.Shared` или объясните: `// Server-only: причина`."
+note: "Per `ss14-prediction`, keep the verb and its checks in `Content.Shared`. If only the result needs the server, call a `protected virtual` method from `Act` and override it in `Content.Server`."
+files:
+  - "Content.Server/**/*.cs"
+ignores:
+  - "Content.Server/**/Administration/**/*.cs"
+rule:
+  all:
+    - any:
+        - kind: method_declaration
+        - kind: local_function_statement
+    - has:
+        field: parameters
+        has:
+          kind: parameter
+          has:
+            field: type
+            regex: '^GetVerbsEvent\s*<'
+    - not:
+        has:
+          kind: comment
+          regex: 'Server-only:'
+          stopBy: end
+    # Права администратора клиент не знает, причина видна из кода.
+    - not:
+        has:
+          kind: identifier
+          regex: '^(?:HasAdminFlag|IsAdmin)$'
+          stopBy: end
+    - not:
+        any:
+          - follows:
+              kind: comment
+              regex: 'Server-only:'
+              stopBy:
+                not:
+                  kind: comment
+          - inside:
+              kind: class_declaration
+              stopBy: end
+              follows:
+                kind: comment
+                regex: 'Server-only:'
+                stopBy:
+                  not:
+                    kind: comment

@@ -18,12 +18,12 @@ EntitySystem is a singleton class that contains **all the logic and behavior** f
 ## Basic lifecycle
 
 ```csharp
-public sealed class MySystem : EntitySystem
+public sealed partial class MySystem : EntitySystem
 {
     public override void Initialize()
     {
         base.Initialize();
-        // Event subscriptions and EntityQuery dependencies
+        // CVar and BUI subscriptions, one-time setup
     }
 
     public override void Shutdown()
@@ -40,16 +40,16 @@ public sealed class MySystem : EntitySystem
 }
 ```
 
-- `Initialize()` - called once when creating the system. Here we subscribe to events and cache requests.
+- `Initialize()` - called once when creating the system. Events are subscribed with an attribute on the handler, see "Subscribe to events". Do not override it if there is nothing to set up.
 - `Shutdown()` - called when the system is destroyed. On the server - when the program ends. On the client - when disconnecting from the server, so it is extremely important to clean up resources correctly on the client.
-- `Update(float frameTime)` — called every tick. Used for periodic logic (timers, iteration over entities).
+- `Update(float frameTime)` — called every tick. Used for periodic and delayed logic, see "Delayed actions".
 
 ## Dependency Injection
 
 Systems receive dependencies through the `[Dependency]` attribute. This works for both other systems and IoC managers:
 
 ```csharp
-public sealed class MySystem : EntitySystem
+public sealed partial class MySystem : EntitySystem
 {
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
@@ -61,13 +61,15 @@ public sealed class MySystem : EntitySystem
 
 Dependencies are resolved automatically before `Initialize()` is called. Always use `= default!` to suppress compiler warnings.
 
+Any class with `[Dependency]` fields must be `partial`, including commands, UI controls and overlays, together with the classes it is nested in. The fields must not be `readonly`. The engine generates the injection code and warns otherwise (`RA0049`, `RA0050`, `RA0051`).
+
 ## Order of system members (mandatory)
 
 Keep a stable order of blocks in each `*System` so that the code is read quickly and equally in all subsystems :)
 
 1. Dependencies (`[Dependency]` fields).
 2. Constants + `static readonly` fields.
-3. Runtime-cached fields and long-lived status fields.
+3. Reusable buffers and caches. State of an entity does not go here, see "Where state lives".
 4. `Initialize()`, `Shutdown()`.
 5. Event handlers (`On...`, `Handle...`, network and component events).
 6. Main logic (public/protected API of the system).
@@ -80,36 +82,34 @@ Don’t mix blocks with each other: don’t raise helpers above event handlers, 
 Example:
 
 ```csharp
-public sealed class ExampleSystem : EntitySystem
+public sealed partial class ExampleSystem : EntitySystem
 {
     // 1) Dependencies
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IGameTiming _timing = default!;
 
     // 2) Constants + static readonly
     private const float TimeoutSeconds = 1.0f;
     private static readonly ProtoId<TagPrototype> SpecialTag = "Special";
 
-    // 3) Runtime cache/state
-    private readonly Dictionary<EntityUid, TimeSpan> _cooldowns = new();
+    // 3) Reusable buffers and caches
+    private readonly HashSet<EntityUid> _nearbyBuffer = new();
+    private bool _enabled;
 
     // 4) Init/Shutdown
     public override void Initialize()
     {
         base.Initialize();
-        SubscribeLocalEvent<MyComponent, ComponentInit>(OnInit);
-    }
-
-    public override void Shutdown()
-    {
-        base.Shutdown();
-        _cooldowns.Clear();
+        Subs.CVar(_cfg, SunriseCCVars.ExampleEnabled, value => _enabled = value, true);
     }
 
     // 5) Event handlers
-    private void OnInit(Entity<MyComponent> ent, ref ComponentInit args)
+    [SubscribeLocalEvent]
+    private void OnMapInit(Entity<MyComponent> ent, ref MapInitEvent args)
     {
-        _cooldowns[ent] = _timing.CurTime;
+        ent.Comp.NextUse = _timing.CurTime;
+        Dirty(ent);
     }
 
     // 6) Main logic
@@ -122,27 +122,92 @@ public sealed class ExampleSystem : EntitySystem
     }
 
     // 8) Helpers
-    private bool IsCoolingDown(EntityUid uid) => _cooldowns.ContainsKey(uid);
+    private bool IsCoolingDown(Entity<MyComponent> ent) => _timing.CurTime < ent.Comp.NextUse;
 
     // 9) Private nested types
     private sealed record DebugEntry(EntityUid Uid, TimeSpan Time);
 }
 ```
 
+## Where state lives
+
+A system has no memory about particular entities: everything that describes an entity is stored in its components.
+
+```csharp
+// ❌ State of an entity in the system
+private readonly Dictionary<EntityUid, TimeSpan> _cooldowns = new();
+
+// ✅ State on the entity
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
+public sealed partial class MyComponent : Component
+{
+    /// <summary>
+    /// Момент, после которого предмет снова можно использовать.
+    /// </summary>
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
+    public TimeSpan NextUse;
+}
+```
+
+A component is removed together with its entity, is saved with the map, pauses, reaches the client for prediction, and is visible in VV.
+A dictionary needs manual cleanup on deletion, component removal, player detach, and round restart, and one forgotten path leaves a leak or an effect that never ends.
+
+| What is stored | Where |
+| --- | --- |
+| Cooldown of an item | `UseDelayComponent` |
+| Temporary effect or phase of an entity | Separate component, see "State as component pattern" in `ss14-ecs-components` |
+| Link between two entities | Component on one of them |
+| Data of a round or a station | Component on the game rule or the station |
+| Data of a player regardless of the body | Dictionary by `NetUserId`, cleaned up on disconnect |
+| Buffer that is cleared on every use, cache that can be rebuilt | Field of the system with `Buffer` or `Cache` in its name |
+
+If the field still has to stay in the system, for example a queue flushed every tick, explain it: `// System state: причина`.
+
+If you are about to write a second cleanup handler for such a field, it should have been a component.
+
+## Delayed actions
+
+Do not use `Timer.Spawn` or `SpawnTimer`. The callback knows nothing about the entity: it fires after deletion and round restart, ignores pause, is lost on save and cannot be cancelled without a token.
+
+Store the moment in a component and compare it in `Update()`:
+
+```csharp
+public override void Update(float frameTime)
+{
+    var query = EntityQueryEnumerator<PendingExplosionComponent>();
+    while (query.MoveNext(out var uid, out var pending))
+    {
+        if (_timing.CurTime < pending.ExplodeAt)
+            continue;
+
+        RemCompDeferred<PendingExplosionComponent>(uid);
+        Explode(uid);
+    }
+}
+```
+
+A separate component for the waiting state keeps the loop short: only entities that wait are visited. In a UI control use `FrameUpdate()`.
+
+## try/finally
+
+Do not wrap system code in `try/finally` just in case. In release builds the engine catches an exception of a system update, logs it and goes on with the next system, so the server does not fall.
+
+- A flag such as `_isProcessing` restored in `finally` hides a recursive call. Pass the state as an argument or split the method.
+- `finally` with a refund or rollback means that checks and changes are mixed. Check everything in `CanDo`, then change the state in `Do`.
+- Releasing a resource (`ArrayPool`, semaphore, stream) is a valid reason, `using` is even better.
+
+If it is still needed, explain it above `try`: `// Try-finally: причина`.
+
 ## Subscribe to events
+
+Full rules, exceptions and the ban on duplicate subscriptions are in `ss14-events`.
 
 ### Directed Events
 
 Tied to a specific entity. Called only if the entity has the specified component:
 
 ```csharp
-public override void Initialize()
-{
-    SubscribeLocalEvent<MyComponent, InteractUsingEvent>(OnInteractUsing);
-    SubscribeLocalEvent<MyComponent, ComponentStartup>(OnStartup);
-    SubscribeLocalEvent<MyComponent, ComponentShutdown>(OnShutdown);
-}
-
+[SubscribeLocalEvent]
 private void OnInteractUsing(Entity<MyComponent> ent, ref InteractUsingEvent args)
 {
     // ent.Owner — EntityUid of the entity
@@ -156,8 +221,7 @@ private void OnInteractUsing(Entity<MyComponent> ent, ref InteractUsingEvent arg
 Not tied to a specific entity. Called for all subscribers:
 
 ```csharp
-SubscribeLocalEvent<MyBroadcastEvent>(OnMyBroadcast);
-
+[SubscribeLocalEvent]
 private void OnMyBroadcast(MyBroadcastEvent args)
 {
     // Event Handling
@@ -169,7 +233,8 @@ private void OnMyBroadcast(MyBroadcastEvent args)
 You can specify the order in which an event is processed between systems:
 
 ```csharp
-SubscribeLocalEvent<MyComponent, SomeEvent>(OnEvent, before: [typeof(OtherSystem)], after: [typeof(AnotherSystem)]);
+[SubscribeLocalEvent(before: [typeof(OtherSystem)], after: [typeof(AnotherSystem)])]
+private void OnEvent(Entity<MyComponent> ent, ref SomeEvent args) { ... }
 ```
 
 ### Lifestage Events
@@ -182,8 +247,11 @@ The most common subscriptions are for creating and deleting components:
 - `ComponentRemove` — the component is removed
 
 ```csharp
-SubscribeLocalEvent<MyComponent, ComponentStartup>(OnStartup);
-SubscribeLocalEvent<MyComponent, ComponentShutdown>(OnShutdown);
+[SubscribeLocalEvent]
+private void OnStartup(Entity<MyComponent> ent, ref ComponentStartup args) { ... }
+
+[SubscribeLocalEvent]
+private void OnShutdown(Entity<MyComponent> ent, ref ComponentShutdown args) { ... }
 ```
 
 ## Creating and calling events
@@ -234,7 +302,7 @@ dependency и не инициализировать вручную в `Initializ
 создания или передать готовый query из системы через конструктор.
 
 ```csharp
-public sealed class MyCommand : IConsoleCommand
+public sealed partial class MyCommand : IConsoleCommand
 {
     [Dependency] private IEntityManager _entityManager = default!;
 
@@ -340,13 +408,13 @@ The general logic is placed in `Content.Shared`:
 public abstract partial class SharedMySystem : EntitySystem
 {
     // Common logic running on both server and client
-    public override void Initialize()
+    [SubscribeLocalEvent]
+    private void OnSomeEvent(Entity<MyComponent> ent, ref SomeEvent args)
     {
-        base.Initialize();
-        SubscribeLocalEvent<MyComponent, SomeEvent>(OnSomeEvent);
+        OnSpecificAction(ent, ent.Comp);
     }
 
-    // Virtual method to override
+    // Virtual method to override. A second subscription to SomeEvent in MySystem would crash the game
     protected virtual void OnSpecificAction(EntityUid uid, MyComponent comp)
     {
         // Basic implementation
@@ -360,12 +428,9 @@ public abstract partial class SharedMySystem : EntitySystem
 // Content.Server
 public sealed partial class MySystem : SharedMySystem
 {
-    public override void Initialize()
-    {
-        base.Initialize();
-        // Server subscriptions: DB, PVS, spawn
-        SubscribeLocalEvent<MyComponent, PlayerAttachedEvent>(OnPlayerAttached);
-    }
+    // Server subscriptions: DB, PVS, spawn
+    [SubscribeLocalEvent]
+    private void OnPlayerAttached(Entity<MyComponent> ent, ref PlayerAttachedEvent args) { ... }
 
     protected override void OnSpecificAction(EntityUid uid, MyComponent comp)
     {
@@ -381,11 +446,9 @@ public sealed partial class MySystem : SharedMySystem
 // Content.Client
 public sealed partial class MySystem : SharedMySystem
 {
-    public override void Initialize()
-    {
-        base.Initialize();
-        // Client subscriptions: UI, visuals, sounds
-    }
+    // Client subscriptions: UI, visuals, sounds
+    [SubscribeLocalEvent]
+    private void OnState(Entity<MyComponent> ent, ref AfterAutoHandleStateEvent args) { ... }
 }
 ```
 
@@ -394,7 +457,7 @@ public sealed partial class MySystem : SharedMySystem
 For complex systems, the logic is divided into several files via `partial class`. Each file is responsible for its own subsystem:
 
 ```text
-SharedMySystem.cs            — Initialize, base subscriptions, DI
+SharedMySystem.cs            — base handlers, DI, Update
 SharedMySystem.Actions.cs    — abilities and actions
 SharedMySystem.Target.cs     — target management
 SharedMySystem.State.cs      — state transitions
@@ -411,13 +474,6 @@ public abstract partial class SharedMySystem : EntitySystem
 
     [Dependency] private EntityQuery<MyComponent> _query = default!;
 
-    public override void Initialize()
-    {
-        base.Initialize();
-        InitializeActions();     // from Actions.cs
-        InitializeTargets();     // from Target.cs
-    }
-
     public override void Update(float frameTime)
     {
         UpdateState(frameTime);  // from State.cs
@@ -427,10 +483,9 @@ public abstract partial class SharedMySystem : EntitySystem
 // SharedMySystem.Actions.cs
 public abstract partial class SharedMySystem
 {
-    private void InitializeActions()
-    {
-        SubscribeLocalEvent<MyComponent, MyActionEvent>(OnAction);
-    }
+    // Handlers live next to their logic, the attribute works in any partial file
+    [SubscribeLocalEvent]
+    private void OnAction(Entity<MyComponent> ent, ref MyActionEvent args) { ... }
 }
 ```
 
@@ -478,7 +533,7 @@ Systems provide public methods for interaction between other systems. The `Entit
 
 For actions and interactions, always separate responsibilities into three levels (`OnEvent -> TryDo -> CanDo -> Do`):
 
-1. **Event Handler (`On[EventName]`)**: Entry point subscribed via `SubscribeLocalEvent`. Checks only event validity (`args.Handled`) and delegates to `Try...`.
+1. **Event Handler (`On[EventName]`)**: Entry point subscribed via `[SubscribeLocalEvent]`. Checks only event validity (`args.Handled`) and delegates to `Try...`.
 2. **Action Attempt (`public bool TryAction(Entity<TComp?> ent, ...)`)**: Public API. Calls `CanAction` first; if `false`, returns `false`. Otherwise mutates state, plays predicted audio/popups, raises events, and returns `true`.
 3. **Feasibility Check (`public bool CanAction(Entity<TComp?> ent, ..., bool quiet = false)`)**: Pure validation. **Never** mutates component state; may show failure popups only when `!quiet`. Use `out string? reason` if callers need the failure text, while keeping the return type `bool`.
 
@@ -508,7 +563,7 @@ public bool TryWield(Entity<WieldableComponent?> wieldable, EntityUid user)
     var ev = new ItemWieldedEvent(user);
     RaiseLocalEvent(wieldable, ref ev);
 
-    _popup.PopupPredicted(Loc.GetString("wieldable-component-successful-wield", ("item", wieldable.Owner)), user, user);
+    _popup.PopupEntity(Loc.GetString("wieldable-component-successful-wield", ("item", wieldable.Owner)), user);
     return true;
 }
 
