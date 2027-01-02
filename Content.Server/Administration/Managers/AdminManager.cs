@@ -104,6 +104,10 @@ namespace Content.Server.Administration.Managers
                 UpdateDatabaseDeadminnedState(session, true);
             // Sunrise edit end
             reg.Data.Active = false;
+            // Sunrise added start - запоминаем deadmin в памяти только для хостов и внешних админов, у админов из БД он хранится в базе
+            if (reg.IsSpecialLogin || UsesSunriseExternalAdminPermissions())
+                SetDeadminned(session.UserId, true);
+            // Sunrise added end
 
             SendPermsChangedEvent(session);
             UpdateAdminStatus(session);
@@ -182,6 +186,7 @@ namespace Content.Server.Administration.Managers
                 UpdateDatabaseDeadminnedState(session, false);
             // Sunrise edit end
             reg.Data.Active = true;
+            SetDeadminned(session.UserId, false); // Sunrise added - readmin снимает сохранённый deadmin
 
             if (!reg.Data.Stealth)
             {
@@ -333,6 +338,7 @@ namespace Content.Server.Administration.Managers
         public void PromoteHost(ICommonSession player)
         {
             _promotedPlayers.Add(player.UserId);
+            SetDeadminned(player.UserId, false); // Sunrise added - promotehost сразу выдаёт активные права хоста
 
             ReloadAdmin(player);
         }
@@ -446,6 +452,11 @@ namespace Content.Server.Administration.Managers
             // Make sure admin didn't disconnect while data was loading.
             if (session.Status != SessionStatus.InGame)
                 return null;
+
+            // Sunrise added start - восстанавливаем deadmin после переподключения только для хостов и внешних админов
+            if (result != null && (result.Value.specialLogin || UsesSunriseExternalAdminPermissions()))
+                ApplyDeadminned(session.UserId, result.Value.dat);
+            // Sunrise added end
 
             return result;
         }
