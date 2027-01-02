@@ -12,6 +12,23 @@ public sealed partial class HumanoidProfileEditor
     private readonly List<BodyTypePrototype> _bodyTypes = new();
     private bool _updatingSunriseControls;
 
+    private void SubscribeSpawnPriority()
+    {
+        _cfgManager.OnValueChanged(SunriseCCVars.ArrivalsIgnoreSpawnPriority, OnIgnoreSpawnPriorityChanged, true);
+    }
+
+    protected override void ExitedTree()
+    {
+        base.ExitedTree();
+
+        _cfgManager.UnsubValueChanged(SunriseCCVars.ArrivalsIgnoreSpawnPriority, OnIgnoreSpawnPriorityChanged);
+    }
+
+    private void OnIgnoreSpawnPriorityChanged(bool ignore)
+    {
+        SpawnPriorityRow.Visible = !ignore;
+    }
+
     private void InitializeSunriseProfileEditor()
     {
         IoCManager.Instance!.TryResolveType(out _sponsorsMgr);

@@ -1,0 +1,16 @@
+id: ss14-if-too-many-conditions
+language: CSharp
+severity: warning
+message: "В одном `if` больше шести условий. Разделите его на несколько `if` с ранним выходом или вынесите часть в метод с понятным именем."
+note: "A long chain hides which check has failed, and mixed `&&` and `||` are easy to misread. Conditions in nested calls and lambdas count too."
+files:
+  - "Content.*/**/_Sunrise/**/*.cs"
+rule:
+  any:
+    - kind: binary_expression
+    - kind: prefix_unary_expression
+    - kind: parenthesized_expression
+  inside:
+    kind: if_statement
+    field: condition
+  regex: '(?s)(?:(?:&&|\|\|).*?){6}'

@@ -1,0 +1,15 @@
+id: ss14-double-deletion-check
+valid:
+  - |
+    class A { void F() { if (TerminatingOrDeleted(uid) || _mob.IsDead(uid)) return; } }
+  - |
+    class A { void F() { if (EntityManager.IsQueuedForDeletion(uid)) return; } }
+  - |
+    class A { void F() { if (TerminatingOrDeleted(user) || EntityManager.IsQueuedForDeletion(target)) return; } }
+invalid:
+  - |
+    class A { void F() { if (TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid)) return; } }
+  - |
+    class A { void F() { if (!visited.Add(uid) || TerminatingOrDeleted(uid) || _mob.IsDead(uid) || IsQueuedForDeletion(uid)) return; } }
+  - |
+    class A { bool F() => !TerminatingOrDeleted(ent.Owner) && !EntityManager.IsQueuedForDeletion(ent.Owner); }

@@ -76,7 +76,7 @@
     price: 5000
 
 - type: entity
-  name: SR-127 Bauer bolt action rifle
+  name: SR-127 Bauer
   parent: [ BaseWeaponRifle, BaseGunWieldable ]
   id: WeaponRifleBauer127
   components:
@@ -98,7 +98,6 @@
     minAngle: -23
     maxAngle: -43
   - type: Gun
-    pump: true
     projectileSpeed: 40
     selectedMode: SemiAuto
     availableModes:
@@ -113,7 +112,6 @@
     soundEmpty:
       path: /Audio/_Sunrise/Weapons/Guns/Snipers/Different/empty.ogg
   - type: ChamberMagazineAmmoProvider
-  - type: BallisticAmmoProvider
     soundRack:
       path: /Audio/_Sunrise/Weapons/Guns/Snipers/Bauer127/bauer127_bolt.ogg
   - type: ItemSlots
@@ -138,7 +136,6 @@
     containers:
       gun_magazine: !type:ContainerSlot
       gun_chamber: !type:ContainerSlot
-      ballistic-ammo: !type:Container
   - type: MagazineVisuals
     magState: mag
     steps: 1
@@ -323,7 +320,7 @@
   parent: WeaponRifleBauer127
   name: Type 88
   id: WeaponRifleType88AMR
-  description: The standard issue AMR of the USSP, the Type 88 typically loaded with armor-piercing 15mm rounds in a 7 round magazine.
+  description: The standard USSP anti-materiel rifle. Uses 13 mm rounds in a 10-round magazine.
   components:
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Snipers/type88/big.rsi
@@ -343,12 +340,11 @@
     minAngle: -23
     maxAngle: -43
   - type: Gun
-    pump: true
-    projectileSpeed: 40
+    projectileSpeed: 45
     selectedMode: SemiAuto
     availableModes:
     - SemiAuto
-    fireRate: 1
+    fireRate: 2
     minAngle: 24
     maxAngle: 45
     soundGunshot:
@@ -358,9 +354,21 @@
     soundEmpty:
       path: /Audio/_Sunrise/Weapons/Guns/Snipers/Different/empty.ogg
   - type: Appearance
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: SunriseMagazineAsh13AP
+        whitelist:
+          tags:
+          - SunriseMagazineAsh13Rifle
+      gun_chamber:
+        startingItem: SunriseCartridgeRifleHeavy13mmAP
+        whitelist:
+          tags:
+          - SunriseCartridgeRifleHeavy13mm
   - type: SpeedModifiedOnWield
-    walkModifier: 0.4
-    sprintModifier: 0.4
+    walkModifier: 0.5
+    sprintModifier: 0.5
   - type: EyeCursorOffset
     maxOffset: 8
     pvsIncrease: 0.8

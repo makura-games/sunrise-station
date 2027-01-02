@@ -1,0 +1,13 @@
+id: ss14-ui-inline-style
+valid:
+  - |
+    public sealed partial class AWindow : FancyWindow
+    {
+        private void F(Color reagent) { Panel.PanelOverride = new StyleBoxFlat { BackgroundColor = reagent }; }
+    }
+invalid:
+  - |
+    public sealed partial class AWindow : FancyWindow
+    {
+        private void F() { Panel.PanelOverride = new StyleBoxFlat { BackgroundColor = Color.FromHex("#303344") }; }
+    }

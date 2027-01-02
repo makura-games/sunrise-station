@@ -1,0 +1,22 @@
+id: ss14-bui-state-needs-reason
+language: CSharp
+severity: warning
+message: "Читайте сетевые поля компонента в `BoundUserInterface.Update()`, отдельное состояние не нужно. Если без него нельзя, объясните: `// BUI state: причина`."
+note: "Per `ss14-ui-bui`: `AfterAutoHandleStateEvent` -> `TryGetOpenUi` -> `bui.Update()`, as in the gas pumps. A separate state fits data that the client must not see or cannot collect. PDA cartridges are skipped: their API requires a state."
+files:
+  - "Content.Shared/**/*.cs"
+ignores:
+  - "**/CartridgeLoader/**"
+rule:
+  all:
+    - kind: class_declaration
+    - has:
+        kind: base_list
+        regex: '\bBoundUserInterfaceState\b'
+    - not:
+        follows:
+          kind: comment
+          regex: 'BUI state:'
+          stopBy:
+            not:
+              kind: comment

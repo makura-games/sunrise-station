@@ -32,13 +32,15 @@
 
 ## Установка и запуск
 
-### Вариант 1: глобальная editable-установка в `PATH` (без абсолютных путей в `mcp_config.json`)
+> **Почему `python -m`, а не `ss14-mcp`:** при установке создаётся маленький неподписанный `ss14-mcp.exe`, который антивирусы (например, Bitdefender) могут ошибочно отправить в карантин. Запуск модуля через `python -m` от этого файла не зависит.
+
+### Вариант 1: глобальная editable-установка в системный Python (без абсолютных путей в `mcp_config.json`)
 
 ```bash
 uv pip install --system -e Tools/_sunrise/ss14-mcp
 ```
 
-После этого команда `ss14-mcp` доступна глобально из любого каталога (editable-ссылка на клон репозитория + автопоиск корня от `CWD` / `__file__`).
+После этого сервер запускается из любого каталога командой `python -m ss14_mcp.server` (editable-ссылка на клон репозитория + автопоиск корня от `CWD` / `__file__`). В `PATH` агента должен быть тот же Python, в который установлен пакет; иначе укажите в `command` абсолютный путь к нему.
 
 ### Вариант 2: `uv` с изоляцией `.venv`
 
@@ -69,7 +71,8 @@ python3 -m venv .venv
 {
   "mcpServers": {
     "ss14-sunrise": {
-      "command": "ss14-mcp"
+      "command": "python",
+      "args": ["-m", "ss14_mcp.server"]
     }
   }
 }
@@ -85,7 +88,9 @@ python3 -m venv .venv
         "--directory",
         "<REPO_ROOT>/Tools/_sunrise/ss14-mcp",
         "run",
-        "ss14-mcp"
+        "python",
+        "-m",
+        "ss14_mcp.server"
       ]
     }
   }
