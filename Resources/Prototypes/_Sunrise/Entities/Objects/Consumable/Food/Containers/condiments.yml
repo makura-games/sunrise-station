@@ -39,3 +39,24 @@
   - type: SolutionContainerVisuals
     maxFillLevels: 2
     fillBaseName: packet-trans-
+
+- type: entity
+  parent: BaseFoodCondimentBottle
+  id: FoodCondimentBottleSoySauce
+  name: soy sauce bottle
+  description: A bottle of salty soy-based flavoring.
+  components:
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Soysauce
+        Quantity: 50
+  - type: Sprite
+    layers:
+    - state: bottle-empty
+      map: ["enum.OpenableVisuals.Layer"]
+    - state: bottle-alpha-6
+      map: ["enum.SolutionContainerLayers.Fill"]
+      visible: true
+  - type: Icon
+    state: bottle-ketchup

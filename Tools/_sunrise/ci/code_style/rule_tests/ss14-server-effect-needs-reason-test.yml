@@ -1,0 +1,47 @@
+id: ss14-server-effect-needs-reason
+valid:
+  - |
+    class A
+    {
+        private void OnTimer()
+        {
+            // Server-only: срабатывает по таймеру.
+            // Клиент не знает момента.
+            _popup.PopupEntity(message, uid);
+        }
+    }
+  - |
+    class A
+    {
+        // Server-only: админская команда.
+        private void OnCommand()
+        {
+            if (enabled)
+                _audio.PlayPvs(sound, uid);
+        }
+    }
+  - |
+    // Server-only: вся система работает для администраторов.
+    public sealed class A : EntitySystem
+    {
+        private void F() { _popup.PopupCursor(message, uid); }
+    }
+  - |
+    class A
+    {
+        public override void Update(float frameTime) { _popup.PopupEntity(message, uid); }
+    }
+invalid:
+  - |
+    class A
+    {
+        private void OnUse() { _popup.PopupEntity(message, uid); }
+    }
+  - |
+    class A
+    {
+        // Server-only: относится только к этому методу.
+        private void OnTimer() { _popup.PopupEntity(message, uid); }
+
+        private void OnUse() { _audio.PlayPvs(sound, uid); }
+    }

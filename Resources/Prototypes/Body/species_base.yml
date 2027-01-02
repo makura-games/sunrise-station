@@ -260,7 +260,7 @@
   - type: SurgeryTarget
   - type: DarkenedVision
   - type: CanEscapeInventory
-  - type: Mood
+#  - type: Mood Sunrise-edit коммент до реворка системы настроения
   - type: CritHeartbeat
   - type: PetOnInteract
   # Sunrise-End

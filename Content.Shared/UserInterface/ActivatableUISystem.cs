@@ -35,6 +35,7 @@ public sealed partial class ActivatableUISystem : EntitySystem
         SubscribeLocalEvent<ActivatableUIComponent, HandDeselectedEvent>(OnHandDeselected);
         SubscribeLocalEvent<ActivatableUIComponent, GotUnequippedHandEvent>(OnHandUnequipped);
         SubscribeLocalEvent<ActivatableUIComponent, BoundUIClosedEvent>(OnUIClose);
+        SubscribeLocalEvent<ActivatableUIComponent, BoundUserInterfaceMessageAttempt>(OnBoundInterfaceOpenAttempt);
         SubscribeLocalEvent<ActivatableUIComponent, GetVerbsEvent<ActivationVerb>>(GetActivationVerb);
         SubscribeLocalEvent<ActivatableUIComponent, GetVerbsEvent<Verb>>(GetVerb);
 
@@ -220,6 +221,17 @@ public sealed partial class ActivatableUISystem : EntitySystem
             return;
 
         SetCurrentSingleUser(uid, null, component);
+    }
+
+    private void OnBoundInterfaceOpenAttempt(Entity<ActivatableUIComponent> ent,
+        ref BoundUserInterfaceMessageAttempt args)
+    {
+        // Sunrise edit - ключи сравниваются через Equals: оператор != сравнивает ссылки, и проверка никогда не срабатывала
+        if (args.Message is not OpenBoundInterfaceMessage || !Equals(ent.Comp.Key, args.UiKey))
+            return;
+
+        if (!RaiseCanOpenEventChecks(args.Actor, ent.Owner))
+            args.Cancel();
     }
 
     private bool InteractUI(EntityUid user, EntityUid uiEntity, ActivatableUIComponent aui)
