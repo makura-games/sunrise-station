@@ -348,13 +348,17 @@ public sealed partial class HumanoidProfileEditor
 
             antagContainer.AddChild(selector);
 
-            antagContainer.AddChild(new Button()
+            // Sunrise added start - включение кнопки лодаута для антагонистов с настроенным RoleLoadoutPrototype
+            var antagLoadoutButton = new Button()
             {
                 Disabled = true,
                 Text = Loc.GetString("loadout-window"),
                 HorizontalAlignment = HAlignment.Right,
                 Margin = new Thickness(3f, 0f, 0f, 0f),
-            });
+            };
+            SetupAntagLoadoutButton(antag, antagLoadoutButton);
+            antagContainer.AddChild(antagLoadoutButton);
+            // Sunrise added end
 
             AntagList.AddChild(antagContainer);
         }
