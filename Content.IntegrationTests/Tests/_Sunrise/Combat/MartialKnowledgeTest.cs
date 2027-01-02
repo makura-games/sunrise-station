@@ -1,3 +1,4 @@
+#nullable enable annotations
 using System.Linq;
 using Content.IntegrationTests.Fixtures.Attributes;
 using Content.IntegrationTests.Tests.Interaction;

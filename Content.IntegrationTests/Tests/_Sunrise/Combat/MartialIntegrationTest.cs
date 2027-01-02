@@ -34,6 +34,7 @@ using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Weapons.Ranged.Events;
 using Robust.Client.GameObjects;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._Sunrise.Combat;
 
@@ -611,7 +612,8 @@ public sealed class MartialIntegrationTest : InteractionTest
             PrepareFighter(SPlayer);
             if (learned != null)
                 Grants.GrantPermanent(SPlayer, learned, false);
-            foreach (var special in SProtoMan.Index<JobPrototype>("Chef").Special)
+            ProtoId<JobPrototype> chef = "Chef";
+            foreach (var special in SProtoMan.Index(chef).Special)
                 special.AfterEquip(SPlayer);
             PerformCombo(SPlayer, target, "H");
         });
