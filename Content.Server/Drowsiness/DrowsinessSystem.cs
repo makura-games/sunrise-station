@@ -27,7 +27,7 @@ public sealed partial class DrowsinessSystem : SharedDrowsinessSystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-    
+
         var query = EntityQueryEnumerator<DrowsinessStatusEffectComponent, StatusEffectComponent>();
         while (query.MoveNext(out var uid, out var drowsiness, out var statusEffect))
         {
