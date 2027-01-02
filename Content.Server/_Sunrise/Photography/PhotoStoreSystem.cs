@@ -13,6 +13,7 @@ public enum PhotoSource : byte
 {
     Gallery,
     Paper,
+    PrintQueue,
     Message,
     Article,
     Debug,
@@ -149,7 +150,7 @@ public sealed partial class PhotoStoreSystem : EntitySystem
     /// Создаёт дополнительную ссылку на существующий снимок.
     /// Пользовательская пересылка требует отдельной проверки CanForward.
     /// </summary>
-    private bool TryLink(PhotoLink original, EntityUid owner, PhotoSource source, out PhotoLink link)
+    internal bool TryLink(PhotoLink original, EntityUid owner, PhotoSource source, out PhotoLink link)
     {
         link = default;
         if (!_links.ContainsKey(original) || !_frames.TryGetValue(original.Id, out var frame) || !CanAdd(owner, source))
