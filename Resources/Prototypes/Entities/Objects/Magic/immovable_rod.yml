@@ -14,7 +14,10 @@
   - type: ImmovableRod
     damage:
       types:
-        Blunt: 190
+        # Sunrise edit start - уменьшен урон стержня
+        # Blunt: 190
+        Blunt: 90
+        # Sunrise edit end
   - type: GravityAffected
   - type: Physics
     bodyType: Dynamic
