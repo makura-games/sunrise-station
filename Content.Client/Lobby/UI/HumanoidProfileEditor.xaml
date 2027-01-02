@@ -87,6 +87,9 @@
                                 <BoxContainer HorizontalExpand="True">
                                     <Label Text="{Loc 'humanoid-profile-editor-age-label'}" />
                                     <Control HorizontalExpand="True"/>
+                                    <!-- Sunrise-Add start - описание возрастной категории -->
+                                    <Label Name="AgeDescribeLabel" HorizontalAlignment="Right" Margin="0 0 8 0" />
+                                    <!-- Sunrise-Add end -->
                                     <LineEdit Name="AgeEdit" MinSize="40 0" HorizontalAlignment="Right" />
                                 </BoxContainer>
                                 <!-- Sex -->
