@@ -447,6 +447,10 @@
     speechSounds: SyndieBorg
     allowedEmotes:
     - Laugh
+  # Sunrise added start - роботизированная речь боргов Синдиката
+  - type: ReplacementAccent
+    accent: SunriseCyborg
+  # Sunrise added end
   - type: Vocal
     emoteSounds: UnisexSiliconSyndicate
   - type: PointLight
