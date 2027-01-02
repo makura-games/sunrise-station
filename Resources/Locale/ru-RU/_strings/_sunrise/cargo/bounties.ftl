@@ -3,4 +3,4 @@ bounty-description-soviet-pin-collector = Частный коллекционе�
 bounty-item-soviet-damaged-id-card = поврежденная советская ID-карта
 bounty-description-soviet-damaged-id-cards-collector = Архивист экспедиции собирает коллекцию поврежденных советских ID-карт для выставки по истории фронтира. Ему нужно шесть любых экземпляров.
 bounty-item-soviet-damaged-officer-id-card = поврежденная офицерская советская ID-карта
-bounty-description-soviet-damaged-officer-id-cards-collector = Коллекционер редких военных артефактов готов выкупить три поврежденные офицерские советские ID-карты младших офицеров для частной экспозиции.
+bounty-description-soviet-damaged-officer-id-cards-collector = Коллекционер редких военных артефактов готов выкупить три повреждённые ID-карты младших офицеров СССП для частной экспозиции. Солдатские карты не подойдут.

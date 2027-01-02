@@ -322,6 +322,8 @@
   id: WeaponRifleType88AMR
   description: The standard USSP anti-materiel rifle. Uses 13 mm rounds in a 10-round magazine.
   components:
+  - type: Tag
+    tags: [ SunriseUSSPModernWeapon ]
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Guns/Snipers/type88/big.rsi
     layers:

@@ -611,7 +611,7 @@
     heldPrefix: black
   - type: Tag
     tags:
-    - SovietDamagedIDCardExped
+    - SunriseSovietDamagedIDCardExped
   - type: StaticPrice
     price: 500
 
@@ -648,6 +648,8 @@
   - type: IdCard
     nameLocId: name-ussp-dogtag
     fullNameLocId: name-format-ussp-dogtag
+  - type: Tag
+    tags: [ SunriseSovietDamagedIDCardExped, SunriseCommieDT ]
   - type: EmitSoundOnPickup
     sound:
       path: /Audio/_Sunrise/Items/Handling/metalchain_pickup.ogg
@@ -692,8 +694,9 @@
         color: "#9B3A3A"
   - type: Tag
     tags:
-    - SovietDamagedIDCardExped
-    - SovietDamagedIDCardsOfficerExped
+    - SunriseSovietDamagedIDCardExped
+    - SunriseSovietDamagedIDCardsOfficerExped
+    - SunriseCommieDT
   - type: StaticPrice
     price: 1000
 
@@ -716,8 +719,8 @@
       state: SoldierUSSP
   - type: Tag
     tags:
-    - SovietDamagedIDCardExped
-    - SovietDamagedIDCardsSoldierExped
+    - SunriseSovietDamagedIDCardExped
+    - SunriseSovietDamagedIDCardsSoldierExped
   - type: StaticPrice
     price: 500
   - type: RandomSprite
@@ -748,8 +751,9 @@
       state: OfficerAltUSSP
   - type: Tag
     tags:
-    - SovietDamagedIDCardExped
-    - SovietDamagedIDCardsOfficerExped
+    - SunriseSovietDamagedIDCardExped
+    - SunriseSovietDamagedIDCardsOfficerExped
+    - SunriseCommieDT
   - type: StaticPrice
     price: 2500
   - type: RandomSprite
@@ -781,8 +785,8 @@
       state: CaptainUSSP
   - type: Tag
     tags:
-    - SovietDamagedIDCardExped
-    - SovietDamagedIDCardsCaptainExped
+    - SunriseSovietDamagedIDCardExped
+    - SunriseSovietDamagedIDCardsCaptainExped
   - type: StaticPrice
     price: 7500
   - type: RandomSprite

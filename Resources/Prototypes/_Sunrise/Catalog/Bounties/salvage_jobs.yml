@@ -1,6 +1,9 @@
 - type: cargoBounty
   id: SunriseBountySalvageSovietDamagedIDCardsCollector
   reward: 17000
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 1250
   description: bounty-description-soviet-damaged-id-cards-collector
   group: SalvageJobTier2
   sprite:
@@ -11,11 +14,14 @@
     amount: 6
     whitelist:
       tags:
-      - SovietDamagedIDCardExped
+      - SunriseSovietDamagedIDCardExped
 
 - type: cargoBounty
   id: SunriseBountySalvageSovietDamagedOfficerIDCardsCollector
   reward: 25000
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 2000
   description: bounty-description-soviet-damaged-officer-id-cards-collector
   group: SalvageJobTier3
   sprite:
@@ -26,4 +32,300 @@
     amount: 3
     whitelist:
       tags:
-      - SovietDamagedIDCardsOfficerExped
+      - SunriseSovietDamagedIDCardsOfficerExped
+
+# Отключено до появления реакторов мехов в экспедициях.
+# - type: cargoBounty
+#   id: BountySalvageReactor
+#   reward: 50
+#   tickets: 900
+#   description: bounty-description-salvage-reactor
+#   group: SalvageJobTier3
+#   sprite:
+#     sprite: _Starlight/Objects/Power/mech_reactors.rsi
+#     state: cavalier
+#   entries:
+#     - name: bounty-item-reactor
+#       amount: 2
+#       whitelist:
+#         tags:
+#           - MechReactorExpedition
+
+# При добавлении заданий проверьте пороги BaseStationSalvageJobs в Resources/Prototypes/Entities/Stations/base.yml.
+# Иначе условия повышения ранга могут перестать соответствовать количеству заданий.
+
+# Tier 1
+
+- type: cargoBounty
+  id: SunriseBountySalvageRawXenoMeat
+  reward: 7500
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 1000
+  description: bounty-description-salvage-raw-xeno-meat
+  group: SalvageJobTier1
+  sprite:
+    sprite: Objects/Consumable/Food/meat.rsi
+    state: xeno
+  entries:
+    - name: bounty-item-raw-xeno-meat
+      amount: 10
+      whitelist:
+        tags:
+          - SunriseRawXenoMeat
+
+- type: cargoBounty
+  id: SunriseBountyProtolatheMachineBoard
+  reward: 2500
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 100
+  description: bounty-description-salvage-protolathe
+  group: SalvageJobTier1
+  sprite:
+    sprite: Structures/Machines/protolathe_hypercon.rsi
+    state: icon
+  entries:
+    - name: bounty-item-protolathe
+      amount: 1
+      whitelist:
+        tags:
+          - SunriseProtolathe
+
+- type: cargoBounty
+  id: SunriseBountySalvageSpaceBearHide
+  reward: 7500
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 800
+  description: bounty-description-salvage-space-bear-hide
+  group: SalvageJobTier1
+  sprite:
+    sprite: Objects/Materials/materials.rsi
+    state: bearpelt
+  entries:
+    - name: bounty-item-space-bear-hide
+      amount: 1
+      whitelist:
+        tags:
+          - SunriseSpaceBearHide
+
+- type: cargoBounty
+  id: SunriseBountySalvageCubanCarp
+  reward: 7500
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 200
+  description: bounty-description-cuban-carp
+  group: SalvageJobTier1
+  sprite:
+    sprite: Objects/Consumable/Food/meals.rsi
+    state: cubancarp
+  entries:
+  - name: bounty-item-cuban-carp
+    amount: 1
+    whitelist:
+      tags:
+          - CubanCarp
+
+# Tier 2
+
+- type: cargoBounty
+  id: SunriseBountySalvageBandolier
+  reward: 12500
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 1200
+  description: bounty-description-salvage-bandolier
+  group: SalvageJobTier2
+  sprite:
+    sprite: _Sunrise/Clothing/Belt/soviet_bandolier.rsi
+    state: icon
+  entries:
+    - name: bounty-item-bandolier
+      amount: 3
+      whitelist:
+        tags:
+          - SunriseBandolier
+
+- type: cargoBounty
+  id: SunriseBountySalvageCommieDT
+  reward: 12500
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 1500
+  description: bounty-description-salvage-ussp-dogtags
+  group: SalvageJobTier2
+  sprite:
+    sprite: _Sunrise/Clothing/Neck/Misc/dogtags.rsi
+    state: icon
+  entries:
+    - name: bounty-item-ussp-dogtag
+      amount: 12
+      whitelist:
+        tags:
+          - SunriseCommieDT
+
+- type: cargoBounty
+  id: SunriseBountySalvageVodkizine
+  reward: 12500
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 450
+  description: bounty-description-salvage-vodkizine
+  group: SalvageJobTier2
+  sprite:
+    sprite: Objects/Consumable/Drinks/vodkabottle.rsi
+    state: icon
+  entries:
+    - name: bounty-item-vodkizine
+      amount: 3
+      whitelist:
+        tags:
+          - SunriseVodkizine
+
+- type: cargoBounty
+  id: SunriseBountySalvageMop
+  reward: 12500
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 350
+  description: bounty-description-salvage-mop
+  group: SalvageJobTier2
+  sprite:
+    sprite: Objects/Specific/Janitorial/advmop.rsi
+    state: advmop
+  entries:
+    - name: bounty-item-mop
+      amount: 1
+      whitelist:
+        tags:
+          - MopAdv
+
+- type: cargoBounty
+  id: SunriseBountySalvageCommieWeapons
+  reward: 12500
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 700
+  description: bounty-description-salvage-weapons
+  group: SalvageJobTier2
+  sprite:
+    sprite: Objects/Weapons/Guns/Snipers/bolt_gun_wood.rsi
+    state: base
+  entries:
+    - name: bounty-item-weapons
+      amount: 5
+      whitelist:
+        tags:
+          - SunriseCommieBasicWeapon
+
+- type: cargoBounty
+  id: SunriseBountySalvageKeg
+  reward: 12500
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 500
+  description: bounty-description-salvage-keg
+  group: SalvageJobTier2
+  sprite:
+    sprite: Objects/Devices/nuke.rsi
+    state: nuclearbomb_base
+  entries:
+    - name: bounty-item-keg
+      amount: 1
+      whitelist:
+        tags:
+          - SunriseKeg
+
+- type: cargoBounty
+  id: SunriseBountySalvageSKM
+  reward: 12500
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 750
+  description: bounty-description-salvage-skm
+  group: SalvageJobTier2
+  sprite:
+    sprite: _Sunrise/Objects/Weapons/Guns/Rifles/skm24/Base/big.rsi
+    state: icon
+  entries:
+  - name: bounty-item-skm
+    amount: 6
+    whitelist:
+      tags:
+      - SunriseSalvageSKM
+
+# Tier 3
+
+- type: cargoBounty
+  id: SunriseBountySalvageCloning
+  reward: 20000
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 1000
+  description: bounty-description-salvage-cloning
+  group: SalvageJobTier3
+  sprite:
+    sprite: Structures/Machines/cloning.rsi
+    state: pod_0
+  entries:
+    - name: bounty-item-cloning
+      amount: 2
+      whitelist:
+        tags:
+          - SunriseCloning
+
+- type: cargoBounty
+  id: SunriseBountySalvageDragon
+  reward: 20000
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 700
+  description: bounty-description-salvage-dragon
+  group: SalvageJobTier3
+  sprite:
+    sprite: Mobs/Aliens/Carps/dragon.rsi
+    state: alive
+  entries:
+    - name: bounty-item-dragon
+      amount: 2
+      whitelist:
+        tags:
+          - SunriseDragonMeat
+
+- type: cargoBounty
+  id: SunriseBountySalvageAKMS
+  reward: 20000
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 1000
+  description: bounty-description-salvage-akms
+  group: SalvageJobTier3
+  sprite:
+    sprite: Objects/Weapons/Guns/Rifles/ak.rsi
+    state: base
+  entries:
+    - name: bounty-item-akms
+      amount: 5
+      whitelist:
+        tags:
+          - SunriseCommieAdvancedWeapon
+
+- type: cargoBounty
+  id: SunriseBountySalvageUSSPModernWeapon
+  reward: 20000
+  itemRewards:
+  - stack: SalvageTicket
+    amount: 1000
+  description: bounty-description-salvage-ussp-modern-weapon
+  group: SalvageJobTier3
+  sprite:
+    sprite: _Starlight/Objects/Weapons/Guns/LMGs/DP28.rsi
+    state: base
+  entries:
+  - name: bounty-item-ussp-modern-weapon
+    amount: 3
+    whitelist:
+      tags:
+      - SunriseUSSPModernWeapon

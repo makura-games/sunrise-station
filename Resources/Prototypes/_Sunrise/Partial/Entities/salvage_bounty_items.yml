@@ -1,0 +1,118 @@
+- type: !PartialOnly entity
+  id: FoodMeatXeno
+  components:
+  - type: Tag
+    tags:
+    - Raw
+    - Meat
+    - SunriseRawXenoMeat
+
+- type: !PartialOnly entity
+  id: FoodMeatDragon
+  components:
+  - type: Tag
+    tags:
+    - Raw
+    - Meat
+    - SunriseDragonMeat
+
+- type: !PartialOnly entity
+  id: MaterialHideBear
+  components:
+  - type: Tag
+    tags:
+    - RawMaterial
+    - SunriseSpaceBearHide
+
+- type: !PartialOnly entity
+  id: ProtolatheMachineCircuitboard
+  components:
+  - type: Tag
+    tags:
+    - Board
+    - SunriseProtolathe
+
+- type: !PartialOnly entity
+  id: ProtolatheHyperConvectionMachineCircuitboard
+  components:
+  - type: Tag
+    tags:
+    - Board
+    - SunriseProtolathe
+
+- type: !PartialOnly entity
+  id: CloningPodMachineCircuitboard
+  components:
+  - type: Tag
+    tags:
+    - Board
+    - SunriseCloning
+
+- type: !PartialOnly entity
+  id: CloningConsoleComputerCircuitboard
+  components:
+  - type: Tag
+    tags:
+    - Board
+    - SunriseCloning
+
+- type: !PartialOnly entity
+  id: WeaponSniperMosin
+  components:
+  - type: Tag
+    tags:
+    - SunriseCommieBasicWeapon
+
+- type: !PartialOnly entity
+  id: WeaponRifleAk
+  components:
+  - type: Tag
+    tags:
+    - SunriseCommieAdvancedWeapon
+
+- type: !PartialOnly entity
+  id: NuclearBombKeg
+  components:
+  - type: Sprite
+    layers:
+    - sprite: Structures/Storage/Crates/labels.rsi
+      state: paper
+      visible: false
+      map: ["enum.PaperLabelVisuals.Layer"]
+  - type: GenericVisualizer
+    visuals:
+      enum.PaperLabelVisuals.HasLabel:
+        enum.PaperLabelVisuals.Layer:
+          True: { visible: true }
+          False: { visible: false }
+      enum.PaperLabelVisuals.LabelType:
+        enum.PaperLabelVisuals.Layer:
+          Paper: { state: paper }
+          Bounty: { state: bounty }
+          CaptainsPaper: { state: captains_paper }
+          Invoice: { state: invoice }
+  - type: ContainerContainer
+    containers:
+      paper_label: !type:ContainerSlot
+  - type: ItemSlots
+  - type: PaperLabel
+    labelSlot:
+      insertVerbText: comp-paper-label-insert
+      ejectVerbText: comp-paper-label-eject
+      whitelist:
+        components:
+        - Paper
+      blacklist:
+        tags:
+        - Book
+  - type: Tag
+    tags:
+    - Structure
+    - SunriseKeg
+
+- type: !PartialOnly entity
+  id: WeaponLightMachineGunDP28
+  components:
+  - type: Tag
+    tags: [ SunriseUSSPModernWeapon ]
+

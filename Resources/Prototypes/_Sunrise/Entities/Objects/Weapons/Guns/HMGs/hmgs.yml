@@ -217,3 +217,76 @@
   - type: Tag
     tags:
     - PowerpackDL6902
+
+# region USSP
+- type: entity
+  name: RPK-7,62A
+  parent: BaseItem
+  id: WeaponMinigunPowerpackSoviet
+  description: Soviet rotary machine gun chambered in 7.62 Auto that replaced the aging PKM-220 in Soviet heavy infantry units. Its extreme rate of fire compensates for low per-shot damage, turning the weapon into a shredder against heavy armor and structures.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Tag
+    tags: [ SunriseUSSPModernWeapon ]
+  - type: Sprite
+    sprite: _Sunrise/Objects/Weapons/Guns/LMGs/soviet_minigun/big.rsi
+    state: icon
+  - type: Item
+    sprite: _Sunrise/Objects/Weapons/Guns/LMGs/soviet_minigun/tiny.rsi
+    size: Ginormous
+    shape:
+    - 0,0,6,4
+  - type: Gun
+    minAngle: 10
+    maxAngle: 75
+    angleIncrease: 0.8
+    angleDecay: 60
+    fireRate: 14
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+    soundGunshot:
+      path: /Audio/_Sunrise/Weapons/Guns/HMGs/minigun_shot.ogg
+      params:
+        pitch: 1.15
+  - type: ClothingSlotAmmoProvider
+  - type: SlotBasedConnectedContainer
+    targetSlot: BACK
+    containerWhitelist:
+      tags:
+      - PowerpackMinigunMG100
+  - type: Appearance
+  - type: Wieldable
+  - type: UseDelay
+    delay: 1.5
+  - type: GunRequiresWield
+  - type: SpeedModifiedOnWield
+    walkModifier: 0.9
+    sprintModifier: 0.9
+  - type: StaticPrice
+    price: 7500
+  - type: DisarmMalus
+    malus: 0
+
+- type: entity
+  id: PowerpackSoviet
+  parent: [ BasePowerpackMG100, ClothingBackpack ]
+  components:
+  - type: Item
+    size: Ginormous
+  - type: BallisticAmmoProvider
+    mayTransfer: True
+    proto: CartridgePistolSP
+    capacity: 600
+  - type: ItemSlots
+    slots:
+      weapon_slot:
+        ejectOnInteract: true
+        whitelist:
+          components:
+          - ClothingSlotAmmoProvider
+  - type: ContainerFill
+    containers:
+      weapon_slot:
+      - WeaponMinigunPowerpackSoviet
+

@@ -1,0 +1,47 @@
+bounty-item-bandolier = Морской патронташ
+bounty-item-ussp-dogtag = Жетон бойца СССП
+bounty-item-raw-xeno-meat = Сырое мясо ксеноморфа
+bounty-item-space-bear-hide = Шкура космического медведя
+bounty-item-protolathe = Плата протолата
+bounty-item-vodkizine = Бутылка водкизина
+bounty-item-mop = Продвинутая швабра
+bounty-item-weapons = Финка или винтовка Мосина
+bounty-item-keg = Ядерная бомба в бочке
+bounty-item-cloning = Плата клонирования
+bounty-item-dragon = Мясо дракона
+bounty-item-akms = АКМ
+bounty-item-skm = Оружие серии СКМ
+
+salv-job-board-name-SunriseBountySalvageRawXenoMeat = Мясо ксеноморфа
+salv-job-board-name-SunriseBountySalvageSpaceBearHide = Шкура космического медведя
+salv-job-board-name-SunriseBountySalvageBandolier = Морской патронташ
+salv-job-board-name-SunriseBountySalvageCommieDT = Жетоны СССП
+salv-job-board-name-SunriseBountyProtolatheMachineBoard = Плата протолата
+salv-job-board-name-SunriseBountySalvageCubanCarp = Карп по-кубински
+salv-job-board-name-SunriseBountySalvageVodkizine = Водкизин
+salv-job-board-name-SunriseBountySalvageMop = Продвинутая швабра
+salv-job-board-name-SunriseBountySalvageCommieWeapons = Советское оружие
+salv-job-board-name-SunriseBountySalvageKeg = Ядерная бомба в бочке
+salv-job-board-name-SunriseBountySalvageCloning = Плата клонирования
+salv-job-board-name-SunriseBountySalvageDragon = Мясо дракона
+salv-job-board-name-SunriseBountySalvageAKMS = АКМС
+salv-job-board-name-SunriseBountySalvageSKM = Винтовки СКМ
+
+bounty-description-salvage-raw-xeno-meat = Современному шеф-повару в духе «Железного шефа» нужны необычные белковые ингредиенты для нового фирменного блюда. Отправим ему самое лучшее, что найдём!
+bounty-description-salvage-space-bear-hide = У нас появился торговец коврами, которому позарез нужны редкие материалы. Сырая шкура космического медведя должна его заинтересовать. За дело, утилизаторы!
+bounty-description-salvage-bandolier = Один коллекционер товаров СССП хочет завершить свой костюм для косплея и заказал несколько патронташей. Выполните заказ.
+bounty-description-salvage-ussp-dogtags = Группа численностью с отделение готовится к диверсии против сил СССП. Для сохранения прикрытия им нужны жетоны настоящих бойцов. Добудьте двенадцать штук.
+bounty-description-salvage-vodkizine = Совет директоров требует качественный напиток, чтобы поднять тост на следующем заседании по итогам квартала. Смотрите не пролейте!
+bounty-description-salvage-akms = Нас наняли раздобыть мощное советское оружие для одной незаконной операции. Не задавайте вопросов, просто доставьте стволы.
+bounty-description-salvage-skm = Нам нужны образцы винтовок СКМ. Отправьте шесть экземпляров на проверку. Помните, ни слова по-коммунистически.
+bounty-description-salvage-dragon = Нашему шеф-повару нужно мясо куда экзотичнее обычных ксеноморфов. Постарайтесь не дать дракону откусить от вас первым.
+bounty-description-salvage-cloning = Отделу предотвращения потерь нужны компоненты клонирования, чтобы заменить недавно пропавшего клиента.
+bounty-description-salvage-keg = Скоро ежегодное собрание по сокращению расходов. Самое время позаботиться о приличном запасе выпивки.
+bounty-description-salvage-weapons = Данные исследований финки и винтовки Мосина загадочным образом уничтожены. Доставьте образцы, чтобы восстановить утраченную информацию.
+bounty-description-salvage-mop = Уборщики больше не справляются с грязью на станциях и шаттлах. Найдите им продвинутую швабру!
+bounty-description-salvage-protolathe = Местному производственному центру «Вулкан» не хватает важнейшей детали для выпуска модификационных наборов. Помогите им, чтобы они могли помочь нам!
+
+salv-job-board-name-SunriseBountySalvageUSSPModernWeapon = Современное оружие армии СССП
+bounty-item-ussp-modern-weapon = Образцы современного оружия армии СССП
+bounty-description-salvage-ussp-modern-weapon = Нам нужны образцы современного вооружения армии СССП для оценки её текущей боевой мощи. Мы знаем про серию СКМ, АКМ и ППШ, принесите что-то иное.
+salvage-job-board-item-reward = Дополнительная награда: {$amount} {$item}

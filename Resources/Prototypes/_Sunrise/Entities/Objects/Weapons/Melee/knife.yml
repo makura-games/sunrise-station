@@ -8,6 +8,7 @@
     tags:
     - CombatKnife
     - Knife
+    - SunriseCommieBasicWeapon # Sunrise added - цель задания утилизаторов
   - type: Sprite
     sprite: _Sunrise/Objects/Weapons/Melee/finka.rsi
     state: icon
