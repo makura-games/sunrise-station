@@ -16,6 +16,30 @@ Window layout and network lifecycle UI should be done in separate skills.
 - `Sheetlet<T>`: style module for a specific group of controls.
 - `StylesheetHelpers`: DSL wrappers for convenient assembly of `StyleRule`.
 
+## Styles of the fork
+
+New styles of Sunrise live in three places and never in the code of a window:
+
+1. Name of the class: constant in `Content.Client/_Sunrise/Sheetlets/SunriseStyleClass.cs`. Name it by meaning (`PrisonerRecordPanel`), without the `StyleClass` prefix.
+2. Rules: sheetlet in `Content.Client/_Sunrise/Sheetlets`. Extend the one for the same control (`SunrisePanelSheetlet`, `SunriseButtonSheetlet`, `SunriseDividersSheetlet`) or add a new one with `[CommonSheetlet]`.
+3. Usage: `StyleClasses="PrisonerRecordPanel"` in XAML, `AddStyleClass(SunriseStyleClass.PrisonerRecordPanel)` in C#.
+
+```csharp
+E<PanelContainer>()
+    .Class(SunriseStyleClass.PrisonerRecordPanel)
+    .Panel(new StyleBoxFlat
+    {
+        BackgroundColor = sheet.SecondaryPalette.BackgroundDark,
+        BorderColor = sheet.SecondaryPalette.BackgroundLight,
+        BorderThickness = new Thickness(1),
+    }),
+```
+
+- First look for a ready class in the vanilla `StyleClass`: `LabelHeading`, `PanelDark`, `ButtonSquare`, `Positive`.
+- Colors come from the palette of the stylesheet. A hex color is acceptable in the sheetlet if no palette fits.
+- `new StyleBoxFlat` in code is fine only when the color is known at runtime: color of a reagent, department, player.
+- Do not add fork classes to the vanilla `StyleClass`.
+
 ## Pseudo-classes: complete list and when issued
 
 | Pseudo-class | Where is it used | When is exhibited |

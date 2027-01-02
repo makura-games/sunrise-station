@@ -30,3 +30,12 @@ ent-MagazineBoxRifleMachineIncendiary = коробка патронов (7,62к 
     .desc = Картонная коробка с патронами 7,62к. Предназначена для хранения самовоспламеняющихся зажигательных боеприпасов.
 ent-MagazineBoxRifleMachineUranium = коробка патронов (7,62к урановые)
     .desc = Картонная коробка с патронами 7,62к. Предназначена для хранения экзотических боеприпасов с урановым сердечником.
+
+ent-SunriseMagazineBoxHeavyRifle13mm = пачка патронов (13 мм)
+    .desc = { ent-BaseMagazineBoxHeavyRifle.desc }
+
+ent-SunriseMagazineBoxHeavyRifle13mmHP = пачка патронов (13 мм эксп)
+    .desc = { ent-BaseMagazineBoxHeavyRifle.desc }
+
+ent-SunriseMagazineBoxHeavyRifle13mmAP = пачка патронов (13 мм ББ)
+    .desc = { ent-BaseMagazineBoxHeavyRifle.desc }
