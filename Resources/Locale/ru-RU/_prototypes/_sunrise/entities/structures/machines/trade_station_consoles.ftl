@@ -1,0 +1,12 @@
+ent-SunriseComputerTradeStationOrders = консоль заказов АТС
+    .desc = Консоль заказа товаров и управления общим счётом АТС. Любой посетитель может снять доступные средства.
+ent-SunriseComputerTradeStationSale = консоль продажи АТС
+    .desc = Терминал для продажи товаров на автоматической торговой станции.
+ent-SunriseTradeStationOrdersComputerCircuitboard = плата консоли заказов АТС
+    .desc = Печатная плата консоли заказов автоматической торговой станции.
+ent-SunriseTradeStationSaleComputerCircuitboard = плата консоли продажи АТС
+    .desc = Печатная плата консоли продажи автоматической торговой станции.
+ent-SunriseTradeStationComputerBroken = сломанная консоль АТС
+    .desc = Повреждённая консоль автоматической торговой станции.
+ent-SunriseTradeStationComputerFrame = каркас консоли АТС
+    .desc = Незавершённый каркас консоли автоматической торговой станции.
