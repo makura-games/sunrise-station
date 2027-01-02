@@ -275,11 +275,6 @@
   priority: 2
 
 - type: storeCategory
-  id: SalvageAmmo
-  name: store-category-salvage-ammo
-  priority: 3
-
-- type: storeCategory
   id: SalvageWeapons
   name: store-category-salvage-weapons
   priority: 3
