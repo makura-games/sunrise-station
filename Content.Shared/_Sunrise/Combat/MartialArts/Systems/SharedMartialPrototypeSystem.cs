@@ -28,6 +28,8 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
 
     private void OnAttackRate(Entity<MeleeWeaponComponent> ent, ref GetMeleeAttackRateEvent args)
     {
+        if (args.Weapon == args.User && HasAbility(args.User, MartialAbility.MimeChucks))
+            args.Rate = 1.3f;
         if (_statuses.HasStatusEffect(args.User, "SunriseMartialHaste"))
             args.Multipliers *= 1.5f;
     }
@@ -57,6 +59,11 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
     /// <summary>Пытается получить прототип боевого искусства по его идентификатору.</summary>
     public bool TryGetArt(ProtoId<MartialArtPrototype> id, [NotNullWhen(true)] out MartialArtPrototype? art)
         => Catalog.Arts.TryGetValue(id, out art);
+
+    /// <summary>Проверяет особую способность только у действующего стиля бойца.</summary>
+    public bool HasAbility(EntityUid user, MartialAbility ability)
+        => TryComp<MartialKnowledgeComponent>(user, out var knowledge) && knowledge.Active is { } style
+            && TryGetArt(style, out var art) && art.Ability == ability;
 
     /// <summary>
     /// Проверяет, входит ли приём в активную школу и разрешён ли он при ограниченном знании.
@@ -130,7 +137,7 @@ public sealed partial class SharedMartialPrototypeSystem : EntitySystem
             Check(!string.IsNullOrWhiteSpace(settings.Group), art.ID, $"ExclusiveGroup = '{settings.Group}'");
             Check(MartialMovePrototype.ValidTime(art.SeriesCooldown), art.ID, "invalid series cooldown");
             Check(art.SurpriseDelay == null || ValidDuration(art.SurpriseDelay.Value), art.ID, "invalid surprise delay");
-            Check(art.Moves.Length > 0 || art.Passives.Length > 0, art.ID, "expected at least one move or passive");
+            Check(art.Moves.Length > 0 || art.Passives.Length > 0 || art.Ability != null, art.ID, "expected at least one move, passive or ability");
             Check(art.Moves.Distinct().Count() == art.Moves.Length, art.ID, "duplicate move references");
             Check(art.Passives.Distinct().Count() == art.Passives.Length, art.ID, "duplicate passive references");
             foreach (var id in art.Moves)

@@ -35,6 +35,8 @@ public sealed partial class MartialArtPrototype : IPrototype, IInheritingPrototy
     [DataField] public string? GloveFamily;
     /// <summary>Разрешает разоружение себя пустой рукой для акробатического подъёма.</summary>
     [DataField] public bool EmptySelfDisarm;
+    /// <summary>Особая способность школы, которая работает вне последовательностей ударов.</summary>
+    [DataField] public MartialAbility? Ability;
     /// <summary>Накапливать силу приёма при попаданиях по неподвижному бойцу.</summary>
     [DataField] public bool ChargeWhileStill;
     /// <summary>Пауза между действиями для внезапного нападения в секундах.</summary>

@@ -3,7 +3,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Sunrise.Combat.MartialArts.Components;
 
-public enum MartialGrantMode : byte { Body, Equipped, Implant, Role }
+public enum MartialGrantMode : byte { Body, Equipped, Implant, Role, Kitchen }
 
 [RegisterComponent]
 public sealed partial class SunriseGrantMartialArtComponent : Component

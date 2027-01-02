@@ -10,6 +10,7 @@ using Content.Shared.Implants;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.Store;
 using Robust.Shared.GameObjects;
 
 namespace Content.IntegrationTests.Tests._Sunrise.Combat;
@@ -180,6 +181,38 @@ public sealed class MartialKnowledgeTest : InteractionTest
         await Server.WaitPost(() => SEntMan.System<MobStateSystem>().ChangeMobState(body, MobState.Alive));
         await Server.WaitAssertion(() => Assert.That(
             SEntMan.GetComponent<MartialKnowledgeComponent>(body).Active?.Id, Is.EqualTo("SunriseTestSecondArt")));
+    }
+
+    [TestCase("BaseUplinkRadio20TC", "MindRoleTraitor", "Passenger", "SleepingCarp")]
+    [TestCase("BaseUplinkRadio20TC", "MindRoleTraitor", "Chef", "SleepingCarp,CQCChef")]
+    [TestCase("BaseUplinkRadio20TC", "MindRoleTraitor", "Mime", "SleepingCarp,MimeStunner,MimeWall")]
+    [TestCase("BaseUplinkRadio40TC", "MindRoleNukeops", null, "CQC")]
+    [TestCase("BaseUplinkRadio60TC", "MindRoleLoneops", null, "")]
+    public async Task MartialUplinkOffers(string radio, string role, string? job, string offers)
+    {
+        await AddAtmosphere();
+        var buyer = ToServer(await SpawnTarget("MobHuman"));
+        var uplink = await SpawnEntity(radio, ToServer(TargetCoords));
+        EntityUid mind = default;
+        await Server.WaitPost(() =>
+        {
+            var minds = SEntMan.System<MindSystem>();
+            mind = minds.CreateMind(null).Owner;
+            minds.TransferTo(mind, buyer);
+            var roles = SEntMan.System<RoleSystem>();
+            if (job != null)
+                roles.MindAddJobRole(mind, silent: true, jobPrototype: job);
+            roles.MindAddRole(mind, role, silent: true);
+        });
+        await Server.WaitAssertion(() =>
+        {
+            const string prefix = "SunriseUplinkManual";
+            var store = SEntMan.System<SharedStoreSystem>();
+            var manuals = store.GetAllListings().Where(x => x.ID.StartsWith(prefix, StringComparison.Ordinal)).ToArray();
+            var available = store.GetAvailableListings(mind, manuals, ["UplinkWeaponry", "UplinkJob"], uplink)
+                .Select(x => x.ID[prefix.Length..]);
+            Assert.That(available, Is.EquivalentTo(offers.Split(',', StringSplitOptions.RemoveEmptyEntries).Append("Capoeira")));
+        });
     }
 
     [TestCase("SunriseManualPTSR", "SunrisePTSR")]

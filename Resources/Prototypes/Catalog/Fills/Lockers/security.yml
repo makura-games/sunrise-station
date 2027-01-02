@@ -26,6 +26,7 @@
   id: FillLockerWarden
   table: !type:AllSelector
     children:
+    - id: SunriseManualKravMaga # Sunrise added - учебник смотрителя
     - id: FlashlightSeclite
     - id: WeaponDisabler
     - id: ClothingBeltSecurityFilled
@@ -73,6 +74,10 @@
   id: FillLockerSecurity
   table: !type:AllSelector
     children:
+    # Sunrise added start - один случайный учебник с общим шансом 20%
+    - !type:NestedSelector
+      tableId: SunriseSecurityMartialManual
+    # Sunrise added end
     - id: FlashlightSeclite
       prob: 0.8
     - id: WeaponDisabler

@@ -139,7 +139,9 @@ public sealed partial class MartialGrantSystem : EntitySystem
                     continue;
 
                 var group = _styles.ResolveSettings(grant.Style).Group;
-                groups.TryAdd(group, grant);
+                // При равном приоритете остаётся первый стиль. На кухне CQC повара временно важнее.
+                if (!groups.TryGetValue(group, out var current) || grant.Priority > current.Priority)
+                    groups[group] = grant;
             }
         }
 

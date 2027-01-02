@@ -1,6 +1,7 @@
 using Content.Server._Sunrise.Combat.MartialArts.Components;
 using Content.Shared._Sunrise.Combat;
 using Content.Shared._Sunrise.Combat.MartialArts.Components;
+using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
 using Content.Shared.ActionBlocker;
 using Content.Shared.FixedPoint;
 using Content.Shared.Item;
@@ -66,6 +67,14 @@ public sealed partial class MartialComboSystem
 
     private void OnMeleeDamage(Entity<MetaDataComponent> ent, ref SunriseBeforeMeleeDamageEvent args)
     {
+        // Мимчаки заменяют кулак целиком, включая автоматический урон выносливости от ушибов.
+        if (!args.Wide && args.Weapon == args.User && _styles.HasAbility(args.User, MartialAbility.MimeChucks)
+            && args.Snapshot?.Target is { Dead: false })
+        {
+            args.Damage = new();
+            return;
+        }
+
         if (_statuses.HasStatusEffect(args.Target, "SunriseMartialExposed"))
         {
             foreach (var type in args.Damage.DamageDict.Keys)

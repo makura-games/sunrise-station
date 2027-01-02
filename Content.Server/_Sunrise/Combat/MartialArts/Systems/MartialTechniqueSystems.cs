@@ -7,6 +7,7 @@ using Content.Shared._Sunrise.Combat.MartialArts.Events;
 using Content.Shared._Sunrise.Flip;
 using Content.Shared.Chat;
 using Content.Shared.Damage;
+using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.EntityEffects;
 using Content.Shared.FixedPoint;
@@ -102,12 +103,12 @@ public sealed partial class MartialImpactSystem : MartialTechniqueSystem<Martial
                 ignoreVariance: true, armorPenetration: effect.Ambush ? -2.5f : 0f);
         }
 
-        if (effect.SleepExhausted > 0 && input.TargetState is { Exhausted: true })
-            _statuses.TryUpdateStatusEffectDuration(target, "StatusEffectForcedSleeping", TimeSpan.FromSeconds(effect.SleepExhausted));
         if (effect.Stamina > 0 && !input.Cutting)
             _stamina.TakeStaminaDamage(target, effect.Stamina, source: user);
-        if (effect.Recover > 0)
-            _stamina.TakeStaminaDamage(user, -effect.Recover, source: user, visual: false);
+        if (effect.SleepExhausted > 0 && TryComp<StaminaComponent>(target, out var stamina) && stamina.Critical)
+            _statuses.TryUpdateStatusEffectDuration(target, "StatusEffectForcedSleeping", TimeSpan.FromSeconds(effect.SleepExhausted));
+        if (effect.Expose > 0)
+            _statuses.TrySetStatusEffectDuration(target, "SunriseMartialExposed", TimeSpan.FromSeconds(effect.Expose * scale));
         if (effect.Haste > 0)
             _statuses.TrySetStatusEffectDuration(user, "SunriseMartialHaste", TimeSpan.FromSeconds(effect.Haste));
         if (effect.Knockdown > 0)
@@ -118,8 +119,7 @@ public sealed partial class MartialImpactSystem : MartialTechniqueSystem<Martial
                 var drop = new DropHandItemsEvent();
                 RaiseLocalEvent(target, ref drop);
             }
-            if (_stun.TryKnockdown(target, duration, drop: effect.Drop, force: true) && effect.Expose)
-                _statuses.TrySetStatusEffectDuration(target, "SunriseMartialExposed", duration);
+            _stun.TryKnockdown(target, duration, drop: effect.Drop, force: true);
         }
         if (effect.Paralyze > 0)
             _stun.TryUpdateParalyzeDuration(target, TimeSpan.FromSeconds(effect.Paralyze));

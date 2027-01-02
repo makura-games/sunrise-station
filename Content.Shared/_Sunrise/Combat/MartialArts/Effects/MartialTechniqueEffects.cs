@@ -18,8 +18,6 @@ public sealed partial class MartialImpact : EntityEffectBase<MartialImpact>
     [DataField] public float Increment;
     /// <summary>Урон выносливости цели.</summary>
     [DataField] public float Stamina;
-    /// <summary>Восстановление выносливости исполнителя.</summary>
-    [DataField] public float Recover;
     /// <summary>Время опрокидывания в секундах.</summary>
     [DataField] public float Knockdown;
     /// <summary>Выбивать предметы при падении.</summary>
@@ -28,15 +26,15 @@ public sealed partial class MartialImpact : EntityEffectBase<MartialImpact>
     [DataField] public float Stun;
     /// <summary>Ограничить оглушение оставшимся временем опрокидывания.</summary>
     [DataField] public bool LimitToKnockdown;
-    /// <summary>Повышать уязвимость к ближнему бою на время опрокидывания.</summary>
-    [DataField] public bool Expose;
+    /// <summary>Длительность уязвимости к ближнему бою в секундах.</summary>
+    [DataField] public float Expose;
     /// <summary>Время ускорения атак исполнителя в секундах.</summary>
     [DataField] public float Haste;
     /// <summary>Паралич в секундах.</summary>
     [DataField] public float Paralyze;
-    /// <summary>Длительность сна уже истощённой цели в секундах.</summary>
+    /// <summary>Длительность нокаута в секундах, если после удара у цели нет выносливости.</summary>
     [DataField] public float SleepExhausted;
-    /// <summary>Масштабировать урон и опрокидывание по скорости движения.</summary>
+    /// <summary>Масштабировать урон, опрокидывание и уязвимость по скорости движения.</summary>
     [DataField] public bool ScaleBySpeed;
     /// <summary>Умножать урон на накопленную силу.</summary>
     [DataField] public bool ScaleByPower;

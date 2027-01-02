@@ -25,8 +25,8 @@
   effects:
   - !type:MartialReleaseGrab { optional: true }
   - !type:MartialManeuver { distance: 3 }
-  - !type:MartialImpact { down: false, stamina: 25 }
-  - !type:MartialImpact { down: true, blunt: 10, stamina: 55, sleepExhausted: 10 }
+  - !type:MartialImpact { down: false, blunt: 20, stamina: 25, sleepExhausted: 10 }
+  - !type:MartialImpact { down: true, blunt: 20, stamina: 55, sleepExhausted: 10 }
 
 - type: sunriseMartialMove
   id: SunriseCqcRestrain
@@ -51,7 +51,6 @@
   id: SunriseCqcLegSweep
   sequence: [Harm]
   userDown: true
-  targetDown: false
   priority: 5
   effects:
   - !type:MartialManeuver { stand: true }

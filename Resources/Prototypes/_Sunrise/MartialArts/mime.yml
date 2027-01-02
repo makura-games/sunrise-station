@@ -1,0 +1,114 @@
+- type: sunriseMartialArt
+  id: SunriseMimeStunner
+  rules: SunriseBaseRules
+  name: sunrise-martial-mime-stunner
+  ability: MimeStunner
+
+- type: entity
+  id: SunriseManualMimeStunner
+  parent: SunriseMartialManualBase
+  name: mimjutsu, volume I
+  description: A black binding decorated with a silver baton.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/books.rsi
+    layers:
+    - state: paper
+    - state: cover_base
+      color: "#252530"
+    - state: icon_stunbaton
+      color: "#fafafa"
+  - type: SunriseTeachMartialArt
+    style: SunriseMimeStunner
+
+- type: sunriseMartialArt
+  id: SunriseMimeWall
+  rules: SunriseBaseRules
+  name: sunrise-martial-mime-wall
+  ability: MimeWall
+
+- type: entity
+  id: SunriseManualMimeWall
+  parent: SunriseMartialManualBase
+  name: mimjutsu, volume II
+  description: A white binding crossed by a single black stripe.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/books.rsi
+    layers:
+    - state: paper
+    - state: cover_base
+      color: "#fafafa"
+    - state: decor_vertical_middle
+      color: "#252530"
+  - type: SunriseTeachMartialArt
+    style: SunriseMimeWall
+
+- type: sunriseMartialArt
+  id: SunriseMimeElite
+  rules: SunriseBaseRules
+  name: sunrise-martial-mime-elite
+  ability: MimeChucks
+  moves: [SunriseMimeChucks]
+
+- type: entity
+  id: SunriseManualMimeElite
+  parent: SunriseMartialManualBase
+  name: elite mimjutsu
+  description: Two volumes bound together with scarlet thread.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/books.rsi
+    layers:
+    - state: paper
+    - state: cover_base
+      color: "#252530"
+    - state: decor_diagonal
+      color: "#ea4151"
+  - type: SunriseTeachMartialArt
+    style: SunriseMimeElite
+
+- type: sunriseMartialMove
+  id: SunriseMimeChucks
+  sequence: [Harm]
+  effects:
+  - !type:MartialImpact { blunt: 10, stamina: 20 }
+  - !type:MartialManeuver { distance: 0.6, speed: 4 }
+
+- type: entity
+  id: SunriseActionMimeStunner
+  parent: BaseAction
+  name: Imagine a disabler
+  description: Create a six-shot disabler. Dropping it starts a 30-second cooldown.
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Battery/disabler.rsi
+    state: base
+  - type: InstantAction
+    event: !type:SunriseMimeStunnerActionEvent
+
+- type: entity
+  id: SunriseMimeStunner
+  parent: BaseWeaponBatterySmall
+  name: imaginary disabler
+  description: A translucent disabler that vanishes when you let go.
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Battery/disabler.rsi
+    state: base
+    color: "#FFFFFF80"
+  - type: Gun
+    fireRate: 4.5
+    projectileSpeed: 35
+    selectedMode: FullAuto
+    availableModes: [SemiAuto, FullAuto]
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/taser2.ogg
+  - type: Battery
+    maxCharge: 240
+    startingCharge: 240
+  - type: BatteryAmmoProvider
+    proto: BulletDisabler
+    fireCost: 40
+  - type: PacifismAllowedGun
+  - type: SunriseMimeStunner

@@ -23,9 +23,11 @@ public sealed partial class MartialThrow : EntityEffectBase<MartialThrow>
     [DataField] public bool AlongFacing;
 }
 
-/// <summary>Освобождает цель из захвата исполнителя.</summary>
+/// <summary>Освобождает цель из захвата.</summary>
 public sealed partial class MartialReleaseGrab : EntityEffectBase<MartialReleaseGrab>
 {
     /// <summary>Разрешить приём без захвата, отпуская цель только при его наличии.</summary>
     [DataField] public bool Optional;
+    /// <summary>Разрешить срыв захвата, даже если цель перехватил другой боец.</summary>
+    [DataField] public bool AnyHolder;
 }

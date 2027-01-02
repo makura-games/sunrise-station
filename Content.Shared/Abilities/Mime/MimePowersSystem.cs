@@ -112,6 +112,7 @@ public sealed partial class MimePowersSystem : EntitySystem
 
         // Make sure we set the invisible wall to despawn properly
         PredictedSpawnAtPosition(ent.Comp.WallPrototype, _turf.GetTileCenter(tile.Value));
+        TryExtendMimeWall(ent, coords, offsetValue); // Sunrise added - боковые секции стены мимдзюцу
         // Handle args so cooldown works
         args.Handled = true;
     }

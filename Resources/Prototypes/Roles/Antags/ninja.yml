@@ -70,6 +70,7 @@
     belt: EnergyKatana
   inhand:
     - JetpackBlackFilled
+    - SunriseManualNinjutsu # Sunrise added - свиток в свободной руке ниндзя
   storage:
     back: # belt holds katana so satchel has the tools for sabotaging things
     - Crowbar

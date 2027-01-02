@@ -1,6 +1,7 @@
 - type: vendingMachineInventory
   id: BoxingDrobeInventory
   startingInventory:
+    SunriseManualBoxing: 1
     UniformShortsRedWithTop: 2
     UniformShortsRed: 2
     ClothingHandsGlovesBoxingBlue: 1

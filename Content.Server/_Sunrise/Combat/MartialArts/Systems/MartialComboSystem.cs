@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Server._Sunrise.Combat.MartialArts.Components;
 using Content.Shared._Sunrise.Combat;
 using Content.Shared._Sunrise.Combat.MartialArts.Components;
+using Content.Shared._Sunrise.Combat.MartialArts.Effects;
 using Content.Shared._Sunrise.Combat.MartialArts.Events;
 using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
 using Content.Shared._Sunrise.Combat.MartialArts.Systems;
@@ -167,6 +168,7 @@ public sealed partial class MartialComboSystem : EntitySystem
     {
         var settings = _styles.ResolveSettings(art.ID);
         if (art.SeriesCooldown > 0 && runtime.Cooldowns.GetValueOrDefault(art.Moves[0]) > input.Time
+            || art.Ability == MartialAbility.MimeChucks && (input.Wide || input.Source != user)
             || input.Kind == MartialInput.Harm && input.Source != user && art.GloveFamily is { } family
                 && (!TryPrototype(input.Source, out var source) ||
                     !_prototypes.EnumerateAllParents<EntityPrototype>(source.ID, true).Any(p => p.id == family))
@@ -259,8 +261,12 @@ public sealed partial class MartialComboSystem : EntitySystem
         for (var i = start; i < end; i++)
         {
             var step = runtime.History[i];
-            if ((move.TargetPolicy == MartialTargetPolicy.Held || step.Kind is MartialInput.Grab or MartialInput.GrabRepeat)
-                && (step.Target == null || _actions.HeldTarget(input.User) != step.Target))
+            if (move.TargetPolicy != MartialTargetPolicy.Held && step.Kind is not (MartialInput.Grab or MartialInput.GrabRepeat))
+                continue;
+
+            if (step.Target == null || _actions.HeldTarget(input.User) != step.Target
+                && (move.TargetPolicy == MartialTargetPolicy.Held
+                    || !move.Effects.Any(effect => effect is MartialReleaseGrab { AnyHolder: true })))
                 return false;
         }
 

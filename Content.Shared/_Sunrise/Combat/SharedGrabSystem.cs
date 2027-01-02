@@ -15,7 +15,8 @@ using Content.Shared.Hands;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
-using Content.Shared.Inventory;
+using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
+using Content.Shared._Sunrise.Combat.MartialArts.Systems;
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -49,7 +50,7 @@ public sealed partial class SharedGrabSystem : EntitySystem
     [Dependency] private PullingSystem _pull = default!;
     [Dependency] private ISharedAdminLogManager _adminLogger = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
-    [Dependency] private InventorySystem _inventory = default!;
+    [Dependency] private SharedMartialPrototypeSystem _martial = default!;
     [Dependency] private SharedVirtualItemSystem _virtual = default!;
     [Dependency] private SharedCombatModeSystem _combat = default!;
     [Dependency] private SharedCombatContestSystem _contest = default!;
@@ -475,8 +476,7 @@ public sealed partial class SharedGrabSystem : EntitySystem
         }
 
         SunriseGrabStage? previous = grab.Stage == default ? null : grab.Stage;
-        var hardStart = previous == null && _inventory.TryGetSlotEntity(ent.Owner, "gloves", out var gloves)
-            && HasComp<SunriseHardGrabComponent>(gloves);
+        var hardStart = previous == null && _martial.HasAbility(ent.Owner, MartialAbility.HardGrab);
         grab.Stage = requested ?? (hardStart ? SunriseGrabStage.Hard : grab.Stage + 1);
         Dirty(target, grab);
         _pullAnimation.UpdateGrabVisuals(target, grab.Stage);

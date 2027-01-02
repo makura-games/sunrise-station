@@ -366,6 +366,7 @@
       entity_storage: !type:AllSelector
         children:
         - id: ClothingHandsGlovesBoxingRed
+        - id: SunriseManualBoxing # Sunrise added - учебник в наборе бокса
         - id: ClothingHandsGlovesBoxingBlue
         - id: ClothingHandsGlovesBoxingYellow
         - id: ClothingHandsGlovesBoxingGreen

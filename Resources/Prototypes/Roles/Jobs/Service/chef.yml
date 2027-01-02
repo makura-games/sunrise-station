@@ -25,6 +25,15 @@
   extendedAccess:
   - Hydroponics
   - Bar
+  # Sunrise added start - повар владеет CQC на кухне
+  special:
+  - !type:AddComponentSpecial
+    components:
+    - type: SunriseGrantMartialArt
+      style: SunriseCQC
+      grantMode: Kitchen
+      priority: 1
+  # Sunrise added end
 
 - type: startingGear
   id: ChefGear

@@ -26,8 +26,9 @@ public sealed partial class MartialReleaseGrabSystem : EntityEffectSystem<Sunris
 
     protected override void Effect(Entity<SunriseGrabbedComponent> target, ref EntityEffectEvent<MartialReleaseGrab> args)
     {
-        if (args.User is { } user && TryComp<PullableComponent>(target.Owner, out var pulled) && pulled.Puller == user)
-            _pull.TryStopPull(target.Owner, pulled, user);
+        if (args.User is { } user && TryComp<PullableComponent>(target.Owner, out var pulled)
+            && pulled.Puller is { } holder && (holder == user || args.Effect.AnyHolder))
+            _pull.TryStopPull(target.Owner, pulled, holder);
     }
 }
 
@@ -56,8 +57,9 @@ public sealed partial class MartialThrowSystem : EntityEffectSystem<PullableComp
                 MartialThrow toss => _grab.CanCombatThrow(ent.Owner, target, Direction(ent.Owner, target, toss),
                     Settings(toss), out _),
                 MartialSetGrabStage tighten => _grab.CanTightenGrab(ent.Owner, target, tighten.Stage),
-                MartialReleaseGrab { Optional: false } => TryComp<SunriseGrabbedComponent>(target, out _)
-                    && TryComp<PullableComponent>(target, out var pulled) && pulled.Puller == ent.Owner,
+                MartialReleaseGrab { Optional: false } release => HasComp<SunriseGrabbedComponent>(target)
+                    && TryComp<PullableComponent>(target, out var pulled) && pulled.Puller is { } holder
+                    && (holder == ent.Owner || release.AnyHolder),
                 _ => true,
             };
 

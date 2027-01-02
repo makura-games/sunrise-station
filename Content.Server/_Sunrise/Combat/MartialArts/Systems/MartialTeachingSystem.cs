@@ -1,6 +1,8 @@
 using Content.Server._Sunrise.Combat.MartialArts.Components;
 using Content.Shared._Sunrise.Combat.MartialArts.Components;
 using Content.Shared._Sunrise.Combat.MartialArts.Events;
+using Content.Shared._Sunrise.Combat.MartialArts.Prototypes;
+using Content.Shared.Abilities.Mime;
 using Content.Shared._Sunrise.Combat.MartialArts.Systems;
 using Content.Shared.DoAfter;
 using Content.Shared.EntityConditions;
@@ -109,7 +111,9 @@ public sealed partial class MartialTeachingSystem : EntitySystem
             return false;
         }
 
-        if (!_conditions.TryConditions(user, book.Comp.Conditions, book.Owner) ||
+        if (style.Ability is MartialAbility.MimeStunner or MartialAbility.MimeWall or MartialAbility.MimeChucks
+            && !HasComp<MimePowersComponent>(user) ||
+            !_conditions.TryConditions(user, book.Comp.Conditions, book.Owner) ||
             !_conditions.TryConditions(user, style.LearnConditions, book.Owner))
         {
             reason = "sunrise-martial-conditions";

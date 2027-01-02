@@ -4,7 +4,10 @@
   name: guerilla combat gloves
   description: Wear these gloves to start a grab at the hard stage.
   components:
-  - type: SunriseHardGrab
+  - type: SunriseGrantMartialArt
+    style: SunriseGuerilla
+    grantMode: Equipped
+    slots: [gloves]
   - type: Sprite
     sprite: _Sunrise/Clothing/Hands/Gloves/guerilla.rsi
   - type: Item
