@@ -11,3 +11,15 @@
   - type: InstantAction
     event: !type:OpenUiActionEvent
       key: enum.HeadsetUiKey.Key
+
+- type: entity
+  parent: BaseAction
+  id: SynthChangeScreen
+  name: change head
+  description: Сhange screen.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+  - type: InstantAction
+    event: !type:SynthChangeScreenActionEvent
