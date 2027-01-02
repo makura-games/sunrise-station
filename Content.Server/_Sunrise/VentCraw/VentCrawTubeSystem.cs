@@ -1,225 +1,113 @@
-using System.Linq;
-using Content.Server.Construction.Completions;
-using Content.Server.Popups;
+using Content.Server.Atmos.Piping.Components;
+using Content.Server.NodeContainer.EntitySystems;
+using Content.Server.NodeContainer.Nodes;
 using Content.Shared._Sunrise.VentCraw;
 using Content.Shared._Sunrise.VentCraw.Components;
-using Content.Shared.Destructible;
-using Content.Shared.DoAfter;
-using Content.Shared.Movement.Systems;
-using Content.Shared.Tools.Components;
-using Content.Shared.Verbs;
-using Robust.Shared.Containers;
+using Content.Shared.Atmos;
+using Content.Shared.Atmos.Components;
+using Content.Shared.NodeContainer;
 
-namespace Content.Server._Sunrise.VentCraw
+namespace Content.Server._Sunrise.VentCraw;
+
+/// <summary>Публикует только локальные соединения, разрешённые для ползания.</summary>
+public sealed partial class VentCrawTubeSystem : SharedVentTubeSystem
 {
-    public sealed partial class VentCrawTubeSystem : SharedVentCrawableSystem
+    [Dependency] private EntityQuery<NodeContainerComponent> _nodes = default!;
+    [Dependency] private EntityQuery<VentCrawTubeComponent> _tubeQuery = default!;
+
+    [SubscribeLocalEvent]
+    private void OnRebuilt(Entity<VentCrawTubeComponent> ent, ref NodeGroupsRebuilt args)
     {
-        [Dependency] private SharedContainerSystem _containerSystem = default!;
-        [Dependency] private SharedDoAfterSystem _doAfterSystem = default!;
-        [Dependency] private PopupSystem _popup = default!;
-        [Dependency] private SharedMoverController _mover = default!;
-        [Dependency] private SharedTransformSystem _transform = default!;
-        [Dependency] private EntityQuery<VentCrawHolderComponent> _holderQuery = default!;
+        if (!_nodes.TryComp(ent, out var nodes))
+            return;
 
-        public override void Initialize()
+        var manifold = HasComp<GasPipeManifoldComponent>(ent);
+        var position = Transform(ent).LocalPosition.Floored();
+        ushort ports = 0;
+        ushort links = 0;
+        foreach (var node in nodes.Nodes.Values)
         {
-            base.Initialize();
+            if (node is not PipeNode pipe || !pipe.Connectable(EntityManager))
+                continue;
 
-            SubscribeLocalEvent<VentCrawTubeComponent, ComponentInit>(OnComponentInit);
-            SubscribeLocalEvent<VentCrawTubeComponent, ComponentRemove>(OnComponentRemove);
+            var directions = AllowedDirections(pipe);
+            var shift = (int) pipe.CurrentPipeLayer * PipeDirectionHelpers.PipeDirections;
+            ports |= (ushort) ((int) directions << shift);
 
-            SubscribeLocalEvent<VentCrawTubeComponent, AnchorStateChangedEvent>(OnAnchorChange);
-            SubscribeLocalEvent<VentCrawTubeComponent, BreakageEventArgs>(OnBreak);
-            SubscribeLocalEvent<VentCrawTubeComponent, ComponentShutdown>(OnShutdown);
-            SubscribeLocalEvent<VentCrawTubeComponent, ComponentStartup>(OnStartup);
-            SubscribeLocalEvent<VentCrawTubeComponent, ConstructionBeforeDeleteEvent>(OnDeconstruct);
-            SubscribeLocalEvent<VentCrawBendComponent, GetVentCrawsConnectableDirectionsEvent>(OnGetBendConnectableDirections);
-            SubscribeLocalEvent<VentCrawEntryComponent, GetVentCrawsConnectableDirectionsEvent>(OnGetEntryConnectableDirections);
-            SubscribeLocalEvent<VentCrawJunctionComponent, GetVentCrawsConnectableDirectionsEvent>(OnGetJunctionConnectableDirections);
-            SubscribeLocalEvent<VentCrawTransitComponent, GetVentCrawsConnectableDirectionsEvent>(OnGetTransitConnectableDirections);
-            SubscribeLocalEvent<VentCrawEntryComponent, GetVerbsEvent<AlternativeVerb>>(AddClimbedVerb);
-            SubscribeLocalEvent<VentCrawlerComponent, EnterVentDoAfterEvent>(OnDoAfterEnterTube);
-        }
-
-        private void AddClimbedVerb(EntityUid uid, VentCrawEntryComponent component, GetVerbsEvent<AlternativeVerb> args)
-        {
-            if (!TryComp<VentCrawlerComponent>(args.User, out var ventCrawlerComponent) || HasComp<BeingVentCrawComponent>(args.User))
-                return;
-
-            var xform = Transform(uid);
-
-            if (!xform.Anchored)
-                return;
-
-            AlternativeVerb verb = new()
+            foreach (var neighbor in pipe.ReachableNodes)
             {
-                Act = () => TryEnter(uid, args.User, ventCrawlerComponent),
-                Text = Loc.GetString("comp-climbable-verb-climb")
-            };
-            args.Verbs.Add(verb);
-        }
+                if (neighbor is not PipeNode other || other.Owner == ent.Owner ||
+                    other.CurrentPipeLayer != pipe.CurrentPipeLayer || other.NodeGroupID != pipe.NodeGroupID ||
+                    !_tubeQuery.HasComp(other.Owner) || !other.Connectable(EntityManager))
+                    continue;
 
-        private void OnDoAfterEnterTube(EntityUid uid, VentCrawlerComponent component, EnterVentDoAfterEvent args)
-        {
-            if (args.Handled || args.Cancelled || args.Args.Target == null || args.Args.Used == null)
-                return;
+                var offset = Transform(other.Owner).LocalPosition.Floored() - position;
+                // Внутренние и нестандартные связи газовой сети не являются соседними тайлами.
+                if (Math.Abs(offset.X) + Math.Abs(offset.Y) != 1)
+                    continue;
 
-            args.Handled = TryInsert(args.Args.Target.Value, args.User);
-        }
-
-        private void TryEnter(EntityUid uid, EntityUid user, VentCrawlerComponent crawler)
-        {
-            if (TryComp<WeldableComponent>(uid, out var weldableComponent))
-            {
-                if (weldableComponent.IsWelded)
-                {
-                    _popup.PopupEntity(Loc.GetString("entity-storage-component-welded-shut-message"), user);
-                    return;
-                }
-            }
-
-            var args = new DoAfterArgs(EntityManager, user, crawler.EnterDelay, new EnterVentDoAfterEvent(), user, uid, user)
-            {
-                BreakOnMove = true,
-                BreakOnDamage = false
-            };
-
-            _doAfterSystem.TryStartDoAfter(args);
-        }
-
-        private void OnComponentInit(EntityUid uid, VentCrawTubeComponent tube, ComponentInit args)
-        {
-            tube.Contents = _containerSystem.EnsureContainer<Container>(uid, tube.ContainerId);
-        }
-
-        private void OnComponentRemove(EntityUid uid, VentCrawTubeComponent tube, ComponentRemove args)
-        {
-            DisconnectTube(uid, tube);
-        }
-
-        private void OnShutdown(EntityUid uid, VentCrawTubeComponent tube, ComponentShutdown args)
-        {
-            DisconnectTube(uid, tube);
-        }
-
-        private void OnGetBendConnectableDirections(EntityUid uid, VentCrawBendComponent component, ref GetVentCrawsConnectableDirectionsEvent args)
-        {
-            var direction = Transform(uid).LocalRotation;
-            var side = new Angle(MathHelper.DegreesToRadians(direction.Degrees - 90));
-
-            args.Connectable = new[] { direction.GetDir(), side.GetDir() };
-        }
-
-        private void OnGetEntryConnectableDirections(EntityUid uid, VentCrawEntryComponent component, ref GetVentCrawsConnectableDirectionsEvent args)
-        {
-            args.Connectable = new[] { Transform(uid).LocalRotation.GetDir() };
-        }
-
-        private void OnGetJunctionConnectableDirections(EntityUid uid, VentCrawJunctionComponent component, ref GetVentCrawsConnectableDirectionsEvent args)
-        {
-            var direction = Transform(uid).LocalRotation;
-
-            args.Connectable = component.Degrees
-                .Select(degree => new Angle(degree.Theta + direction.Theta).GetDir())
-                .ToArray();
-        }
-
-        private void OnGetTransitConnectableDirections(EntityUid uid, VentCrawTransitComponent component, ref GetVentCrawsConnectableDirectionsEvent args)
-        {
-            var rotation = Transform(uid).LocalRotation;
-            var opposite = new Angle(rotation.Theta + Math.PI);
-
-            args.Connectable = new[] { rotation.GetDir(), opposite.GetDir() };
-        }
-
-        private void OnDeconstruct(EntityUid uid, VentCrawTubeComponent component, ConstructionBeforeDeleteEvent args)
-        {
-            DisconnectTube(uid, component);
-        }
-
-        private void OnStartup(EntityUid uid, VentCrawTubeComponent component, ComponentStartup args)
-        {
-            UpdateAnchored(uid, component, Transform(uid).Anchored);
-        }
-
-        private void OnBreak(EntityUid uid, VentCrawTubeComponent component, BreakageEventArgs args)
-        {
-            DisconnectTube(uid, component);
-        }
-
-        private void OnAnchorChange(EntityUid uid, VentCrawTubeComponent component, ref AnchorStateChangedEvent args)
-        {
-            UpdateAnchored(uid, component, args.Anchored);
-        }
-
-        private void UpdateAnchored(EntityUid uid, VentCrawTubeComponent component, bool anchored)
-        {
-            if (anchored)
-            {
-                ConnectTube(uid, component);
-            }
-            else
-            {
-                DisconnectTube(uid, component);
+                var direction = offset.AsDirection().ToPipeDirection();
+                if (directions.HasDirection(direction) && AllowedDirections(other).HasDirection(direction.GetOpposite()))
+                    links |= (ushort) ((int) direction << shift);
             }
         }
 
-        private static void ConnectTube(EntityUid _, VentCrawTubeComponent tube)
-        {
-            if (tube.Connected)
-            {
-                return;
-            }
+        if (ent.Comp.Ports == ports && ent.Comp.Links == links && ent.Comp.Manifold == manifold)
+            return;
 
-            tube.Connected = true;
+        ent.Comp.Ports = ports;
+        ent.Comp.Links = links;
+        ent.Comp.Manifold = manifold;
+        Dirty(ent);
+    }
+
+    /// <summary>Возвращает узел, через который пассажир вошёл в текущую трубу.</summary>
+    public PipeNode? GetInlet(VentCrawHolderComponent holder)
+    {
+        return GetPort(holder.CurrentTube, holder.Layer, holder.Inlet);
+    }
+
+    /// <inheritdoc/>
+    protected override bool CanTraverse(VentCrawPort current, EntityUid target, AtmosPipeLayer layer,
+        PipeDirection direction)
+    {
+        var source = GetPort(current.Tube, layer, direction);
+        var destination = GetPort(target, layer, direction.GetOpposite());
+        if (source == null || destination == null || !source.ReachableNodes.Contains(destination))
+            return false;
+
+        if (!current.Tube.Comp.Manifold)
+            return layer == current.Layer;
+
+        var inlet = GetPort(current.Tube, current.Layer, current.Inlet);
+        return inlet != null && (source == inlet || inlet.ReachableNodes.Contains(source));
+    }
+
+    private PipeNode? GetPort(EntityUid uid, AtmosPipeLayer layer, PipeDirection direction)
+    {
+        if (!_nodes.TryComp(uid, out var nodes))
+            return null;
+
+        foreach (var node in nodes.Nodes.Values)
+        {
+            if (node is PipeNode pipe && pipe.CurrentPipeLayer == layer &&
+                AllowedDirections(pipe).HasDirection(direction) && pipe.Connectable(EntityManager))
+                return pipe;
         }
 
+        return null;
+    }
 
-        private void DisconnectTube(EntityUid _, VentCrawTubeComponent tube)
-        {
-            if (!tube.Connected)
-            {
-                return;
-            }
+    private PipeDirection AllowedDirections(PipeNode pipe)
+    {
+        if (TryComp<GasPipeManifoldComponent>(pipe.Owner, out var manifold) &&
+            !manifold.InletNames.Contains(pipe.Name) && !manifold.OutletNames.Contains(pipe.Name))
+            return PipeDirection.None;
 
-            tube.Connected = false;
+        // У двухпортовой решётки для ползания открыт только основной патрубок.
+        if (HasComp<VentCrawEntryComponent>(pipe.Owner))
+            return pipe.CurrentPipeDirection & PipeDirection.South.RotatePipeDirection(Transform(pipe.Owner).LocalRotation);
 
-            foreach (var entity in tube.Contents.ContainedEntities.ToArray())
-            {
-                if (_holderQuery.TryGetComponent(entity, out var holder))
-                {
-                    var Exitev = new VentCrawExitEvent();
-                    RaiseLocalEvent(entity, ref Exitev);
-                }
-            }
-        }
-
-        private bool TryInsert(EntityUid uid, EntityUid entity, VentCrawEntryComponent? entry = null)
-        {
-            if (!Resolve(uid, ref entry))
-                return false;
-
-            if (!TryComp<VentCrawlerComponent>(entity, out var ventCrawlerComponent))
-                return false;
-
-            var holder = Spawn(VentCrawEntryComponent.HolderPrototypeId, _transform.GetMapCoordinates(uid));
-            var holderComponent = Comp<VentCrawHolderComponent>(holder);
-            holderComponent.FirstEntry = true;
-
-            if (!TryInsert(holder, entity, holderComponent))
-            {
-                QueueDel(holder);
-                return false;
-            }
-
-            if (!EnterTube(holder, uid, holderComponent))
-                return false;
-
-            _mover.SetRelay(entity, holder);
-            ventCrawlerComponent.InTube = true;
-            Dirty(entity, ventCrawlerComponent);
-
-            return true;
-        }
+        return pipe.CurrentPipeDirection;
     }
 }

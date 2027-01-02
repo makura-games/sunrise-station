@@ -1,317 +1,243 @@
-using System.Linq;
 using System.Numerics;
 using Content.Shared._Sunrise.VentCraw.Components;
-using Content.Shared.Body;
-using Content.Shared.Body.Components;
-using Content.Shared.Emoting;
+using Content.Shared.Atmos;
+using Content.Shared.Eye;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Item;
+using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Pulling.Events;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Throwing;
 using Content.Shared.Tools.Components;
-using Robust.Shared.Audio.Systems;
-using Robust.Shared.Containers;
-using Robust.Shared.Physics.Components;
-using Robust.Shared.Physics.Systems;
 using Robust.Shared.Timing;
 
 namespace Content.Shared._Sunrise.VentCraw;
 
-/// <summary>
-/// A system that handles the crawling behavior for vent creatures.
-/// </summary>
+/// <summary>Общая симуляция движения и ограничения пассажира вентиляции.</summary>
 public abstract partial class SharedVentCrawableSystem : EntitySystem
 {
-    [Dependency] private SharedVentTubeSystem _ventCrawTubeSystem = default!;
-    [Dependency] private SharedPhysicsSystem _physicsSystem = default!;
-    [Dependency] private SharedContainerSystem _containerSystem = default!;
-    [Dependency] private SharedTransformSystem _xformSystem = default!;
-    [Dependency] private IGameTiming _gameTiming = default!;
-    [Dependency] private SharedAudioSystem _audioSystem = default!;
+    [Dependency] private SharedVentTubeSystem _tubes = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
-    public override void Initialize()
+    private const int MaxTransitions = 16;
+    private static readonly TimeSpan TurnWindow = TimeSpan.FromMilliseconds(300);
+
+    [SubscribeLocalEvent]
+    private void OnGetMask(Entity<BeingVentCrawComponent> ent, ref GetVisMaskEvent args)
     {
-        base.Initialize();
-
-        SubscribeLocalEvent<VentCrawHolderComponent, ComponentStartup>(OnComponentStartup);
-        SubscribeLocalEvent<VentCrawHolderComponent, MoveInputEvent>(OnMoveInput);
-
-        SubscribeLocalEvent<BeingVentCrawComponent, UseAttemptEvent>(OnAttempt);
-        SubscribeLocalEvent<BeingVentCrawComponent, PickupAttemptEvent>(OnAttempt);
-        SubscribeLocalEvent<BeingVentCrawComponent, ThrowAttemptEvent>(OnAttempt);
-        SubscribeLocalEvent<BeingVentCrawComponent, InteractionAttemptEvent>(OnInteractAttempt);
-        SubscribeLocalEvent<BeingVentCrawComponent, PullAttemptEvent>(OnPullAttempt);
-        SubscribeLocalEvent<BeingVentCrawComponent, AttackAttemptEvent>(OnAttempt);
-        SubscribeLocalEvent<BeingVentCrawComponent, ChangeDirectionAttemptEvent>(OnAttempt);
-        // SubscribeLocalEvent<BeingVentCrawComponent, EmoteAttemptEvent>(OnEmoteAttempt);
-        // SubscribeLocalEvent<BeingVentCrawComponent, SpeakAttemptEvent>(OnSpeakAttempt);
+        if (ent.Comp.LifeStage <= ComponentLifeStage.Running)
+            args.VisibilityMask |= (int) VisibilityFlags.Subfloor;
     }
 
-    // SUNRISE-TODO: Не уверен что стоит блокировать эмоции и речь в трубах, но атмос-фелинид может знатно подзаебать.
-    // private void OnSpeakAttempt(EntityUid uid, BeingVentCrawComponent component, SpeakAttemptEvent args)
-    // {
-    //     args.Cancel();
-    // }
-    //
-    // private void OnEmoteAttempt(EntityUid uid, BeingVentCrawComponent component, EmoteAttemptEvent args)
-    // {
-    //     args.Cancel();
-    // }
-
-    private void OnInteractAttempt(Entity<BeingVentCrawComponent> ent, ref InteractionAttemptEvent args)
+    [SubscribeLocalEvent]
+    private void OnStartup(Entity<BeingVentCrawComponent> ent, ref ComponentStartup args)
     {
-        args.Cancelled = true;
+        OnVisibilityChanged(ent.Owner, true);
     }
 
-    private void OnAttempt(EntityUid uid, BeingVentCrawComponent component, CancellableEntityEventArgs args)
+    [SubscribeLocalEvent]
+    private void OnShutdown(Entity<BeingVentCrawComponent> ent, ref ComponentShutdown args)
     {
-        args.Cancel();
+        OnVisibilityChanged(ent.Owner, false);
     }
 
-    private void OnPullAttempt(EntityUid uid, BeingVentCrawComponent component, PullAttemptEvent args)
-    {
-        args.Cancelled = true;
-    }
+    [SubscribeLocalEvent]
+    private void OnUse(Entity<BeingVentCrawComponent> ent, ref UseAttemptEvent args) => args.Cancel();
 
-    /// <summary>
-    /// Handles the MoveInputEvent for VentCrawHolderComponent.
-    /// </summary>
-    /// <param name="uid">The EntityUid of the VentCrawHolderComponent.</param>
-    /// <param name="component">The VentCrawHolderComponent instance.</param>
-    /// <param name="holder"></param>
-    /// <param name="args">The MoveInputEvent arguments.</param>
-    private void OnMoveInput(EntityUid uid, VentCrawHolderComponent holder, ref MoveInputEvent args)
+    [SubscribeLocalEvent]
+    private void OnPickup(Entity<BeingVentCrawComponent> ent, ref PickupAttemptEvent args) => args.Cancel();
+
+    [SubscribeLocalEvent]
+    private void OnThrow(Entity<BeingVentCrawComponent> ent, ref ThrowAttemptEvent args) => args.Cancel();
+
+    [SubscribeLocalEvent]
+    private void OnAttack(Entity<BeingVentCrawComponent> ent, ref AttackAttemptEvent args) => args.Cancel();
+
+    [SubscribeLocalEvent]
+    private void OnChangeDirection(Entity<BeingVentCrawComponent> ent, ref ChangeDirectionAttemptEvent args) => args.Cancel();
+
+    [SubscribeLocalEvent]
+    private void OnInteract(Entity<BeingVentCrawComponent> ent, ref InteractionAttemptEvent args) => args.Cancelled = true;
+
+    [SubscribeLocalEvent]
+    private void OnPull(Entity<BeingVentCrawComponent> ent, ref PullAttemptEvent args) => args.Cancelled = true;
+
+    [SubscribeLocalEvent]
+    private void OnMoveInput(Entity<VentCrawHolderComponent> ent, ref MoveInputEvent args)
     {
-        if (!Exists(holder.CurrentTube))
+        // HandleDirChange рассылает событие и до изменения кнопок. Учитываем только новое состояние.
+        var buttons = args.Entity.Comp.HeldMoveButtons & MoveButtons.AnyDirection;
+        var previous = args.OldMovement & MoveButtons.AnyDirection;
+        if (_timing.ApplyingState || buttons == previous)
+            return;
+
+        if (buttons == MoveButtons.None)
         {
-            var ev = new VentCrawExitEvent();
-            RaiseLocalEvent(uid, ref ev);
+            ent.Comp.Turn = PipeDirection.None;
+        }
+        else
+        {
+            var pressed = buttons & ~previous;
+            if (pressed == MoveButtons.None)
+                return;
+
+            ent.Comp.Turn = GetDirections(pressed, args.Entity.Comp.RelativeRotation);
+            ent.Comp.TurnUntil = _timing.CurTime + TurnWindow;
+            ent.Comp.Stopped = false;
         }
 
-        holder.IsMoving = args.Entity.Comp.HeldMoveButtons != MoveButtons.None;
-        holder.CurrentDirection = DirVecForButtons(args.Entity.Comp.HeldMoveButtons).GetDir();
+        Dirty(ent);
     }
 
-    private Vector2 DirVecForButtons(MoveButtons buttons)
-    {
-        var x = 0;
-        var y = 0;
-        x -= HasFlag(buttons, MoveButtons.Left) ? 1 : 0;
-        x += HasFlag(buttons, MoveButtons.Right) ? 1 : 0;
-        y -= HasFlag(buttons, MoveButtons.Down) ? 1 : 0;
-        y += HasFlag(buttons, MoveButtons.Up) ? 1 : 0;
-
-        var vec = new Vector2(x, y);
-
-        if (vec.LengthSquared() > 1.0e-6)
-        {
-            vec = vec.Normalized();
-        }
-
-        return vec;
-    }
-
-    private static bool HasFlag(MoveButtons buttons, MoveButtons flag)
-    {
-        return (buttons & flag) == flag;
-    }
-
-    /// <summary>
-    /// Handles the ComponentStartup event for VentCrawHolderComponent.
-    /// </summary>
-    /// <param name="uid">The EntityUid of the VentCrawHolderComponent.</param>
-    /// <param name="holder">The VentCrawHolderComponent instance.</param>
-    /// <param name="args">The ComponentStartup arguments.</param>
-    private void OnComponentStartup(EntityUid uid, VentCrawHolderComponent holder, ComponentStartup args)
-    {
-        holder.Container = _containerSystem.EnsureContainer<Container>(uid, nameof(VentCrawHolderComponent));
-    }
-
-    /// <summary>
-    /// Tries to insert an entity into the VentCrawHolderComponent container.
-    /// </summary>
-    /// <param name="uid">The EntityUid of the VentCrawHolderComponent.</param>
-    /// <param name="toInsert">The EntityUid of the entity to insert.</param>
-    /// <param name="holder">The VentCrawHolderComponent instance.</param>
-    /// <returns>True if the insertion was successful, otherwise False.</returns>
-    public bool TryInsert(EntityUid uid, EntityUid toInsert, VentCrawHolderComponent? holder = null)
-    {
-        if (!Resolve(uid, ref holder))
-            return false;
-
-        if (!CanInsert(uid, toInsert, holder))
-            return false;
-
-        if (!_containerSystem.Insert(toInsert, holder.Container))
-            return false;
-
-        if (TryComp<PhysicsComponent>(toInsert, out var physBody))
-            _physicsSystem.SetCanCollide(toInsert, false, body: physBody);
-
-        return true;
-    }
-
-    /// <summary>
-    /// Checks whether the specified entity can be inserted into the container of the VentCrawHolderComponent.
-    /// </summary>
-    /// <param name="uid">The EntityUid of the VentCrawHolderComponent.</param>
-    /// <param name="toInsert">The EntityUid of the entity to be inserted.</param>
-    /// <param name="holder">The VentCrawHolderComponent instance.</param>
-    /// <returns>True if the entity can be inserted into the container; otherwise, False.</returns>
-    private bool CanInsert(EntityUid uid, EntityUid toInsert, VentCrawHolderComponent? holder = null)
-    {
-        if (!Resolve(uid, ref holder))
-            return false;
-
-        if (!_containerSystem.CanInsert(toInsert, holder.Container))
-            return false;
-
-        return HasComp<VentCrawlerComponent>(toInsert) ||
-            HasComp<ItemComponent>(toInsert) ||
-            HasComp<BodyComponent>(toInsert);
-    }
-
-    /// <summary>
-    /// Attempts to make the VentCrawHolderComponent enter a VentCrawTubeComponent.
-    /// </summary>
-    /// <param name="holderUid">The EntityUid of the VentCrawHolderComponent.</param>
-    /// <param name="toUid">The EntityUid of the VentCrawTubeComponent to enter.</param>
-    /// <param name="holder">The VentCrawHolderComponent instance.</param>
-    /// <param name="holderTransform">The TransformComponent instance for the VentCrawHolderComponent.</param>
-    /// <param name="to">The VentCrawTubeComponent instance to enter.</param>
-    /// <param name="toTransform">The TransformComponent instance for the VentCrawTubeComponent.</param>
-    /// <returns>True if the VentCrawHolderComponent successfully enters the VentCrawTubeComponent; otherwise, False.</returns>
-    public bool EnterTube(EntityUid holderUid, EntityUid toUid, VentCrawHolderComponent? holder = null, TransformComponent? holderTransform = null, VentCrawTubeComponent? to = null, TransformComponent? toTransform = null)
-    {
-        if (!Resolve(holderUid, ref holder, ref holderTransform))
-            return false;
-        if (holder.IsExitingVentCraws)
-        {
-            Log.Error("Tried entering tube after exiting VentCraws. This should never happen.");
-            return false;
-        }
-        if (!Resolve(toUid, ref to, ref toTransform))
-        {
-            var ev = new VentCrawExitEvent();
-            RaiseLocalEvent(holderUid, ref ev);
-            return false;
-        }
-
-        foreach (var ent in holder.Container.ContainedEntities)
-        {
-            var comp = EnsureComp<BeingVentCrawComponent>(ent);
-            comp.Holder = holderUid;
-        }
-
-        if (!_containerSystem.Insert(holderUid, to.Contents))
-        {
-            var ev = new VentCrawExitEvent();
-            RaiseLocalEvent(holderUid, ref ev);
-            return false;
-        }
-        if (TryComp<PhysicsComponent>(holderUid, out var physBody))
-            _physicsSystem.SetCanCollide(holderUid, false, body: physBody);
-
-        if (holder.CurrentTube != null)
-        {
-            holder.PreviousTube = holder.CurrentTube;
-            holder.PreviousDirection = holder.CurrentDirection;
-        }
-        holder.CurrentTube = toUid;
-
-        return true;
-    }
-
-    /// <summary>
-    ///  Magic...
-    /// </summary>
+    /// <inheritdoc/>
     public override void Update(float frameTime)
     {
-        var query = EntityQueryEnumerator<VentCrawHolderComponent>();
-        while (query.MoveNext(out var uid, out var holder))
+        var query = EntityQueryEnumerator<VentCrawHolderComponent, InputMoverComponent>();
+        var end = _timing.CurTime + TimeSpan.FromSeconds(frameTime);
+        while (query.MoveNext(out var uid, out var holder, out var mover))
         {
-            if (holder.CurrentDirection == Direction.Invalid || holder.CurrentTube == null)
+            if (holder.Exiting || !ShouldSimulate(uid))
                 continue;
 
-            var currentTube = holder.CurrentTube.Value;
-
-            if (holder.IsMoving && holder.NextTube == null)
-            {
-                var nextTube = _ventCrawTubeSystem.NextTubeFor(currentTube, holder.CurrentDirection);
-
-                if (nextTube != null)
-                {
-                    if (!Exists(holder.CurrentTube))
-                    {
-                        var ev = new VentCrawExitEvent();
-                        RaiseLocalEvent(uid, ref ev);
-                        continue;
-                    }
-
-                    holder.NextTube = nextTube;
-                    holder.StartingTime = holder.Speed;
-                    holder.TimeLeft = holder.Speed;
-                }
-                else
-                {
-                    var ev = new GetVentCrawsConnectableDirectionsEvent();
-                    RaiseLocalEvent(currentTube, ref ev);
-                    if (ev.Connectable.Contains(holder.CurrentDirection))
-                    {
-                        var Exitev = new VentCrawExitEvent();
-                        RaiseLocalEvent(uid, ref Exitev);
-                        continue;
-                    }
-                }
-            }
-
-            if (holder.NextTube != null && holder.TimeLeft > 0)
-            {
-                var time = frameTime;
-                if (time > holder.TimeLeft)
-                {
-                    time = holder.TimeLeft;
-                }
-
-                var progress = 1 - holder.TimeLeft / holder.StartingTime;
-                var origin = Transform(currentTube).Coordinates;
-                var target = Transform(holder.NextTube.Value).Coordinates;
-                var newPosition = (target.Position - origin.Position) * progress;
-
-                _xformSystem.SetCoordinates(uid, origin.Offset(newPosition).WithEntityId(currentTube));
-
-                holder.TimeLeft -= time;
-                frameTime -= time;
-            }
-            else if (holder.NextTube != null && holder.TimeLeft == 0)
-            {
-                var welded = false;
-                if (TryComp<WeldableComponent>(holder.NextTube.Value, out var weldableComponent))
-                    welded = weldableComponent.IsWelded;
-                if (HasComp<VentCrawEntryComponent>(holder.NextTube.Value) && !holder.FirstEntry && !welded)
-                {
-                    var ev = new VentCrawExitEvent();
-                    RaiseLocalEvent(uid, ref ev);
-                }
-                else
-                {
-                    _containerSystem.Remove(uid, Comp<VentCrawTubeComponent>(currentTube).Contents ,reparent: false, force: true);
-
-                    if (holder.FirstEntry)
-                        holder.FirstEntry = false;
-
-                    if (_gameTiming.CurTime > holder.LastCrawl + VentCrawHolderComponent.CrawlDelay)
-                    {
-                        holder.LastCrawl = _gameTiming.CurTime;
-                        _audioSystem.PlayPvs(holder.CrawlSound, uid);
-                    }
-
-                    EnterTube(uid, holder.NextTube.Value, holder);
-                    holder.NextTube = null;
-                }
-            }
+            Simulate((uid, holder), GetDirections(mover.HeldMoveButtons, mover.RelativeRotation), _timing.CurTime, end);
         }
     }
+
+    /// <summary>Обновляет видимость при входе и выходе пассажира.</summary>
+    protected abstract void OnVisibilityChanged(EntityUid uid, bool visible);
+
+    /// <summary>Клиент предсказывает только держатель своего персонажа.</summary>
+    protected virtual bool ShouldSimulate(EntityUid uid) => true;
+
+    /// <summary>Высадка и звук выполняются только на сервере.</summary>
+    protected virtual void Exit(Entity<VentCrawHolderComponent> ent) { }
+
+    /// <summary>Уведомляет сервер о завершении перехода.</summary>
+    protected virtual void OnArrived(Entity<VentCrawHolderComponent> ent) { }
+
+    private void Simulate(Entity<VentCrawHolderComponent> ent, PipeDirection held, TimeSpan now, TimeSpan end)
+    {
+        var holder = ent.Comp;
+        var duration = TimeSpan.FromSeconds(Math.Max(0f, holder.Speed));
+
+        // У каждого держателя свой интервал. Граница сегмента может лежать внутри тика.
+        for (var i = 0; i < MaxTransitions && now < end; i++)
+        {
+            if (!_tubes.TryGetCurrent(holder, out var current))
+            {
+                Exit(ent);
+                return;
+            }
+
+            if (holder.Turn != PipeDirection.None && now >= holder.TurnUntil)
+            {
+                holder.Turn = PipeDirection.None;
+                Dirty(ent);
+            }
+
+            if (holder.NextTube == null)
+            {
+                if (held == PipeDirection.None || holder.Stopped || !TryStart(ent, current, held, now))
+                    return;
+            }
+
+            var origin = Transform(current.Tube).Coordinates;
+            var arrival = holder.Started + duration;
+            if (holder.NextTube is not { } target || !TryComp(target, out TransformComponent? destination) ||
+                !destination.Anchored || destination.ParentUid != origin.EntityId)
+            {
+                Stop(ent);
+                return;
+            }
+
+            if (duration > TimeSpan.Zero && end < arrival)
+            {
+                var progress = (float) Math.Clamp((end - holder.Started) / duration, 0, 1);
+                var position = Vector2.Lerp(origin.Position, destination.LocalPosition, progress);
+                _transform.SetLocalPosition(ent.Owner, position);
+                return;
+            }
+
+            // Сеть могла измениться между нажатием и прибытием. Не подменяем цель на лету.
+            if (!_tubes.TryGetNext(current, holder.Direction, out var next) ||
+                next.Tube.Owner != target || next.Layer != holder.NextLayer)
+            {
+                Stop(ent);
+                return;
+            }
+
+            now = arrival;
+            _transform.SetLocalPosition(ent.Owner, destination.LocalPosition);
+            holder.CurrentTube = target;
+            holder.Layer = next.Layer;
+            holder.Inlet = next.Inlet;
+            holder.NextTube = null;
+            Dirty(ent);
+
+            if (HasComp<VentCrawEntryComponent>(target) && !IsWelded(target))
+            {
+                holder.Stopped = true;
+                Exit(ent);
+                return;
+            }
+
+            OnArrived(ent);
+        }
+    }
+
+    private bool TryStart(Entity<VentCrawHolderComponent> ent, VentCrawPort current, PipeDirection held, TimeSpan now)
+    {
+        var holder = ent.Comp;
+        var direction = SharedVentTubeSystem.SelectDirection(SharedVentTubeSystem.GetLinks(current), holder.Direction, held, holder.Turn);
+        if (direction == PipeDirection.None)
+        {
+            // Выход через открытый конец требует явного нажатия в его сторону.
+            if (holder.Turn != PipeDirection.None &&
+                (SharedVentTubeSystem.Directions(current.Tube.Comp.Ports, holder.Layer) & holder.Turn) != 0 &&
+                !IsWelded(current.Tube))
+                Exit(ent);
+
+            return false;
+        }
+
+        if (!_tubes.TryGetNext(current, direction, out var next))
+            return false;
+
+        if (direction == holder.Turn)
+            holder.Turn = PipeDirection.None;
+        holder.Direction = direction;
+        holder.NextTube = next.Tube.Owner;
+        holder.NextLayer = next.Layer;
+        holder.Started = now;
+        Dirty(ent);
+        return true;
+    }
+
+    private void Stop(Entity<VentCrawHolderComponent> ent)
+    {
+        ent.Comp.NextTube = null;
+        ent.Comp.Turn = PipeDirection.None;
+        ent.Comp.Stopped = true;
+        _transform.SetLocalPosition(ent.Owner, Transform(ent.Comp.CurrentTube).LocalPosition);
+        Dirty(ent);
+    }
+
+    private static PipeDirection GetDirections(MoveButtons buttons, Angle rotation)
+    {
+        var directions = PipeDirection.None;
+        if ((buttons & MoveButtons.Up) != 0)
+            directions |= PipeDirection.North;
+        if ((buttons & MoveButtons.Down) != 0)
+            directions |= PipeDirection.South;
+        if ((buttons & MoveButtons.Right) != 0)
+            directions |= PipeDirection.East;
+        if ((buttons & MoveButtons.Left) != 0)
+            directions |= PipeDirection.West;
+
+        return rotation == Angle.Zero ? directions : directions.RotatePipeDirection(rotation);
+    }
+
+    private bool IsWelded(EntityUid uid) => TryComp<WeldableComponent>(uid, out var weldable) && weldable.IsWelded;
 }
