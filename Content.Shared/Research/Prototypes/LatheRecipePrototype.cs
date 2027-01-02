@@ -71,6 +71,10 @@ namespace Content.Shared.Research.Prototypes
         [DataField]
         public bool ApplyMaterialDiscount = true;
 
+        // Sunrise added - стоимость рецепта в дополнительной энергии станка
+        [DataField]
+        public int PowerCost;
+
         /// <summary>
         /// List of categories used for visually sorting lathe recipes in the UI.
         /// </summary>
