@@ -48,3 +48,18 @@
   - type: EmitSoundOnThrow
     sound:
       collection: WeakHit
+
+- type: Tag
+  id: SchizophreniaPrescription
+
+- type: entity
+  parent: Paper
+  id: PaperSchizophreniaPrescription
+  name: medical prescription
+  description: A handwritten medical prescription for mannitol.
+  components:
+  - type: Tag
+    tags:
+    - Paper
+    - Document
+    - SchizophreniaPrescription

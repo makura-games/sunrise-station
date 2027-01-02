@@ -1,0 +1,9 @@
+- type: !PartialOnly reagent
+  id: Mannitol
+  metabolisms:
+    Bloodstream:
+      effects:
+      - !type:ModifyStatusEffect
+        effectProto: SunriseStatusEffectSchizophreniaSuppression
+        time: 60
+        type: Add

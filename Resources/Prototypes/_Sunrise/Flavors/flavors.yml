@@ -62,3 +62,55 @@
   id: Pinecone
   flavorType: Complex
   description: flavor-complex-pinecone
+
+#Шиза релейтед
+
+- type: flavor
+  id: SchizoMaggots
+  flavorType: Complex
+  description: flavor-complex-schizo-maggots
+
+- type: flavor
+  id: SchizoRottenMeat
+  flavorType: Complex
+  description: flavor-complex-schizo-rotten-meat
+
+- type: flavor
+  id: SchizoAshAndBlood
+  flavorType: Complex
+  description: flavor-complex-schizo-ash-and-blood
+
+- type: flavor
+  id: SchizoRustAndBile
+  flavorType: Complex
+  description: flavor-complex-schizo-rust-and-bile
+
+- type: flavor
+  id: SchizoSpoiledPus
+  flavorType: Complex
+  description: flavor-complex-schizo-spoiled-pus
+
+- type: flavor
+  id: SchizoWarmBlood
+  flavorType: Complex
+  description: flavor-complex-schizo-warm-blood
+
+- type: flavor
+  id: SchizoStagnantCorpseWater
+  flavorType: Complex
+  description: flavor-complex-schizo-stagnant-corpse-water
+
+- type: flavor
+  id: SchizoLiquidPus
+  flavorType: Complex
+  description: flavor-complex-schizo-liquid-pus
+
+- type: flavor
+  id: SchizoBileAndAcid
+  flavorType: Complex
+  description: flavor-complex-schizo-bile-and-acid
+
+- type: flavor
+  id: SchizoRottenSlime
+  flavorType: Complex
+  description: flavor-complex-schizo-rotten-slime

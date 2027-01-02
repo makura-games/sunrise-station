@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Sunrise Station",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    { "name": "stage0" },
+    { "name": "stage1" },
+    { "name": "stage2" },
+    { "name": "stage3" },
+    { "name": "stage4" }
+  ]
+}

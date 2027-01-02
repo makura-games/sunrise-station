@@ -5,3 +5,11 @@
   category: Disabilities
   components:
   - type: DogVision
+
+- type: trait
+  id: Schizophrenia
+  name: trait-schizophrenia-name
+  description: trait-schizophrenia-desc
+  category: Disabilities
+  components:
+  - type: Schizophrenia
