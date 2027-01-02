@@ -352,6 +352,12 @@ resharper_csharp_qualified_using_at_nested_scope = false
 resharper_csharp_prefer_qualified_reference = false
 resharper_csharp_allow_alias = false
 
+# Sunrise added start - части ванильных классов лежат в _Sunrise, а namespace у них ванильный
+[**/_Sunrise/**.cs]
+dotnet_diagnostic.IDE0130.severity = none
+resharper_check_namespace_highlighting = none
+# Sunrise added end
+
 [*.{csproj,xml,yml,yaml,dll.config,msbuildproj,targets,props,slnx}]
 indent_size = 2
 

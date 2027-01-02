@@ -1,0 +1,5 @@
+- type: !PartialOnly entity
+  id: ClothingUniformJumpsuitSalvageSpecialist
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Uniforms/Jumpsuits/Cargo/salvage.rsi
