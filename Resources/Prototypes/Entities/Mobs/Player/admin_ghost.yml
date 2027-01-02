@@ -24,6 +24,7 @@
     context: "aghost"
   - type: Ghost
     canInteract: true
+  - type: InteractionRestriction # Sunrise added - настройки самозапрета на взаимодействие с миром
   - type: GhostHearing
   - type: Hands
     startingHands:
@@ -145,6 +146,12 @@
   name: Solar Control Interface
   description: View a Solar Control Interface.
   components:
+  # Sunrise added start - интерфейс консоли агоста не должен блокироваться самозапретом
+  - type: Action
+    keywords: [ "AI", "console", "interface" ]
+    priority: -10
+    checkCanInteract: false
+  # Sunrise added end
   - type: InstantAction
     event: !type:ToggleIntrinsicUIEvent { key: enum.SolarControlConsoleUiKey.Key }
 
@@ -157,6 +164,7 @@
   - type: Action
     keywords: [ "AI", "console", "interface" ]
     priority: -4
+    checkCanInteract: false # Sunrise added - интерфейс консоли агоста не должен блокироваться самозапретом
   - type: Sprite
     sprite: Interface/Actions/actions_ai.rsi
     layers:
@@ -173,6 +181,7 @@
   - type: Action
     keywords: [ "AI", "console", "interface" ]
     priority: -6
+    checkCanInteract: false # Sunrise added - интерфейс консоли агоста не должен блокироваться самозапретом
   - type: Sprite
     sprite: Interface/Actions/actions_ai.rsi
     layers:
@@ -190,6 +199,12 @@
   name: Cargo Ordering Interface
   description: View a Cargo Ordering Interface.
   components:
+  # Sunrise added start - интерфейс консоли агоста не должен блокироваться самозапретом
+  - type: Action
+    keywords: [ "AI", "console", "interface" ]
+    priority: -10
+    checkCanInteract: false
+  # Sunrise added end
   - type: InstantAction
     event: !type:ToggleIntrinsicUIEvent { key: enum.CargoConsoleUiKey.Orders }
 
@@ -202,6 +217,7 @@
   - type: Action
     keywords: [ "AI", "console", "interface" ]
     priority: -8
+    checkCanInteract: false # Sunrise added - интерфейс консоли агоста не должен блокироваться самозапретом
   - type: Sprite
     sprite: Interface/Actions/actions_ai.rsi
     layers:
@@ -218,6 +234,7 @@
   - type: Action
     keywords: [ "AI", "console", "interface" ]
     priority: -7
+    checkCanInteract: false # Sunrise added - интерфейс консоли агоста не должен блокироваться самозапретом
   - type: Sprite
     sprite: Interface/Actions/actions_ai.rsi
     layers:
