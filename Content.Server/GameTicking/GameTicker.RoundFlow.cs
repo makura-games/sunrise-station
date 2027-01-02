@@ -161,7 +161,10 @@ namespace Content.Server.GameTicking
 
             for (var i = 0; i < maps.Count; i++)
             {
-                LoadGameMap(maps[i], out var mapId);
+                // Sunrise edit start - при ошибке предзагрузки карты чистим созданную карту и перезапускаем раунд
+                if (!TryLoadGameMapSunrise(maps[i], out var mapId))
+                    return;
+                // Sunrise edit end
                 DebugTools.Assert(!_map.IsInitialized(mapId));
 
                 if (i == 0)
