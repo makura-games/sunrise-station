@@ -33,4 +33,12 @@ public sealed partial class SunriseCCVars
     /// </summary>
     public static readonly CVarDef<bool> MappingAutoVariantize =
         CVarDef.Create("mapping.auto_variantize", true, CVar.SERVERONLY);
+
+    /// <summary>
+    /// Предотвращает подмену игровых карт из ресурсов сборки файлами из UserData.
+    /// Если настройка включена, перед загрузкой сервер переименовывает совпадающие файлы в UserData,
+    /// временно добавляя суффикс <c>.shadowed</c>.
+    /// </summary>
+    public static readonly CVarDef<bool> PreventGameMapShadowing =
+        CVarDef.Create("mapping.prevent_game_map_shadowing", true, CVar.SERVERONLY | CVar.ARCHIVE);
 }
