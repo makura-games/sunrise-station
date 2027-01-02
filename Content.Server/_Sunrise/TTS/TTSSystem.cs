@@ -1,20 +1,13 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Threading.Tasks;
-using Content.Server._Sunrise.AnnouncementSpeaker;
 using Content.Server.Chat.Systems;
-using Content.Server.Power.Components;
 using Content.Shared._Sunrise.CollectiveMind;
 using Content.Shared._Sunrise.SunriseCCVars;
 using Content.Shared._Sunrise.TTS;
 using Content.Shared.Radio.Components;
-using Content.Shared._Sunrise.AnnouncementSpeaker.Components;
-using Content.Shared._Sunrise.AnnouncementSpeaker.Events;
-using Robust.Shared.Audio;
-using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
 using Robust.Shared.Enums;
-using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -30,8 +23,6 @@ public sealed partial class TTSSystem : EntitySystem
     [Dependency] private SharedTransformSystem _xforms = default!;
     [Dependency] private IRobustRandom _rng = default!;
     [Dependency] private ISharedPlayerManager _player = default!;
-    [Dependency] private SharedAudioSystem _audioSystem = default!;
-    [Dependency] private AnnouncementSpeakerSystem _announcementSpeakerSystem = default!;
     [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
 
     private readonly List<string> _sampleText =
@@ -56,8 +47,6 @@ public sealed partial class TTSSystem : EntitySystem
     private bool _isEnabled;
     private string _defaultAnnounceVoice = "Hanson";
     private readonly HashSet<ICommonSession> _ignoredRecipients = new();
-    private const float AnnouncementTtsVolumeModifier = 0.68f; // громкость объявлений в динамиках по сравнению с обычной речью
-    private const int MaxAnnouncementTtsSources = 4;
     private const float WhisperVoiceVolumeModifier = 0.6f; // how far whisper goes in world units
     private const int WhisperVoiceRangeSquared = 3;
     private string _radioEffect = string.Empty;
@@ -71,7 +60,6 @@ public sealed partial class TTSSystem : EntitySystem
         SubscribeLocalEvent<TTSComponent, EntitySpokeEvent>(OnEntitySpoke);
         SubscribeLocalEvent<RadioSpokeEvent>(OnRadioReceiveEvent);
         SubscribeLocalEvent<CollectiveMindSpokeEvent>(OnCollectiveMindSpokeEvent);
-        SubscribeLocalEvent<AnnouncementSpeakerEvent>(OnAnnouncementSpeaker);
 
         SubscribeNetworkEvent<RequestPreviewTTSEvent>(OnRequestPreviewTTS);
         SubscribeNetworkEvent<ClientOptionTTSEvent>(OnClientOptionTTS);
@@ -189,100 +177,9 @@ public sealed partial class TTSSystem : EntitySystem
         return true;
     }
 
-    /// <summary>
-    /// Handles station-wide announcements by finding all speakers on the station and playing the announcement through them.
-    /// </summary>
-    private void OnAnnouncementSpeaker(ref AnnouncementSpeakerEvent ev)
+    public Filter FilterAnnouncementRecipients(Filter recipients)
     {
-        // Find all speakers on the station
-        var speakers = _announcementSpeakerSystem.GetStationSpeakers(ev.Station);
-
-        if (speakers.Count == 0)
-        {
-            // Fallback: If no speakers are found, log a warning
-            // In the future, this could send to a single communications console or similar
-            Logger.Warning($"No announcement speakers found on station {ToPrettyString(ev.Station)}. Announcement not played: {ev.Message}");
-            return;
-        }
-
-        // Play announcement sound via PVS for each speaker on server side
-        if (ev.AnnouncementSound != null)
-        {
-            foreach (var speaker in speakers)
-            {
-                if (!TryComp<AnnouncementSpeakerComponent>(speaker, out var speakerComp))
-                    continue;
-
-                // Check if speaker is enabled and has power
-                if (!speakerComp.Enabled)
-                    continue;
-
-                if (speakerComp.RequiresPower)
-                {
-                    if (!TryComp<ApcPowerReceiverComponent>(speaker, out var powerReceiver) || !powerReceiver.Powered)
-                        continue;
-                }
-
-                // Play announcement sound via PVS from this speaker
-                var audioParams = (ev.AnnouncementSoundParams ?? AudioParams.Default).WithMaxDistance(speakerComp.Range);
-
-                if (speakerComp.VolumeModifier <= 0f)
-                    audioParams = audioParams.WithVolume(float.NegativeInfinity);
-
-                else if (speakerComp.VolumeModifier != 1f)
-                    audioParams = audioParams.AddVolume(SharedAudioSystem.GainToVolume(speakerComp.VolumeModifier));
-
-                _audioSystem.PlayPvs(ev.AnnouncementSound, speaker, audioParams);
-            }
-        }
-
-        if (ev.TtsData == null || ev.TtsData.Length <= 0)
-            return;
-
-        var speakerData = new List<(MapCoordinates Coordinates, AnnouncementSpeakerComponent Comp)>();
-        foreach (var speaker in speakers)
-        {
-            if (!TryComp<AnnouncementSpeakerComponent>(speaker, out var speakerComp))
-                continue;
-            if (!speakerComp.Enabled || speakerComp.VolumeModifier <= 0f)
-                continue;
-            if (speakerComp.RequiresPower)
-            {
-                if (!TryComp<ApcPowerReceiverComponent>(speaker, out var powerReceiver) || !powerReceiver.Powered)
-                    continue;
-            }
-            speakerData.Add((_xforms.GetMapCoordinates(speaker), speakerComp));
-        }
-
-        // Для каждого игрока на станции определяем, какие динамики он слышит
-        var playerQuery = EntityQueryEnumerator<ActorComponent, TransformComponent>();
-        while (playerQuery.MoveNext(out var playerUid, out var actor, out var playerXform))
-        {
-            if (_ignoredRecipients.Contains(actor.PlayerSession))
-                continue;
-
-            var playerCoordinates = _xforms.GetMapCoordinates(playerXform);
-            var heardSpeakers = speakerData
-                .Where(speaker => speaker.Coordinates.MapId == playerCoordinates.MapId)
-                .Select(speaker => (
-                    speaker.Coordinates,
-                    speaker.Comp,
-                    DistanceSquared: (speaker.Coordinates.Position - playerCoordinates.Position).LengthSquared()))
-                .Where(speaker => speaker.DistanceSquared <= speaker.Comp.Range * speaker.Comp.Range)
-                .OrderBy(speaker => speaker.DistanceSquared)
-                .Take(MaxAnnouncementTtsSources)
-                .Select(speaker => new MultiSpeakerTtsSource(
-                    speaker.Coordinates,
-                    speaker.Comp.VolumeModifier,
-                    speaker.Comp.Range))
-                .ToList();
-
-            if (heardSpeakers.Count > 0)
-            {
-                var evMulti = new PlayMultiSpeakerTTSEvent(heardSpeakers, ev.TtsData, volumeModifier: AnnouncementTtsVolumeModifier);
-                RaiseNetworkEvent(evMulti, actor.PlayerSession);
-            }
-        }
+        return recipients.Clone().RemovePlayers(_ignoredRecipients);
     }
 
     private async void OnEntitySpoke(EntityUid uid, TTSComponent component, EntitySpokeEvent args)
