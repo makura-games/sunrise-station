@@ -703,21 +703,21 @@ public sealed partial class StorytellerSystem : GameRuleSystem<StorytellerRuleCo
         }
 
         var footprintQuery = EntityQueryEnumerator<FootprintComponent, TransformComponent>();
-        while (footprintQuery.MoveNext(out _, out _, out var xform))
+        while (footprintQuery.MoveNext(out _, out var footprint, out var xform))
         {
             if (xform.GridUid != null)
             {
                 var station = _stationSystem.GetOwningStation(xform.GridUid.Value);
                 if (station != null && HasComp<MainStationComponent>(station.Value))
                 {
-                    footprintsCount++;
+                    footprintsCount += footprint.Marks.Count;
                     continue;
                 }
             }
 
             if (stationMaps.Contains(xform.MapID))
             {
-                footprintsCount++;
+                footprintsCount += footprint.Marks.Count;
             }
         }
 

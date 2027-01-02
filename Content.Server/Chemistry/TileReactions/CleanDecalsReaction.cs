@@ -5,7 +5,7 @@ using Content.Shared.FixedPoint;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using System.Numerics;
-using Content.Shared._Sunrise.Footprints;
+using Content.Server._Sunrise.Footprints;
 using Robust.Server.GameObjects;
 
 namespace Content.Server.Chemistry.TileReactions;
@@ -55,11 +55,7 @@ public sealed partial class CleanDecalsReaction : ITileReaction
         }
 
         // Sunrise-start
-        var footprints = lookupSystem.GetEntitiesInRange<FootprintComponent>(new EntityCoordinates(tile.GridUid, tile.X, tile.Y), 0.5f);
-        foreach (var footprint in footprints)
-        {
-            entityManager.QueueDeleteEntity(footprint);
-        }
+        entityManager.System<FootprintSystem>().DeleteTileFootprints(tile);
         // Sunrise-end
 
         return amount;
