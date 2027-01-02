@@ -1,4 +1,5 @@
 using Content.Server.Administration.Logs;
+using Content.Server._Sunrise.Atmos.Components;
 using Content.Server.Atmos.Components;
 using Content.Server.Stunnable;
 using Content.Server.Temperature.Systems;
@@ -67,6 +68,7 @@ namespace Content.Server.Atmos.EntitySystems
         {
             UpdatesAfter.Add(typeof(AtmosphereSystem));
 
+            SubscribeLocalEvent<FlammableComponent, ComponentStartup>(OnFlammableStartup); // Sunrise added - активный маркер для тика
             SubscribeLocalEvent<FlammableComponent, MapInitEvent>(OnMapInit);
             SubscribeLocalEvent<FlammableComponent, InteractUsingEvent>(OnInteractUsing);
             SubscribeLocalEvent<FlammableComponent, StartCollideEvent>(OnCollide);
@@ -310,6 +312,8 @@ namespace Content.Server.Atmos.EntitySystems
                 flammable.OnFire |= ignite;
                 UpdateAppearance(uid, flammable);
             }
+
+            UpdateActiveFlammable(uid, flammable); // Sunrise added - синхронизация активного маркера
         }
 
         /// <summary>
@@ -356,6 +360,7 @@ namespace Content.Server.Atmos.EntitySystems
             RaiseLocalEvent(ent, ref extinguished);
 
             UpdateAppearance(ent, ent.Comp);
+            UpdateActiveFlammable(ent.Owner, ent.Comp); // Sunrise added - снятие активного маркера после тушения
             return true;
         }
 
@@ -383,6 +388,7 @@ namespace Content.Server.Atmos.EntitySystems
             }
 
             UpdateAppearance(uid, flammable);
+            UpdateActiveFlammable(uid, flammable); // Sunrise added - включение активного маркера при поджоге
         }
 
         private void OnDamageChanged(EntityUid uid, IgniteOnHeatDamageComponent component, DamageChangedEvent args)
@@ -420,6 +426,7 @@ namespace Content.Server.Atmos.EntitySystems
                 return;
 
             flammable.ResistCompleteTime = _timing.CurTime + flammable.ResistTime;
+            UpdateActiveFlammable(uid, flammable); // Sunrise added - тик до окончания сопротивления огню
 
             _popup.PopupEntity(Loc.GetString("flammable-component-resist-message"), uid, uid);
             _stunSystem.TryUpdateParalyzeDuration(uid, flammable.ResistTime);
@@ -445,8 +452,10 @@ namespace Content.Server.Atmos.EntitySystems
             var curTime = _timing.CurTime;
 
             // TODO: This needs cleanup to take off the crust from TemperatureComponent and shit.
-            var query = EntityQueryEnumerator<FlammableComponent, TransformComponent>();
-            while (query.MoveNext(out var uid, out var flammable, out _))
+            // Sunrise edit start - обходим только активные горючие сущности
+            var query = EntityQueryEnumerator<ActiveFlammableComponent, FlammableComponent>();
+            while (query.MoveNext(out var uid, out _, out var flammable))
+            // Sunrise edit end
             {
                 if (curTime < flammable.NextUpdate)
                     continue;
@@ -464,7 +473,13 @@ namespace Content.Server.Atmos.EntitySystems
                 }
 
                 if (!flammable.OnFire)
+                {
+                    // Sunrise added start - снимаем маркер, когда горение/намокание/сопротивление завершены
+                    if (!IsFlammableActive(flammable))
+                        RemCompDeferred<ActiveFlammableComponent>(uid);
+                    // Sunrise added end
                     continue; // Sunrise edit - иконку и настроение убирает TryExtinguish, а не каждая секунда
+                }
 
                 RaiseLocalEvent(uid, new MoodEffectEvent("OnFire")); // Sunrise Edit
                 _alertsSystem.ShowAlert(uid, flammable.FireAlert);

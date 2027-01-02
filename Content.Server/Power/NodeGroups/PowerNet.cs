@@ -32,6 +32,7 @@ namespace Content.Server.Power.NodeGroups
         {
             base.Initialize(sourceNode, entMan);
             PowerNetSystem.InitPowerNet(this);
+            InitPowerNetConnectorQueriesSunrise(entMan); // Sunrise added - кэш EntityQuery для коннекторов PowerNet
         }
 
         public override void AfterRemake(IEnumerable<IGrouping<INodeGroup?, Node>> newGroups)

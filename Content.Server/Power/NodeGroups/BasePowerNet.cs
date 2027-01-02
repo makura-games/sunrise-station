@@ -7,7 +7,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Server.Power.NodeGroups;
 
-public abstract class BasePowerNet<TNetType> : BaseNetConnectorNodeGroup<TNetType>, IBasePowerNet
+public abstract partial class BasePowerNet<TNetType> : BaseNetConnectorNodeGroup<TNetType>, IBasePowerNet
     where TNetType : IBasePowerNet
 {
     [ViewVariables] public readonly List<PowerConsumerComponent> Consumers = new();
@@ -21,6 +21,7 @@ public abstract class BasePowerNet<TNetType> : BaseNetConnectorNodeGroup<TNetTyp
     {
         base.Initialize(sourceNode, entMan);
         PowerNetSystem = entMan.EntitySysManager.GetEntitySystem<PowerNetSystem>();
+        InitConnectorQueriesSunrise(entMan); // Sunrise added - кэш EntityQuery для прямого поиска коннекторов
     }
 
     public bool IsConnectedNetwork => NodeCount > 1;

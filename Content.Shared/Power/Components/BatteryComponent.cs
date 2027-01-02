@@ -20,7 +20,7 @@ namespace Content.Shared.Power.Components;
 /// However, you should write your systems to avoid using update loops and instead change the battery's charge rate using <see cref="SharedBatterySystem.RefreshChargeRate"/> and
 /// the current charge will automatically be inferred if you use <see cref="SharedBatterySystem.GetCharge"/>.
 /// </remarks>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(raiseAfterAutoHandleState: true), AutoGenerateComponentPause] // Sunrise edit - синхронизируем активные батареи при реконсиляции
 [Access(typeof(SharedBatterySystem))]
 public sealed partial class BatteryComponent : Component
 {

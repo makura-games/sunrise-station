@@ -7,7 +7,7 @@ namespace Content.Shared.Movement.Components;
 /// <summary>
 /// Handles mobs pushing against each other.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(fieldDeltas: true)]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(fieldDeltas: true, raiseAfterAutoHandleState: true)] // Sunrise edit - обновляем ActiveMobCollisionComponent при реконсиляции
 public sealed partial class MobCollisionComponent : Component
 {
     // If you want to tweak the feel of the pushing use SpeedModifier and Strength.

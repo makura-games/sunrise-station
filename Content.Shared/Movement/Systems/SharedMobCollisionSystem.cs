@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._Sunrise.Movement.Components;
 using Content.Shared.CCVar;
 using Content.Shared.Movement.Components;
 using Robust.Shared;
@@ -63,8 +64,11 @@ public abstract partial class SharedMobCollisionSystem : EntitySystem
                 _pushingDotProduct = value;
             }, true);
         Subs.CVar(CfgManager, CCVars.MovementPushMassCap, val => _massDiffCap = val, true);
+        Subs.CVar(CfgManager, CCVars.MovementPushingStatic, val => PushingStatic = val, true); // Sunrise added - кэшируем CVar вместо чтения на каждый тик
 
         SubscribeAllEvent<MobCollisionMessage>(OnCollision);
+        SubscribeLocalEvent<MobCollisionComponent, ComponentStartup>(OnMobCollisionStartup); // Sunrise added - активный маркер при старте
+        SubscribeLocalEvent<MobCollisionComponent, AfterAutoHandleStateEvent>(OnMobCollisionAfterAutoHandleState); // Sunrise added - синхронизация маркера при реконсиляции
         SubscribeLocalEvent<MobCollisionComponent, RefreshMovementSpeedModifiersEvent>(OnMoveModifier);
 
         UpdatesBefore.Add(typeof(SharedPhysicsSystem));
@@ -79,16 +83,20 @@ public abstract partial class SharedMobCollisionSystem : EntitySystem
     {
         base.Update(frameTime);
 
-        var query = AllEntityQuery<MobCollisionComponent>();
+        // Sunrise edit start - обходим только активно толкающихся мобов и не шлём BufferAccumulator каждый тик
+        var query = AllEntityQuery<ActiveMobCollisionComponent, MobCollisionComponent>();
 
-        while (query.MoveNext(out var uid, out var comp))
+        while (query.MoveNext(out var uid, out _, out var comp))
         {
             if (!comp.Colliding)
+            {
+                RemCompDeferred<ActiveMobCollisionComponent>(uid);
                 continue;
+            }
 
             comp.BufferAccumulator -= frameTime;
-            DirtyField(uid, comp, nameof(MobCollisionComponent.BufferAccumulator));
             var direction = comp.Direction;
+        // Sunrise edit end
 
             if (comp.BufferAccumulator <= 0f)
             {
@@ -125,8 +133,13 @@ public abstract partial class SharedMobCollisionSystem : EntitySystem
     {
         if (value)
         {
-            entity.Comp.BufferAccumulator = BufferTime;
-            DirtyField(entity.Owner, entity.Comp, nameof(MobCollisionComponent.BufferAccumulator));
+            // Sunrise edit start - помечаем BufferAccumulator грязным только при реальном изменении
+            if (!MathHelper.CloseTo(entity.Comp.BufferAccumulator, BufferTime))
+            {
+                entity.Comp.BufferAccumulator = BufferTime;
+                DirtyField(entity.Owner, entity.Comp, nameof(MobCollisionComponent.BufferAccumulator));
+            }
+            // Sunrise edit end
         }
         else
         {
@@ -137,6 +150,7 @@ public abstract partial class SharedMobCollisionSystem : EntitySystem
         {
             entity.Comp.Colliding = value;
             DirtyField(entity.Owner, entity.Comp, nameof(MobCollisionComponent.Colliding));
+            UpdateActiveMobCollision(entity.Owner, value); // Sunrise added - синхронизация активного маркера
         }
 
         if (!entity.Comp.SpeedModifier.Equals(speedMod))
@@ -201,7 +215,7 @@ public abstract partial class SharedMobCollisionSystem : EntitySystem
 
         var ourVelocity = entity.Comp2.LinearVelocity;
 
-        if (ourVelocity == Vector2.Zero && !CfgManager.GetCVar(CCVars.MovementPushingStatic))
+        if (ourVelocity == Vector2.Zero && !PushingStatic) // Sunrise edit - кэшированный CVar
             return false;
 
         var xform = Transform(entity.Owner);

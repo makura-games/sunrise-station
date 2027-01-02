@@ -6,7 +6,7 @@ using Content.Shared.NodeContainer.NodeGroups;
 
 namespace Content.Server.Power.NodeGroups
 {
-    public abstract class BaseNetConnectorNodeGroup<TNetType> : BaseNodeGroup
+    public abstract partial class BaseNetConnectorNodeGroup<TNetType> : BaseNodeGroup
     {
         protected IEntityManager EntMan = default!;
 
@@ -22,19 +22,9 @@ namespace Content.Server.Power.NodeGroups
 
             foreach (var node in groupNodes)
             {
-                // TODO POWER PERFORMANCE
-                // Replace this with TryComps or some other sane way of doing this, the current solution is awful.
-                // This allocates an array, copies ALL of an entities components over, and then iterates over them to
-                // yield any that implement the interface.
-                foreach (var comp in EntMan.GetComponents<IBaseNetConnectorComponent<TNetType>>(node.Owner))
-                {
-                    if ((comp.NodeId == null ||
-                         comp.NodeId == node.Name) &&
-                        (NodeGroupID) comp.Voltage == node.NodeGroupID)
-                    {
-                        SetNetConnectorNet(comp);
-                    }
-                }
+                // Sunrise edit start - заменяем аллоцирующий GetComponents<IBaseNetConnectorComponent> прямыми проверками в наследниках
+                LoadNodeConnectors(node);
+                // Sunrise edit end
             }
         }
 

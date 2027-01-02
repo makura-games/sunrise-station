@@ -84,7 +84,8 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
                 return;
             }
 
-            var environment = _atmosphereSystem.GetContainingMixture(uid, args.Grid, args.Map, true, true);
+            // Sunrise edit - не будим тайл до фактического переноса газа
+            var environment = _atmosphereSystem.GetContainingMixture(uid, args.Grid, args.Map, true, false);
 
             // We're in an air-blocked tile... Do nothing.
             if (environment == null)
@@ -105,6 +106,7 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
 
                 _atmosphereSystem.Merge(pipe.Air, mergeAir.RemoveVolume(inletAir.Volume));
                 _atmosphereSystem.Merge(environment, mergeAir);
+                _atmosphereSystem.GetContainingMixture(uid, args.Grid, args.Map, true, true); // Sunrise added - будим тайл после сброса газа
                 return;
             }
             // Sunrise-End
@@ -170,7 +172,13 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
                     transferMoles = MathF.Min(transferMoles, maxTransfer);
                 }
 
-                _atmosphereSystem.Merge(environment, pipe.Air.Remove(transferMoles));
+                // Sunrise edit start - будим тайл только при реальном переносе газа
+                if (transferMoles > 0f)
+                {
+                    _atmosphereSystem.Merge(environment, pipe.Air.Remove(transferMoles));
+                    _atmosphereSystem.GetContainingMixture(uid, args.Grid, args.Map, true, true);
+                }
+                // Sunrise edit end
             }
             else if (vent.PumpDirection == VentPumpDirection.Siphoning && environment.Pressure > 0)
             {
@@ -200,7 +208,13 @@ namespace Content.Server.Atmos.Piping.Unary.EntitySystems
                     transferMoles = MathF.Min(transferMoles, maxTransfer);
                 }
 
-                _atmosphereSystem.Merge(pipe.Air, environment.Remove(transferMoles));
+                // Sunrise edit start - будим тайл только при реальном переносе газа
+                if (transferMoles > 0f)
+                {
+                    _atmosphereSystem.Merge(pipe.Air, environment.Remove(transferMoles));
+                    _atmosphereSystem.GetContainingMixture(uid, args.Grid, args.Map, true, true);
+                }
+                // Sunrise edit end
             }
         }
 

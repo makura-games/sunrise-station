@@ -228,41 +228,33 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             return;
 
         // Not every mob has the modifier component so do it as a separate query.
-        var npcs = new (EntityUid, NPCSteeringComponent, InputMoverComponent, TransformComponent)[Count<ActiveNPCComponent>()];
+        // Sunrise edit start - переиспользуем буфер вместо аллокации массива и Parallel.For(1) каждый тик
+        _steeringBuffer.Clear();
 
         var query = EntityQueryEnumerator<ActiveNPCComponent, NPCSteeringComponent, InputMoverComponent, TransformComponent>();
-        var index = 0;
-
         while (query.MoveNext(out var uid, out _, out var steering, out var mover, out var xform))
         {
-            npcs[index] = (uid, steering, mover, xform);
-            index++;
+            _steeringBuffer.Add((uid, steering, mover, xform));
         }
 
-        // Dependency issues across threads.
-        var options = new ParallelOptions
-        {
-            MaxDegreeOfParallelism = 1,
-        };
         var curTime = _timing.CurTime;
-
         _activeSteeringCount = 0;
 
-        Parallel.For(0, index, options, i =>
+        for (var i = 0; i < _steeringBuffer.Count; i++)
         {
-            var (uid, steering, mover, xform) = npcs[i];
+            var (uid, steering, mover, xform) = _steeringBuffer[i];
             Steer(uid, steering, mover, xform, frameTime, curTime);
-        });
+        }
 
         ActiveSteeringGauge.Set(_activeSteeringCount);
 
         if (_subscribedSessions.Count > 0)
         {
-            var data = new List<NPCSteeringDebugData>(index);
+            var data = new List<NPCSteeringDebugData>(_steeringBuffer.Count);
 
-            for (var i = 0; i < index; i++)
+            for (var i = 0; i < _steeringBuffer.Count; i++)
             {
-                var (uid, steering, mover, _) = npcs[i];
+                var (uid, steering, mover, _) = _steeringBuffer[i];
 
                 data.Add(new NPCSteeringDebugData(
                     GetNetEntity(uid),
@@ -277,6 +269,9 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
 
             RaiseNetworkEvent(new NPCSteeringDebugEvent(data), filter);
         }
+
+        _steeringBuffer.Clear();
+        // Sunrise edit end
     }
 
     private void SetDirection(EntityUid uid, InputMoverComponent component, NPCSteeringComponent steering, Vector2 value, bool clear = true)
@@ -379,11 +374,11 @@ public sealed partial class NPCSteeringSystem : SharedNPCSteeringSystem
             return;
         }
 
-        // Avoid static objects like walls
-        CollisionAvoidance(uid, offsetRot, worldPos, agentRadius, layer, mask, xform, danger);
+        // Avoid static objects like walls and separate from friendly mobs
+        // Sunrise edit start - объединяем два одинаковых пространственных запроса в один проход
+        AvoidObstaclesAndSeparate(uid, offsetRot, worldPos, agentRadius, layer, mask, body, xform, danger);
         DebugTools.Assert(!float.IsNaN(danger[0]));
-
-        Separation(uid, offsetRot, worldPos, agentRadius, layer, mask, body, xform, danger);
+        // Sunrise edit end
 
         // Blend last and current tick
         Blend(steering, frameTime, interest, danger);

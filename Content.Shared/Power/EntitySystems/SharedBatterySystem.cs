@@ -20,6 +20,7 @@ public abstract partial class SharedBatterySystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<BatteryComponent, ComponentStartup>(OnStartup);
+        SubscribeLocalEvent<BatteryComponent, AfterAutoHandleStateEvent>(OnBatteryAfterAutoHandleState); // Sunrise added - синхронизация активных батарей при реконсиляции
         SubscribeLocalEvent<BatteryComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<BatteryComponent, EmpPulseEvent>(OnEmpPulse);
         SubscribeLocalEvent<BatteryComponent, RejuvenateEvent>(OnRejuvenate);
@@ -42,6 +43,8 @@ public abstract partial class SharedBatterySystem : EntitySystem
         // Don't do this in case the battery is not net synced, because then the client would raise events overwriting the networked server state on spawn.
         if (ent.Comp.NetSyncEnabled)
             RefreshChargeRate(ent.AsNullable());
+        else
+            UpdateActiveBattery(ent); // Sunrise added - синхронизация активного маркера при старте
     }
 
     private void OnMapInit(Entity<BatteryComponent> ent, ref MapInitEvent args)
@@ -131,14 +134,9 @@ public abstract partial class SharedBatterySystem : EntitySystem
         // Raise events when the battery is full or empty so that other systems can react and visuals can get updated.
         // This is not doing that many calculations, it only has to get the current charge and only raises events if something did change.
         // If this turns out to be too expensive and shows up on grafana consider updating it less often.
-        var batteryQuery = EntityQueryEnumerator<BatteryComponent>();
-        while (batteryQuery.MoveNext(out var uid, out var battery))
-        {
-            if (battery.ChargeRate == 0f)
-                continue; // No need to check if it's constant.
-
-            UpdateState((uid, battery));
-        }
+        // Sunrise edit start - обходим только активно заряжающиеся/разряжающиеся батареи
+        UpdateActiveBatteries();
+        // Sunrise edit end
     }
 
     private void OnRechargerStartup(Entity<BatterySelfRechargerComponent> ent, ref ComponentStartup args)

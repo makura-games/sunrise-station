@@ -768,12 +768,30 @@ public partial class AtmosphereSystem
         if (lastIndex < 0)
             return false;
 
+        // Sunrise edit start - сохраняем порядок обхода DeltaPressureCursor при swap-remove во время паузы
+        var cursor = grid.Comp.DeltaPressureCursor;
+        if (index < cursor)
+        {
+            var processedTail = Math.Min(cursor - 1, lastIndex);
+            if (index != processedTail)
+            {
+                var tailEnt = grid.Comp.DeltaPressureEntities[processedTail];
+                grid.Comp.DeltaPressureEntities[index] = tailEnt;
+                grid.Comp.DeltaPressureEntityLookup[tailEnt.Owner] = index;
+                index = processedTail;
+            }
+
+            if (grid.Comp.DeltaPressureCursor > 0)
+                grid.Comp.DeltaPressureCursor--;
+        }
+
         if (index != lastIndex)
         {
             var lastEnt = grid.Comp.DeltaPressureEntities[lastIndex];
             grid.Comp.DeltaPressureEntities[index] = lastEnt;
             grid.Comp.DeltaPressureEntityLookup[lastEnt.Owner] = index;
         }
+        // Sunrise edit end
 
         grid.Comp.DeltaPressureEntities.RemoveAt(lastIndex);
         grid.Comp.DeltaPressureEntityLookup.Remove(ent.Owner);

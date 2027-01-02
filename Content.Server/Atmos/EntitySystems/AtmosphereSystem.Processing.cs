@@ -484,7 +484,7 @@ namespace Content.Server.Atmos.EntitySystems
                 _deltaPressureInvalidEntityQueue.Clear();
             }
 
-            var timeCheck1 = 0;
+            // Sunrise edit start - проверяем бюджет времени после каждого параллельного батча, а не раз в 30 батчей
             while (atmosphere.DeltaPressureCursor < count)
             {
                 var remaining = count - atmosphere.DeltaPressureCursor;
@@ -498,13 +498,10 @@ namespace Content.Server.Atmos.EntitySystems
 
                 atmosphere.DeltaPressureCursor += toProcess;
 
-                if (timeCheck1++ < LagCheckIterations)
-                    continue;
-
-                timeCheck1 = 0;
                 if (_simulationStopwatch.Elapsed.TotalMilliseconds >= AtmosMaxProcessTime)
                     return false;
             }
+            // Sunrise edit end
 
             var timeCheck2 = 0;
             while (atmosphere.DeltaPressureDamageResults.TryDequeue(out var result))

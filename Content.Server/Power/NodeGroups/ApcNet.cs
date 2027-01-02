@@ -40,6 +40,7 @@ namespace Content.Server.Power.NodeGroups
         {
             base.Initialize(sourceNode, entMan);
             PowerNetSystem.InitApcNet(this);
+            InitApcConnectorQueriesSunrise(entMan); // Sunrise added - кэш EntityQuery для коннекторов ApcNet
         }
 
         public override void AfterRemake(IEnumerable<IGrouping<INodeGroup?, Node>> newGroups)
