@@ -1,8 +1,15 @@
 ent-SunriseFestiveDecor1 = festive decoration
     .desc = A festive decoration for the New Year.
+    .suffix = New Year, Decorative
 ent-SunriseFestiveDecor2 = festive decoration
     .desc = A festive decoration for the New Year.
+    .suffix = New Year, Decorative
 ent-SunriseFestiveToy1 = festive toy
     .desc = A squeaky New Year toy.
+    .suffix = New Year, Decorative
 ent-SunriseFestiveToy2 = festive toy
     .desc = A squeaky New Year toy.
+    .suffix = New Year, Decorative
+ent-SunriseFestiveToySnowball = glass snow ball
+    .desc = If you shake it, you can see the snow falling inside it. Or maybe not, because it’s a cheap copy.
+    .suffix = New Year, Decorative

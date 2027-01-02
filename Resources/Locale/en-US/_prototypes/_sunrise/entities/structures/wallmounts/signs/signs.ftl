@@ -14,3 +14,6 @@ ent-SignPowerXeno = power sign
     .desc = A sign indicating the xenoborg power systems. Electrical hazards ahead.
 ent-SignSpaceXeno = space sign
     .desc = A sign indicating these doors leads to space. That heavy xenoborg might be lost forever! Don't end up like them.
+
+ent-SunrisePaintingOutgoingOldYear = the outgoing old year
+    .desc = He went somewhere.
