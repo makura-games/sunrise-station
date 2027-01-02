@@ -33,6 +33,8 @@ public sealed partial class ExtraTab : Control
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
+        _layout.Apply(this);
+        InitializeSections();
 
         _sawmill = _log.GetSawmill("options.extra");
 
@@ -54,7 +56,7 @@ public sealed partial class ExtraTab : Control
         Control.AddOptionCheckBox(SunriseCCVars.VoteMusicDisable, VoteMusicDisableCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.RoundEndMusicEnabled, RoundEndMusicCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.MuteGhostRoleNotification, MuteGhostRoleNotificationCheckBox);
-        Control.AddOptionCheckBox(SunriseCCVars.TracesEnabled, TracesCheckBox);
+        Control.AddOptionCheckBox(SunriseCCVars.HoldLookUp, HoldLookUpCheckBox);
 
         Control.AddOptionCheckBox(SunriseCCVars.PlayHeartBeatSound, PlayHeartbeatSound);
 
@@ -90,7 +92,6 @@ public sealed partial class ExtraTab : Control
         Control.AddOptionCheckBox(SunriseCCVars.DamageOverlayEnable, DamageOverlayEnableCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.DamageOverlaySelf, DamageOverlaySelfCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.DamageOverlayStructures, DamageOverlayStructuresCheckBox);
-
         Control.AddOptionCheckBox(SunriseCCVars.ChatIconsEnabled, ChatIconsEnableCheckBox);
         Control.AddOptionCheckBox(SunriseCCVars.ChatPointingVisualsEnabled, ChatPointingVisualsEnableCheckBox);
 
@@ -106,25 +107,16 @@ public sealed partial class ExtraTab : Control
                 new((int)ParticleQualityLevel.High, _loc.GetString("ui-options-particles-high")),
             ]));
         Control.AddOptionCheckBox(SunriseCCVars.LightBloomEnabled, LightBloomEnabledCheckBox);
-        Control.AddOptionPercentSlider(SunriseCCVars.LightBloomStrength, LightBloomStrengthSlider, max: 2f);
-
-        LightBloomEnabledCheckBox.OnToggled += _ => UpdateLightBloomOptionsVisibility();
+        Control.AddOptionPercentSlider(SunriseCCVars.LightBloomStrength, LightBloomStrengthSlider)
+            .CompareWithinSliderRange = true;
 
         Control.Initialize();
-        UpdateLightBloomOptionsVisibility();
-    }
-
-    private void UpdateLightBloomOptionsVisibility()
-    {
-        var enabled = LightBloomEnabledCheckBox.Pressed;
-        LightBloomStrengthSlider.Visible = enabled;
     }
 
     protected override void EnteredTree()
     {
         base.EnteredTree();
 
-        _cfg.OnValueChanged(SunriseCCVars.LobbyBackgroundType, OnLobbyBackgroundTypeChanged, true);
         _cfg.OnValueChanged(SunriseCCVars.LobbyBackgroundPreset, OnLobbyBackgroundPresetChanged, true);
     }
 
@@ -132,7 +124,6 @@ public sealed partial class ExtraTab : Control
     {
         base.ExitedTree();
 
-        _cfg.UnsubValueChanged(SunriseCCVars.LobbyBackgroundType, OnLobbyBackgroundTypeChanged);
         _cfg.UnsubValueChanged(SunriseCCVars.LobbyBackgroundPreset, OnLobbyBackgroundPresetChanged);
     }
 
@@ -167,7 +158,7 @@ public sealed partial class ExtraTab : Control
         _lobbyAnimationOption.ReplaceOptions(BuildLobbyAnimationOptions(lobbyBackgroundOptions.Animations));
         _lobbyParallaxOption.ReplaceOptions(BuildLobbyParallaxOptions(lobbyBackgroundOptions.Parallaxes));
 
-        OnLobbyBackgroundTypeChanged((string?) DropDownLobbyBackgroundType.Button.SelectedMetadata ?? LobbyBackgroundRandom);
+        _visibleBackgroundType = null;
 
         Control.RefreshButtonState();
     }
