@@ -59,6 +59,8 @@ uplink-sunrise-clothing-neck-cloak-trans-name = Плащ вампира
 uplink-sunrise-clothing-neck-cloak-herald-name = Плащ герольда
 uplink-sunrise-clothing-neck-cloak-void-name = Плащ пустоты
 uplink-sunrise-clothing-cloak-gamer-name = Легендарный плащ геймера
+uplink-sunrise-instant-camera-name = Полароид
+uplink-sunrise-camera-film-name = Кассета фотоплёнки
 
 ## Engineering
 

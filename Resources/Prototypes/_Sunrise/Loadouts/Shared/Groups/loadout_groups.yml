@@ -1002,6 +1002,7 @@
   - SunriseLizardPlushiePassengerLoadout
   - SunriseRubberStampPassenger
   - SunriseToyFigurinePassenger
+  - SunriseLoadoutSunriseInstantCamera
 
 - type: loadoutGroup
   id: SeniorEngineerJumpsuit

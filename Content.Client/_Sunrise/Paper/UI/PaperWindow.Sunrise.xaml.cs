@@ -1,3 +1,4 @@
+using Content.Client._Sunrise.Photography;
 using System.Numerics;
 using System.Text.RegularExpressions;
 using Content.Client.RichText;
@@ -54,8 +55,20 @@ public sealed partial class PaperWindow
         return TemplateFieldsEnabled ? TemplateAllowedTags : UserFormattableTags.BaseAllowedTags;
     }
 
+    private PhotoView? _photo;
+
     private void UpdateImageContent(PaperComponent.PaperBoundUserInterfaceState state)
     {
+        _photo?.Orphan();
+        _photo = null;
+        if (state.Photo is { } link && ImageContent.Parent is { } parent)
+        {
+            BlankPaperIndicator.Visible = false;
+            _photo = new PhotoView(link, 448);
+            parent.AddChild(_photo);
+            _photo.SetPositionInParent(ImageContent.GetPositionInParent() + 1);
+        }
+
         var spriteSystem = _entitySystemManager.GetEntitySystem<SpriteSystem>();
 
         Robust.Client.Graphics.Texture? texture = null;

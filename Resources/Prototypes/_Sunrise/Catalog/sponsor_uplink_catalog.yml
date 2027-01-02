@@ -600,6 +600,30 @@
   - !type:ListingLimitedStockCondition
     stock: 3
 
+- type: listing
+  id: UplinkSunriseInstantCamera
+  name: uplink-sunrise-instant-camera-name
+  productEntity: SunriseInstantCamera
+  cost:
+    Suntick: 8
+  categories:
+  - General
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+
+- type: listing
+  id: UplinkSunriseCameraFilm
+  name: uplink-sunrise-camera-film-name
+  productEntity: SunriseCameraFilm
+  cost:
+    Suntick: 3
+  categories:
+  - General
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 4
+
 # Cloaks:
 - type: listing
   id: UplinkSunriseClothingNeckCloakAlpha
