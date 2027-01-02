@@ -149,6 +149,7 @@ namespace Content.Client.Entry
             _prototypeManager.RegisterIgnore("sponsorLoadout");
             _prototypeManager.RegisterIgnore("holidayGiveawayItem");
             _prototypeManager.RegisterIgnore("gamePresetPool");
+            _prototypeManager.RegisterIgnore("gameVotingPool");
             // Sunrise-End
 
             _componentFactory.GenerateNetIds();

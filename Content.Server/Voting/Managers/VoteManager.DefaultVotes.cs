@@ -231,7 +231,7 @@ namespace Content.Server.Voting.Managers
 
         private void CreatePresetVote(ICommonSession? initiator)
         {
-            if (TryCreateSunriseTwoStagePresetVote(initiator)) // Sunrise-Edit
+            if (TryCreateSunrisePresetVote(initiator)) // Sunrise-Edit
                 return;
 
             var presets = GetGamePresetsSunrise(); // Sunrise-Edit
@@ -299,15 +299,28 @@ namespace Content.Server.Voting.Managers
             // Sunrise-Start
             var maps = new Dictionary<string, GameMapPrototype>();
             var excludedMaps = _gameMapManager.CurrentlyExcludedMaps();
+            var presetMapBlacklist = _cfg.GetCVar(SunriseCCVars.GamePresetsMapBlacklist)
+                ? _entityManager.System<GameTicker>().Preset?.MapBlackList
+                : null;
 
             var eligibleMaps = _gameMapManager.CurrentlyEligibleMaps()
-                .Where(map => !excludedMaps.Contains(map.ID))
+                .Where(map => !excludedMaps.Contains(map.ID) &&
+                              (presetMapBlacklist == null || !presetMapBlacklist.Contains(map.ID)))
                 .ToList();
 
             if (eligibleMaps.Count == 0)
             {
                 _gameMapManager.ClearExcludedMaps();
-                eligibleMaps = _gameMapManager.CurrentlyEligibleMaps().ToList();
+                eligibleMaps = _gameMapManager.CurrentlyEligibleMaps()
+                    .Where(map => presetMapBlacklist == null || !presetMapBlacklist.Contains(map.ID))
+                    .ToList();
+            }
+
+            if (eligibleMaps.Count == 0)
+            {
+                Logger.Warning("[LustVote] No eligible maps are available for the map vote.");
+                _chatManager.DispatchServerAnnouncement(Loc.GetString("ui-vote-map-no-eligible"));
+                return;
             }
 
             var selectedMaps = eligibleMaps.OrderBy(_ => _random.Next()).ToList();
