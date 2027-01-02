@@ -27,37 +27,33 @@ public sealed partial class DrowsinessSystem : SharedDrowsinessSystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-
+    
         var query = EntityQueryEnumerator<DrowsinessStatusEffectComponent, StatusEffectComponent>();
         while (query.MoveNext(out var uid, out var drowsiness, out var statusEffect))
         {
-            // Sunrise added start - приступ может начаться только во время активной сонливости
-            if (!statusEffect.Applied || statusEffect.AppliedTo is not { } target ||
-                statusEffect.EndEffectTime <= _timing.CurTime)
-                continue;
-            // Sunrise added end
-
             if (_timing.CurTime < drowsiness.NextIncidentTime)
                 continue;
-
-            // Sunrise edit start - цель активного эффекта проверена выше
-            // if (statusEffect.AppliedTo is null)
-            //     continue;
-            // Sunrise edit end
-
+    
+            if (statusEffect.AppliedTo is null)
+                continue;
+    
+            // Sunrise added start - пропускаем ещё не применённые, истёкшие и снимаемые эффекты сонливости
+            if (!statusEffect.Applied ||
+                statusEffect.EndEffectTime <= _timing.CurTime ||
+                EntityManager.IsQueuedForDeletion(uid))
+                continue;
+            // Sunrise added end
+    
             // Set the new time.
             drowsiness.NextIncidentTime = _timing.CurTime + TimeSpan.FromSeconds(_random.NextFloat(drowsiness.TimeBetweenIncidents.X, drowsiness.TimeBetweenIncidents.Y));
-
+    
             // sleep duration
             var duration = TimeSpan.FromSeconds(_random.NextFloat(drowsiness.DurationOfIncident.X, drowsiness.DurationOfIncident.Y));
-
+    
             // Make sure the sleep time doesn't cut into the time to next incident.
             drowsiness.NextIncidentTime += duration;
-
-            // Sunrise edit start - используем проверенную цель
-            // _statusEffects.TryAddStatusEffectDuration(statusEffect.AppliedTo.Value, SleepingSystem.StatusEffectForcedSleeping, duration);
-            _statusEffects.TryAddStatusEffectDuration(target, SleepingSystem.StatusEffectForcedSleeping, duration);
-            // Sunrise edit end
+    
+            _statusEffects.TryAddStatusEffectDuration(statusEffect.AppliedTo.Value, SleepingSystem.StatusEffectForcedSleeping, duration);
         }
     }
 }
