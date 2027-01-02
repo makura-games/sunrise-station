@@ -449,7 +449,7 @@
       prob: 0.2
     - id: BorgModulePeace
       prob: 0.1
-    - id: BorgModuleAdvancedCombat
+    - id: BorgModuleCombatAdvanced
       prob: 0.08
     # Research disks
     - id: ResearchDisk
@@ -673,7 +673,7 @@
       prob: 0.2
     - id: BorgModuleCombat
       prob: 0.25
-    - id: BorgModuleAdvancedCombat
+    - id: BorgModuleCombatAdvanced
       prob: 0.12
     - id: BorgModuleSyndicateCombat
       prob: 0.08
@@ -710,7 +710,7 @@
       prob: 1.0
     - id: BorgModuleCombat
       prob: 0.25
-    - id: BorgModuleAdvancedCombat
+    - id: BorgModuleCombatAdvanced
       prob: 0.2
     - id: BorgModuleSyndicateCombat
       prob: 0.12
@@ -749,7 +749,7 @@
       prob: 1.0
     - id: BorgModuleSyndicateGeneric
       prob: 0.25
-    - id: BorgModuleSyndicateHypoAdvanced
+    - id: SunriseBorgModuleSyndicateAdvancedChemical
       prob: 0.15
     - id: BorgModuleSyndicatePenetration
       prob: 0.15
@@ -790,7 +790,7 @@
       prob: 0.25
     - id: BorgModuleSyndicateGeneric
       prob: 0.2
-    - id: BorgModuleSyndicateHypoAdvanced
+    - id: SunriseBorgModuleSyndicateAdvancedChemical
       prob: 0.12
     - id: SunriseBorgModuleAdvancedChemical
       prob: 0.1

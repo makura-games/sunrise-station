@@ -1,0 +1,53 @@
+id: ss14-hotpath-uncached-comp-check-in-loop
+valid:
+  # Запрос уже закэширован.
+  - |
+    public sealed partial class ASystem : EntitySystem
+    {
+        public override void Update(float frameTime)
+        {
+            foreach (var uid in _ghosts)
+            {
+                if (_spriteQuery.TryComp(uid, out var sprite) && !_doorQuery.HasComp(uid))
+                    Show(uid, sprite);
+            }
+        }
+    }
+  # Компонент прототипа, EntityQuery его не заменит.
+  - |
+    public sealed partial class ASystem : EntitySystem
+    {
+        public override void Update(float frameTime)
+        {
+            foreach (var proto in _prototypes)
+            {
+                if (proto.TryComp<ItemComponent>(out var item, Factory))
+                    Show(item);
+            }
+        }
+    }
+invalid:
+  - |
+    public sealed partial class ASystem : EntitySystem
+    {
+        public override void Update(float frameTime)
+        {
+            foreach (var uid in _ghosts)
+            {
+                if (TryComp<SpriteComponent>(uid, out var sprite))
+                    Show(uid, sprite);
+            }
+        }
+    }
+  - |
+    public sealed partial class ASystem : EntitySystem
+    {
+        private void OnUse(Entity<AComponent> ent, ref UseInHandEvent args)
+        {
+            foreach (var uid in ent.Comp.Targets)
+            {
+                if (HasComp<DoorComponent>(uid))
+                    Open(uid);
+            }
+        }
+    }

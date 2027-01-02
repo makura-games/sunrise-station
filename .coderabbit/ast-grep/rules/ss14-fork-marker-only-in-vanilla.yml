@@ -1,0 +1,10 @@
+id: ss14-fork-marker-only-in-vanilla
+language: CSharp
+severity: warning
+message: "Маркеры правок нужны только в ванильных файлах. Внутри `_Sunrise` уберите маркер."
+note: "The folder already says that the code belongs to the fork, see `ss14-upstream-maintenance`."
+files:
+  - "Content.*/**/_Sunrise/**/*.cs"
+rule:
+  kind: comment
+  regex: '(?i)^//\s*Sunrise[ -](?:edit|added)\b'
