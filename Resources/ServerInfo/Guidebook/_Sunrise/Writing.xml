@@ -1,0 +1,22 @@
+<Document>
+# Письменность
+
+С помощью ручки вы можете писать на бумаге или в книгах. Qillu выдает каждому запасную ручку в КПК.
+
+## Форматирование
+
+Вы можете использовать следующие теги разметки:
+
+- [color=tan]\[color=color\]\[\/color\][/color] — чтобы изменить цвет текста
+- [color=tan]\[head=n\]\[\/head\][/color] — где [italic]n[/italic] — уровень заголовка (от 1 до 3)
+- [color=tan]\[bullet\/\][/color] — чтобы вставить маркер списка (удобно для перечислений)
+- [color=tan][bold]\[bold\]\[\/bold\][/bold][/color], [color=tan][italic]\[italic\]\[\/italic\][/italic][/color] — для выделения текста
+
+Вы можете комбинировать теги [bold][italic]жирного и курсивного[/italic][/bold] начертания или использовать сокращенный тег [color=tan][bolditalic]\[bolditalic\][/bolditalic][/color].
+
+Для цвета поддерживаются как шестнадцатеричные коды, так и большинство названий цветов HTML. Например:
+
+- [color=#ff0000]\[color=#ff0000\]\[\/color\][/color]
+- [color=red]\[color=red\]\[\/color\][/color]
+
+</Document>

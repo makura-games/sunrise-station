@@ -1,0 +1,43 @@
+<Document>
+# Служба безопасности
+Обеспечение безопасности станции и её экипажа — задача номер один для [color=#cb0000]службы безопасности[/color]. Её сотрудники готовы к любой ситуации и всегда начеку, чтобы поддерживать порядок и сдерживать толпу.
+
+Им приходится противостоять [textlink="агентам Синдиката" link="Traitors"], [textlink="ядерным оперативникам" link="NuclearOperatives"], [textlink="зомби" link="Zombies"] и буйным членам экипажа.
+
+## Персонал
+Штат [color=#cb0000]службы безопасности[/color] состоит из кадетов, офицеров службы безопасности и детектива. Руководят [color=#cb0000]службой безопасности[/color] смотритель и глава службы безопасности.
+
+  <Box>
+    <GuideEntityEmbed Entity="ToyFigurineSecurity" Caption="Офицер"/>
+    <GuideEntityEmbed Entity="ToyFigurineDetective" Caption="Детектив"/>
+    <GuideEntityEmbed Entity="ToyFigurineWarden" Caption="Смотритель"/>
+    <GuideEntityEmbed Entity="ToyFigurineHeadOfSecurity" Caption="ГСБ"/>
+  </Box>
+
+## Снаряжение
+Для начала — нелетальные средства, более весомые, чем простая просьба подчиниться требованиям. Оглушающая дубинка и дизейблер способны обездвижить нарушителя, а наручники позволяют лишить преступника свободы передвижения и возможности пользоваться руками. Кроме того, при снятии наручников в [color=red]боевом режиме[/color] задержанный будет повален на пол.
+  <Box>
+    <GuideEntityEmbed Entity="Stunbaton"/>
+    <GuideEntityEmbed Entity="Handcuffs"/>
+   <GuideEntityEmbed Entity="WeaponDisabler"/>
+  </Box>
+
+## Вспышки
+[color=#a4885c]Вспышки[/color] — эффективное средство для разгона толпы и задержания особо юрких целей, ослепляющее по большой площади всех, у кого нет защиты глаз.
+Стоит отметить, что вспышку можно применить как по области (горячая клавиша [color=yellow]Z[/color]), так и точечно — ударив ею цель в [color=red]боевом режиме[/color]. Важно помнить, что точечное ослепление длится в [color=yellow]2.5[/color] раза дольше, чем вспышка по площади.
+[color=#cb0000]Служба безопасности[/color] и [color=#a4885c]некоторые[/color] другие сотрудники имеют защиту глаз от светошумовых гранат и вспышек.
+  <Box>
+    <GuideEntityEmbed Entity="Flash"/>
+    <GuideEntityEmbed Entity="ClothingEyesGlassesSecurity"/>
+    <GuideEntityEmbed Entity="GrenadeFlashBang"/>
+  </Box>
+
+## Летальное вооружение
+Если того требует обстановка, в распоряжении [color=#cb0000]службы безопасности[/color] есть лазерные карабины, дробовики, пистолеты и штурмовые винтовки, способные обрушить плотный огонь на любого, кто посягнёт на станцию.
+  <Box>
+    <GuideEntityEmbed Entity="WeaponLaserCarbine"/>
+    <GuideEntityEmbed Entity="WeaponShotgunKammerer"/>
+    <GuideEntityEmbed Entity="WeaponPistolMk58"/>
+    <GuideEntityEmbed Entity="WeaponRifleLecter"/>
+  </Box>
+</Document>

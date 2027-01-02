@@ -17,7 +17,7 @@
   </Box>
   - [bold][color=#a4885c]Пороги здоровья:[/color][/bold] 50
   - [bold][color=#a4885c]Скорость:[/color][/bold] 4 м/с
-  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 6 [color=red]Brute[/color]
+  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 6 [color=red]Ушибы[/color]
   - [bold][color=#a4885c]Сопротивления:[/color][/bold] нет
   - [bold][color=#a4885c]Особые способности:[/color][/bold] нет
 
@@ -32,7 +32,7 @@
   </Box>
   - [bold][color=#a4885c]Пороги здоровья:[/color][/bold] 80
   - [bold][color=#a4885c]Скорость:[/color][/bold] 4 м/с
-  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 6 [color=red]Brute[/color]
+  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 6 [color=red]Ушибы[/color]
   - [bold][color=#a4885c]Сопротивления:[/color][/bold] нет
   - [bold][color=#a4885c]Особые способности:[/color][/bold] нет
 
@@ -47,7 +47,7 @@
   </Box>
   - [bold][color=#a4885c]Пороги здоровья:[/color][/bold] 100
   - [bold][color=#a4885c]Скорость:[/color][/bold] 4 м/с
-  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 6 [color=red]Brute[/color]
+  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 6 [color=red]Ушибы[/color]
   - [bold][color=#a4885c]Сопротивления:[/color][/bold] нет
   - [bold][color=#a4885c]Особые способности:[/color][/bold] нет
 
@@ -62,7 +62,7 @@
   </Box>
   - [bold][color=#a4885c]Пороги здоровья:[/color][/bold] 100
   - [bold][color=#a4885c]Скорость:[/color][/bold] 4 м/с
-  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 10 [color=red]Brute[/color]
+  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 10 [color=red]Ушибы[/color]
   - [bold][color=#a4885c]Сопротивления:[/color][/bold] нет
   - [bold][color=#a4885c]Особые способности:[/color][/bold] нет
 
@@ -77,7 +77,7 @@
   </Box>
   - [bold][color=#a4885c]Пороги здоровья:[/color][/bold] 50
   - [bold][color=#a4885c]Скорость:[/color][/bold] 6 м/с
-  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 5 [color=red]Brute[/color]
+  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 5 [color=red]Ушибы[/color]
   - [bold][color=#a4885c]Сопротивления:[/color][/bold] нет
   - [bold][color=#a4885c]Особые способности:[/color][/bold] нет
 
@@ -92,7 +92,7 @@
   </Box>
   - [bold][color=#a4885c]Пороги здоровья:[/color][/bold] 50
   - [bold][color=#a4885c]Скорость:[/color][/bold] 6 м/с
-  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 5 [color=red]Brute[/color]
+  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 5 [color=red]Ушибы[/color]
   - [bold][color=#a4885c]Сопротивления:[/color][/bold] нет
   - [bold][color=#a4885c]Особые способности:[/color][/bold] нет
 
@@ -107,7 +107,7 @@
   </Box>
   - [bold][color=#a4885c]Пороги здоровья:[/color][/bold] 50
   - [bold][color=#a4885c]Скорость:[/color][/bold] 4 м/с
-  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 5 [color=orange]Caustic[/color]
+  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 5 [color=orange]Кислотный[/color]
   - [bold][color=#a4885c]Сопротивления:[/color][/bold] нет
   - [bold][color=#a4885c]Особые способности:[/color][/bold] Кислотный урон
 
@@ -121,7 +121,7 @@
   <GuideEntityEmbed Entity="WeaponTurretXeno"/>
   </Box>
   - [bold][color=#a4885c]Прочность:[/color][/bold] 100
-  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 5 [color=orange]Caustic[/color]
+  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 5 [color=orange]Кислотный[/color]
   - [bold][color=#a4885c]Сопротивления:[/color][/bold] нет
   - [bold][color=#a4885c]Особые способности:[/color][/bold] Кислотный урон
 
@@ -136,7 +136,7 @@
   </Box>
   - [bold][color=#a4885c]Пороги здоровья:[/color][/bold] 300
   - [bold][color=#a4885c]Скорость:[/color][/bold] 4 м/с
-  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 12 [color=red]Brute[/color]
+  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 12 [color=red]Ушибы[/color]
   - [bold][color=#a4885c]Сопротивления:[/color][/bold] нет
   - [bold][color=#a4885c]Особые способности:[/color][/bold] нет
 

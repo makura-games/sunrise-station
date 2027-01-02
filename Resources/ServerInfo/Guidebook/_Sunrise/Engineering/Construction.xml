@@ -1,0 +1,27 @@
+<Document>
+  # Строительство
+
+  <Box>
+    <GuideEntityEmbed Entity="Bed" Caption=""/>
+    <GuideEntityEmbed Entity="TableReinforced" Caption=""/>
+    <GuideEntityEmbed Entity="WeaponImprovisedPneumaticCannon" Caption=""/>
+    <GuideEntityEmbed Entity="Chair" Caption=""/>
+  </Box>
+
+
+  Меню строительства позволяет возводить конструкции и создавать предметы в игре.
+  Оно открывается нажатием клавиши [color=yellow][bold][keybind="OpenCraftingMenu"][/bold][/color].
+
+  При размещении объектов, привязывающихся к сетке тайлов, вы можете зажать [color=yellow][bold][keybind="EditorLinePlace"][/bold][/color], чтобы выложить сразу целую линию, или [color=yellow][bold][keybind="EditorGridPlace"][/bold][/color], чтобы заполнить сразу целую прямоугольную область.
+
+  При создании предметов, требующих большого количества компонентов, не обязательно держать всё в руках: просто положите нужные материалы на пол, в рюкзак или на стол рядом с собой — при крафте они будут использованы автоматически.
+
+  При размещении «призрака постройки» в мире нажмите [color=yellow][bold][keybind="EditorRotateObject"][/bold][/color], чтобы повернуть его по часовой стрелке.
+  Если вы строите зеркально отражаемый узел (например, газовый смеситель или фильтр), нажмите [color=yellow][bold][keybind="EditorFlipObject"][/bold][/color], чтобы отразить призрак постройки.
+
+  Вы также можете использовать клавиши [color=yellow][bold][keybind="RotateObjectClockwise"][/bold][/color] и [color=yellow][bold][keybind="RotateObjectCounterclockwise"][/bold][/color], чтобы вращать уже построенный объект по часовой стрелке или против неё, если он не прикручен к полу (не закреплён гаечным ключом).
+
+
+
+
+</Document>

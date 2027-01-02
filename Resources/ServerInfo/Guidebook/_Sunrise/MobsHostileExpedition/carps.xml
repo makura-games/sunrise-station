@@ -18,7 +18,7 @@
   </Box>
   - [bold][color=#a4885c]Пороги здоровья:[/color][/bold] 50
   - [bold][color=#a4885c]Скорость:[/color][/bold] 3.5 м/с
-  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 6 [color=red]Slash[/color]
+  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 6 [color=red]Порезы[/color]
   - [bold][color=#a4885c]Сопротивления:[/color][/bold] нет
   - [bold][color=#a4885c]Особые способности:[/color][/bold] Летающий
 
@@ -35,7 +35,7 @@
   </Box>
   - [bold][color=#a4885c]Пороги здоровья:[/color][/bold] 40
   - [bold][color=#a4885c]Скорость:[/color][/bold] 3.5 м/с
-  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 5 [color=red]Blunt[/color], 7 [color=red]Slash[/color]
+  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 5 [color=red]Ушибы[/color], 7 [color=red]Порезы[/color]
   - [bold][color=#a4885c]Сопротивления:[/color][/bold] нет
   - [bold][color=#a4885c]Особые способности:[/color][/bold] Летающий
 
@@ -52,7 +52,7 @@
   </Box>
   - [bold][color=#a4885c]Пороги здоровья:[/color][/bold] 40
   - [bold][color=#a4885c]Скорость:[/color][/bold] 3.5 м/с
-  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 5 [color=red]Blunt[/color], 7 [color=red]Slash[/color]
+  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 5 [color=red]Ушибы[/color], 7 [color=red]Порезы[/color]
   - [bold][color=#a4885c]Сопротивления:[/color][/bold] нет
   - [bold][color=#a4885c]Особые способности:[/color][/bold] Летающий, иммунитет к пулям
 
@@ -69,7 +69,7 @@
   </Box>
   - [bold][color=#a4885c]Пороги здоровья:[/color][/bold] 40
   - [bold][color=#a4885c]Скорость:[/color][/bold] 3.5 м/с
-  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 5 [color=red]Blunt[/color], 7 [color=red]Slash[/color]
+  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 5 [color=red]Ушибы[/color], 7 [color=red]Порезы[/color]
   - [bold][color=#a4885c]Сопротивления:[/color][/bold] нет
   - [bold][color=#a4885c]Особые способности:[/color][/bold] Летающий, Красивый
 
@@ -86,7 +86,7 @@
   </Box>
   - [bold][color=#a4885c]Пороги здоровья:[/color][/bold] 200
   - [bold][color=#a4885c]Скорость:[/color][/bold] 5 м/с
-  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 12 [color=red]Brute[/color]
+  - [bold][color=#a4885c]Урон (тип):[/color][/bold] 12 [color=red]Ушибы[/color]
   - [bold][color=#a4885c]Сопротивления:[/color][/bold] нет
   - [bold][color=#a4885c]Особые способности:[/color][/bold] Летающий, слабое отражение снарядов
 

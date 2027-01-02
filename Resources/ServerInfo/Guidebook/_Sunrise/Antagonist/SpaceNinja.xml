@@ -1,8 +1,8 @@
 <Document>
   # Космический ниндзя
-  
+
   <Box>
-    [color=#999999][italic]"Spider of the night, silent is my bite."[/italic][/color]
+    [color=#999999][italic]"Я — паук ночной, и бесшумен укус мой."[/italic][/color]
   </Box>
 
   Вы — элитный наёмник, которого [color=#66FF00]Клан Пауков[/color] отправил посеять хаос на станции. Вы экипированы так, чтобы действовать тихо — но смертельно.
@@ -18,13 +18,13 @@
     <GuideEntityEmbed Entity="JetpackBlack"/>
     <GuideEntityEmbed Entity="PinpointerStation"/>
   </Box>
-  
+
   ## Ваш костюм
-  
+
   <Box>
-    <GuideEntityEmbed Entity="ClothingEyesVisorNinja" Caption="your visor"/>
-    <GuideEntityEmbed Entity="ClothingOuterSuitSpaceNinja" Caption="your suit"/>
-    <GuideEntityEmbed Entity="ClothingShoesSpaceNinja" Caption="your boots"/>
+    <GuideEntityEmbed Entity="ClothingEyesVisorNinja" Caption="ваш визор"/>
+    <GuideEntityEmbed Entity="ClothingOuterSuitSpaceNinja" Caption="ваш костюм"/>
+    <GuideEntityEmbed Entity="ClothingShoesSpaceNinja" Caption="ваши ботинки"/>
   </Box>
 
   Самый важный предмет — [color=cyan]костюм[/color]. Без него ни одна способность не работает.
@@ -37,7 +37,7 @@
   ## Ниндзя-перчатки
 
   <Box>
-    <GuideEntityEmbed Entity="ClothingHandsGlovesSpaceNinja" Caption="your gloves"/>
+    <GuideEntityEmbed Entity="ClothingHandsGlovesSpaceNinja" Caption="ваши перчатки"/>
   </Box>
 
   [color=#66FF00]Эти перчатки — ваш хлеб с маслом.[/color] Они сделаны из [bold]изолированных наномашин[/bold], чтобы вы могли тихо проникать на запретные участки, не оставляя отпечатков.
@@ -63,11 +63,11 @@
   Когда катан в руках, вы можете [color=cyan]телепортироваться[/color] в любое видимое место, [bold]включая окна[/bold]. Затраты на «бросок» восстанавливаются медленно, так что держите пару зарядов в запасе для быстрого отхода.
 
   ## Заряд клана пауков
-  
+
   <Box>
     <GuideEntityEmbed Entity="SpiderCharge"/>
   </Box>
-  
+
   Это [color=cyan]модифицированный C-4[/color], который лежит в кармане. Он даёт мощный взрыв, но [bold]его нужно установить прямо в цели[/bold] — это и есть одна из ваших задач.
 
   Он не активируется вручную, так что прикрепите его к стене или мебели, которая не будет случайно подожжена. Выбирайте место осторожно: его нельзя снять.
@@ -77,7 +77,7 @@
   - Скачать \[9-13\] узлов исследований: используйте перчатки на сервере R&D, чтобы получить доступ к разблокированным технологиям. Возможно, придётся сначала разблокировать технологии самим.
   - Эмагнуть \[15-40\] дверей на станции: используйте перчатки, чтобы взломать соответствующее количество шлюзов.
   - Подорвать заряд клана пауков: установите заряд в заданном месте и подорвите его.
-  - Вызвать [textlink=\"threat\" link=\"MinorAntagonists\"]: используйте перчатки на терминале связи.
+  - Вызвать [textlink=\"угрозу\" link=\"MinorAntagonists\"]: используйте перчатки на терминале связи.
   - Поставить всех в розыск: используйте перчатки на терминале с криминальными записями.
   - Выжить: не умереть.
 

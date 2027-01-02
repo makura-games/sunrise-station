@@ -23,6 +23,7 @@ sunrise-records-provisions-header = General Provisions
 sunrise-records-notes = Case Comments:
 sunrise-records-notes-placeholder = Enter violation details, evidence, or circumstances...
 sunrise-records-editor-header = Case: #{$id}
+guide-corporate-law-base-sentence = [color=#aaaaaa]({ $minutes } min.)[/color]
 sunrise-records-sentence-total = TOTAL: {$total} MINUTES
 sunrise-records-sentence-total-short = {$total} MIN.
 sunrise-records-sentence-life = PERMA

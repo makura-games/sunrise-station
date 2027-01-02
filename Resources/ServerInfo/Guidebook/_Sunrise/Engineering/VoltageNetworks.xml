@@ -1,0 +1,94 @@
+<Document>
+  # Сети напряжения
+  В Space Station 14 распределение электроэнергии разделено на три отдельные сети разного напряжения:
+  сеть [color=green]низкого напряжения (НВ)[/color], сеть [color=Yellow]среднего напряжения (СВ)[/color] и сеть [color=orange]высокого напряжения (ВВ)[/color].
+
+  Эти сети питают разные типы оборудования на станции.
+
+  <Box>
+    <GuideEntityEmbed Entity="CableHVStack"/>
+    <GuideEntityEmbed Entity="CableMVStack"/>
+    <GuideEntityEmbed Entity="CableApcStack"/>
+  </Box>
+
+  ## Сеть низкого напряжения (НВ)
+  Сеть [color=green]низкого напряжения[/color] используется для питания почти всех небольших приборов на станции — таких как лампы, компьютеры и другие мелкие устройства.
+
+  <Box>
+    <GuideEntityEmbed Entity="PoweredSmallLight" Caption=""/>
+    <GuideEntityEmbed Entity="ComputerShuttleCargo" Caption=""/>
+    <GuideEntityEmbed Entity="ComputerComms" Caption=""/>
+    <GuideEntityEmbed Entity="Autolathe" Caption=""/>
+    <GuideEntityEmbed Entity="VendingMachineEngivend" Caption=""/>
+    <GuideEntityEmbed Entity="VendingMachineMedical" Caption=""/>
+    <GuideEntityEmbed Entity="AlwaysPoweredWallLight" Caption=""/>
+  </Box>
+
+  Питание [color=green]низкого напряжения[/color] обеспечивают ЛКП (локальные контроллеры питания) — настенные устройства, понижающие напряжение из сети [color=Yellow]среднего напряжения[/color] до [color=green]низкого[/color].
+
+  <Box>
+    <GuideEntityEmbed Entity="APCBasic"/>
+  </Box>
+
+  Кабель [color=green]низкого напряжения[/color] не обязательно подводить прямо под каждый прибор: он способен запитывать несколько устройств на расстоянии — в радиусе 2 тайлов по диагонали и до 3 тайлов по прямым направлениям.
+
+  ## Сеть среднего напряжения (СВ)
+  Сеть [color=Yellow]среднего напряжения[/color] используется для питания ЛКП и энергоёмкого оборудования, работающего только от [color=Yellow]среднего напряжения[/color].
+  Примером служит ускоритель частиц, которому для работы требуется именно [color=Yellow]среднее напряжение[/color].
+
+  <Box>
+    <GuideEntityEmbed Entity="ParticleAcceleratorEndCap" Caption="" Margin="0"/>
+  </Box>
+
+  <Box>
+    <GuideEntityEmbed Entity="ParticleAcceleratorControlBox" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="ParticleAcceleratorFuelChamber" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="CableMV" Caption="" Margin="0"/>
+  </Box>
+
+  <Box>
+    <GuideEntityEmbed Entity="ParticleAcceleratorPowerBox" Caption="" Margin="0"/>
+  </Box>
+
+  <Box>
+    <GuideEntityEmbed Entity="ParticleAcceleratorEmitterStarboard" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="ParticleAcceleratorEmitterFore" Caption="" Margin="0"/>
+    <GuideEntityEmbed Entity="ParticleAcceleratorEmitterPort" Caption="" Margin="0"/>
+  </Box>
+
+  <Box>
+    [color=#999999][italic]Ускоритель частиц[italic][/color]
+  </Box>
+
+  Питание [color=Yellow]среднего напряжения[/color] подают подстанции — крупные установки, понижающие напряжение из сети [color=Orange]высокого напряжения[/color] до [color=Yellow]среднего[/color].
+
+  Также существуют настенные варианты подстанций для тесных помещений вроде шаттлов.
+  <Box HorizontalAlignment="Stretch">
+    <Box>
+      <GuideEntityEmbed Entity="SubstationBasic"/>
+    </Box>
+    <Box>
+      <GuideEntityEmbed Entity="SubstationWallBasic"/>
+    </Box>
+  </Box>
+
+  ## Сеть высокого напряжения (ВВ)
+  Сеть [color=Orange]высокого напряжения[/color] служит для передачи больших объёмов энергии по всей станции. Она питает основное распределительное оборудование — например, СКАНы и подстанции.
+
+  Большинство мощных генераторов отдают выработанную энергию именно в сеть [color=Orange]высокого напряжения[/color].
+
+  <Box>
+    <GuideEntityEmbed Entity="SMESBasic"/>
+    <GuideEntityEmbed Entity="RadiationCollector"/>
+    <GuideEntityEmbed Entity="TeslaCoil"/>
+    <GuideEntityEmbed Entity="SubstationBasic"/>
+  </Box>
+
+  ## Урон от удара током
+  Если вас ударит током от кабеля под напряжением, вы получите урон. Его величина зависит от напряжения в кабеле.
+
+  Кабели [color=green]низкого напряжения[/color] наносят меньше урона, чем кабели [color=Yellow]среднего напряжения[/color], а те, в свою очередь, слабее кабелей [color=Orange]высокого напряжения[/color].
+
+  Провода [color=Orange]высокого[/color] и [color=Yellow]среднего[/color] напряжения под током бьют очень больно, поэтому при работе с ними обязательно надевайте изолирующие перчатки.
+
+</Document>

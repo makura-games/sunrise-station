@@ -1,0 +1,32 @@
+<Document>
+  # Инженерный отдел
+  [color=#f39f27]Инженерный отдел[/color] объединяет в себе [textlink="строительство" link="Construction"], [textlink="ремонтные" link="ExpandingRepairingStation"] работы, обслуживание смертоносных машин, которые заодно вырабатывают [textlink="энергию" link="Power"], а также поддержание на станции [textlink="пригодного для дыхания воздуха" link="Atmospherics"].
+
+  ## Персонал
+  Штат [color=#f39f27]инженерного отдела[/color] состоит из технических ассистентов, станционных инженеров и атмосферных техников.
+  Руководит отделом старший инженер.
+
+  <Box>
+    <GuideEntityEmbed Entity="ToyFigurineEngineer" Caption="Инженер"/>
+    <GuideEntityEmbed Entity="ToyFigurineAtmosTech" Caption="Атмосник"/>
+    <GuideEntityEmbed Entity="ToyFigurineChiefEngineer" Caption="СИ"/>
+  </Box>
+
+  ## Инструменты
+  <Box>
+    <GuideEntityEmbed Entity="Wrench"/>
+    <GuideEntityEmbed Entity="Crowbar"/>
+    <GuideEntityEmbed Entity="Screwdriver"/>
+    <GuideEntityEmbed Entity="Wirecutter"/>
+  </Box>
+  <Box>
+    <GuideEntityEmbed Entity="Welder"/>
+    <GuideEntityEmbed Entity="Multitool"/>
+    <GuideEntityEmbed Entity="NetworkConfigurator"/>
+  </Box>
+  Ваш базовый комплект состоит из небольшого набора инструментов.
+  Если вы инженер, на вашем поясе уже должен висеть монтажный пояс со всем необходимым; если нет — инструменты можно найти в технических тоннелях или на складе инструментов в ящиках и торговых автоматах.
+
+  Для большинства задач подсказки по выполнению отображаются при осмотре объекта: например, если вы [textlink="строите" link="Construction"] стену, осмотрите её повнимательнее, чтобы увидеть следующий шаг.
+</Document>
+
