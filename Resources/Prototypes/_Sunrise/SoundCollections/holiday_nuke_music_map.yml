@@ -1,0 +1,5 @@
+- type: sunriseHolidayNukeMusicMap
+  id: SunriseHolidayNukeMusicMap
+  entries:
+    - holidayId: NewYear
+      soundCollection: SunriseNewYearNukeMusic

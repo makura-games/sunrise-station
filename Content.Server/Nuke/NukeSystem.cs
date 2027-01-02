@@ -501,7 +501,7 @@ public sealed partial class NukeSystem : EntitySystem
         var posText = $"({x}, {y})";
 
         // We are collapsing the randomness here, otherwise we would get separate random song picks for checking duration and when actually playing the song afterwards
-        _selectedNukeSong = _audio.ResolveSound(component.ArmMusic);
+        _selectedNukeSong = _audio.ResolveSound(GetSunriseNukeMusic(component.ArmMusic)); // Sunrise edit - выбираем праздничную музыку с сохранением стандартного звука
 
         // warn a crew
         var nearestBeacon = FormattedMessage.RemoveMarkupOrThrow(_navMap.GetNearestBeaconString((uid, nukeXform)));
