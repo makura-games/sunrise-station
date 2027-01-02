@@ -1,0 +1,35 @@
+- type: entity
+  parent: HandheldHealthAnalyzer
+  id: SunriseHandheldHealthAnalyzerAdvanced
+  name: advanced health analyzer
+  description: A reinforced hand-held medical scanner fitted with an auxiliary spectrometric sensor and a bright status indicator on the casing.
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Specific/Medical/advanced_healthanalyzer.rsi
+    layers:
+    - state: icon
+    - state: analyzer
+      shader: unshaded
+  - type: Item
+    sprite: _Sunrise/Objects/Specific/Medical/advanced_healthanalyzer.rsi
+    heldPrefix: analyzer
+    storedRotation: -90
+  - type: HealthAnalyzer
+    showReagents: true
+    scanningEndSound:
+      path: "/Audio/Items/Medical/healthscanner.ogg"
+    damageContainers:
+      - Biological
+
+- type: entity
+  parent: BaseItem
+  id: SunriseHealthAnalyzerUpgradeModule
+  name: bloodstream analyzer upgrade module
+  description: A miniature diagnostic microchip with gold-plated contacts and a tiny optical sensor.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    state: medical
+  - type: Item
+    size: Tiny
+  - type: HealthAnalyzerUpgrade

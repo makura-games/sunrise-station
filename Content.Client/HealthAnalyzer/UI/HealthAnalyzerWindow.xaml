@@ -3,10 +3,14 @@
     xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
     xmlns:ui="clr-namespace:Content.Client.HealthAnalyzer.UI"
     MaxHeight="525"
-    MinWidth="300">
+    MinWidth="380"
+    MaxWidth="380">
+    <!-- Sunrise edit - зафиксировать ширину окна 380 и отключить горизонтальный скролл -->
     <ScrollContainer
         Margin="5 5 5 5"
         ReturnMeasure="True"
+        HorizontalExpand="False"
+        HScrollEnabled="False"
         VerticalExpand="True">
 
         <ui:HealthAnalyzerControl
