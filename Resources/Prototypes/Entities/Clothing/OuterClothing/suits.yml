@@ -178,8 +178,8 @@
     parent: true
     components:
     - type: Stealth
-      minVisibility: 0 # Sunrise-Edit - восстанавливаем полную невидимость фазовой маскировки.
-      lastVisibility: 0 # Sunrise-Edit
+      minVisibility: 0.1
+      lastVisibility: 0.1
       shimmerFrequency: 0.05
   - type: PowerCellDraw
     drawRate: 1.8

@@ -3481,7 +3481,6 @@
     soundEmpty:
       path: /Audio/_Sunrise/Effects/silence.ogg
   - type: Stealth
-    mirage: true
     hadOutline: true
     examineThreshold: 0.9
     enabledOnDeath: false
@@ -3598,7 +3597,6 @@
     soundEmpty:
       path: /Audio/_Sunrise/Effects/silence.ogg
   - type: Stealth
-    mirage: true
     hadOutline: true
     examineThreshold: 0.9
     enabledOnDeath: false

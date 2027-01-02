@@ -918,14 +918,10 @@
     parent: true
     components:
       - type: Stealth
-        mirage: false
-        hadOutline: true
-        examineThreshold: 0.9
-        minVisibility: 0.01
-        lastVisibility: 0.01
+        shimmerFrequency: 0.05
       - type: StealthOnMove
-        passiveVisibilityRate: -1.5
-        movementVisibilityRate: 0.05
+        passiveVisibilityRate: -1
+        movementVisibilityRate: 0.20
   - type: PowerCellDraw
     drawRate: 7 # 500 seconds on PowerCellSyndicate
   - type: ToggleCellDraw
