@@ -99,6 +99,10 @@
     damage:
       types:
         Blunt: 5
+  - type: SunriseGrabProtection # Sunrise added - защита от захвата при занятых оружием руках
+    preventsGrab: false
+    meleeWeaponsRequired: 2
+    preventsGrabWhenWielded: true
   - type: SleepEmitSound
   - type: SSDIndicator
   - type: StandingState
@@ -109,6 +113,7 @@
   - type: CanEnterCryostorage
   - type: InteractionPopup
     successChance: 1
+    countsAsHug: true # Sunrise added - успешное объятие влияет на настроение цели
     interactSuccessString: hugging-success-generic
     interactSuccessSound: /Audio/Effects/thudswoosh.ogg
     messagePerceivedByOthers: hugging-success-generic-others

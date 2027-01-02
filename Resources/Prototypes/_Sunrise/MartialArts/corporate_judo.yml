@@ -1,0 +1,52 @@
+- type: sunriseMartialArt
+  id: SunriseCorporateJudo
+  rules: SunriseBaseRules
+  name: sunrise-martial-corporate-judo
+  moves:
+  - SunriseJudoThrow
+  - SunriseJudoDiscombobulate
+  - SunriseJudoEyePoke
+  - SunriseJudoWheel
+
+- type: sunriseMartialMove
+  id: SunriseJudoThrow
+  sequence: [Grab, Disarm]
+  userDown: false
+  targetDown: false
+  effects:
+  - !type:MartialReleaseGrab {}
+  - !type:MartialImpact { stamina: 5, knockdown: 4, drop: false }
+
+- type: sunriseMartialMove
+  id: SunriseJudoDiscombobulate
+  sequence: [Disarm, Grab]
+  effects:
+  - !type:MartialSlow { status: SunriseMartialSlow, duration: 5, factor: 0.5 }
+
+- type: sunriseMartialMove
+  id: SunriseJudoEyePoke
+  sequence: [Harm, Disarm, Harm]
+  effects:
+  - !type:MartialImpact { blunt: 5 }
+  - !type:ModifyStatusEffect { effectProto: StatusEffectBlindness, time: 15 }
+
+- type: sunriseMartialMove
+  id: SunriseJudoWheel
+  sequence: [Disarm, Disarm, Grab]
+  targetDown: true
+  priority: 10
+  effects:
+  - !type:MartialSetGrabStage { stage: Suffocate }
+  - !type:StaminaDamage { damage: 60 }
+
+- type: entity
+  parent: SunriseMartialManualBase
+  id: SunriseJudoManual
+  name: corporate judo manual
+  description: "An illustrated handbook. Grab and shove to trip, shove and grab to slow, or strike, shove and strike to blind. Shove a prone opponent twice and grab to choke."
+  components:
+  - type: Sprite
+    sprite: _Sunrise/Objects/Books/martial_arts_books.rsi
+    state: judo
+  - type: SunriseTeachMartialArt
+    style: SunriseCorporateJudo

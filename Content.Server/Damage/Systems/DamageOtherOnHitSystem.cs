@@ -1,4 +1,5 @@
 using Content.Server.Administration.Logs;
+using Content.Server._Sunrise.Combat;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.Camera;
 using Content.Shared.Damage;
@@ -32,6 +33,12 @@ public sealed partial class DamageOtherOnHitSystem : SharedDamageOtherOnHitSyste
     {
         if (TerminatingOrDeleted(args.Target))
             return;
+
+        // Sunrise edit start - не наносим урон повторно при завершающем броске ножа из захвата
+        if (TryComp<GrabFinisherThrownWeaponComponent>(uid, out var finisherThrow)
+            && finisherThrow.Target == args.Target)
+            return;
+        // Sunrise edit end
 
         var dmg = _damageable.ChangeDamage(args.Target, component.Damage * _damageable.UniversalThrownDamageModifier, component.IgnoreResistances, origin: args.Component.Thrower);
 

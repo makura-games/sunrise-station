@@ -1,0 +1,5 @@
+- type: sunriseMartialArt
+  id: SunriseGuerilla
+  rules: SunriseBaseRules
+  name: sunrise-martial-guerilla
+  ability: HardGrab

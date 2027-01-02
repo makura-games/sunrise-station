@@ -1,0 +1,82 @@
+- type: listing
+  id: SunriseUplinkManualSleepingCarp
+  productEntity: SunriseManualSleepingCarp
+  cost:
+    Telecrystal: 17
+  categories: [UplinkWeaponry]
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags: [SyndieAgentUplink]
+  - !type:BuyerAntagCondition
+    whitelist: [Traitor, TraitorSleeper]
+
+- type: listing
+  id: SunriseUplinkManualCQC
+  productEntity: SunriseManualCQC
+  cost:
+    Telecrystal: 14
+  categories: [UplinkWeaponry]
+  conditions:
+  - !type:StoreWhitelistCondition
+    whitelist:
+      tags: [NukeOpsUplink]
+  - !type:BuyerAntagCondition
+    whitelist: [Nukeops, NukeopsMedic, NukeopsCommander]
+
+- type: listing
+  id: SunriseUplinkManualCQCChef
+  productEntity: SunriseManualCQC
+  cost:
+    Telecrystal: 14
+  categories: [UplinkJob]
+  conditions:
+  - !type:BuyerJobCondition
+    whitelist: [Chef]
+  - !type:BuyerWhitelistCondition
+    whitelist:
+      components: [Mind]
+
+- type: listing
+  id: SunriseUplinkManualCapoeira
+  productEntity: SunriseManualCapoeira
+  cost:
+    Telecrystal: 7
+  categories: [UplinkWeaponry]
+
+- type: listing
+  id: SunriseUplinkManualMimeStunner
+  description: sunrise-uplink-mime-stunner
+  productEntity: SunriseManualMimeStunner
+  cost:
+    Telecrystal: 5
+  categories: [UplinkJob]
+  conditions:
+  - !type:BuyerJobCondition
+    whitelist: [Mime]
+  - !type:BuyerWhitelistCondition
+    whitelist:
+      components: [Mind]
+
+- type: listing
+  id: SunriseUplinkManualMimeWall
+  description: sunrise-uplink-mime-wall
+  productEntity: SunriseManualMimeWall
+  cost:
+    Telecrystal: 5
+  categories: [UplinkJob]
+  conditions:
+  - !type:BuyerJobCondition
+    whitelist: [Mime]
+  - !type:BuyerWhitelistCondition
+    whitelist:
+      components: [Mind]
+
+- type: entityTable
+  id: SunriseSecurityMartialManual
+  table: !type:GroupSelector
+    prob: 0.2
+    children:
+    - id: SunriseManualPTSR
+    - id: SunriseManualKravMaga
+    - id: SunriseJudoManual

@@ -360,6 +360,19 @@
   - BlueshieldLecterXL8
 
 - type: loadoutGroup
+  id: SunriseLoadoutGroupBlueShieldOfficerWeapon
+  name: loadout-group-blueshield-gun
+  minLimit: 1
+  maxLimit: 1
+  loadouts:
+  - BlueshieldLecterMk2
+  - BlueshieldWT550
+  - BlueshieldWT550Blue
+  - BlueshieldAsh12
+  - BlueshieldLecterXL8
+  - SunriseLoadoutSunriseManualKungFuDragon
+
+- type: loadoutGroup
   id: BarberJumpsuit
   name: loadout-group-barber-jumpsuit
   loadouts:

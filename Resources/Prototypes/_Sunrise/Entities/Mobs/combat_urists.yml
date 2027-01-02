@@ -1,0 +1,49 @@
+- type: entity
+  parent: MobHuman
+  id: SunriseCombatUristLight
+  name: Urist McHands
+  suffix: Combat test, 150 cm, 58 kg
+  components:
+  - type: SunriseHumanoidProfile
+    width: 0.95
+    height: 0.9
+
+- type: entity
+  parent: MobHuman
+  id: SunriseCombatUristShort
+  name: Urist McHands
+  suffix: Combat test, 150 cm, 74 kg
+  components:
+  - type: SunriseHumanoidProfile
+    width: 1.1
+    height: 0.9
+
+- type: entity
+  parent: MobHuman
+  id: SunriseCombatUristAverage
+  name: Urist McHands
+  suffix: Combat test, 175 cm, 75 kg
+  components:
+  - type: SunriseHumanoidProfile
+    width: 1
+    height: 1
+
+- type: entity
+  parent: MobHuman
+  id: SunriseCombatUristTall
+  name: Urist McHands
+  suffix: Combat test, 200 cm, 80 kg
+  components:
+  - type: SunriseHumanoidProfile
+    width: 0.95
+    height: 1.1
+
+- type: entity
+  parent: MobHuman
+  id: SunriseCombatUristHeavy
+  name: Urist McHands
+  suffix: Combat test, 200 cm, 100 kg
+  components:
+  - type: SunriseHumanoidProfile
+    width: 1.1
+    height: 1.1

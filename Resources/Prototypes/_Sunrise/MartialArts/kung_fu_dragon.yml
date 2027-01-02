@@ -1,0 +1,31 @@
+- type: sunriseMartialArt
+  id: SunriseKungFuDragon
+  rules: SunriseBaseRules
+  name: sunrise-martial-kung-fu-dragon
+  chargeWhileStill: true
+  moves:
+  - SunriseDragonClaw
+  - SunriseDragonTail
+  - SunriseDragonStrike
+
+- type: sunriseMartialMove
+  id: SunriseDragonClaw
+  sequence: [Disarm, Disarm]
+  effects:
+  - !type:StaminaDamage { damage: 50 }
+  - !type:MartialSlow { status: SunriseMartialSlow, duration: 2, factor: 0.6 }
+
+- type: sunriseMartialMove
+  id: SunriseDragonTail
+  sequence: [Disarm, Grab, Harm]
+  effects:
+  - !type:MartialReleaseGrab {}
+  - !type:MartialImpact { down: false, blunt: 15, stamina: 30, knockdown: 6 }
+  - !type:MartialImpact { down: true, stun: 1 }
+
+- type: sunriseMartialMove
+  id: SunriseDragonStrike
+  sequence: [Disarm, Harm, Harm]
+  targetDown: true
+  effects:
+  - !type:MartialImpact { blunt: 40, paralyze: 2, scaleByPower: true }

@@ -53,6 +53,7 @@
   - type: Tag
     tags:
     - Trash
+  - type: SunriseBreakOnHit # Sunrise edit - единый маркер осколков, разрушаемых при попадании
   - type: SpaceGarbage
   - type: Damageable
     damageModifierSet: Glass

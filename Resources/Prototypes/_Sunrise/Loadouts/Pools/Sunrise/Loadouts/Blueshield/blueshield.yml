@@ -130,6 +130,11 @@
     belt: ClothingBeltBlueShieldWebbingFilled
 
 - type: loadout
+  id: SunriseLoadoutSunriseManualKungFuDragon
+  inhand:
+  - SunriseManualKungFuDragon
+
+- type: loadout
   id: BlueshieldLecterMk2
   inhand:
   - WeaponRifleLecterMk2

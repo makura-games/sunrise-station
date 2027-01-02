@@ -235,6 +235,12 @@ binds:
 - function: ReleasePulledObject
   type: State
   key: H
+# Sunrise added start - сопротивление захвату
+- function: ResistGrab
+  type: State
+  key: H
+  mod1: Control
+# Sunrise added end
 - function: OpenCraftingMenu
   type: State
   key: G

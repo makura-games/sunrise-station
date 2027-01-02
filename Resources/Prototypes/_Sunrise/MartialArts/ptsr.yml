@@ -1,0 +1,28 @@
+- type: sunriseMartialArt
+  id: SunrisePTSR
+  rules: SunriseBaseRules
+  name: sunrise-martial-ptsr
+  moves:
+  - SunrisePtsrSweep
+  - SunrisePtsrArmTwist
+  - SunrisePtsrBootKick
+
+- type: sunriseMartialMove
+  id: SunrisePtsrSweep
+  sequence: [Disarm, Grab]
+  targetDown: false
+  effects:
+  - !type:MartialImpact { knockdown: 2, drop: false }
+
+- type: sunriseMartialMove
+  id: SunrisePtsrArmTwist
+  sequence: [Harm, Grab, Disarm]
+  effects:
+  - !type:StaminaDamage { damage: 40 }
+
+- type: sunriseMartialMove
+  id: SunrisePtsrBootKick
+  sequence: [Harm, Disarm, Disarm]
+  targetDown: true
+  effects:
+  - !type:MartialManeuver { distance: 3 }
