@@ -1,6 +1,6 @@
 - type: entity
   abstract: true
-  parent: [SolutionFood, SolutionToolNormal, Clothing, BaseSlicingRefinable]
+  parent: [SolutionFood, SolutionToolNormal, Clothing, BaseSlicingRefinable, SunriseClothingUniformMedalsBase] # Sunrise edit - медали можно крепить к форме
   id: UnsensoredClothingUniformBase
   components:
   - type: Sprite
