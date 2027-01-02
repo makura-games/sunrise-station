@@ -232,6 +232,7 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(ContentKeyFunctions.TryPullObject);
             AddButton(ContentKeyFunctions.MovePulledObject);
             AddButton(ContentKeyFunctions.ReleasePulledObject);
+            AddButton(Content.Shared._Sunrise.Combat.SunriseCombatKeys.ResistGrab); // Sunrise added - вырваться из захвата
             AddButton(ContentKeyFunctions.Point);
             AddButton(ContentKeyFunctions.RotateObjectClockwise);
             AddButton(ContentKeyFunctions.RotateObjectCounterclockwise);

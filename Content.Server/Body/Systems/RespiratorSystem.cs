@@ -127,7 +127,7 @@ public sealed partial class RespiratorSystem : EntitySystem
                 }
             }
 
-            if (respirator.Saturation < respirator.SuffocationThreshold)
+            if (respirator.Saturation < respirator.SuffocationThreshold || IsChoked(uid, respirator)) // Sunrise edit - захват вызывает штатное удушье
             {
                 if (_gameTiming.CurTime >= respirator.LastGaspEmoteTime + respirator.GaspEmoteCooldown)
                 {
@@ -216,7 +216,7 @@ public sealed partial class RespiratorSystem : EntitySystem
         if (!Resolve(ent, ref ent.Comp))
             return false;
 
-        return (ent.Comp.Saturation > ent.Comp.SuffocationThreshold);
+        return ent.Comp.Saturation > ent.Comp.SuffocationThreshold && !IsChoked(ent.Owner, ent.Comp); // Sunrise edit - учитываем удушающий захват
     }
 
     /// <summary>

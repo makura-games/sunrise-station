@@ -1,0 +1,17 @@
+- type: entity
+  parent: ClothingHandsBase
+  id: SunriseClothingHandsGlovesGuerilla
+  name: guerilla combat gloves
+  description: Wear these gloves to start a grab at the hard stage.
+  components:
+  - type: SunriseHardGrab
+  - type: Sprite
+    sprite: _Sunrise/Clothing/Hands/Gloves/guerilla.rsi
+  - type: Item
+    inhandVisuals:
+      left:
+      - state: inhand-left
+      right:
+      - state: inhand-right
+  - type: Clothing
+    sprite: _Sunrise/Clothing/Hands/Gloves/guerilla.rsi

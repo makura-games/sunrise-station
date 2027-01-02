@@ -41,3 +41,5 @@ ent-ClothingHandsPirateHook = пиратский крюк
 ent-ClothingHandsShoddyPirateHook = потрёпанный пиратский крюк
     .desc = Острый и загнутый, но чуть хуже настоящего.
     .suffix = Пиратский
+ent-SunriseClothingHandsGlovesGuerilla = партизанские боевые перчатки
+    .desc = В этих перчатках вы сразу берёте противника в жёсткий захват.

@@ -52,7 +52,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 {
     [Dependency] protected IGameTiming Timing = default!;
     [Dependency] private INetManager _netMan = default!;
-    [Dependency] private IRobustRandom _random = default!;
+    // [Dependency] private IRobustRandom _random = default!; // Sunrise edit - толчок без случайного промаха
     [Dependency] protected ISharedAdminLogManager AdminLogger = default!;
     [Dependency] protected ActionBlockerSystem Blocker = default!;
     [Dependency] protected DamageableSystem Damageable = default!;
@@ -941,7 +941,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         if (attemptEvent.Cancelled)
             return false;
 
-        var chance = CalculateDisarmChance(user, target.Value, inTargetHand, combatMode);
+        // var chance = CalculateDisarmChance(user, target.Value, inTargetHand, combatMode); // Sunrise edit - обычный толчок всегда проходит
 
         // At this point we diverge
         if (_netMan.IsClient)
@@ -951,12 +951,12 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             return true;
         }
 
-        if (_random.Prob(chance))
-        {
-            return false;
-        }
-
-        var eventArgs = new DisarmedEvent(target.Value, user, 1 - chance);
+        // Sunrise edit start - толчок без выбивания предмета
+        // if (_random.Prob(chance))
+        //     return false;
+        // var eventArgs = new DisarmedEvent(target.Value, user, 1 - chance);
+        var eventArgs = DoSunriseShove(user, target.Value, inTargetHand);
+        // Sunrise edit end
         RaiseLocalEvent(target.Value, ref eventArgs);
 
         // Nothing handled it so abort.
@@ -967,8 +967,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
         Interaction.DoContactInteraction(user, target);
         AdminLogger.Add(LogType.DisarmedAction, $"{ToPrettyString(user):user} used disarm on {ToPrettyString(target):target}");
-
-        AdminLogger.Add(LogType.DisarmedAction, $"{ToPrettyString(user):user} used disarm on {ToPrettyString(target):target}");
+        // AdminLogger.Add(LogType.DisarmedAction, $"{ToPrettyString(user):user} used disarm on {ToPrettyString(target):target}"); // Sunrise edit - убираем повтор записи
 
         _audio.PlayPvs(combatMode.DisarmSuccessSound, target.Value, AudioParams.Default.WithVariation(0.025f).WithVolume(5f));
         var targetEnt = Identity.Entity(target.Value, EntityManager);

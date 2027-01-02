@@ -1,0 +1,47 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Original taken from https://github.com/space-wizards/space-station-14, grab icons edited by _kote. Via Goob-Station, Resources/Textures/_White/Interface/Alerts/pull.rsi. Sunrise reuses pulled for pulling and grab-soft for grabbed-soft.",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "pulling"
+        },
+        {
+            "name": "grab-soft"
+        },
+        {
+            "name": "grab-hard"
+        },
+        {
+            "name": "grab-choke",
+            "delays": [
+                [
+                    0.5,
+                    0.5
+                ]
+            ]
+        },
+        {
+            "name": "pulled"
+        },
+        {
+            "name": "grabbed-soft"
+        },
+        {
+            "name": "grabbed-hard"
+        },
+        {
+            "name": "grabbed-choke",
+            "delays": [
+                [
+                    0.5,
+                    0.5
+                ]
+            ]
+        }
+    ]
+}
